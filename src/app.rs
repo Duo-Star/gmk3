@@ -172,8 +172,8 @@ fn custom_rounded_square_button(ui: &mut Ui) -> egui::Response {
         );
 
         let center = rect.center();
-        let half_len = 8.0;
-        let icon_stroke = Stroke::new(2.0, visuals.fg_stroke.color);
+        // let half_len = 8.0;
+        // let icon_stroke = Stroke::new(2.0, visuals.fg_stroke.color);
 
         // ui.painter().line_segment(
         //     [center - vec2(half_len, 0.0), center + vec2(half_len, 0.0)],
@@ -289,7 +289,9 @@ impl Gmk3App {
     fn draw_tool_switch(&self, ui: &mut egui::Ui) {
         ui.vertical_centered(|ui| {
             ui.label("工具栏");
-            custom_rounded_square_button(ui);
+            for _ in 1..10 {
+                custom_rounded_square_button(ui);
+            }
         });
     }
 
@@ -387,7 +389,7 @@ impl Gmk3App {
     // 竖屏专属：下方窄条选择栏 + 向上展开的动画覆盖面板
     // ------------------------------------------------------------------
 
-    fn draw_mobile_bottom_bar(&mut self, ui: &mut egui::Ui) {
+    fn draw_mobile_bottom_md3_bar(&mut self, ui: &mut egui::Ui) {
         let accent = egui::Color32::from_rgb(170, 94, 122);
 
         ui.horizontal(|ui| {
@@ -460,7 +462,7 @@ impl Gmk3App {
         bottom_bar_top: f32,
     ) -> Option<(egui::Rect, f32, f32, f32, f32)> {
         let open_t = ctx.animate_bool_with_time(
-            egui::Id::new("mobile_sheet_open"),
+            egui::Id::unique("mobile_sheet_open"),
             self.mobile_active_tab.is_some(),
             0.20,
         );
@@ -500,7 +502,7 @@ impl Gmk3App {
         };
         let (rect, ease, target_h, min_h, max_h) = geom;
 
-        egui::Area::new(egui::Id::new("mobile_bottom_sheet"))
+        egui::Area::new(egui::Id::unique("mobile_bottom_sheet"))
             .order(egui::Order::Foreground)
             .fixed_pos(rect.min)
             .constrain(false)
@@ -558,7 +560,7 @@ impl Gmk3App {
                     let sw = self.mobile_switch_anim;
                     let sw_ease = 1.0 - (1.0 - sw).powi(3);
                     ui.set_opacity(ease * sw_ease);
-                    let y_shift = (1.0 - sw_ease) * 8.0;
+                    let y_shift = (1.0 - sw_ease) * 10.0;
                     if y_shift > 0.01 {
                         ui.add_space(y_shift);
                     }
@@ -801,7 +803,7 @@ impl eframe::App for Gmk3App {
                 // 2. 底部窄条选择栏（对象列表 / 操作栏 / 属性栏 / 工具栏）
                 let bottom_resp = egui::Panel::bottom("mobile_bottom_bar")
                     .resizable(false)
-                    .show(ui, |ui| self.draw_mobile_bottom_bar(ui));
+                    .show(ui, |ui| self.draw_mobile_bottom_md3_bar(ui));
 
                 let sheet_geom = self.compute_mobile_sheet_geometry(
                     ui.ctx(),

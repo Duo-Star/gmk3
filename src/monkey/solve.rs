@@ -10,14 +10,12 @@
 
 use crate::canvas::labels::{CanvasLabel, LabelAnchor, LabelKind};
 use crate::canvas::plotter::Plotter;
-use crate::canvas::styles::{
-    ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle,
-};
+use crate::canvas::styles::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
+use crate::monkey::Monkey;
 use crate::monkey::kinds::{CONSTANTS, GeoObject};
 use crate::monkey::method::ArgValue;
 use crate::monkey::stmt::{Arg, FIRST_USER_ID};
 use crate::monkey::style::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
-use crate::monkey::Monkey;
 
 /// 单条语句的解算状态。
 #[derive(Clone, Debug, PartialEq)]
@@ -294,8 +292,8 @@ mod tests {
     use crate::pakoo_forest::geo::{Dot, Line};
 
     fn sample() -> Monkey {
-        let mut monkey =
-            Monkey::from_dsl(include_str!("../../examples/sample.gmk3")).expect("样例 DSL 应解析成功");
+        let mut monkey = Monkey::from_dsl(include_str!("../../examples/sample.gmk3"))
+            .expect("样例 DSL 应解析成功");
         monkey.solve();
         monkey
     }
@@ -430,10 +428,8 @@ mod tests {
 
     #[test]
     fn selected_conic_draws_halo_first() {
-        let mut monkey = Monkey::from_dsl(
-            "a d_xy_ff 0 0\nb d_xy_ff 2 0\nc c_circle_cp_dd a b\n",
-        )
-        .expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a d_xy_ff 0 0\nb d_xy_ff 2 0\nc c_circle_cp_dd a b\n")
+            .expect("解析成功");
         monkey.solve();
         monkey.set_selected(monkey.id_of("c").unwrap(), true);
         let mut plotter = Plotter::new();
@@ -456,7 +452,8 @@ mod tests {
 
     #[test]
     fn hidden_objects_not_drawn() {
-        let mut monkey = Monkey::from_dsl("a d_xy_ff 1 2 # hidden\nb d_xy_ff 3 4\n").expect("解析成功");
+        let mut monkey =
+            Monkey::from_dsl("a d_xy_ff 1 2 # hidden\nb d_xy_ff 3 4\n").expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
@@ -490,7 +487,7 @@ mod tests {
         let text = monkey.export_dsl();
         assert!(!text.contains("selected"), "selected 不进 DSL：{text}");
         // 再次导入：选中态复位
-        let mut again = Monkey::from_dsl(&text).expect("往返解析成功");
+        let again = Monkey::from_dsl(&text).expect("往返解析成功");
         assert!(!again.stmts()[0].selected);
     }
 
