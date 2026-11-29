@@ -204,7 +204,12 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
                 plotter.draw_line_with(xl.ln(), ls);
             }
             GeoObject::DXLine(dxl) => {
-                let lines = [dxl.xlm().lm(), dxl.xlm().ln(), dxl.xln().lm(), dxl.xln().ln()];
+                let lines = [
+                    dxl.xlm().lm(),
+                    dxl.xlm().ln(),
+                    dxl.xln().lm(),
+                    dxl.xln().ln(),
+                ];
                 if selected {
                     let mut halo = line_style(style, dark, label.clone(), false);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
@@ -293,7 +298,7 @@ pub(crate) fn collect_labels(
 
 /// 点的命中半径倍率：点/骈点/四点形的判定半径 = 视觉半径 × 该倍率，
 /// 保证落在直线/曲线上的点能被优先选中。
-pub(crate) const POINT_PICK_BOOST: f64 = 3.0;
+pub(crate) const POINT_PICK_BOOST: f64 = 3.8;
 
 /// 各类型命中半径（像素）。点类用视觉半径放大，线类用线宽 + 容差。
 fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
@@ -304,7 +309,7 @@ fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
             let r = f64::from(DOT_BASE_RADIUS_PX * style.width).max(3.0);
             r * POINT_PICK_BOOST
         }
-        _ => f64::from(LINE_BASE_WIDTH_PX * style.width + 6.0),
+        _ => f64::from(LINE_BASE_WIDTH_PX * style.width + 6.5),
     }
 }
 
@@ -395,10 +400,7 @@ fn dist_to_line(l_ndc: [f64; 3], w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64
 /// 圆锥曲线距离（像素）：与片元着色器一致的一阶距离 `|q(p)| / |grad|`。
 fn dist_to_conic(c: &Conic, h_inv: &Mat3F64, w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64> {
     let q = c.try_to_3x3f64(1e-12)?;
-    let qn = h_inv
-        .transpose()
-        .mul_mat(&Mat3F64 { m: q })
-        .mul_mat(h_inv);
+    let qn = h_inv.transpose().mul_mat(&Mat3F64 { m: q }).mul_mat(h_inv);
     let x = pos[0];
     let y = pos[1];
     let val = qn.m[0][0] * x * x
@@ -439,7 +441,12 @@ fn dist_to_object(
         ),
         GeoObject::DXLine(dxl) => {
             let mut d = None;
-            for l in [dxl.xlm().lm(), dxl.xlm().ln(), dxl.xln().lm(), dxl.xln().ln()] {
+            for l in [
+                dxl.xlm().lm(),
+                dxl.xlm().ln(),
+                dxl.xln().lm(),
+                dxl.xln().ln(),
+            ] {
                 d = min_opt(d, dist_to_line(h_inv.mul_cov(l.to_3f64()), w, h_px, pos));
             }
             d
@@ -525,7 +532,9 @@ mod tests {
         assert_eq!(id, ObjectId(9));
         assert_eq!(monkey.name_of(id), "F");
         assert!(!monkey.value_of(id).unwrap().is_zero());
-        let style = monkey.style_of(monkey.id_of("p1").unwrap()).expect("样式存在");
+        let style = monkey
+            .style_of(monkey.id_of("p1").unwrap())
+            .expect("样式存在");
         assert_eq!(style.width, 1.0);
         assert_eq!(style.draggable, Some(true));
         let xa = monkey.id_of("XA").expect("常量存在");
@@ -536,8 +545,8 @@ mod tests {
 
     #[test]
     fn degenerate_join_of_coincident_points() {
-        let mut monkey =
-            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 0\nl: l_join_d_d a b\n").expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 0\nl: l_join_d_d a b\n")
+            .expect("解析成功");
         monkey.solve();
         assert!(!monkey.solved[0].object.is_zero());
         assert!(monkey.solved[2].object.is_zero(), "重合点连线为零直线");
@@ -578,8 +587,10 @@ mod tests {
 
     #[test]
     fn degenerate_objects_not_drawn() {
-        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 0\nl: l_join_d_d a b\nc: d_xy_f_f 1 2\n")
-            .expect("解析成功");
+        let mut monkey = Monkey::from_dsl(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 0 0\nl: l_join_d_d a b\nc: d_xy_f_f 1 2\n",
+        )
+        .expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
@@ -662,8 +673,8 @@ mod tests {
 
     #[test]
     fn selected_line_draws_halo_first() {
-        let mut monkey =
-            Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n").expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n")
+            .expect("解析成功");
         monkey.solve();
         monkey.select(monkey.id_of("l").unwrap());
         let mut plotter = Plotter::new();
@@ -680,7 +691,8 @@ mod tests {
     #[test]
     fn selected_conic_draws_halo_first() {
         let mut monkey =
-            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 2 0\nc: c_circle_cp_d_d a b\n").expect("解析成功");
+            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 2 0\nc: c_circle_cp_d_d a b\n")
+                .expect("解析成功");
         monkey.solve();
         monkey.select(monkey.id_of("c").unwrap());
         let mut plotter = Plotter::new();
@@ -693,8 +705,8 @@ mod tests {
 
     #[test]
     fn unselected_line_draws_once() {
-        let mut monkey =
-            Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n").expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n")
+            .expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
@@ -718,9 +730,10 @@ mod tests {
         assert_eq!(plotter.lines().0.len(), 2, "交叉直线绘制为两条直线");
 
         // 四点形 → 4 个点
-        let mut monkey2 =
-            Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nq: qd_foci_c c\n")
-                .expect("解析成功");
+        let mut monkey2 = Monkey::from_dsl(
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nq: qd_foci_c c\n",
+        )
+        .expect("解析成功");
         monkey2.solve();
         assert!(
             matches!(monkey2.value_of(ObjectId(8)).unwrap(), GeoObject::Qdot(_)),
@@ -813,37 +826,58 @@ mod tests {
         let mut m = Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 5 5\n").unwrap();
         m.solve();
         let plotter = Plotter::new();
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(1.0, 1.0)), Some(ObjectId(5)));
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(5.0, 5.0)), Some(ObjectId(6)));
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(1.0, 1.0)),
+            Some(ObjectId(5))
+        );
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(5.0, 5.0)),
+            Some(ObjectId(6))
+        );
     }
 
     #[test]
     fn pick_hits_line() {
         // 竖直线 x=0（过 (0,0),(0,4)）。点击 (0,2) 距离线为 0，距离两点各 2。
-        let mut m = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 4\nl: l_join_d_d a b\n").unwrap();
+        let mut m =
+            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 4\nl: l_join_d_d a b\n").unwrap();
         m.solve();
         let plotter = Plotter::new();
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(7)));
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)),
+            Some(ObjectId(7))
+        );
     }
 
     #[test]
     fn pick_hits_conic() {
         // 圆 center=(0,0) r=2。点击 (0,2) 在圆上：距离 c=0，o=2，p≈2.8 → 选 c
-        let mut m = Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 2 0\nc: c_circle_cp_d_d o p\n").unwrap();
+        let mut m =
+            Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 2 0\nc: c_circle_cp_d_d o p\n").unwrap();
         m.solve();
         let plotter = Plotter::new();
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(7)));
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)),
+            Some(ObjectId(7))
+        );
     }
 
     #[test]
     fn pick_dot_wins_over_line_it_lies_on() {
         // 点 a 在直线 l 上：点击 a 的位置应选中 a（点优先级高于线）
-        let mut m = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 2\nl: l_join_d_d a b\n").unwrap();
+        let mut m =
+            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 2\nl: l_join_d_d a b\n").unwrap();
         m.solve();
         let plotter = Plotter::new();
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 0.0)), Some(ObjectId(5)));
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 0.0)),
+            Some(ObjectId(5))
+        );
         // b 也在线上
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(6)));
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)),
+            Some(ObjectId(6))
+        );
     }
 
     #[test]
@@ -857,9 +891,10 @@ mod tests {
     #[test]
     fn pick_point_at_infinity_under_tilt() {
         // 倾斜视角下，无穷远点投影到有限 NDC，应可被命中
-        let mut m =
-            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 1\nl: l_join_d_d a b\ninf: d_inf_l l\n")
-                .unwrap();
+        let mut m = Monkey::from_dsl(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 0 1\nl: l_join_d_d a b\ninf: d_inf_l l\n",
+        )
+        .unwrap();
         m.solve();
         // 隐藏直线（其影像与无穷远点重合，避免遮挡）
         let mut hidden = crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Line);
@@ -891,14 +926,19 @@ mod tests {
         )
         .unwrap();
         m.solve();
-        let mut hidden_c = crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Conic);
+        let mut hidden_c =
+            crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Conic);
         hidden_c.visible = false;
         m.set_style(m.id_of("c").unwrap(), hidden_c).unwrap();
-        let mut hidden_l = crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Line);
+        let mut hidden_l =
+            crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Line);
         hidden_l.visible = false;
         m.set_style(m.id_of("f").unwrap(), hidden_l).unwrap();
         let plotter = Plotter::new();
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(-2.0, 0.0)), Some(ObjectId(9)));
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(-2.0, 0.0)),
+            Some(ObjectId(9))
+        );
     }
 
     #[test]

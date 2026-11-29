@@ -146,10 +146,10 @@ fn xline(args: &[ArgValue<'_>], i: usize) -> XLine {
     }
 }
 
-use ParamKind::{Lit as PLit, Ref as PRef};
 use GeoKind::{
-    Conic as KC, Ddot as KDD, DXLine as KDXL, Dot as KD, Line as KL, Qdot as KQ, XLine as KXL,
+    Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ, XLine as KXL,
 };
+use ParamKind::{Lit as PLit, Ref as PRef};
 
 // ---------------------------------------------------------------------------
 // 注册表（对接计算库；新增方法在此追加，计算库函数需先存在）
@@ -164,7 +164,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "自由点",
         alias_en: "Free point",
         explain: "[out 0] 是自由点",
-        eval: |args| one(GeoObject::Dot(Dot::from_affine_f64(lit(args, 0), lit(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Dot(Dot::from_affine_f64(
+                lit(args, 0),
+                lit(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "d_meet_l_l",
@@ -191,7 +196,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "曲线上参数点",
         alias_en: "Point on conic by parameter",
         explain: "[out 0] 是曲线 [in 0] 上的参数点",
-        eval: |args| one(GeoObject::Dot(conic(args, 0).point_at_f64(lit(args, 1), 1e-12))),
+        eval: |args| {
+            one(GeoObject::Dot(
+                conic(args, 0).point_at_f64(lit(args, 1), 1e-12),
+            ))
+        },
     },
     MethodDef {
         name: "d_onl_l_f",
@@ -254,7 +263,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "三圆根心",
         alias_en: "Radical center",
         explain: "[out 0] 是三圆 [in 0]、[in 1]、[in 2] 的根心",
-        eval: |args| one(GeoObject::Dot(conic(args, 0).circle_radical_center(&conic(args, 1), &conic(args, 2)))),
+        eval: |args| {
+            one(GeoObject::Dot(
+                conic(args, 0).circle_radical_center(&conic(args, 1), &conic(args, 2)),
+            ))
+        },
     },
     MethodDef {
         name: "d_invert_c_d",
@@ -263,7 +276,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "反演点",
         alias_en: "Invert point",
         explain: "[out 0] 是点 [in 1] 关于圆 [in 0] 的反演点",
-        eval: |args| one(GeoObject::Dot(conic(args, 0).circle_invert_dot(&dot(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Dot(
+                conic(args, 0).circle_invert_dot(&dot(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "d_asdot_c",
@@ -283,7 +300,6 @@ pub static METHODS: &[MethodDef] = &[
         explain: "[out 0] 是点 [in 0] 的共轭点",
         eval: |args| one(GeoObject::Dot(dot(args, 0).conj())),
     },
-
     // ---- 直线 ----
     MethodDef {
         name: "l_join_d_d",
@@ -319,7 +335,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "根轴",
         alias_en: "Radical axis",
         explain: "[out 0] 是两圆 [in 0] 与 [in 1] 的根轴",
-        eval: |args| one(GeoObject::Line(conic(args, 0).circle_radical_axis(&conic(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Line(
+                conic(args, 0).circle_radical_axis(&conic(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "l_asline_c",
@@ -346,7 +366,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "共轭直径",
         alias_en: "Conjugate diameter",
         explain: "[out 0] 是直线 [in 1] 关于曲线 [in 0] 的共轭直径",
-        eval: |args| one(GeoObject::Line(conic(args, 0).conic_conjugate_diameter(&line(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Line(
+                conic(args, 0).conic_conjugate_diameter(&line(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "l_deriv_qd",
@@ -357,7 +381,6 @@ pub static METHODS: &[MethodDef] = &[
         explain: "[out 0] 是四点形 [in 0] 的衍线",
         eval: |args| one(GeoObject::Line(qdot(args, 0).line())),
     },
-
     // ---- 圆锥曲线 ----
     MethodDef {
         name: "c_circle_cp_d_d",
@@ -366,7 +389,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "圆·圆心+点",
         alias_en: "Circle by center & point",
         explain: "[out 0] 是以 [in 0] 为圆心、过 [in 1] 的圆",
-        eval: |args| one(GeoObject::Conic(Conic::circle_from_center_point(dot(args, 0), dot(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::circle_from_center_point(
+                dot(args, 0),
+                dot(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "c_circle_3d_d_d_d",
@@ -375,7 +403,13 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "圆·三点",
         alias_en: "Circle through 3 points",
         explain: "[out 0] 是过 [in 0]、[in 1]、[in 2] 的圆",
-        eval: |args| one(GeoObject::Conic(Conic::circle_from_3_dots(dot(args, 0), dot(args, 1), dot(args, 2)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::circle_from_3_dots(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+            )))
+        },
     },
     MethodDef {
         name: "c_circle_dia_dd",
@@ -393,7 +427,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "圆·圆心+半径",
         alias_en: "Circle by center & radius",
         explain: "[out 0] 是以 [in 0] 为圆心的圆",
-        eval: |args| one(GeoObject::Conic(Conic::circle_from_center_r_f64(dot(args, 0), lit(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::circle_from_center_r_f64(
+                dot(args, 0),
+                lit(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "c_conic5d_d_d_d_d_d",
@@ -435,13 +474,15 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
         alias_zh: "椭圆·中心+共轭点",
         alias_en: "Ellipse by center & conjugate points",
-        explain: "[out 0] 是以 [in 0] 为中心、由 [in 1] 与 [in 2] 确定的共轭椭圆",
+        explain: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭决定点的椭圆",
         eval: |args| {
-            one(GeoObject::Conic(Conic::conic_from_center_conjugate_ellipse(
-                dot(args, 0),
-                dot(args, 1),
-                dot(args, 2),
-            )))
+            one(GeoObject::Conic(
+                Conic::conic_from_center_conjugate_ellipse(
+                    dot(args, 0),
+                    dot(args, 1),
+                    dot(args, 2),
+                ),
+            ))
         },
     },
     MethodDef {
@@ -450,13 +491,15 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
         alias_zh: "双曲线·中心+共轭点",
         alias_en: "Hyperbola by center & conjugate points",
-        explain: "[out 0] 是以 [in 0] 为中心、由 [in 1] 与 [in 2] 确定的共轭双曲线",
+        explain: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭决定点的双曲线",
         eval: |args| {
-            one(GeoObject::Conic(Conic::conic_from_center_conjugate_hyperbola(
-                dot(args, 0),
-                dot(args, 1),
-                dot(args, 2),
-            )))
+            one(GeoObject::Conic(
+                Conic::conic_from_center_conjugate_hyperbola(
+                    dot(args, 0),
+                    dot(args, 1),
+                    dot(args, 2),
+                ),
+            ))
         },
     },
     MethodDef {
@@ -481,7 +524,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "抛物线·焦点+准线",
         alias_en: "Parabola by focus & directrix",
         explain: "[out 0] 是以 [in 0] 为焦点、[in 1] 为准线的抛物线",
-        eval: |args| one(GeoObject::Conic(Conic::conic_from_parabola_focus_directrix(dot(args, 0), line(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(
+                Conic::conic_from_parabola_focus_directrix(dot(args, 0), line(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "c_ellip_fp_dd_d",
@@ -490,7 +537,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "椭圆·焦点对+点",
         alias_en: "Ellipse by foci pair & point",
         explain: "[out 0] 是以骈点 [in 0] 为焦点、过 [in 1] 的椭圆",
-        eval: |args| one(GeoObject::Conic(Conic::conic_from_foci_point_ellipse(ddot(args, 0), dot(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_foci_point_ellipse(
+                ddot(args, 0),
+                dot(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "c_hyper_fp_dd_d",
@@ -499,7 +551,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "双曲线·焦点对+点",
         alias_en: "Hyperbola by foci pair & point",
         explain: "[out 0] 是以骈点 [in 0] 为焦点、过 [in 1] 的双曲线",
-        eval: |args| one(GeoObject::Conic(Conic::conic_from_foci_point_hyperbola(ddot(args, 0), dot(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_foci_point_hyperbola(
+                ddot(args, 0),
+                dot(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "c_ellip_f2p_d_d_d",
@@ -508,7 +565,13 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "椭圆·两焦点+点",
         alias_en: "Ellipse by two foci & point",
         explain: "[out 0] 是以 [in 0]、[in 1] 为焦点、过 [in 2] 的椭圆",
-        eval: |args| one(GeoObject::Conic(Conic::conic_from_2_foci_point_ellipse(dot(args, 0), dot(args, 1), dot(args, 2)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_2_foci_point_ellipse(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+            )))
+        },
     },
     MethodDef {
         name: "c_hyper_f2p_d_d_d",
@@ -517,7 +580,13 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "双曲线·两焦点+点",
         alias_en: "Hyperbola by two foci & point",
         explain: "[out 0] 是以 [in 0]、[in 1] 为焦点、过 [in 2] 的双曲线",
-        eval: |args| one(GeoObject::Conic(Conic::conic_from_2_foci_point_hyperbola(dot(args, 0), dot(args, 1), dot(args, 2)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_2_foci_point_hyperbola(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+            )))
+        },
     },
     MethodDef {
         name: "c_hyper_ad_x_d",
@@ -526,7 +595,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "双曲线·渐近线+点",
         alias_en: "Hyperbola by asymptotes & point",
         explain: "[out 0] 是以 [in 0] 为渐近线、过 [in 1] 的双曲线",
-        eval: |args| one(GeoObject::Conic(Conic::conic_from_asymptotes_dot(xline(args, 0), dot(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_asymptotes_dot(
+                xline(args, 0),
+                dot(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "c_dual_c",
@@ -607,7 +681,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "反演曲线",
         alias_en: "Invert conic",
         explain: "[out 0] 是曲线 [in 1] 关于圆 [in 0] 的反演",
-        eval: |args| one(GeoObject::Conic(conic(args, 0).circle_invert_conic_as_circle(&conic(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(
+                conic(args, 0).circle_invert_conic_as_circle(&conic(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "c_invert_c_l",
@@ -616,9 +694,12 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "反演直线",
         alias_en: "Invert line",
         explain: "[out 0] 是直线 [in 1] 关于圆 [in 0] 的反演",
-        eval: |args| one(GeoObject::Conic(conic(args, 0).circle_invert_line(&line(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Conic(
+                conic(args, 0).circle_invert_line(&line(args, 1)),
+            ))
+        },
     },
-
     // ---- 骈点 ----
     MethodDef {
         name: "dd_ins_c_l",
@@ -627,7 +708,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "曲线与直线交点",
         alias_en: "Conic-line intersections",
         explain: "[out 0] 是曲线 [in 0] 与直线 [in 1] 的交点",
-        eval: |args| one(GeoObject::Ddot(conic(args, 0).intersect_line(&line(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Ddot(
+                conic(args, 0).intersect_line(&line(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "dd_ins_c_c",
@@ -636,7 +721,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "两圆交点",
         alias_en: "Circle-circle intersections",
         explain: "[out 0] 是两圆 [in 0] 与 [in 1] 的交点",
-        eval: |args| one(GeoObject::Ddot(conic(args, 0).circle_intersect_circle(&conic(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Ddot(
+                conic(args, 0).circle_intersect_circle(&conic(args, 1)),
+            ))
+        },
     },
     MethodDef {
         name: "dd_inf_c",
@@ -683,7 +772,6 @@ pub static METHODS: &[MethodDef] = &[
         explain: "[out 0] 是四点形 [in 0] 的衍骈点",
         eval: |args| one(GeoObject::Ddot(qdot(args, 0).d_dot())),
     },
-
     // ---- 交叉直线 ----
     MethodDef {
         name: "x_tangent_d_c",
@@ -739,7 +827,6 @@ pub static METHODS: &[MethodDef] = &[
         explain: "[out 0] 是退化曲线 [in 0] 的交叉直线",
         eval: |args| one(GeoObject::XLine(conic(args, 0).as_xline())),
     },
-
     // ---- 四点形 ----
     MethodDef {
         name: "qd_foci_c",
@@ -766,9 +853,13 @@ pub static METHODS: &[MethodDef] = &[
         alias_zh: "四点形·两骈点",
         alias_en: "Quad from two pairs",
         explain: "[out 0] 是由骈点 [in 0] 与 [in 1] 构造的四点形",
-        eval: |args| one(GeoObject::Qdot(Qdot::from_ddot2(ddot(args, 0), ddot(args, 1)))),
+        eval: |args| {
+            one(GeoObject::Qdot(Qdot::from_ddot2(
+                ddot(args, 0),
+                ddot(args, 1),
+            )))
+        },
     },
-
     // ---- 一对交叉直线 ----
     MethodDef {
         name: "dx_directrix_c",
@@ -788,7 +879,6 @@ pub static METHODS: &[MethodDef] = &[
         explain: "[out 0] 是四点形 [in 0] 的骈交叉直线",
         eval: |args| one(GeoObject::DXLine(qdot(args, 0).dxl())),
     },
-
     // ---- 多输出示范：圆锥曲线与直线的两个交点作为两个点 ----
     MethodDef {
         name: "d_d_ins_c_l",

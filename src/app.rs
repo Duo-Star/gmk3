@@ -4,7 +4,9 @@ use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
-use crate::gmk3_app::widgets::{custom_rounded_square_button, draw_canvas_labels, draw_tab_icon, MobileTab};
+use crate::gmk3_app::widgets::{
+    MobileTab, custom_rounded_square_button, draw_canvas_labels, draw_tab_icon,
+};
 use crate::monkey::theme::{Palette, Shape};
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
 use crate::pakoo_forest::geo::{Conic, Dot};
@@ -248,11 +250,7 @@ impl Gmk3App {
                 let _ = self.monkey.set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
             }
             DragMode::Param { lit_slot, ref_id } => {
-                let t0 = match self
-                    .monkey
-                    .stmt_of(id)
-                    .and_then(|s| s.args.get(lit_slot))
-                {
+                let t0 = match self.monkey.stmt_of(id).and_then(|s| s.args.get(lit_slot)) {
                     Some(Arg::Lit(x)) => *x,
                     _ => 0.0,
                 };
@@ -352,8 +350,16 @@ impl Gmk3App {
             .selected_text(s.color.token())
             .show_ui(ui, |ui| {
                 for p in [
-                    Palette::Atom, Palette::Red, Palette::Sun, Palette::Amber, Palette::Ube,
-                    Palette::Cyan, Palette::Forest, Palette::Navy, Palette::Sky, Palette::Witch,
+                    Palette::Atom,
+                    Palette::Red,
+                    Palette::Sun,
+                    Palette::Amber,
+                    Palette::Ube,
+                    Palette::Cyan,
+                    Palette::Forest,
+                    Palette::Navy,
+                    Palette::Sky,
+                    Palette::Witch,
                 ] {
                     ui.selectable_value(&mut s.color, p, p.token());
                 }
@@ -367,7 +373,7 @@ impl Gmk3App {
                 }
             });
         // 粗细
-        ui.add(egui::Slider::new(&mut s.width, 0.2..=6.0).text("粗细"));
+        ui.add(egui::Slider::new(&mut s.width, 0.75..=3.0).text("粗细"));
         // 复选框
         ui.checkbox(&mut s.visible, "显示");
         ui.checkbox(&mut s.label_visible, "显示标签");
