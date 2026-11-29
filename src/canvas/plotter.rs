@@ -249,6 +249,11 @@ impl Plotter {
         self.colors = CanvasColors::for_theme(dark);
     }
 
+    /// 主网格步长（吸附用）：与绘制的网格一致。
+    pub fn major_grid_step(&self, aspect: f64, viewport_px: [f32; 2]) -> f64 {
+        grid_minor_step(&self.camera, aspect, viewport_px) * (MAJOR_EVERY as f64)
+    }
+
     /// 启动视角矩阵插值动画：从当前矩阵平滑过渡到 `target`（时长约 0.24s）。
     ///
     /// 再次调用会以当前插值结果为新的起点，天然平滑衔接。
@@ -525,9 +530,25 @@ impl Plotter {
                 continue;
             }
             let r = style.radius_px * pixels_per_point;
-            // 骈点绘制本轮不变：实心圆、无选中渲染
-            push_projected_dot(&d_dot.p(), &h, r, style.color, 0, 0, &mut point_instances);
-            push_projected_dot(&d_dot.q(), &h, r, style.color, 0, 0, &mut point_instances);
+            // 骈点：两个分量点都渲染选中光晕（点击一个点即选中整个骈点）
+            push_projected_dot(
+                &d_dot.p(),
+                &h,
+                r,
+                style.color,
+                0,
+                u32::from(style.selected),
+                &mut point_instances,
+            );
+            push_projected_dot(
+                &d_dot.q(),
+                &h,
+                r,
+                style.color,
+                0,
+                u32::from(style.selected),
+                &mut point_instances,
+            );
         }
 
         // 4. 灭线（无穷远直线）在 NDC 的系数（归一化，|(a,b)| = 1）

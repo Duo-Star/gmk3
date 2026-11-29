@@ -227,4 +227,39 @@ mod tests {
         );
         assert_eq!(Line::INF.to_string(), "Line:[0 : 0 : 1]");
     }
+
+    #[test]
+    fn point_at_param_of_round_trip() {
+        // 竖直线 x = 0：point_at(t) = (0, t)
+        let l = Line::from_f64s(-1.0, 0.0, 0.0);
+        let p = l.point_at(2.5);
+        assert_eq!(p.to_affine_f64(), Some((0.0, 2.5)));
+        assert_eq!(l.param_of(&p), 2.5);
+        // 斜线 y = x（a=-1,b=1,c=0）：方向 (1,1)
+        let l2 = Line::from_f64s(-1.0, 1.0, 0.0);
+        let p2 = l2.point_at(3.0);
+        let (ax, ay) = p2.to_affine_f64().unwrap();
+        assert!((ax - ay).abs() < 1e-12, "点应在 y=x 上");
+        assert!((l2.param_of(&p2) - 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn point_at_infinity_is_exact() {
+        let l = Line::from_f64s(-1.0, 0.0, 0.0); // x=0，方向 (0,1,0)
+        let inf = l.point_at(f64::INFINITY);
+        assert!(inf.is_at_infinity());
+        assert_eq!(inf.to_3f64()[1].signum(), 1.0, "方向为 +y");
+        // 无穷远点索引为 ±∞（精确，无精度损失）
+        assert!(l.param_of(&inf).is_infinite());
+        // 射影意义下 ±∞ 对应同一方向点（P¹ 绕回）
+        assert!(l.point_at(f64::NEG_INFINITY).approx_eq(&inf, 0.0));
+    }
+
+    #[test]
+    fn param_of_projects_off_line_point() {
+        // 点 (3, 5) 到 x=0 的垂足是 (0,5)，参数 = 5
+        let l = Line::from_f64s(-1.0, 0.0, 0.0);
+        let p = Dot::from_affine_f64(3.0, 5.0);
+        assert_eq!(l.param_of(&p), 5.0);
+    }
 }

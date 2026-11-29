@@ -188,6 +188,14 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Dot(conic(args, 0).point_at_f64(lit(args, 1), 1e-12))),
     },
     MethodDef {
+        name: "d_onl_l_f",
+        outs: &[KD],
+        ins: &[PRef(KL), PLit],
+        alias_zh: "直线上参数点",
+        alias_en: "Point on line by parameter",
+        eval: |args| one(GeoObject::Dot(line(args, 0).point_at(lit(args, 1)))),
+    },
+    MethodDef {
         name: "d_inf_l",
         outs: &[KD],
         ins: &[PRef(KL)],

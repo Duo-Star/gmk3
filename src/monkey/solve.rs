@@ -9,12 +9,14 @@
 //! （可能重合、退化或为零对象）。解算不产生错误状态——零对象
 //! （重合直线交点、重合点连线等）只是不绘制，下游构造照常进行。
 
+use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::{CanvasLabel, LabelAnchor, LabelKind};
 use crate::canvas::plotter::Plotter;
 use crate::canvas::styles::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
 use crate::monkey::method::ArgValue;
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
 use crate::monkey::{Arg, CONSTANTS, FIRST_USER_ID, GeoObject, Monkey};
+use crate::pakoo_forest::geo::{Conic, Dot};
 
 /// 单条语句的解算结果（`Monkey::solve` 后缓存，按下标与语句一一对应）。
 ///
@@ -161,7 +163,7 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
             continue;
         }
         let label = stmt.name.clone();
-        let selected = stmt.selected;
+        let selected = monkey.is_selected(stmt.id);
         let style = &stmt.style;
         match object {
             GeoObject::Dot(d) => {
@@ -189,22 +191,36 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
                 plotter.draw_conic_with(*c, conic_style(style, dark, label, selected));
             }
             GeoObject::XLine(xl) => {
-                // 交叉直线 = 两条直线（标签/选中暂不绘制）
-                let ls = line_style(style, dark, label, false);
+                // 交叉直线 = 两条直线；选中时先画光晕再画本体（同直线/曲线）
+                if selected {
+                    let mut halo = line_style(style, dark, label.clone(), false);
+                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                    halo.color[3] *= SELECTED_HALO_ALPHA;
+                    plotter.draw_line_with(xl.lm(), halo.clone());
+                    plotter.draw_line_with(xl.ln(), halo);
+                }
+                let ls = line_style(style, dark, label, selected);
                 plotter.draw_line_with(xl.lm(), ls.clone());
                 plotter.draw_line_with(xl.ln(), ls);
             }
             GeoObject::DXLine(dxl) => {
-                // 一对交叉直线 = 四条直线（标签/选中暂不绘制）
-                let ls = line_style(style, dark, label, false);
-                plotter.draw_line_with(dxl.xlm().lm(), ls.clone());
-                plotter.draw_line_with(dxl.xlm().ln(), ls.clone());
-                plotter.draw_line_with(dxl.xln().lm(), ls.clone());
-                plotter.draw_line_with(dxl.xln().ln(), ls);
+                let lines = [dxl.xlm().lm(), dxl.xlm().ln(), dxl.xln().lm(), dxl.xln().ln()];
+                if selected {
+                    let mut halo = line_style(style, dark, label.clone(), false);
+                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                    halo.color[3] *= SELECTED_HALO_ALPHA;
+                    for l in lines {
+                        plotter.draw_line_with(l, halo.clone());
+                    }
+                }
+                let ls = line_style(style, dark, label, selected);
+                for l in lines {
+                    plotter.draw_line_with(l, ls.clone());
+                }
             }
             GeoObject::Qdot(q) => {
-                // 四点形 = 四个点（标签/选中暂不绘制）
-                let ds = dot_style(style, dark, label, false);
+                // 四点形 = 四个点；选中时走选中点样式
+                let ds = dot_style(style, dark, label, selected);
                 let d1 = q.ddot_1();
                 let d2 = q.ddot_2();
                 for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
@@ -271,6 +287,153 @@ pub(crate) fn collect_labels(
     }
 }
 
+// ---------------------------------------------------------------------------
+// 命中检测：在投影后的 NDC 空间按像素各向异性计算距离（兼容 Mat33 视角变形）
+// ---------------------------------------------------------------------------
+
+/// 命中检测最大距离（像素）。
+pub(crate) const MAX_PICK_DIST_PX: f64 = 10.0;
+
+/// 点距离（像素）。投影到 NDC 无穷远（`w≈0`）的点不可选。
+fn dist_to_dot(d: &Dot, h: &Mat3F64, w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64> {
+    let p = h.mul_vec(d.to_3f64());
+    if p[2].abs() <= 1e-12 {
+        return None;
+    }
+    let nx = p[0] / p[2];
+    let ny = p[1] / p[2];
+    let dx = (nx - pos[0]) * 0.5 * w;
+    let dy = (ny - pos[1]) * 0.5 * h_px;
+    Some((dx * dx + dy * dy).sqrt())
+}
+
+/// 直线距离（像素）：NDC 系数 `a·x+b·y+c=0` 的精确垂距 + 垂足落点校验。
+fn dist_to_line(l_ndc: [f64; 3], w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64> {
+    let [a, b, c] = l_ndc;
+    let ab2 = a * a + b * b;
+    if ab2 < 1e-24 {
+        return None;
+    }
+    let v = a * pos[0] + b * pos[1] + c;
+    let den = ((2.0 * a / w).powi(2) + (2.0 * b / h_px).powi(2)).sqrt();
+    let d = v.abs() / den;
+    // 垂足须落在视口附近（屏幕外的无限延伸直线不可点中）
+    let fx = pos[0] - a * v / ab2;
+    let fy = pos[1] - b * v / ab2;
+    if fx.abs() > 1.05 || fy.abs() > 1.05 {
+        return None;
+    }
+    Some(d)
+}
+
+/// 圆锥曲线距离（像素）：与片元着色器一致的一阶距离 `|q(p)| / |grad|`。
+fn dist_to_conic(c: &Conic, h_inv: &Mat3F64, w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64> {
+    let q = c.try_to_3x3f64(1e-12)?;
+    let qn = h_inv
+        .transpose()
+        .mul_mat(&Mat3F64 { m: q })
+        .mul_mat(h_inv);
+    let x = pos[0];
+    let y = pos[1];
+    let val = qn.m[0][0] * x * x
+        + 2.0 * qn.m[0][1] * x * y
+        + qn.m[1][1] * y * y
+        + 2.0 * qn.m[0][2] * x
+        + 2.0 * qn.m[1][2] * y
+        + qn.m[2][2];
+    let gx = 2.0 * (qn.m[0][0] * x + qn.m[0][1] * y + qn.m[0][2]);
+    let gy = 2.0 * (qn.m[0][1] * x + qn.m[1][1] * y + qn.m[1][2]);
+    let den = ((gx * 2.0 / w).powi(2) + (gy * 2.0 / h_px).powi(2)).sqrt();
+    if den < 1e-12 {
+        return None;
+    }
+    Some(val.abs() / den)
+}
+
+/// 各类型到点击位置的距离（像素）；`None` = 不可选。
+fn dist_to_object(
+    o: &GeoObject,
+    h: &Mat3F64,
+    h_inv: &Mat3F64,
+    w: f64,
+    h_px: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    match o {
+        GeoObject::Dot(d) => dist_to_dot(d, h, w, h_px, pos),
+        GeoObject::Line(l) => dist_to_line(h_inv.mul_cov(l.to_3f64()), w, h_px, pos),
+        GeoObject::Conic(c) => dist_to_conic(c, h_inv, w, h_px, pos),
+        GeoObject::Ddot(dd) => min_opt(
+            dist_to_dot(&dd.p(), h, w, h_px, pos),
+            dist_to_dot(&dd.q(), h, w, h_px, pos),
+        ),
+        GeoObject::XLine(xl) => min_opt(
+            dist_to_line(h_inv.mul_cov(xl.lm().to_3f64()), w, h_px, pos),
+            dist_to_line(h_inv.mul_cov(xl.ln().to_3f64()), w, h_px, pos),
+        ),
+        GeoObject::DXLine(dxl) => {
+            let mut d = None;
+            for l in [dxl.xlm().lm(), dxl.xlm().ln(), dxl.xln().lm(), dxl.xln().ln()] {
+                d = min_opt(d, dist_to_line(h_inv.mul_cov(l.to_3f64()), w, h_px, pos));
+            }
+            d
+        }
+        GeoObject::Qdot(q) => {
+            let (d1, d2) = (q.ddot_1(), q.ddot_2());
+            let mut d = None;
+            for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
+                d = min_opt(d, dist_to_dot(&p, h, w, h_px, pos));
+            }
+            d
+        }
+    }
+}
+
+#[inline]
+fn min_opt(a: Option<f64>, b: Option<f64>) -> Option<f64> {
+    match (a, b) {
+        (Some(x), Some(y)) => Some(x.min(y)),
+        (Some(x), None) => Some(x),
+        (None, Some(y)) => Some(y),
+        (None, None) => None,
+    }
+}
+
+/// 画布命中检测：返回距离最近的对象（≤ [`MAX_PICK_DIST_PX`]，平手取文档序靠前）。
+///
+/// 跳过零对象与不可见对象；内置常量不可选（只遍历用户语句）。
+pub(crate) fn pick(
+    monkey: &Monkey,
+    plotter: &Plotter,
+    viewport_px: [f32; 2],
+    pos_ndc: [f64; 2],
+) -> Option<crate::monkey::ObjectId> {
+    if monkey.solved.len() != monkey.stmts().len() {
+        return None;
+    }
+    if viewport_px[0] <= 0.0 || viewport_px[1] <= 0.0 {
+        return None;
+    }
+    let w = f64::from(viewport_px[0]);
+    let h_px = f64::from(viewport_px[1]);
+    let aspect = w / h_px;
+    let (h, h_inv) = plotter.camera().ndc_transforms(aspect);
+
+    let mut best: Option<(f64, crate::monkey::ObjectId)> = None;
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
+        let o = &monkey.solved[i].object;
+        if o.is_zero() || !stmt.style.visible {
+            continue;
+        }
+        if let Some(d) = dist_to_object(o, &h, &h_inv, w, h_px, pos_ndc) {
+            if d <= MAX_PICK_DIST_PX && best.map_or(true, |(bd, _)| d < bd) {
+                best = Some((d, stmt.id));
+            }
+        }
+    }
+    best.map(|(_, id)| id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -287,7 +450,7 @@ mod tests {
     #[test]
     fn sample_all_defined() {
         let monkey = sample();
-        assert_eq!(monkey.solved.len(), 19);
+        assert_eq!(monkey.solved.len(), 17);
         // 解算全函数：每个语句都有解算结果，且类型与注册表输出一致
         for (i, stmt) in monkey.stmts().iter().enumerate() {
             assert_eq!(
@@ -321,15 +484,6 @@ mod tests {
         match get(9) {
             GeoObject::Ddot(got) => assert!(got.approx_eq(&dp1, 1e-12)),
             o => panic!("语句 9 应为骈点，得到 {o:?}"),
-        }
-        // 多输出：s1/s2 = dp1 的两个点
-        match get(17) {
-            GeoObject::Dot(got) => assert!(got.approx_eq(&dp1.p(), 1e-12)),
-            o => panic!("语句 17 应为点，得到 {o:?}"),
-        }
-        match get(18) {
-            GeoObject::Dot(got) => assert!(got.approx_eq(&dp1.q(), 1e-12)),
-            o => panic!("语句 18 应为点，得到 {o:?}"),
         }
     }
 
@@ -462,16 +616,17 @@ mod tests {
     }
 
     #[test]
-    fn selected_stored_on_stmt_not_in_dsl() {
+    fn selected_stored_in_selection_not_in_dsl() {
         let mut monkey = Monkey::from_dsl("a: d_xy_f_f 1 1\n").expect("解析成功");
-        assert!(!monkey.stmts()[0].selected, "导入后选中态应复位");
+        assert!(!monkey.is_selected(ObjectId(5)), "导入后无选中");
         monkey.select(monkey.id_of("a").unwrap());
-        assert!(monkey.stmts()[0].selected);
+        assert!(monkey.is_selected(ObjectId(5)));
         assert_eq!(monkey.selected_id(), Some(ObjectId(5)));
         let text = monkey.export_dsl();
         assert!(!text.contains("selected"), "selected 不进 DSL：{text}");
+        // 再次导入：选中态复位
         let again = Monkey::from_dsl(&text).expect("往返解析成功");
-        assert!(!again.stmts()[0].selected);
+        assert!(again.selection().is_empty());
     }
 
     #[test]
@@ -560,7 +715,8 @@ mod tests {
     }
 
     #[test]
-    fn selected_compound_has_no_halo() {
+    fn selected_compound_draws_halo() {
+        // 选中交叉直线：每条线先画光晕再画本体（共 4 条）
         let mut monkey = Monkey::from_dsl(
             "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\ne: d_xy_f_f 5 5\nt: x_tangent_d_c e c\n",
         )
@@ -570,7 +726,25 @@ mod tests {
         assert_eq!(monkey.selected_id(), Some(ObjectId(9)));
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
-        assert_eq!(plotter.lines().0.len(), 2, "选中复合类型不画光晕");
+        let (lines, styles) = plotter.lines();
+        assert_eq!(lines.len(), 4, "选中交叉直线先光晕后本体");
+        // 前两条是光晕（更宽更淡）
+        assert!(styles[0].width_px > styles[2].width_px);
+        assert!(styles[0].color[3] < styles[2].color[3]);
+    }
+
+    #[test]
+    fn selected_ddot_marks_both_points() {
+        let mut monkey =
+            Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\ndd: dd_ins_c_l c f\n")
+                .expect("解析成功");
+        monkey.solve();
+        monkey.select(monkey.id_of("dd").unwrap());
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        let (_, ddot_styles) = plotter.d_dots();
+        assert_eq!(ddot_styles.len(), 1);
+        assert!(ddot_styles[0].selected, "骈点选中态传入绘制");
     }
 
     #[test]
@@ -591,6 +765,98 @@ mod tests {
         assert!(out.contains("s1 s2 : d_d_ins_c_l c f\n"), "{out}");
         let m2 = Monkey::from_dsl(&out).expect("再解析成功");
         assert_eq!(m1.stmts(), m2.stmts());
+    }
+
+    // ------------------------------------------------------------------
+    // 命中检测
+    // ------------------------------------------------------------------
+
+    /// 默认相机（center=(0,0), half_height=4, viewport 800x600）下世界点 → NDC。
+    fn ndc_of(x: f64, y: f64) -> [f64; 2] {
+        let aspect = 800.0 / 600.0;
+        [x / (4.0 * aspect), y / 4.0]
+    }
+
+    #[test]
+    fn pick_hits_nearest_dot() {
+        let mut m = Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 5 5\n").unwrap();
+        m.solve();
+        let plotter = Plotter::new();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(1.0, 1.0)), Some(ObjectId(5)));
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(5.0, 5.0)), Some(ObjectId(6)));
+    }
+
+    #[test]
+    fn pick_hits_line() {
+        // 竖直线 x=0（过 (0,0),(0,4)）。点击 (0,2) 距离线为 0，距离两点各 2。
+        let mut m = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 4\nl: l_join_d_d a b\n").unwrap();
+        m.solve();
+        let plotter = Plotter::new();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(7)));
+    }
+
+    #[test]
+    fn pick_hits_conic() {
+        // 圆 center=(0,0) r=2。点击 (0,2) 在圆上：距离 c=0，o=2，p≈2.8 → 选 c
+        let mut m = Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 2 0\nc: c_circle_cp_d_d o p\n").unwrap();
+        m.solve();
+        let plotter = Plotter::new();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(7)));
+    }
+
+    #[test]
+    fn pick_none_when_all_beyond_threshold() {
+        let mut m = Monkey::from_dsl("a: d_xy_f_f 0 0\n").unwrap();
+        m.solve();
+        let plotter = Plotter::new();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(100.0, 100.0)), None);
+    }
+
+    #[test]
+    fn pick_point_at_infinity_under_tilt() {
+        // 倾斜视角下，无穷远点投影到有限 NDC，应可被命中
+        let mut m =
+            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 1\nl: l_join_d_d a b\ninf: d_inf_l l\n")
+                .unwrap();
+        m.solve();
+        // 隐藏直线（其影像与无穷远点重合，避免遮挡）
+        let mut hidden = crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Line);
+        hidden.visible = false;
+        m.set_style(m.id_of("l").unwrap(), hidden).unwrap();
+        let mut plotter = Plotter::new();
+        // 沿 y 方向倾斜（FRONT_VIEW），使 y 方向无穷远点进入画面
+        plotter.camera_mut().proj_matrix = Mat3F64::FRONT_VIEW;
+        let aspect = 800.0 / 600.0;
+        let (h, _) = plotter.camera().ndc_transforms(aspect);
+        let inf_id = m.id_of("inf").unwrap();
+        let GeoObject::Dot(d) = m.value_of(inf_id).unwrap() else {
+            panic!("inf 应为点");
+        };
+        let p = h.mul_vec(d.to_3f64());
+        let ndc = [p[0] / p[2], p[1] / p[2]];
+        assert!(
+            ndc[0].is_finite() && ndc[1].is_finite() && ndc[0].abs() <= 1.2 && ndc[1].abs() <= 1.2,
+            "无穷远点倾斜后应可见：{ndc:?}"
+        );
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc), Some(inf_id));
+    }
+
+    #[test]
+    fn pick_ddot_selects_whole_pair() {
+        // 圆∩x轴 = (±2,0)。隐藏源对象后点击 (-2,0) 命中骈点（点一个点选中整个骈点）
+        let mut m = Monkey::from_dsl(
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 2 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\ndd: dd_ins_c_l c f\n",
+        )
+        .unwrap();
+        m.solve();
+        let mut hidden_c = crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Conic);
+        hidden_c.visible = false;
+        m.set_style(m.id_of("c").unwrap(), hidden_c).unwrap();
+        let mut hidden_l = crate::monkey::theme::StyleSpec::default_for(crate::monkey::GeoKind::Line);
+        hidden_l.visible = false;
+        m.set_style(m.id_of("f").unwrap(), hidden_l).unwrap();
+        let plotter = Plotter::new();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(-2.0, 0.0)), Some(ObjectId(9)));
     }
 
     #[test]

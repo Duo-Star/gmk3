@@ -377,19 +377,20 @@ mod tests {
     #[test]
     fn sample_parses_all_statements() {
         let program = parse(SAMPLE).expect("样例应解析成功");
-        assert_eq!(program.stmts().len(), 19);
+        assert_eq!(program.stmts().len(), 17);
 
         // p1 自由点
         assert_eq!(program.stmts()[0].name, "p1");
         assert_eq!(program.stmts()[0].method.def().name, "d_xy_f_f");
         assert_eq!(program.stmts()[0].args, vec![Arg::Lit(5.0), Arg::Lit(4.0)]);
 
-        // c0 共轭椭圆：引用 p1 p2 p3（ID 5/6/7）
+        // c0 共轭椭圆：引用 p1 p2 p3（ID 5/6/7）+ 颜色 ube
         assert_eq!(program.stmts()[3].method.def().name, "c_conic_cde_d_d_d");
         assert_eq!(
             program.stmts()[3].args,
             vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(6)), Arg::Id(ObjectId(7))]
         );
+        assert_eq!(program.stmts()[3].style.color, Palette::Ube);
 
         // dp1 曲线与直线交点：c0=8, f=12
         assert_eq!(program.stmts()[9].method.def().name, "dd_ins_c_l");
@@ -411,17 +412,6 @@ mod tests {
             program.stmts()[15].args,
             vec![Arg::Id(ObjectId(14)), Arg::Id(ObjectId(15))]
         );
-
-        // 多输出：s1 s2 是 d_d_ins_c_l 的两个输出
-        assert_eq!(program.stmts()[17].name, "s1");
-        assert_eq!(program.stmts()[17].method.def().name, "d_d_ins_c_l");
-        assert_eq!(program.stmts()[17].out_index, 0);
-        assert_eq!(program.stmts()[18].name, "s2");
-        assert_eq!(program.stmts()[18].out_index, 1);
-        assert_eq!(
-            program.stmts()[18].args,
-            vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(12))]
-        );
     }
 
     #[test]
@@ -439,11 +429,10 @@ mod tests {
         let text = emit(&parse(SAMPLE).unwrap());
         assert!(text.starts_with("// gmk3 0.0.5\n"));
         assert!(text.contains("p1 : d_xy_f_f 5 4\n"));
-        assert!(text.contains("c0 : c_conic_cde_d_d_d p1 p2 p3\n"));
-        assert!(text.contains("xl1 : x_polar_c_dd c0 dp1\n"));
+        assert!(text.contains("c0 : c_conic_cde_d_d_d p1 p2 p3 # ube\n"));
+        assert!(text.contains("xl1 : x_polar_c_dd c0 dp1 # red\n"));
         assert!(text.contains("qp : qd_dd2_dd_dd dp1 dp2\n"));
-        // 多输出合成一行
-        assert!(text.contains("s1 s2 : d_d_ins_c_l c0 f\n"));
+        assert!(text.contains("tl : l_deriv_qd qp # sun\n"));
     }
 
     #[test]

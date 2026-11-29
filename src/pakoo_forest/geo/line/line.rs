@@ -218,6 +218,45 @@ impl Line {
         Dot::new(self.y(), -self.x(), Complex::ZERO)
     }
 
+    /// 直线上按参数取点：射影线性参数化 `P(t) = P0 + t·D`。
+    ///
+    /// - 基准点 `P0` 为原点到直线的垂足 `(−ac : −bc : a²+b²)`；
+    /// - 方向 `D = inf_point() = (b : −a : 0)`；
+    /// - `t` 为有限值 → 有限点；`t = ±∞` → 方向无穷远点 `D`（精确，无精度损失）。
+    ///
+    /// 无穷远直线（`a = b = 0`）无意义，返回零方向点。
+    #[inline]
+    #[must_use]
+    pub fn point_at(&self, t: f64) -> Dot {
+        let [a, b, c] = self.to_3f64();
+        if t.is_infinite() {
+            return self.inf_point();
+        }
+        Dot::from_f64s(-a * c + t * b, -b * c - t * a, a * a + b * b)
+    }
+
+    /// 反求直线上一点的参数（对不在线上的点返回其垂足投影对应的参数）。
+    ///
+    /// 与 [`Line::point_at`] 互为逆（在线上时精确）：仿射参数 `t = b·x − a·y`。
+    /// 无穷远点返回 `±∞`（符号按方向）；无穷远直线返回 `NaN`。
+    #[inline]
+    pub fn param_of(&self, p: &Dot) -> f64 {
+        let [a, b, _] = self.to_3f64();
+        let z = a * a + b * b;
+        if z.abs() <= 1e-12 {
+            return f64::NAN;
+        }
+        let Some([px, py, pz]) = p.try_to_3f64(1e-12) else {
+            return f64::NAN;
+        };
+        if pz.abs() <= 1e-12 {
+            // 无穷远点：按方向定符号
+            let s = px * b - py * a;
+            return if s >= 0.0 { f64::INFINITY } else { f64::NEG_INFINITY };
+        }
+        b * (px / pz) - a * (py / pz)
+    }
+
     /// 两条直线平行 ⇔ 与无穷远直线交于同一点（叉积的 `z` 分量为零）。
     /// `eps = 0` 时精确判定。
     #[inline]

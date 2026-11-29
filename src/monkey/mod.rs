@@ -88,8 +88,6 @@ pub struct Stmt {
     pub args: Vec<Arg>,
     /// 绘图属性（可序列化，进 `.gmk`）。
     pub style: theme::StyleSpec,
-    /// 选中态：运行时 UI 状态，**不进 `.gmk`**（导入时复位为 `false`）。
-    pub selected: bool,
     /// 该方法第几个输出（多输出方法时 0 起；单输出恒为 0）。
     pub out_index: u16,
 }
@@ -232,6 +230,9 @@ pub struct Monkey {
     next_id: u64,
     /// 解算缓存（`solve` 后与 `stmts` 等长；帧内查询用）。
     solved: Vec<Solved>,
+    /// 有序选中列表（运行时 UI 状态，**不进 `.gmk`**）：空闲态通常单元素，
+    /// 构造流程可多选并保持点击次序。首元素为「主对象」。
+    selection: Vec<ObjectId>,
 }
 
 impl Default for Monkey {
@@ -252,6 +253,7 @@ impl Monkey {
             names,
             next_id: FIRST_USER_ID,
             solved: Vec::new(),
+            selection: Vec::new(),
         }
     }
 
@@ -307,6 +309,19 @@ impl Monkey {
         out: &mut Vec<crate::canvas::labels::CanvasLabel>,
     ) {
         solve::collect_labels(self, plotter, viewport_px, dark, out);
+    }
+
+    /// 画布命中检测：返回距离点击位置最近的对象（全部超出阈值则 `None`）。
+    ///
+    /// 距离在投影后的 NDC 空间按像素各向异性精确计算，天然兼容 `Mat33` 视角变形；
+    /// 跳过零对象与不可见对象，内置常量不可选，平手取文档序靠前者。
+    pub fn pick(
+        &self,
+        plotter: &crate::canvas::plotter::Plotter,
+        viewport_px: [f32; 2],
+        pos_ndc: [f64; 2],
+    ) -> Option<ObjectId> {
+        solve::pick(self, plotter, viewport_px, pos_ndc)
     }
 
     // ------------------------------------------------------------------
@@ -446,7 +461,6 @@ impl Monkey {
             method,
             args,
             style,
-            selected: false,
             out_index,
         });
         Ok(id)
@@ -619,26 +633,49 @@ impl Monkey {
     }
 
     // ------------------------------------------------------------------
-    // 选中态（单选不变量：每时每刻最多一个选中）
+    // 选中态：有序选中列表（运行时 UI 状态，不进 `.gmk`）
     // ------------------------------------------------------------------
 
-    /// 选中对象（清掉旧选中）。内置常量/不存在的 ID 相当于清空选中。
+    /// 是否被选中。
+    pub fn is_selected(&self, id: ObjectId) -> bool {
+        self.selection.contains(&id)
+    }
+
+    /// 整体替换选中列表。
+    pub fn set_selection(&mut self, ids: Vec<ObjectId>) {
+        self.selection = ids;
+    }
+
+    /// 清空后单选（空闲态点击对象）。
     pub fn select(&mut self, id: ObjectId) {
-        for stmt in &mut self.stmts {
-            stmt.selected = stmt.id == id;
+        self.selection = vec![id];
+    }
+
+    /// 追加选中（构造流程选参；去重）。
+    pub fn select_add(&mut self, id: ObjectId) {
+        if !self.selection.contains(&id) {
+            self.selection.push(id);
         }
     }
 
-    /// 清空选中。
+    /// 移除选中。
+    pub fn select_remove(&mut self, id: ObjectId) {
+        self.selection.retain(|&x| x != id);
+    }
+
+    /// 清空选中（点击空白处）。
     pub fn select_none(&mut self) {
-        for stmt in &mut self.stmts {
-            stmt.selected = false;
-        }
+        self.selection.clear();
     }
 
-    /// 当前选中的对象。
+    /// 有序选中列表。
+    pub fn selection(&self) -> &[ObjectId] {
+        &self.selection
+    }
+
+    /// 主选中对象（首元素；无选中为 `None`）。
     pub fn selected_id(&self) -> Option<ObjectId> {
-        self.stmts.iter().find(|s| s.selected).map(|s| s.id)
+        self.selection.first().copied()
     }
 
     // ------------------------------------------------------------------
@@ -873,15 +910,25 @@ mod tests {
     }
 
     #[test]
-    fn select_single_invariant() {
+    fn select_ordered_list_invariant() {
         let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\n");
         m.select(ObjectId(5));
+        assert_eq!(m.selection(), &[ObjectId(5)]);
         assert_eq!(m.selected_id(), Some(ObjectId(5)));
-        assert!(m.stmts()[0].selected && !m.stmts()[1].selected);
-        m.select(ObjectId(6));
-        assert_eq!(m.selected_id(), Some(ObjectId(6)));
-        assert!(!m.stmts()[0].selected && m.stmts()[1].selected);
+        assert!(m.is_selected(ObjectId(5)));
+        // 构造流程多选（保序、去重）
+        m.select_add(ObjectId(6));
+        m.select_add(ObjectId(5));
+        assert_eq!(m.selection(), &[ObjectId(5), ObjectId(6)]);
+        assert_eq!(m.selected_id(), Some(ObjectId(5)), "首元素为主对象");
+        m.select_remove(ObjectId(5));
+        assert_eq!(m.selection(), &[ObjectId(6)]);
         m.select_none();
+        assert!(m.selection().is_empty());
         assert_eq!(m.selected_id(), None);
+        assert!(!m.is_selected(ObjectId(6)));
+        // 整体替换
+        m.set_selection(vec![ObjectId(5), ObjectId(6)]);
+        assert_eq!(m.selection(), &[ObjectId(5), ObjectId(6)]);
     }
 }

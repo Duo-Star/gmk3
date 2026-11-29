@@ -5,7 +5,9 @@ use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::gmk3_app::widgets::{custom_rounded_square_button, draw_canvas_labels, draw_tab_icon, MobileTab};
-use crate::monkey::Monkey;
+use crate::monkey::theme::{Palette, Shape};
+use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
+use crate::pakoo_forest::geo::{Conic, Dot};
 use eframe::{egui, egui_wgpu};
 use egui::{Color32, CornerRadius, Sense, Stroke, pos2, vec2};
 
@@ -23,6 +25,48 @@ struct PerfLog {
     solve_ms: f64,
 }
 
+/// 拖拽语义。
+enum DragMode {
+    /// 自由点：改其全部字面量实参（世界坐标）。
+    Free,
+    /// 参数点：改其字面量实参（沿所引用的直线/曲线滑动求参数）。
+    Param { lit_slot: usize, ref_id: ObjectId },
+}
+
+/// 拖拽中的对象。
+struct DragState {
+    id: ObjectId,
+    mode: DragMode,
+}
+
+/// 在圆锥曲线上求离 `target` 最近点的参数（从 `t0` 出发做牛顿迭代，最小化平方距离）。
+fn conic_param_at(c: Conic, target: (f64, f64), t0: f64) -> f64 {
+    let mut t = if t0.is_finite() { t0 } else { 0.0 };
+    for _ in 0..8 {
+        let val = |tt: f64| -> f64 {
+            match c.point_at_f64(tt, 1e-12).to_affine_f64() {
+                Some((ax, ay)) => (ax - target.0).powi(2) + (ay - target.1).powi(2),
+                None => f64::INFINITY,
+            }
+        };
+        let h = 1e-4;
+        let fp = val(t + h);
+        let fm = val(t - h);
+        let f0 = val(t);
+        let df = (fp - fm) / (2.0 * h);
+        let d2f = (fp - 2.0 * f0 + fm) / (h * h);
+        if d2f.abs() < 1e-12 {
+            break;
+        }
+        let nt = t - df / d2f;
+        if !nt.is_finite() {
+            break;
+        }
+        t = nt;
+    }
+    t
+}
+
 pub struct Gmk3App {
     pub plotter: Plotter,
     /// 中间表示（Monkey）：几何构造的单一事实源（每帧解算并绘制）
@@ -34,6 +78,10 @@ pub struct Gmk3App {
     time_sec: f64,
     /// 交换左右键（交互配置）：开启后桌面端左右键职责互换、触屏单指变为倾斜视角
     swap_buttons: bool,
+    /// 拖拽自由点/参数点时吸附主网格（交互配置，默认开）
+    snap_to_grid: bool,
+    /// 拖拽中的对象（自由点/参数点）
+    drag: Option<DragState>,
     canvas_labels: Vec<CanvasLabel>,
     was_multi_touch: bool,
     mobile_active_tab: Option<MobileTab>,
@@ -81,6 +129,8 @@ impl Gmk3App {
             paused_t: 0.0,
             time_sec: 0.0,
             swap_buttons: false,
+            snap_to_grid: true,
+            drag: None,
             canvas_labels: Vec::with_capacity(48),
             was_multi_touch: false,
             mobile_active_tab: None,
@@ -106,6 +156,108 @@ impl Gmk3App {
         } else {
             self.start_time.elapsed().as_secs_f64()
         };
+    }
+
+    /// NDC → 世界仿射坐标（`h_inv` 变换）。
+    fn world_of(&self, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
+        let (_, h_inv) = self.plotter.camera().ndc_transforms(aspect);
+        let w = h_inv.mul_vec([ndc[0], ndc[1], 1.0]);
+        if w[2].abs() <= 1e-12 {
+            return None;
+        }
+        Some((w[0] / w[2], w[1] / w[2]))
+    }
+
+    /// 尝试在 `ndc` 处开始拖拽对象；命中可拖点则进入拖拽模式并返回 `true`。
+    fn try_start_drag(&mut self, ndc: [f64; 2], viewport_px: [f32; 2]) -> bool {
+        let Some(id) = self.monkey.pick(&self.plotter, viewport_px, ndc) else {
+            return false;
+        };
+        let Some(stmt) = self.monkey.stmt_of(id) else {
+            return false;
+        };
+        if stmt.style.draggable != Some(true) || self.monkey.kind_of(id) != Some(GeoKind::Dot) {
+            return false;
+        }
+        let lit_slots: Vec<usize> = stmt
+            .args
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| matches!(a, Arg::Lit(_)))
+            .map(|(i, _)| i)
+            .collect();
+        let ref_slots: Vec<(usize, ObjectId)> = stmt
+            .args
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| match a {
+                Arg::Id(rid) => Some((i, *rid)),
+                _ => None,
+            })
+            .collect();
+
+        let mode = if lit_slots.len() == stmt.args.len() {
+            // 全字面量实参：自由点
+            DragMode::Free
+        } else if lit_slots.len() == 1 && ref_slots.len() == 1 {
+            // 1 字面量 + 1 引用（直线/曲线）：参数点（沿对象滑动）
+            let (_, rid) = ref_slots[0];
+            match self.monkey.value_of(rid) {
+                Some(GeoObject::Line(_)) | Some(GeoObject::Conic(_)) => DragMode::Param {
+                    lit_slot: lit_slots[0],
+                    ref_id: rid,
+                },
+                _ => return false,
+            }
+        } else {
+            return false;
+        };
+        self.drag = Some(DragState { id, mode });
+        true
+    }
+
+    /// 拖拽进行中：按语义改中间表示里的字面量实参（下帧解算自动反映）。
+    fn update_drag(&mut self, ndc: [f64; 2], viewport_px: [f32; 2]) {
+        let Some(drag) = self.drag.as_ref() else {
+            return;
+        };
+        let id = drag.id;
+        let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
+        let Some((mut wx, mut wy)) = self.world_of(ndc, aspect) else {
+            return;
+        };
+        if self.snap_to_grid {
+            let step = self.plotter.major_grid_step(aspect, viewport_px);
+            wx = (wx / step).round() * step;
+            wy = (wy / step).round() * step;
+        }
+
+        match drag.mode {
+            DragMode::Free => {
+                let _ = self.monkey.set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
+            }
+            DragMode::Param { lit_slot, ref_id } => {
+                let t0 = match self
+                    .monkey
+                    .stmt_of(id)
+                    .and_then(|s| s.args.get(lit_slot))
+                {
+                    Some(Arg::Lit(x)) => *x,
+                    _ => 0.0,
+                };
+                let t = match self.monkey.value_of(ref_id) {
+                    Some(GeoObject::Line(l)) => l.param_of(&Dot::from_affine_f64(wx, wy)),
+                    Some(GeoObject::Conic(c)) => conic_param_at(*c, (wx, wy), t0),
+                    _ => return,
+                };
+                if !t.is_finite() {
+                    return;
+                }
+                let mut args = self.monkey.stmt_of(id).unwrap().args.clone();
+                args[lit_slot] = Arg::Lit(t);
+                let _ = self.monkey.set_args(id, args);
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -146,11 +298,75 @@ impl Gmk3App {
         });
     }
 
-    /// 3. 右侧内层：属性栏
+    /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
     fn draw_properties_panel(&mut self, ui: &mut egui::Ui) {
         ui.heading("属性栏");
         ui.separator();
+        if let Some(id) = self.monkey.selected_id() {
+            self.draw_selected_properties(ui, id);
+        } else {
+            self.draw_canvas_properties(ui);
+        }
+    }
 
+    /// 选中对象的属性（名字 / 序号 / 类型 + 样式编辑器）。
+    fn draw_selected_properties(&mut self, ui: &mut egui::Ui, id: ObjectId) {
+        let Some(stmt) = self.monkey.stmt_of(id) else {
+            self.monkey.select_none();
+            return;
+        };
+        let kind = self.monkey.kind_of(id).unwrap();
+        let style = *self.monkey.style_of(id).unwrap();
+
+        ui.label(format!("名字: {}", stmt.name));
+        ui.label(format!("序号: {}", id.0 - FIRST_USER_ID + 1));
+        ui.label(format!("类型: {}", kind.cn()));
+        ui.separator();
+
+        let mut s = style;
+        // 颜色
+        egui::ComboBox::from_id_salt("obj_color")
+            .selected_text(s.color.token())
+            .show_ui(ui, |ui| {
+                for p in [
+                    Palette::Atom, Palette::Red, Palette::Sun, Palette::Amber, Palette::Ube,
+                    Palette::Cyan, Palette::Forest, Palette::Navy, Palette::Sky, Palette::Witch,
+                ] {
+                    ui.selectable_value(&mut s.color, p, p.token());
+                }
+            });
+        // 形状
+        egui::ComboBox::from_id_salt("obj_shape")
+            .selected_text(s.shape.token())
+            .show_ui(ui, |ui| {
+                for sh in [Shape::Solid, Shape::Dashed, Shape::Dotted, Shape::Hollow] {
+                    ui.selectable_value(&mut s.shape, sh, sh.token());
+                }
+            });
+        // 粗细
+        ui.add(egui::Slider::new(&mut s.width, 0.2..=6.0).text("粗细"));
+        // 复选框
+        ui.checkbox(&mut s.visible, "显示");
+        ui.checkbox(&mut s.label_visible, "显示标签");
+        if matches!(kind, GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot) {
+            let mut d = s.draggable.unwrap_or(true);
+            ui.checkbox(&mut d, "可拖动");
+            s.draggable = Some(d);
+        }
+
+        if s != style {
+            let _ = self.monkey.set_style(id, s);
+        }
+
+        ui.separator();
+        if ui.button("删除").clicked() {
+            let _ = self.monkey.remove(id);
+            self.monkey.select_none();
+        }
+    }
+
+    /// 全局画布设置（无选中时）。
+    fn draw_canvas_properties(&mut self, ui: &mut egui::Ui) {
         // ---- 显示 ----
         ui.label("显示");
         egui::ComboBox::from_id_salt("grid_mode_combo")
@@ -168,6 +384,7 @@ impl Gmk3App {
         // ---- 交互 ----
         ui.label("交互");
         ui.checkbox(&mut self.swap_buttons, "交换左右键");
+        ui.checkbox(&mut self.snap_to_grid, "吸附主网格");
         ui.separator();
 
         // ---- 视角矩阵 ----
@@ -460,6 +677,9 @@ impl Gmk3App {
         let pointer_blocked = blocking_rect
             .is_some_and(|r| ui.input(|i| i.pointer.latest_pos().is_some_and(|p| r.contains(p))));
 
+        let ppp = ui.ctx().pixels_per_point();
+        let viewport_px = [canvas_rect.width() * ppp, canvas_rect.height() * ppp];
+
         // 1. 移动端多指手势（双指捏合缩放 + 双指拖动平移）
         let multi_touch = ui.input(|i| i.multi_touch());
         let multi_touch_active = match multi_touch {
@@ -491,7 +711,33 @@ impl Gmk3App {
             _ => false,
         };
 
-        // 2. 双击倾斜键：视角矩阵插值动画复位（回到仿射视角）
+        // 2. 点击选中 / 拖拽对象（在视角操作之前处理；拖拽点时屏蔽平移/倾斜）
+        if !multi_touch_active && !pointer_blocked {
+            if response.clicked_by(egui::PointerButton::Primary) {
+                if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
+                    match self.monkey.pick(&self.plotter, viewport_px, ndc) {
+                        Some(id) => self.monkey.select(id),
+                        None => self.monkey.select_none(),
+                    }
+                }
+            }
+            if response.drag_started_by(egui::PointerButton::Primary) {
+                if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
+                    let _ = self.try_start_drag(ndc, viewport_px);
+                }
+            }
+            if self.drag.is_some() && response.dragged_by(egui::PointerButton::Primary) {
+                if let Some(pos) = response.interact_pointer_pos() {
+                    let ndc = pos_to_ndc(pos);
+                    self.update_drag(ndc, viewport_px);
+                }
+            }
+            if response.drag_stopped_by(egui::PointerButton::Primary) {
+                self.drag = None;
+            }
+        }
+
+        // 3. 双击倾斜键：视角矩阵插值动画复位（回到仿射视角）
         //    交换左右键后为左键双击；触屏时 egui 把触摸映射为主键，
         //    因此交换后触屏双击（双点）即复位。
         let (pan_btn, tilt_btn) = if self.swap_buttons {
@@ -502,8 +748,12 @@ impl Gmk3App {
         if !multi_touch_active && !pointer_blocked && response.double_clicked_by(tilt_btn) {
             self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
         }
-        // 3. 拖动倾斜键：转动射影视角（直接更新 proj_matrix，并取消进行中的动画）
-        else if !multi_touch_active && !pointer_blocked && response.dragged_by(tilt_btn) {
+        // 4. 拖动倾斜键：转动射影视角（直接更新 proj_matrix，并取消进行中的动画）
+        else if !multi_touch_active
+            && !pointer_blocked
+            && self.drag.is_none()
+            && response.dragged_by(tilt_btn)
+        {
             self.plotter.cancel_proj_anim();
             let delta = response.drag_delta();
             let dx_ndc = (2.6 * delta.x / (0.5 * canvas_rect.width())) as f64;
@@ -512,10 +762,11 @@ impl Gmk3App {
                 .camera_mut()
                 .tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect);
         }
-        // 4. 拖动平移键 / 中键：平移画布（屏蔽双指期间及刚抬起一指的过渡帧）
+        // 5. 拖动平移键 / 中键：平移画布（屏蔽双指期间及刚抬起一指的过渡帧）
         else if !multi_touch_active
             && !self.was_multi_touch
             && !pointer_blocked
+            && self.drag.is_none()
             && (response.dragged_by(pan_btn) || response.dragged_by(egui::PointerButton::Middle))
         {
             let delta = response.drag_delta();
@@ -528,7 +779,7 @@ impl Gmk3App {
 
         self.was_multi_touch = multi_touch_active;
 
-        // 5. 桌面端滚轮 / 笔记本触控板缩放（以光标为中心）
+        // 6. 桌面端滚轮 / 笔记本触控板缩放（以光标为中心）
         if !multi_touch_active && !pointer_blocked && response.hovered() {
             let (scroll_y, pinch_zoom, hover_pos) = ui.input(|i| {
                 (
@@ -582,8 +833,6 @@ impl Gmk3App {
             ),
         );
 
-        let ppp = ui.ctx().pixels_per_point();
-        let viewport_px = [canvas_rect.width() * ppp, canvas_rect.height() * ppp];
         let draw_data = self.plotter.prepare_draw_data(viewport_px, ppp);
         self.plotter
             .prepare_labels_into(viewport_px, ppp, &mut self.canvas_labels);
