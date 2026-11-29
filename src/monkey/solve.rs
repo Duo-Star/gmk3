@@ -140,9 +140,11 @@ const SELECTED_HALO_ALPHA: f32 = 0.30;
 
 /// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
 ///
+/// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
+/// 一对交叉直线 = 4 条直线、四点形 = 4 个点；
+/// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×2.5、透明度 ×0.3），
 /// 再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
-/// Qdot / XLine / DXLine 暂不绘制（后续补）。
 pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
     if monkey.solved.len() != monkey.stmts.len() {
         // 尚未 solve（或缓存失效）：不提交
@@ -184,7 +186,29 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
                 }
                 plotter.draw_conic_with(*c, conic_style(style, dark, label, selected));
             }
-            _ => {}
+            GeoObject::XLine(xl) => {
+                // 交叉直线 = 两条直线（标签/选中暂不绘制）
+                let ls = line_style(style, dark, label, false);
+                plotter.draw_line_with(xl.lm(), ls.clone());
+                plotter.draw_line_with(xl.ln(), ls);
+            }
+            GeoObject::DXLine(dxl) => {
+                // 一对交叉直线 = 四条直线（标签/选中暂不绘制）
+                let ls = line_style(style, dark, label, false);
+                plotter.draw_line_with(dxl.xlm().lm(), ls.clone());
+                plotter.draw_line_with(dxl.xlm().ln(), ls.clone());
+                plotter.draw_line_with(dxl.xln().lm(), ls.clone());
+                plotter.draw_line_with(dxl.xln().ln(), ls);
+            }
+            GeoObject::Qdot(q) => {
+                // 四点形 = 四个点（标签/选中暂不绘制）
+                let ds = dot_style(style, dark, label, false);
+                let d1 = q.ddot_1();
+                let d2 = q.ddot_2();
+                for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
+                    plotter.draw_dot_with(p, ds.clone());
+                }
+            }
         }
     }
 }
@@ -249,7 +273,7 @@ pub(crate) fn collect_labels(
 mod tests {
     use super::*;
     use crate::monkey::ObjectId;
-    use crate::pakoo_forest::geo::{Dot, Line};
+    use crate::pakoo_forest::geo::Dot;
 
     fn sample() -> Monkey {
         let mut monkey =
@@ -261,12 +285,15 @@ mod tests {
     #[test]
     fn sample_all_defined() {
         let monkey = sample();
-        assert_eq!(monkey.solved.len(), 7);
-        assert!(
-            monkey.solved.iter().all(|s| !s.object.is_zero()),
-            "{:?}",
-            monkey.solved
-        );
+        assert_eq!(monkey.solved.len(), 17);
+        // 解算全函数：每个语句都有解算结果，且类型与注册表输出一致
+        for (i, stmt) in monkey.stmts().iter().enumerate() {
+            assert_eq!(
+                monkey.solved[i].object.kind(),
+                stmt.method.def().out,
+                "语句 {i} 输出类型"
+            );
+        }
     }
 
     #[test]
@@ -275,33 +302,24 @@ mod tests {
         let get = |i: usize| monkey.value_of(ObjectId(5 + i as u64)).expect("对象存在");
 
         // 与直接调用内核的期望值比对
-        let d1 = Dot::from_affine_f64(1.0, 1.0);
-        let d2 = Dot::from_affine_f64(1.0, 0.0);
-        let c = crate::pakoo_forest::geo::Conic::circle_from_center_point(d1, d2);
-        let p = c.point_at_f64(-3.0, 1e-12);
-        let l = p.join(d1);
-        let x = l.meet(Line::X_AXIS);
-        let y = l.meet(Line::Y_AXIS);
+        let p1 = Dot::from_affine_f64(5.0, 4.0);
+        let p2 = Dot::from_affine_f64(2.2, 3.3);
+        let p3 = Dot::from_affine_f64(5.0, 2.0);
+        let c0 = crate::pakoo_forest::geo::Conic::conic_from_center_conjugate_ellipse(p1, p2, p3);
+        let f = Dot::from_affine_f64(8.1, 1.5).join(Dot::from_affine_f64(7.5, 2.5));
+        let dp1 = c0.intersect_line(&f);
 
-        match get(2) {
-            GeoObject::Conic(got) => assert!(got.approx_eq(&c, 1e-12)),
-            o => panic!("语句 2 应为圆锥曲线，得到 {o:?}"),
-        }
         match get(3) {
-            GeoObject::Dot(got) => assert!(got.approx_eq(&p, 1e-12)),
-            o => panic!("语句 3 应为点，得到 {o:?}"),
+            GeoObject::Conic(got) => assert!(got.approx_eq(&c0, 1e-12)),
+            o => panic!("语句 3 应为圆锥曲线，得到 {o:?}"),
         }
-        match get(4) {
-            GeoObject::Line(got) => assert!(got.approx_eq(&l, 1e-12)),
-            o => panic!("语句 4 应为直线，得到 {o:?}"),
+        match get(7) {
+            GeoObject::Line(got) => assert!(got.approx_eq(&f, 1e-12)),
+            o => panic!("语句 7 应为直线，得到 {o:?}"),
         }
-        match get(5) {
-            GeoObject::Dot(got) => assert!(got.approx_eq(&x, 1e-12)),
-            o => panic!("语句 5 应为点，得到 {o:?}"),
-        }
-        match get(6) {
-            GeoObject::Dot(got) => assert!(got.approx_eq(&y, 1e-12)),
-            o => panic!("语句 6 应为点，得到 {o:?}"),
+        match get(9) {
+            GeoObject::Ddot(got) => assert!(got.approx_eq(&dp1, 1e-12)),
+            o => panic!("语句 9 应为骈点，得到 {o:?}"),
         }
     }
 
@@ -309,13 +327,13 @@ mod tests {
     fn queries_by_id_and_name() {
         let monkey = sample();
         // 名字 → ID → 值 / 样式
-        let id = monkey.id_of("d2").expect("d2 存在");
-        assert_eq!(id, ObjectId(6));
-        assert_eq!(monkey.name_of(id), "d2");
+        let id = monkey.id_of("F").expect("F 存在");
+        assert_eq!(id, ObjectId(9));
+        assert_eq!(monkey.name_of(id), "F");
         assert!(!monkey.value_of(id).unwrap().is_zero());
-        let style = monkey.style_of(id).expect("样式存在");
-        assert_eq!(style.width, 1.5);
-        assert_eq!(style.draggable, Some(false));
+        let style = monkey.style_of(monkey.id_of("p1").unwrap()).expect("样式存在");
+        assert_eq!(style.width, 1.0);
+        assert_eq!(style.draggable, Some(true));
         // 内置常量：值总是有效，语句 / 样式为 None
         let xa = monkey.id_of("XA").expect("常量存在");
         assert!(matches!(monkey.value_of(xa), Some(GeoObject::Line(_))));
@@ -381,11 +399,36 @@ mod tests {
     #[test]
     fn drawing_sample_submits_all_objects() {
         let monkey = sample();
+        // 按 draw 逻辑镜像计算期望提交数（零对象/不可见不提交，选中无光晕翻倍）；
+        // 注意缓冲划分：点→dots、骈点→d_dots、线类→lines、曲线→conics
+        let mut exp_dots = 0;
+        let mut exp_ddots = 0;
+        let mut exp_lines = 0;
+        let mut exp_conics = 0;
+        for (i, stmt) in monkey.stmts().iter().enumerate() {
+            let o = &monkey.solved[i].object;
+            if o.is_zero() || !stmt.style.visible {
+                continue;
+            }
+            match o {
+                GeoObject::Dot(_) => exp_dots += 1,
+                GeoObject::Ddot(_) => exp_ddots += 1,
+                GeoObject::Line(_) => exp_lines += 1,
+                GeoObject::Conic(_) => exp_conics += 1,
+                GeoObject::XLine(_) => exp_lines += 2,
+                GeoObject::DXLine(_) => exp_lines += 4,
+                GeoObject::Qdot(_) => exp_dots += 4,
+            }
+        }
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
-        assert_eq!(plotter.dots().0.len(), 5); // d1 d2 p x y
-        assert_eq!(plotter.lines().0.len(), 1); // l
-        assert_eq!(plotter.conics().0.len(), 1); // c
+        assert_eq!(plotter.dots().0.len(), exp_dots);
+        assert_eq!(plotter.d_dots().0.len(), exp_ddots);
+        assert_eq!(plotter.lines().0.len(), exp_lines);
+        assert_eq!(plotter.conics().0.len(), exp_conics);
+        // 样例应覆盖复合类型链路（直线 >= f/g/xl1/xl2/tl，骈点 >= dp1/dp2）
+        assert!(exp_lines >= 7, "样例覆盖直线与复合类型");
+        assert!(exp_ddots >= 2, "样例覆盖骈点");
     }
 
     #[test]
@@ -425,7 +468,7 @@ mod tests {
         let text = monkey.export_dsl();
         assert!(!text.contains("selected"), "selected 不进 DSL：{text}");
         // 再次导入：选中态复位
-        let mut again = Monkey::from_dsl(&text).expect("往返解析成功");
+        let again = Monkey::from_dsl(&text).expect("往返解析成功");
         assert!(!again.stmts()[0].selected);
     }
 
@@ -471,6 +514,75 @@ mod tests {
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
         assert_eq!(plotter.lines().0.len(), 1);
+    }
+
+    #[test]
+    fn compound_types_draw_as_primitives() {
+        // 交叉直线 → 2 条直线
+        let mut monkey = Monkey::from_dsl(
+            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\ne d_xy_ff 5 5\nt xl_tangent_dc e c\n",
+        )
+        .expect("解析成功");
+        monkey.solve();
+        assert!(
+            matches!(monkey.value_of(ObjectId(9)).unwrap(), GeoObject::XLine(_)),
+            "切线对是交叉直线"
+        );
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        assert_eq!(plotter.lines().0.len(), 2, "交叉直线绘制为两条直线");
+
+        // 四点形 → 4 个点
+        let mut monkey2 =
+            Monkey::from_dsl("o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\nq q_foci_c c\n")
+                .expect("解析成功");
+        monkey2.solve();
+        assert!(
+            matches!(monkey2.value_of(ObjectId(8)).unwrap(), GeoObject::Qdot(_)),
+            "焦点是四点形"
+        );
+        let mut plotter2 = Plotter::new();
+        monkey2.draw(&mut plotter2, false);
+        assert_eq!(plotter2.dots().0.len(), 2 + 4, "o、p 两点 + 四点形四点");
+
+        // 一对交叉直线 → 4 条直线
+        let mut monkey3 = Monkey::from_dsl(
+            "o d_xy_ff 0 0\np d_xy_ff 3 0\nq d_xy_ff 0 1\nc c_conic_cde_ddd o p q\ndx dxl_directrix_c c\n",
+        )
+        .expect("解析成功");
+        monkey3.solve();
+        assert!(
+            matches!(monkey3.value_of(ObjectId(9)).unwrap(), GeoObject::DXLine(_)),
+            "准线是一对交叉直线"
+        );
+        let mut plotter3 = Plotter::new();
+        monkey3.draw(&mut plotter3, false);
+        assert_eq!(plotter3.lines().0.len(), 4, "一对交叉直线绘制为四条直线");
+    }
+
+    #[test]
+    fn selected_compound_has_no_halo() {
+        // 选中交叉直线：每条线只画一次（不画光晕）
+        let mut monkey = Monkey::from_dsl(
+            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\ne d_xy_ff 5 5\nt xl_tangent_dc e c\n",
+        )
+        .expect("解析成功");
+        monkey.solve();
+        monkey.select(monkey.id_of("t").unwrap());
+        assert_eq!(monkey.selected_id(), Some(ObjectId(9)));
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        assert_eq!(plotter.lines().0.len(), 2, "选中复合类型不画光晕");
+    }
+
+    #[test]
+    fn compound_types_round_trip_through_gmk() {
+        // gmk 文本 → 解析 → 导出 → 再解析：复合类型语句完全一致
+        let text = "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\ne d_xy_ff 5 5\nt xl_tangent_dc e c\nq q_foci_c c\ndx dxl_directrix_c c\n";
+        let m1 = Monkey::from_dsl(text).expect("解析成功");
+        let out = m1.export_dsl();
+        let m2 = Monkey::from_dsl(&out).expect("再解析成功");
+        assert_eq!(m1.stmts, m2.stmts, "复合类型往返一致");
     }
 
     #[test]

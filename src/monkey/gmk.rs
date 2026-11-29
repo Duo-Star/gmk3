@@ -324,35 +324,51 @@ fn format_attrs(style: &StyleSpec, kind: GeoKind) -> String {
 mod tests {
     use super::*;
     use crate::monkey::ObjectId;
-    use crate::monkey::theme::{Palette, Shape};
+    use crate::monkey::theme::Palette;
 
     const SAMPLE: &str = include_str!("../../examples/sample.gmk3");
 
     #[test]
-    fn sample_parses_seven_statements() {
+    fn sample_parses_all_statements() {
         let program = parse(SAMPLE).expect("样例应解析成功");
-        assert_eq!(program.stmts.len(), 7);
-        assert_eq!(program.stmts[0].name, "d1");
+        assert_eq!(program.stmts.len(), 17);
+
+        // p1 自由点
+        assert_eq!(program.stmts[0].name, "p1");
         assert_eq!(program.stmts[0].method.def().name, "d_xy_ff");
-        assert_eq!(program.stmts[0].args, vec![Arg::Lit(1.0), Arg::Lit(1.0)]);
+        assert_eq!(program.stmts[0].args, vec![Arg::Lit(5.0), Arg::Lit(4.0)]);
 
-        // d2 的属性
-        let d2 = &program.stmts[1];
-        assert_eq!(d2.style.color, Palette::Red);
-        assert_eq!(d2.style.draggable, Some(false));
-        assert_eq!(d2.style.width, 1.5);
-        assert_eq!(d2.style.shape, Shape::Hollow);
-
-        // c 引用 d1、d2
-        assert_eq!(program.stmts[2].method.def().name, "c_circle_cp_dd");
+        // c0 共轭椭圆：引用 p1 p2 p3（ID 5/6/7）
+        assert_eq!(program.stmts[3].method.def().name, "c_conic_cde_ddd");
         assert_eq!(
-            program.stmts[2].args,
-            vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(6))]
+            program.stmts[3].args,
+            vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(6)), Arg::Id(ObjectId(7))]
         );
 
-        // x 引用常量 XA（ID 0），y 引用常量 YA（ID 1）
-        assert_eq!(program.stmts[5].args[1], Arg::Id(ObjectId(0)));
-        assert_eq!(program.stmts[6].args[1], Arg::Id(ObjectId(1)));
+        // dp1 曲线与直线交点：c0=8, f=12
+        assert_eq!(program.stmts[9].method.def().name, "dd_ins_cl");
+        assert_eq!(
+            program.stmts[9].args,
+            vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(12))]
+        );
+
+        // xl1 骈点极线：c0=8, dp1=14
+        assert_eq!(program.stmts[11].method.def().name, "xl_polar_cdd");
+        assert_eq!(
+            program.stmts[11].args,
+            vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(14))]
+        );
+
+        // qp 由两骈点构造四点形：dp1=14, dp2=15
+        assert_eq!(program.stmts[15].method.def().name, "q_dd2_dddd");
+        assert_eq!(
+            program.stmts[15].args,
+            vec![Arg::Id(ObjectId(14)), Arg::Id(ObjectId(15))]
+        );
+
+        // tl 衍线：qp=20
+        assert_eq!(program.stmts[16].method.def().name, "l_deriv_q");
+        assert_eq!(program.stmts[16].args, vec![Arg::Id(ObjectId(20))]);
     }
 
     #[test]
@@ -488,12 +504,11 @@ b d_xy_ff -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
     fn emit_contains_header_and_names() {
         let text = emit(&parse(SAMPLE).unwrap());
         assert!(text.starts_with("// gmk3 0.0.5\n"));
-        // 属性按规范顺序输出（颜色 → 形状 → 粗细 → 可见性 → 标签 → 拖动）
-        assert!(text.contains("d1 d_xy_ff 1 1 # navy dashed 2\n"));
-        assert!(text.contains("d2 d_xy_ff 1 0 # red hollow 1.5 fixed\n"));
-        assert!(text.contains("p d_param_cf c -3\n"));
-        assert!(text.contains("x d_meet_ll l XA # label_hidden\n"));
-        assert!(text.contains("y d_meet_ll l YA # ube dotted 2\n"));
+        assert!(text.contains("p1 d_xy_ff 5 4\n"));
+        assert!(text.contains("c0 c_conic_cde_ddd p1 p2 p3\n"));
+        assert!(text.contains("xl1 xl_polar_cdd c0 dp1\n"));
+        assert!(text.contains("qp q_dd2_dddd dp1 dp2\n"));
+        assert!(text.contains("tl l_deriv_q qp\n"));
     }
 
     #[test]

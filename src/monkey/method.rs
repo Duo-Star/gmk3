@@ -650,11 +650,11 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| GeoObject::XLine(conic(args, 1).tangents(&dot(args, 0))),
     },
     MethodDef {
-        name: "cd_polar_x",
+        name: "xl_polar_cdd",
         out: KXL,
         ins: &[PRef(KC), PRef(KDD)],
-        alias_zh: "骈点对曲线的极线组成交叉直线",
-        alias_en: "..........",
+        alias_zh: "骈点极线",
+        alias_en: "Polar lines of pair",
         eval: |args| GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))),
     },
     MethodDef {
@@ -710,8 +710,8 @@ pub static METHODS: &[MethodDef] = &[
         name: "q_dd2_dddd",
         out: KQ,
         ins: &[PRef(KDD), PRef(KDD)],
-        alias_zh: "由两骈点构造合点",
-        alias_en: "..........",
+        alias_zh: "四点形·两骈点",
+        alias_en: "Quad from two pairs",
         eval: |args| GeoObject::Qdot(Qdot::from_ddot2(ddot(args, 0), ddot(args, 1))),
     },
     // ---- 一对交叉直线 ----
