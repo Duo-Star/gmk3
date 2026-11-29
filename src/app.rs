@@ -82,6 +82,8 @@ pub struct Gmk3App {
     snap_to_grid: bool,
     /// 拖拽中的对象（自由点/参数点）
     drag: Option<DragState>,
+    /// 待确认删除的对象
+    delete_confirm: Option<ObjectId>,
     canvas_labels: Vec<CanvasLabel>,
     was_multi_touch: bool,
     mobile_active_tab: Option<MobileTab>,
@@ -131,6 +133,7 @@ impl Gmk3App {
             swap_buttons: false,
             snap_to_grid: true,
             drag: None,
+            delete_confirm: None,
             canvas_labels: Vec::with_capacity(48),
             was_multi_touch: false,
             mobile_active_tab: None,
@@ -228,8 +231,16 @@ impl Gmk3App {
         };
         if self.snap_to_grid {
             let step = self.plotter.major_grid_step(aspect, viewport_px);
-            wx = (wx / step).round() * step;
-            wy = (wy / step).round() * step;
+            let sx = (wx / step).round() * step;
+            let sy = (wy / step).round() * step;
+            // 靠近网格交点时才吸附，其余平滑拖动
+            let near = step * 0.2;
+            if (wx - sx).abs() <= near {
+                wx = sx;
+            }
+            if (wy - sy).abs() <= near {
+                wy = sy;
+            }
         }
 
         match drag.mode {
@@ -300,7 +311,13 @@ impl Gmk3App {
 
     /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
     fn draw_properties_panel(&mut self, ui: &mut egui::Ui) {
-        ui.heading("属性栏");
+        if let Some(id) = self.monkey.selected_id() {
+            let name = self.monkey.name_of(id).to_string();
+            let kind = self.monkey.kind_of(id).map(|k| k.cn()).unwrap_or("对象");
+            ui.heading(format!("属性 - {kind} {name}"));
+        } else {
+            ui.heading("属性 - 画布");
+        }
         ui.separator();
         if let Some(id) = self.monkey.selected_id() {
             self.draw_selected_properties(ui, id);
@@ -322,6 +339,12 @@ impl Gmk3App {
         ui.label(format!("序号: {}", id.0 - FIRST_USER_ID + 1));
         ui.label(format!("类型: {}", kind.cn()));
         ui.separator();
+
+        // 构造解释
+        if let Some(explain) = self.monkey.explain(id) {
+            ui.label(explain);
+            ui.separator();
+        }
 
         let mut s = style;
         // 颜色
@@ -360,8 +383,47 @@ impl Gmk3App {
 
         ui.separator();
         if ui.button("删除").clicked() {
+            self.delete_confirm = Some(id);
+        }
+    }
+
+    /// 删除确认弹窗：列出将一并删除的对象；无后依赖时提示只删自己。
+    #[allow(deprecated)] // egui::Id::new：稳定 ID 用于 Modal，0.37 起推荐 IdSalt，此处顶层用固定字符串最直观
+    fn draw_delete_confirm(&mut self, ctx: &egui::Context) {
+        let Some(id) = self.delete_confirm else {
+            return;
+        };
+        let preview = self.monkey.remove_preview(id).unwrap_or_default();
+        let mut open = true;
+        let mut confirmed = false;
+        egui::Modal::new(egui::Id::new("delete_confirm_modal")).show(ctx, |ui| {
+            ui.set_width(300.0);
+            ui.heading("确认删除");
+            if preview.len() <= 1 {
+                ui.label("没有后依赖，只会删除自己");
+            } else {
+                ui.label("将一并删除以下对象：");
+                for name in &preview {
+                    ui.label(format!("· {name}"));
+                }
+            }
+            ui.separator();
+            ui.horizontal(|ui| {
+                if ui.button("取消").clicked() {
+                    open = false;
+                }
+                if ui.button("删除").clicked() {
+                    confirmed = true;
+                    open = false;
+                }
+            });
+        });
+        if confirmed {
             let _ = self.monkey.remove(id);
             self.monkey.select_none();
+            self.delete_confirm = None;
+        } else if !open {
+            self.delete_confirm = None;
         }
     }
 
@@ -943,6 +1005,9 @@ impl eframe::App for Gmk3App {
         if !self.paused {
             ui.ctx().request_repaint();
         }
+
+        // 删除确认弹窗（须在面板之后渲染）
+        self.draw_delete_confirm(ui.ctx());
 
         #[cfg(target_os = "android")]
         {

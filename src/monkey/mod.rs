@@ -384,6 +384,27 @@ impl Monkey {
             .collect()
     }
 
+    /// 生成对象的构造解释：用方法注册表的 `explain` 模板，
+    /// 把 `[out N]` / `[in N]` 占位符替换为实际对象名（字面量替换为数值）。
+    pub fn explain(&self, id: ObjectId) -> Option<String> {
+        let stmt = self.stmt_of(id)?;
+        let mut text = stmt.method.def().explain.to_string();
+        // [out N] → 该输出（多输出组内第 N 个）的名字
+        for g in self.group_indices(id) {
+            let out_idx = self.stmts[g].out_index as usize;
+            text = text.replace(&format!("[out {out_idx}]"), &self.stmts[g].name);
+        }
+        // [in N] → 实参名字 / 字面量
+        for (i, arg) in stmt.args.iter().enumerate() {
+            let val = match arg {
+                Arg::Id(rid) => self.name_of(*rid).to_string(),
+                Arg::Lit(x) => format!("{x}"),
+            };
+            text = text.replace(&format!("[in {i}]"), &val);
+        }
+        Some(text)
+    }
+
     /// 全部语句（对象列表等 UI 直接消费）。
     pub fn stmts(&self) -> &[Stmt] {
         &self.stmts
@@ -475,33 +496,10 @@ impl Monkey {
     ///
     /// 注意：因此 **ObjectId 仅在本操作返回前有效**，外部应持名字而非 ID。
     pub fn remove(&mut self, id: ObjectId) -> Result<Vec<RemovedObject>, &'static str> {
-        if id.0 < FIRST_USER_ID {
-            return Err("内置常量不可删除");
-        }
-        let idx = (id.0 - FIRST_USER_ID) as usize;
-        if idx >= self.stmts.len() {
-            return Err("对象不存在");
-        }
-
+        let removed = self.removal_set(id)?;
         let n = self.stmts.len();
-        let mut removed = vec![false; n];
-        // 1. 整组（多输出方法的多个输出）一并标记
-        for gi in self.group_indices(id) {
-            removed[gi] = true;
-        }
-        // 2. 依赖闭包（BFS）
-        let mut stack: Vec<usize> = (0..n).filter(|&i| removed[i]).collect();
-        while let Some(ri) = stack.pop() {
-            let rid = self.stmts[ri].id;
-            for (j, s) in self.stmts.iter().enumerate() {
-                if !removed[j] && s.args.iter().any(|a| *a == Arg::Id(rid)) {
-                    removed[j] = true;
-                    stack.push(j);
-                }
-            }
-        }
 
-        // 3. 被删清单（文档序）
+        // 被删清单（文档序）
         let removed_list: Vec<RemovedObject> = (0..n)
             .filter(|&i| removed[i])
             .map(|i| RemovedObject {
@@ -510,7 +508,7 @@ impl Monkey {
             })
             .collect();
 
-        // 4. 压紧 + 重映射（保留语句只引用保留语句，映射必命中）
+        // 压紧 + 重映射（保留语句只引用保留语句，映射必命中）
         let mut map: Vec<Option<usize>> = vec![None; n];
         let mut kept: Vec<Stmt> = Vec::with_capacity(n - removed_list.len());
         for i in 0..n {
@@ -541,6 +539,18 @@ impl Monkey {
         self.rebuild_names();
         self.solved.clear();
         Ok(removed_list)
+    }
+
+    /// 预览删除：返回将被删除（含级联依赖者）的对象名（文档序），不实际删除。
+    pub fn remove_preview(&self, id: ObjectId) -> Result<Vec<String>, &'static str> {
+        let removed = self.removal_set(id)?;
+        Ok(self
+            .stmts
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| removed[*i])
+            .map(|(_, s)| s.name.clone())
+            .collect())
     }
 
     /// 重命名对象（名字必须是合法且未被占用的标识符，且不得是保留字）。
@@ -726,6 +736,33 @@ impl Monkey {
         group
     }
 
+    /// 计算删除 `id` 时的级联删除集合（含整组），返回布尔数组（不修改自身）。
+    fn removal_set(&self, id: ObjectId) -> Result<Vec<bool>, &'static str> {
+        if id.0 < FIRST_USER_ID {
+            return Err("内置常量不可删除");
+        }
+        let idx = (id.0 - FIRST_USER_ID) as usize;
+        if idx >= self.stmts.len() {
+            return Err("对象不存在");
+        }
+        let n = self.stmts.len();
+        let mut removed = vec![false; n];
+        for gi in self.group_indices(id) {
+            removed[gi] = true;
+        }
+        let mut stack: Vec<usize> = (0..n).filter(|&i| removed[i]).collect();
+        while let Some(ri) = stack.pop() {
+            let rid = self.stmts[ri].id;
+            for (j, s) in self.stmts.iter().enumerate() {
+                if !removed[j] && s.args.iter().any(|a| *a == Arg::Id(rid)) {
+                    removed[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        Ok(removed)
+    }
+
     fn rebuild_names(&mut self) {
         self.names.clear();
         for (i, (name, _)) in CONSTANTS.iter().enumerate() {
@@ -907,6 +944,28 @@ mod tests {
         assert!(m.dependencies_of(ObjectId(5)).is_empty());
         assert_eq!(m.dependents_of(ObjectId(5)), vec![ObjectId(7)]);
         assert!(m.dependencies_of(ObjectId(0)).is_empty(), "常量无依赖");
+    }
+
+    #[test]
+    fn explain_fills_placeholders() {
+        let m = program("a: d_xy_f_f 1 1\nc: c_circle_cp_d_d a a\nl: l_polar_d_c a c\n");
+        // l 是点 a 关于曲线 c 的极线
+        let text = m.explain(m.id_of("l").unwrap()).unwrap();
+        assert_eq!(text, "l 是点 a 关于曲线 c 的极线");
+        // 自由点无占位符
+        let free = m.explain(m.id_of("a").unwrap()).unwrap();
+        assert_eq!(free, "a 是自由点");
+    }
+
+    #[test]
+    fn remove_preview_lists_cascade_without_removing() {
+        let m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+        // 预览删 a：级联 a、l、x
+        assert_eq!(m.remove_preview(ObjectId(5)).unwrap(), vec!["a", "l", "x"]);
+        // 未实际删除
+        assert_eq!(m.len(), 4);
+        // 无后依赖（x 不被任何对象引用）：只删自己
+        assert_eq!(m.remove_preview(ObjectId(8)).unwrap(), vec!["x"]);
     }
 
     #[test]

@@ -288,8 +288,8 @@ fn vs_point(@builtin(vertex_index) vid: u32, inst: PointInstanceIn) -> PointVert
         vec2<f32>( 1.0,  1.0),
         vec2<f32>(-1.0,  1.0),
     );
-    // 选中时矩形需覆盖 1.6 倍半径的光晕
-    let halo_scale = select(1.0, 1.6, inst.selected == 1u);
+    // 选中时矩形需覆盖 2.0 倍半径的光晕
+    let halo_scale = select(1.0, 2.0, inst.selected == 1u);
     let pad = inst.radius_px * halo_scale + 1.5;
     let local_px = offsets[vid] * pad;
     let offset_ndc = vec2<f32>(
@@ -335,11 +335,11 @@ fn fs_point(in: PointVertexOut) -> @location(0) vec4<f32> {
     // ---- 选中：同色半透明光晕 + 光晕边缘细环（在点之下合成）----
     var a_sel: f32 = 0.0;
     if (in.selected == 1u) {
-        let hr = r * 1.6;
+        let hr = r * 2.0;
         let halo = 1.0 - smoothstep(max(hr - 0.75, 0.0), hr + 0.75, dist);
         let a_halo = halo * 0.25;
         let ring_d = abs(dist - hr);
-        let a_ring = 1.0 - smoothstep(max(0.6 - 0.5, 0.0), 0.6 + 0.5, ring_d);
+        let a_ring = 1.0 - smoothstep(max(1.0 - 0.5, 0.0), 1.0 + 0.5, ring_d);
         a_sel = a_halo + a_ring * (1.0 - a_halo);
     }
 

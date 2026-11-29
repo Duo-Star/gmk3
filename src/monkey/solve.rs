@@ -139,7 +139,7 @@ fn conic_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> Coni
 }
 
 /// 选中光晕（GeoGebra 风格）：同色、更宽、更淡，垫在对象本身下层。
-const SELECTED_HALO_WIDTH_MULT: f32 = 2.5;
+const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 const SELECTED_HALO_ALPHA: f32 = 0.30;
 
 /// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
@@ -291,8 +291,74 @@ pub(crate) fn collect_labels(
 // 命中检测：在投影后的 NDC 空间按像素各向异性计算距离（兼容 Mat33 视角变形）
 // ---------------------------------------------------------------------------
 
-/// 命中检测最大距离（像素）。
-pub(crate) const MAX_PICK_DIST_PX: f64 = 10.0;
+/// 点的命中半径倍率：点/骈点/四点形的判定半径 = 视觉半径 × 该倍率，
+/// 保证落在直线/曲线上的点能被优先选中。
+pub(crate) const POINT_PICK_BOOST: f64 = 3.0;
+
+/// 各类型命中半径（像素）。点类用视觉半径放大，线类用线宽 + 容差。
+fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
+    match kind {
+        crate::monkey::GeoKind::Dot
+        | crate::monkey::GeoKind::Ddot
+        | crate::monkey::GeoKind::Qdot => {
+            let r = f64::from(DOT_BASE_RADIUS_PX * style.width).max(3.0);
+            r * POINT_PICK_BOOST
+        }
+        _ => f64::from(LINE_BASE_WIDTH_PX * style.width + 6.0),
+    }
+}
+
+/// 类型优先级：点类（含骈点/四点形的点）高于线类——点在线上时点优先被选中。
+fn pick_priority(kind: crate::monkey::GeoKind) -> u8 {
+    match kind {
+        crate::monkey::GeoKind::Dot
+        | crate::monkey::GeoKind::Ddot
+        | crate::monkey::GeoKind::Qdot => 0,
+        _ => 1,
+    }
+}
+
+/// 画布命中检测：返回 `(优先级, 归一化距离)` 最优的对象；`None` = 无可选对象。
+///
+/// 归一化距离 = 距离 / 命中半径（≤ 1 才可选中）；优先级：点类高于线类。
+/// 因此落在直线/曲线上的点能被选中，点在判定半径内时也优先于点。
+pub(crate) fn pick(
+    monkey: &Monkey,
+    plotter: &Plotter,
+    viewport_px: [f32; 2],
+    pos_ndc: [f64; 2],
+) -> Option<crate::monkey::ObjectId> {
+    if monkey.solved.len() != monkey.stmts().len() {
+        return None;
+    }
+    if viewport_px[0] <= 0.0 || viewport_px[1] <= 0.0 {
+        return None;
+    }
+    let w = f64::from(viewport_px[0]);
+    let h_px = f64::from(viewport_px[1]);
+    let aspect = w / h_px;
+    let (h, h_inv) = plotter.camera().ndc_transforms(aspect);
+
+    let mut best: Option<(u8, f64, crate::monkey::ObjectId)> = None;
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
+        let o = &monkey.solved[i].object;
+        if o.is_zero() || !stmt.style.visible {
+            continue;
+        }
+        let kind = stmt.method.def().outs[stmt.out_index as usize];
+        if let Some(d) = dist_to_object(o, &h, &h_inv, w, h_px, pos_ndc) {
+            let norm = d / hit_radius(kind, &stmt.style);
+            if norm > 1.0 {
+                continue;
+            }
+            let prio = pick_priority(kind);
+            if best.map_or(true, |(bp, bn, _)| (prio, norm) < (bp, bn)) {
+                best = Some((prio, norm, stmt.id));
+            }
+        }
+    }
+    best.map(|(_, _, id)| id)
+}
 
 /// 点距离（像素）。投影到 NDC 无穷远（`w≈0`）的点不可选。
 fn dist_to_dot(d: &Dot, h: &Mat3F64, w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64> {
@@ -397,41 +463,6 @@ fn min_opt(a: Option<f64>, b: Option<f64>) -> Option<f64> {
         (None, Some(y)) => Some(y),
         (None, None) => None,
     }
-}
-
-/// 画布命中检测：返回距离最近的对象（≤ [`MAX_PICK_DIST_PX`]，平手取文档序靠前）。
-///
-/// 跳过零对象与不可见对象；内置常量不可选（只遍历用户语句）。
-pub(crate) fn pick(
-    monkey: &Monkey,
-    plotter: &Plotter,
-    viewport_px: [f32; 2],
-    pos_ndc: [f64; 2],
-) -> Option<crate::monkey::ObjectId> {
-    if monkey.solved.len() != monkey.stmts().len() {
-        return None;
-    }
-    if viewport_px[0] <= 0.0 || viewport_px[1] <= 0.0 {
-        return None;
-    }
-    let w = f64::from(viewport_px[0]);
-    let h_px = f64::from(viewport_px[1]);
-    let aspect = w / h_px;
-    let (h, h_inv) = plotter.camera().ndc_transforms(aspect);
-
-    let mut best: Option<(f64, crate::monkey::ObjectId)> = None;
-    for (i, stmt) in monkey.stmts().iter().enumerate() {
-        let o = &monkey.solved[i].object;
-        if o.is_zero() || !stmt.style.visible {
-            continue;
-        }
-        if let Some(d) = dist_to_object(o, &h, &h_inv, w, h_px, pos_ndc) {
-            if d <= MAX_PICK_DIST_PX && best.map_or(true, |(bd, _)| d < bd) {
-                best = Some((d, stmt.id));
-            }
-        }
-    }
-    best.map(|(_, id)| id)
 }
 
 #[cfg(test)]
@@ -640,7 +671,7 @@ mod tests {
         let (lines, styles) = plotter.lines();
         assert_eq!(lines.len(), 2, "选中直线应先画光晕再画本体");
         assert!(styles[0].width_px > styles[1].width_px);
-        assert_eq!(styles[0].width_px / styles[1].width_px, 2.5);
+        assert_eq!(styles[0].width_px / styles[1].width_px, 5.0);
         assert!(styles[0].color[3] < styles[1].color[3]);
         assert_eq!(styles[0].color[3], styles[1].color[3] * 0.30);
         assert_eq!(styles[0].color[0..3], styles[1].color[0..3], "光晕同色");
@@ -802,6 +833,17 @@ mod tests {
         m.solve();
         let plotter = Plotter::new();
         assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(7)));
+    }
+
+    #[test]
+    fn pick_dot_wins_over_line_it_lies_on() {
+        // 点 a 在直线 l 上：点击 a 的位置应选中 a（点优先级高于线）
+        let mut m = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 2\nl: l_join_d_d a b\n").unwrap();
+        m.solve();
+        let plotter = Plotter::new();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 0.0)), Some(ObjectId(5)));
+        // b 也在线上
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 2.0)), Some(ObjectId(6)));
     }
 
     #[test]
