@@ -4,15 +4,16 @@
 //! # 行语法
 //!
 //! ```text
-//! <名字> <方法名> <实参>... [# <属性>...] [// 行注释]
+//! <名字>... : <方法名> <实参>... [# <属性>...] [// 行注释]
 //! ```
 //!
+//! - 输出名字与方法名之间以 `:` 分隔（`:` 左右空格不敏感），单输出也**必须**写 `:`；
+//! - 多输出方法可写多个名字，如 `d1 d2 : d_d_ins_c_l c l`；
 //! - 文件首行 `// gmk3 <版本>` 为版本头（本身是注释，导入容忍缺失）；
 //! - `#` 引导绘图属性（token 序列，顺序任意），`//` 到行尾为行注释；
 //! - 整行 `#` 起头的行视为注释，空行跳过；
 //! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA YA INF I J`）；
-//! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环；
-//! - 每条语句固定产出且只产出一个对象，不支持嵌套组合。
+//! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环。
 
 use crate::monkey::method::{method_by_name, ParamKind};
 use crate::monkey::theme::{is_reserved_token, StyleSpec};
@@ -44,75 +45,87 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
             continue;
         }
 
-        let (head, attrs) = tokenize_line(raw);
+        let (outputs, rest, attrs) = tokenize_line(raw);
         // 整行注释（`#` 或 `//` 起头、或纯属性行）：跳过
-        if head.is_empty() {
+        if outputs.is_empty() {
+            continue;
+        }
+        if rest.is_empty() {
+            diags.push(diag(line_no, 1, "缺少 ':' 与方法名".to_string()));
             continue;
         }
 
-        // ------------------------------------------------------------
-        // 1. 名字
-        // ------------------------------------------------------------
-        let name_tok = &head[0];
-        let mut ok = true;
-
-        if !valid_ident(&name_tok.text) {
-            diags.push(diag(line_no, name_tok.col, format!("非法名字「{}」", name_tok.text)));
-            ok = false;
-        } else if is_reserved_name(&name_tok.text) {
-            diags.push(diag(
-                line_no,
-                name_tok.col,
-                format!("名字「{}」与保留字冲突", name_tok.text),
-            ));
-            ok = false;
-        } else if program.contains_name(&name_tok.text) {
-            diags.push(diag(line_no, name_tok.col, format!("名字「{}」重复定义", name_tok.text)));
-            ok = false;
-        }
-
-        // ------------------------------------------------------------
-        // 2. 方法名
-        // ------------------------------------------------------------
-        let method_tok = head.get(1);
-        let Some(mid) = method_tok.and_then(|t| method_by_name(&t.text)) else {
-            let (line, col, msg) = match method_tok {
-                Some(t) => (line_no, t.col, format!("未知方法「{}」", t.text)),
-                None => (line_no, 1, "缺少方法名".to_string()),
-            };
-            diags.push(diag(line, col, msg));
+        // 1. 方法名
+        let method_tok = &rest[0];
+        let Some(mid) = method_by_name(&method_tok.text) else {
+            diags.push(diag(line_no, method_tok.col, format!("未知方法「{}」", method_tok.text)));
             continue;
         };
         let def = mid.def();
 
-        // ------------------------------------------------------------
-        // 3. 实参：个数与类型逐一校验
-        // ------------------------------------------------------------
-        let given = head.len().saturating_sub(2);
-        if given != def.ins.len() {
+        // 2. 输出个数校验
+        if outputs.len() != def.outs.len() {
             diags.push(diag(
                 line_no,
-                method_tok.map_or(1, |t| t.col),
+                outputs[0].col,
                 format!(
-                    "方法「{}」需要 {} 个实参，得到 {given} 个",
+                    "方法「{}」产出 {} 个对象，需要 {} 个名字（得到 {} 个）",
                     def.name,
-                    def.ins.len()
+                    def.outs.len(),
+                    def.outs.len(),
+                    outputs.len()
                 ),
             ));
             continue;
         }
 
+        // 3. 名字校验（合法 / 保留字 / 与已有或组内重名）
+        let mut ok = true;
+        for name_tok in &outputs {
+            if !valid_ident(&name_tok.text) {
+                diags.push(diag(line_no, name_tok.col, format!("非法名字「{}」", name_tok.text)));
+                ok = false;
+            } else if is_reserved_name(&name_tok.text) {
+                diags.push(diag(line_no, name_tok.col, format!("名字「{}」与保留字冲突", name_tok.text)));
+                ok = false;
+            } else if program.contains_name(&name_tok.text) {
+                diags.push(diag(line_no, name_tok.col, format!("名字「{}」重复定义", name_tok.text)));
+                ok = false;
+            }
+        }
+        for i in 0..outputs.len() {
+            for j in (i + 1)..outputs.len() {
+                if outputs[i].text == outputs[j].text {
+                    diags.push(diag(line_no, outputs[j].col, format!("名字「{}」重复", outputs[j].text)));
+                    ok = false;
+                }
+            }
+        }
+
+        // 4. 实参个数
+        let arg_toks = &rest[1..];
+        if arg_toks.len() != def.ins.len() {
+            diags.push(diag(
+                line_no,
+                method_tok.col,
+                format!(
+                    "方法「{}」需要 {} 个实参，得到 {} 个",
+                    def.name,
+                    def.ins.len(),
+                    arg_toks.len()
+                ),
+            ));
+            continue;
+        }
+
+        // 5. 实参解析与类型校验
         let mut args: Vec<Arg> = Vec::with_capacity(def.ins.len());
-        for (slot, tok) in head.iter().skip(2).enumerate() {
+        for (slot, tok) in arg_toks.iter().enumerate() {
             match def.ins[slot] {
                 ParamKind::Lit => match tok.text.parse::<f64>() {
                     Ok(x) if x.is_finite() => args.push(Arg::Lit(x)),
                     _ => {
-                        diags.push(diag(
-                            line_no,
-                            tok.col,
-                            format!("此处需要实数，得到「{}」", tok.text),
-                        ));
+                        diags.push(diag(line_no, tok.col, format!("此处需要实数，得到「{}」", tok.text)));
                         ok = false;
                     }
                 },
@@ -151,16 +164,16 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
             continue;
         }
 
-        // ------------------------------------------------------------
-        // 4. 属性：默认值 + token 覆盖
-        // ------------------------------------------------------------
-        let mut style = StyleSpec::default_for(def.out);
+        // 6. 属性：默认值 + token 覆盖（组内共享同一样式）
+        let mut style = StyleSpec::default_for(def.outs[0]);
         for tok in &attrs {
             style.apply_token(tok);
         }
 
-        // 5. 入表（重名已查，理论上不失败）
-        let _ = program.push(name_tok.text.clone(), mid, args, style);
+        // 7. 入表：每个输出名字一条语句
+        for (oi, name_tok) in outputs.iter().enumerate() {
+            let _ = program.push_output(name_tok.text.clone(), mid, args.clone(), style, oi as u16);
+        }
     }
 
     if diags.is_empty() {
@@ -170,18 +183,41 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
     }
 }
 
-/// 序列化为 DSL 文本（含版本头；属性按规范顺序输出非默认项）。
+/// 序列化为 `.gmk` 文本（含版本头；多输出方法合成一行 `n1 n2 : ...`）。
 pub fn emit(program: &Monkey) -> String {
-    let mut out = String::with_capacity(program.stmts.len() * 24 + 16);
+    let mut out = String::with_capacity(program.stmts().len() * 24 + 16);
     out.push_str("// ");
     out.push_str(GMK_NAME);
     out.push(' ');
     out.push_str(GMK_VERSION);
     out.push('\n');
 
-    for stmt in &program.stmts {
-        out.push_str(&stmt.name);
-        out.push(' ');
+    let stmts = program.stmts();
+    let mut i = 0;
+    while i < stmts.len() {
+        let stmt = &stmts[i];
+        let k = stmt.method.def().outs.len();
+
+        // 多输出：尝试组合成一个 `n1 n2 : ...` 行
+        let mut names = vec![stmt.name.clone()];
+        let mut grouped = k > 1 && stmt.out_index == 0;
+        if grouped {
+            for off in 1..k {
+                if i + off < stmts.len()
+                    && stmts[i + off].method == stmt.method
+                    && stmts[i + off].args == stmt.args
+                    && stmts[i + off].out_index == off as u16
+                {
+                    names.push(stmts[i + off].name.clone());
+                } else {
+                    grouped = false;
+                    break;
+                }
+            }
+        }
+
+        out.push_str(&names.join(" "));
+        out.push_str(" : ");
         out.push_str(stmt.method.def().name);
         for arg in &stmt.args {
             out.push(' ');
@@ -190,12 +226,15 @@ pub fn emit(program: &Monkey) -> String {
                 Arg::Id(id) => out.push_str(program.name_of(*id)),
             }
         }
-        let attrs = format_attrs(&stmt.style, stmt.method.def().out);
+        let kind = stmt.method.def().outs[stmt.out_index as usize];
+        let attrs = format_attrs(&stmt.style, kind);
         if !attrs.is_empty() {
             out.push_str(" # ");
             out.push_str(&attrs);
         }
         out.push('\n');
+
+        i += if grouped { k } else { 1 };
     }
     out
 }
@@ -211,17 +250,22 @@ struct Tok {
 }
 
 enum Stage {
-    Head,
+    /// `:` 之前：输出名字
+    Out,
+    /// `:` 之后：方法名 + 实参
+    Rest,
+    /// `#` 之后：属性
     Attrs,
 }
 
-/// 把一行切成（头部 token，属性 token）。
-/// `//` 起即行注释（此后一律忽略）；`#` 起即属性区。
-fn tokenize_line(line: &str) -> (Vec<Tok>, Vec<String>) {
+/// 把一行切成（输出名字，方法名+实参，属性）。
+/// `:` 是输出与方法名的分隔符（左右空格不敏感）；`//` 起即行注释；`#` 起即属性区。
+fn tokenize_line(line: &str) -> (Vec<Tok>, Vec<Tok>, Vec<String>) {
     let chars: Vec<char> = line.chars().collect();
-    let mut head: Vec<Tok> = Vec::new();
+    let mut outputs: Vec<Tok> = Vec::new();
+    let mut rest: Vec<Tok> = Vec::new();
     let mut attrs: Vec<String> = Vec::new();
-    let mut stage = Stage::Head;
+    let mut stage = Stage::Out;
     let mut i = 0;
 
     while i < chars.len() {
@@ -239,10 +283,16 @@ fn tokenize_line(line: &str) -> (Vec<Tok>, Vec<String>) {
             i += 1;
             continue;
         }
+        // 输出/方法分隔符
+        if chars[i] == ':' {
+            stage = Stage::Rest;
+            i += 1;
+            continue;
+        }
         let col = i + 1;
         let mut tok = String::new();
         while i < chars.len() && !chars[i].is_whitespace() {
-            if chars[i] == '#' {
+            if chars[i] == '#' || chars[i] == ':' {
                 break;
             }
             if chars[i] == '/' && chars.get(i + 1) == Some(&'/') {
@@ -252,11 +302,12 @@ fn tokenize_line(line: &str) -> (Vec<Tok>, Vec<String>) {
             i += 1;
         }
         match stage {
-            Stage::Head => head.push(Tok { text: tok, col }),
+            Stage::Out => outputs.push(Tok { text: tok, col }),
+            Stage::Rest => rest.push(Tok { text: tok, col }),
             Stage::Attrs => attrs.push(tok),
         }
     }
-    (head, attrs)
+    (outputs, rest, attrs)
 }
 
 fn diag(line: usize, col: usize, message: String) -> Diagnostic {
@@ -305,12 +356,7 @@ fn format_attrs(style: &StyleSpec, kind: GeoKind) -> String {
         parts.push(if style.visible { "visual" } else { "hidden" }.to_string());
     }
     if style.label_visible != default.label_visible {
-        parts.push(if style.label_visible {
-            "label_visible"
-        } else {
-            "label_hidden"
-        }
-        .to_string());
+        parts.push(if style.label_visible { "label_visible" } else { "label_hidden" }.to_string());
     }
     match style.draggable {
         Some(false) => parts.push("fixed".to_string()),
@@ -331,44 +377,51 @@ mod tests {
     #[test]
     fn sample_parses_all_statements() {
         let program = parse(SAMPLE).expect("样例应解析成功");
-        assert_eq!(program.stmts.len(), 17);
+        assert_eq!(program.stmts().len(), 19);
 
         // p1 自由点
-        assert_eq!(program.stmts[0].name, "p1");
-        assert_eq!(program.stmts[0].method.def().name, "d_xy_ff");
-        assert_eq!(program.stmts[0].args, vec![Arg::Lit(5.0), Arg::Lit(4.0)]);
+        assert_eq!(program.stmts()[0].name, "p1");
+        assert_eq!(program.stmts()[0].method.def().name, "d_xy_f_f");
+        assert_eq!(program.stmts()[0].args, vec![Arg::Lit(5.0), Arg::Lit(4.0)]);
 
         // c0 共轭椭圆：引用 p1 p2 p3（ID 5/6/7）
-        assert_eq!(program.stmts[3].method.def().name, "c_conic_cde_ddd");
+        assert_eq!(program.stmts()[3].method.def().name, "c_conic_cde_d_d_d");
         assert_eq!(
-            program.stmts[3].args,
+            program.stmts()[3].args,
             vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(6)), Arg::Id(ObjectId(7))]
         );
 
         // dp1 曲线与直线交点：c0=8, f=12
-        assert_eq!(program.stmts[9].method.def().name, "dd_ins_cl");
+        assert_eq!(program.stmts()[9].method.def().name, "dd_ins_c_l");
         assert_eq!(
-            program.stmts[9].args,
+            program.stmts()[9].args,
             vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(12))]
         );
 
         // xl1 骈点极线：c0=8, dp1=14
-        assert_eq!(program.stmts[11].method.def().name, "xl_polar_cdd");
+        assert_eq!(program.stmts()[11].method.def().name, "x_polar_c_dd");
         assert_eq!(
-            program.stmts[11].args,
+            program.stmts()[11].args,
             vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(14))]
         );
 
-        // qp 由两骈点构造四点形：dp1=14, dp2=15
-        assert_eq!(program.stmts[15].method.def().name, "q_dd2_dddd");
+        // qp 四点形：dp1=14, dp2=15
+        assert_eq!(program.stmts()[15].method.def().name, "qd_dd2_dd_dd");
         assert_eq!(
-            program.stmts[15].args,
+            program.stmts()[15].args,
             vec![Arg::Id(ObjectId(14)), Arg::Id(ObjectId(15))]
         );
 
-        // tl 衍线：qp=20
-        assert_eq!(program.stmts[16].method.def().name, "l_deriv_q");
-        assert_eq!(program.stmts[16].args, vec![Arg::Id(ObjectId(20))]);
+        // 多输出：s1 s2 是 d_d_ins_c_l 的两个输出
+        assert_eq!(program.stmts()[17].name, "s1");
+        assert_eq!(program.stmts()[17].method.def().name, "d_d_ins_c_l");
+        assert_eq!(program.stmts()[17].out_index, 0);
+        assert_eq!(program.stmts()[18].name, "s2");
+        assert_eq!(program.stmts()[18].out_index, 1);
+        assert_eq!(
+            program.stmts()[18].args,
+            vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(12))]
+        );
     }
 
     #[test]
@@ -378,7 +431,34 @@ mod tests {
         let p2 = parse(&text1).expect("再解析成功");
         let text2 = emit(&p2);
         assert_eq!(text1, text2, "两次序列化应一致");
-        assert_eq!(p1.stmts, p2.stmts, "往返后语句应一致");
+        assert_eq!(p1.stmts(), p2.stmts(), "往返后语句应一致");
+    }
+
+    #[test]
+    fn emit_contains_header_and_names() {
+        let text = emit(&parse(SAMPLE).unwrap());
+        assert!(text.starts_with("// gmk3 0.0.5\n"));
+        assert!(text.contains("p1 : d_xy_f_f 5 4\n"));
+        assert!(text.contains("c0 : c_conic_cde_d_d_d p1 p2 p3\n"));
+        assert!(text.contains("xl1 : x_polar_c_dd c0 dp1\n"));
+        assert!(text.contains("qp : qd_dd2_dd_dd dp1 dp2\n"));
+        // 多输出合成一行
+        assert!(text.contains("s1 s2 : d_d_ins_c_l c0 f\n"));
+    }
+
+    #[test]
+    fn colon_whitespace_insensitive() {
+        let a = parse("p1: d_xy_f_f 5 4\n").expect("解析成功");
+        let b = parse("p1   :d_xy_f_f 5 4\n").expect("解析成功");
+        assert_eq!(a.stmts(), b.stmts(), "`:` 左右空格不敏感");
+    }
+
+    #[test]
+    fn multi_output_requires_matching_name_count() {
+        let err = parse("s1: d_d_ins_c_l c l\n").unwrap_err();
+        assert!(err[0].message.contains("需要 2 个名字"), "{err:?}");
+        let err2 = parse("s1 s2 s3: d_d_ins_c_l c l\n").unwrap_err();
+        assert!(err2[0].message.contains("需要 2 个名字"), "{err2:?}");
     }
 
     #[test]
@@ -386,18 +466,24 @@ mod tests {
         let text = "\
 // gmk3 0.0.5
 # 这是整行注释
-a d_xy_ff 1 2 // 行尾注释
-b d_xy_ff -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
+a: d_xy_f_f 1 2 // 行尾注释
+b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
 ";
         let program = parse(text).expect("解析成功");
-        assert_eq!(program.stmts.len(), 2);
-        assert_eq!(program.stmts[1].args, vec![Arg::Lit(-1.5), Arg::Lit(0.002)]);
-        assert_eq!(program.stmts[1].style.color, Palette::Red);
+        assert_eq!(program.stmts().len(), 2);
+        assert_eq!(program.stmts()[1].args, vec![Arg::Lit(-1.5), Arg::Lit(0.002)]);
+        assert_eq!(program.stmts()[1].style.color, Palette::Red);
+    }
+
+    #[test]
+    fn missing_colon_rejected() {
+        let err = parse("a d_xy_f_f 1 1\n").unwrap_err();
+        assert!(err.iter().any(|d| d.message.contains(":")), "{err:?}");
     }
 
     #[test]
     fn duplicate_name_rejected() {
-        let err = parse("a d_xy_ff 1 1\na d_xy_ff 2 2\n").unwrap_err();
+        let err = parse("a: d_xy_f_f 1 1\na: d_xy_f_f 2 2\n").unwrap_err();
         assert_eq!(err.len(), 1);
         assert_eq!(err[0].line, 2);
         assert!(err[0].message.contains("重复"));
@@ -405,28 +491,28 @@ b d_xy_ff -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
 
     #[test]
     fn unknown_method_rejected() {
-        let err = parse("a d_zzz_ff 1 1\n").unwrap_err();
+        let err = parse("a: d_zzz_ff 1 1\n").unwrap_err();
         assert_eq!(err.len(), 1);
         assert!(err[0].message.contains("未知方法"));
     }
 
     #[test]
     fn wrong_arity_rejected() {
-        let err = parse("a d_xy_ff 1\n").unwrap_err();
+        let err = parse("a: d_xy_f_f 1\n").unwrap_err();
         assert!(err[0].message.contains("实参"));
     }
 
     #[test]
     fn forward_reference_rejected() {
-        let err = parse("l l_join_dd a b\na d_xy_ff 1 1\nb d_xy_ff 2 2\n").unwrap_err();
-        assert_eq!(err.len(), 2); // a、b 均未知
+        let err = parse("l: l_join_d_d a b\na: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\n").unwrap_err();
+        assert_eq!(err.len(), 2);
         assert!(err.iter().all(|d| d.message.contains("未知名字")));
     }
 
     #[test]
     fn reserved_name_rejected() {
-        for name in ["XA", "red", "d_xy_ff", "fixed"] {
-            let err = parse(&format!("{name} d_xy_ff 1 1\n")).unwrap_err();
+        for name in ["XA", "red", "d_xy_f_f", "fixed"] {
+            let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
                 err.iter().any(|d| d.message.contains("保留字")),
                 "{name} 应触发保留字诊断：{err:?}"
@@ -437,7 +523,7 @@ b d_xy_ff -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
     #[test]
     fn invalid_identifier_rejected() {
         for name in ["1a", "a-b"] {
-            let err = parse(&format!("{name} d_xy_ff 1 1\n")).unwrap_err();
+            let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
                 err.iter().any(|d| d.message.contains("非法名字")),
                 "{name} 应触发非法名字诊断：{err:?}"
@@ -447,15 +533,14 @@ b d_xy_ff -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
 
     #[test]
     fn chinese_names_allowed() {
-        let program = parse("原点 d_xy_ff 0 0\n点A d_xy_ff 1 1\n").expect("中文名应合法");
-        assert_eq!(program.stmts[0].name, "原点");
-        assert_eq!(program.stmts[1].name, "点A");
+        let program = parse("原点: d_xy_f_f 0 0\n点A: d_xy_f_f 1 1\n").expect("中文名应合法");
+        assert_eq!(program.stmts()[0].name, "原点");
+        assert_eq!(program.stmts()[1].name, "点A");
     }
 
     #[test]
     fn wrong_arg_type_rejected() {
-        let err = parse("a d_xy_ff 1 1\nl l_join_dd a a\nc c_circle_cp_dd a l\n").unwrap_err();
-        // 第 3 行：c_circle_cp_dd 第 2 个实参需要点，得到直线 l
+        let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d a a\nc: c_circle_cp_d_d a l\n").unwrap_err();
         assert_eq!(err.len(), 1);
         assert!(err[0].message.contains("类型不符"), "{err:?}");
         assert_eq!(err[0].line, 3);
@@ -463,57 +548,44 @@ b d_xy_ff -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
 
     #[test]
     fn literal_where_ref_expected_rejected() {
-        let err = parse("c c_circle_cp_dd 1 2\n").unwrap_err();
+        let err = parse("c: c_circle_cp_d_d 1 2\n").unwrap_err();
         assert!(err.iter().any(|d| d.message.contains("未知名字")));
     }
 
     #[test]
     fn ref_where_literal_expected_rejected() {
-        let err = parse("a d_xy_ff 1 1\np d_param_cf a 2\nq d_param_cf p XA\n").unwrap_err();
+        let err = parse("a: d_xy_f_f 1 1\np: d_param_c_f a 2\nq: d_param_c_f p XA\n").unwrap_err();
         assert!(err.iter().any(|d| d.message.contains("需要实数")));
     }
 
     #[test]
-    fn label_tokens_round_trip() {
-        let text = "a d_xy_ff 1 1 # label_hidden\nb d_xy_ff 2 2 # red label_visible\n";
-        let p1 = parse(text).expect("解析成功");
-        assert!(!p1.stmts[0].style.label_visible);
-        assert!(p1.stmts[1].style.label_visible);
-        let out = emit(&p1);
-        // 非默认项才输出：a 输出 label_hidden；b 的 label_visible 是默认值，不输出
-        assert!(out.contains("a d_xy_ff 1 1 # label_hidden\n"), "{out}");
-        assert!(out.contains("b d_xy_ff 2 2 # red\n"), "{out}");
-        let p2 = parse(&out).expect("再解析成功");
-        assert_eq!(p1.stmts, p2.stmts, "往返后语句应一致");
-    }
-
-    #[test]
     fn unknown_attr_tokens_silently_ignored() {
-        let program = parse("a d_xy_ff 1 1 # foo bar 2.5 baz\n").expect("解析成功");
-        assert_eq!(program.stmts[0].style.width, 2.5); // 数字 token 生效
-        // foo/bar/baz 静默忽略，不产生诊断
+        let program = parse("a: d_xy_f_f 1 1 # foo bar 2.5 baz\n").expect("解析成功");
+        assert_eq!(program.stmts()[0].style.width, 2.5);
     }
 
     #[test]
     fn version_header_tolerated_when_missing() {
-        let program = parse("a d_xy_ff 1 1\n").expect("无版本头也应成功");
-        assert_eq!(program.stmts.len(), 1);
+        let program = parse("a: d_xy_f_f 1 1\n").expect("无版本头也应成功");
+        assert_eq!(program.stmts().len(), 1);
     }
 
     #[test]
-    fn emit_contains_header_and_names() {
-        let text = emit(&parse(SAMPLE).unwrap());
-        assert!(text.starts_with("// gmk3 0.0.5\n"));
-        assert!(text.contains("p1 d_xy_ff 5 4\n"));
-        assert!(text.contains("c0 c_conic_cde_ddd p1 p2 p3\n"));
-        assert!(text.contains("xl1 xl_polar_cdd c0 dp1\n"));
-        assert!(text.contains("qp q_dd2_dddd dp1 dp2\n"));
-        assert!(text.contains("tl l_deriv_q qp\n"));
+    fn label_tokens_round_trip() {
+        let text = "a: d_xy_f_f 1 1 # label_hidden\nb: d_xy_f_f 2 2 # red label_visible\n";
+        let p1 = parse(text).expect("解析成功");
+        assert!(!p1.stmts()[0].style.label_visible);
+        assert!(p1.stmts()[1].style.label_visible);
+        let out = emit(&p1);
+        assert!(out.contains("a : d_xy_f_f 1 1 # label_hidden\n"), "{out}");
+        assert!(out.contains("b : d_xy_f_f 2 2 # red\n"), "{out}");
+        let p2 = parse(&out).expect("再解析成功");
+        assert_eq!(p1.stmts(), p2.stmts(), "往返后语句应一致");
     }
 
     #[test]
     fn default_attrs_not_emitted() {
-        let text = emit(&parse("a d_xy_ff 1 1\nb l_join_dd a a\n").unwrap());
+        let text = emit(&parse("a: d_xy_f_f 1 1\nb: l_join_d_d a a\n").unwrap());
         assert!(!text.contains(" # "), "全默认属性不应输出：{text}");
     }
 }

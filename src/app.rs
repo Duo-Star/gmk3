@@ -1,14 +1,13 @@
 // src/app.rs
 
 use crate::canvas::camera::Mat3F64;
-use crate::canvas::labels::{CanvasLabel, LabelAnchor};
+use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
-use crate::gmk3_app::telescope_icon::telescope_line_icon;
+use crate::gmk3_app::widgets::{custom_rounded_square_button, draw_canvas_labels, draw_tab_icon, MobileTab};
 use crate::monkey::Monkey;
-use crate::pakoo_forest::geo::Line;
 use eframe::{egui, egui_wgpu};
-use egui::{Button, Color32, CornerRadius, Image, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Color32, CornerRadius, Sense, Stroke, pos2, vec2};
 
 #[cfg(target_arch = "wasm32")]
 use web_time::Instant;
@@ -22,61 +21,6 @@ struct PerfLog {
     frames: u32,
     frame_ms: f64,
     solve_ms: f64,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum MobileTab {
-    Objects,
-    Act,
-    Properties,
-    Tools,
-}
-impl MobileTab {
-    const ALL: [(MobileTab, &'static str); 4] = [
-        (MobileTab::Objects, "对象"),
-        (MobileTab::Act, "操作"),
-        (MobileTab::Properties, "属性"),
-        (MobileTab::Tools, "工具"),
-    ];
-}
-
-fn draw_tab_icon(painter: &egui::Painter, center: egui::Pos2, tab: MobileTab, color: Color32) {
-    let stroke = Stroke::new(1.8, color);
-    let r = 7.0; // 图标基准半径
-    match tab {
-        MobileTab::Objects => {
-            let p1 = center + vec2(0.0, -r);
-            let p2 = center + vec2(r * 0.866, r * 0.6);
-            let p3 = center + vec2(-r * 0.866, r * 0.6);
-            painter.add(egui::Shape::closed_line(vec![p1, p2, p3], stroke));
-        }
-        MobileTab::Act => {
-            let c = center + vec2(-r * 0.12, -r * 0.12);
-            let cr = r * 0.72;
-            painter.circle_stroke(c, cr, stroke);
-
-            let shift = vec2(r * 0.28, r * 0.28);
-            let dir = vec2(r * 0.85, -r * 0.85);
-            painter.line_segment([c + shift + dir, c + shift - dir], stroke);
-        }
-        MobileTab::Properties => {
-            let rect = egui::Rect::from_center_size(center, vec2(r * 1.8, r * 1.8));
-            painter.rect_stroke(rect, CornerRadius::same(2), stroke, StrokeKind::Inside);
-            painter.line_segment([rect.center_top(), rect.center_bottom()], stroke);
-            painter.line_segment([rect.left_center(), rect.right_center()], stroke);
-        }
-        MobileTab::Tools => {
-            let w = r * 0.78;
-            let h = r * 0.68;
-            let tl = center + vec2(-w, -h);
-            let bl = center + vec2(-w, h);
-            let tr = center + vec2(w, -h);
-            let br = center + vec2(w, h);
-
-            painter.add(egui::Shape::closed_line(vec![tl, bl, center], stroke));
-            painter.add(egui::Shape::closed_line(vec![tr, br, center], stroke));
-        }
-    }
 }
 
 pub struct Gmk3App {
@@ -100,96 +44,6 @@ pub struct Gmk3App {
     perf: PerfLog,
     #[cfg(target_os = "android")]
     cjk_checked: bool,
-}
-
-fn label_anchor_to_egui(anchor: LabelAnchor) -> egui::Align2 {
-    match anchor {
-        LabelAnchor::TopLeft => egui::Align2::LEFT_TOP,
-        LabelAnchor::TopCenter => egui::Align2::CENTER_TOP,
-        LabelAnchor::TopRight => egui::Align2::RIGHT_TOP,
-        LabelAnchor::CenterLeft => egui::Align2::LEFT_CENTER,
-        LabelAnchor::CenterCenter => egui::Align2::CENTER_CENTER,
-        LabelAnchor::CenterRight => egui::Align2::RIGHT_CENTER,
-        LabelAnchor::BottomLeft => egui::Align2::LEFT_BOTTOM,
-        LabelAnchor::BottomCenter => egui::Align2::CENTER_BOTTOM,
-        LabelAnchor::BottomRight => egui::Align2::RIGHT_BOTTOM,
-    }
-}
-
-fn draw_canvas_labels(painter: &egui::Painter, rect: egui::Rect, labels: &[CanvasLabel]) {
-    let w = rect.width();
-    let h = rect.height();
-    for label in labels {
-        if label.alpha <= 0.001 {
-            continue;
-        }
-        let px = rect.left() + (label.pos_ndc[0] * 0.5 + 0.5) * w + label.offset_pt[0];
-        let py = rect.top() + (0.5 - label.pos_ndc[1] * 0.5) * h + label.offset_pt[1];
-
-        let base = egui::Color32::from_rgba_unmultiplied(
-            (label.color[0].clamp(0.0, 1.0) * 255.0).round() as u8,
-            (label.color[1].clamp(0.0, 1.0) * 255.0).round() as u8,
-            (label.color[2].clamp(0.0, 1.0) * 255.0).round() as u8,
-            (label.color[3].clamp(0.0, 1.0) * 255.0).round() as u8,
-        );
-        let color = base.gamma_multiply(label.alpha);
-
-        painter.text(
-            pos2(px, py),
-            label_anchor_to_egui(label.anchor),
-            &label.text,
-            egui::FontId::proportional(label.font_size_pt),
-            color,
-        );
-    }
-}
-
-#[allow(dead_code)]
-fn rounded_square_icon_button(ui: &mut Ui, image: Image<'_>) -> egui::Response {
-    let size = vec2(40.0, 40.0);
-    let img = image.fit_to_exact_size(vec2(24.0, 24.0));
-    let button = Button::image(img).corner_radius(CornerRadius::same(8));
-    ui.add_sized(size, button)
-}
-
-fn custom_rounded_square_button(ui: &mut Ui) -> egui::Response {
-    let size = vec2(40.0, 40.0);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-
-    if ui.is_rect_visible(rect) {
-        let visuals = ui.style().interact(&response);
-        let corner_radius = CornerRadius::same(8);
-
-        ui.painter().rect(
-            rect,
-            corner_radius,
-            visuals.bg_fill,
-            visuals.bg_stroke,
-            egui::StrokeKind::Inside,
-        );
-
-        let center = rect.center();
-        // let half_len = 8.0;
-        // let icon_stroke = Stroke::new(2.0, visuals.fg_stroke.color);
-
-        // ui.painter().line_segment(
-        //     [center - vec2(half_len, 0.0), center + vec2(half_len, 0.0)],
-        //     icon_stroke,
-        // );
-        // ui.painter().line_segment(
-        //     [center - vec2(0.0, half_len), center + vec2(0.0, half_len)],
-        //     icon_stroke,
-        // );
-        telescope_line_icon(
-            ui.painter(),
-            center,
-            visuals.fg_stroke.color,
-            Line::Y_AXIS,
-            10.0,
-        )
-    }
-
-    response
 }
 
 impl Gmk3App {

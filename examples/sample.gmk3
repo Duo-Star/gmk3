@@ -1,39 +1,37 @@
 // gmk3 0.0.5
 
 //
-p1 d_xy_ff 5 4
-p2 d_xy_ff 2.2 3.3
-p3 d_xy_ff 5 2
+p1: d_xy_f_f 5 4
+p2: d_xy_f_f 2.2 3.3
+p3: d_xy_f_f 5 2
 
 //
-c0 c_conic_cde_ddd p1 p2 p3 # ube
+c0: c_conic_cde_d_d_d p1 p2 p3 # ube
 
 //
-F d_xy_ff 8.1 1.5
-G d_xy_ff 7.5 2.5
-H d_xy_ff 7.8 2.7
+F: d_xy_f_f 8.1 1.5
+G: d_xy_f_f 7.5 2.5
+H: d_xy_f_f 7.8 2.7
 
 //
-f l_join_dd F G # navy
-g l_join_dd F H # navy
+f: l_join_d_d F G # navy
+g: l_join_d_d F H # navy
 
 //
-dp1 dd_ins_cl c0 f
-dp2 dd_ins_cl c0 g
+dp1: dd_ins_c_l c0 f
+dp2: dd_ins_c_l c0 g
 
 //
-xl1 xl_polar_cdd c0 dp1 # red
-xl2 xl_polar_cdd c0 dp2 # forest
+xl1: x_polar_c_dd c0 dp1 # red
+xl2: x_polar_c_dd c0 dp2 # forest
 
 //
-M d_center_xl xl1
-N d_center_xl xl2
+M: d_center_x xl1
+N: d_center_x xl2
 
 //
-qp q_dd2_dddd dp1 dp2
+qp: qd_dd2_dd_dd dp1 dp2
 
 //
-dxl0 dxl_cross_q qp
+tl: l_deriv_qd qp  # sun
 
-//
-tl l_deriv_q qp # sun

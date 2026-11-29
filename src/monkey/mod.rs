@@ -4,9 +4,18 @@
 //! 完整链路都在 Monkey 手中：`.gmk` 文本 ⇄ 中间表示 ⇄ 解算出的实际几何
 //! （[`GeoObject`]）⇄ 交给绘图器（canvas）绘制。
 //!
-//! 每条语句 `名字 方法 实参… [# 属性…]` 固定产出且只产出一个对象；
-//! 实参只能引用先前语句（解析器保证），因此程序是一条无环 SSA 构造序列，
-//! 单遍解算即收敛。
+//! # 行语法
+//!
+//! ```text
+//! <名字>... : <方法名> <实参>... [# <属性>...] [// 行注释]
+//! ```
+//!
+//! - 输出名字与方法名之间以 `:` 分隔（`:` 左右空格不敏感），单输出也**必须**写 `:`；
+//! - 多输出方法可写多个名字，如 `d1 d2 : d_d_ins_c_l c l`；
+//! - 方法名规范见 [`method`]（`输出码..._动词_参数码...`）。
+//!
+//! 每条语句固定产出且只产出一个对象；实参只能引用先前语句（解析器保证），
+//! 因此程序是一条无环 SSA 构造序列，单遍解算即收敛。
 //!
 //! # 无错误约定
 //!
@@ -18,8 +27,7 @@
 //!
 //! - `mod.rs`：Monkey 主类 + 语句与类型系统（[`ObjectId`] / [`Arg`] / [`Stmt`] /
 //!   [`GeoKind`] / [`GeoObject`] / 内置常量）+ 全部查询与变更接口；
-//! - `theme.rs`：主题配置（[`theme::Palette`] 色板、[`theme::Shape`] 形状、
-//!   [`theme::StyleSpec`] 绘图属性 + 属性 token 解析）；
+//! - `theme.rs`：主题配置（色板 / 形状 / 绘图属性 + 属性 token 解析）；
 //! - `gmk.rs`：`.gmk` 文本格式的解析与序列化（含诊断）；
 //! - `method.rs`：几何方法对接口（方法注册表 + 对接计算库的实现）；
 //! - `solve.rs`：按顺序解算中间表示得到几何数据，并把数据与样式提交绘图器。
@@ -82,13 +90,16 @@ pub struct Stmt {
     pub style: theme::StyleSpec,
     /// 选中态：运行时 UI 状态，**不进 `.gmk`**（导入时复位为 `false`）。
     pub selected: bool,
+    /// 该方法第几个输出（多输出方法时 0 起；单输出恒为 0）。
+    pub out_index: u16,
 }
 
 /// 几何对象类型（IR 层面）。
 ///
-/// 类型码（方法名 `输出类型_动词_参数类型` 使用）：
-/// `d` 点、`l` 直线、`c` 圆锥曲线、`dd` 骈点、`q` 四点形、
-/// `xl` 交叉直线、`dxl` 一对交叉直线、`f` 实数字面量（仅作参数类型）。
+/// 类型码（方法名 `输出码..._动词_参数码...` 使用）：
+/// `d` 点、`c` 圆锥曲线、`l` 直线、`x` 交叉直线、
+/// `dd` 骈点、`qd` 四点形、`dx` 一对交叉直线、`f` 实数字面量（参数）、
+/// `b` bool（预留）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum GeoKind {
     Dot,
@@ -108,9 +119,9 @@ impl GeoKind {
             GeoKind::Line => "l",
             GeoKind::Conic => "c",
             GeoKind::Ddot => "dd",
-            GeoKind::Qdot => "q",
-            GeoKind::XLine => "xl",
-            GeoKind::DXLine => "dxl",
+            GeoKind::Qdot => "qd",
+            GeoKind::XLine => "x",
+            GeoKind::DXLine => "dx",
         }
     }
 
@@ -121,9 +132,9 @@ impl GeoKind {
             "l" => Some(GeoKind::Line),
             "c" => Some(GeoKind::Conic),
             "dd" => Some(GeoKind::Ddot),
-            "q" => Some(GeoKind::Qdot),
-            "xl" => Some(GeoKind::XLine),
-            "dxl" => Some(GeoKind::DXLine),
+            "qd" => Some(GeoKind::Qdot),
+            "x" => Some(GeoKind::XLine),
+            "dx" => Some(GeoKind::DXLine),
             _ => None,
         }
     }
@@ -346,7 +357,16 @@ impl Monkey {
         }
         self.stmts
             .get((id.0 - FIRST_USER_ID) as usize)
-            .map(|s| s.method.def().out)
+            .map(|s| s.method.def().outs[s.out_index as usize])
+    }
+
+    /// 按类型查询所有对象（文档顺序），返回 `(名字, ID)`。
+    pub fn objects_of(&self, kind: GeoKind) -> Vec<(String, ObjectId)> {
+        self.stmts
+            .iter()
+            .filter(|s| s.method.def().outs[s.out_index as usize] == kind)
+            .map(|s| (s.name.clone(), s.id))
+            .collect()
     }
 
     /// 全部语句（对象列表等 UI 直接消费）。
@@ -392,7 +412,7 @@ impl Monkey {
     // 变更接口（唯一事实源的编辑入口；变更后解算缓存失效，下一帧重新 solve）
     // ------------------------------------------------------------------
 
-    /// 追加一条语句（构造新对象，放在序列末尾）。
+    /// 追加一条单输出语句（构造新对象，放在序列末尾）。
     ///
     /// 名字必须唯一且合法；实参引用需已定义（解析器 / 调用方负责校验）。
     pub fn push(
@@ -401,6 +421,18 @@ impl Monkey {
         method: MethodId,
         args: Vec<Arg>,
         style: theme::StyleSpec,
+    ) -> Result<ObjectId, &'static str> {
+        self.push_output(name, method, args, style, 0)
+    }
+
+    /// 追加一条语句（指定是多输出方法的第几个输出）。
+    pub(crate) fn push_output(
+        &mut self,
+        name: String,
+        method: MethodId,
+        args: Vec<Arg>,
+        style: theme::StyleSpec,
+        out_index: u16,
     ) -> Result<ObjectId, &'static str> {
         if self.names.contains_key(&name) {
             return Err("名字已存在");
@@ -415,12 +447,14 @@ impl Monkey {
             args,
             style,
             selected: false,
+            out_index,
         });
         Ok(id)
     }
 
     /// 删除对象及其全部（直接/间接）依赖者。
     ///
+    /// 若对象属于多输出方法（如 `d_d_ins_c_l`），则整个输出组一并删除。
     /// 采用**压紧 + 重映射**：语句数组无空洞，保留对象的 ID 重新连续编号，
     /// 所有实参引用同步重映射；名字表与 `next_id` 一并重建，解算缓存失效。
     /// 返回按原文档顺序排列的被删对象清单（含级联删除的依赖者），供 UI 展示。
@@ -435,11 +469,14 @@ impl Monkey {
             return Err("对象不存在");
         }
 
-        // 1. 级联删除集合（依赖闭包，BFS）
         let n = self.stmts.len();
         let mut removed = vec![false; n];
-        let mut stack = vec![idx];
-        removed[idx] = true;
+        // 1. 整组（多输出方法的多个输出）一并标记
+        for gi in self.group_indices(id) {
+            removed[gi] = true;
+        }
+        // 2. 依赖闭包（BFS）
+        let mut stack: Vec<usize> = (0..n).filter(|&i| removed[i]).collect();
         while let Some(ri) = stack.pop() {
             let rid = self.stmts[ri].id;
             for (j, s) in self.stmts.iter().enumerate() {
@@ -450,16 +487,16 @@ impl Monkey {
             }
         }
 
-        // 2. 被删清单（文档序）
+        // 3. 被删清单（文档序）
         let removed_list: Vec<RemovedObject> = (0..n)
             .filter(|&i| removed[i])
             .map(|i| RemovedObject {
                 name: self.stmts[i].name.clone(),
-                kind: self.stmts[i].method.def().out,
+                kind: self.stmts[i].method.def().outs[self.stmts[i].out_index as usize],
             })
             .collect();
 
-        // 3. 压紧 + 重映射（保留语句只引用保留语句，映射必命中）
+        // 4. 压紧 + 重映射（保留语句只引用保留语句，映射必命中）
         let mut map: Vec<Option<usize>> = vec![None; n];
         let mut kept: Vec<Stmt> = Vec::with_capacity(n - removed_list.len());
         for i in 0..n {
@@ -486,7 +523,7 @@ impl Monkey {
         self.stmts = kept;
         self.next_id = FIRST_USER_ID + self.stmts.len() as u64;
 
-        // 4. 重建名字表 + 解算缓存失效
+        // 5. 重建名字表 + 解算缓存失效
         self.rebuild_names();
         self.solved.clear();
         Ok(removed_list)
@@ -519,21 +556,23 @@ impl Monkey {
         Ok(())
     }
 
-    /// 修改绘图属性。
+    /// 修改绘图属性（多输出方法作用于整组）。
     pub fn set_style(&mut self, id: ObjectId, style: theme::StyleSpec) -> Result<(), &'static str> {
         if id.0 < FIRST_USER_ID {
             return Err("内置常量无绘图属性");
         }
-        let idx = (id.0 - FIRST_USER_ID) as usize;
-        let Some(stmt) = self.stmts.get_mut(idx) else {
+        if self.stmt_of(id).is_none() {
             return Err("对象不存在");
-        };
-        stmt.style = style;
+        }
+        for gi in self.group_indices(id) {
+            self.stmts[gi].style = style;
+        }
         Ok(())
     }
 
-    /// 修改实参（方法不变）。校验：个数与签名一致、字面量有限、
-    /// 引用已定义且类型相符且不构成前向引用。成功后解算缓存失效。
+    /// 修改实参（方法不变，多输出方法作用于整组）。
+    /// 校验：个数与签名一致、字面量有限、引用已定义且类型相符且不构成前向引用。
+    /// 成功后解算缓存失效。
     pub fn set_args(&mut self, id: ObjectId, args: Vec<Arg>) -> Result<(), &'static str> {
         if id.0 < FIRST_USER_ID {
             return Err("内置常量不可修改");
@@ -546,6 +585,7 @@ impl Monkey {
         if args.len() != def.ins.len() {
             return Err("实参个数与签名不符");
         }
+        let first = self.group_indices(id).into_iter().min().unwrap_or(idx);
         for (slot, arg) in args.iter().enumerate() {
             match def.ins[slot] {
                 method::ParamKind::Lit => match arg {
@@ -556,7 +596,7 @@ impl Monkey {
                     Arg::Id(aid) => {
                         if aid.0 >= FIRST_USER_ID {
                             let ai = (aid.0 - FIRST_USER_ID) as usize;
-                            if ai >= idx {
+                            if ai >= first {
                                 return Err("前向引用");
                             }
                             if ai >= self.stmts.len() {
@@ -571,7 +611,9 @@ impl Monkey {
                 },
             }
         }
-        self.stmts[idx].args = args;
+        for gi in self.group_indices(id) {
+            self.stmts[gi].args = args.clone();
+        }
         self.solved.clear();
         Ok(())
     }
@@ -607,6 +649,46 @@ impl Monkey {
         self.names.contains_key(name)
     }
 
+    /// 与 `id` 同组（同一多输出方法）的语句下标集合；
+    /// 单输出方法恒为 `[idx]`。
+    fn group_indices(&self, id: ObjectId) -> Vec<usize> {
+        let idx = (id.0 - FIRST_USER_ID) as usize;
+        let target = &self.stmts[idx];
+        let k = target.method.def().outs.len();
+        if k <= 1 {
+            return vec![idx];
+        }
+        // 往前找组首（out_index == 0）
+        let mut start = idx;
+        while start > 0 {
+            let prev = &self.stmts[start - 1];
+            if prev.method == target.method
+                && prev.args == target.args
+                && prev.out_index + 1 == self.stmts[start].out_index
+            {
+                start -= 1;
+            } else {
+                break;
+            }
+        }
+        // 往后收集整组
+        let mut group = vec![start];
+        let mut cur = start + 1;
+        while cur < self.stmts.len() {
+            let s = &self.stmts[cur];
+            if s.method == target.method
+                && s.args == target.args
+                && s.out_index == (cur - start) as u16
+            {
+                group.push(cur);
+                cur += 1;
+            } else {
+                break;
+            }
+        }
+        group
+    }
+
     fn rebuild_names(&mut self) {
         self.names.clear();
         for (i, (name, _)) in CONSTANTS.iter().enumerate() {
@@ -633,7 +715,7 @@ mod tests {
 
     #[test]
     fn remove_cascades_dependents() {
-        let mut m = program("a d_xy_ff 1 1\nb d_xy_ff 2 2\nl l_join_dd a b\nx d_meet_ll l XA\n");
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
         let removed = m.remove(ObjectId(5)).unwrap(); // 删 a
         assert_eq!(removed.len(), 3); // a + l + x（级联）
         assert_eq!(removed[0].name, "a");
@@ -646,7 +728,7 @@ mod tests {
 
     #[test]
     fn remove_compacts_and_remaps_ids_and_args() {
-        let mut m = program("a d_xy_ff 1 1\nb d_xy_ff 2 3\nc d_xy_ff 4 5\nl l_join_dd a c\n");
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nc: d_xy_f_f 4 5\nl: l_join_d_d a c\n");
         m.remove(ObjectId(6)).unwrap(); // 删 b（无依赖者）
         assert_eq!(m.len(), 3);
         assert_eq!(m.stmts[0].id, ObjectId(5)); // a
@@ -659,7 +741,6 @@ mod tests {
         );
         assert_eq!(m.id_of("c"), Some(ObjectId(6)));
         assert_eq!(m.id_of("l"), Some(ObjectId(7)));
-        // 名字重名检查：c 改名占 b 的位置？b 已删，名字表已重建
         assert_eq!(m.id_of("b"), None);
         // 导出 → 再导入 → 语句一致
         let m2 = gmk::parse(&m.export_dsl()).expect("往返解析");
@@ -668,7 +749,7 @@ mod tests {
 
     #[test]
     fn remove_returns_doc_order_and_kinds() {
-        let mut m = program("a d_xy_ff 1 1\nb d_xy_ff 2 2\nl l_join_dd a b\n");
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\n");
         let removed = m.remove(ObjectId(5)).unwrap();
         assert_eq!(removed.len(), 2);
         assert_eq!(removed[0], RemovedObject { name: "a".into(), kind: GeoKind::Dot });
@@ -677,7 +758,7 @@ mod tests {
 
     #[test]
     fn remove_rejects_constants_and_unknown() {
-        let mut m = program("a d_xy_ff 1 1\n");
+        let mut m = program("a: d_xy_f_f 1 1\n");
         assert!(m.remove(ObjectId(0)).is_err(), "XA 不可删除");
         assert!(m.remove(ObjectId(999)).is_err());
         assert_eq!(m.len(), 1);
@@ -685,75 +766,96 @@ mod tests {
 
     #[test]
     fn remove_invalidates_solved_cache() {
-        let mut m = program("a d_xy_ff 1 1\n");
+        let mut m = program("a: d_xy_f_f 1 1\n");
         m.solve();
         assert!(m.value_of(ObjectId(5)).is_some());
         m.remove(ObjectId(5)).unwrap();
         assert!(m.value_of(ObjectId(5)).is_none(), "解算缓存已失效");
     }
 
+    #[test]
+    fn remove_multi_output_removes_whole_group() {
+        let mut m = program("o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\nq1 q2: d_d_ins_c_l c f\n");
+        assert_eq!(m.len(), 6); // o p c f q1 q2
+        // 删 q1 → q1 q2 整组一起删
+        let removed = m.remove(m.id_of("q1").unwrap()).unwrap();
+        assert_eq!(removed.len(), 2);
+        assert_eq!(removed[0].name, "q1");
+        assert_eq!(removed[1].name, "q2");
+        assert_eq!(m.len(), 4);
+        assert!(m.id_of("q1").is_none() && m.id_of("q2").is_none());
+    }
+
     // ------------------------------------------------------------------
-    // 重命名 / 改样式 / 改实参
+    // 重命名 / 改样式 / 改实参 / 按类型查询
     // ------------------------------------------------------------------
 
     #[test]
     fn rename_updates_name_map_and_export() {
-        let mut m = program("a d_xy_ff 1 1\nb d_xy_ff 2 2\nl l_join_dd a b\n");
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\n");
         m.rename(ObjectId(7), "连线").unwrap();
         assert_eq!(m.name_of(ObjectId(7)), "连线");
         assert_eq!(m.id_of("l"), None);
         assert_eq!(m.id_of("连线"), Some(ObjectId(7)));
-        assert!(m.export_dsl().contains("连线 l_join_dd a b"));
-        // 冲突与非法名
+        assert!(m.export_dsl().contains("连线 : l_join_d_d a b"));
         assert!(m.rename(ObjectId(7), "a").is_err(), "重名");
         assert!(m.rename(ObjectId(7), "red").is_err(), "保留字");
         assert!(m.rename(ObjectId(7), "1x").is_err(), "非法标识符");
         assert!(m.rename(ObjectId(0), "zz").is_err(), "常量不可改名");
         assert!(m.rename(ObjectId(999), "zz").is_err(), "不存在");
-        // 同名重命名为自身：无害
         m.rename(ObjectId(7), "连线").unwrap();
     }
 
     #[test]
     fn set_style_updates_and_roundtrips() {
-        let mut m = program("a d_xy_ff 1 1\n");
+        let mut m = program("a: d_xy_f_f 1 1\n");
         let mut style = theme::StyleSpec::default_for(GeoKind::Dot);
         style.color = Palette::Red;
         m.set_style(ObjectId(5), style).unwrap();
         assert_eq!(m.style_of(ObjectId(5)).unwrap().color, Palette::Red);
-        assert!(m.export_dsl().contains("a d_xy_ff 1 1 # red"));
+        assert!(m.export_dsl().contains("a : d_xy_f_f 1 1 # red"));
         assert!(m.set_style(ObjectId(0), style).is_err());
         assert!(m.set_style(ObjectId(999), style).is_err());
     }
 
     #[test]
     fn set_args_valid_change_and_validation() {
-        let mut m = program("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n");
-        // 合法：把 a 改为 (9, 9)
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n");
         m.set_args(ObjectId(5), vec![Arg::Lit(9.0), Arg::Lit(9.0)]).unwrap();
         m.solve();
         match m.value_of(ObjectId(5)).unwrap() {
             GeoObject::Dot(d) => assert_eq!(d.to_affine_f64(), Some((9.0, 9.0))),
             o => panic!("a 应为点：{o:?}"),
         }
-        // 非法：个数
         assert!(m.set_args(ObjectId(5), vec![Arg::Lit(1.0)]).is_err());
-        // 非法：需要对象引用
         assert!(m
             .set_args(ObjectId(7), vec![Arg::Lit(1.0), Arg::Lit(2.0)])
             .is_err());
-        // 非法：类型不符（XA 是直线）
         assert!(m
             .set_args(ObjectId(7), vec![Arg::Id(ObjectId(0)), Arg::Id(ObjectId(6))])
             .is_err());
-        // 非法：前向引用（l 引用自身）
         assert!(m
             .set_args(ObjectId(7), vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(7))])
             .is_err());
-        // 非法：不存在
         assert!(m
             .set_args(ObjectId(7), vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(999))])
             .is_err());
+    }
+
+    #[test]
+    fn objects_of_queries_by_kind() {
+        let m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\n");
+        let lines = m.objects_of(GeoKind::Line);
+        assert_eq!(lines, vec![("l".to_string(), ObjectId(7))]);
+        let dots = m.objects_of(GeoKind::Dot);
+        assert_eq!(
+            dots,
+            vec![
+                ("a".to_string(), ObjectId(5)),
+                ("b".to_string(), ObjectId(6))
+            ]
+        );
+        assert!(m.objects_of(GeoKind::Conic).is_empty());
     }
 
     // ------------------------------------------------------------------
@@ -762,17 +864,17 @@ mod tests {
 
     #[test]
     fn dependencies_and_dependents() {
-        let m = program("a d_xy_ff 1 1\nb d_xy_ff 2 2\nl l_join_dd a b\nx d_meet_ll l XA\n");
+        let m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
         assert_eq!(m.dependencies_of(ObjectId(8)), vec![ObjectId(7), ObjectId(0)]);
         assert_eq!(m.dependents_of(ObjectId(7)), vec![ObjectId(8)]);
         assert!(m.dependencies_of(ObjectId(5)).is_empty());
-        assert!(m.dependents_of(ObjectId(5)) == vec![ObjectId(7)]);
+        assert_eq!(m.dependents_of(ObjectId(5)), vec![ObjectId(7)]);
         assert!(m.dependencies_of(ObjectId(0)).is_empty(), "常量无依赖");
     }
 
     #[test]
     fn select_single_invariant() {
-        let mut m = program("a d_xy_ff 1 1\nb d_xy_ff 2 2\n");
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\n");
         m.select(ObjectId(5));
         assert_eq!(m.selected_id(), Some(ObjectId(5)));
         assert!(m.stmts()[0].selected && !m.stmts()[1].selected);

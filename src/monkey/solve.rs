@@ -28,7 +28,7 @@ pub struct Solved {
 ///
 /// 解析器保证实参只引用先前语句（无前向引用），因此单遍执行即收敛。
 pub(crate) fn solve(monkey: &mut Monkey) {
-    let stmts = &monkey.stmts;
+    let stmts = monkey.stmts();
     let mut results: Vec<Solved> = Vec::with_capacity(stmts.len());
 
     for stmt in stmts.iter() {
@@ -50,9 +50,11 @@ pub(crate) fn solve(monkey: &mut Monkey) {
             }
         }
 
-        // 执行方法：全函数，无错误分支
-        let object = (def.eval)(&arg_values);
-        results.push(Solved { object });
+        // 执行方法：全函数，无错误分支；取本语句对应的第 out_index 个输出
+        let objects = (def.eval)(&arg_values);
+        results.push(Solved {
+            object: objects[stmt.out_index as usize],
+        });
     }
 
     monkey.solved = results;
@@ -146,11 +148,11 @@ const SELECTED_HALO_ALPHA: f32 = 0.30;
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×2.5、透明度 ×0.3），
 /// 再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
 pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
-    if monkey.solved.len() != monkey.stmts.len() {
+    if monkey.solved.len() != monkey.stmts().len() {
         // 尚未 solve（或缓存失效）：不提交
         return;
     }
-    for (i, stmt) in monkey.stmts.iter().enumerate() {
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
         let object = &monkey.solved[i].object;
         if object.is_zero() {
             continue; // 退化构造：不绘制
@@ -230,7 +232,7 @@ pub(crate) fn collect_labels(
     dark: bool,
     out: &mut Vec<CanvasLabel>,
 ) {
-    if monkey.solved.len() != monkey.stmts.len() {
+    if monkey.solved.len() != monkey.stmts().len() {
         return;
     }
     if viewport_px[0] <= 0.0 || viewport_px[1] <= 0.0 {
@@ -239,7 +241,7 @@ pub(crate) fn collect_labels(
     let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
     let (h, _) = plotter.camera().ndc_transforms(aspect);
 
-    for (i, stmt) in monkey.stmts.iter().enumerate() {
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
         let object = &monkey.solved[i].object;
         if object.is_zero() || !stmt.style.visible || !stmt.style.label_visible {
             continue;
@@ -285,12 +287,12 @@ mod tests {
     #[test]
     fn sample_all_defined() {
         let monkey = sample();
-        assert_eq!(monkey.solved.len(), 17);
+        assert_eq!(monkey.solved.len(), 19);
         // 解算全函数：每个语句都有解算结果，且类型与注册表输出一致
         for (i, stmt) in monkey.stmts().iter().enumerate() {
             assert_eq!(
                 monkey.solved[i].object.kind(),
-                stmt.method.def().out,
+                stmt.method.def().outs[stmt.out_index as usize],
                 "语句 {i} 输出类型"
             );
         }
@@ -301,7 +303,6 @@ mod tests {
         let monkey = sample();
         let get = |i: usize| monkey.value_of(ObjectId(5 + i as u64)).expect("对象存在");
 
-        // 与直接调用内核的期望值比对
         let p1 = Dot::from_affine_f64(5.0, 4.0);
         let p2 = Dot::from_affine_f64(2.2, 3.3);
         let p3 = Dot::from_affine_f64(5.0, 2.0);
@@ -321,12 +322,20 @@ mod tests {
             GeoObject::Ddot(got) => assert!(got.approx_eq(&dp1, 1e-12)),
             o => panic!("语句 9 应为骈点，得到 {o:?}"),
         }
+        // 多输出：s1/s2 = dp1 的两个点
+        match get(17) {
+            GeoObject::Dot(got) => assert!(got.approx_eq(&dp1.p(), 1e-12)),
+            o => panic!("语句 17 应为点，得到 {o:?}"),
+        }
+        match get(18) {
+            GeoObject::Dot(got) => assert!(got.approx_eq(&dp1.q(), 1e-12)),
+            o => panic!("语句 18 应为点，得到 {o:?}"),
+        }
     }
 
     #[test]
     fn queries_by_id_and_name() {
         let monkey = sample();
-        // 名字 → ID → 值 / 样式
         let id = monkey.id_of("F").expect("F 存在");
         assert_eq!(id, ObjectId(9));
         assert_eq!(monkey.name_of(id), "F");
@@ -334,7 +343,6 @@ mod tests {
         let style = monkey.style_of(monkey.id_of("p1").unwrap()).expect("样式存在");
         assert_eq!(style.width, 1.0);
         assert_eq!(style.draggable, Some(true));
-        // 内置常量：值总是有效，语句 / 样式为 None
         let xa = monkey.id_of("XA").expect("常量存在");
         assert!(matches!(monkey.value_of(xa), Some(GeoObject::Line(_))));
         assert!(monkey.stmt_of(xa).is_none());
@@ -344,7 +352,7 @@ mod tests {
     #[test]
     fn degenerate_join_of_coincident_points() {
         let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 0 0\nb d_xy_ff 0 0\nl l_join_dd a b\n").expect("解析成功");
+            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 0\nl: l_join_d_d a b\n").expect("解析成功");
         monkey.solve();
         assert!(!monkey.solved[0].object.is_zero());
         assert!(monkey.solved[2].object.is_zero(), "重合点连线为零直线");
@@ -353,7 +361,7 @@ mod tests {
     #[test]
     fn degenerate_meet_of_coincident_lines() {
         let mut monkey = Monkey::from_dsl(
-            "a d_xy_ff 0 0\nb d_xy_ff 1 1\nl1 l_join_dd a b\nl2 l_join_dd a b\nx d_meet_ll l1 l2\n",
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 1 1\nl1: l_join_d_d a b\nl2: l_join_d_d a b\nx: d_meet_l_l l1 l2\n",
         )
         .expect("解析成功");
         monkey.solve();
@@ -364,7 +372,7 @@ mod tests {
     fn tangent_is_total_and_returns_line_pair() {
         // 圆心处的切线对：仍有射影意义（一对共轭虚直线），无错误分支
         let mut monkey = Monkey::from_dsl(
-            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\nt xl_tangent_dc o c\n",
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nt: x_tangent_d_c o c\n",
         )
         .expect("解析成功");
         monkey.solve();
@@ -375,7 +383,7 @@ mod tests {
         );
         // 上游零对象不阻断下游：链式构造依旧全函数
         let mut chain = Monkey::from_dsl(
-            "a d_xy_ff 1 1\nl1 l_join_dd a a\nl2 l_join_dd a a\nx d_meet_ll l1 l2\np d_xy_ff 2 2\n",
+            "a: d_xy_f_f 1 1\nl1: l_join_d_d a a\nl2: l_join_d_d a a\nx: d_meet_l_l l1 l2\np: d_xy_f_f 2 2\n",
         )
         .expect("解析成功");
         chain.solve();
@@ -385,13 +393,11 @@ mod tests {
 
     #[test]
     fn degenerate_objects_not_drawn() {
-        let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 0 0\nb d_xy_ff 0 0\nl l_join_dd a b\nc d_xy_ff 1 2\n")
-                .expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 0 0\nl: l_join_d_d a b\nc: d_xy_f_f 1 2\n")
+            .expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
-        // 零直线不提交；a、b、c 三点提交
         assert_eq!(plotter.lines().0.len(), 0);
         assert_eq!(plotter.dots().0.len(), 3);
     }
@@ -399,8 +405,6 @@ mod tests {
     #[test]
     fn drawing_sample_submits_all_objects() {
         let monkey = sample();
-        // 按 draw 逻辑镜像计算期望提交数（零对象/不可见不提交，选中无光晕翻倍）；
-        // 注意缓冲划分：点→dots、骈点→d_dots、线类→lines、曲线→conics
         let mut exp_dots = 0;
         let mut exp_ddots = 0;
         let mut exp_lines = 0;
@@ -426,14 +430,14 @@ mod tests {
         assert_eq!(plotter.d_dots().0.len(), exp_ddots);
         assert_eq!(plotter.lines().0.len(), exp_lines);
         assert_eq!(plotter.conics().0.len(), exp_conics);
-        // 样例应覆盖复合类型链路（直线 >= f/g/xl1/xl2/tl，骈点 >= dp1/dp2）
         assert!(exp_lines >= 7, "样例覆盖直线与复合类型");
         assert!(exp_ddots >= 2, "样例覆盖骈点");
     }
 
     #[test]
     fn hidden_objects_not_drawn() {
-        let mut monkey = Monkey::from_dsl("a d_xy_ff 1 2 # hidden\nb d_xy_ff 3 4\n").expect("解析成功");
+        let mut monkey =
+            Monkey::from_dsl("a: d_xy_f_f 1 2 # hidden\nb: d_xy_f_f 3 4\n").expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
@@ -443,14 +447,13 @@ mod tests {
     #[test]
     fn dot_labels_collected_for_visible_dots_only() {
         let mut monkey = Monkey::from_dsl(
-            "a d_xy_ff 1 1\nb d_xy_ff 3 4 # label_hidden\nc d_xy_ff 0 0 # hidden\n",
+            "a: d_xy_f_f 1 1\nb: d_xy_f_f 3 4 # label_hidden\nc: d_xy_f_f 0 0 # hidden\n",
         )
         .expect("解析成功");
         monkey.solve();
         let plotter = Plotter::new();
         let mut labels = Vec::new();
         monkey.collect_labels(&plotter, [800.0, 600.0], false, &mut labels);
-        // 仅 a 有标签（b 标签关闭，c 对象隐藏）
         assert_eq!(labels.len(), 1);
         assert_eq!(labels[0].text, "a");
         assert_eq!(labels[0].kind, LabelKind::ObjectName);
@@ -460,14 +463,13 @@ mod tests {
 
     #[test]
     fn selected_stored_on_stmt_not_in_dsl() {
-        let mut monkey = Monkey::from_dsl("a d_xy_ff 1 1\n").expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 1 1\n").expect("解析成功");
         assert!(!monkey.stmts()[0].selected, "导入后选中态应复位");
         monkey.select(monkey.id_of("a").unwrap());
         assert!(monkey.stmts()[0].selected);
         assert_eq!(monkey.selected_id(), Some(ObjectId(5)));
         let text = monkey.export_dsl();
         assert!(!text.contains("selected"), "selected 不进 DSL：{text}");
-        // 再次导入：选中态复位
         let again = Monkey::from_dsl(&text).expect("往返解析成功");
         assert!(!again.stmts()[0].selected);
     }
@@ -475,14 +477,13 @@ mod tests {
     #[test]
     fn selected_line_draws_halo_first() {
         let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n").expect("解析成功");
+            Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n").expect("解析成功");
         monkey.solve();
         monkey.select(monkey.id_of("l").unwrap());
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
         let (lines, styles) = plotter.lines();
         assert_eq!(lines.len(), 2, "选中直线应先画光晕再画本体");
-        // 光晕：更宽、更淡
         assert!(styles[0].width_px > styles[1].width_px);
         assert_eq!(styles[0].width_px / styles[1].width_px, 2.5);
         assert!(styles[0].color[3] < styles[1].color[3]);
@@ -492,10 +493,8 @@ mod tests {
 
     #[test]
     fn selected_conic_draws_halo_first() {
-        let mut monkey = Monkey::from_dsl(
-            "a d_xy_ff 0 0\nb d_xy_ff 2 0\nc c_circle_cp_dd a b\n",
-        )
-        .expect("解析成功");
+        let mut monkey =
+            Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 2 0\nc: c_circle_cp_d_d a b\n").expect("解析成功");
         monkey.solve();
         monkey.select(monkey.id_of("c").unwrap());
         let mut plotter = Plotter::new();
@@ -509,7 +508,7 @@ mod tests {
     #[test]
     fn unselected_line_draws_once() {
         let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n").expect("解析成功");
+            Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n").expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
@@ -520,7 +519,7 @@ mod tests {
     fn compound_types_draw_as_primitives() {
         // 交叉直线 → 2 条直线
         let mut monkey = Monkey::from_dsl(
-            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\ne d_xy_ff 5 5\nt xl_tangent_dc e c\n",
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\ne: d_xy_f_f 5 5\nt: x_tangent_d_c e c\n",
         )
         .expect("解析成功");
         monkey.solve();
@@ -534,7 +533,7 @@ mod tests {
 
         // 四点形 → 4 个点
         let mut monkey2 =
-            Monkey::from_dsl("o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\nq q_foci_c c\n")
+            Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nq: qd_foci_c c\n")
                 .expect("解析成功");
         monkey2.solve();
         assert!(
@@ -547,7 +546,7 @@ mod tests {
 
         // 一对交叉直线 → 4 条直线
         let mut monkey3 = Monkey::from_dsl(
-            "o d_xy_ff 0 0\np d_xy_ff 3 0\nq d_xy_ff 0 1\nc c_conic_cde_ddd o p q\ndx dxl_directrix_c c\n",
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nq: d_xy_f_f 0 1\nc: c_conic_cde_d_d_d o p q\ndx: dx_directrix_c c\n",
         )
         .expect("解析成功");
         monkey3.solve();
@@ -562,9 +561,8 @@ mod tests {
 
     #[test]
     fn selected_compound_has_no_halo() {
-        // 选中交叉直线：每条线只画一次（不画光晕）
         let mut monkey = Monkey::from_dsl(
-            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\ne d_xy_ff 5 5\nt xl_tangent_dc e c\n",
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\ne: d_xy_f_f 5 5\nt: x_tangent_d_c e c\n",
         )
         .expect("解析成功");
         monkey.solve();
@@ -577,19 +575,29 @@ mod tests {
 
     #[test]
     fn compound_types_round_trip_through_gmk() {
-        // gmk 文本 → 解析 → 导出 → 再解析：复合类型语句完全一致
-        let text = "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\ne d_xy_ff 5 5\nt xl_tangent_dc e c\nq q_foci_c c\ndx dxl_directrix_c c\n";
+        let text = "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\ne: d_xy_f_f 5 5\nt: x_tangent_d_c e c\nq: qd_foci_c c\ndx: dx_directrix_c c\n";
         let m1 = Monkey::from_dsl(text).expect("解析成功");
         let out = m1.export_dsl();
         let m2 = Monkey::from_dsl(&out).expect("再解析成功");
-        assert_eq!(m1.stmts, m2.stmts, "复合类型往返一致");
+        assert_eq!(m1.stmts(), m2.stmts(), "复合类型往返一致");
+    }
+
+    #[test]
+    fn multi_output_round_trip_through_gmk() {
+        let text = "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\ns1 s2: d_d_ins_c_l c f\n";
+        let m1 = Monkey::from_dsl(text).expect("解析成功");
+        assert_eq!(m1.stmts().len(), 6);
+        let out = m1.export_dsl();
+        assert!(out.contains("s1 s2 : d_d_ins_c_l c f\n"), "{out}");
+        let m2 = Monkey::from_dsl(&out).expect("再解析成功");
+        assert_eq!(m1.stmts(), m2.stmts());
     }
 
     #[test]
     fn atom_resolves_against_theme() {
         let light = crate::monkey::theme::Palette::Atom.resolve(false);
         let dark = crate::monkey::theme::Palette::Atom.resolve(true);
-        assert!(light[0] < dark[0]); // 亮色主题下 atom 为深色
+        assert!(light[0] < dark[0]);
         assert_eq!(light[3], 1.0);
     }
 }
