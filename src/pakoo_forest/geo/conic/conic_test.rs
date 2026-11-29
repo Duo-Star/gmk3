@@ -83,36 +83,100 @@ mod tests {
         assert!(unit.contains(&near, 1e-8));
         assert!(!unit.contains(&near, 1e-14));
     }
-
     // ---- 极线 / 切线 ----
-
     #[test]
-    fn polar_tangent() {
+    fn polar_tangents() {
         let unit = Conic::UNIT_CIRCLE;
-        let p = Dot::from_f64s(1.0, 0.0, 1.0);
-        // 切线 x − z = 0
-        let l = unit.polar(&p);
+
+        // 1. 点在曲线上：polar 即切线，且 tangents 返回两条重合的极线
+        let p_on = Dot::from_f64s(1.0, 0.0, 1.0);
+        let pol = unit.polar(&p_on);
         assert_eq!(
-            (l.x(), l.y(), l.z()),
+            (pol.x(), pol.y(), pol.z()),
             (Complex::ONE, Complex::ZERO, Complex::NEG_ONE)
         );
-        assert!(l.contains(&p, 0.0));
-        let t = unit.tangent_or_not(&p, 0.0).unwrap();
-        assert!(t.approx_eq(&l, 0.0));
-        // 不在曲线上的点无切线
-        assert_eq!(
-            unit.tangent_or_not(&Dot::from_f64s(2.0, 0.0, 1.0), 0.0),
-            None
-        );
-        // 圆心的极线是无穷远直线
-        let center = Dot::ZERO; // (0:0:1)
-        assert!(unit.polar(&center).approx_eq(&Line::INF, 0.0));
-        // 抛物线 y² − 2xz 与无穷远直线相切于 (1:0:0)，该处切线即 L∞
+        assert!(pol.contains(&p_on, 0.0));
+        let xl1 = unit.tangents(&p_on);
+        assert!(xl1.lm().approx_eq(&pol, EPS));
+        assert!(xl1.ln().approx_eq(&pol, EPS));
+
+        // 虚圆点 I 上的切线也重合为 polar(I)
+        let xl2 = unit.tangents(&Dot::I);
+        let pol_i = unit.polar(&Dot::I);
+        assert!(xl2.lm().approx_eq(&pol_i, EPS));
+        assert!(xl2.ln().approx_eq(&pol_i, EPS));
+
+        // 抛物线 y² − 2xz 与无穷远直线相切于 (1:0:0)，该处极线/切线均为 L∞
         let par = Conic::from_f64s(0.0, 0.0, 1.0, -1.0, 0.0, 0.0);
         let inf_point = Dot::from_f64s(1.0, 0.0, 0.0);
         assert_eq!(par.evaluate(&inf_point), Complex::ZERO);
-        let t_inf = par.tangent_or_not(&inf_point, 0.0).unwrap();
-        assert!(t_inf.approx_eq(&Line::INF, 0.0));
+        let xl3 = par.tangents(&inf_point);
+        assert!(par.polar(&inf_point).approx_eq(&Line::INF, 0.0));
+        assert!(xl3.lm().approx_eq(&Line::INF, EPS));
+        assert!(xl3.ln().approx_eq(&Line::INF, EPS));
+
+        // 2. 实外点：两条相异实切线（例：(2:0:1) 到单位圆的两条切线）
+        let p_out = Dot::from_f64s(2.0, 0.0, 1.0);
+        let xl4 = unit.tangents(&p_out);
+        assert!(!xl4.lm().approx_eq(&xl4.ln(), 1e-6));
+        assert!(xl4.lm().try_to_3f64(EPS).is_some());
+        assert!(xl4.ln().try_to_3f64(EPS).is_some());
+        assert!(xl4.lm().contains(&p_out, EPS));
+        assert!(xl4.ln().contains(&p_out, EPS));
+        assert!(unit.is_tangent_line(&xl4.lm(), EPS));
+        assert!(unit.is_tangent_line(&xl4.ln(), EPS));
+
+        // 无穷远外点 (1:0:0) 到单位圆：水平切线 y = ±1
+        let p_inf_out = Dot::from_f64s(1.0, 0.0, 0.0);
+        let xl5 = unit.tangents(&p_inf_out);
+        assert!(xl5.lm().contains(&p_inf_out, EPS));
+        assert!(xl5.ln().contains(&p_inf_out, EPS));
+        assert!(unit.is_tangent_line(&xl5.lm(), EPS));
+        assert!(unit.is_tangent_line(&xl5.ln(), EPS));
+
+        // 3. 实内点（圆心）：两条共轭复切线（迷向直线 x ± iy = 0，过 I 与 J）
+        let center = Dot::ZERO;
+        assert!(unit.polar(&center).approx_eq(&Line::INF, 0.0));
+        let xl6 = unit.tangents(&center);
+        assert!(xl6.lm().try_to_3f64(EPS).is_none()); // 虚直线
+        assert!(xl6.ln().try_to_3f64(EPS).is_none());
+        assert!(xl6.lm().conj().approx_eq(&xl6.ln(), EPS)); // 共轭对
+        assert!(xl6.lm().contains(&center, EPS));
+        assert!(xl6.ln().contains(&center, EPS));
+        assert!(unit.is_tangent_line(&xl6.lm(), EPS));
+        assert!(unit.is_tangent_line(&xl6.ln(), EPS));
+        // 其中一条过 I、另一条过 J
+        assert!(
+            (xl6.lm().contains(&Dot::I, EPS) && xl6.ln().contains(&Dot::J, EPS))
+                || (xl6.lm().contains(&Dot::J, EPS) && xl6.ln().contains(&Dot::I, EPS))
+        );
+
+        // 4. 退化零曲线与无效点
+        let xl_zero1 = Conic::ZERO.tangents(&p_out);
+        assert!(xl_zero1.lm().is_zero() && xl_zero1.ln().is_zero());
+        let xl_zero2 = unit.tangents(&Dot::from_f64s(0.0, 0.0, 0.0));
+        assert!(xl_zero2.lm().is_zero() && xl_zero2.ln().is_zero());
+    }
+
+    // 直线和圆锥曲线相切
+    #[test]
+    fn tangent_line_predicate() {
+        let unit = Conic::UNIT_CIRCLE;
+        // 精确 3-4-5 切线 3x + 4y + 5z = 0
+        assert!(unit.is_tangent_line(&Line::from_f64s(3.0, 4.0, 5.0), 0.0));
+        // 割线与无穷远直线不相切
+        assert!(!unit.is_tangent_line(&Line::from_f64s(1.0, 0.0, 0.0), 0.0));
+        assert!(!unit.is_tangent_line(&Line::INF, 0.0));
+        // 抛物线 y² − 2xz = 0 与无穷远直线相切
+        let par = Conic::from_f64s(0.0, 0.0, 1.0, -1.0, 0.0, 0.0);
+        assert!(par.is_tangent_line(&Line::INF, 0.0));
+        // 零曲线 / 零直线返回 false
+        assert!(!Conic::ZERO.is_tangent_line(&Line::INF, EPS));
+        assert!(!unit.is_tangent_line(&Line::from_f64s(0.0, 0.0, 0.0), EPS));
+        // 极端缩放稳定性
+        let huge_c = unit.scaled(c(1e150, 0.0));
+        let huge_l = Line::from_f64s(3.0, 4.0, 5.0).scaled(c(1e150, 0.0));
+        assert!(huge_c.is_tangent_line(&huge_l, EPS));
     }
 
     // ---- 对偶 ----

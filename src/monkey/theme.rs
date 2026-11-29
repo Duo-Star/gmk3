@@ -1,10 +1,10 @@
-// src/ir/style.rs
-//! 绘图属性：色板 / 形状 / 可见性 / 可拖动 / 粗细乘子。
+// src/monkey/theme.rs
+//! 主题配置：色板 / 形状 / 绘图属性。
 //!
-//! DSL 中属性以 `#` 引导的 token 序列表示，顺序任意、缺省走默认值、
+//! `.gmk` 中属性以 `#` 引导的 token 序列表示，顺序任意、缺省走默认值、
 //! 规则外的 token 静默忽略、同域重复后者覆盖。
 
-use crate::monkey::kinds::GeoKind;
+use crate::monkey::GeoKind;
 
 /// 点的基准半径（px），粗细乘子 1 时的值。
 pub const DOT_BASE_RADIUS_PX: f32 = 3.8;

@@ -5,6 +5,6 @@
 pub mod calc;
 pub mod geo;
 
-use geo::Conic;
-use geo::Dot;
-use geo::Line;
+pub use geo::Conic;
+pub use geo::Dot;
+pub use geo::Line;

@@ -8,10 +8,7 @@ use crate::gmk3_app::telescope_icon::telescope_line_icon;
 use crate::monkey::Monkey;
 use crate::pakoo_forest::geo::Line;
 use eframe::{egui, egui_wgpu};
-use egui::{
-    Align2, Button, Color32, CornerRadius, FontId, Image, Response, Sense, Stroke, StrokeKind, Ui,
-    pos2, vec2,
-};
+use egui::{Button, Color32, CornerRadius, Image, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 #[cfg(target_arch = "wasm32")]
 use web_time::Instant;

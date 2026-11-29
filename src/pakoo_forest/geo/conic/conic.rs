@@ -27,7 +27,7 @@
 
 use std::fmt;
 
-use crate::pakoo_forest::calc::{Complex, Mat3C, Vec3C};
+use crate::pakoo_forest::calc::{Complex, Cov3C, Mat3C, Vec3C};
 use crate::pakoo_forest::geo::d_dot::Ddot;
 use crate::pakoo_forest::geo::dot::Dot;
 use crate::pakoo_forest::geo::line::Line;
@@ -207,17 +207,126 @@ impl Conic {
         Line::from_cov3c(self.q.mul_vec(p.p).transpose())
     }
 
-    /// 点 `p` 处的切线：要求 `p` 在曲线上且非奇异点，否则返回 `None`。
+    /// 过任意点 `p` 向二次曲线所作的两条切线 `[l₁, l₂]`（单位范数代表元）。
+    ///
+    /// 在 `ℂℙ²` 中恒定返回两条直线（无需分支）：
+    /// - `p` 在实曲线外侧：两条相异实直线；
+    /// - `p` 在曲线上：两条重合的切线（均等价于 [`Conic::polar`]）；
+    /// - `p` 在实曲线内侧：一对共轭复直线（虚直线）；
+    /// - 曲线为零或含非有限分量 / `p` 无效 / 对偶退化奇异核时：返回零直线。
+    #[must_use]
+    pub fn tangents(&self, p: &Dot) -> XLine {
+        let zero_line = Line::from_cov3c(Cov3C::ZERO);
+        if !self.is_finite() || !p.is_finite() {
+            return XLine::new(zero_line, zero_line); // [zero_line, zero_line];
+        }
+        let pn = match p.p.normalize() {
+            Some(v) => v,
+            None => return XLine::new(zero_line, zero_line),
+        };
+        let qn = match self.normalize() {
+            Some(c) => c,
+            None => return XLine::new(zero_line, zero_line),
+        };
+        let q_dual = qn.q.adjugate();
+        if q_dual.is_zero() {
+            return XLine::new(zero_line, zero_line);
+        }
+
+        // 选取模长最小分量对应的标准基，构造过 pn 的 Hermite 正交单位直线束基 (u, v)
+        let mut min_k = 0usize;
+        if pn.v[1].abs() < pn.v[min_k].abs() {
+            min_k = 1;
+        }
+        if pn.v[2].abs() < pn.v[min_k].abs() {
+            min_k = 2;
+        }
+        let ek = match min_k {
+            0 => Vec3C::E0,
+            1 => Vec3C::E1,
+            _ => Vec3C::E2,
+        };
+        let u = match ek.cross(pn).normalize() {
+            Some(v) => v,
+            None => return XLine::new(zero_line, zero_line),
+        };
+        let v = match u.conj().cross(pn).normalize() {
+            Some(w) => w,
+            None => return XLine::new(zero_line, zero_line),
+        };
+
+        // 限制对偶二次型到过 pn 的直线束 l(α, β) = α·u + β·v
+        let qu = q_dual.mul_vec(u);
+        let qv = q_dual.mul_vec(v);
+        let a = u.transpose().dot(qu);
+        let b = u.transpose().dot(qv);
+        let c = v.transpose().dot(qv);
+
+        if a.is_zero() && b.is_zero() && c.is_zero() {
+            return XLine::new(zero_line, zero_line);
+        }
+
+        // 稳健求解齐次二次方程 A·α² + 2B·αβ + C·β² = 0
+        let disc = (b * b - a * c).sqrt();
+        let d_plus = b + disc;
+        let d_minus = b - disc;
+        let d = if d_plus.abs() >= d_minus.abs() {
+            d_plus
+        } else {
+            d_minus
+        };
+
+        let (a1, b1) = if a.is_zero() && d.is_zero() {
+            (Complex::ONE, Complex::ZERO)
+        } else {
+            (-d, a)
+        };
+        let (a2, b2) = if c.is_zero() && d.is_zero() {
+            (Complex::ZERO, Complex::ONE)
+        } else {
+            (-c, d)
+        };
+
+        let l1 = Line::from_cov3c(u.mul_complex(a1).add(v.mul_complex(b1)).transpose())
+            .normalize()
+            .unwrap_or(zero_line);
+        let l2 = Line::from_cov3c(u.mul_complex(a2).add(v.mul_complex(b2)).transpose())
+            .normalize()
+            .unwrap_or(zero_line);
+
+        XLine::new(l1, l2)
+    }
+
+    /// 判定直线 `l` 是否与二次曲线相切。
+    ///
+    /// 基于对偶二次型 `l·adj(Q)·lᵀ = 0`（等价于 `Q` 限制在 `l` 上的判别式为零）：
+    /// - `eps = 0`：精确判定（溢出时自动回退至归一化路径）；
+    /// - `eps > 0`：先将 `Q` 与 `l` 分别归一化后再按容差 `eps` 判定。
+    ///
+    /// 若曲线为零、直线为零或含非有限分量，返回 `false`。
     #[inline]
-    pub fn tangent_or_not(&self, p: &Dot, eps: f64) -> Option<Line> {
-        if !self.contains(p, eps) {
-            return None;
+    pub fn is_tangent_line(&self, l: &Line, eps: f64) -> bool {
+        if !self.is_finite() || !l.is_finite() || self.is_zero() || l.is_zero() {
+            return false;
         }
-        let l = self.polar(p);
-        if l.is_zero() {
-            return None;
+        if eps == 0.0 {
+            let lv = Vec3C::from_array(l.to_array());
+            let val = lv.transpose().dot(self.q.adjugate().mul_vec(lv));
+            if val.is_finite() {
+                return val == Complex::ZERO;
+            }
         }
-        Some(l)
+        let qn = match self.normalize() {
+            Some(n) => n,
+            None => return false,
+        };
+        let ln = match l.normalize() {
+            Some(n) => n,
+            None => return false,
+        };
+        let lv = Vec3C::from_array(ln.to_array());
+        let val = lv.transpose().dot(qn.q.adjugate().mul_vec(lv));
+        val.abs() <= eps
     }
 
     /// 对偶曲线（伴随矩阵）：非退化时等价于 `Q⁻¹`（差标量因子），

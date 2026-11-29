@@ -1,0 +1,52 @@
+//这是程序标准化生成的gmk-source
+>GeoMKY !Nature<Pakoo, Forest> by Duo
+//-----Information-----
+>name 未闻花名
+>author 江湖隐士
+>o <300 300>
+>lam 200
+>style observatory
+//-----Structure-----
+@p1 is P of 5 4
+@p2 is P of 2.2 3.3
+@p3 is P of 5 2
+@c0 is C0 of <p1> <p2> <p3>
+@F is P of 8.1 1.5
+@G is P of 7.5 2.5
+@H is P of 7.8 2.7
+@f is L of <F> <G>
+@g is L of <F> <H>
+@dp1 is Ins^c0l of <c0> <f>
+@dp2 is Ins^c0l of <c0> <g>
+@xl1 is Tan^dp of <c0> <dp1>
+@xl2 is Tan^dp of <c0> <dp2>
+@M is XL^p of <xl1>
+@N is XL^p of <xl2>
+@qp is QP of <dp1> <dp2>
+@xla is QP^xl1 of <qp>
+@xlb is QP^xl2 of <qp>
+@Q is XL^p of <xla>
+@P is XL^p of <xlb>
+@Temple is L of <Q> <P>
+//-----Style-----
+#p1 gray
+#p2 gray
+#p3 gray
+#c0 brown
+#F gray
+#G gray
+#H gray
+#f reddotted
+#g forestdotted
+#dp1 purple fertileWaveLink
+#dp2 purple fertileWaveLink
+#xl1 red
+#xl2 forest
+#M gray
+#N gray
+#qp cyan hide
+#xla gray
+#xlb gray
+#Q gray
+#P gray
+#Temple amber 1.5

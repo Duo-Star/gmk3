@@ -1,5 +1,5 @@
-// src/monkey/dsl.rs
-//! DSL 文本 ⇄ Monkey 程序：解析与序列化。
+// src/monkey/gmk.rs
+//! `.gmk` 文本 ⇄ Monkey 程序：解析与序列化。
 //!
 //! # 行语法
 //!
@@ -14,15 +14,13 @@
 //! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环；
 //! - 每条语句固定产出且只产出一个对象，不支持嵌套组合。
 
-use crate::monkey::kinds::{CONSTANTS, GeoKind};
 use crate::monkey::method::{method_by_name, ParamKind};
-use crate::monkey::stmt::Arg;
-use crate::monkey::style::{is_reserved_token, StyleSpec};
-use crate::monkey::Monkey;
+use crate::monkey::theme::{is_reserved_token, StyleSpec};
+use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey};
 
-/// DSL 版本（文件首行 `// gmk3 0.0.5`）。
-pub const DSL_NAME: &str = "gmk3";
-pub const DSL_VERSION: &str = "0.0.5";
+/// `.gmk` 版本（文件首行 `// gmk3 0.0.5`）。
+pub const GMK_NAME: &str = "gmk3";
+pub const GMK_VERSION: &str = "0.0.5";
 
 /// 带位置的解析诊断。
 #[derive(Clone, Debug, PartialEq)]
@@ -120,7 +118,7 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
                 },
                 ParamKind::Ref(kind) => match program.id_of(&tok.text) {
                     Some(id) => {
-                        let got = program.kind_of(id);
+                        let got = program.kind_of(id).expect("名字在表内必可查类型");
                         if got == kind {
                             args.push(Arg::Id(id));
                         } else {
@@ -176,9 +174,9 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
 pub fn emit(program: &Monkey) -> String {
     let mut out = String::with_capacity(program.stmts.len() * 24 + 16);
     out.push_str("// ");
-    out.push_str(DSL_NAME);
+    out.push_str(GMK_NAME);
     out.push(' ');
-    out.push_str(DSL_VERSION);
+    out.push_str(GMK_VERSION);
     out.push('\n');
 
     for stmt in &program.stmts {
@@ -266,7 +264,8 @@ fn diag(line: usize, col: usize, message: String) -> Diagnostic {
 }
 
 /// Unicode 标识符：字母 / 下划线开头，其后字母数字下划线（中文等非 ASCII 字母可用）。
-fn valid_ident(s: &str) -> bool {
+/// `Monkey::rename` 等变更接口同样使用该校验。
+pub(crate) fn valid_ident(s: &str) -> bool {
     let mut cs = s.chars();
     match cs.next() {
         Some(c) if c.is_alphabetic() || c == '_' => {}
@@ -276,7 +275,7 @@ fn valid_ident(s: &str) -> bool {
 }
 
 /// 名字是否与内置常量 / 方法名 / 属性关键字冲突。
-fn is_reserved_name(name: &str) -> bool {
+pub(crate) fn is_reserved_name(name: &str) -> bool {
     CONSTANTS.iter().any(|(n, _)| *n == name)
         || method_by_name(name).is_some()
         || is_reserved_token(name)
@@ -324,8 +323,8 @@ fn format_attrs(style: &StyleSpec, kind: GeoKind) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::monkey::stmt::ObjectId;
-    use crate::monkey::style::{Palette, Shape};
+    use crate::monkey::ObjectId;
+    use crate::monkey::theme::{Palette, Shape};
 
     const SAMPLE: &str = include_str!("../../examples/sample.gmk3");
 

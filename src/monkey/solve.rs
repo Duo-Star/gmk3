@@ -1,37 +1,27 @@
 // src/monkey/solve.rs
 //! 解算与绘制：`Monkey::solve` 单遍执行程序并把结果缓存在 `Monkey` 身上；
-//! `Monkey::draw_into` 用缓存数据喂给绘图器；`Monkey::collect_labels`
+//! `Monkey::draw_into` 把几何数据与样式交给绘图器；`Monkey::collect_labels`
 //! 生成对象名标签（本轮仅点）。
 //!
-//! 解算状态三态：
-//! - [`EvalStatus::Ok`]：正常，绘制；
-//! - [`EvalStatus::Degenerate`]：退化（重合直线的交点等全零对象），不绘制；
-//! - [`EvalStatus::Error`]：出错（含上游错误级联），不绘制。
+//! # 无错误约定
+//!
+//! 几何构造在射影意义下是全函数：任何构造都产出有定义的几何对象
+//! （可能重合、退化或为零对象）。解算不产生错误状态——零对象
+//! （重合直线交点、重合点连线等）只是不绘制，下游构造照常进行。
 
 use crate::canvas::labels::{CanvasLabel, LabelAnchor, LabelKind};
 use crate::canvas::plotter::Plotter;
 use crate::canvas::styles::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
-use crate::monkey::Monkey;
-use crate::monkey::kinds::{CONSTANTS, GeoObject};
 use crate::monkey::method::ArgValue;
-use crate::monkey::stmt::{Arg, FIRST_USER_ID};
-use crate::monkey::style::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
-
-/// 单条语句的解算状态。
-#[derive(Clone, Debug, PartialEq)]
-pub enum EvalStatus {
-    Ok,
-    /// 退化（如重合直线的交点、重合点的连线），不绘制。
-    Degenerate,
-    /// 出错（含上游错误级联），不绘制。
-    Error(String),
-}
+use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
+use crate::monkey::{Arg, CONSTANTS, FIRST_USER_ID, GeoObject, Monkey};
 
 /// 单条语句的解算结果（`Monkey::solve` 后缓存，按下标与语句一一对应）。
+///
+/// 无错误分支：`object` 总是存在；零对象表示退化构造（不绘制，但可继续参与下游）。
 #[derive(Clone, Debug)]
 pub struct Solved {
-    pub status: EvalStatus,
-    pub object: Option<GeoObject>,
+    pub object: GeoObject,
 }
 
 /// 单遍解算：按构造顺序执行全部语句，写入 `monkey.solved`。
@@ -44,10 +34,8 @@ pub(crate) fn solve(monkey: &mut Monkey) {
     for stmt in stmts.iter() {
         let def = stmt.method.def();
 
-        // 1. 解析实参：常量 / 先前语句的解算结果
+        // 解析实参：常量 / 先前语句的解算结果（总是存在）
         let mut arg_values: Vec<ArgValue<'_>> = Vec::with_capacity(stmt.args.len());
-        let mut upstream_error: Option<String> = None;
-
         for arg in &stmt.args {
             match arg {
                 Arg::Lit(x) => arg_values.push(ArgValue::Lit(*x)),
@@ -55,44 +43,16 @@ pub(crate) fn solve(monkey: &mut Monkey) {
                     let obj: &GeoObject = if (id.0 as usize) < CONSTANTS.len() {
                         &CONSTANTS[id.0 as usize].1
                     } else {
-                        let prev = (id.0 - FIRST_USER_ID) as usize;
-                        match results[prev].object {
-                            Some(ref o) => o,
-                            None => {
-                                upstream_error =
-                                    Some(format!("依赖「{}」解算失败", stmts[prev].name));
-                                break;
-                            }
-                        }
+                        &results[(id.0 - FIRST_USER_ID) as usize].object
                     };
                     arg_values.push(ArgValue::Ref(obj));
                 }
             }
         }
 
-        // 2. 执行方法并判定三态
-        let result = if let Some(msg) = upstream_error {
-            Solved {
-                status: EvalStatus::Error(msg),
-                object: None,
-            }
-        } else {
-            match (def.eval)(&arg_values) {
-                Ok(obj) if obj.is_zero() => Solved {
-                    status: EvalStatus::Degenerate,
-                    object: Some(obj),
-                },
-                Ok(obj) => Solved {
-                    status: EvalStatus::Ok,
-                    object: Some(obj),
-                },
-                Err(msg) => Solved {
-                    status: EvalStatus::Error(msg.to_string()),
-                    object: None,
-                },
-            }
-        };
-        results.push(result);
+        // 执行方法：全函数，无错误分支
+        let object = (def.eval)(&arg_values);
+        results.push(Solved { object });
     }
 
     monkey.solved = results;
@@ -178,20 +138,20 @@ fn conic_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> Coni
 const SELECTED_HALO_WIDTH_MULT: f32 = 2.5;
 const SELECTED_HALO_ALPHA: f32 = 0.30;
 
-/// 把解算结果提交到 `Plotter`（`Ok` 状态且可见的对象才绘制；不清空缓冲）。
+/// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
 ///
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×2.5、透明度 ×0.3），
 /// 再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
-/// Qdot / XLine / DXLine 暂不绘制（注册表也不产出）。
+/// Qdot / XLine / DXLine 暂不绘制（后续补）。
 pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
     if monkey.solved.len() != monkey.stmts.len() {
         // 尚未 solve（或缓存失效）：不提交
         return;
     }
     for (i, stmt) in monkey.stmts.iter().enumerate() {
-        let solved = &monkey.solved[i];
-        if solved.status != EvalStatus::Ok {
-            continue;
+        let object = &monkey.solved[i].object;
+        if object.is_zero() {
+            continue; // 退化构造：不绘制
         }
         if !stmt.style.visible {
             continue;
@@ -199,30 +159,30 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
         let label = stmt.name.clone();
         let selected = stmt.selected;
         let style = &stmt.style;
-        match solved.object {
-            Some(GeoObject::Dot(d)) => {
-                plotter.draw_dot_with(d, dot_style(style, dark, label, selected));
+        match object {
+            GeoObject::Dot(d) => {
+                plotter.draw_dot_with(*d, dot_style(style, dark, label, selected));
             }
-            Some(GeoObject::Ddot(dd)) => {
-                plotter.draw_d_dot_with(dd, ddot_style(style, dark, label, selected));
+            GeoObject::Ddot(dd) => {
+                plotter.draw_d_dot_with(*dd, ddot_style(style, dark, label, selected));
             }
-            Some(GeoObject::Line(l)) => {
+            GeoObject::Line(l) => {
                 if selected {
                     let mut halo = line_style(style, dark, label.clone(), false);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                     halo.color[3] *= SELECTED_HALO_ALPHA;
-                    plotter.draw_line_with(l, halo);
+                    plotter.draw_line_with(*l, halo);
                 }
-                plotter.draw_line_with(l, line_style(style, dark, label, selected));
+                plotter.draw_line_with(*l, line_style(style, dark, label, selected));
             }
-            Some(GeoObject::Conic(c)) => {
+            GeoObject::Conic(c) => {
                 if selected {
                     let mut halo = conic_style(style, dark, label.clone(), false);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                     halo.color[3] *= SELECTED_HALO_ALPHA;
-                    plotter.draw_conic_with(c, halo);
+                    plotter.draw_conic_with(*c, halo);
                 }
-                plotter.draw_conic_with(c, conic_style(style, dark, label, selected));
+                plotter.draw_conic_with(*c, conic_style(style, dark, label, selected));
             }
             _ => {}
         }
@@ -238,7 +198,7 @@ const LABEL_OFFSET_PT: [f32; 2] = [9.0, -9.0];
 const LABEL_FONT_SIZE_PT: f32 = 12.0;
 
 /// 生成对象名标签。仅处理点：位置取点的 NDC，右上偏移，锚点左下；
-/// 无穷远点 / 画布外 / 不可见 / 标签关闭的对象跳过；**不在灭线处渐隐**。
+/// 无穷远点 / 画布外 / 不可见 / 标签关闭 / 零对象的对象跳过；**不在灭线处渐隐**。
 pub(crate) fn collect_labels(
     monkey: &Monkey,
     plotter: &Plotter,
@@ -256,11 +216,11 @@ pub(crate) fn collect_labels(
     let (h, _) = plotter.camera().ndc_transforms(aspect);
 
     for (i, stmt) in monkey.stmts.iter().enumerate() {
-        let solved = &monkey.solved[i];
-        if solved.status != EvalStatus::Ok || !stmt.style.visible || !stmt.style.label_visible {
+        let object = &monkey.solved[i].object;
+        if object.is_zero() || !stmt.style.visible || !stmt.style.label_visible {
             continue;
         }
-        let Some(GeoObject::Dot(dot)) = solved.object else {
+        let GeoObject::Dot(dot) = object else {
             continue; // 本轮仅点的名字标签
         };
         let p = h.mul_vec(dot.to_3f64());
@@ -288,22 +248,22 @@ pub(crate) fn collect_labels(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::monkey::stmt::ObjectId;
+    use crate::monkey::ObjectId;
     use crate::pakoo_forest::geo::{Dot, Line};
 
     fn sample() -> Monkey {
-        let mut monkey = Monkey::from_dsl(include_str!("../../examples/sample.gmk3"))
-            .expect("样例 DSL 应解析成功");
+        let mut monkey =
+            Monkey::from_dsl(include_str!("../../examples/sample.gmk3")).expect("样例应解析成功");
         monkey.solve();
         monkey
     }
 
     #[test]
-    fn sample_all_ok() {
+    fn sample_all_defined() {
         let monkey = sample();
         assert_eq!(monkey.solved.len(), 7);
         assert!(
-            monkey.solved.iter().all(|s| s.status == EvalStatus::Ok),
+            monkey.solved.iter().all(|s| !s.object.is_zero()),
             "{:?}",
             monkey.solved
         );
@@ -348,20 +308,18 @@ mod tests {
     #[test]
     fn queries_by_id_and_name() {
         let monkey = sample();
-        // 名字 → ID → 值 / 状态 / 样式
+        // 名字 → ID → 值 / 样式
         let id = monkey.id_of("d2").expect("d2 存在");
         assert_eq!(id, ObjectId(6));
         assert_eq!(monkey.name_of(id), "d2");
-        assert!(monkey.value_of(id).is_some());
-        assert_eq!(monkey.status_of(id), Some(&EvalStatus::Ok));
+        assert!(!monkey.value_of(id).unwrap().is_zero());
         let style = monkey.style_of(id).expect("样式存在");
         assert_eq!(style.width, 1.5);
         assert_eq!(style.draggable, Some(false));
-        // 内置常量：值总是有效，语句 / 状态 / 样式为 None
+        // 内置常量：值总是有效，语句 / 样式为 None
         let xa = monkey.id_of("XA").expect("常量存在");
         assert!(matches!(monkey.value_of(xa), Some(GeoObject::Line(_))));
         assert!(monkey.stmt_of(xa).is_none());
-        assert!(monkey.status_of(xa).is_none());
         assert!(monkey.style_of(xa).is_none());
     }
 
@@ -370,8 +328,8 @@ mod tests {
         let mut monkey =
             Monkey::from_dsl("a d_xy_ff 0 0\nb d_xy_ff 0 0\nl l_join_dd a b\n").expect("解析成功");
         monkey.solve();
-        assert_eq!(monkey.solved[0].status, EvalStatus::Ok);
-        assert_eq!(monkey.solved[2].status, EvalStatus::Degenerate);
+        assert!(!monkey.solved[0].object.is_zero());
+        assert!(monkey.solved[2].object.is_zero(), "重合点连线为零直线");
     }
 
     #[test]
@@ -381,21 +339,43 @@ mod tests {
         )
         .expect("解析成功");
         monkey.solve();
-        assert_eq!(monkey.solved[4].status, EvalStatus::Degenerate);
+        assert!(monkey.solved[4].object.is_zero(), "重合直线交点为零点");
     }
 
     #[test]
-    fn error_cascades_to_dependents() {
-        // 圆心不在圆上：切线失败 → Error；依赖它的语句级联 Error
+    fn tangent_is_total_and_returns_line_pair() {
+        // 圆心处的切线对：仍有射影意义（一对共轭虚直线），无错误分支
         let mut monkey = Monkey::from_dsl(
-            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\nt l_tangent_dc o c\nx d_meet_ll t XA\n",
+            "o d_xy_ff 0 0\np d_xy_ff 3 0\nc c_circle_cp_dd o p\nt xl_tangent_dc o c\n",
         )
         .expect("解析成功");
         monkey.solve();
-        assert_eq!(monkey.solved[2].status, EvalStatus::Ok);
-        assert!(matches!(monkey.solved[3].status, EvalStatus::Error(_)));
-        assert!(matches!(monkey.solved[4].status, EvalStatus::Error(_)));
-        assert_eq!(monkey.solved[4].object, None);
+        assert_eq!(monkey.solved.len(), 4);
+        assert!(
+            matches!(monkey.value_of(ObjectId(8)).unwrap(), GeoObject::XLine(_)),
+            "切线对是交叉直线"
+        );
+        // 上游零对象不阻断下游：链式构造依旧全函数
+        let mut chain = Monkey::from_dsl(
+            "a d_xy_ff 1 1\nl1 l_join_dd a a\nl2 l_join_dd a a\nx d_meet_ll l1 l2\np d_xy_ff 2 2\n",
+        )
+        .expect("解析成功");
+        chain.solve();
+        assert_eq!(chain.solved.len(), 5);
+        assert!(chain.solved[2].object.is_zero(), "零直线照常参与下游");
+    }
+
+    #[test]
+    fn degenerate_objects_not_drawn() {
+        let mut monkey =
+            Monkey::from_dsl("a d_xy_ff 0 0\nb d_xy_ff 0 0\nl l_join_dd a b\nc d_xy_ff 1 2\n")
+                .expect("解析成功");
+        monkey.solve();
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        // 零直线不提交；a、b、c 三点提交
+        assert_eq!(plotter.lines().0.len(), 0);
+        assert_eq!(plotter.dots().0.len(), 3);
     }
 
     #[test]
@@ -409,51 +389,8 @@ mod tests {
     }
 
     #[test]
-    fn selected_line_draws_halo_first() {
-        let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n").expect("解析成功");
-        monkey.solve();
-        monkey.set_selected(monkey.id_of("l").unwrap(), true);
-        let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
-        let (lines, styles) = plotter.lines();
-        assert_eq!(lines.len(), 2, "选中直线应先画光晕再画本体");
-        // 光晕：更宽、更淡
-        assert!(styles[0].width_px > styles[1].width_px);
-        assert_eq!(styles[0].width_px / styles[1].width_px, 2.5);
-        assert!(styles[0].color[3] < styles[1].color[3]);
-        assert_eq!(styles[0].color[3], styles[1].color[3] * 0.30);
-        assert_eq!(styles[0].color[0..3], styles[1].color[0..3], "光晕同色");
-    }
-
-    #[test]
-    fn selected_conic_draws_halo_first() {
-        let mut monkey = Monkey::from_dsl("a d_xy_ff 0 0\nb d_xy_ff 2 0\nc c_circle_cp_dd a b\n")
-            .expect("解析成功");
-        monkey.solve();
-        monkey.set_selected(monkey.id_of("c").unwrap(), true);
-        let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
-        let (conics, styles) = plotter.conics();
-        assert_eq!(conics.len(), 2);
-        assert!(styles[0].width_px > styles[1].width_px);
-        assert!(styles[0].color[3] < styles[1].color[3]);
-    }
-
-    #[test]
-    fn unselected_line_draws_once() {
-        let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n").expect("解析成功");
-        monkey.solve();
-        let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
-        assert_eq!(plotter.lines().0.len(), 1);
-    }
-
-    #[test]
     fn hidden_objects_not_drawn() {
-        let mut monkey =
-            Monkey::from_dsl("a d_xy_ff 1 2 # hidden\nb d_xy_ff 3 4\n").expect("解析成功");
+        let mut monkey = Monkey::from_dsl("a d_xy_ff 1 2 # hidden\nb d_xy_ff 3 4\n").expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
         monkey.draw(&mut plotter, false);
@@ -482,19 +419,64 @@ mod tests {
     fn selected_stored_on_stmt_not_in_dsl() {
         let mut monkey = Monkey::from_dsl("a d_xy_ff 1 1\n").expect("解析成功");
         assert!(!monkey.stmts()[0].selected, "导入后选中态应复位");
-        monkey.set_selected(monkey.id_of("a").unwrap(), true);
+        monkey.select(monkey.id_of("a").unwrap());
         assert!(monkey.stmts()[0].selected);
+        assert_eq!(monkey.selected_id(), Some(ObjectId(5)));
         let text = monkey.export_dsl();
         assert!(!text.contains("selected"), "selected 不进 DSL：{text}");
         // 再次导入：选中态复位
-        let again = Monkey::from_dsl(&text).expect("往返解析成功");
+        let mut again = Monkey::from_dsl(&text).expect("往返解析成功");
         assert!(!again.stmts()[0].selected);
     }
 
     #[test]
+    fn selected_line_draws_halo_first() {
+        let mut monkey =
+            Monkey::from_dsl("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n").expect("解析成功");
+        monkey.solve();
+        monkey.select(monkey.id_of("l").unwrap());
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        let (lines, styles) = plotter.lines();
+        assert_eq!(lines.len(), 2, "选中直线应先画光晕再画本体");
+        // 光晕：更宽、更淡
+        assert!(styles[0].width_px > styles[1].width_px);
+        assert_eq!(styles[0].width_px / styles[1].width_px, 2.5);
+        assert!(styles[0].color[3] < styles[1].color[3]);
+        assert_eq!(styles[0].color[3], styles[1].color[3] * 0.30);
+        assert_eq!(styles[0].color[0..3], styles[1].color[0..3], "光晕同色");
+    }
+
+    #[test]
+    fn selected_conic_draws_halo_first() {
+        let mut monkey = Monkey::from_dsl(
+            "a d_xy_ff 0 0\nb d_xy_ff 2 0\nc c_circle_cp_dd a b\n",
+        )
+        .expect("解析成功");
+        monkey.solve();
+        monkey.select(monkey.id_of("c").unwrap());
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        let (conics, styles) = plotter.conics();
+        assert_eq!(conics.len(), 2);
+        assert!(styles[0].width_px > styles[1].width_px);
+        assert!(styles[0].color[3] < styles[1].color[3]);
+    }
+
+    #[test]
+    fn unselected_line_draws_once() {
+        let mut monkey =
+            Monkey::from_dsl("a d_xy_ff 1 1\nb d_xy_ff 2 3\nl l_join_dd a b\n").expect("解析成功");
+        monkey.solve();
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false);
+        assert_eq!(plotter.lines().0.len(), 1);
+    }
+
+    #[test]
     fn atom_resolves_against_theme() {
-        let light = crate::monkey::style::Palette::Atom.resolve(false);
-        let dark = crate::monkey::style::Palette::Atom.resolve(true);
+        let light = crate::monkey::theme::Palette::Atom.resolve(false);
+        let dark = crate::monkey::theme::Palette::Atom.resolve(true);
         assert!(light[0] < dark[0]); // 亮色主题下 atom 为深色
         assert_eq!(light[3], 1.0);
     }

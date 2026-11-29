@@ -1,10 +1,10 @@
 //
-use crate::pakoo_forest::geo::{Conic, Dot, Line};
-use eframe::{egui, egui_wgpu};
+use crate::pakoo_forest::geo::Line;
+use eframe::egui;
 use egui::{
-    Align2, Button, Color32, CornerRadius, FontId, Image, Pos2, Response, Sense,
-    Shape::{self, Path},
-    Stroke, StrokeKind, Ui, pos2, vec2,
+    Align2, Color32, FontId, Pos2,
+    Shape::{self},
+    Stroke, vec2,
 };
 use std::f32::consts::TAU;
 

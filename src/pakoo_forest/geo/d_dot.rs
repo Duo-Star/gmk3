@@ -1,7 +1,8 @@
 // src/pakoo_forest/geo/d_dot.rs
 
+use crate::pakoo_forest::Conic;
 use crate::pakoo_forest::calc::Vec3C;
-use crate::pakoo_forest::geo::{Dot, Line};
+use crate::pakoo_forest::geo::{Dot, Line, XLine};
 use std::fmt;
 
 /// 一对点，骈点 `Ddot` 由 `{p, q}` 组成，彼此不区分。
@@ -60,6 +61,12 @@ impl Ddot {
         self.p.mid(&self.q)
     }
 
+    /// 各自对曲线的极线组成交叉直线
+    #[inline]
+    pub fn polar(&self, c: Conic) -> XLine {
+        XLine::new(c.polar(&self.p), c.polar(&self.q))
+    }
+
     /// 两分量均有限且非零。
     #[inline]
     pub fn is_finite(&self) -> bool {
@@ -77,7 +84,7 @@ impl Ddot {
     pub fn approx_eq(&self, other: &Ddot, eps: f64) -> bool {
         (dot_proj_approx_eq(self.p, other.p, eps) && dot_proj_approx_eq(self.q, other.q, eps))
             || (dot_proj_approx_eq(self.p, other.q, eps)
-            && dot_proj_approx_eq(self.q, other.p, eps))
+                && dot_proj_approx_eq(self.q, other.p, eps))
     }
 }
 
