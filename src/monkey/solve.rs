@@ -300,9 +300,9 @@ pub(crate) fn collect_labels(
 /// 保证落在直线/曲线上的点能被优先选中。
 pub(crate) const POINT_PICK_BOOST: f64 = 3.8;
 /// 点的最小可点半径下限（逻辑 pt，触屏友好；与视觉半径取较大者）。
-pub(crate) const MIN_TAP_RADIUS_PT: f64 = 3.0;
+pub(crate) const MIN_TAP_RADIUS_PT: f64 = 8.0;
 /// 线类的命中容差（逻辑 pt，加在线宽上）。
-pub(crate) const LINE_PICK_SLOP_PT: f64 = 6.5;
+pub(crate) const LINE_PICK_SLOP_PT: f64 = 8.5;
 
 /// 各类型命中半径（**逻辑 pt**，与距离同单位，天然与屏幕像素密度无关）。
 /// 点类用视觉半径与最小可点半径取大再放大；线类用线宽 + 容差。
