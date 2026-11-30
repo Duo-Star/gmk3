@@ -299,17 +299,22 @@ pub(crate) fn collect_labels(
 /// 点的命中半径倍率：点/骈点/四点形的判定半径 = 视觉半径 × 该倍率，
 /// 保证落在直线/曲线上的点能被优先选中。
 pub(crate) const POINT_PICK_BOOST: f64 = 3.8;
+/// 点的最小可点半径下限（逻辑 pt，触屏友好；与视觉半径取较大者）。
+pub(crate) const MIN_TAP_RADIUS_PT: f64 = 3.0;
+/// 线类的命中容差（逻辑 pt，加在线宽上）。
+pub(crate) const LINE_PICK_SLOP_PT: f64 = 6.5;
 
-/// 各类型命中半径（像素）。点类用视觉半径放大，线类用线宽 + 容差。
+/// 各类型命中半径（**逻辑 pt**，与距离同单位，天然与屏幕像素密度无关）。
+/// 点类用视觉半径与最小可点半径取大再放大；线类用线宽 + 容差。
 fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
     match kind {
         crate::monkey::GeoKind::Dot
         | crate::monkey::GeoKind::Ddot
         | crate::monkey::GeoKind::Qdot => {
-            let r = f64::from(DOT_BASE_RADIUS_PX * style.width).max(3.0);
+            let r = f64::from(DOT_BASE_RADIUS_PX * style.width).max(MIN_TAP_RADIUS_PT);
             r * POINT_PICK_BOOST
         }
-        _ => f64::from(LINE_BASE_WIDTH_PX * style.width + 6.5),
+        _ => f64::from(LINE_BASE_WIDTH_PX * style.width) + LINE_PICK_SLOP_PT,
     }
 }
 
@@ -325,33 +330,35 @@ fn pick_priority(kind: crate::monkey::GeoKind) -> u8 {
 
 /// 画布命中检测：返回 `(优先级, 归一化距离)` 最优的对象；`None` = 无可选对象。
 ///
-/// 归一化距离 = 距离 / 命中半径（≤ 1 才可选中）；优先级：点类高于线类。
-/// 因此落在直线/曲线上的点能被选中，点在判定半径内时也优先于点。
+/// - 全程使用**逻辑 pt**（`viewport_pt` 为画布逻辑尺寸，不乘像素密度），
+///   距离与命中半径同单位，任何 DPI 下判定手感一致；
+/// - 归一化距离 = 距离 / 命中半径（≤ 1 才可选中）；优先级：点类高于线类；
+/// - **虚（复）对象、零对象与不可见对象不参与**——点击空白不会选中虚交点等。
 pub(crate) fn pick(
     monkey: &Monkey,
     plotter: &Plotter,
-    viewport_px: [f32; 2],
+    viewport_pt: [f32; 2],
     pos_ndc: [f64; 2],
 ) -> Option<crate::monkey::ObjectId> {
     if monkey.solved.len() != monkey.stmts().len() {
         return None;
     }
-    if viewport_px[0] <= 0.0 || viewport_px[1] <= 0.0 {
+    if viewport_pt[0] <= 0.0 || viewport_pt[1] <= 0.0 {
         return None;
     }
-    let w = f64::from(viewport_px[0]);
-    let h_px = f64::from(viewport_px[1]);
-    let aspect = w / h_px;
-    let (h, h_inv) = plotter.camera().ndc_transforms(aspect);
+    let w = f64::from(viewport_pt[0]);
+    let h = f64::from(viewport_pt[1]);
+    let aspect = w / h;
+    let (h_mat, h_inv) = plotter.camera().ndc_transforms(aspect);
 
     let mut best: Option<(u8, f64, crate::monkey::ObjectId)> = None;
     for (i, stmt) in monkey.stmts().iter().enumerate() {
         let o = &monkey.solved[i].object;
-        if o.is_zero() || !stmt.style.visible {
+        if o.is_zero() || !o.is_real() || !stmt.style.visible {
             continue;
         }
         let kind = stmt.method.def().outs[stmt.out_index as usize];
-        if let Some(d) = dist_to_object(o, &h, &h_inv, w, h_px, pos_ndc) {
+        if let Some(d) = dist_to_object(o, &h_mat, &h_inv, w, h, pos_ndc) {
             let norm = d / hit_radius(kind, &stmt.style);
             if norm > 1.0 {
                 continue;
@@ -938,6 +945,26 @@ mod tests {
         assert_eq!(
             m.pick(&plotter, [800.0, 600.0], ndc_of(-2.0, 0.0)),
             Some(ObjectId(9))
+        );
+    }
+
+    #[test]
+    fn pick_ignores_imaginary_objects() {
+        // 两不相交的圆 → 复交点骈点；点击空白不应选中它
+        let mut m = Monkey::from_dsl(
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 1 0\nc1: c_circle_cp_d_d o p\nq: d_xy_f_f 10 0\nr: d_xy_f_f 11 0\nc2: c_circle_cp_d_d q r\ndd: dd_ins_c_c c1 c2\n",
+        )
+        .unwrap();
+        m.solve();
+        let dd = m.value_of(m.id_of("dd").unwrap()).unwrap();
+        assert!(!dd.is_real(), "两圆不相交应为虚骈点");
+        let plotter = Plotter::new();
+        // 两圆之间的空白 (5, 0)：距任何实对象都远 → None（修复前会选中虚骈点）
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(5.0, 0.0)), None);
+        // 圆上实点仍可选中 c1
+        assert_eq!(
+            m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 1.0)),
+            Some(ObjectId(7))
         );
     }
 

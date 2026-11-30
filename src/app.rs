@@ -174,8 +174,9 @@ impl Gmk3App {
     }
 
     /// 尝试在 `ndc` 处开始拖拽对象；命中可拖点则进入拖拽模式并返回 `true`。
-    fn try_start_drag(&mut self, ndc: [f64; 2], viewport_px: [f32; 2]) -> bool {
-        let Some(id) = self.monkey.pick(&self.plotter, viewport_px, ndc) else {
+    /// `viewport_pt` 为画布逻辑尺寸（pt，命中检测统一单位）。
+    fn try_start_drag(&mut self, ndc: [f64; 2], viewport_pt: [f32; 2]) -> bool {
+        let Some(id) = self.monkey.pick(&self.plotter, viewport_pt, ndc) else {
             return false;
         };
         let Some(stmt) = self.monkey.stmt_of(id) else {
@@ -747,6 +748,8 @@ impl Gmk3App {
 
         let ppp = ui.ctx().pixels_per_point();
         let viewport_px = [canvas_rect.width() * ppp, canvas_rect.height() * ppp];
+        // 命中检测用逻辑尺寸（pt），与屏幕像素密度无关
+        let viewport_pt = [canvas_rect.width(), canvas_rect.height()];
 
         // 1. 移动端多指手势（双指捏合缩放 + 双指拖动平移）
         let multi_touch = ui.input(|i| i.multi_touch());
@@ -783,7 +786,7 @@ impl Gmk3App {
         if !multi_touch_active && !pointer_blocked {
             if response.clicked_by(egui::PointerButton::Primary) {
                 if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
-                    match self.monkey.pick(&self.plotter, viewport_px, ndc) {
+                    match self.monkey.pick(&self.plotter, viewport_pt, ndc) {
                         Some(id) => self.monkey.select(id),
                         None => self.monkey.select_none(),
                     }
@@ -791,7 +794,7 @@ impl Gmk3App {
             }
             if response.drag_started_by(egui::PointerButton::Primary) {
                 if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
-                    let _ = self.try_start_drag(ndc, viewport_px);
+                    let _ = self.try_start_drag(ndc, viewport_pt);
                 }
             }
             if self.drag.is_some() && response.dragged_by(egui::PointerButton::Primary) {
