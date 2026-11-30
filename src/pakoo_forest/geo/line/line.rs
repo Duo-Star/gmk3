@@ -320,9 +320,16 @@ impl Line {
         self.x() == Complex::ZERO && self.y() == Complex::ZERO && self.z() != Complex::ZERO
     }
 
-    /// 所有系数均为实数（实直线）。
+    /// 是否射影实直线：存在非零复比例 `λ` 使 `λ·[a:b:c]` 全为实
+    /// （去全局复相位后为实；与 [`Line::try_to_3f64`] 同判据）。
     #[inline]
     pub fn is_real(&self) -> bool {
+        self.try_to_3f64(1e-12).is_some()
+    }
+
+    /// 所有系数均为实数（严格实：代表元的整体复相位为零）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
         self.p.v.iter().all(|x| x.is_real())
     }
 

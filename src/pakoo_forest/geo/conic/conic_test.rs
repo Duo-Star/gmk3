@@ -423,17 +423,29 @@ mod tests {
     #[test]
     fn predicates_display() {
         assert!(Conic::UNIT_CIRCLE.is_real());
-        assert!(
-            !Conic::new(
-                Complex::I,
-                Complex::ZERO,
-                Complex::ZERO,
-                Complex::ZERO,
-                Complex::ZERO,
-                Complex::ZERO
-            )
-            .is_real()
+        assert!(Conic::UNIT_CIRCLE.is_all_real());
+        // 带全局复相位 i 的曲线：射影实、严格不实
+        let phased = Conic::new(
+            Complex::I,
+            Complex::ZERO,
+            Complex::ZERO,
+            Complex::ZERO,
+            Complex::ZERO,
+            Complex::ZERO,
         );
+        assert!(phased.is_real());
+        assert!(!phased.is_all_real());
+        // 真复曲线（A=i, B=1）：既不射影实也不严格实
+        let complex = Conic::new(
+            Complex::I,
+            Complex::ONE,
+            Complex::ZERO,
+            Complex::ZERO,
+            Complex::ZERO,
+            Complex::ZERO,
+        );
+        assert!(!complex.is_real());
+        assert!(!complex.is_all_real());
         assert!(Conic::UNIT_CIRCLE.is_finite());
         assert!(
             !Conic::new(

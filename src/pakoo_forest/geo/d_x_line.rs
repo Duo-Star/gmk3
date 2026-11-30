@@ -34,6 +34,18 @@ impl DXLine {
         self.xlm.is_finite() && self.xln.is_finite()
     }
 
+    /// 是否射影实（两条交叉直线都射影实）。
+    #[inline]
+    pub fn is_real(&self) -> bool {
+        self.xlm.is_real() && self.xln.is_real()
+    }
+
+    /// 是否严格实（两条交叉直线都严格实）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
+        self.xlm.is_all_real() && self.xln.is_all_real()
+    }
+
     /// 无序、尺度无关的射影近似相等。
     #[inline]
     pub fn approx_eq(&self, other: &DXLine, eps: f64) -> bool {

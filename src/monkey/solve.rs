@@ -156,8 +156,8 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
     }
     for (i, stmt) in monkey.stmts().iter().enumerate() {
         let object = &monkey.solved[i].object;
-        if object.is_zero() {
-            continue; // 退化构造：不绘制
+        if object.is_zero() || !object.is_real() {
+            continue; // 退化或虚（真复）对象：不绘制（半实骈点等也不画）
         }
         if !stmt.style.visible {
             continue;
@@ -264,7 +264,7 @@ pub(crate) fn collect_labels(
 
     for (i, stmt) in monkey.stmts().iter().enumerate() {
         let object = &monkey.solved[i].object;
-        if object.is_zero() || !stmt.style.visible || !stmt.style.label_visible {
+        if object.is_zero() || !object.is_real() || !stmt.style.visible || !stmt.style.label_visible {
             continue;
         }
         let GeoObject::Dot(dot) = object else {
@@ -512,7 +512,7 @@ mod tests {
         let get = |i: usize| monkey.value_of(ObjectId(5 + i as u64)).expect("对象存在");
 
         let p1 = Dot::from_affine_f64(5.0, 4.0);
-        let p2 = Dot::from_affine_f64(2.2, 3.3);
+        let p2 = Dot::from_affine_f64(2.5, 4.0);
         let p3 = Dot::from_affine_f64(5.0, 2.0);
         let c0 = crate::pakoo_forest::geo::Conic::conic_from_center_conjugate_hyperbola(p1, p2, p3);
         let f = Dot::from_affine_f64(8.1, 1.5).join(Dot::from_affine_f64(7.5, 2.5));
@@ -614,7 +614,7 @@ mod tests {
         let mut exp_conics = 0;
         for (i, stmt) in monkey.stmts().iter().enumerate() {
             let o = &monkey.solved[i].object;
-            if o.is_zero() || !stmt.style.visible {
+            if o.is_zero() || !o.is_real() || !stmt.style.visible {
                 continue;
             }
             match o {
@@ -633,8 +633,9 @@ mod tests {
         assert_eq!(plotter.d_dots().0.len(), exp_ddots);
         assert_eq!(plotter.lines().0.len(), exp_lines);
         assert_eq!(plotter.conics().0.len(), exp_conics);
-        assert!(exp_lines >= 7, "样例覆盖直线与复合类型");
-        assert!(exp_ddots >= 2, "样例覆盖骈点");
+        // 样例覆盖：f/g/xl2/tl 实线，dp2 实骈点；xl1/qp/dp1 为虚对象不绘制
+        assert!(exp_lines >= 5, "样例覆盖实直线与复合类型：{exp_lines}");
+        assert!(exp_ddots >= 1, "样例覆盖实骈点：{exp_ddots}");
     }
 
     #[test]
@@ -736,29 +737,37 @@ mod tests {
         monkey.draw(&mut plotter, false);
         assert_eq!(plotter.lines().0.len(), 2, "交叉直线绘制为两条直线");
 
-        // 四点形 → 4 个点
+        // 四点形（椭圆顶点）→ 4 个点
         let mut monkey2 = Monkey::from_dsl(
-            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nq: qd_foci_c c\n",
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nq2: d_xy_f_f 0 1\nc: c_conic_cde_d_d_d o p q2\nqd: qd_vertices_c c\n",
         )
         .expect("解析成功");
         monkey2.solve();
         assert!(
-            matches!(monkey2.value_of(ObjectId(8)).unwrap(), GeoObject::Qdot(_)),
-            "焦点是四点形"
+            matches!(monkey2.value_of(ObjectId(9)).unwrap(), GeoObject::Qdot(_)),
+            "顶点是四点形"
+        );
+        assert!(
+            monkey2.value_of(ObjectId(9)).unwrap().is_real(),
+            "椭圆顶点为实四点形"
         );
         let mut plotter2 = Plotter::new();
         monkey2.draw(&mut plotter2, false);
-        assert_eq!(plotter2.dots().0.len(), 2 + 4, "o、p 两点 + 四点形四点");
+        assert_eq!(plotter2.dots().0.len(), 3 + 4, "o、p、q2 三点 + 四点形四点");
 
-        // 一对交叉直线 → 4 条直线
+        // 一对交叉直线（实四点形的骈交叉直线）→ 4 条直线
         let mut monkey3 = Monkey::from_dsl(
-            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nq: d_xy_f_f 0 1\nc: c_conic_cde_d_d_d o p q\ndx: dx_directrix_c c\n",
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nq2: d_xy_f_f 0 1\nc: c_conic_cde_d_d_d o p q2\nqd: qd_vertices_c c\ndx: dx_cross_qd qd\n",
         )
         .expect("解析成功");
         monkey3.solve();
         assert!(
-            matches!(monkey3.value_of(ObjectId(9)).unwrap(), GeoObject::DXLine(_)),
-            "准线是一对交叉直线"
+            matches!(monkey3.value_of(ObjectId(10)).unwrap(), GeoObject::DXLine(_)),
+            "骈交叉直线是一对交叉直线"
+        );
+        assert!(
+            monkey3.value_of(ObjectId(10)).unwrap().is_real(),
+            "实四点形的骈交叉直线为实"
         );
         let mut plotter3 = Plotter::new();
         monkey3.draw(&mut plotter3, false);
@@ -966,6 +975,38 @@ mod tests {
             m.pick(&plotter, [800.0, 600.0], ndc_of(0.0, 1.0)),
             Some(ObjectId(7))
         );
+    }
+
+    #[test]
+    fn pick_selects_projectively_real_line() {
+        // 回归：样例里 tl（衍线）与 M 是"射影实但带全局复相位"的对象——
+        // 之前 is_real 严格判定导致画得出但选不中
+        let mut m = Monkey::from_dsl(include_str!("../../examples/sample.gmk3")).unwrap();
+        m.solve();
+        let tl_id = m.id_of("tl").unwrap();
+        assert!(m.value_of(tl_id).unwrap().is_real(), "tl 应为射影实直线");
+        assert!(
+            m.value_of(m.id_of("M").unwrap()).unwrap().is_real(),
+            "M 应为射影实点"
+        );
+
+        // 相机对准样例区域，在 tl 的 NDC 影像上点击 → 命中 tl
+        let mut plotter = Plotter::new();
+        plotter.camera_mut().center = [4.0, 2.0];
+        let aspect = 800.0 / 600.0;
+        let (_, h_inv) = plotter.camera().ndc_transforms(aspect);
+        let GeoObject::Line(l) = *m.value_of(tl_id).unwrap() else {
+            panic!("tl 应为直线");
+        };
+        let l_ndc = h_inv.mul_cov(l.to_3f64());
+        let Some((p0, p1)) = crate::canvas::camera::clip_line_to_ndc(l_ndc) else {
+            panic!("tl 应穿过视口");
+        };
+        let mid = [
+            (f64::from(p0[0]) + f64::from(p1[0])) / 2.0,
+            (f64::from(p0[1]) + f64::from(p1[1])) / 2.0,
+        ];
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], mid), Some(tl_id));
     }
 
     #[test]

@@ -468,7 +468,7 @@ impl Conic {
             m_inv[1][k] -= l12 * m_inv[2][k];
         }
 
-        let strict_real = self.is_real();
+        let strict_real = self.is_all_real();
         let make_two_lines = |d0: Complex,
                               d1: Complex,
                               m: &[[Complex; 3]; 3],
@@ -730,7 +730,7 @@ impl Conic {
         }
 
         let mut d_pair = [d0, d1, Complex::ZERO];
-        let is_real_pair = phase_clean_real_diag(&mut d_pair, self.is_real());
+        let is_real_pair = phase_clean_real_diag(&mut d_pair, self.is_all_real());
         let (a0, b0) = if is_real_pair && d_pair[0].re * d_pair[1].re < 0.0 {
             if d_pair[0].re < 0.0 {
                 ((-d_pair[0]).sqrt(), d_pair[1].sqrt())

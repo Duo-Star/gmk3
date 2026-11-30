@@ -217,7 +217,15 @@ mod tests {
         assert!(Line::from_f64s(0.0, 0.0, 0.0).is_zero());
         assert!(!Line::INF.is_zero());
         assert!(Line::from_f64s(1.0, 2.0, 3.0).is_real());
-        assert!(!Line::new(Complex::I, Complex::ZERO, Complex::ZERO).is_real());
+        assert!(Line::from_f64s(1.0, 2.0, 3.0).is_all_real());
+        // 带全局复相位 i 的直线：射影实、严格不实
+        let phased = Line::new(Complex::I, Complex::ZERO, Complex::ZERO); // i·(1:0:0) = (1:0:0)
+        assert!(phased.is_real());
+        assert!(!phased.is_all_real());
+        // 真复直线：既不射影实也不严格实
+        let complex = Line::new(Complex::ONE, Complex::I, Complex::ZERO);
+        assert!(!complex.is_real());
+        assert!(!complex.is_all_real());
         assert!(Line::from_f64s(1.0, 2.0, 3.0).is_finite());
         assert!(!Line::new(c(f64::INFINITY, 0.0), Complex::ZERO, Complex::ZERO).is_finite());
         // 输出

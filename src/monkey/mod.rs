@@ -194,25 +194,19 @@ impl GeoObject {
         }
     }
 
-    /// 是否射影实对象（虚/复对象：虚交点、虚焦点等，不绘制也不可选中）。
+    /// 是否射影实对象：去全局复相位后为实（与绘制路径 `to_3f64`/`to_3x3f64` 同判据）。
+    ///
+    /// 虚（真复）对象（虚交点、虚焦点等）不绘制也不可选中。
     #[inline]
     pub fn is_real(&self) -> bool {
         match self {
             GeoObject::Dot(d) => d.is_real(),
             GeoObject::Line(l) => l.is_real(),
             GeoObject::Conic(c) => c.is_real(),
-            GeoObject::Ddot(dd) => dd.p().is_real() && dd.q().is_real(),
-            GeoObject::Qdot(q) => {
-                let (d1, d2) = (q.ddot_1(), q.ddot_2());
-                d1.p().is_real() && d1.q().is_real() && d2.p().is_real() && d2.q().is_real()
-            }
-            GeoObject::XLine(xl) => xl.lm().is_real() && xl.ln().is_real(),
-            GeoObject::DXLine(dxl) => {
-                dxl.xlm().lm().is_real()
-                    && dxl.xlm().ln().is_real()
-                    && dxl.xln().lm().is_real()
-                    && dxl.xln().ln().is_real()
-            }
+            GeoObject::Ddot(dd) => dd.is_real(),
+            GeoObject::Qdot(q) => q.is_real(),
+            GeoObject::XLine(xl) => xl.is_real(),
+            GeoObject::DXLine(dxl) => dxl.is_real(),
         }
     }
 }

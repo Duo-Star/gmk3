@@ -20,9 +20,19 @@ impl Dot {
         self.p.v[2] == Complex::ZERO && !self.p.is_zero()
     }
 
-    /// 所有分量均为实数（实点）。
+    /// 是否射影实点：存在非零复比例 `λ` 使 `λ·(x:y:z)` 全为实
+    /// （去全局复相位后为实；与 [`Dot::try_to_3f64`] 同判据）。
+    ///
+    /// 例：`i·(1:2:3)` 是射影实点（与 `(1:2:3)` 同一个点），
+    /// 虚圆点 `I = (1:i:0)` 是真复点。
     #[inline]
     pub fn is_real(&self) -> bool {
+        self.try_to_3f64(1e-12).is_some()
+    }
+
+    /// 所有分量均为实数（严格实：代表元的整体复相位为零）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
         self.p.v.iter().all(|x| x.is_real())
     }
 

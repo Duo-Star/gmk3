@@ -271,6 +271,11 @@ mod tests {
         assert!(!Dot::from_f64s(1.0, 2.0, 1.0).is_at_infinity());
         assert!(Dot::from_f64s(1.0, 2.0, 1.0).is_real());
         assert!(!Dot::I.is_real());
+        // 带全局复相位 i 的点：射影实、严格不实
+        let phased = Dot::from_f64s(1.0, 2.0, 1.0).scaled(Complex::I);
+        assert!(phased.is_real());
+        assert!(!phased.is_all_real());
+        assert!(Dot::from_f64s(1.0, 2.0, 1.0).is_all_real());
         assert!(Dot::from_f64s(1.0, 2.0, 1.0).is_finite());
         assert!(!Dot::new(c(f64::NAN, 0.0), Complex::ZERO, Complex::ZERO).is_finite());
         // 输出

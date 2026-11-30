@@ -73,6 +73,18 @@ impl Ddot {
         self.p.is_finite() && self.q.is_finite()
     }
 
+    /// 是否射影实（两个分点都射影实）。
+    #[inline]
+    pub fn is_real(&self) -> bool {
+        self.p.is_real() && self.q.is_real()
+    }
+
+    /// 是否严格实（两个分点都严格实）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
+        self.p.is_all_real() && self.q.is_all_real()
+    }
+
     /// 点 `d` 是否属于该骈点（射影容差 `eps`）。
     #[inline]
     pub fn contains(&self, d: &Dot, eps: f64) -> bool {

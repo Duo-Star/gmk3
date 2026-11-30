@@ -90,6 +90,18 @@ impl Qdot {
         self.d_dot().line()
     }
 
+    /// 是否射影实（四个点都射影实）。
+    #[inline]
+    pub fn is_real(&self) -> bool {
+        self.p.is_real() && self.q.is_real() && self.m.is_real() && self.n.is_real()
+    }
+
+    /// 是否严格实（四个点都严格实）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
+        self.p.is_all_real() && self.q.is_all_real() && self.m.is_all_real() && self.n.is_all_real()
+    }
+
     /// 骈交叉直线
     #[inline]
     pub fn dxl(&self) -> DXLine {

@@ -69,6 +69,18 @@ impl XLine {
         self.lm.is_finite() && self.ln.is_finite()
     }
 
+    /// 是否射影实（两条成员直线都射影实）。
+    #[inline]
+    pub fn is_real(&self) -> bool {
+        self.lm.is_real() && self.ln.is_real()
+    }
+
+    /// 是否严格实（两条成员直线都严格实）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
+        self.lm.is_all_real() && self.ln.is_all_real()
+    }
+
     /// 任一直线是否为无效零直线。
     #[inline]
     pub fn is_zero(&self) -> bool {

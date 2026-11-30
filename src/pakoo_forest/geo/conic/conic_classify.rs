@@ -144,7 +144,7 @@ impl Conic {
     /// 否则走复射影分类。
     pub fn classify(&self, eps: f64) -> &'static str {
         let real = if eps == 0.0 {
-            self.is_real()
+            self.is_all_real()
         } else {
             let q = self.normalize().unwrap_or(*self);
             q.q.m.iter().flatten().all(|x| x.im.abs() <= eps)

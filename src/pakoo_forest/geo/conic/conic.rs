@@ -561,9 +561,16 @@ impl Conic {
         self.q.is_symmetric()
     }
 
-    /// 所有系数均为实数（实曲线）。
+    /// 是否射影实曲线：存在非零复比例 `λ` 使 `λ·Q` 全为实
+    /// （去全局复相位后为实；与 [`Conic::try_to_3x3f64`] 同判据）。
     #[inline]
     pub fn is_real(&self) -> bool {
+        self.try_to_3x3f64(1e-12).is_some()
+    }
+
+    /// 所有系数均为实数（严格实：代表元的整体复相位为零）。
+    #[inline]
+    pub fn is_all_real(&self) -> bool {
         self.q.m.iter().flatten().all(|x| x.is_real())
     }
 
