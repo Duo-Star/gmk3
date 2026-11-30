@@ -1,5 +1,5 @@
 // src/main.rs
-use eframe::{AppCreator, egui};
+use eframe::AppCreator;
 use gmk3::app::Gmk3App;
 use gmk3::monkey::Monkey;
 
@@ -23,7 +23,7 @@ fn se() -> AppCreator<'static> {
 #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
+        viewport: eframe::egui::ViewportBuilder::default()
             .with_title("gmk3")
             .with_inner_size([1100.0, 760.0]),
         renderer: eframe::Renderer::Wgpu,
