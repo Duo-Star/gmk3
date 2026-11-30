@@ -117,6 +117,49 @@ impl Palette {
         };
         [rgb[0], rgb[1], rgb[2], 1.0]
     }
+
+    /// Telescope 底色：本体色以低比例淡混入中性灰，保留色相但接近面板底色。
+    ///
+    /// - 暗色中性 `[0.055, 0.06, 0.068]`（与暗面板协调的冷灰蓝），混入 18% 本体色；
+    /// - 亮色中性 `[0.955, 0.952, 0.95]`，混入 16% 本体色；
+    /// - `Atom` 无彩色可混，恒为中性灰。
+    pub fn chip(self, dark: bool) -> [f32; 4] {
+        let c = self.resolve(dark);
+        let neutral: [f32; 3] = if dark {
+            [0.055, 0.06, 0.068]
+        } else {
+            [0.955, 0.952, 0.95]
+        };
+        let rgb: [f32; 3] = match self {
+            Palette::Atom => neutral,
+            _ => {
+                let t = if dark { 0.18 } else { 0.16 };
+                [
+                    neutral[0] + t * (c[0] - neutral[0]),
+                    neutral[1] + t * (c[1] - neutral[1]),
+                    neutral[2] + t * (c[2] - neutral[2]),
+                ]
+            }
+        };
+        [rgb[0], rgb[1], rgb[2], 1.0]
+    }
+
+    /// Telescope 底（[`Palette::chip`]）上的对象名文字色：本体色向主题极值拉近，
+    /// 保留色相的同时与淡底色保持可读对比（对比度 ≥ 3:1，见测试）。
+    ///
+    /// - 暗色：本体色向白拉 55%（chip 是深色调，文字取亮彩色）；
+    /// - 亮色：本体色向黑拉 62%（chip 是浅色调，文字取深彩色）。
+    pub fn on_chip(self, dark: bool) -> [f32; 4] {
+        let c = self.resolve(dark);
+        let extreme: [f32; 3] = if dark { [1.0, 1.0, 1.0] } else { [0.0, 0.0, 0.0] };
+        let t = if dark { 0.55 } else { 0.62 };
+        let rgb: [f32; 3] = [
+            c[0] + t * (extreme[0] - c[0]),
+            c[1] + t * (extreme[1] - c[1]),
+            c[2] + t * (extreme[2] - c[2]),
+        ];
+        [rgb[0], rgb[1], rgb[2], 1.0]
+    }
 }
 
 /// 形状。语义按对象类型展开：
@@ -372,5 +415,104 @@ mod tests {
         assert!(red_ct[0] >= red_ct[1] && red_ct[0] >= red_ct[2]);
         let cyan_ct = Palette::Cyan.content(true);
         assert!(cyan_ct[1] >= cyan_ct[0] && cyan_ct[2] >= cyan_ct[0]);
+    }
+
+    /// WCAG 相对亮度（sRGB → 线性）。
+    fn rel_lum(c: [f32; 4]) -> f32 {
+        fn lin(x: f32) -> f32 {
+            if x <= 0.04045 {
+                x / 12.92
+            } else {
+                ((x + 0.055) / 1.055).powf(2.4)
+            }
+        }
+        0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+    }
+
+    /// 对比度 (L1+0.05)/(L2+0.05)。
+    fn contrast(a: [f32; 4], b: [f32; 4]) -> f32 {
+        let (l1, l2) = (rel_lum(a), rel_lum(b));
+        let (hi, lo) = if l1 >= l2 { (l1, l2) } else { (l2, l1) };
+        (hi + 0.05) / (lo + 0.05)
+    }
+
+    #[test]
+    fn chip_is_neutral_tint() {
+        let all = [
+            Palette::Atom,
+            Palette::Red,
+            Palette::Sun,
+            Palette::Amber,
+            Palette::Ube,
+            Palette::Cyan,
+            Palette::Forest,
+            Palette::Navy,
+            Palette::Sky,
+            Palette::Witch,
+        ];
+        for dark in [true, false] {
+            let neutral: [f32; 3] = if dark {
+                [0.055, 0.06, 0.068]
+            } else {
+                [0.955, 0.952, 0.95]
+            };
+            // Atom 恒为中性灰
+            let atom_chip = Palette::Atom.chip(dark);
+            assert_eq!(atom_chip[..3], neutral[..]);
+            for p in all {
+                let base = p.resolve(dark);
+                let chip = p.chip(dark);
+                assert_eq!(chip[3], 1.0, "chip 不透明");
+                if p != Palette::Atom {
+                    // chip 比本体色更接近中性灰
+                    let d_chip = (0..3).map(|i| (chip[i] - neutral[i]).abs()).fold(0.0f32, f32::max);
+                    let d_base = (0..3).map(|i| (base[i] - neutral[i]).abs()).fold(0.0f32, f32::max);
+                    assert!(d_chip < d_base, "{p:?} chip 应更接近中性");
+                    // 色相方向保留：chip 与本体色在中性灰同一侧
+                    for i in 0..3 {
+                        assert!(
+                            (chip[i] - neutral[i]) * (base[i] - neutral[i]) >= 0.0,
+                            "{p:?} chip 色相方向一致"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn on_chip_contrasts_chip() {
+        let all = [
+            Palette::Atom,
+            Palette::Red,
+            Palette::Sun,
+            Palette::Amber,
+            Palette::Ube,
+            Palette::Cyan,
+            Palette::Forest,
+            Palette::Navy,
+            Palette::Sky,
+            Palette::Witch,
+        ];
+        for dark in [true, false] {
+            for p in all {
+                let chip = p.chip(dark);
+                let text = p.on_chip(dark);
+                let ratio = contrast(chip, text);
+                assert!(
+                    ratio >= 3.0,
+                    "{p:?} dark={dark} 名字色对比度 {ratio:.2} < 3.0"
+                );
+                // 名字色保留色相：与本体色同向偏离中灰
+                let c = p.resolve(dark);
+                let mid = if dark { 1.0 } else { 0.0 };
+                for i in 0..3 {
+                    assert!(
+                        (text[i] - mid) * (c[i] - mid) >= 0.0,
+                        "{p:?} on_chip 色相方向一致"
+                    );
+                }
+            }
+        }
     }
 }

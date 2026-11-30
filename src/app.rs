@@ -517,9 +517,135 @@ impl Gmk3App {
         }
     }
 
-    /// 4. 左侧：对象列表栏
-    fn draw_object_list(&self, ui: &mut egui::Ui) {
-        ui.heading("对象列表000000");
+    /// 4. 左侧：对象列表栏（与 `.gmk` 行一致的 telescope 序列）
+    fn draw_object_list(&mut self, ui: &mut egui::Ui) {
+        use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE};
+
+        ui.add_space(4.0);
+        ui.label(egui::RichText::new("对象列表").size(15.0).strong());
+        ui.add_space(4.0);
+
+        let dark = ui.visuals().dark_mode;
+        let item_gap = 5.0;
+        let arg_extra = 6.0;
+
+        // 第一遍：算每个多输出组所在行的内容与宽度（横向滚动区据此定内容宽）
+        struct Row {
+            outputs: Vec<ObjectId>,
+            method_zh: &'static str,
+            args: Vec<Arg>,
+            width: f32,
+        }
+        let mut rows: Vec<Row> = Vec::new();
+        let n = self.monkey.len();
+        let mut i = 0;
+        while i < n {
+            let head = self.monkey.stmts()[i].id;
+            if self.monkey.stmts()[i].out_index != 0 {
+                i += 1;
+                continue;
+            }
+            let outputs = self.monkey.group_of(head);
+            let stmt = &self.monkey.stmts()[i];
+            let mut width = 0.0;
+            for oid in &outputs {
+                let spec = self.telescope_spec(*oid, dark);
+                width += telescope::telescope_width(ui, &spec) + item_gap;
+            }
+            width += telescope::text_width(ui, ":", NAME_FONT_SIZE) + item_gap;
+            width += telescope::text_width(ui, stmt.method.def().alias_zh, NAME_FONT_SIZE)
+                + arg_extra;
+            for arg in &stmt.args {
+                match arg {
+                    Arg::Id(aid) => {
+                        let spec = self.telescope_spec(*aid, dark);
+                        width += telescope::telescope_width(ui, &spec) + item_gap;
+                    }
+                    Arg::Lit(x) => {
+                        width += telescope::text_width(ui, &format!("{x}"), NAME_FONT_SIZE)
+                            + item_gap;
+                    }
+                }
+            }
+            let group_len = outputs.len();
+            rows.push(Row {
+                outputs,
+                method_zh: stmt.method.def().alias_zh,
+                args: stmt.args.clone(),
+                width,
+            });
+            i += group_len;
+        }
+        let max_w = rows
+            .iter()
+            .map(|r| r.width)
+            .fold(0.0f32, f32::max)
+            .max(ui.available_width());
+
+        egui::ScrollArea::horizontal()
+            .id_salt("object_list_hscroll")
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                ui.set_min_width(max_w);
+                ui.spacing_mut().item_spacing.x = item_gap;
+                let mut clicked: Option<ObjectId> = None;
+                for row in &rows {
+                    ui.horizontal(|ui| {
+                        for oid in &row.outputs {
+                            let spec = self.telescope_spec(*oid, dark);
+                            let resp = telescope::telescope(ui, &spec);
+                            if resp.clicked() {
+                                clicked = Some(*oid);
+                            }
+                        }
+                        let weak = ui.visuals().weak_text_color();
+                        ui.label(egui::RichText::new(":").color(weak).size(NAME_FONT_SIZE));
+                        ui.label(
+                            egui::RichText::new(row.method_zh).color(weak).size(NAME_FONT_SIZE),
+                        );
+                        ui.add_space(arg_extra);
+                        for arg in &row.args {
+                            match arg {
+                                Arg::Id(aid) => {
+                                    let spec = self.telescope_spec(*aid, dark);
+                                    let resp = telescope::telescope(ui, &spec);
+                                    if resp.clicked() {
+                                        clicked = Some(*aid);
+                                    }
+                                }
+                                Arg::Lit(x) => {
+                                    ui.label(
+                                        egui::RichText::new(format!("{x}"))
+                                            .color(weak)
+                                            .monospace()
+                                            .size(NAME_FONT_SIZE),
+                                    );
+                                }
+                            }
+                        }
+                    });
+                    ui.separator();
+                }
+                if let Some(id) = clicked {
+                    self.monkey.select(id);
+                }
+            });
+    }
+
+    /// 生成某对象的 telescope 内容（名字 / 类型 / 解算值 / 配色 / 选中态）。
+    /// 内置常量无绘图属性，用 `Atom` 配色。
+    fn telescope_spec(&self, id: ObjectId, dark: bool) -> crate::gmk3_app::telescope::TelescopeSpec<'_> {
+        crate::gmk3_app::telescope::TelescopeSpec {
+            name: self.monkey.name_of(id),
+            kind: self.monkey.kind_of(id).unwrap_or(GeoKind::Dot),
+            object: self.monkey.value_of(id),
+            palette: match self.monkey.style_of(id) {
+                Some(style) => style.color,
+                None => Palette::Atom,
+            },
+            dark,
+            selected: self.monkey.is_selected(id),
+        }
     }
 
     // ------------------------------------------------------------------
@@ -874,7 +1000,7 @@ impl Gmk3App {
             }
         }
 
-        // 每帧全量解算：Monkey 程序 → 几何对象 → 提交绘制
+        // 每帧全量解算已提前到 `ui()` 开头；此处只提交绘制
         let dark = ui.visuals().dark_mode;
         // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题
         self.plotter.set_theme(dark);
@@ -883,7 +1009,6 @@ impl Gmk3App {
         #[cfg(target_os = "android")]
         let solve_start = Instant::now();
         self.plotter.update(t, |p| {
-            monkey.solve();
             monkey.draw_into(p, dark);
         });
         #[cfg(target_os = "android")]
@@ -947,6 +1072,10 @@ impl eframe::App for Gmk3App {
 
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.time_sec
         self.advance_time();
+
+        // 每帧全量解算提前到面板之前：对象列表 / 属性栏的 telescope 示意图
+        // 需要当帧新鲜的解算缓存（画布绘制直接复用）
+        self.monkey.solve();
 
         // Android：整块 UI 收进安全区（状态栏/刘海之下、手势导航条之上）；
         // 其他平台 Margin::ZERO，布局行为完全不变

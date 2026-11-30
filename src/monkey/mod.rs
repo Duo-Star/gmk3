@@ -149,6 +149,19 @@ impl GeoKind {
             GeoKind::DXLine => "一对交叉直线",
         }
     }
+
+    /// 简写中文名（telescope 右上角的小字类型标注）。
+    pub fn cn_short(self) -> &'static str {
+        match self {
+            GeoKind::Dot => "点",
+            GeoKind::Line => "线",
+            GeoKind::Conic => "曲线",
+            GeoKind::Ddot => "骈点",
+            GeoKind::Qdot => "四点形",
+            GeoKind::XLine => "叉线",
+            GeoKind::DXLine => "双叉线",
+        }
+    }
 }
 
 /// 解算后的几何对象（可绘制，或仅参与构造）。
@@ -449,6 +462,18 @@ impl Monkey {
                     .collect()
             })
             .unwrap_or_default()
+    }
+
+    /// 与 `id` 同组（同一多输出方法）的全部语句 ID（文档顺序）；
+    /// 单输出方法与内置常量恒为 `[id]`。对象列表按组渲染一行。
+    pub fn group_of(&self, id: ObjectId) -> Vec<ObjectId> {
+        if id.0 < FIRST_USER_ID {
+            return vec![id];
+        }
+        self.group_indices(id)
+            .into_iter()
+            .map(|i| self.stmts[i].id)
+            .collect()
     }
 
     /// 直接依赖者（引用该对象的语句 ID，按文档顺序）。

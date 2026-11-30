@@ -44,8 +44,10 @@ pub fn telescope_line_icon(
         if is_real {
             // 有穷实直线
             // 绘制示意方向
+            // 齐次线 `ax + by + c = 0` 的世界方向是 `(b, -a)`（法向 `(a,b)` 的
+            // 90° 旋转）；图标画布 y 向下（与世界 y 向上相反），故取 `(b, a)`
             let [a, b] = line.to_2f64(); // 齐次线坐标
-            let dir: egui::Vec2 = vec2(a as f32, -b as f32).rot90().normalized();
+            let dir: egui::Vec2 = vec2(b as f32, a as f32).normalized();
             let dir: egui::Vec2 = if dir.length_sq() > 0.0 {
                 dir
             } else {
