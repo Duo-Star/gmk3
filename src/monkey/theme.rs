@@ -122,7 +122,8 @@ impl Palette {
     ///
     /// - 暗色中性 `[0.055, 0.06, 0.068]`（与暗面板协调的冷灰蓝），混入 18% 本体色；
     /// - 亮色中性 `[0.955, 0.952, 0.95]`，混入 16% 本体色；
-    /// - `Atom` 无彩色可混，恒为中性灰。
+    /// - `Atom` 无彩色可混：夜间取偏白的中性灰，日间取偏灰的中性灰
+    ///   （相对面板底色仍保持可辨识的层次）。
     pub fn chip(self, dark: bool) -> [f32; 4] {
         let c = self.resolve(dark);
         let neutral: [f32; 3] = if dark {
@@ -131,7 +132,15 @@ impl Palette {
             [0.955, 0.952, 0.95]
         };
         let rgb: [f32; 3] = match self {
-            Palette::Atom => neutral,
+            Palette::Atom => {
+                if dark {
+                    // 夜间：比面板略白，形成柔和的灰白名牌
+                    [0.14, 0.145, 0.157]
+                } else {
+                    // 日间：比面板略灰
+                    [0.89, 0.893, 0.9]
+                }
+            }
             _ => {
                 let t = if dark { 0.18 } else { 0.16 };
                 [
@@ -456,9 +465,21 @@ mod tests {
             } else {
                 [0.955, 0.952, 0.95]
             };
-            // Atom 恒为中性灰
+            // Atom：夜间偏白、日间偏灰（相对中性灰，仍可辨识）
             let atom_chip = Palette::Atom.chip(dark);
-            assert_eq!(atom_chip[..3], neutral[..]);
+            for i in 0..3 {
+                if dark {
+                    assert!(
+                        atom_chip[i] > neutral[i],
+                        "atom chip 夜间应比中性灰更白"
+                    );
+                } else {
+                    assert!(
+                        atom_chip[i] < neutral[i],
+                        "atom chip 日间应比中性灰更灰"
+                    );
+                }
+            }
             for p in all {
                 let base = p.resolve(dark);
                 let chip = p.chip(dark);

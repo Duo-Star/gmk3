@@ -133,7 +133,7 @@ impl Gmk3App {
             paused_t: 0.0,
             time_sec: 0.0,
             swap_buttons: false,
-            snap_to_grid: true,
+            snap_to_grid: false,
             drag: None,
             delete_confirm: None,
             canvas_labels: Vec::with_capacity(48),
@@ -581,64 +581,54 @@ impl Gmk3App {
             .fold(0.0f32, f32::max)
             .max(ui.available_width());
 
-        // 纵向滚动（列表超出面板高度时）+ 横向滚动（单行过宽时）
+        // 双向滚动：单一滚动区，手机上下 / 左右滑动都生效
+        //（嵌套的横向滚动区会抢走竖向拖动，导致上下永远滑不动）
         let avail_h = ui.available_height();
-        egui::ScrollArea::vertical()
-            .id_salt("object_list_vscroll")
+        egui::ScrollArea::both()
+            .id_salt("object_list_scroll")
             .max_height(avail_h)
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                egui::ScrollArea::horizontal()
-                    .id_salt("object_list_hscroll")
-                    .auto_shrink([false, true])
-                    .show(ui, |ui| {
-                        ui.set_min_width(max_w);
-                        ui.spacing_mut().item_spacing.x = item_gap;
-                        let mut clicked: Option<ObjectId> = None;
-                        for row in &rows {
-                            ui.horizontal(|ui| {
-                                for oid in &row.outputs {
-                                    let spec = self.telescope_spec(*oid, dark);
+                ui.set_min_width(max_w);
+                ui.spacing_mut().item_spacing.x = item_gap;
+                let mut clicked: Option<ObjectId> = None;
+                for row in &rows {
+                    ui.horizontal(|ui| {
+                        for oid in &row.outputs {
+                            let spec = self.telescope_spec(*oid, dark);
+                            let resp = telescope::telescope(ui, &spec);
+                            if resp.clicked() {
+                                clicked = Some(*oid);
+                            }
+                        }
+                        let label_color = ui.visuals().text_color();
+                        ui.label(egui::RichText::new(":").color(label_color).size(NAME_FONT_SIZE));
+                        ui.label(
+                            egui::RichText::new(row.method_zh)
+                                .color(label_color)
+                                .size(NAME_FONT_SIZE),
+                        );
+                        ui.add_space(arg_extra);
+                        for arg in &row.args {
+                            match arg {
+                                Arg::Id(aid) => {
+                                    let spec = self.telescope_spec(*aid, dark);
                                     let resp = telescope::telescope(ui, &spec);
                                     if resp.clicked() {
-                                        clicked = Some(*oid);
+                                        clicked = Some(*aid);
                                     }
                                 }
-                                let weak = ui.visuals().weak_text_color();
-                                ui.label(
-                                    egui::RichText::new(":").color(weak).size(NAME_FONT_SIZE),
-                                );
-                                ui.label(
-                                    egui::RichText::new(row.method_zh)
-                                        .color(weak)
-                                        .size(NAME_FONT_SIZE),
-                                );
-                                ui.add_space(arg_extra);
-                                for arg in &row.args {
-                                    match arg {
-                                        Arg::Id(aid) => {
-                                            let spec = self.telescope_spec(*aid, dark);
-                                            let resp = telescope::telescope(ui, &spec);
-                                            if resp.clicked() {
-                                                clicked = Some(*aid);
-                                            }
-                                        }
-                                        Arg::Lit(x) => {
-                                            telescope::literal_telescope(
-                                                ui,
-                                                &format!("{x}"),
-                                                dark,
-                                            );
-                                        }
-                                    }
+                                Arg::Lit(x) => {
+                                    telescope::literal_telescope(ui, &format!("{x}"), dark);
                                 }
-                            });
-                            ui.separator();
-                        }
-                        if let Some(id) = clicked {
-                            self.monkey.select(id);
+                            }
                         }
                     });
+                    ui.separator();
+                }
+                if let Some(id) = clicked {
+                    self.monkey.select(id);
+                }
             });
     }
 
@@ -1150,7 +1140,9 @@ impl eframe::App for Gmk3App {
                 egui::Panel::right("properties_panel")
                     .show(ui, |ui| self.draw_properties_panel(ui));
 
-                egui::Panel::left("object_list").show(ui, |ui| self.draw_object_list(ui));
+                egui::Panel::left("object_list")
+                    .default_size(440.0)
+                    .show(ui, |ui| self.draw_object_list(ui));
 
                 egui::CentralPanel::default().show(ui, |ui| self.draw_canvas(ui, false, None));
             }
