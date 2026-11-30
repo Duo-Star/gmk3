@@ -125,6 +125,11 @@ impl Gmk3App {
                 .insert(gpu_res);
         }
 
+        // 面板拖拽边缘命中半径：默认仅 3pt，太难点中；加大后可自由拖动
+        // 属性栏 / 对象列表的宽度（触屏也容易抓）
+        cc.egui_ctx
+            .all_styles_mut(|s| s.interaction.resize_grab_radius_side = 10.0);
+
         Self {
             plotter: Plotter::new(),
             monkey,
@@ -528,73 +533,32 @@ impl Gmk3App {
         let dark = ui.visuals().dark_mode;
         let item_gap = 5.0;
         let arg_extra = 6.0;
-
-        // 第一遍：算每个多输出组所在行的内容与宽度（横向滚动区据此定内容宽）
-        struct Row {
-            outputs: Vec<ObjectId>,
-            method_zh: &'static str,
-            args: Vec<Arg>,
-            width: f32,
-        }
-        let mut rows: Vec<Row> = Vec::new();
-        let n = self.monkey.len();
-        let mut i = 0;
-        while i < n {
-            let head = self.monkey.stmts()[i].id;
-            if self.monkey.stmts()[i].out_index != 0 {
-                i += 1;
-                continue;
-            }
-            let outputs = self.monkey.group_of(head);
-            let stmt = &self.monkey.stmts()[i];
-            let mut width = 0.0;
-            for oid in &outputs {
-                let spec = self.telescope_spec(*oid, dark);
-                width += telescope::telescope_width(ui, &spec) + item_gap;
-            }
-            width += telescope::text_width(ui, ":", NAME_FONT_SIZE) + item_gap;
-            width += telescope::text_width(ui, stmt.method.def().alias_zh, NAME_FONT_SIZE)
-                + arg_extra;
-            for arg in &stmt.args {
-                match arg {
-                    Arg::Id(aid) => {
-                        let spec = self.telescope_spec(*aid, dark);
-                        width += telescope::telescope_width(ui, &spec) + item_gap;
-                    }
-                    Arg::Lit(x) => {
-                        width += telescope::literal_telescope_width(ui, &format!("{x}")) + item_gap;
-                    }
-                }
-            }
-            let group_len = outputs.len();
-            rows.push(Row {
-                outputs,
-                method_zh: stmt.method.def().alias_zh,
-                args: stmt.args.clone(),
-                width,
-            });
-            i += group_len;
-        }
-        let max_w = rows
-            .iter()
-            .map(|r| r.width)
-            .fold(0.0f32, f32::max)
-            .max(ui.available_width());
-
-        // 双向滚动：单一滚动区，手机上下 / 左右滑动都生效
-        //（嵌套的横向滚动区会抢走竖向拖动，导致上下永远滑不动）
         let avail_h = ui.available_height();
-        egui::ScrollArea::both()
+
+        // 整体只做上下滚动；单行超出宽度时自动换行（`horizontal_wrapped`），
+        // 避免嵌套横向滚动区抢走竖向拖动。
+        egui::ScrollArea::vertical()
             .id_salt("object_list_scroll")
             .max_height(avail_h)
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.set_min_width(max_w);
                 ui.spacing_mut().item_spacing.x = item_gap;
                 let mut clicked: Option<ObjectId> = None;
-                for row in &rows {
-                    ui.horizontal(|ui| {
-                        for oid in &row.outputs {
+                let n = self.monkey.len();
+                let mut i = 0;
+                while i < n {
+                    let head = self.monkey.stmts()[i].id;
+                    if self.monkey.stmts()[i].out_index != 0 {
+                        i += 1;
+                        continue;
+                    }
+                    let outputs = self.monkey.group_of(head);
+                    let stmt = &self.monkey.stmts()[i];
+                    let method_zh = stmt.method.def().alias_zh;
+                    let args = stmt.args.clone();
+
+                    ui.horizontal_wrapped(|ui| {
+                        for oid in &outputs {
                             let spec = self.telescope_spec(*oid, dark);
                             let resp = telescope::telescope(ui, &spec);
                             if resp.clicked() {
@@ -604,12 +568,12 @@ impl Gmk3App {
                         let label_color = ui.visuals().text_color();
                         ui.label(egui::RichText::new(":").color(label_color).size(NAME_FONT_SIZE));
                         ui.label(
-                            egui::RichText::new(row.method_zh)
+                            egui::RichText::new(method_zh)
                                 .color(label_color)
                                 .size(NAME_FONT_SIZE),
                         );
                         ui.add_space(arg_extra);
-                        for arg in &row.args {
+                        for arg in &args {
                             match arg {
                                 Arg::Id(aid) => {
                                     let spec = self.telescope_spec(*aid, dark);
@@ -625,6 +589,7 @@ impl Gmk3App {
                         }
                     });
                     ui.separator();
+                    i += outputs.len();
                 }
                 if let Some(id) = clicked {
                     self.monkey.select(id);
@@ -1138,6 +1103,8 @@ impl eframe::App for Gmk3App {
                     .show(ui, |ui| self.draw_tool_switch(ui));
 
                 egui::Panel::right("properties_panel")
+                    .resizable(true)
+                    .min_size(96.0)
                     .show(ui, |ui| self.draw_properties_panel(ui));
 
                 egui::Panel::left("object_list")

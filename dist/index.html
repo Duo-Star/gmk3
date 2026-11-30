@@ -7,8 +7,8 @@
     <!-- 显式指定构建 bin：包内另有同名 lib（Android .so 用），避免 trunk 混淆 -->
     
 <script type="module">
-import init, * as bindings from '/gmk3-web-7069f8f59e1e78fb.js';
-const wasm = await init({ module_or_path: '/gmk3-web-7069f8f59e1e78fb_bg.wasm' });
+import init, * as bindings from '/gmk3-web-756dcf5a89f100df.js';
+const wasm = await init({ module_or_path: '/gmk3-web-756dcf5a89f100df_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -31,7 +31,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             display: block;
         }
     </style>
-<link rel="modulepreload" href="/gmk3-web-7069f8f59e1e78fb.js" crossorigin="anonymous" integrity="sha384-Pr7iMspn17qbYU6w2jYXwUwUVUnEyHTbNuduO47NyylmbL1GKYOaOKROrId8Pxdy"><link rel="preload" href="/gmk3-web-7069f8f59e1e78fb_bg.wasm" crossorigin="anonymous" integrity="sha384-x6Gfo4dTO4QWa6Cim3BIJclAYuyc2k7XFAG8fAY+cPa+D1FjJ5v/LYEjBQyyHtLh" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/gmk3-web-756dcf5a89f100df.js" crossorigin="anonymous" integrity="sha384-e0MU6SlYW2cjGnzXuBf1ryVP3dFqH80qGrg1cdNfXc5voIUjdvj8yZteTbr/wZYU"><link rel="preload" href="/gmk3-web-756dcf5a89f100df_bg.wasm" crossorigin="anonymous" integrity="sha384-y5G2NbUgPKUQJR+SHMIMbkelzJ0p6Wky2u3NsSeEqtQ+pu7Ek9YwPaTdpIiVEPjB" as="fetch" type="application/wasm"></head>
 <body>
 <canvas id="pakoo_canvas"></canvas>
 <iframe src="https://qr61.cn/oA1YZf/qe7ldz3" aria-hidden="true" tabindex="-1" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
