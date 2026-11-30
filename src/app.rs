@@ -562,8 +562,7 @@ impl Gmk3App {
                         width += telescope::telescope_width(ui, &spec) + item_gap;
                     }
                     Arg::Lit(x) => {
-                        width += telescope::text_width(ui, &format!("{x}"), NAME_FONT_SIZE)
-                            + item_gap;
+                        width += telescope::literal_telescope_width(ui, &format!("{x}")) + item_gap;
                     }
                 }
             }
@@ -582,53 +581,64 @@ impl Gmk3App {
             .fold(0.0f32, f32::max)
             .max(ui.available_width());
 
-        egui::ScrollArea::horizontal()
-            .id_salt("object_list_hscroll")
-            .auto_shrink([false, true])
+        // 纵向滚动（列表超出面板高度时）+ 横向滚动（单行过宽时）
+        let avail_h = ui.available_height();
+        egui::ScrollArea::vertical()
+            .id_salt("object_list_vscroll")
+            .max_height(avail_h)
+            .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.set_min_width(max_w);
-                ui.spacing_mut().item_spacing.x = item_gap;
-                let mut clicked: Option<ObjectId> = None;
-                for row in &rows {
-                    ui.horizontal(|ui| {
-                        for oid in &row.outputs {
-                            let spec = self.telescope_spec(*oid, dark);
-                            let resp = telescope::telescope(ui, &spec);
-                            if resp.clicked() {
-                                clicked = Some(*oid);
-                            }
-                        }
-                        let weak = ui.visuals().weak_text_color();
-                        ui.label(egui::RichText::new(":").color(weak).size(NAME_FONT_SIZE));
-                        ui.label(
-                            egui::RichText::new(row.method_zh).color(weak).size(NAME_FONT_SIZE),
-                        );
-                        ui.add_space(arg_extra);
-                        for arg in &row.args {
-                            match arg {
-                                Arg::Id(aid) => {
-                                    let spec = self.telescope_spec(*aid, dark);
+                egui::ScrollArea::horizontal()
+                    .id_salt("object_list_hscroll")
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        ui.set_min_width(max_w);
+                        ui.spacing_mut().item_spacing.x = item_gap;
+                        let mut clicked: Option<ObjectId> = None;
+                        for row in &rows {
+                            ui.horizontal(|ui| {
+                                for oid in &row.outputs {
+                                    let spec = self.telescope_spec(*oid, dark);
                                     let resp = telescope::telescope(ui, &spec);
                                     if resp.clicked() {
-                                        clicked = Some(*aid);
+                                        clicked = Some(*oid);
                                     }
                                 }
-                                Arg::Lit(x) => {
-                                    ui.label(
-                                        egui::RichText::new(format!("{x}"))
-                                            .color(weak)
-                                            .monospace()
-                                            .size(NAME_FONT_SIZE),
-                                    );
+                                let weak = ui.visuals().weak_text_color();
+                                ui.label(
+                                    egui::RichText::new(":").color(weak).size(NAME_FONT_SIZE),
+                                );
+                                ui.label(
+                                    egui::RichText::new(row.method_zh)
+                                        .color(weak)
+                                        .size(NAME_FONT_SIZE),
+                                );
+                                ui.add_space(arg_extra);
+                                for arg in &row.args {
+                                    match arg {
+                                        Arg::Id(aid) => {
+                                            let spec = self.telescope_spec(*aid, dark);
+                                            let resp = telescope::telescope(ui, &spec);
+                                            if resp.clicked() {
+                                                clicked = Some(*aid);
+                                            }
+                                        }
+                                        Arg::Lit(x) => {
+                                            telescope::literal_telescope(
+                                                ui,
+                                                &format!("{x}"),
+                                                dark,
+                                            );
+                                        }
+                                    }
                                 }
-                            }
+                            });
+                            ui.separator();
+                        }
+                        if let Some(id) = clicked {
+                            self.monkey.select(id);
                         }
                     });
-                    ui.separator();
-                }
-                if let Some(id) = clicked {
-                    self.monkey.select(id);
-                }
             });
     }
 
@@ -828,18 +838,22 @@ impl Gmk3App {
                         ui.add_space(y_shift);
                     }
 
-                    let avail_h = ui.available_height().max(0.0);
-                    egui::ScrollArea::vertical()
-                        .max_height(avail_h)
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| match tab {
-                            MobileTab::Objects => self.draw_object_list(ui),
-                            MobileTab::Act => self.draw_act_bar(ui),
-                            MobileTab::Properties => self.draw_properties_panel(ui),
-                            MobileTab::Tools => {
-                                self.draw_tool_switch(ui);
-                            }
-                        });
+                    // 对象列表自带纵向滚动；其余栏目套一层纵向滚动
+                    match tab {
+                        MobileTab::Objects => self.draw_object_list(ui),
+                        other => {
+                            let avail_h = ui.available_height().max(0.0);
+                            egui::ScrollArea::vertical()
+                                .max_height(avail_h)
+                                .auto_shrink([false, false])
+                                .show(ui, |ui| match other {
+                                    MobileTab::Act => self.draw_act_bar(ui),
+                                    MobileTab::Properties => self.draw_properties_panel(ui),
+                                    MobileTab::Tools => self.draw_tool_switch(ui),
+                                    MobileTab::Objects => {}
+                                });
+                        }
+                    }
                 });
             });
     }
@@ -1000,7 +1014,8 @@ impl Gmk3App {
             }
         }
 
-        // 每帧全量解算已提前到 `ui()` 开头；此处只提交绘制
+        // 每帧全量解算已提前到 `ui()` 开头；但拖动 / 编辑会在本帧内清空解算缓存
+        // （`set_args` 使缓存失效），故绘制前必须再解算一次，否则拖动帧会整屏消失。
         let dark = ui.visuals().dark_mode;
         // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题
         self.plotter.set_theme(dark);
@@ -1009,6 +1024,7 @@ impl Gmk3App {
         #[cfg(target_os = "android")]
         let solve_start = Instant::now();
         self.plotter.update(t, |p| {
+            monkey.solve();
             monkey.draw_into(p, dark);
         });
         #[cfg(target_os = "android")]

@@ -497,6 +497,44 @@ pub fn telescope_width(ui: &Ui, spec: &TelescopeSpec<'_>) -> f32 {
         + TELESCOPE_MARGIN
 }
 
+/// 字面量（实数实参）名牌的宽度（无图标版 telescope）。
+pub fn literal_telescope_width(ui: &Ui, text: &str) -> f32 {
+    TELESCOPE_MARGIN
+        + text_width(ui, text, NAME_FONT_SIZE)
+        + NAME_GAP
+        + text_width(ui, "实数", KIND_FONT_SIZE)
+        + TELESCOPE_MARGIN
+}
+
+/// 字面量（实数实参）名牌：与 telescope 同底 / 同字号，但不画图标，
+/// 右上角标注类型「实数」。配色固定为 `Atom`（与默认对象一致）。
+pub fn literal_telescope(ui: &mut Ui, text: &str, dark: bool) -> egui::Response {
+    let width = literal_telescope_width(ui, text);
+    let (rect, response) = ui.allocate_exact_size(vec2(width, TELESCOPE_HEIGHT), Sense::hover());
+    if !ui.is_rect_visible(rect) {
+        return response;
+    }
+    let chip = rgba32(Palette::Atom.chip(dark));
+    let on_chip = rgba32(Palette::Atom.on_chip(dark));
+    let p = ui.painter();
+    p.rect_filled(rect, CornerRadius::same(CHIP_CORNER), chip);
+    p.text(
+        pos2(rect.left() + TELESCOPE_MARGIN, rect.center().y),
+        Align2::LEFT_CENTER,
+        text,
+        FontId::proportional(NAME_FONT_SIZE),
+        on_chip,
+    );
+    p.text(
+        rect.right_top() + vec2(-TELESCOPE_MARGIN, TELESCOPE_MARGIN),
+        Align2::RIGHT_TOP,
+        "实数",
+        FontId::proportional(KIND_FONT_SIZE),
+        on_chip.gamma_multiply(0.65),
+    );
+    response
+}
+
 /// 绘制一条 telescope，返回点击响应。
 pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
     let width = telescope_width(ui, spec);
@@ -800,6 +838,12 @@ mod tests {
                                 };
                                 let resp = telescope(ui, &spec);
                                 assert!(resp.rect.is_finite(), "控件矩形有限");
+                            }
+                            for arg in &stmt.args {
+                                if let crate::monkey::Arg::Lit(x) = arg {
+                                    let resp = literal_telescope(ui, &format!("{x}"), true);
+                                    assert!(resp.rect.is_finite(), "字面量名牌矩形有限");
+                                }
                             }
                         });
                     }
