@@ -507,7 +507,7 @@ mod tests {
         let p1 = Dot::from_affine_f64(5.0, 4.0);
         let p2 = Dot::from_affine_f64(2.2, 3.3);
         let p3 = Dot::from_affine_f64(5.0, 2.0);
-        let c0 = crate::pakoo_forest::geo::Conic::conic_from_center_conjugate_ellipse(p1, p2, p3);
+        let c0 = crate::pakoo_forest::geo::Conic::conic_from_center_conjugate_hyperbola(p1, p2, p3);
         let f = Dot::from_affine_f64(8.1, 1.5).join(Dot::from_affine_f64(7.5, 2.5));
         let dp1 = c0.intersect_line(&f);
 

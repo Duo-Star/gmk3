@@ -384,8 +384,8 @@ mod tests {
         assert_eq!(program.stmts()[0].method.def().name, "d_xy_f_f");
         assert_eq!(program.stmts()[0].args, vec![Arg::Lit(5.0), Arg::Lit(4.0)]);
 
-        // c0 共轭椭圆：引用 p1 p2 p3（ID 5/6/7）+ 颜色 ube
-        assert_eq!(program.stmts()[3].method.def().name, "c_conic_cde_d_d_d");
+        // c0 共轭双曲线：引用 p1 p2 p3（ID 5/6/7）+ 颜色 ube
+        assert_eq!(program.stmts()[3].method.def().name, "c_conic_cdh_d_d_d");
         assert_eq!(
             program.stmts()[3].args,
             vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(6)), Arg::Id(ObjectId(7))]
@@ -429,7 +429,7 @@ mod tests {
         let text = emit(&parse(SAMPLE).unwrap());
         assert!(text.starts_with("// gmk3 0.0.5\n"));
         assert!(text.contains("p1 : d_xy_f_f 5 4\n"));
-        assert!(text.contains("c0 : c_conic_cde_d_d_d p1 p2 p3 # ube\n"));
+        assert!(text.contains("c0 : c_conic_cdh_d_d_d p1 p2 p3 # ube\n"));
         assert!(text.contains("xl1 : x_polar_c_dd c0 dp1 # red\n"));
         assert!(text.contains("qp : qd_dd2_dd_dd dp1 dp2\n"));
         assert!(text.contains("tl : l_deriv_qd qp # sun\n"));

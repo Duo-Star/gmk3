@@ -6,7 +6,7 @@ p2: d_xy_f_f 2.2 3.3
 p3: d_xy_f_f 5 2
 
 //
-c0: c_conic_cde_d_d_d p1 p2 p3 # ube
+c0: c_conic_cdh_d_d_d p1 p2 p3 # ube
 
 //
 F: d_xy_f_f 8.1 1.5

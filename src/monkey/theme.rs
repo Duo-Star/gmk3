@@ -95,6 +95,28 @@ impl Palette {
         };
         [rgb[0], rgb[1], rgb[2], 1.0]
     }
+
+    /// 内容色：以 [`Palette::resolve`] 的颜色作背景时，其上文字的对比颜色。
+    ///
+    /// - `Atom` 取**反色**（暗底白 ↔ 亮底黑）；
+    /// - 其余颜色取自身色相的**白淡色**（近白但带本色调），
+    ///   使内容与背景共同形成氛围（类似 Material 的 on-color）。
+    pub fn content(self, dark: bool) -> [f32; 4] {
+        let c = self.resolve(dark);
+        let rgb: [f32; 3] = match self {
+            Palette::Atom => [1.0 - c[0], 1.0 - c[1], 1.0 - c[2]],
+            _ => {
+                // 白为主 + 少量本色（营造色相氛围）
+                let t = 0.22;
+                [
+                    1.0 + t * (c[0] - 1.0),
+                    1.0 + t * (c[1] - 1.0),
+                    1.0 + t * (c[2] - 1.0),
+                ]
+            }
+        };
+        [rgb[0], rgb[1], rgb[2], 1.0]
+    }
 }
 
 /// 形状。语义按对象类型展开：
@@ -314,5 +336,41 @@ mod tests {
         assert!(is_reserved_token("hidden"));
         assert!(is_reserved_token("label_hidden"));
         assert!(!is_reserved_token("d1"));
+    }
+
+    #[test]
+    fn content_color_contrasts_background() {
+        // atom 取反色：暗底白 → 内容近黑；亮底 → 内容近白
+        let dark_bg = Palette::Atom.resolve(true);
+        let dark_ct = Palette::Atom.content(true);
+        assert!((dark_ct[0] + dark_bg[0] - 1.0).abs() < 1e-6, "atom 反色");
+        let light_bg = Palette::Atom.resolve(false);
+        let light_ct = Palette::Atom.content(false);
+        assert!((light_ct[0] + light_bg[0] - 1.0).abs() < 1e-6, "atom 反色");
+
+        // 其余颜色：白淡色（近白、带本色调、不透明）
+        for p in [
+            Palette::Red,
+            Palette::Sun,
+            Palette::Amber,
+            Palette::Ube,
+            Palette::Cyan,
+            Palette::Forest,
+            Palette::Navy,
+            Palette::Sky,
+            Palette::Witch,
+        ] {
+            let ct = p.content(true);
+            assert_eq!(ct[3], 1.0, "内容色不透明");
+            assert!(
+                ct[0] >= 0.8 && ct[1] >= 0.8 && ct[2] >= 0.8,
+                "{p:?} 内容色应为白淡色：{ct:?}"
+            );
+        }
+        // 红色内容偏暖（r >= g,b），青色内容偏冷（g,b >= r）
+        let red_ct = Palette::Red.content(true);
+        assert!(red_ct[0] >= red_ct[1] && red_ct[0] >= red_ct[2]);
+        let cyan_ct = Palette::Cyan.content(true);
+        assert!(cyan_ct[1] >= cyan_ct[0] && cyan_ct[2] >= cyan_ct[0]);
     }
 }
