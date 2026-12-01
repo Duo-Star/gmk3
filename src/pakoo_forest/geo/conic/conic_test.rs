@@ -563,6 +563,55 @@ mod tests {
     }
 
     #[test]
+    fn nearest_param_covers_ellipse_through_param_infinity() {
+        // 单位圆：绕一整圈的目标点都能找到最近点（含参数 ∞ 点的两侧）
+        let c = Conic::UNIT_CIRCLE;
+        let mut prev_t: Option<f64> = None;
+        let mut crossed_param_infty = false;
+        for k in 0..512 {
+            let th = std::f64::consts::TAU * (k as f64) / 512.0;
+            let target = Dot::from_affine_f64(th.cos(), th.sin());
+            let t = c.nearest_param(&target, EPS).expect("存在最近点");
+            assert!(t.is_finite(), "参数应有限");
+            let p = c.point_at_f64(t, EPS);
+            let (x, y) = p.to_affine_f64().expect("有限点");
+            let err = ((x - th.cos()).powi(2) + (y - th.sin()).powi(2)).sqrt();
+            assert!(err < 1e-3, "第 {k} 个目标点最近点误差 {err}");
+            if let Some(prev) = prev_t {
+                // 参数穿越 ∞ 时符号翻转（旧实现会卡在该点）
+                if prev != 0.0 && (t > 0.0) != (prev > 0.0) {
+                    crossed_param_infty = true;
+                }
+            }
+            prev_t = Some(t);
+        }
+        assert!(crossed_param_infty, "绕圆一周应穿过参数 ∞ 点");
+    }
+
+    #[test]
+    fn nearest_param_switches_hyperbola_branches() {
+        // x² − y² − z² = 0（左右两支）
+        let h = Conic::from_f64s(1.0, 0.0, -1.0, 0.0, 0.0, -1.0);
+        let nearest = |tx: f64, ty: f64| -> (f64, f64) {
+            let t = h
+                .nearest_param(&Dot::from_affine_f64(tx, ty), EPS)
+                .expect("存在最近点");
+            let p = h.point_at_f64(t, EPS);
+            assert!(h.contains(&p, 1e-9), "最近点应在曲线上");
+            p.to_affine_f64().expect("有限点")
+        };
+        // 右侧目标 → 右支（x > 1）
+        let (xr, _) = nearest(3.0, 0.0);
+        assert!(xr > 1.0, "右支最近点 x = {xr}");
+        // 左侧目标 → 左支（x < -1）：旧实现无法从一支拖到另一支
+        let (xl, _) = nearest(-3.0, 0.0);
+        assert!(xl < -1.0, "左支最近点 x = {xl}");
+        // 解析最近点：min (x−3)²+y² s.t. x²−y²=1 → x = 1.5
+        let (xr2, _) = nearest(3.0, 0.0);
+        assert!((xr2 - 1.5).abs() < 1e-3, "最近点 x ≈ 1.5，实得 {xr2}");
+    }
+
+    #[test]
     fn param_degenerate_two_lines() {
         // 1. X 形相交直线：(x - 2z)² - 4(y + z)² = 0，交点 (2 : -1 : 1)
         let l_a = Line::from_f64s(1.0, -2.0, -4.0);

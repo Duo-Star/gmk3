@@ -206,6 +206,81 @@ impl ConicParam {
         let out = t / s;
         if out.is_finite() { Some(out) } else { None }
     }
+
+    /// 求曲线（欧氏仿射距离意义下）离目标点 `target` 最近的实点参数 `t ∈ ℝ`。
+    ///
+    /// 以角度 `θ ∈ [0, π)` 作为中间层：齐次参数取 `(s : t) = (cos θ : sin θ)`，
+    /// 即标量参数 `t = tan θ`。先在 θ 上全局粗采样，再对最小邻域做黄金分割细化，
+    /// 因此**整条射影曲线都被覆盖**：参数趋于 `∞` 的点（`θ = π/2`）不失稳，
+    /// 双曲线两支会在等距处直接切换。
+    ///
+    /// 无效参数化或目标点非有限实仿射点时返回 `None`。
+    pub fn nearest_param(&self, target: &Dot) -> Option<f64> {
+        if matches!(self.repr, ParamRepr::Invalid) {
+            return None;
+        }
+        let (tx, ty) = target.to_affine_f64()?;
+        if !tx.is_finite() || !ty.is_finite() {
+            return None;
+        }
+
+        // θ → 目标点的平方距离（非有限仿射点视为不可达）
+        let dist2 = |theta: f64| -> f64 {
+            let p = self.point_at_uv(
+                Complex::from_f64(theta.cos()),
+                Complex::from_f64(theta.sin()),
+            );
+            match p.to_affine_f64() {
+                Some((x, y)) if x.is_finite() && y.is_finite() => {
+                    (x - tx) * (x - tx) + (y - ty) * (y - ty)
+                }
+                _ => f64::INFINITY,
+            }
+        };
+
+        // 1) 全局粗采样（θ 周期为 π）
+        const SAMPLES: usize = 256;
+        let step = std::f64::consts::PI / SAMPLES as f64;
+        let mut best_i = 0usize;
+        let mut best = f64::INFINITY;
+        for i in 0..SAMPLES {
+            let v = dist2(i as f64 * step);
+            if v < best {
+                best = v;
+                best_i = i;
+            }
+        }
+        if !best.is_finite() {
+            return None;
+        }
+
+        // 2) 在 [θ_{i-1}, θ_{i+1}] 上黄金分割细化
+        const INV_PHI: f64 = 0.618_033_988_749_894_9;
+        let mut a = (best_i as f64 - 1.0) * step;
+        let mut b = (best_i as f64 + 1.0) * step;
+        let mut c = b - (b - a) * INV_PHI;
+        let mut d = a + (b - a) * INV_PHI;
+        let mut fc = dist2(c);
+        let mut fd = dist2(d);
+        for _ in 0..48 {
+            if fc <= fd {
+                b = d;
+                d = c;
+                fd = fc;
+                c = b - (b - a) * INV_PHI;
+                fc = dist2(c);
+            } else {
+                a = c;
+                c = d;
+                fc = fd;
+                d = a + (b - a) * INV_PHI;
+                fd = dist2(d);
+            }
+        }
+        let theta = 0.5 * (a + b);
+        let t = theta.tan();
+        t.is_finite().then_some(t)
+    }
 }
 
 #[inline]
@@ -635,6 +710,16 @@ impl Conic {
     #[inline]
     pub fn param_of(&self, p: &Dot, eps: f64) -> Option<Complex> {
         self.parametrization(eps).param_of(p)
+    }
+
+    /// 求曲线上离实仿射点 `target` 最近的实点参数 `t`（一次性调用）。
+    ///
+    /// 以角度 `θ ∈ [0, π)`、`t = tan θ` 为中间层做全局搜索
+    /// （见 [`ConicParam::nearest_param`]）：参数 `∞` 处不失稳，
+    /// 双曲线两支会在等距处切换。
+    #[inline]
+    pub fn nearest_param(&self, target: &Dot, eps: f64) -> Option<f64> {
+        self.parametrization(eps).nearest_param(target)
     }
 
     /// 将（退化）二次曲线分解为两条单位直线（`r = 2` 给相异两线，`r = 1` 给二重直线）。

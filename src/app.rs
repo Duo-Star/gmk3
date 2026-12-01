@@ -9,7 +9,7 @@ use crate::gmk3_app::widgets::{
 };
 use crate::monkey::theme::{Palette, Shape};
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
-use crate::pakoo_forest::geo::{Conic, Dot};
+use crate::pakoo_forest::geo::Dot;
 use eframe::{egui, egui_wgpu};
 use egui::{Color32, CornerRadius, Sense, Stroke, pos2, vec2};
 
@@ -39,34 +39,6 @@ enum DragMode {
 struct DragState {
     id: ObjectId,
     mode: DragMode,
-}
-
-/// 在圆锥曲线上求离 `target` 最近点的参数（从 `t0` 出发做牛顿迭代，最小化平方距离）。
-fn conic_param_at(c: Conic, target: (f64, f64), t0: f64) -> f64 {
-    let mut t = if t0.is_finite() { t0 } else { 0.0 };
-    for _ in 0..8 {
-        let val = |tt: f64| -> f64 {
-            match c.point_at_f64(tt, 1e-12).to_affine_f64() {
-                Some((ax, ay)) => (ax - target.0).powi(2) + (ay - target.1).powi(2),
-                None => f64::INFINITY,
-            }
-        };
-        let h = 1e-4;
-        let fp = val(t + h);
-        let fm = val(t - h);
-        let f0 = val(t);
-        let df = (fp - fm) / (2.0 * h);
-        let d2f = (fp - 2.0 * f0 + fm) / (h * h);
-        if d2f.abs() < 1e-12 {
-            break;
-        }
-        let nt = t - df / d2f;
-        if !nt.is_finite() {
-            break;
-        }
-        t = nt;
-    }
-    t
 }
 
 pub struct Gmk3App {
@@ -256,13 +228,16 @@ impl Gmk3App {
                 let _ = self.monkey.set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
             }
             DragMode::Param { lit_slot, ref_id } => {
-                let t0 = match self.monkey.stmt_of(id).and_then(|s| s.args.get(lit_slot)) {
-                    Some(Arg::Lit(x)) => *x,
-                    _ => 0.0,
-                };
+                // 参数 = 曲线上离鼠标位置最近的点的参数（全局最近点，跨分支可直接切换）
+                let target = Dot::from_affine_f64(wx, wy);
                 let t = match self.monkey.value_of(ref_id) {
-                    Some(GeoObject::Line(l)) => l.param_of(&Dot::from_affine_f64(wx, wy)),
-                    Some(GeoObject::Conic(c)) => conic_param_at(*c, (wx, wy), t0),
+                    Some(GeoObject::Line(l)) => l.param_of(&target),
+                    Some(GeoObject::Conic(c)) => {
+                        match c.nearest_param(&target, 1e-12) {
+                            Some(t) => t,
+                            None => return,
+                        }
+                    }
                     _ => return,
                 };
                 if !t.is_finite() {
