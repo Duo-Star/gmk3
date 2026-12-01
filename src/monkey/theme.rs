@@ -9,7 +9,7 @@ use crate::monkey::GeoKind;
 /// 点的基准半径（px），粗细乘子 1 时的值。
 pub const DOT_BASE_RADIUS_PX: f32 = 3.8;
 /// 直线 / 圆锥曲线的基准线宽（px），粗细乘子 1 时的值。
-pub const LINE_BASE_WIDTH_PX: f32 = 1.6;
+pub const LINE_BASE_WIDTH_PX: f32 = 1.7;
 
 /// 色板。全部**动态读主题**：色板随日间/夜间模式自动微调；
 /// `Atom` 完全自适应（暗底白 / 亮底黑）。不允许用户自定义 RGB。
@@ -160,7 +160,11 @@ impl Palette {
     /// - 亮色：本体色向黑拉 62%（chip 是浅色调，文字取深彩色）。
     pub fn on_chip(self, dark: bool) -> [f32; 4] {
         let c = self.resolve(dark);
-        let extreme: [f32; 3] = if dark { [1.0, 1.0, 1.0] } else { [0.0, 0.0, 0.0] };
+        let extreme: [f32; 3] = if dark {
+            [1.0, 1.0, 1.0]
+        } else {
+            [0.0, 0.0, 0.0]
+        };
         let t = if dark { 0.55 } else { 0.62 };
         let rgb: [f32; 3] = [
             c[0] + t * (extreme[0] - c[0]),
@@ -469,15 +473,9 @@ mod tests {
             let atom_chip = Palette::Atom.chip(dark);
             for i in 0..3 {
                 if dark {
-                    assert!(
-                        atom_chip[i] > neutral[i],
-                        "atom chip 夜间应比中性灰更白"
-                    );
+                    assert!(atom_chip[i] > neutral[i], "atom chip 夜间应比中性灰更白");
                 } else {
-                    assert!(
-                        atom_chip[i] < neutral[i],
-                        "atom chip 日间应比中性灰更灰"
-                    );
+                    assert!(atom_chip[i] < neutral[i], "atom chip 日间应比中性灰更灰");
                 }
             }
             for p in all {
@@ -486,8 +484,12 @@ mod tests {
                 assert_eq!(chip[3], 1.0, "chip 不透明");
                 if p != Palette::Atom {
                     // chip 比本体色更接近中性灰
-                    let d_chip = (0..3).map(|i| (chip[i] - neutral[i]).abs()).fold(0.0f32, f32::max);
-                    let d_base = (0..3).map(|i| (base[i] - neutral[i]).abs()).fold(0.0f32, f32::max);
+                    let d_chip = (0..3)
+                        .map(|i| (chip[i] - neutral[i]).abs())
+                        .fold(0.0f32, f32::max);
+                    let d_base = (0..3)
+                        .map(|i| (base[i] - neutral[i]).abs())
+                        .fold(0.0f32, f32::max);
                     assert!(d_chip < d_base, "{p:?} chip 应更接近中性");
                     // 色相方向保留：chip 与本体色在中性灰同一侧
                     for i in 0..3 {

@@ -264,7 +264,8 @@ pub(crate) fn collect_labels(
 
     for (i, stmt) in monkey.stmts().iter().enumerate() {
         let object = &monkey.solved[i].object;
-        if object.is_zero() || !object.is_real() || !stmt.style.visible || !stmt.style.label_visible {
+        if object.is_zero() || !object.is_real() || !stmt.style.visible || !stmt.style.label_visible
+        {
             continue;
         }
         let GeoObject::Dot(dot) = object else {
@@ -298,7 +299,7 @@ pub(crate) fn collect_labels(
 
 /// 点的命中半径倍率：点/骈点/四点形的判定半径 = 视觉半径 × 该倍率，
 /// 保证落在直线/曲线上的点能被优先选中。
-pub(crate) const POINT_PICK_BOOST: f64 = 3.8;
+pub(crate) const POINT_PICK_BOOST: f64 = 1.5;
 /// 点的最小可点半径下限（逻辑 pt，触屏友好；与视觉半径取较大者）。
 pub(crate) const MIN_TAP_RADIUS_PT: f64 = 8.0;
 /// 线类的命中容差（逻辑 pt，加在线宽上）。
@@ -762,7 +763,10 @@ mod tests {
         .expect("解析成功");
         monkey3.solve();
         assert!(
-            matches!(monkey3.value_of(ObjectId(10)).unwrap(), GeoObject::DXLine(_)),
+            matches!(
+                monkey3.value_of(ObjectId(10)).unwrap(),
+                GeoObject::DXLine(_)
+            ),
             "骈交叉直线是一对交叉直线"
         );
         assert!(

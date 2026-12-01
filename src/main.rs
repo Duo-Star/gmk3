@@ -6,7 +6,7 @@ use gmk3::monkey::Monkey;
 /// 启动时导入内嵌样例 DSL（文本 ⇄ 中间表示 ⇄ 画布 的演示）。
 fn se() -> AppCreator<'static> {
     Box::new(|cc| {
-        let monkey = match Monkey::from_dsl(include_str!("../examples/sample.gmk3")) {
+        let monkey = match Monkey::from_dsl(include_str!("../examples/directrix_of_conic.gmk3")) {
             Ok(m) => m,
             Err(diags) => {
                 for d in &diags {
