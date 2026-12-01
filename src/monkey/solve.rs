@@ -1014,6 +1014,37 @@ mod tests {
     }
 
     #[test]
+    fn parallel_and_perpendicular_methods_solve() {
+        let mut m = Monkey::from_dsl(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 1 1\np: d_xy_f_f 2 0\nl: l_join_d_d a b\nlp: l_par_d_l p l\nlv: l_perp_d_l p l\n",
+        )
+        .expect("解析成功");
+        m.solve();
+        let l = match *m.value_of(m.id_of("l").unwrap()).unwrap() {
+            GeoObject::Line(l) => l,
+            o => panic!("l 应为直线：{o:?}"),
+        };
+        let p = Dot::from_affine_f64(2.0, 0.0);
+        match *m.value_of(m.id_of("lp").unwrap()).unwrap() {
+            GeoObject::Line(lp) => {
+                assert!(lp.is_pall(l, 1e-12), "lp 应平行于 l");
+                assert!(p.is_on_line(lp, 1e-12), "lp 应过点 p");
+            }
+            o => panic!("lp 应为直线：{o:?}"),
+        }
+        match *m.value_of(m.id_of("lv").unwrap()).unwrap() {
+            GeoObject::Line(lv) => {
+                assert!(lv.is_vert(l, 1e-12), "lv 应垂直于 l");
+                assert!(p.is_on_line(lv, 1e-12), "lv 应过点 p");
+            }
+            o => panic!("lv 应为直线：{o:?}"),
+        }
+        // DSL 往返保留新方法
+        let text = m.export_dsl();
+        assert!(text.contains("l_par_d_l") && text.contains("l_perp_d_l"));
+    }
+
+    #[test]
     fn atom_resolves_against_theme() {
         let light = crate::monkey::theme::Palette::Atom.resolve(false);
         let dark = crate::monkey::theme::Palette::Atom.resolve(true);

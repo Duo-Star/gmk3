@@ -311,6 +311,28 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Line(dot(args, 0).join(dot(args, 1)))),
     },
     MethodDef {
+        name: "l_par_d_l",
+        outs: &[KL],
+        ins: &[PRef(KD), PRef(KL)],
+        alias_zh: "过点平行线",
+        alias_en: "Parallel line through point",
+        explain: "[out 0] 是过点 [in 0] 且平行于直线 [in 1] 的直线",
+        eval: |args| one(GeoObject::Line(line(args, 1).parallel_through(&dot(args, 0)))),
+    },
+    MethodDef {
+        name: "l_perp_d_l",
+        outs: &[KL],
+        ins: &[PRef(KD), PRef(KL)],
+        alias_zh: "过点垂线",
+        alias_en: "Perpendicular line through point",
+        explain: "[out 0] 是过点 [in 0] 且垂直于直线 [in 1] 的直线",
+        eval: |args| {
+            one(GeoObject::Line(
+                line(args, 1).perpendicular_through(&dot(args, 0)),
+            ))
+        },
+    },
+    MethodDef {
         name: "l_polar_d_c",
         outs: &[KL],
         ins: &[PRef(KD), PRef(KC)],

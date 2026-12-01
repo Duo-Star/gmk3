@@ -218,6 +218,28 @@ impl Line {
         Dot::new(self.y(), -self.x(), Complex::ZERO)
     }
 
+    /// 过点 `p` 且平行于本直线的直线：`join(p, 本直线的无穷远点)`。
+    ///
+    /// 与 [`Line::is_pall`] 使用同一方向部分，尺度/复相位无关；对复系数直线同样成立。
+    /// 全函数退化约定：本直线为无穷远直线、或 `p` 恰为本直线的无穷远点时，
+    /// 两"点"无定义或重合，返回零直线（不绘制）。
+    #[inline]
+    #[must_use]
+    pub fn parallel_through(&self, p: &Dot) -> Line {
+        p.join(self.inf_point())
+    }
+
+    /// 过点 `p` 且垂直于本直线的直线：`join(p, (a : b : 0))`。
+    ///
+    /// 方向部分取本直线的法向 `(a, b)`，即把方向旋转 90°；与 [`Line::is_vert`]
+    /// 的正交判据 `a·a' + b·b' = 0` 精确一致，对复系数直线同样成立。
+    /// 全函数退化约定：本直线为无穷远直线（`a = b = 0`）时返回零直线。
+    #[inline]
+    #[must_use]
+    pub fn perpendicular_through(&self, p: &Dot) -> Line {
+        p.join(Dot::new(self.x(), self.y(), Complex::ZERO))
+    }
+
     /// 直线上按参数取点：射影线性参数化 `P(t) = P0 + t·D`。
     ///
     /// - 基准点 `P0` 为原点到直线的垂足 `(−ac : −bc : a²+b²)`；

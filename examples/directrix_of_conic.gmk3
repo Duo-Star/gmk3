@@ -1,6 +1,6 @@
 // gmk3 0.0.5
 p1: d_xy_f_f 5 4 #navy
-p2: d_xy_f_f 2 4 #navy
+p2: d_xy_f_f 3.5 3.5 #navy
 p3: d_xy_f_f 3 2 #navy
 p4: d_xy_f_f 3.2 4.5 #navy
 p5: d_xy_f_f 6 3 #navy

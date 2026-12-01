@@ -83,6 +83,57 @@ mod tests {
         assert_eq!(Dot::I.conj(), Dot::J);
     }
 
+    #[test]
+    fn parallel_through() {
+        let l = Line::from_f64s(1.0, 2.0, 3.0); // x + 2y + 3 = 0
+        let p = Dot::from_affine_f64(4.0, -5.0);
+        let m = l.parallel_through(&p);
+        assert!(m.is_pall(l, 0.0), "过点平行线应平行");
+        assert!(p.is_on_line(m, 1e-12), "过点平行线应过点");
+        assert!(!m.is_zero());
+        // 解析检查：平行 ⇒ 同一法向 (1,2)，过点 ⇒ 1·4 + 2·(−5) + c = 0 ⇒ c = 6
+        assert!(m.is_pall(Line::from_f64s(1.0, 2.0, 6.0), 1e-12));
+        // 退化：无穷远直线没有方向 ⇒ 零直线
+        assert!(Line::INF.parallel_through(&p).is_zero());
+        // p 恰为本直线的无穷远点 ⇒ 零点重合 ⇒ 零直线
+        assert!(l.parallel_through(&l.inf_point()).is_zero());
+        // 复系数直线（代数公式全复域成立）
+        let cl = Line::new(Complex::I, Complex::ONE, Complex::ZERO);
+        let cp = Dot::from_affine_f64(2.0, 3.0);
+        assert!(cl.parallel_through(&cp).is_pall(cl, 0.0));
+        assert!(cp.is_on_line(cl.parallel_through(&cp), 1e-12));
+        // p 为与方向不同的无穷远点 ⇒ 两无穷远点的连线即无穷远直线
+        assert!(l
+            .parallel_through(&Dot::from_f64s(1.0, 0.0, 0.0))
+            .is_at_infinity());
+    }
+
+    #[test]
+    fn perpendicular_through() {
+        let l = Line::from_f64s(1.0, 2.0, 3.0); // x + 2y + 3 = 0
+        let p = Dot::from_affine_f64(4.0, -5.0);
+        let m = l.perpendicular_through(&p);
+        assert!(m.is_vert(l, 0.0), "过点垂线应垂直");
+        assert!(p.is_on_line(m, 1e-12), "过点垂线应过点");
+        assert!(!m.is_zero());
+        // y = x 的过原点垂线应为 y = −x
+        let diag = Line::from_f64s(1.0, -1.0, 0.0);
+        let perp = diag.perpendicular_through(&Dot::ZERO);
+        assert!(perp.is_pall(Line::from_f64s(1.0, 1.0, 0.0), 1e-12));
+        // 退化：无穷远直线没有方向 ⇒ 零直线
+        assert!(Line::INF.perpendicular_through(&p).is_zero());
+        // 复系数直线
+        let cl = Line::new(Complex::I, Complex::ONE, Complex::ZERO);
+        let cp = Dot::from_affine_f64(2.0, 3.0);
+        let cm = cl.perpendicular_through(&cp);
+        assert!(cm.is_vert(cl, 0.0));
+        assert!(cp.is_on_line(cm, 1e-12));
+        // p 为与法向不同的无穷远点 ⇒ 连线为无穷远直线
+        assert!(l
+            .perpendicular_through(&Dot::from_f64s(1.0, 0.0, 0.0))
+            .is_at_infinity());
+    }
+
     // ---- 两线交点 ----
 
     #[test]
