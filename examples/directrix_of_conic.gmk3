@@ -5,13 +5,27 @@ p3: d_xy_f_f 3 2 #navy
 p4: d_xy_f_f 3.2 4.5 #navy
 p5: d_xy_f_f 6 3 #navy
 
-c0: c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 #amber
+c0: c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 #ube
 
 f: dd_rfoci_c c0 #witch
-ctr: d_center_c c0
+ctr: d_center_c c0 #sun
 
-pa: d_param_c_f c0 1
-pb: d_param_c_f c0 2
+pa: d_param_c_f c0 3
+pb: d_param_c_f c0 -1.6
 
 la: l_polar_d_c pa c0
 lb: l_polar_d_c pb c0
+
+//
+lm: l_par_d_l pb la
+ln: l_par_d_l pa lb
+
+pc: d_meet_l_l lm ln #sun
+
+c1: c_conic_cde_d_d_d pc pa pb #red
+
+pd: d_meet_l_l la lb #sun
+
+pe: d_mid_d_d pa pb #sun
+
+l: l_join_d_d pd pe #sun

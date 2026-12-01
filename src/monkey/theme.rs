@@ -77,7 +77,7 @@ impl Palette {
             (Palette::Red, true) => [0.95, 0.42, 0.44],
             (Palette::Red, false) => [0.78, 0.15, 0.18],
             (Palette::Sun, true) => [0.96, 0.86, 0.30],
-            (Palette::Sun, false) => [0.75, 0.58, 0.05],
+            (Palette::Sun, false) => [0.86, 0.64, 0.13],
             (Palette::Amber, true) => [0.98, 0.65, 0.32],
             (Palette::Amber, false) => [0.80, 0.42, 0.08],
             (Palette::Ube, true) => [0.66, 0.57, 0.92],
