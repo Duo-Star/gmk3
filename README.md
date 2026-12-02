@@ -5,6 +5,7 @@
 ---
 
 ![想象一张应用截图](doc/res/Screenshot_0.png)
+![想象一张应用截图](doc/res/Screenshot_1.png)
 
 ## 命令式数值计算几何
 

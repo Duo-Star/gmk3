@@ -128,7 +128,11 @@ fn smoothstep(edge0: f64, edge1: f64, x: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// 在给定 NDC 位置评估对应轴向主网格线的灭线透明度（与 shaders.wgsl 逻辑对称）
+/// 评估给定 NDC 位置处该轴向主网格线的「灭线密集度」[0, 1]（与 shaders.wgsl 的
+/// Nyquist 均质区逻辑对称）。
+///
+/// 注意：坐标轴标注**不跟随渐隐**（颜色恒定，alpha = 1），此值仅用于在贴近灭线的
+/// 极密区剔除不可读的标注堆叠。
 fn eval_vanishing_fade(
     ndc: [f64; 2],
     h_inv: &Mat3F64,
@@ -456,7 +460,9 @@ fn emit_ticks_on_segment(
                                 anchor,
                                 text,
                                 color: colors.tick_label,
-                                alpha: fade,
+                                // 坐标轴标注不跟随灭线渐隐：颜色恒定
+                                //（仅在贴灭线的极密区按 fade 剔除，避免不可读的堆叠）
+                                alpha: 1.0,
                                 font_size_pt: TICK_FONT_SIZE_PT,
                                 kind: LabelKind::AxisTick,
                             };
@@ -650,7 +656,7 @@ fn emit_axis_name_label(
         }
     };
 
-    // 若原世界正轴（+x / +y）也可见，优先作为小细节保留一致；此处仅确保位置与亮度一致
+    // 若原世界正轴（+x / +y）也可见，优先作为小细节保留一致；此处仅确保位置一致
     let _ = h;
     let label = CanvasLabel {
         pos_ndc: [pos_ndc[0] as f32, pos_ndc[1] as f32],
@@ -658,7 +664,8 @@ fn emit_axis_name_label(
         anchor,
         text,
         color: colors.axis_name,
-        alpha: fade,
+        // 轴名标注不跟随灭线渐隐：颜色恒定
+        alpha: 1.0,
         font_size_pt: AXIS_NAME_FONT_SIZE_PT,
         kind: LabelKind::AxisName,
     };
