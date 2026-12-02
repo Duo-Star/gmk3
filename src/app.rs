@@ -558,11 +558,11 @@ impl Gmk3App {
         // 粗细
         ui.add(egui::Slider::new(&mut s.width, 0.75..=3.0).text("粗细"));
         // 复选框
-        ui.checkbox(&mut s.visible, "显示");
-        ui.checkbox(&mut s.label_visible, "显示标签");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.visible, "显示");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.label_visible, "显示标签");
         if matches!(kind, GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot) {
             let mut d = s.draggable.unwrap_or(true);
-            ui.checkbox(&mut d, "可拖动");
+            crate::gmk3_app::components::checkbox::checkbox(ui, &mut d, "可拖动");
             s.draggable = Some(d);
         }
 
@@ -740,15 +740,15 @@ impl Gmk3App {
                     ui.selectable_value(&mut self.plotter.grid_mode, mode, name);
                 }
             });
-        ui.checkbox(&mut self.plotter.show_axes, "显示坐标轴");
-        ui.checkbox(&mut self.plotter.show_tick_labels, "显示刻度文字");
-        ui.checkbox(&mut self.plotter.show_horizon, "显示灭线");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.plotter.show_axes, "显示坐标轴");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.plotter.show_tick_labels, "显示刻度文字");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.plotter.show_horizon, "显示灭线");
         ui.separator();
 
         // ---- 交互 ----
         ui.label("交互");
-        ui.checkbox(&mut self.swap_buttons, "交换左右键");
-        ui.checkbox(&mut self.snap_to_grid, "吸附主网格");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.swap_buttons, "交换左右键");
+        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.snap_to_grid, "吸附主网格");
         ui.separator();
 
         // ---- 视角矩阵 ----

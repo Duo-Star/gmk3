@@ -79,11 +79,29 @@ impl<'a> M3DragValue<'a> {
             }
             // 内边距略大于原生（原生为 (8, 2)）
             ui.spacing_mut().button_padding = vec2(10.0, 4.0);
-            ui.add(
+            let response = ui.add(
                 egui::DragValue::new(self.value)
                     .speed(self.speed)
                     .range(self.range),
-            )
+            );
+
+            // 底部细线：与文字同色、左右留边距（不是整条下划线）；拖动时加深
+            let rect = response.rect;
+            let inset = 6.0;
+            let y = rect.bottom() - 3.0;
+            let line_color = if response.dragged() {
+                color
+            } else {
+                with_alpha(color, 0.45)
+            };
+            ui.painter().line_segment(
+                [
+                    egui::pos2(rect.left() + inset, y),
+                    egui::pos2(rect.right() - inset, y),
+                ],
+                Stroke::new(1.0, line_color),
+            );
+            response
         })
         .inner
     }
