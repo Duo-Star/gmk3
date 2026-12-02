@@ -16,6 +16,9 @@ const MINOR_TARGET_PX: f64 = 24.0;
 /// 主网格与次网格步长比（主网格线每隔 5 条次网格线一条）
 // 可见性：
 pub(crate) const MAJOR_EVERY: i64 = 5;
+/// 射影网格着色器 LOD 支持的最粗层级（5^4 = 625 倍次网格步长）；
+/// `build_grid_inv_matrix` 的参考点对齐步长必须为其整数倍，否则平移时高层网格会跳变。
+const GRID_SNAP_MULT: f64 = 625.0;
 
 /// 次/主网格线像素线宽与坐标轴线宽（颜色见 `CanvasColors`）
 const GRID_MINOR_LINE_PX: f32 = 1.0;
@@ -87,37 +90,134 @@ pub fn nice_step(raw: f64) -> f64 {
     nice_frac * base
 }
 
-/// 网格次步长：**只由仿射视图（`half_height` / `aspect` / 视口像素）决定，
-/// 与 `proj_matrix` 无关**。
-pub fn grid_minor_step(camera: &ProjectiveCamera, aspect: f64, viewport_px: [f32; 2]) -> f64 {
+/// 在给定 NDC 点评估世界坐标局部尺度（`world_per_px`）、到灭线 `w_z = 0` 的像素距离及世界坐标。
+fn eval_grid_sample(
+    h_inv: &Mat3F64,
+    ndc: [f64; 2],
+    w_px: f64,
+    h_px: f64,
+) -> Option<(f64, f64, [f64; 2])> {
+    let m = &h_inv.m;
+    let c0 = [m[0][0], m[1][0], m[2][0]];
+    let c1 = [m[0][1], m[1][1], m[2][1]];
+    let c2 = [m[0][2], m[1][2], m[2][2]];
+
+    let wx = c0[0] * ndc[0] + c1[0] * ndc[1] + c2[0];
+    let wy = c0[1] * ndc[0] + c1[1] * ndc[1] + c2[1];
+    let wz = c0[2] * ndc[0] + c1[2] * ndc[1] + c2[2];
+    if wz.abs() <= 1e-12 {
+        return None;
+    }
+
+    let nx_px = 2.0 / w_px;
+    let ny_px = 2.0 / h_px;
+    let dw_dx = [c0[0] * nx_px, c0[1] * nx_px, c0[2] * nx_px];
+    let dw_dy = [c1[0] * ny_px, c1[1] * ny_px, c1[2] * ny_px];
+
+    let grad_wz = dw_dx[2].hypot(dw_dy[2]);
+    let d_hor_px = if grad_wz > 1e-18 {
+        wz.abs() / grad_wz
+    } else {
+        f64::INFINITY
+    };
+    if d_hor_px < 4.0 {
+        return None;
+    }
+
+    let inv_wz2 = 1.0 / (wz * wz);
+    let du_dx = (wz * dw_dx[0] - wx * dw_dx[2]) * inv_wz2;
+    let du_dy = (wz * dw_dy[0] - wx * dw_dy[2]) * inv_wz2;
+    let dv_dx = (wz * dw_dx[1] - wy * dw_dx[2]) * inv_wz2;
+    let dv_dy = (wz * dw_dy[1] - wy * dw_dy[2]) * inv_wz2;
+
+    let world_per_px = du_dx.hypot(du_dy).max(dv_dx.hypot(dv_dy));
+    if !world_per_px.is_finite() || world_per_px <= 0.0 {
+        return None;
+    }
+
+    Some((world_per_px, d_hor_px, [wx / wz, wy / wz]))
+}
+
+/// 选取屏幕空间尺度参考点：
+/// - 正常与中等射影视角下，屏幕中心 `(0, 0)` 远离灭线，直接取中心 Jacobian
+///   （这样绕中心倾斜时 `minor_step` 恒定不变，且能自动响应 `mat33` 缩放与缩放平移）；
+/// - 当灭线穿过屏幕中心附近（`d_hor_px < 0.25 * min_dim`）时，退避到离灭线最远的前景采样点，
+///   避免灭线奇异压缩导致前景步长暴涨、网格与刻度消失。
+fn pick_grid_reference(h_inv: &Mat3F64, viewport_px: [f32; 2]) -> (f64, Option<[f64; 2]>) {
     let w_px = f64::from(viewport_px[0].max(1.0));
     let h_px = f64::from(viewport_px[1].max(1.0));
-    let world_per_px =
-        (2.0 * camera.half_height * aspect / w_px).max(2.0 * camera.half_height / h_px);
+    let min_dim = w_px.min(h_px);
+
+    let center_sample = eval_grid_sample(h_inv, [0.0, 0.0], w_px, h_px);
+    if let Some((wpp, d_hor, world_xy)) = center_sample
+        && d_hor >= 0.25 * min_dim
+    {
+        return (wpp, Some(world_xy));
+    }
+
+    const PROBES: [[f64; 2]; 8] = [
+        [0.0, -0.5],
+        [0.0, 0.5],
+        [-0.5, 0.0],
+        [0.5, 0.0],
+        [-0.5, -0.5],
+        [0.5, -0.5],
+        [-0.5, 0.5],
+        [0.5, 0.5],
+    ];
+    let mut best = center_sample;
+    for ndc in PROBES {
+        if let Some(cand) = eval_grid_sample(h_inv, ndc, w_px, h_px)
+            && best.is_none_or(|b| cand.1 > b.1)
+        {
+            best = Some(cand);
+        }
+    }
+
+    if let Some((wpp, _, world_xy)) = best {
+        (wpp, Some(world_xy))
+    } else {
+        (2.0 / h_px, None)
+    }
+}
+
+/// 由已知 `h_inv` 计算网格次步长（根据参考点真实像素 Jacobian 选取 `1-2-5` 步长）。
+pub fn grid_minor_step_from_inv(h_inv: &Mat3F64, viewport_px: [f32; 2]) -> f64 {
+    let (world_per_px, _) = pick_grid_reference(h_inv, viewport_px);
     nice_step(world_per_px * MINOR_TARGET_PX)
 }
 
-/// 在 `f64` 下构造 `NDC -> 次网格单位坐标` 的 3x3 逆变换矩阵：
-/// 预先把原点对齐到当前视口附近的主网格整数倍，消除高倍缩放/大平移下的 `f32` 抖动，
-/// 同时在射影视角下严格保持所有主/次网格线的射影不变性。
-fn build_grid_inv_matrix(camera: &ProjectiveCamera, h_inv: &Mat3F64, minor_step: f64) -> Mat3F64 {
-    let major_step = minor_step * (MAJOR_EVERY as f64);
+/// 计算当前相机视角下的网格次步长（含射影视角与 `mat33` 缩放效应）。
+pub fn grid_minor_step(camera: &ProjectiveCamera, aspect: f64, viewport_px: [f32; 2]) -> f64 {
+    let (_, h_inv) = camera.ndc_transforms(aspect);
+    grid_minor_step_from_inv(&h_inv, viewport_px)
+}
 
-    let center_w = h_inv.mul_vec([0.0, 0.0, 1.0]);
-    let (ref_x, ref_y) = if center_w[2].abs() > 1e-4 {
-        let wx = center_w[0] / center_w[2];
-        let wy = center_w[1] / center_w[2];
-        if wx.abs() < 1e9 * major_step && wy.abs() < 1e9 * major_step {
+/// 在 `f64` 下构造 `NDC -> 次网格单位坐标` 的 3x3 逆变换矩阵：
+/// 预先把原点对齐到当前视口附近最高层级超网格整数倍，消除高倍缩放/大平移下的 `f32` 抖动，
+/// 同时保证所有 LOD 分层网格线在平移与缩放下严格对齐世界坐标、不发生跳变。
+fn build_grid_inv_matrix(
+    camera: &ProjectiveCamera,
+    h_inv: &Mat3F64,
+    minor_step: f64,
+    ref_world: Option<[f64; 2]>,
+) -> Mat3F64 {
+    let snap_step = minor_step * GRID_SNAP_MULT;
+
+    let (ref_x, ref_y) = match ref_world {
+        Some([wx, wy])
+            if wx.is_finite()
+                && wy.is_finite()
+                && wx.abs() < 1e9 * snap_step
+                && wy.abs() < 1e9 * snap_step =>
+        {
             (wx, wy)
-        } else {
-            (camera.center[0], camera.center[1])
         }
-    } else {
-        (camera.center[0], camera.center[1])
+        _ => (camera.center[0], camera.center[1]),
     };
 
-    let snap_x = (ref_x / major_step).round() * major_step;
-    let snap_y = (ref_y / major_step).round() * major_step;
+    let snap_x = (ref_x / snap_step).round() * snap_step;
+    let snap_y = (ref_y / snap_step).round() * snap_step;
 
     let inv_s = 1.0 / minor_step;
     let to_grid = Mat3F64 {
@@ -441,8 +541,9 @@ impl Plotter {
         let h_inv_t = h_inv.transpose();
 
         // 0. 无限射影网格矩阵（由 GPU 片元着色器在全画布求值）
-        let minor_step = grid_minor_step(&self.camera, aspect, viewport_px);
-        let grid_inv = build_grid_inv_matrix(&self.camera, &h_inv, minor_step);
+        let (world_per_px, ref_world) = pick_grid_reference(&h_inv, viewport_px);
+        let minor_step = nice_step(world_per_px * MINOR_TARGET_PX);
+        let grid_inv = build_grid_inv_matrix(&self.camera, &h_inv, minor_step, ref_world);
 
         // 1. 世界坐标系坐标轴（仅 2 条线，排在用户直线之前）
         let mut line_vertices = Vec::with_capacity(self.lines.len() * 6 + 12);

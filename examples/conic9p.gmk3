@@ -1,0 +1,39 @@
+// gmk3 0.0.5
+
+// 三点形
+A: d_xy_f_f 7 3 #navy
+B: d_xy_f_f 2.5 3.5 #navy
+C: d_xy_f_f 6 6 #navy
+
+// 三线
+lab: l_join_d_d A B #red
+lbc: l_join_d_d B C #red
+lac: l_join_d_d A C #red
+
+// 第四个点
+D: d_xy_f_f 5 2.5 #forest
+
+// 联向三点
+lad: l_join_d_d A D
+lbd: l_join_d_d B D
+lcd: l_join_d_d C D
+
+// D 对三点形中点
+p1: d_mid_d_d A D #sun
+p2: d_mid_d_d B D #sun
+p3: d_mid_d_d C D #sun
+
+// 交点
+p4: d_meet_l_l lbc lad #sun
+p5: d_meet_l_l lab lcd #sun
+p6: d_meet_l_l lbd lac #sun
+
+// 三点形边中点
+p7: d_mid_d_d A B #sun
+p8: d_mid_d_d B C #sun
+p9: d_mid_d_d A C #sun
+
+// 那么 p{1~9} 共圆锥曲线
+c: c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 #sun
+
+
