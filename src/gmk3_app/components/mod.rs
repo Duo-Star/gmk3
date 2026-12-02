@@ -4,5 +4,6 @@
 pub mod chips;
 pub mod code_editor;
 pub mod colors;
+pub mod drag_value;
 
 pub use colors::ACCENT;

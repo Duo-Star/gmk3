@@ -758,15 +758,16 @@ impl Gmk3App {
         {
             let camera = self.plotter.camera_mut();
             egui::Grid::new("proj_matrix_grid")
-                .spacing([8.0, 8.0])
+                .spacing([6.0, 6.0])
                 .show(ui, |ui| {
                     for row in 0..3 {
                         for col in 0..3 {
-                            let response = ui.add(
-                                egui::DragValue::new(&mut camera.proj_matrix.m[row][col])
-                                    .speed(0.005)
-                                    .range(-100.0..=100.0),
-                            );
+                            let response = crate::gmk3_app::components::drag_value::M3DragValue::new(
+                                &mut camera.proj_matrix.m[row][col],
+                            )
+                            .speed(0.005)
+                            .range(-100.0..=100.0)
+                            .show(ui);
                             changed |= response.changed();
                         }
                         ui.end_row();
