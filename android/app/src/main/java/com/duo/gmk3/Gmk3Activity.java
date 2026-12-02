@@ -23,6 +23,9 @@ public class Gmk3Activity extends NativeActivity {
     /** 由 libgmk3.so 提供：安全区边衬变化时回调（单位：像素） */
     private static native void nativeUpdateInsets(int top, int bottom, int left, int right);
 
+    /** 由 libgmk3.so 提供：剪贴板文本回调（无内容时回传空串） */
+    private static native void nativeClipboardText(String text);
+
     /** 当前 Activity 实例（onCreate 时赋值），供静态方法切 UI 线程用 */
     private static Gmk3Activity sInstance;
 
@@ -129,5 +132,29 @@ public class Gmk3Activity extends NativeActivity {
                 a.getWindow().getDecorView().setSystemUiVisibility(flags);
             }
         });
+    }
+
+    /**
+     * 由 libgmk3.so 调用：读取系统剪贴板文本，结果经 {@link #nativeClipboardText} 回调。
+     * 无内容或读取失败时回传空串（不抛异常）。
+     */
+    public static void requestClipboardText() {
+        final Gmk3Activity a = sInstance;
+        if (a == null) return;
+        String text = "";
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                    a.getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip()) {
+                android.content.ClipData clip = cm.getPrimaryClip();
+                if (clip != null && clip.getItemCount() > 0) {
+                    CharSequence cs = clip.getItemAt(0).coerceToText(a);
+                    if (cs != null) text = cs.toString();
+                }
+            }
+        } catch (Exception ignored) {
+            // 剪贴板能力不可用（如应用未获得焦点）时静默返回空串
+        }
+        nativeClipboardText(text);
     }
 }

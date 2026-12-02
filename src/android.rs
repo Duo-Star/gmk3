@@ -117,6 +117,32 @@ fn set_system_bars(dark: bool, argb: u32) {
     log::info!("gmk3-bars: 已同步系统栏 dark={dark} argb=#{argb:08X}");
 }
 
+/// 请求读取系统剪贴板：调用 Java 侧 `Gmk3Activity.requestClipboardText()`，
+/// 文本经 `nativeClipboardText` 同步回调写入剪贴板信箱。
+pub fn request_clipboard_text() {
+    let Some(vm) = VM.get() else { return };
+    let Some(class) = ACTIVITY_CLASS.get() else { return };
+    let name = jni::strings::JNIString::from("requestClipboardText");
+    let _ = vm.attach_current_thread(|env| -> std::result::Result<(), jni::errors::Error> {
+        env.call_static_method(class, &name, jni::jni_sig!("()V"), &[])?;
+        Ok(())
+    });
+}
+
+/// Java 侧 `nativeClipboardText(String)` 的 JNI 实现（剪贴板读取结果回调）。
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_duo_gmk3_Gmk3Activity_nativeClipboardText(
+    _env: jni::JNIEnv,
+    _class: JClass,
+    text: jni::objects::JString,
+) {
+    let s = text.to_string();
+    if s == "<NULL>" {
+        return;
+    }
+    crate::gmk3_app::clipboard::store_text(&s);
+}
+
 /// 中文字体兜底：按 Android 官方规范解析各分区的 fonts.xml，
 /// 找到 lang="zh-Hans" 的字体文件，以最低优先级装进 egui。
 ///

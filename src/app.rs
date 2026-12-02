@@ -75,6 +75,67 @@ fn format_diagnostics(diags: &[crate::monkey::gmk::Diagnostic]) -> String {
         .join("\n")
 }
 
+/// 对话框按钮产生的动作。
+#[derive(Default)]
+struct DialogFlags {
+    close: bool,
+    copy: bool,
+    paste: bool,
+    confirm: bool,
+}
+
+/// 导入 / 导出对话框的内容（Modal 与 BottomSheet 共用）。
+fn dsl_dialog_content(
+    ui: &mut egui::Ui,
+    dialog: &mut DslDialogState,
+    is_import: bool,
+    editor_h: f32,
+    flags: &mut DialogFlags,
+) {
+    ui.heading(if is_import { "导入 gmk3" } else { "导出 gmk3" });
+    ui.label(if is_import {
+        "粘贴或输入 .gmk3 文本，点击「确定」载入。"
+    } else {
+        "当前程序的 .gmk3 文本，可编辑后复制。"
+    });
+    egui::ScrollArea::vertical()
+        .max_height(editor_h.max(80.0))
+        .show(ui, |ui| {
+            ui.add(
+                egui::TextEdit::multiline(&mut dialog.text)
+                    .id_salt("dsl_dialog_editor")
+                    .code_editor()
+                    .desired_width(f32::INFINITY)
+                    .desired_rows(10),
+            );
+        });
+    if let Some(err) = &dialog.error {
+        ui.colored_label(ui.visuals().error_fg_color, err);
+    }
+    ui.separator();
+    ui.horizontal(|ui| {
+        use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+        if Chip::new("复制").style(ChipStyle::Tonal).show(ui).clicked() {
+            flags.copy = true;
+        }
+        if crate::gmk3_app::clipboard::read_supported()
+            && Chip::new("粘贴").style(ChipStyle::Tonal).show(ui).clicked()
+        {
+            flags.paste = true;
+        }
+        if Chip::new("确定")
+            .style(ChipStyle::Filled)
+            .show(ui)
+            .clicked()
+        {
+            flags.confirm = true;
+        }
+        if Chip::new("取消").show(ui).clicked() {
+            flags.close = true;
+        }
+    });
+}
+
 /// 实数字面量的名牌文本：截断（向零）保留 5 位小数、去掉尾随零；
 /// 极大/极小值改用 5 位小数的科学计数法，避免超长或退化成 "0"。
 fn format_literal(x: f64) -> String {
@@ -362,13 +423,19 @@ impl Gmk3App {
 
     /// 2. 右侧最外层：工具栏（加载示例 / 导入 / 导出）
     fn draw_tool_switch(&mut self, ui: &mut egui::Ui) {
+        use crate::gmk3_app::components::chips::{self, Chip, ChipStyle};
+
         ui.add_space(4.0);
         ui.vertical_centered(|ui| {
             ui.label("工具栏");
         });
         ui.separator();
 
-        ui.menu_button("加载示例", |ui| {
+        let menu = Chip::new("加载示例")
+            .trailing("▾")
+            .style(ChipStyle::Tonal)
+            .show(ui);
+        egui::Popup::menu(&menu).show(|ui| {
             for (name, text) in EXAMPLES {
                 if ui.button(*name).clicked() {
                     match Monkey::from_dsl(text) {
@@ -392,14 +459,14 @@ impl Gmk3App {
         });
 
         ui.add_space(4.0);
-        if ui.button("导入 gmk3").clicked() {
+        if chips::tonal(ui, "导入 gmk3").clicked() {
             self.dsl_dialog = Some(DslDialogState {
                 kind: DslDialogKind::Import,
                 text: String::new(),
                 error: None,
             });
         }
-        if ui.button("导出 gmk3").clicked() {
+        if chips::tonal(ui, "导出 gmk3").clicked() {
             self.dsl_dialog = Some(DslDialogState {
                 kind: DslDialogKind::Export,
                 text: self.monkey.export_dsl(),
@@ -489,8 +556,18 @@ impl Gmk3App {
         }
 
         ui.separator();
-        if ui.button("删除").clicked() {
-            self.delete_confirm = Some(id);
+        {
+            use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+            use crate::gmk3_app::components::colors::palette;
+            let error = palette(ui.visuals().dark_mode).error;
+            if Chip::new("删除")
+                .style(ChipStyle::Tonal)
+                .color(error)
+                .show(ui)
+                .clicked()
+            {
+                self.delete_confirm = Some(id);
+            }
         }
     }
 
@@ -534,7 +611,7 @@ impl Gmk3App {
         }
     }
 
-    /// 导入 / 导出对话框：文本编辑器 + 复制 / 粘贴 / 确定 / 取消。
+    /// 导入 / 导出对话框：竖屏为底部 55% 高的 BottomSheet，横屏为加宽 Modal。
     #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
     fn draw_dsl_dialog(&mut self, ctx: &egui::Context) {
         // 异步剪贴板结果（网页端）在后续帧到达：追加到编辑器末尾
@@ -551,59 +628,64 @@ impl Gmk3App {
             return;
         };
         let is_import = dialog.kind == DslDialogKind::Import;
-        let mut close = false;
-        let mut copy = false;
-        let mut paste = false;
-        let mut confirm = false;
+        let mut flags = DialogFlags::default();
 
-        egui::Modal::new(egui::Id::new("dsl_dialog_modal")).show(ctx, |ui| {
-            ui.set_width(560.0);
-            ui.heading(if is_import { "导入 gmk3" } else { "导出 gmk3" });
-            ui.label(if is_import {
-                "粘贴或输入 .gmk3 文本，点击「确定」载入。"
-            } else {
-                "当前程序的 .gmk3 文本，可编辑后复制。"
-            });
-            egui::ScrollArea::vertical()
-                .max_height(420.0)
-                .show(ui, |ui| {
-                    ui.add(
-                        egui::TextEdit::multiline(&mut dialog.text)
-                            .id_salt("dsl_dialog_editor")
-                            .code_editor()
-                            .desired_width(f32::INFINITY)
-                            .desired_rows(18),
-                    );
+        // 横竖屏判定与底栏布局一致：高 > 宽即竖屏
+        let screen = ctx.content_rect();
+        let portrait = screen.height() > screen.width();
+
+        if portrait {
+            let sheet_h = screen.height() * 0.55;
+            // 背景遮罩：吞掉弹层外的点击
+            egui::Area::new(egui::Id::new("dsl_sheet_backdrop"))
+                .order(egui::Order::Foreground)
+                .fixed_pos(screen.min)
+                .show(ctx, |ui| {
+                    let (rect, _) =
+                        ui.allocate_exact_size(screen.size(), egui::Sense::click_and_drag());
+                    ui.painter()
+                        .rect_filled(rect, 0.0, egui::Color32::from_black_alpha(110));
                 });
-            if let Some(err) = &dialog.error {
-                ui.colored_label(ui.visuals().error_fg_color, err);
-            }
-            ui.separator();
-            ui.horizontal(|ui| {
-                if ui.button("复制").clicked() {
-                    copy = true;
-                }
-                if crate::gmk3_app::clipboard::read_supported() && ui.button("粘贴").clicked() {
-                    paste = true;
-                }
-                if ui.button("确定").clicked() {
-                    confirm = true;
-                }
-                if ui.button("取消").clicked() {
-                    close = true;
-                }
+            let frame = egui::Frame::new()
+                .fill(ctx.global_style().visuals.panel_fill)
+                .inner_margin(egui::Margin::symmetric(14, 10))
+                .corner_radius(egui::CornerRadius {
+                    nw: 16,
+                    ne: 16,
+                    sw: 0,
+                    se: 0,
+                });
+            egui::Window::new("dsl_sheet")
+                .id(egui::Id::new("dsl_sheet_window"))
+                .order(egui::Order::Foreground)
+                .title_bar(false)
+                .resizable(false)
+                .movable(false)
+                .collapsible(false)
+                .anchor(egui::Align2::LEFT_BOTTOM, egui::Vec2::ZERO)
+                .fixed_size(egui::vec2(screen.width(), sheet_h))
+                .frame(frame)
+                .show(ctx, |ui| {
+                    dsl_dialog_content(ui, dialog, is_import, sheet_h - 150.0, &mut flags);
+                });
+        } else {
+            let width = (screen.width() * 0.82).clamp(600.0, 960.0);
+            let editor_h = (screen.height() * 0.5).clamp(240.0, 520.0);
+            egui::Modal::new(egui::Id::new("dsl_dialog_modal")).show(ctx, |ui| {
+                ui.set_width(width);
+                dsl_dialog_content(ui, dialog, is_import, editor_h, &mut flags);
             });
-        });
+        }
 
-        if copy {
+        if flags.copy {
             if let Some(dialog) = self.dsl_dialog.as_ref() {
                 ctx.copy_text(dialog.text.clone());
             }
         }
-        if paste {
+        if flags.paste {
             crate::gmk3_app::clipboard::request_text(ctx);
         }
-        if confirm {
+        if flags.confirm {
             if is_import {
                 let text = self
                     .dsl_dialog
@@ -615,7 +697,7 @@ impl Gmk3App {
                         self.monkey = m;
                         self.drag = None;
                         self.delete_confirm = None;
-                        close = true;
+                        flags.close = true;
                     }
                     Err(diags) => {
                         if let Some(dialog) = self.dsl_dialog.as_mut() {
@@ -624,10 +706,10 @@ impl Gmk3App {
                     }
                 }
             } else {
-                close = true;
+                flags.close = true;
             }
         }
-        if close {
+        if flags.close {
             self.dsl_dialog = None;
         }
     }
@@ -682,13 +764,14 @@ impl Gmk3App {
         }
 
         ui.horizontal(|ui| {
-            if ui.button("重置为俯视").clicked() {
+            use crate::gmk3_app::components::chips;
+            if chips::tonal(ui, "重置为俯视").clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
             }
-            if ui.button("前视视角").clicked() {
+            if chips::tonal(ui, "前视视角").clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
             }
-            if ui.button("侧视视角").clicked() {
+            if chips::tonal(ui, "侧视视角").clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
             }
         });
@@ -811,7 +894,7 @@ impl Gmk3App {
     // ------------------------------------------------------------------
 
     fn draw_mobile_bottom_md3_bar(&mut self, ui: &mut egui::Ui) {
-        let accent = egui::Color32::from_rgb(170, 94, 122);
+        let accent = crate::gmk3_app::components::ACCENT;
 
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
@@ -1296,8 +1379,8 @@ impl eframe::App for Gmk3App {
 
                 egui::Panel::right("tool_switch")
                     .resizable(false)
-                    .default_size(112.0)
-                    .max_size(112.0)
+                    .default_size(120.0)
+                    .max_size(120.0)
                     .show(ui, |ui| self.draw_tool_switch(ui));
 
                 egui::Panel::right("properties_panel")
@@ -1347,7 +1430,25 @@ impl eframe::App for Gmk3App {
 
 #[cfg(test)]
 mod tests {
-    use super::format_literal;
+    use super::{format_literal, DslDialogKind, DslDialogState, DialogFlags};
+
+    #[test]
+    fn dsl_dialog_content_renders_headless() {
+        let ctx = eframe::egui::Context::default();
+        let mut dialog = DslDialogState {
+            kind: DslDialogKind::Import,
+            text: "a: d_xy_f_f 0 0".to_owned(),
+            error: Some("第 1 行第 1 列：示例错误".to_owned()),
+        };
+        let mut flags = DialogFlags::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            eframe::egui::CentralPanel::default().show(ui, |ui| {
+                super::dsl_dialog_content(ui, &mut dialog, true, 200.0, &mut flags);
+            });
+        });
+        out.drop_without_applying_deltas();
+        assert!(!flags.confirm && !flags.close && !flags.copy && !flags.paste);
+    }
 
     #[test]
     fn bundled_examples_parse() {

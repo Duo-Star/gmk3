@@ -11,7 +11,14 @@ static INBOX: Mutex<Option<String>> = Mutex::new(None);
 
 /// 该平台是否支持「粘贴」按钮。
 pub const fn read_supported() -> bool {
-    !cfg!(target_os = "android")
+    true
+}
+
+/// 写入信箱（Android 原生回调等异步来源使用）。
+pub fn store_text(text: &str) {
+    if let Ok(mut slot) = INBOX.lock() {
+        *slot = Some(text.to_owned());
+    }
 }
 
 /// 请求读取系统剪贴板；结果放入信箱，随后用 [`take_text`] 取走。
@@ -52,7 +59,8 @@ pub fn request_text(ctx: &egui::Context) {
 
     #[cfg(target_os = "android")]
     {
-        let _ = ctx;
+        crate::android::request_clipboard_text();
+        ctx.request_repaint();
     }
 }
 

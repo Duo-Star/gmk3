@@ -1,0 +1,7 @@
+// src/gmk3_app/components/mod.rs
+//! 自定义 UI 组件（Material 3 风格）。
+
+pub mod chips;
+pub mod colors;
+
+pub use colors::ACCENT;
