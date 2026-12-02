@@ -921,8 +921,11 @@ mod tests {
         hidden.visible = false;
         m.set_style(m.id_of("l").unwrap(), hidden).unwrap();
         let mut plotter = Plotter::new();
-        // 沿 y 方向倾斜（FRONT_VIEW），使 y 方向无穷远点进入画面
-        plotter.camera_mut().proj_matrix = Mat3F64::FRONT_VIEW;
+        // 沿 y 方向倾斜，使 y 方向无穷远点进入画面（测试用独立矩阵，
+        // 不依赖「前视视角」预设的具体强度）
+        plotter.camera_mut().proj_matrix = Mat3F64 {
+            m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.6, 1.0]],
+        };
         let aspect = 800.0 / 600.0;
         let (h, _) = plotter.camera().ndc_transforms(aspect);
         let inf_id = m.id_of("inf").unwrap();

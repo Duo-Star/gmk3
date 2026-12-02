@@ -1,0 +1,363 @@
+// src/gmk3_app/components/code_editor.rs
+//! gmk3 内置代码编辑器（语法高亮）。
+//!
+//! 高亮与 Monkey 的「编译检查」相连：文本变化时用 `Monkey::from_dsl` 重新解析，
+//! 得到 `对象名 → 颜色` 映射（对象与其 telescope / 画布同色）。解析失败时保留
+//! 上一次的高亮，避免输入中途闪烁。
+//!
+//! 配色：
+//! - 对象名（定义处与参数位置）：对象色；
+//! - 方法名、`:`、`#`：中性灰；
+//! - 注释：VSCode 风格绿 `#6A9955`；
+//! - 实数：近白；
+//! - 背景：gruvbox 夜间 `#282828`（编辑器固定夜间风格，不随应用主题变化，
+//!   对象颜色也固定使用夜间色板）。
+
+use std::collections::HashMap;
+use std::hash::{Hash, Hasher};
+
+use eframe::egui;
+use egui::text::LayoutJob;
+use egui::{Color32, FontId, Response, TextBuffer, TextFormat, Ui};
+
+use super::colors::method_name_color;
+use crate::monkey::Monkey;
+use crate::monkey::theme::{Palette, Shape};
+
+/// 编辑器字号（等宽）。
+pub const EDITOR_FONT_SIZE: f32 = 13.0;
+
+/// 背景：gruvbox 暗色 bg0（编辑器固定夜间风格）。
+const BG_DARK: Color32 = Color32::from_rgb(0x28, 0x28, 0x28);
+/// VSCode 风格注释绿。
+const COMMENT_GREEN: Color32 = Color32::from_rgb(0x6A, 0x99, 0x55);
+/// 普通文字（gruvbox fg）。
+const TEXT_DARK: Color32 = Color32::from_rgb(0xEB, 0xDB, 0xB2);
+/// 实数（近白）。
+const NUMBER_DARK: Color32 = Color32::from_rgb(0xF2, 0xEF, 0xE5);
+
+fn text_color() -> Color32 {
+    TEXT_DARK
+}
+
+fn number_color() -> Color32 {
+    NUMBER_DARK
+}
+
+/// 编辑器固定使用夜间色板（不随应用主题变化）。
+fn palette_color(p: Palette) -> Color32 {
+    let c = p.resolve(true);
+    let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+    Color32::from_rgb(f(c[0]), f(c[1]), f(c[2]))
+}
+
+/// 名字 → 颜色 的高亮缓存（由 Monkey 解析结果生成）。
+#[derive(Default)]
+pub struct HighlightCache {
+    sig: u64,
+    colors: HashMap<String, Color32>,
+}
+
+impl HighlightCache {
+    /// 文本变化时重新解析；解析失败保留上次结果。
+    pub fn sync(&mut self, text: &str) {
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        text.hash(&mut hasher);
+        let sig = hasher.finish();
+        if sig == self.sig {
+            return;
+        }
+        self.sig = sig;
+        if let Ok(monkey) = Monkey::from_dsl(text) {
+            self.colors = name_colors(&monkey);
+        }
+    }
+
+    pub fn colors(&self) -> &HashMap<String, Color32> {
+        &self.colors
+    }
+}
+
+/// 由解析后的程序生成 `名字 → 颜色`（含内置常量，固定夜间色板）。
+fn name_colors(monkey: &Monkey) -> HashMap<String, Color32> {
+    let mut map = HashMap::with_capacity(monkey.len() + crate::monkey::CONSTANTS.len());
+    for (name, _) in crate::monkey::CONSTANTS {
+        map.insert(name.to_owned(), palette_color(Palette::Atom));
+    }
+    for stmt in monkey.stmts() {
+        map.insert(stmt.name.clone(), palette_color(stmt.style.color));
+    }
+    map
+}
+
+/// 编辑器组件。
+pub struct CodeEditor<'a> {
+    text: &'a mut String,
+    name_colors: &'a HashMap<String, Color32>,
+    id_salt: &'a str,
+    desired_rows: usize,
+}
+
+impl<'a> CodeEditor<'a> {
+    pub fn new(text: &'a mut String, name_colors: &'a HashMap<String, Color32>) -> Self {
+        Self {
+            text,
+            name_colors,
+            id_salt: "gmk_code_editor",
+            desired_rows: 10,
+        }
+    }
+
+    pub fn id_salt(mut self, id_salt: &'a str) -> Self {
+        self.id_salt = id_salt;
+        self
+    }
+
+    pub fn desired_rows(mut self, rows: usize) -> Self {
+        self.desired_rows = rows;
+        self
+    }
+
+    pub fn show(self, ui: &mut Ui) -> Response {
+        let Self {
+            text,
+            name_colors,
+            id_salt,
+            desired_rows,
+        } = self;
+        let bg = BG_DARK;
+        let accent = crate::gmk3_app::components::ACCENT;
+
+        ui.scope(|ui| {
+            // 选中高亮跟随主题色
+            ui.visuals_mut().selection.bg_fill = crate::gmk3_app::components::colors::with_alpha(
+                accent, 0.30,
+            );
+            ui.visuals_mut().selection.stroke = egui::Stroke::new(1.0, accent);
+
+            let mut layouter = |ui: &Ui, buf: &dyn TextBuffer, wrap_width: f32| {
+                let mut job = highlight_job(buf.as_str(), name_colors);
+                job.wrap.max_width = wrap_width;
+                ui.fonts_mut(|f| f.layout_job(job))
+            };
+            ui.add(
+                egui::TextEdit::multiline(text)
+                    .id_salt(id_salt)
+                    .code_editor()
+                    .desired_rows(desired_rows)
+                    .desired_width(f32::INFINITY)
+                    .background_color(bg)
+                    .margin(egui::Margin::symmetric(10, 8))
+                    .layouter(&mut layouter),
+            )
+        })
+        .inner
+    }
+}
+
+/// 词法单元。
+#[derive(Clone, Copy, PartialEq)]
+enum Tok {
+    Colon,
+    Hash,
+    Word,
+}
+
+/// 对整段文本生成高亮 `LayoutJob`。
+fn highlight_job(text: &str, name_colors: &HashMap<String, Color32>) -> LayoutJob {
+    let font = FontId::monospace(EDITOR_FONT_SIZE);
+    let fmt = |color: Color32| TextFormat {
+        font_id: font.clone(),
+        color,
+        ..Default::default()
+    };
+    let mut job = LayoutJob::default();
+    let neutral = text_color();
+
+    for line in text.split_inclusive('\n') {
+        let (code, newline) = match line.strip_suffix('\n') {
+            Some(code) => (code, "\n"),
+            None => (line, ""),
+        };
+        let comment_at = code.find("//");
+        let (code_part, comment_part) = match comment_at {
+            Some(i) => (&code[..i], Some(&code[i..])),
+            None => (code, None),
+        };
+        highlight_code(code_part, name_colors, neutral, &fmt, &mut job);
+        if let Some(comment) = comment_part {
+            job.append(comment, 0.0, fmt(COMMENT_GREEN));
+        }
+        if !newline.is_empty() {
+            job.append(newline, 0.0, fmt(neutral));
+        }
+    }
+    job
+}
+
+/// 行内代码高亮（注释已剥离）。
+fn highlight_code(
+    code: &str,
+    name_colors: &HashMap<String, Color32>,
+    neutral: Color32,
+    fmt: &impl Fn(Color32) -> TextFormat,
+    job: &mut LayoutJob,
+) {
+    let gray = method_name_color(true);
+    let number = number_color();
+
+    // 分词：空白分隔；`:` 与 `#` 作为独立符号
+    let mut tokens: Vec<(usize, usize, Tok)> = Vec::new();
+    let mut start: Option<usize> = None;
+    for (i, ch) in code.char_indices() {
+        if ch.is_whitespace() {
+            if let Some(s) = start.take() {
+                tokens.push((s, i, Tok::Word));
+            }
+        } else if ch == ':' {
+            if let Some(s) = start.take() {
+                tokens.push((s, i, Tok::Word));
+            }
+            tokens.push((i, i + 1, Tok::Colon));
+        } else if ch == '#' {
+            if let Some(s) = start.take() {
+                tokens.push((s, i, Tok::Word));
+            }
+            tokens.push((i, i + 1, Tok::Hash));
+        } else {
+            start.get_or_insert(i);
+        }
+    }
+    if let Some(s) = start {
+        tokens.push((s, code.len(), Tok::Word));
+    }
+
+    let mut cursor = 0;
+    let mut before_colon = true;
+    let mut method_seen = false;
+    let mut in_attrs = false;
+    for (s, e, kind) in tokens {
+        if s > cursor {
+            job.append(&code[cursor..s], 0.0, fmt(neutral));
+        }
+        let word = &code[s..e];
+        let color = match kind {
+            Tok::Colon => {
+                before_colon = false;
+                gray
+            }
+            Tok::Hash => {
+                in_attrs = true;
+                gray
+            }
+            Tok::Word => {
+                if before_colon {
+                    // 对象定义名：按对象色
+                    name_colors.get(word).copied().unwrap_or(neutral)
+                } else if !method_seen {
+                    method_seen = true;
+                    gray
+                } else if in_attrs {
+                    attr_color(word, gray, number, neutral)
+                } else if let Some(c) = name_colors.get(word) {
+                    // 参数位置的对象名：同对象色
+                    *c
+                } else if word.parse::<f64>().is_ok() {
+                    number
+                } else {
+                    neutral
+                }
+            }
+        };
+        job.append(word, 0.0, fmt(color));
+        cursor = e;
+    }
+    if cursor < code.len() {
+        job.append(&code[cursor..], 0.0, fmt(neutral));
+    }
+}
+
+/// `#` 之后的属性词：色板词用其颜色，形状 / 开关词用灰，数字用实数色。
+fn attr_color(word: &str, gray: Color32, number: Color32, neutral: Color32) -> Color32 {
+    if let Some(p) = Palette::from_token(word) {
+        palette_color(p)
+    } else if Shape::from_token(word).is_some()
+        || matches!(
+            word,
+            "visual" | "hidden" | "label_visible" | "label_hidden" | "draggable" | "fixed"
+        )
+    {
+        gray
+    } else if word.parse::<f64>().is_ok() {
+        number
+    } else {
+        neutral
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn section_text<'a>(job: &'a LayoutJob, s: &egui::text::LayoutSection) -> &'a str {
+        &job.text[s.byte_range.start.0..s.byte_range.end.0]
+    }
+
+    fn job_text(job: &LayoutJob) -> String {
+        job.sections
+            .iter()
+            .map(|s| section_text(job, s))
+            .collect()
+    }
+
+    #[test]
+    fn highlight_covers_full_text_and_colors_comments() {
+        let text = "a: d_xy_f_f 1 2 # ube // 注释\nb: l_join_d_d a a\n";
+        let mut cache = HighlightCache::default();
+        cache.sync(text);
+        let job = highlight_job(text, cache.colors());
+        assert_eq!(job_text(&job), text, "高亮不得丢失任何字符");
+        // 注释段用绿色
+        let comment_color = job
+            .sections
+            .iter()
+            .find(|s| section_text(&job, s).contains("注释"))
+            .map(|s| s.format.color)
+            .expect("注释段存在");
+        assert_eq!(comment_color, COMMENT_GREEN);
+    }
+
+    #[test]
+    fn object_names_use_their_palette_color() {
+        let text = "a: d_xy_f_f 1 2 # ube\nb: l_join_d_d a a\n";
+        let mut cache = HighlightCache::default();
+        cache.sync(text);
+        let ube = palette_color(Palette::Ube);
+        assert_eq!(cache.colors().get("a"), Some(&ube));
+        let job = highlight_job(text, cache.colors());
+        // 第二行的参数 a 也应染成对象色
+        let a_sections: Vec<_> = job
+            .sections
+            .iter()
+            .filter(|s| section_text(&job, s) == "a")
+            .collect();
+        assert!(a_sections.len() >= 2);
+        assert!(a_sections.iter().all(|s| s.format.color == ube));
+    }
+
+    #[test]
+    fn number_is_not_method_gray() {
+        let text = "a: d_xy_f_f 1.25 -3\n";
+        let mut cache = HighlightCache::default();
+        cache.sync(text);
+        let job = highlight_job(text, cache.colors());
+        let num = job
+            .sections
+            .iter()
+            .find(|s| section_text(&job, s) == "1.25")
+            .map(|s| s.format.color)
+            .unwrap();
+        assert_eq!(num, NUMBER_DARK);
+        assert_ne!(num, method_name_color(true));
+    }
+}

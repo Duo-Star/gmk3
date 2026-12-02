@@ -140,6 +140,15 @@ pub fn on_color(background: Color32) -> Color32 {
     }
 }
 
+/// 方法名 / 标点的中性灰（gruvbox 暖灰，日间 / 夜间两套）。
+pub fn method_name_color(dark: bool) -> Color32 {
+    if dark {
+        rgb(0xA8, 0x99, 0x84)
+    } else {
+        rgb(0x7C, 0x6F, 0x64)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

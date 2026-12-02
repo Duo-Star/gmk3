@@ -64,6 +64,19 @@ struct DslDialogState {
     kind: DslDialogKind,
     text: String,
     error: Option<String>,
+    /// 语法高亮缓存（名字 → 颜色，由当前文本的解析结果生成）
+    highlight: crate::gmk3_app::components::code_editor::HighlightCache,
+}
+
+impl DslDialogState {
+    fn new(kind: DslDialogKind, text: String, error: Option<String>) -> Self {
+        Self {
+            kind,
+            text,
+            error,
+            highlight: Default::default(),
+        }
+    }
 }
 
 /// 把解析诊断拼成多行提示。
@@ -98,16 +111,17 @@ fn dsl_dialog_content(
     } else {
         "当前程序的 .gmk3 文本，可编辑后复制。"
     });
+    dialog.highlight.sync(&dialog.text);
     egui::ScrollArea::vertical()
         .max_height(editor_h.max(80.0))
         .show(ui, |ui| {
-            ui.add(
-                egui::TextEdit::multiline(&mut dialog.text)
-                    .id_salt("dsl_dialog_editor")
-                    .code_editor()
-                    .desired_width(f32::INFINITY)
-                    .desired_rows(10),
-            );
+            crate::gmk3_app::components::code_editor::CodeEditor::new(
+                &mut dialog.text,
+                dialog.highlight.colors(),
+            )
+            .id_salt("dsl_dialog_editor")
+            .desired_rows(10)
+            .show(ui);
         });
     if let Some(err) = &dialog.error {
         ui.colored_label(ui.visuals().error_fg_color, err);
@@ -115,6 +129,14 @@ fn dsl_dialog_content(
     ui.separator();
     ui.horizontal(|ui| {
         use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+        // 确定在最左，其次复制 / 粘贴 / 取消
+        if Chip::new("确定")
+            .style(ChipStyle::Filled)
+            .show(ui)
+            .clicked()
+        {
+            flags.confirm = true;
+        }
         if Chip::new("复制").style(ChipStyle::Tonal).show(ui).clicked() {
             flags.copy = true;
         }
@@ -122,13 +144,6 @@ fn dsl_dialog_content(
             && Chip::new("粘贴").style(ChipStyle::Tonal).show(ui).clicked()
         {
             flags.paste = true;
-        }
-        if Chip::new("确定")
-            .style(ChipStyle::Filled)
-            .show(ui)
-            .clicked()
-        {
-            flags.confirm = true;
         }
         if Chip::new("取消").show(ui).clicked() {
             flags.close = true;
@@ -446,11 +461,11 @@ impl Gmk3App {
                         }
                         // 示例损坏：把文本与错误一起交给导入对话框
                         Err(diags) => {
-                            self.dsl_dialog = Some(DslDialogState {
-                                kind: DslDialogKind::Import,
-                                text: (*text).to_owned(),
-                                error: Some(format_diagnostics(&diags)),
-                            });
+                            self.dsl_dialog = Some(DslDialogState::new(
+                                DslDialogKind::Import,
+                                (*text).to_owned(),
+                                Some(format_diagnostics(&diags)),
+                            ));
                         }
                     }
                     ui.close();
@@ -460,18 +475,18 @@ impl Gmk3App {
 
         ui.add_space(4.0);
         if chips::tonal(ui, "导入 gmk3").clicked() {
-            self.dsl_dialog = Some(DslDialogState {
-                kind: DslDialogKind::Import,
-                text: String::new(),
-                error: None,
-            });
+            self.dsl_dialog = Some(DslDialogState::new(
+                DslDialogKind::Import,
+                String::new(),
+                None,
+            ));
         }
         if chips::tonal(ui, "导出 gmk3").clicked() {
-            self.dsl_dialog = Some(DslDialogState {
-                kind: DslDialogKind::Export,
-                text: self.monkey.export_dsl(),
-                error: None,
-            });
+            self.dsl_dialog = Some(DslDialogState::new(
+                DslDialogKind::Export,
+                self.monkey.export_dsl(),
+                None,
+            ));
         }
     }
 
@@ -768,10 +783,11 @@ impl Gmk3App {
             if chips::tonal(ui, "重置为俯视").clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
             }
-            if chips::tonal(ui, "前视视角").clicked() {
+            // 视角按钮无染色（普通描边）
+            if chips::chip(ui, "前视视角").clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
             }
-            if chips::tonal(ui, "侧视视角").clicked() {
+            if chips::chip(ui, "侧视视角").clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
             }
         });
@@ -842,10 +858,12 @@ impl Gmk3App {
                             }
                         }
                         let label_color = ui.visuals().text_color();
+                        let method_color =
+                            crate::gmk3_app::components::colors::method_name_color(dark);
                         ui.label(egui::RichText::new(":").color(label_color).size(NAME_FONT_SIZE));
                         ui.label(
                             egui::RichText::new(method_zh)
-                                .color(label_color)
+                                .color(method_color)
                                 .size(NAME_FONT_SIZE),
                         );
                         ui.add_space(arg_extra);
@@ -1435,11 +1453,11 @@ mod tests {
     #[test]
     fn dsl_dialog_content_renders_headless() {
         let ctx = eframe::egui::Context::default();
-        let mut dialog = DslDialogState {
-            kind: DslDialogKind::Import,
-            text: "a: d_xy_f_f 0 0".to_owned(),
-            error: Some("第 1 行第 1 列：示例错误".to_owned()),
-        };
+        let mut dialog = DslDialogState::new(
+            DslDialogKind::Import,
+            "a: d_xy_f_f 0 0".to_owned(),
+            Some("第 1 行第 1 列：示例错误".to_owned()),
+        );
         let mut flags = DialogFlags::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             eframe::egui::CentralPanel::default().show(ui, |ui| {

@@ -786,7 +786,7 @@ mod tests {
         p.update(0.12, |_| {});
         assert!(p.proj_anim_active());
         let m = p.camera.proj_matrix.m;
-        assert!((m[2][0] - 0.175).abs() < 1e-12);
+        assert!((m[2][0] - 0.075).abs() < 1e-12);
         assert!(m[2][1].abs() < 1e-12);
         assert!((m[2][2] - 1.0).abs() < 1e-12);
         assert!((m[0][0] - 1.0).abs() < 1e-12);
@@ -825,6 +825,6 @@ mod tests {
         p.update(0.151, |_| {}); // 前进一小步
         let step = p.camera.proj_matrix.m;
         assert!((step[2][0] - mid[2][0]).abs() > 0.0);
-        assert!((step[2][1] - mid[2][1]).abs() > 0.0); // 向 [0, 0.35] 前进
+        assert!((step[2][1] - mid[2][1]).abs() > 0.0); // 向 [0, 0.15] 前进
     }
 }
