@@ -14,7 +14,7 @@
 
 use crate::monkey::theme::Palette;
 use crate::monkey::{GeoKind, GeoObject};
-use crate::pakoo_forest::geo::{Conic, Ddot, Dot, DXLine, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::{Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, XLine};
 use eframe::egui;
 use egui::{
     Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
@@ -191,14 +191,315 @@ fn line_plan(l: &Line) -> IconPlan {
     }
 }
 
+/// 圆锥曲线分类容差（与内核归一化判零一致；取太宽会把极扁椭圆误判为退化直线）。
+const CONIC_CLASS_EPS: f64 = 1e-12;
+/// 图标内曲线采样段数（椭圆整圈 / 双曲线单支 / 抛物线）。
+const CONIC_SAMPLES: usize = 56;
+/// 图标椭圆长半轴（归一化）。
+const ICON_ELLIPSE_A: f32 = 0.62;
+/// 图标双曲线横半轴（归一化）。
+const ICON_HYPER_A: f32 = 0.45;
+/// 图标抛物线固定焦准距标定（张口固定）。
+const ICON_PARABOLA_F: f32 = 0.5;
+/// 图标平行线间距（固定值）。
+const ICON_PARALLEL_GAP: f32 = 0.5;
+/// 椭圆离心率软拐点与饱和宽度：常规区恒等，极端区平滑逼近 0.93。
+const ELLIPSE_E_KNEE: f64 = 0.8;
+const ELLIPSE_E_TAU: f64 = 0.13;
+/// 双曲线离心率软拐点与饱和宽度：常规区恒等，极端区平滑放宽到约 2.8
+/// （短长轴比 b/a = √(e²−1) 可达约 2.6，张开变化明显可见）。
+const HYPER_E_KNEE: f64 = 1.5;
+const HYPER_E_TAU: f64 = 1.3;
+
+/// 世界方向 `(dx, dy)` → 图标单位方向（y 翻转）；退化时返回 `None`。
+fn icon_unit(dx: f64, dy: f64) -> Option<[f32; 2]> {
+    let n = (dx * dx + dy * dy).sqrt();
+    if !n.is_finite() || n <= 1e-12 {
+        return None;
+    }
+    Some([(dx / n) as f32, -(dy / n) as f32])
+}
+
+/// 图标空间内逆时针旋转 90°。
+fn perp_icon(d: [f32; 2]) -> [f32; 2] {
+    [-d[1], d[0]]
+}
+
+/// 椭圆离心率 → 图标离心率（软拐点非线性压缩，恒有界）。
+fn icon_eccentricity_ellipse(e: f64) -> f64 {
+    if !e.is_finite() {
+        return 0.0;
+    }
+    if e <= ELLIPSE_E_KNEE {
+        e.max(0.0)
+    } else {
+        ELLIPSE_E_KNEE + ELLIPSE_E_TAU * ((e - ELLIPSE_E_KNEE) / ELLIPSE_E_TAU).tanh()
+    }
+}
+
+/// 双曲线离心率 → 图标离心率（软拐点非线性压缩，恒 `> 1`）。
+fn icon_eccentricity_hyperbola(e: f64) -> f64 {
+    if !e.is_finite() {
+        return HYPER_E_KNEE;
+    }
+    let v = if e <= HYPER_E_KNEE {
+        e
+    } else {
+        HYPER_E_KNEE + HYPER_E_TAU * ((e - HYPER_E_KNEE) / HYPER_E_TAU).tanh()
+    };
+    v.max(1.0 + 1e-6)
+}
+
+/// 实离心率（复离心率的实部；虚部不可忽略时返回 `None`）。
+fn real_eccentricity(c: &Conic) -> Option<f64> {
+    let e = c.conic_eccentricity();
+    if e.im.abs() > 1e-6 || !e.re.is_finite() {
+        return None;
+    }
+    Some(e.re)
+}
+
+/// 四个主直径交点中离中心最远的实点：`(方向, 距离²)`。
+fn farthest_vertex(c: &Conic, center: [f64; 2]) -> Option<([f64; 2], f64)> {
+    let qd = c.conic_vertices();
+    let mut best: Option<([f64; 2], f64)> = None;
+    for p in [qd.ddot_1().p(), qd.ddot_1().q(), qd.ddot_2().p(), qd.ddot_2().q()] {
+        let Some(a) = affine(&p) else { continue };
+        let v = [a[0] - center[0], a[1] - center[1]];
+        let r2 = v[0] * v[0] + v[1] * v[1];
+        if !r2.is_finite() {
+            continue;
+        }
+        if best.map_or(true, |(_, b)| r2 > b) {
+            best = Some((v, r2));
+        }
+    }
+    best
+}
+
+/// 椭圆图标参数：真实主轴方向（图标空间）+ 真实离心率。
+fn ellipse_icon_params(c: &Conic) -> Option<([f32; 2], f64)> {
+    let center = affine(&c.conic_center())?;
+    let (v, r2) = farthest_vertex(c, center)?;
+    if r2 <= 1e-24 {
+        return None;
+    }
+    let u = icon_unit(v[0], v[1])?;
+    Some((u, real_eccentricity(c)?))
+}
+
+/// 双曲线图标参数：真实横轴方向（图标空间）+ 真实离心率。
+fn hyperbola_icon_params(c: &Conic) -> Option<([f32; 2], f64)> {
+    let center = affine(&c.conic_center())?;
+    let (v, r2) = farthest_vertex(c, center)?;
+    if r2 <= 1e-24 {
+        return None;
+    }
+    let u = icon_unit(v[0], v[1])?;
+    let e = real_eccentricity(c)?;
+    if !(e > 1.0) {
+        return None;
+    }
+    Some((u, e))
+}
+
+/// 抛物线图标方向：顶点 → 焦点（图标空间）；失败时退回真实主轴方向。
+fn parabola_icon_dir(c: &Conic) -> Option<[f32; 2]> {
+    let qd = c.conic_vertices();
+    let vertex = [qd.ddot_1().p(), qd.ddot_1().q(), qd.ddot_2().p(), qd.ddot_2().q()]
+        .into_iter()
+        .find_map(|p| affine(&p));
+    if let Some(v) = vertex {
+        // 抛物的实焦点与 `P∞` 在 Ddot 中的先后不固定（随代表元相位变化），
+        // 取其中可仿射者作为焦点。
+        let foci = c.conic_real_foci();
+        let focus = affine(&foci.p()).or_else(|| affine(&foci.q()));
+        if let Some(f) = focus {
+            if let Some(u) = icon_unit(f[0] - v[0], f[1] - v[1]) {
+                return Some(u);
+            }
+        }
+    }
+    let axes = c.conic_axes();
+    if !axes.lm().is_at_infinity() {
+        return line_dir(&axes.lm()).map(icon_dir);
+    }
+    line_dir(&axes.ln()).map(icon_dir)
+}
+
+/// 由采样函数生成折线段图元（相邻采样点成段）。
+fn sampled_plan(mut f: impl FnMut(f32) -> [f32; 2], t_from: f32, t_to: f32) -> Vec<Prim> {
+    let mut prims = Vec::with_capacity(CONIC_SAMPLES);
+    let mut prev: Option<[f32; 2]> = None;
+    for i in 0..=CONIC_SAMPLES {
+        let t = t_from + (t_to - t_from) * (i as f32) / (CONIC_SAMPLES as f32);
+        let p = f(t);
+        if let Some(q) = prev {
+            prims.push(Prim::Seg { a: q, b: p });
+        }
+        prev = Some(p);
+    }
+    prims
+}
+
+fn ellipse_plan(c: &Conic) -> Option<IconPlan> {
+    let (u, e) = ellipse_icon_params(c)?;
+    let ei = icon_eccentricity_ellipse(e) as f32;
+    let a = ICON_ELLIPSE_A;
+    let b = a * (1.0 - ei * ei).max(0.0).sqrt();
+    if !b.is_finite() || b <= 0.02 {
+        return None;
+    }
+    let v = perp_icon(u);
+    Some(IconPlan {
+        prims: sampled_plan(
+            |t| {
+                let (cs, sn) = (t.cos(), t.sin());
+                [u[0] * a * cs + v[0] * b * sn, u[1] * a * cs + v[1] * b * sn]
+            },
+            0.0,
+            std::f32::consts::TAU,
+        ),
+        faded: false,
+    })
+}
+
+fn hyperbola_plan(c: &Conic) -> Option<IconPlan> {
+    let (u, e) = hyperbola_icon_params(c)?;
+    let ei = icon_eccentricity_hyperbola(e) as f32;
+    let a = ICON_HYPER_A;
+    let b = a * (ei * ei - 1.0).max(0.0).sqrt();
+    if !b.is_finite() {
+        return None;
+    }
+    let v = perp_icon(u);
+    let mut prims = sampled_plan(
+        |t| {
+            let (ch, sh) = (t.cosh(), t.sinh());
+            [u[0] * a * ch + v[0] * b * sh, u[1] * a * ch + v[1] * b * sh]
+        },
+        -1.6,
+        1.6,
+    );
+    // 第二支：整体取反
+    prims.extend(sampled_plan(
+        |t| {
+            let (ch, sh) = (t.cosh(), t.sinh());
+            [
+                -(u[0] * a * ch + v[0] * b * sh),
+                -(u[1] * a * ch + v[1] * b * sh),
+            ]
+        },
+        -1.6,
+        1.6,
+    ));
+    Some(IconPlan { prims, faded: false })
+}
+
+fn parabola_plan(c: &Conic) -> Option<IconPlan> {
+    let u = parabola_icon_dir(c)?;
+    let v = perp_icon(u);
+    let f = ICON_PARABOLA_F;
+    // 顶点放在开口反方向，让张口占满图标
+    let base = [-u[0] * 0.35, -u[1] * 0.35];
+    Some(IconPlan {
+        prims: sampled_plan(
+            |t| {
+                let s = t * t / (4.0 * f);
+                [base[0] + u[0] * s + v[0] * t, base[1] + u[1] * s + v[1] * t]
+            },
+            -1.2,
+            1.2,
+        ),
+        faded: false,
+    })
+}
+
+fn crossed_lines_plan(c: &Conic) -> Option<IconPlan> {
+    let (l1, l2) = c.parametrization(1e-12).lines()?;
+    let (d1, d2) = clamp_pair(line_dir(&l1)?, line_dir(&l2)?);
+    let mut prims = Vec::with_capacity(2);
+    for d in [d1, d2] {
+        let di = icon_dir(d);
+        prims.push(Prim::Seg {
+            a: [-di[0] * 0.92, -di[1] * 0.92],
+            b: [di[0] * 0.92, di[1] * 0.92],
+        });
+    }
+    Some(IconPlan { prims, faded: false })
+}
+
+fn parallel_lines_plan(c: &Conic) -> Option<IconPlan> {
+    let (l1, _) = c.parametrization(1e-12).lines()?;
+    let di = icon_dir(line_dir(&l1)?);
+    let n = perp_icon(di);
+    let h = ICON_PARALLEL_GAP * 0.5;
+    let mut prims = Vec::with_capacity(2);
+    for s in [-h, h] {
+        let o = [n[0] * s, n[1] * s];
+        prims.push(Prim::Seg {
+            a: [o[0] - di[0] * 0.95, o[1] - di[1] * 0.95],
+            b: [o[0] + di[0] * 0.95, o[1] + di[1] * 0.95],
+        });
+    }
+    Some(IconPlan { prims, faded: false })
+}
+
+fn double_line_plan(c: &Conic) -> Option<IconPlan> {
+    let l = c.parametrization(1e-12).double_line()?;
+    let di = icon_dir(line_dir(&l)?);
+    Some(IconPlan {
+        prims: vec![Prim::Seg {
+            a: [-di[0] * 0.92, -di[1] * 0.92],
+            b: [di[0] * 0.92, di[1] * 0.92],
+        }],
+        faded: false,
+    })
+}
+
 fn conic_plan(c: &Conic) -> IconPlan {
     if c.is_zero() || !c.is_real() {
+        // 虚（真复）曲线：统一淡化虚线圆
         return faded_placeholder();
     }
-    // 暂时统一画圆；后续按 conic_classify 绘制具体示意图
-    IconPlan {
-        prims: vec![Prim::Circle { c: [0.0, 0.0], r: 0.44 }],
-        faded: false,
+    match c.classify_kind(CONIC_CLASS_EPS) {
+        ConicClass::RealCircle | ConicClass::CriticalCircle => IconPlan {
+            prims: vec![Prim::Circle {
+                c: [0.0, 0.0],
+                r: 0.42,
+            }],
+            faded: false,
+        },
+        ConicClass::PointCircle => IconPlan {
+            prims: vec![Prim::Circle {
+                c: [0.0, 0.0],
+                r: 0.14,
+            }],
+            faded: false,
+        },
+        ConicClass::SinglePoint => IconPlan {
+            prims: vec![Prim::Dot {
+                c: [0.0, 0.0],
+                r: 0.16,
+            }],
+            faded: false,
+        },
+        ConicClass::RealEllipse | ConicClass::CriticalEllipse => {
+            ellipse_plan(c).unwrap_or_else(faded_placeholder)
+        }
+        ConicClass::RealHyperbola | ConicClass::EquilateralHyperbola => {
+            hyperbola_plan(c).unwrap_or_else(faded_placeholder)
+        }
+        ConicClass::RealParabola => parabola_plan(c).unwrap_or_else(faded_placeholder),
+        ConicClass::RealCrossingLines | ConicClass::RealPerpendicularLines => {
+            crossed_lines_plan(c).unwrap_or_else(faded_placeholder)
+        }
+        ConicClass::RealParallelLines => {
+            parallel_lines_plan(c).unwrap_or_else(faded_placeholder)
+        }
+        ConicClass::RealDoubleLine => double_line_plan(c).unwrap_or_else(faded_placeholder),
+        // 虚圆 / 虚椭圆 / 仿射空集 / 复类 / 零型 / 无效型：统一淡化虚线圆
+        _ => faded_placeholder(),
     }
 }
 
@@ -646,6 +947,17 @@ mod tests {
         })
     }
 
+    /// 收集方案中所有线段端点（曲线图标采样点）。
+    fn conic_sample_points(plan: &IconPlan) -> Vec<[f32; 2]> {
+        plan.prims
+            .iter()
+            .flat_map(|p| match *p {
+                Prim::Seg { a, b } => vec![a, b],
+                _ => vec![],
+            })
+            .collect()
+    }
+
     #[test]
     fn plans_cover_all_kinds() {
         let p = Dot::from_affine_f64(1.0, 2.0);
@@ -794,6 +1106,184 @@ mod tests {
             .filter(|p| matches!(p, Prim::Circle { .. }))
             .count();
         assert_eq!(centers, 2);
+    }
+
+    #[test]
+    fn conic_icon_classes() {
+        // 实圆 → 正圆
+        let plan = conic_plan(&Conic::UNIT_CIRCLE);
+        assert!(matches!(plan.prims.as_slice(), [Prim::Circle { r, .. }] if (*r - 0.42).abs() < 1e-6));
+
+        // 点圆 x² + y² = 0 → 小号空心正圆
+        let point_circle = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, 0.0);
+        let plan = conic_plan(&point_circle);
+        assert!(matches!(plan.prims.as_slice(), [Prim::Circle { r, .. }] if *r < 0.2));
+
+        // 单点 x² + 2y² = 0 → 小实心点（比 Dot 图标小）
+        let single = Conic::from_f64s(1.0, 0.0, 2.0, 0.0, 0.0, 0.0);
+        let plan = conic_plan(&single);
+        assert!(matches!(plan.prims.as_slice(), [Prim::Dot { r, .. }] if *r < 0.34));
+
+        // 虚圆 x² + y² + z² = 0 → 淡化虚线圆
+        let imaginary = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, 1.0);
+        let plan = conic_plan(&imaginary);
+        assert!(
+            plan.faded && matches!(plan.prims.as_slice(), [Prim::DashedCircle { .. }])
+        );
+
+        // 二重直线 y² = 0 → 单条水平线
+        let double = Conic::from_f64s(0.0, 0.0, 1.0, 0.0, 0.0, 0.0);
+        let plan = conic_plan(&double);
+        assert_eq!(plan.prims.len(), 1);
+        let Prim::Seg { a, b } = plan.prims[0] else {
+            panic!("二重直线应为线段")
+        };
+        assert!(a[1].abs() < 1e-6 && b[1].abs() < 1e-6, "y=0 应为水平线");
+
+        // 两条实平行线 y² − 1 = 0 → 两段水平线，图标间距固定
+        let parallel = Conic::from_f64s(0.0, 0.0, 1.0, 0.0, 0.0, -1.0);
+        let plan = conic_plan(&parallel);
+        assert_eq!(plan.prims.len(), 2);
+        let mut ys = Vec::new();
+        for p in &plan.prims {
+            let Prim::Seg { a, b } = *p else { panic!() };
+            assert!((a[1] - b[1]).abs() < 1e-6, "平行线应水平");
+            ys.push(a[1]);
+        }
+        ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        assert!(
+            (ys[1] - ys[0] - ICON_PARALLEL_GAP).abs() < 1e-5,
+            "图标间距应固定"
+        );
+
+        // 两条实(垂直)相交线 x² − y² = 0 → 两段，夹角钳入舒适区间
+        let crossed = Conic::from_f64s(1.0, 0.0, -1.0, 0.0, 0.0, 0.0);
+        let plan = conic_plan(&crossed);
+        assert_eq!(plan.prims.len(), 2);
+        let angle = seg_delta_deg(&plan.prims[0], &plan.prims[1]);
+        assert!(
+            (X_MIN_ANGLE.to_degrees()..=X_MAX_ANGLE.to_degrees() + 0.5).contains(&angle),
+            "交叉直线夹角应在舒适区间，实得 {angle}"
+        );
+    }
+
+    #[test]
+    fn ellipse_icon_real_axis_and_bounded_eccentricity() {
+        let center = Dot::from_affine_f64(2.0, 3.0);
+        let th = 30.0_f64.to_radians();
+        let (c, s) = (th.cos(), th.sin());
+        let p_major = Dot::from_affine_f64(2.0 + 3.0 * c, 3.0 + 3.0 * s);
+        let p_minor = Dot::from_affine_f64(2.0 - 1.0 * s, 3.0 + 1.0 * c);
+        let ellipse = Conic::conic_from_center_conjugate_ellipse(center, p_major, p_minor);
+        let plan = conic_plan(&ellipse);
+        assert!(!plan.faded && plan.prims.len() > 40);
+        let pts = conic_sample_points(&plan);
+        // 期望长轴方向（图标 y 翻转）
+        let u = [c as f32, -(s as f32)];
+        let far = pts
+            .iter()
+            .copied()
+            .max_by(|a, b| {
+                let ra = a[0] * a[0] + a[1] * a[1];
+                let rb = b[0] * b[0] + b[1] * b[1];
+                ra.partial_cmp(&rb).unwrap()
+            })
+            .unwrap();
+        let r = (far[0] * far[0] + far[1] * far[1]).sqrt();
+        let dot = (far[0] * u[0] + far[1] * u[1]) / r;
+        assert!(dot.abs() > 0.99, "椭圆图标长轴应与真实主轴一致：dot={dot}");
+        assert!(
+            pts.iter()
+                .all(|p| p[0].abs() <= 1.0 + 1e-3 && p[1].abs() <= 1.0 + 1e-3),
+            "椭圆图标应有界"
+        );
+
+        // 极端离心率（短轴 3e-5）→ 图标短轴仍有下限，不退化成线
+        let p_minor_tiny = Dot::from_affine_f64(2.0 - 3e-5 * s, 3.0 + 3e-5 * c);
+        let extreme = Conic::conic_from_center_conjugate_ellipse(center, p_major, p_minor_tiny);
+        let plan = conic_plan(&extreme);
+        let pts = conic_sample_points(&plan);
+        let n = [-u[1], u[0]];
+        let minor_half = pts
+            .iter()
+            .map(|p| (p[0] * n[0] + p[1] * n[1]).abs())
+            .fold(0.0f32, f32::max);
+        assert!(
+            minor_half > ICON_ELLIPSE_A * 0.3,
+            "极端椭圆短轴不得退化：{minor_half}"
+        );
+    }
+
+    #[test]
+    fn hyperbola_icon_eccentricity_spreads() {
+        // 常规区恒等
+        assert!((icon_eccentricity_hyperbola(1.4) - 1.4).abs() < 1e-9);
+        // 极端区平滑放宽：e = 1e6 时仍明显大于 e = 2
+        let e2 = icon_eccentricity_hyperbola(2.0);
+        let e_far = icon_eccentricity_hyperbola(1e6);
+        assert!(e_far > 2.2, "极端离心率应放宽到明显张开：{e_far}");
+        assert!(e_far > e2 + 0.3, "张开变化应可见");
+        // 短长轴比（渐近线斜率）有显著跨度
+        let ratio = |e: f64| (e * e - 1.0).sqrt();
+        assert!(
+            ratio(e_far) / ratio(e2) > 1.2,
+            "渐近线斜率应随离心率明显变化"
+        );
+    }
+
+    #[test]
+    fn hyperbola_icon_two_branches_and_bounded() {
+        // x² − y² − z² = 0：横轴沿 x，e = √2
+        let h = Conic::from_f64s(1.0, 0.0, -1.0, 0.0, 0.0, -1.0);
+        let plan = conic_plan(&h);
+        assert!(!plan.faded && plan.prims.len() > 40);
+        let pts = conic_sample_points(&plan);
+        assert!(pts.iter().any(|p| p[0] > 0.3), "应有右支");
+        assert!(pts.iter().any(|p| p[0] < -0.3), "应有左支");
+
+        // 极端离心率（b = 1e6）→ 图标仍有界
+        let extreme = Conic::conic_from_center_conjugate_hyperbola(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(1.0, 0.0),
+            Dot::from_affine_f64(0.0, 1e6),
+        );
+        let plan = conic_plan(&extreme);
+        assert!(!plan.faded && plan.prims.len() > 40, "极端离心率仍应画成双曲线");
+        let pts = conic_sample_points(&plan);
+        assert!(
+            pts.iter().all(|p| p[0].abs() <= 3.0 && p[1].abs() <= 3.0),
+            "极端双曲线图标应有界"
+        );
+    }
+
+    #[test]
+    fn parabola_icon_opens_toward_focus() {
+        // 焦点在上、准线 y = −1：向上张口（世界 +y → 图标 −y）
+        let up = Conic::conic_from_parabola_focus_directrix(
+            Dot::from_affine_f64(0.0, 1.0),
+            Line::from_f64s(0.0, 1.0, 1.0),
+        );
+        let plan = conic_plan(&up);
+        assert!(!plan.faded);
+        let pts = conic_sample_points(&plan);
+        assert!(pts.iter().all(|p| p[1] <= 0.36 + 1e-3));
+        assert!(
+            pts.iter().any(|p| p[1] < -0.2),
+            "焦点在上 → 图标向上张口（y 负）"
+        );
+
+        // 焦点在下、准线 y = 1：向下张口
+        let down = Conic::conic_from_parabola_focus_directrix(
+            Dot::from_affine_f64(0.0, -1.0),
+            Line::from_f64s(0.0, 1.0, -1.0),
+        );
+        let plan = conic_plan(&down);
+        let pts = conic_sample_points(&plan);
+        assert!(pts.iter().all(|p| p[1] >= -0.36 - 1e-3));
+        assert!(
+            pts.iter().any(|p| p[1] > 0.2),
+            "焦点在下 → 图标向下张口（y 正）"
+        );
     }
 
     #[test]

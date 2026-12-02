@@ -10,3 +10,4 @@ pub mod tools;
 
 // 导出
 pub use crate::pakoo_forest::geo::conic::conic::Conic;
+pub use crate::pakoo_forest::geo::conic::conic_classify::ConicClass;

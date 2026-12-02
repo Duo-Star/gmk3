@@ -41,6 +41,27 @@ struct DragState {
     mode: DragMode,
 }
 
+/// 实数字面量的名牌文本：截断（向零）保留 5 位小数、去掉尾随零；
+/// 极大/极小值改用 5 位小数的科学计数法，避免超长或退化成 "0"。
+fn format_literal(x: f64) -> String {
+    if !x.is_finite() {
+        return format!("{x}");
+    }
+    let ax = x.abs();
+    if ax >= 1e5 || (ax > 0.0 && ax < 1e-4) {
+        return format!("{x:.5e}");
+    }
+    // 截断（而非四舍五入）：先放大到整数再向零取整
+    let v = (x * 1e5).trunc() / 1e5;
+    let s = format!("{v:.5}");
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s.is_empty() || s == "-0" {
+        "0".to_owned()
+    } else {
+        s.to_owned()
+    }
+}
+
 pub struct Gmk3App {
     pub plotter: Plotter,
     /// 中间表示（Monkey）：几何构造的单一事实源（每帧解算并绘制）
@@ -558,7 +579,7 @@ impl Gmk3App {
                                     }
                                 }
                                 Arg::Lit(x) => {
-                                    telescope::literal_telescope(ui, &format!("{x}"), dark);
+                                    telescope::literal_telescope(ui, &format_literal(*x), dark);
                                 }
                             }
                         }
@@ -1117,5 +1138,26 @@ impl eframe::App for Gmk3App {
                 };
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_literal;
+
+    #[test]
+    fn literal_display_truncates_to_five_decimals() {
+        assert_eq!(format_literal(8.123456), "8.12345");
+        assert_eq!(format_literal(1.23456789), "1.23456");
+        assert_eq!(format_literal(8.1), "8.1");
+        assert_eq!(format_literal(2.0), "2");
+        assert_eq!(format_literal(2.0000000000000004), "2");
+        assert_eq!(format_literal(-0.35), "-0.35");
+        assert_eq!(format_literal(0.0), "0");
+        assert_eq!(format_literal(-0.0), "0");
+        assert_eq!(format_literal(12345.678), "12345.678");
+        // 极大 / 极小用 5 位小数科学计数法
+        assert_eq!(format_literal(1.633123935319537e16), "1.63312e16");
+        assert_eq!(format_literal(-0.00003), "-3.00000e-5");
     }
 }
