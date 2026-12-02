@@ -85,6 +85,9 @@ pub struct Gmk3App {
     mobile_last_tab: Option<MobileTab>,
     mobile_sheet_ratio: f32,
     mobile_switch_anim: f32,
+    /// 网页端：已同步给浏览器的暗色状态（`None` = 尚未同步；原生端不需要）
+    #[cfg(target_arch = "wasm32")]
+    web_dark: Option<bool>,
     #[cfg(target_os = "android")]
     perf: PerfLog,
     #[cfg(target_os = "android")]
@@ -140,6 +143,8 @@ impl Gmk3App {
             mobile_last_tab: None,
             mobile_sheet_ratio: 0.3,
             mobile_switch_anim: 1.0,
+            #[cfg(target_arch = "wasm32")]
+            web_dark: None,
             #[cfg(target_os = "android")]
             perf: PerfLog {
                 t0: Instant::now(),
@@ -159,6 +164,25 @@ impl Gmk3App {
         } else {
             self.start_time.elapsed().as_secs_f64()
         };
+    }
+
+    /// 网页端：应用主题（日/夜）变化时同步浏览器 `<meta name="theme-color">`，
+    /// 决定地址栏 / 标签栏 / 移动端状态栏的填充色。原生端不调用。
+    #[cfg(target_arch = "wasm32")]
+    fn sync_web_theme_color(&mut self, ui: &egui::Ui) {
+        let dark = ui.visuals().dark_mode;
+        if self.web_dark == Some(dark) {
+            return;
+        }
+        self.web_dark = Some(dark);
+        let c = ui.visuals().panel_fill;
+        let hex = format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b());
+        if let Some(meta) = web_sys::window()
+            .and_then(|w| w.document())
+            .and_then(|d| d.get_element_by_id("theme-color-meta"))
+        {
+            let _ = meta.set_attribute("content", &hex);
+        }
     }
 
     /// NDC → 世界仿射坐标（`h_inv` 变换）。
@@ -1039,6 +1063,10 @@ impl eframe::App for Gmk3App {
 
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.time_sec
         self.advance_time();
+
+        // 网页端：把当前主题同步到浏览器状态栏颜色（原生端不适用）
+        #[cfg(target_arch = "wasm32")]
+        self.sync_web_theme_color(ui);
 
         // 每帧全量解算提前到面板之前：对象列表 / 属性栏的 telescope 示意图
         // 需要当帧新鲜的解算缓存（画布绘制直接复用）

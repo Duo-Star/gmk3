@@ -4,6 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>GeoMKY 3</title>
+    <!-- 浏览器状态栏 / 地址栏填充色，随应用主题由 WASM 侧更新 -->
+    <meta id="theme-color-meta" name="theme-color" content="#1e1e1e" />
+    <script>
+        // 首帧前先按系统偏好设置一次，避免 WASM 启动期间状态栏颜色闪烁
+        (function () {
+            var m = document.getElementById("theme-color-meta");
+            if (m && window.matchMedia) {
+                m.setAttribute(
+                    "content",
+                    window.matchMedia("(prefers-color-scheme: dark)").matches
+                        ? "#1e1e1e"
+                        : "#f8f8f8"
+                );
+            }
+        })();
+    </script>
     <!-- 显式指定构建 bin：包内另有同名 lib（Android .so 用），避免 trunk 混淆 -->
     <link data-trunk rel="rust" data-bin="gmk3-web" />
     <style>
