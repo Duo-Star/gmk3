@@ -4,6 +4,9 @@ pub mod telescope_icon;
 // telescope 控件：对象名牌（图标 + 名字 + 类型简写）
 pub mod telescope;
 
+// 系统剪贴板读取（导入/导出对话框的“粘贴”）
+pub mod clipboard;
+
 // 操作栏里的图标
 pub mod act_icon;
 

@@ -55,8 +55,12 @@ jni = "0.22"
 web-time = "1.1"
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Document", "Window", "Element", "HtmlCanvasElement"] }
+web-sys = { version = "0.3", features = ["Document", "Window", "Element", "HtmlCanvasElement", "Navigator", "Clipboard"] }
 log = "0.4"                    # 新增，WebLogger::init 需要
+
+# 桌面端剪贴板读取（“粘贴”按钮）：网页端走 navigator.clipboard，Android 暂不接入
+[target.'cfg(not(any(target_os = "android", target_arch = "wasm32")))'.dependencies]
+arboard = "3"
 
 # release 保留行号表：Android 崩溃栈可用 llvm-addr2line 还原到源码行（体积代价很小）
 [profile.release]

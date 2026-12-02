@@ -5,7 +5,7 @@ use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::gmk3_app::widgets::{
-    MobileTab, custom_rounded_square_button, draw_canvas_labels, draw_tab_icon,
+    MobileTab, draw_canvas_labels, draw_tab_icon,
 };
 use crate::monkey::theme::{Palette, Shape};
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
@@ -39,6 +39,40 @@ enum DragMode {
 struct DragState {
     id: ObjectId,
     mode: DragMode,
+}
+
+/// 内嵌示例文件（名称与文件名一致；网页 / 原生都随二进制分发）。
+const EXAMPLES: &[(&str, &str)] = &[
+    ("conic5p.gmk3", include_str!("../examples/conic5p.gmk3")),
+    ("conic9p.gmk3", include_str!("../examples/conic9p.gmk3")),
+    (
+        "directrix_of_conic.gmk3",
+        include_str!("../examples/directrix_of_conic.gmk3"),
+    ),
+    ("sample.gmk3", include_str!("../examples/sample.gmk3")),
+];
+
+/// gmk3 文本对话框类型。
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DslDialogKind {
+    Import,
+    Export,
+}
+
+/// 导入 / 导出对话框状态。
+struct DslDialogState {
+    kind: DslDialogKind,
+    text: String,
+    error: Option<String>,
+}
+
+/// 把解析诊断拼成多行提示。
+fn format_diagnostics(diags: &[crate::monkey::gmk::Diagnostic]) -> String {
+    diags
+        .iter()
+        .map(|d| format!("第 {} 行第 {} 列：{}", d.line, d.col, d.message))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// 实数字面量的名牌文本：截断（向零）保留 5 位小数、去掉尾随零；
@@ -79,6 +113,8 @@ pub struct Gmk3App {
     drag: Option<DragState>,
     /// 待确认删除的对象
     delete_confirm: Option<ObjectId>,
+    /// gmk3 导入 / 导出对话框（`None` = 关闭）
+    dsl_dialog: Option<DslDialogState>,
     canvas_labels: Vec<CanvasLabel>,
     was_multi_touch: bool,
     mobile_active_tab: Option<MobileTab>,
@@ -137,6 +173,7 @@ impl Gmk3App {
             snap_to_grid: false,
             drag: None,
             delete_confirm: None,
+            dsl_dialog: None,
             canvas_labels: Vec::with_capacity(48),
             was_multi_touch: false,
             mobile_active_tab: None,
@@ -323,14 +360,52 @@ impl Gmk3App {
         });
     }
 
-    /// 2. 右侧最外层：工具切换栏
-    fn draw_tool_switch(&self, ui: &mut egui::Ui) {
+    /// 2. 右侧最外层：工具栏（加载示例 / 导入 / 导出）
+    fn draw_tool_switch(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
         ui.vertical_centered(|ui| {
             ui.label("工具栏");
-            for _ in 1..10 {
-                custom_rounded_square_button(ui);
+        });
+        ui.separator();
+
+        ui.menu_button("加载示例", |ui| {
+            for (name, text) in EXAMPLES {
+                if ui.button(*name).clicked() {
+                    match Monkey::from_dsl(text) {
+                        Ok(m) => {
+                            self.monkey = m;
+                            self.drag = None;
+                            self.delete_confirm = None;
+                        }
+                        // 示例损坏：把文本与错误一起交给导入对话框
+                        Err(diags) => {
+                            self.dsl_dialog = Some(DslDialogState {
+                                kind: DslDialogKind::Import,
+                                text: (*text).to_owned(),
+                                error: Some(format_diagnostics(&diags)),
+                            });
+                        }
+                    }
+                    ui.close();
+                }
             }
         });
+
+        ui.add_space(4.0);
+        if ui.button("导入 gmk3").clicked() {
+            self.dsl_dialog = Some(DslDialogState {
+                kind: DslDialogKind::Import,
+                text: String::new(),
+                error: None,
+            });
+        }
+        if ui.button("导出 gmk3").clicked() {
+            self.dsl_dialog = Some(DslDialogState {
+                kind: DslDialogKind::Export,
+                text: self.monkey.export_dsl(),
+                error: None,
+            });
+        }
     }
 
     /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
@@ -456,6 +531,104 @@ impl Gmk3App {
             self.delete_confirm = None;
         } else if !open {
             self.delete_confirm = None;
+        }
+    }
+
+    /// 导入 / 导出对话框：文本编辑器 + 复制 / 粘贴 / 确定 / 取消。
+    #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
+    fn draw_dsl_dialog(&mut self, ctx: &egui::Context) {
+        // 异步剪贴板结果（网页端）在后续帧到达：追加到编辑器末尾
+        if let Some(text) = crate::gmk3_app::clipboard::take_text() {
+            if let Some(dialog) = self.dsl_dialog.as_mut() {
+                if !dialog.text.is_empty() && !dialog.text.ends_with('\n') {
+                    dialog.text.push('\n');
+                }
+                dialog.text.push_str(&text);
+            }
+        }
+
+        let Some(dialog) = self.dsl_dialog.as_mut() else {
+            return;
+        };
+        let is_import = dialog.kind == DslDialogKind::Import;
+        let mut close = false;
+        let mut copy = false;
+        let mut paste = false;
+        let mut confirm = false;
+
+        egui::Modal::new(egui::Id::new("dsl_dialog_modal")).show(ctx, |ui| {
+            ui.set_width(560.0);
+            ui.heading(if is_import { "导入 gmk3" } else { "导出 gmk3" });
+            ui.label(if is_import {
+                "粘贴或输入 .gmk3 文本，点击「确定」载入。"
+            } else {
+                "当前程序的 .gmk3 文本，可编辑后复制。"
+            });
+            egui::ScrollArea::vertical()
+                .max_height(420.0)
+                .show(ui, |ui| {
+                    ui.add(
+                        egui::TextEdit::multiline(&mut dialog.text)
+                            .id_salt("dsl_dialog_editor")
+                            .code_editor()
+                            .desired_width(f32::INFINITY)
+                            .desired_rows(18),
+                    );
+                });
+            if let Some(err) = &dialog.error {
+                ui.colored_label(ui.visuals().error_fg_color, err);
+            }
+            ui.separator();
+            ui.horizontal(|ui| {
+                if ui.button("复制").clicked() {
+                    copy = true;
+                }
+                if crate::gmk3_app::clipboard::read_supported() && ui.button("粘贴").clicked() {
+                    paste = true;
+                }
+                if ui.button("确定").clicked() {
+                    confirm = true;
+                }
+                if ui.button("取消").clicked() {
+                    close = true;
+                }
+            });
+        });
+
+        if copy {
+            if let Some(dialog) = self.dsl_dialog.as_ref() {
+                ctx.copy_text(dialog.text.clone());
+            }
+        }
+        if paste {
+            crate::gmk3_app::clipboard::request_text(ctx);
+        }
+        if confirm {
+            if is_import {
+                let text = self
+                    .dsl_dialog
+                    .as_ref()
+                    .map(|d| d.text.clone())
+                    .unwrap_or_default();
+                match Monkey::from_dsl(&text) {
+                    Ok(m) => {
+                        self.monkey = m;
+                        self.drag = None;
+                        self.delete_confirm = None;
+                        close = true;
+                    }
+                    Err(diags) => {
+                        if let Some(dialog) = self.dsl_dialog.as_mut() {
+                            dialog.error = Some(format_diagnostics(&diags));
+                        }
+                    }
+                }
+            } else {
+                close = true;
+            }
+        }
+        if close {
+            self.dsl_dialog = None;
         }
     }
 
@@ -1123,7 +1296,8 @@ impl eframe::App for Gmk3App {
 
                 egui::Panel::right("tool_switch")
                     .resizable(false)
-                    .max_size(54.0)
+                    .default_size(112.0)
+                    .max_size(112.0)
                     .show(ui, |ui| self.draw_tool_switch(ui));
 
                 egui::Panel::right("properties_panel")
@@ -1145,6 +1319,8 @@ impl eframe::App for Gmk3App {
 
         // 删除确认弹窗（须在面板之后渲染）
         self.draw_delete_confirm(ui.ctx());
+        // gmk3 导入 / 导出对话框
+        self.draw_dsl_dialog(ui.ctx());
 
         #[cfg(target_os = "android")]
         {
@@ -1172,6 +1348,16 @@ impl eframe::App for Gmk3App {
 #[cfg(test)]
 mod tests {
     use super::format_literal;
+
+    #[test]
+    fn bundled_examples_parse() {
+        for (name, text) in super::EXAMPLES {
+            assert!(
+                crate::monkey::Monkey::from_dsl(text).is_ok(),
+                "内置示例 {name} 解析失败"
+            );
+        }
+    }
 
     #[test]
     fn literal_display_truncates_to_five_decimals() {
