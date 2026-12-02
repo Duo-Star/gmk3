@@ -10,8 +10,8 @@ c0: c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 #ube
 f: dd_rfoci_c c0 #witch
 ctr: d_center_c c0 #sun
 
-pa: d_param_c_f c0 3
-pb: d_param_c_f c0 -1.6
+pa: d_param_c_f c0 3 #forest
+pb: d_param_c_f c0 -1.6 #forest
 
 la: l_polar_d_c pa c0
 lb: l_polar_d_c pb c0
