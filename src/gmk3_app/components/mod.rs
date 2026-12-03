@@ -3,6 +3,7 @@
 
 pub mod chips;
 pub mod color_palette;
+pub mod select;
 pub mod code_editor;
 pub mod colors;
 pub mod checkbox;

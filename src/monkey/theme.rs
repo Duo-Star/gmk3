@@ -133,18 +133,18 @@ impl Palette {
     pub fn chip(self, dark: bool) -> [f32; 4] {
         let c = self.resolve(dark);
         let neutral: [f32; 3] = if dark {
-            [0.055, 0.06, 0.068]
+            [0.118, 0.110, 0.086]
         } else {
-            [0.955, 0.952, 0.95]
+            [0.961, 0.937, 0.863]
         };
         let rgb: [f32; 3] = match self {
             Palette::Atom => {
                 if dark {
-                    // 夜间：比面板略白，形成柔和的灰白名牌
-                    [0.18, 0.185, 0.197]
+                    // 夜间：比面板略亮，形成柔和的暖灰名牌
+                    [0.21, 0.20, 0.17]
                 } else {
                     // 日间：比面板略灰
-                    [0.91, 0.913, 0.92]
+                    [0.92, 0.905, 0.86]
                 }
             }
             _ => {
@@ -490,9 +490,9 @@ mod tests {
         ];
         for dark in [true, false] {
             let neutral: [f32; 3] = if dark {
-                [0.055, 0.06, 0.068]
+                [0.118, 0.110, 0.086]
             } else {
-                [0.955, 0.952, 0.95]
+                [0.961, 0.937, 0.863]
             };
             // Atom：夜间偏白、日间偏灰（相对中性灰，仍可辨识）
             let atom_chip = Palette::Atom.chip(dark);

@@ -170,7 +170,7 @@ pub struct CanvasColors {
 }
 
 impl CanvasColors {
-    /// 夜间主题（默认，与旧版硬编码一致）。
+    /// Atom 夜间（原始黑白画布）。
     pub const DARK: Self = Self {
         background: [0.0, 0.0, 0.0],
         grid_minor: [0.16, 0.16, 0.17, 1.0],
@@ -182,7 +182,7 @@ impl CanvasColors {
         horizon: [1.0, 1.0, 1.0, 1.0],
     };
 
-    /// 日间主题。
+    /// Atom 日间（原始黑白画布）。
     pub const LIGHT: Self = Self {
         background: [0.97, 0.97, 0.98],
         grid_minor: [0.88, 0.88, 0.90, 1.0],
@@ -194,8 +194,41 @@ impl CanvasColors {
         horizon: [1.0, 0.82, 0.45, 1.0],
     };
 
-    /// 按主题取配色。
+    /// Gruvbox 夜间（偏黑黄）。
+    pub const GRUVBOX_DARK: Self = Self {
+        background: [0.094, 0.082, 0.063],
+        grid_minor: [0.19, 0.18, 0.15, 1.0],
+        grid_major: [0.34, 0.32, 0.27, 1.0],
+        axis: [0.75, 0.71, 0.62, 1.0],
+        tick_label: [0.80, 0.76, 0.66, 0.92],
+        axis_name: [0.95, 0.90, 0.78, 0.96],
+        border_gray: 50,
+        horizon: [1.0, 0.92, 0.72, 1.0],
+    };
+
+    /// Gruvbox 日间（偏暖黄）。
+    pub const GRUVBOX_LIGHT: Self = Self {
+        background: [0.96, 0.93, 0.86],
+        grid_minor: [0.87, 0.84, 0.77, 1.0],
+        grid_major: [0.75, 0.71, 0.63, 1.0],
+        axis: [0.38, 0.35, 0.30, 1.0],
+        tick_label: [0.35, 0.32, 0.28, 0.92],
+        axis_name: [0.18, 0.16, 0.13, 0.96],
+        border_gray: 200,
+        horizon: [0.92, 0.72, 0.35, 1.0],
+    };
+
+    /// Atom 家族按亮暗取色。
     pub fn for_theme(dark: bool) -> Self {
         if dark { Self::DARK } else { Self::LIGHT }
+    }
+
+    /// Gruvbox 家族按亮暗取色。
+    pub fn gruvbox(dark: bool) -> Self {
+        if dark {
+            Self::GRUVBOX_DARK
+        } else {
+            Self::GRUVBOX_LIGHT
+        }
     }
 }

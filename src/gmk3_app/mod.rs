@@ -10,6 +10,12 @@ pub mod clipboard;
 // Material 3 风格自定义控件（chips 等）
 pub mod components;
 
+// Gruvbox 主题（仅界面 / 画布中性色）
+pub mod gruvbox;
+
+// 四套应用主题：家族 × 亮暗
+pub mod theme;
+
 // 操作栏里的图标
 pub mod act_icon;
 

@@ -245,8 +245,9 @@ impl Plotter {
 
     /// 按主题切换底图配色（`dark = true` 夜间，`false` 日间）。
     #[inline]
-    pub fn set_theme(&mut self, dark: bool) {
-        self.colors = CanvasColors::for_theme(dark);
+    /// 直接设置画布配色（由应用层按主题家族选择）。
+    pub fn set_colors(&mut self, colors: CanvasColors) {
+        self.colors = colors;
     }
 
     /// 主网格步长（吸附用）：与绘制的网格一致。

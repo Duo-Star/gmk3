@@ -219,9 +219,11 @@ pub struct Gmk3App {
     mobile_last_tab: Option<MobileTab>,
     mobile_sheet_ratio: f32,
     mobile_switch_anim: f32,
-    /// 网页端：已同步给浏览器的暗色状态（`None` = 尚未同步；原生端不需要）
+    /// 当前界面主题（家族 × 亮暗）
+    theme: crate::gmk3_app::theme::Theme,
+    /// 网页端：已同步给浏览器的主题色（`None` = 尚未同步）
     #[cfg(target_arch = "wasm32")]
-    web_dark: Option<bool>,
+    web_color_hex: Option<String>,
     #[cfg(target_os = "android")]
     perf: PerfLog,
     #[cfg(target_os = "android")]
@@ -260,6 +262,14 @@ impl Gmk3App {
         cc.egui_ctx
             .all_styles_mut(|s| s.interaction.resize_grab_radius_side = 10.0);
 
+        // 主题：默认取系统亮暗偏好 → Gruvbox 家族
+        let theme = crate::gmk3_app::theme::Theme::from_system(
+            cc.egui_ctx.global_style().visuals.dark_mode,
+        );
+        theme.apply(&cc.egui_ctx);
+        #[cfg(target_os = "android")]
+        crate::android::sync_system_bars(&cc.egui_ctx);
+
         Self {
             plotter: Plotter::new(),
             monkey,
@@ -278,8 +288,9 @@ impl Gmk3App {
             mobile_last_tab: None,
             mobile_sheet_ratio: 0.3,
             mobile_switch_anim: 1.0,
+            theme,
             #[cfg(target_arch = "wasm32")]
-            web_dark: None,
+            web_color_hex: None,
             #[cfg(target_os = "android")]
             perf: PerfLog {
                 t0: Instant::now(),
@@ -301,23 +312,34 @@ impl Gmk3App {
         };
     }
 
-    /// 网页端：应用主题（日/夜）变化时同步浏览器 `<meta name="theme-color">`，
-    /// 决定地址栏 / 标签栏 / 移动端状态栏的填充色。原生端不调用。
+    /// 网页端：主题色变化时同步浏览器 `<meta name="theme-color">`
+    /// （按实际面板色比较，四套主题都能正确同步）。
     #[cfg(target_arch = "wasm32")]
-    fn sync_web_theme_color(&mut self, ui: &egui::Ui) {
-        let dark = ui.visuals().dark_mode;
-        if self.web_dark == Some(dark) {
+    fn sync_web_theme_color(&mut self, ctx: &egui::Context) {
+        let c = ctx.global_style().visuals.panel_fill;
+        let hex = format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b());
+        if self.web_color_hex.as_deref() == Some(hex.as_str()) {
             return;
         }
-        self.web_dark = Some(dark);
-        let c = ui.visuals().panel_fill;
-        let hex = format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b());
         if let Some(meta) = web_sys::window()
             .and_then(|w| w.document())
             .and_then(|d| d.get_element_by_id("theme-color-meta"))
         {
-            let _ = meta.set_attribute("content", &hex);
+            if meta.set_attribute("content", &hex).is_ok() {
+                self.web_color_hex = Some(hex);
+            }
         }
+    }
+
+    /// 切换应用主题：应用视觉，并同步系统栏（Android）。
+    fn set_theme(&mut self, ctx: &egui::Context, theme: crate::gmk3_app::theme::Theme) {
+        if self.theme == theme {
+            return;
+        }
+        self.theme = theme;
+        theme.apply(ctx);
+        #[cfg(target_os = "android")]
+        crate::android::sync_system_bars(ctx);
     }
 
     /// NDC → 世界仿射坐标（`h_inv` 变换）。
@@ -436,17 +458,6 @@ impl Gmk3App {
     fn draw_top_bar(&self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.label("gmk3 2026.11.27 duo");
-            if ui.button("切换主题喵").clicked() {
-                let is_dark = ui.visuals().dark_mode;
-                if is_dark {
-                    ui.ctx().set_visuals(egui::Visuals::light());
-                } else {
-                    ui.ctx().set_visuals(egui::Visuals::dark());
-                }
-                // Android：系统栏配色跟着应用主题走（仅切换瞬间一次调用）
-                #[cfg(target_os = "android")]
-                crate::android::sync_system_bars(ui.ctx());
-            }
         });
     }
 
@@ -524,6 +535,24 @@ impl Gmk3App {
             self.draw_selected_properties(ui, id);
         } else {
             self.draw_canvas_properties(ui);
+        }
+
+        // 主题（应用级设置，始终可见）
+        ui.separator();
+        ui.label("主题");
+        let labels: Vec<&str> = crate::gmk3_app::theme::Theme::ALL
+            .iter()
+            .map(|t| t.label())
+            .collect();
+        let width = ui.available_width().clamp(90.0, 240.0);
+        if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
+            self.theme.label(),
+            labels.as_slice(),
+        )
+        .width(width)
+        .show(ui)
+        {
+            self.set_theme(ui.ctx(), crate::gmk3_app::theme::Theme::ALL[i]);
         }
     }
 
@@ -1379,8 +1408,8 @@ impl Gmk3App {
         // 每帧全量解算已提前到 `ui()` 开头；但拖动 / 编辑会在本帧内清空解算缓存
         // （`set_args` 使缓存失效），故绘制前必须再解算一次，否则拖动帧会整屏消失。
         let dark = ui.visuals().dark_mode;
-        // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题
-        self.plotter.set_theme(dark);
+        // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题家族与亮暗
+        self.plotter.set_colors(self.theme.canvas_colors());
         let t = self.time_sec;
         let monkey = &mut self.monkey;
         #[cfg(target_os = "android")]
@@ -1448,12 +1477,15 @@ impl eframe::App for Gmk3App {
             log::info!("gmk3-cjk: 中文字形覆盖检查: {ok}");
         }
 
+        // 应用当前主题（系统主题变化或被外部重置时自动重套）
+        self.theme.apply(ui.ctx());
+
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.time_sec
         self.advance_time();
 
         // 网页端：把当前主题同步到浏览器状态栏颜色（原生端不适用）
         #[cfg(target_arch = "wasm32")]
-        self.sync_web_theme_color(ui);
+        self.sync_web_theme_color(ui.ctx());
 
         // 每帧全量解算提前到面板之前：对象列表 / 属性栏的 telescope 示意图
         // 需要当帧新鲜的解算缓存（画布绘制直接复用）
