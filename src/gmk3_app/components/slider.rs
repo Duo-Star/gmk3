@@ -1,14 +1,17 @@
 // src/gmk3_app/components/slider.rs
 //! Material 2 风格 Slider：细轨道 + 圆形滑块 + 状态层与按压阴影。
 //!
-//! 轨道宽度在实例化时指定（不占满整行）；可选标签与数值显示在轨道右侧。
+//! - 轨道宽度在实例化时指定（不占满整行）；
+//! - 可选「基准点」：拖到附近会吸附，并在轨道内用小珠标记（已划过为浅主题色，
+//!   未划过为更深的未激活色）；
+//! - 右侧数值框可直接编辑（拖动 / 点击键入）。
 
 use std::ops::RangeInclusive;
 
 use eframe::egui;
 use egui::{Align2, Color32, CursorIcon, FontId, Response, Sense, Stroke, Ui, pos2, vec2};
 
-use super::colors::{STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha};
+use super::colors::{STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, mix, palette, with_alpha};
 
 /// 行高（pt）。
 const HEIGHT: f32 = 24.0;
@@ -17,7 +20,13 @@ const TRACK: f32 = 4.0;
 /// 滑块半径（M2 圆形 thumb）。
 const THUMB: f32 = 7.0;
 /// 轨道与标签的间距。
-const GAP: f32 = 10.0;
+const GAP: f32 = 8.0;
+/// 右侧数值框宽度。
+const VALUE_W: f32 = 52.0;
+/// 数值框与标签的间距。
+const VALUE_GAP: f32 = 4.0;
+/// 基准点吸附半径（屏幕像素）。
+const SNAP_PX: f32 = 6.0;
 
 /// Material 2 风格 Slider。
 pub struct M3Slider<'a> {
@@ -26,6 +35,7 @@ pub struct M3Slider<'a> {
     width: f32,
     label: Option<&'a str>,
     show_value: bool,
+    snap: Option<f32>,
     id_salt: &'a str,
 }
 
@@ -37,11 +47,12 @@ impl<'a> M3Slider<'a> {
             width: 140.0,
             label: None,
             show_value: true,
+            snap: None,
             id_salt: "m3_slider",
         }
     }
 
-    /// 轨道宽度（不含标签），默认 140。
+    /// 轨道宽度（不含右侧标签 / 数值框），默认 140。
     pub fn width(mut self, width: f32) -> Self {
         self.width = width.max(60.0);
         self
@@ -53,9 +64,15 @@ impl<'a> M3Slider<'a> {
         self
     }
 
-    /// 是否在标签后显示当前数值（默认显示）。
+    /// 是否显示可编辑的数值框（默认显示）。
     pub fn show_value(mut self, show: bool) -> Self {
         self.show_value = show;
+        self
+    }
+
+    /// 基准点：拖到附近吸附，并在轨道内加小珠标记。
+    pub fn snap_to(mut self, value: f32) -> Self {
+        self.snap = Some(value);
         self
     }
 
@@ -66,33 +83,35 @@ impl<'a> M3Slider<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> Response {
+        let Self {
+            value,
+            range,
+            width,
+            label,
+            show_value,
+            snap,
+            id_salt,
+        } = self;
         let pal = palette(ui.visuals().dark_mode);
         let font = FontId::proportional(13.0);
+        let (min, max) = (*range.start(), *range.end());
+        let span = (max - min).max(f32::EPSILON);
 
-        let value_text = if self.show_value {
-            format_trimmed(*self.value)
-        } else {
-            String::new()
-        };
-        let label_w = self
-            .label
-            .map(|l| ui.painter().layout_no_wrap(l.to_owned(), font.clone(), Color32::WHITE).size().x)
+        let label_w = label
+            .map(|l| {
+                ui.painter()
+                    .layout_no_wrap(l.to_owned(), font.clone(), Color32::WHITE)
+                    .size()
+                    .x
+            })
             .unwrap_or(0.0);
-        let value_w = if self.show_value {
-            ui.painter()
-                .layout_no_wrap(value_text.clone(), font.clone(), Color32::WHITE)
-                .size()
-                .x
-        } else {
-            0.0
-        };
-        let trailing = if self.label.is_some() || self.show_value {
-            GAP + label_w + if self.show_value { 6.0 + value_w } else { 0.0 }
-        } else {
-            0.0
-        };
-        let (rect, _) =
-            ui.allocate_exact_size(vec2(self.width + trailing, HEIGHT), Sense::hover());
+        let trailing = (if label.is_some() { GAP + label_w } else { 0.0 })
+            + if show_value {
+                VALUE_GAP + VALUE_W
+            } else {
+                0.0
+            };
+        let (rect, _) = ui.allocate_exact_size(vec2(width + trailing, HEIGHT), Sense::hover());
         if !ui.is_rect_visible(rect) {
             return ui.allocate_response(egui::Vec2::ZERO, Sense::hover());
         }
@@ -100,38 +119,45 @@ impl<'a> M3Slider<'a> {
         // 轨道命中区（整行高，便于抓取）
         let track_hit = egui::Rect::from_min_max(
             pos2(rect.left(), rect.top()),
-            pos2(rect.left() + self.width, rect.bottom()),
+            pos2(rect.left() + width, rect.bottom()),
         );
-        let id = ui
-            .scope_id()
-            .with((self.id_salt, self.label.unwrap_or_default()));
+        let id = ui.scope_id().with((id_salt, label.unwrap_or_default()));
         let mut response = ui.interact(track_hit, id, Sense::click_and_drag());
         let enabled = ui.is_enabled();
 
-        let (min, max) = (*self.range.start(), *self.range.end());
-        let span = (max - min).max(f32::EPSILON);
+        // 拖动 / 点击改值（带基准点吸附）
         if enabled && (response.dragged() || response.clicked()) {
             if let Some(pos) = response.interact_pointer_pos() {
                 let t = ((pos.x - track_hit.left()) / track_hit.width()).clamp(0.0, 1.0);
-                let new = (min + t * span).clamp(min, max);
-                if (new - *self.value).abs() > f32::EPSILON {
-                    *self.value = new;
+                let mut new = (min + t * span).clamp(min, max);
+                if let Some(s) = snap {
+                    let eps = span * SNAP_PX / width;
+                    if (new - s).abs() <= eps {
+                        new = s;
+                    }
+                }
+                if (new - *value).abs() > f32::EPSILON {
+                    *value = new;
                     response.mark_changed();
                 }
             }
         }
 
-        let t = ((*self.value - min) / span).clamp(0.0, 1.0);
+        let t = ((*value - min) / span).clamp(0.0, 1.0);
         let track_rect = egui::Rect::from_center_size(
-            pos2(rect.left() + self.width * 0.5, rect.center().y),
-            vec2(self.width, TRACK),
+            pos2(rect.left() + width * 0.5, rect.center().y),
+            vec2(width, TRACK),
         );
         let thumb_center = pos2(track_rect.left() + t * track_rect.width(), track_rect.center().y);
         let hovered = response.hovered();
         let pressed = response.is_pointer_button_down_on();
 
+        let active = if enabled {
+            pal.primary
+        } else {
+            with_alpha(pal.on_surface, 0.38)
+        };
         let painter = ui.painter();
-        let active = if enabled { pal.primary } else { with_alpha(pal.on_surface, 0.38) };
 
         // 轨道：未填充段 + 已填充段
         painter.rect_filled(
@@ -149,6 +175,18 @@ impl<'a> M3Slider<'a> {
                 egui::CornerRadius::same(2),
                 active,
             );
+        }
+
+        // 基准点小珠：已划过用浅主题色，未划过用更深的未激活色
+        if let Some(s) = snap {
+            let st = ((s - min) / span).clamp(0.0, 1.0);
+            let sx = track_rect.left() + st * track_rect.width();
+            let bead = if *value >= s {
+                mix(active, Color32::WHITE, 0.55)
+            } else {
+                with_alpha(pal.on_surface_variant, 0.8)
+            };
+            painter.circle_filled(pos2(sx, track_rect.center().y), 1.5, bead);
         }
 
         // 状态层（悬停 8% / 按下 10%）
@@ -182,27 +220,54 @@ impl<'a> M3Slider<'a> {
         // 滑块
         painter.circle_filled(thumb_center, THUMB, active);
         if enabled {
-            painter.circle_stroke(thumb_center, THUMB, Stroke::new(0.5, with_alpha(Color32::WHITE, 0.25)));
+            painter.circle_stroke(
+                thumb_center,
+                THUMB,
+                Stroke::new(0.5, with_alpha(Color32::WHITE, 0.25)),
+            );
         }
 
-        // 标签与数值
+        // 标签
         let mut x = track_rect.right() + GAP;
-        if let Some(label) = self.label {
+        if let Some(label) = label {
             let color = if enabled {
                 pal.on_surface
             } else {
                 with_alpha(pal.on_surface, 0.38)
             };
-            painter.text(pos2(x, rect.center().y), Align2::LEFT_CENTER, label, font.clone(), color);
-            x += label_w + 6.0;
-        }
-        if self.show_value {
             painter.text(
                 pos2(x, rect.center().y),
                 Align2::LEFT_CENTER,
-                value_text,
-                font,
-                if enabled { active } else { with_alpha(active, 0.5) },
+                label,
+                font.clone(),
+                color,
+            );
+            x += label_w + VALUE_GAP;
+        }
+
+        // 可编辑数值框：直接复用 M3DragValue（透明底 + 主题色文字 + 底边细线）
+        if show_value {
+            let value_rect = egui::Rect::from_center_size(
+                pos2(x + VALUE_W * 0.5, rect.center().y),
+                vec2(VALUE_W, HEIGHT),
+            );
+            let mut tmp = f64::from(*value);
+            let minf = f64::from(min);
+            let maxf = f64::from(max);
+            ui.scope_builder(
+                egui::UiBuilder::new()
+                    .max_rect(value_rect)
+                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                |ui| {
+                    let r = super::drag_value::M3DragValue::new(&mut tmp)
+                        .speed(0.01)
+                        .range(minf..=maxf)
+                        .show(ui);
+                    if r.changed() {
+                        *value = tmp as f32;
+                        response.mark_changed();
+                    }
+                },
             );
         }
 
@@ -211,17 +276,6 @@ impl<'a> M3Slider<'a> {
         } else {
             response
         }
-    }
-}
-
-/// 数值显示：两位小数并去掉尾随零。
-fn format_trimmed(v: f32) -> String {
-    let s = format!("{v:.2}");
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s.is_empty() || s == "-0" {
-        "0".to_owned()
-    } else {
-        s.to_owned()
     }
 }
 
@@ -241,8 +295,9 @@ mod tests {
         let out = ctx.run_ui(Default::default(), |ui| {
             eframe::egui::CentralPanel::default().show(ui, |ui| {
                 let resp = M3Slider::new(&mut value, 0.75..=3.0)
-                    .width(150.0)
+                    .width(96.0)
                     .label("粗细")
+                    .snap_to(1.0)
                     .show(ui);
                 assert!(resp.rect.width() > 0.0 && resp.rect.height() > 0.0);
             });

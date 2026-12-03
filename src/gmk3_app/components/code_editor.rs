@@ -20,7 +20,7 @@ use eframe::egui;
 use egui::text::LayoutJob;
 use egui::{Color32, FontId, Response, TextBuffer, TextFormat, Ui};
 
-use super::colors::method_name_color;
+use super::colors::{method_name_color, palette_color};
 use crate::monkey::Monkey;
 use crate::monkey::theme::{Palette, Shape};
 
@@ -44,12 +44,6 @@ fn number_color() -> Color32 {
     NUMBER_DARK
 }
 
-/// 编辑器固定使用夜间色板（不随应用主题变化）。
-fn palette_color(p: Palette) -> Color32 {
-    let c = p.resolve(true);
-    let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
-    Color32::from_rgb(f(c[0]), f(c[1]), f(c[2]))
-}
 
 /// 名字 → 颜色 的高亮缓存（由 Monkey 解析结果生成）。
 #[derive(Default)]
@@ -82,10 +76,10 @@ impl HighlightCache {
 fn name_colors(monkey: &Monkey) -> HashMap<String, Color32> {
     let mut map = HashMap::with_capacity(monkey.len() + crate::monkey::CONSTANTS.len());
     for (name, _) in crate::monkey::CONSTANTS {
-        map.insert(name.to_owned(), palette_color(Palette::Atom));
+        map.insert(name.to_owned(), palette_color(Palette::Atom, true));
     }
     for stmt in monkey.stmts() {
-        map.insert(stmt.name.clone(), palette_color(stmt.style.color));
+        map.insert(stmt.name.clone(), palette_color(stmt.style.color, true));
     }
     map
 }
@@ -280,7 +274,7 @@ fn highlight_code(
 /// `#` 之后的属性词：色板词用其颜色，形状 / 开关词用灰，数字用实数色。
 fn attr_color(word: &str, gray: Color32, number: Color32, neutral: Color32) -> Color32 {
     if let Some(p) = Palette::from_token(word) {
-        palette_color(p)
+        palette_color(p, true)
     } else if Shape::from_token(word).is_some()
         || matches!(
             word,
@@ -332,7 +326,7 @@ mod tests {
         let text = "a: d_xy_f_f 1 2 # ube\nb: l_join_d_d a a\n";
         let mut cache = HighlightCache::default();
         cache.sync(text);
-        let ube = palette_color(Palette::Ube);
+        let ube = palette_color(Palette::Ube, true);
         assert_eq!(cache.colors().get("a"), Some(&ube));
         let job = highlight_job(text, cache.colors());
         // 第二行的参数 a 也应染成对象色

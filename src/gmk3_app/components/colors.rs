@@ -149,6 +149,20 @@ pub fn method_name_color(dark: bool) -> Color32 {
     }
 }
 
+/// 画布色板 → UI 用 `Color32`（与对象绘制同源）。
+pub fn palette_color(p: crate::monkey::theme::Palette, dark: bool) -> Color32 {
+    let c = p.resolve(dark);
+    let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+    Color32::from_rgb(f(c[0]), f(c[1]), f(c[2]))
+}
+
+/// 画布色板 → UI 内容色（`Palette::content`，与该色块上的文字 / 图案同源）。
+pub fn palette_content(p: crate::monkey::theme::Palette, dark: bool) -> Color32 {
+    let c = p.content(dark);
+    let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+    Color32::from_rgb(f(c[0]), f(c[1]), f(c[2]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

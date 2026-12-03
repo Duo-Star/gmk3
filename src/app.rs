@@ -4,9 +4,7 @@ use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
-use crate::gmk3_app::widgets::{
-    MobileTab, draw_canvas_labels, draw_tab_icon,
-};
+use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
 use crate::monkey::theme::{Palette, Shape};
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
 use crate::pakoo_forest::geo::Dot;
@@ -88,6 +86,26 @@ fn format_diagnostics(diags: &[crate::monkey::gmk::Diagnostic]) -> String {
         .join("\n")
 }
 
+/// 删除弹窗里的对象名标签（M3 破坏性容器色）。
+fn delete_tag(ui: &mut egui::Ui, text: &str, pal: &crate::gmk3_app::components::colors::M3Colors) {
+    let font = egui::FontId::proportional(12.0);
+    let w = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), font.clone(), egui::Color32::WHITE)
+        .size()
+        .x;
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(w + 14.0, 22.0), egui::Sense::hover());
+    ui.painter()
+        .rect_filled(rect, egui::CornerRadius::same(6), pal.error_container);
+    ui.painter().text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        text,
+        font,
+        pal.on_error_container,
+    );
+}
+
 /// 对话框按钮产生的动作。
 #[derive(Default)]
 struct DialogFlags {
@@ -105,7 +123,11 @@ fn dsl_dialog_content(
     editor_h: f32,
     flags: &mut DialogFlags,
 ) {
-    ui.heading(if is_import { "导入 gmk3" } else { "导出 gmk3" });
+    ui.heading(if is_import {
+        "导入 gmk3"
+    } else {
+        "导出 gmk3"
+    });
     ui.label(if is_import {
         "粘贴或输入 .gmk3 文本，点击「确定」载入。"
     } else {
@@ -390,12 +412,10 @@ impl Gmk3App {
                 let target = Dot::from_affine_f64(wx, wy);
                 let t = match self.monkey.value_of(ref_id) {
                     Some(GeoObject::Line(l)) => l.param_of(&target),
-                    Some(GeoObject::Conic(c)) => {
-                        match c.nearest_param(&target, 1e-12) {
-                            Some(t) => t,
-                            None => return,
-                        }
-                    }
+                    Some(GeoObject::Conic(c)) => match c.nearest_param(&target, 1e-12) {
+                        Some(t) => t,
+                        None => return,
+                    },
                     _ => return,
                 };
                 if !t.is_finite() {
@@ -528,25 +548,41 @@ impl Gmk3App {
         }
 
         let mut s = style;
-        // 颜色
-        egui::ComboBox::from_id_salt("obj_color")
-            .selected_text(s.color.token())
-            .show_ui(ui, |ui| {
-                for p in [
-                    Palette::Atom,
-                    Palette::Red,
-                    Palette::Sun,
-                    Palette::Amber,
-                    Palette::Ube,
-                    Palette::Cyan,
-                    Palette::Forest,
-                    Palette::Navy,
-                    Palette::Sky,
-                    Palette::Witch,
-                ] {
-                    ui.selectable_value(&mut s.color, p, p.token());
-                }
-            });
+        // 颜色（Material 色板）
+        {
+            use crate::gmk3_app::components::color_palette::ColorPalette;
+            use crate::gmk3_app::components::colors::{palette_color, palette_content};
+            const PALETTE_ALL: [Palette; 10] = [
+                Palette::Atom,
+                Palette::Red,
+                Palette::Sun,
+                Palette::Amber,
+                Palette::Ube,
+                Palette::Cyan,
+                Palette::Forest,
+                Palette::Navy,
+                Palette::Sky,
+                Palette::Witch,
+            ];
+            ui.label("颜色");
+            let names: Vec<&str> = PALETTE_ALL.iter().map(|p| p.token()).collect();
+            let dark = ui.visuals().dark_mode;
+            let colors: Vec<Color32> = PALETTE_ALL
+                .iter()
+                .map(|p| palette_color(*p, dark))
+                .collect();
+            let contents: Vec<Color32> = PALETTE_ALL
+                .iter()
+                .map(|p| palette_content(*p, dark))
+                .collect();
+            let selected = PALETTE_ALL.iter().position(|p| *p == s.color);
+            if let Some(i) = ColorPalette::new(&names, &colors, selected)
+                .contents(&contents)
+                .show(ui)
+            {
+                s.color = PALETTE_ALL[i];
+            }
+        }
         // 形状
         egui::ComboBox::from_id_salt("obj_shape")
             .selected_text(s.shape.token())
@@ -556,9 +592,10 @@ impl Gmk3App {
                 }
             });
         // 粗细
-        crate::gmk3_app::components::slider::M3Slider::new(&mut s.width, 0.75..=3.0)
-            .width(150.0)
+        crate::gmk3_app::components::slider::M3Slider::new(&mut s.width, 0.75..=2.0)
+            .width(96.0)
             .label("粗细")
+            .snap_to(1.0)
             .show(ui);
         // 复选框
         crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.visible, "显示");
@@ -589,8 +626,8 @@ impl Gmk3App {
         }
     }
 
-    /// 删除确认弹窗：列出将一并删除的对象；无后依赖时提示只删自己。
-    #[allow(deprecated)] // egui::Id::new：稳定 ID 用于 Modal，0.37 起推荐 IdSalt，此处顶层用固定字符串最直观
+    /// 删除确认弹窗（Material 风格）：圆角表面、破坏性配色标签、Chips 按钮。
+    #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
     fn draw_delete_confirm(&mut self, ctx: &egui::Context) {
         let Some(id) = self.delete_confirm else {
             return;
@@ -598,28 +635,78 @@ impl Gmk3App {
         let preview = self.monkey.remove_preview(id).unwrap_or_default();
         let mut open = true;
         let mut confirmed = false;
-        egui::Modal::new(egui::Id::new("delete_confirm_modal")).show(ctx, |ui| {
-            ui.set_width(300.0);
-            ui.heading("确认删除");
-            if preview.len() <= 1 {
-                ui.label("没有后依赖，只会删除自己");
-            } else {
-                ui.label("将一并删除以下对象：");
-                for name in &preview {
-                    ui.label(format!("· {name}"));
-                }
-            }
-            ui.separator();
-            ui.horizontal(|ui| {
-                if ui.button("取消").clicked() {
-                    open = false;
-                }
-                if ui.button("删除").clicked() {
-                    confirmed = true;
-                    open = false;
-                }
+
+        let dark = ctx.global_style().visuals.dark_mode;
+        let pal = crate::gmk3_app::components::colors::palette(dark);
+        let frame = egui::Frame::new()
+            .fill(pal.surface)
+            .inner_margin(egui::Margin::symmetric(20, 18))
+            .corner_radius(egui::CornerRadius::same(16))
+            .stroke(egui::Stroke::new(
+                1.0,
+                crate::gmk3_app::components::colors::with_alpha(pal.outline_variant, 0.6),
+            ))
+            .shadow(egui::epaint::Shadow {
+                offset: [0, 10],
+                blur: 30,
+                spread: 0,
+                color: egui::Color32::from_black_alpha(80),
             });
-        });
+
+        egui::Modal::new(egui::Id::new("delete_confirm_modal"))
+            .frame(frame)
+            .show(ctx, |ui| {
+                ui.set_width(340.0);
+                ui.label(
+                    egui::RichText::new("删除对象？")
+                        .size(20.0)
+                        .strong()
+                        .color(pal.on_surface),
+                );
+                ui.add_space(4.0);
+                if preview.len() <= 1 {
+                    ui.label(
+                        egui::RichText::new("只删除自身，没有依赖对象。")
+                            .color(pal.on_surface_variant),
+                    );
+                } else {
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "将一并删除 {} 个对象（含依赖）：",
+                            preview.len()
+                        ))
+                        .color(pal.on_surface_variant),
+                    );
+                    ui.add_space(6.0);
+                    egui::ScrollArea::vertical()
+                        .max_height(180.0)
+                        .show(ui, |ui| {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                                for name in &preview {
+                                    delete_tag(ui, name, pal);
+                                }
+                            });
+                        });
+                }
+                ui.add_space(16.0);
+                ui.horizontal(|ui| {
+                    use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+                    if Chip::new("取消").show(ui).clicked() {
+                        open = false;
+                    }
+                    if Chip::new("删除")
+                        .style(ChipStyle::Filled)
+                        .color(pal.error)
+                        .show(ui)
+                        .clicked()
+                    {
+                        confirmed = true;
+                        open = false;
+                    }
+                });
+            });
+
         if confirmed {
             let _ = self.monkey.remove(id);
             self.monkey.select_none();
@@ -743,9 +830,21 @@ impl Gmk3App {
                     ui.selectable_value(&mut self.plotter.grid_mode, mode, name);
                 }
             });
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.plotter.show_axes, "显示坐标轴");
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.plotter.show_tick_labels, "显示刻度文字");
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.plotter.show_horizon, "显示灭线");
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut self.plotter.show_axes,
+            "显示坐标轴",
+        );
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut self.plotter.show_tick_labels,
+            "显示刻度文字",
+        );
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut self.plotter.show_horizon,
+            "显示灭线",
+        );
         ui.separator();
 
         // ---- 交互 ----
@@ -765,12 +864,13 @@ impl Gmk3App {
                 .show(ui, |ui| {
                     for row in 0..3 {
                         for col in 0..3 {
-                            let response = crate::gmk3_app::components::drag_value::M3DragValue::new(
-                                &mut camera.proj_matrix.m[row][col],
-                            )
-                            .speed(0.005)
-                            .range(-100.0..=100.0)
-                            .show(ui);
+                            let response =
+                                crate::gmk3_app::components::drag_value::M3DragValue::new(
+                                    &mut camera.proj_matrix.m[row][col],
+                                )
+                                .speed(0.005)
+                                .range(-100.0..=100.0)
+                                .show(ui);
                             changed |= response.changed();
                         }
                         ui.end_row();
@@ -864,7 +964,11 @@ impl Gmk3App {
                         let label_color = ui.visuals().text_color();
                         let method_color =
                             crate::gmk3_app::components::colors::method_name_color(dark);
-                        ui.label(egui::RichText::new(":").color(label_color).size(NAME_FONT_SIZE));
+                        ui.label(
+                            egui::RichText::new(":")
+                                .color(label_color)
+                                .size(NAME_FONT_SIZE),
+                        );
                         ui.label(
                             egui::RichText::new(method_zh)
                                 .color(method_color)
@@ -897,7 +1001,11 @@ impl Gmk3App {
 
     /// 生成某对象的 telescope 内容（名字 / 类型 / 解算值 / 配色 / 选中态）。
     /// 内置常量无绘图属性，用 `Atom` 配色。
-    fn telescope_spec(&self, id: ObjectId, dark: bool) -> crate::gmk3_app::telescope::TelescopeSpec<'_> {
+    fn telescope_spec(
+        &self,
+        id: ObjectId,
+        dark: bool,
+    ) -> crate::gmk3_app::telescope::TelescopeSpec<'_> {
         crate::gmk3_app::telescope::TelescopeSpec {
             name: self.monkey.name_of(id),
             kind: self.monkey.kind_of(id).unwrap_or(GeoKind::Dot),
@@ -1452,7 +1560,7 @@ impl eframe::App for Gmk3App {
 
 #[cfg(test)]
 mod tests {
-    use super::{format_literal, DslDialogKind, DslDialogState, DialogFlags};
+    use super::{DialogFlags, DslDialogKind, DslDialogState, format_literal};
 
     #[test]
     fn dsl_dialog_content_renders_headless() {
