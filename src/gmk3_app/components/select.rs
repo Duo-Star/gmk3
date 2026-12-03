@@ -78,15 +78,16 @@ impl<'a> M3Select<'a> {
         // 弹层：灰色阴影 + 圆角表面
         let inner_w = self.width - 12.0;
         let frame = egui::Frame::new()
-            .fill(pal.surface_container_low)
+            // 与整体界面背景一致
+            .fill(ui.visuals().panel_fill)
             .inner_margin(egui::Margin::symmetric(6, 6))
             .corner_radius(CornerRadius::same(10))
             .stroke(Stroke::new(1.0, with_alpha(pal.outline_variant, 0.7)))
             .shadow(egui::epaint::Shadow {
-                offset: [0, 6],
-                blur: 18,
+                offset: [0, 4],
+                blur: 12,
                 spread: 0,
-                color: Color32::from_rgba_unmultiplied(96, 96, 96, 72),
+                color: Color32::from_rgba_unmultiplied(96, 96, 96, 45),
             });
 
         let mut clicked = None;

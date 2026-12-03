@@ -16,6 +16,9 @@ pub mod gruvbox;
 // 四套应用主题：家族 × 亮暗
 pub mod theme;
 
+// 内嵌字体（Jost，拉丁）
+pub mod fonts;
+
 // 操作栏里的图标
 pub mod act_icon;
 

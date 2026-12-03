@@ -232,6 +232,9 @@ pub struct Gmk3App {
 
 impl Gmk3App {
     pub fn new(cc: &eframe::CreationContext<'_>, monkey: Monkey) -> Self {
+        // 内嵌字体：Jost（拉丁字符 / 数字 / 常用符号）
+        crate::gmk3_app::fonts::install(&cc.egui_ctx);
+
         #[cfg(target_os = "android")]
         {
             if let Some(rs) = cc.wgpu_render_state.as_ref() {
@@ -469,7 +472,7 @@ impl Gmk3App {
 
     /// 2. 右侧最外层：工具栏（加载示例 / 导入 / 导出）
     fn draw_tool_switch(&mut self, ui: &mut egui::Ui) {
-        use crate::gmk3_app::components::chips::{self, Chip, ChipStyle};
+        use crate::gmk3_app::components::chips;
 
         ui.add_space(4.0);
         ui.vertical_centered(|ui| {
@@ -477,32 +480,32 @@ impl Gmk3App {
         });
         ui.separator();
 
-        let menu = Chip::new("加载示例")
-            .trailing("▾")
-            .style(ChipStyle::Tonal)
-            .show(ui);
-        egui::Popup::menu(&menu).show(|ui| {
-            for (name, text) in EXAMPLES {
-                if ui.button(*name).clicked() {
-                    match Monkey::from_dsl(text) {
-                        Ok(m) => {
-                            self.monkey = m;
-                            self.drag = None;
-                            self.delete_confirm = None;
-                        }
-                        // 示例损坏：把文本与错误一起交给导入对话框
-                        Err(diags) => {
-                            self.dsl_dialog = Some(DslDialogState::new(
-                                DslDialogKind::Import,
-                                (*text).to_owned(),
-                                Some(format_diagnostics(&diags)),
-                            ));
-                        }
+        {
+            let names: Vec<&str> = EXAMPLES.iter().map(|(name, _)| *name).collect();
+            let width = ui.available_width().clamp(90.0, 200.0);
+            if let Some(i) =
+                crate::gmk3_app::components::select::M3Select::new("加载示例", names.as_slice())
+                    .width(width)
+                    .show(ui)
+            {
+                let (_, text) = EXAMPLES[i];
+                match Monkey::from_dsl(text) {
+                    Ok(m) => {
+                        self.monkey = m;
+                        self.drag = None;
+                        self.delete_confirm = None;
                     }
-                    ui.close();
+                    // 示例损坏：把文本与错误一起交给导入对话框
+                    Err(diags) => {
+                        self.dsl_dialog = Some(DslDialogState::new(
+                            DslDialogKind::Import,
+                            text.to_owned(),
+                            Some(format_diagnostics(&diags)),
+                        ));
+                    }
                 }
             }
-        });
+        }
 
         ui.add_space(4.0);
         if chips::tonal(ui, "导入 gmk3").clicked() {
@@ -535,24 +538,6 @@ impl Gmk3App {
             self.draw_selected_properties(ui, id);
         } else {
             self.draw_canvas_properties(ui);
-        }
-
-        // 主题（应用级设置，始终可见）
-        ui.separator();
-        ui.label("主题");
-        let labels: Vec<&str> = crate::gmk3_app::theme::Theme::ALL
-            .iter()
-            .map(|t| t.label())
-            .collect();
-        let width = ui.available_width().clamp(90.0, 240.0);
-        if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-            self.theme.label(),
-            labels.as_slice(),
-        )
-        .width(width)
-        .show(ui)
-        {
-            self.set_theme(ui.ctx(), crate::gmk3_app::theme::Theme::ALL[i]);
         }
     }
 
@@ -613,14 +598,22 @@ impl Gmk3App {
                 s.color = PALETTE_ALL[i];
             }
         }
-        // 形状
-        egui::ComboBox::from_id_salt("obj_shape")
-            .selected_text(s.shape.token())
-            .show_ui(ui, |ui| {
-                for sh in [Shape::Solid, Shape::Dashed, Shape::Dotted, Shape::Hollow] {
-                    ui.selectable_value(&mut s.shape, sh, sh.token());
-                }
-            });
+        // 线型
+        ui.label("线型");
+        {
+            let shapes = [Shape::Solid, Shape::Dashed, Shape::Dotted, Shape::Hollow];
+            let names: Vec<&str> = shapes.iter().map(|sh| sh.token()).collect();
+            let width = ui.available_width().clamp(90.0, 170.0);
+            if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
+                s.shape.token(),
+                names.as_slice(),
+            )
+            .width(width)
+            .show(ui)
+            {
+                s.shape = shapes[i];
+            }
+        }
         // 粗细
         crate::gmk3_app::components::slider::M3Slider::new(&mut s.width, 0.75..=2.0)
             .width(96.0)
@@ -771,16 +764,10 @@ impl Gmk3App {
 
         if portrait {
             let sheet_h = screen.height() * 0.55;
-            // 背景遮罩：吞掉弹层外的点击
-            egui::Area::new(egui::Id::new("dsl_sheet_backdrop"))
-                .order(egui::Order::Foreground)
-                .fixed_pos(screen.min)
-                .show(ctx, |ui| {
-                    let (rect, _) =
-                        ui.allocate_exact_size(screen.size(), egui::Sense::click_and_drag());
-                    ui.painter()
-                        .rect_filled(rect, 0.0, egui::Color32::from_black_alpha(110));
-                });
+            let sheet_rect = egui::Rect::from_min_size(
+                egui::pos2(screen.left(), screen.bottom() - sheet_h),
+                egui::vec2(screen.width(), sheet_h),
+            );
             let frame = egui::Frame::new()
                 .fill(ctx.global_style().visuals.panel_fill)
                 .inner_margin(egui::Margin::symmetric(14, 10))
@@ -789,19 +776,44 @@ impl Gmk3App {
                     ne: 16,
                     sw: 0,
                     se: 0,
+                })
+                .shadow(egui::epaint::Shadow {
+                    offset: [0, -4],
+                    blur: 14,
+                    spread: 0,
+                    color: egui::Color32::from_black_alpha(60),
                 });
-            egui::Window::new("dsl_sheet")
-                .id(egui::Id::new("dsl_sheet_window"))
+
+            // 单 Area：先画遮罩、再画面板。
+            // 之前用「独立遮罩 Area + Window」两个顶层 Area，点击外部后层级会翻转，
+            // 遮罩盖住面板导致"变灰且无法触控"；同一 Area 内绘制顺序稳定。
+            egui::Area::new(egui::Id::new("dsl_sheet"))
                 .order(egui::Order::Foreground)
-                .title_bar(false)
-                .resizable(false)
-                .movable(false)
-                .collapsible(false)
-                .anchor(egui::Align2::LEFT_BOTTOM, egui::Vec2::ZERO)
-                .fixed_size(egui::vec2(screen.width(), sheet_h))
-                .frame(frame)
+                .fixed_pos(screen.min)
                 .show(ctx, |ui| {
-                    dsl_dialog_content(ui, dialog, is_import, sheet_h - 150.0, &mut flags);
+                    // 背景遮罩：吞掉弹层外的点击
+                    let (bg_rect, _) =
+                        ui.allocate_exact_size(screen.size(), egui::Sense::click_and_drag());
+                    ui.painter()
+                        .rect_filled(bg_rect, 0.0, egui::Color32::from_black_alpha(110));
+
+                    // 面板：同一 Area 内、遮罩之后绘制（后添加的控件在交互上位于上层）
+                    ui.scope_builder(
+                        egui::UiBuilder::new()
+                            .max_rect(sheet_rect)
+                            .layout(egui::Layout::top_down(egui::Align::Min)),
+                        |ui| {
+                            frame.show(ui, |ui| {
+                                dsl_dialog_content(
+                                    ui,
+                                    dialog,
+                                    is_import,
+                                    sheet_h - 150.0,
+                                    &mut flags,
+                                );
+                            });
+                        },
+                    );
                 });
         } else {
             let width = (screen.width() * 0.82).clamp(600.0, 960.0);
@@ -853,13 +865,19 @@ impl Gmk3App {
     fn draw_canvas_properties(&mut self, ui: &mut egui::Ui) {
         // ---- 显示 ----
         ui.label("显示");
-        egui::ComboBox::from_id_salt("grid_mode_combo")
-            .selected_text(self.plotter.grid_mode.label())
-            .show_ui(ui, |ui| {
-                for (mode, name) in GridMode::ALL {
-                    ui.selectable_value(&mut self.plotter.grid_mode, mode, name);
-                }
-            });
+        {
+            let names: Vec<&str> = GridMode::ALL.iter().map(|(_, name)| *name).collect();
+            let width = ui.available_width().clamp(90.0, 200.0);
+            if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
+                self.plotter.grid_mode.label(),
+                names.as_slice(),
+            )
+            .width(width)
+            .show(ui)
+            {
+                self.plotter.grid_mode = GridMode::ALL[i].0;
+            }
+        }
         crate::gmk3_app::components::checkbox::checkbox(
             ui,
             &mut self.plotter.show_axes,
@@ -929,18 +947,43 @@ impl Gmk3App {
         ui.separator();
         ui.label("信息");
         {
+            use crate::gmk3_app::components::drag_value::M3DragValue;
             let camera = self.plotter.camera_mut();
+            ui.horizontal(|ui| {
+                ui.label("中心（");
+                M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
+                ui.label("，");
+                M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
+                ui.label("）");
+            });
+            ui.horizontal(|ui| {
+                ui.label("半高：");
+                M3DragValue::new(&mut camera.half_height)
+                    .speed(0.05)
+                    .show(ui);
+            });
             ui.label(format!(
-                "center: ({:.3}, {:.3})",
-                camera.center[0], camera.center[1]
-            ));
-
-            ui.label(format!("half_height: {:.3}", camera.half_height));
-            ui.add(egui::DragValue::new(&mut camera.half_height).speed(0.05));
-            ui.label(format!(
-                "proj 可逆: {}",
+                "变换可逆：{}",
                 camera.proj_matrix.inverse().is_some()
             ));
+        }
+
+        // 主题（应用级设置；只在画布属性里出现）
+        ui.separator();
+        ui.label("主题");
+        let labels: Vec<&str> = crate::gmk3_app::theme::Theme::ALL
+            .iter()
+            .map(|t| t.label())
+            .collect();
+        let width = ui.available_width().clamp(90.0, 240.0);
+        if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
+            self.theme.label(),
+            labels.as_slice(),
+        )
+        .width(width)
+        .show(ui)
+        {
+            self.set_theme(ui.ctx(), crate::gmk3_app::theme::Theme::ALL[i]);
         }
 
         if changed && self.paused {
