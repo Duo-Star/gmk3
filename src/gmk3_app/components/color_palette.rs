@@ -74,12 +74,13 @@ impl<'a> ColorPalette<'a> {
 
                 // 选中：在色块内绘制手绘风螺纹（🍥 鱼板），用其 content 色
                 if self.selected == Some(i) {
-                    let content = self
-                        .contents
-                        .and_then(|c| c.get(i))
-                        .copied()
-                        .unwrap_or_else(|| on_color(*color));
-                    draw_narutomaki(painter, swatch, readable_content(*color, content));
+                    // 显式传入的 content 色原样使用（与 telescope 图标同源）；
+                    // 未传入时才退回黑 / 白。
+                    let content = match self.contents {
+                        Some(c) => c.get(i).copied().unwrap_or_else(|| on_color(*color)),
+                        None => on_color(*color),
+                    };
+                    draw_narutomaki(painter, swatch, content);
                 }
 
                 painter.text(
@@ -98,18 +99,6 @@ impl<'a> ColorPalette<'a> {
         });
 
         clicked
-    }
-}
-
-/// 内容色可读性兜底：与底色亮度差不足时退回黑 / 白。
-fn readable_content(swatch: Color32, content: Color32) -> Color32 {
-    let lum = |c: Color32| {
-        0.2126 * c.r() as f32 + 0.7152 * c.g() as f32 + 0.0722 * c.b() as f32
-    };
-    if (lum(swatch) - lum(content)).abs() >= 60.0 {
-        content
-    } else {
-        on_color(swatch)
     }
 }
 
@@ -169,12 +158,7 @@ mod tests {
     fn palette_renders_headless() {
         let ctx = eframe::egui::Context::default();
         let names = ["atom", "red", "sun", "forest"];
-        let colors = [
-            Color32::GRAY,
-            Color32::RED,
-            Color32::YELLOW,
-            Color32::GREEN,
-        ];
+        let colors = [Color32::GRAY, Color32::RED, Color32::YELLOW, Color32::GREEN];
         let out = ctx.run_ui(Default::default(), |ui| {
             eframe::egui::CentralPanel::default().show(ui, |ui| {
                 let contents = [Color32::BLACK; 4];

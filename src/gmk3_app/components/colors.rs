@@ -188,6 +188,11 @@ mod tests {
     #[test]
     fn accent_and_roles_are_consistent() {
         assert_eq!(ACCENT, LIGHT.primary);
+        // 全局强调色必须与调色板 cherry 的日间色一致
+        assert_eq!(
+            ACCENT,
+            palette_color(crate::monkey::theme::Palette::Cherry, false)
+        );
         for pal in [&LIGHT, &DARK] {
             // 内容色与容器对比度（M3 可读性目标 ≥ 3:1）
             assert!(contrast(pal.on_primary, pal.primary) >= 3.0);

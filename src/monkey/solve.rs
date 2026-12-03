@@ -138,17 +138,16 @@ fn conic_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> Coni
     }
 }
 
-/// 选中光晕（GeoGebra 风格）：同色、更宽、更淡，垫在对象本身下层。
+/// 选中光晕（GeoGebra 风格）：更宽、主题化衍生色，垫在对象本身下层。
 const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
-const SELECTED_HALO_ALPHA: f32 = 0.30;
 
 /// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
 ///
 /// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
 /// 一对交叉直线 = 4 条直线、四点形 = 4 个点；
 /// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
-/// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×2.5、透明度 ×0.3），
-/// 再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
+/// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
+/// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
 pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
     if monkey.solved.len() != monkey.stmts().len() {
         // 尚未 solve（或缓存失效）：不提交
@@ -175,8 +174,8 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
             GeoObject::Line(l) => {
                 if selected {
                     let mut halo = line_style(style, dark, label.clone(), false);
+                    halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    halo.color[3] *= SELECTED_HALO_ALPHA;
                     plotter.draw_line_with(*l, halo);
                 }
                 plotter.draw_line_with(*l, line_style(style, dark, label, selected));
@@ -184,8 +183,8 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
             GeoObject::Conic(c) => {
                 if selected {
                     let mut halo = conic_style(style, dark, label.clone(), false);
+                    halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    halo.color[3] *= SELECTED_HALO_ALPHA;
                     plotter.draw_conic_with(*c, halo);
                 }
                 plotter.draw_conic_with(*c, conic_style(style, dark, label, selected));
@@ -194,8 +193,8 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
                 // 交叉直线 = 两条直线；选中时先画光晕再画本体（同直线/曲线）
                 if selected {
                     let mut halo = line_style(style, dark, label.clone(), false);
+                    halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    halo.color[3] *= SELECTED_HALO_ALPHA;
                     plotter.draw_line_with(xl.lm(), halo.clone());
                     plotter.draw_line_with(xl.ln(), halo);
                 }
@@ -212,8 +211,8 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
                 ];
                 if selected {
                     let mut halo = line_style(style, dark, label.clone(), false);
+                    halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    halo.color[3] *= SELECTED_HALO_ALPHA;
                     for l in lines {
                         plotter.draw_line_with(l, halo.clone());
                     }
@@ -693,8 +692,18 @@ mod tests {
         assert!(styles[0].width_px > styles[1].width_px);
         assert_eq!(styles[0].width_px / styles[1].width_px, 5.0);
         assert!(styles[0].color[3] < styles[1].color[3]);
-        assert_eq!(styles[0].color[3], styles[1].color[3] * 0.30);
-        assert_eq!(styles[0].color[0..3], styles[1].color[0..3], "光晕同色");
+        // 光晕用主题衍生色（日间 alpha 0.35），不再只是本体色 ×0.3
+        let halo_light = crate::monkey::theme::Palette::Atom.halo(false);
+        assert!((styles[0].color[3] - halo_light[3]).abs() < 1e-6);
+        assert_eq!(styles[0].color[0..3], halo_light[0..3]);
+
+        // 夜间光晕更亮更不透明
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, true);
+        let (_, styles) = plotter.lines();
+        let halo_dark = crate::monkey::theme::Palette::Atom.halo(true);
+        assert!((styles[0].color[3] - halo_dark[3]).abs() < 1e-6);
+        assert_eq!(styles[0].color[0..3], halo_dark[0..3]);
     }
 
     #[test]

@@ -552,16 +552,17 @@ impl Gmk3App {
         {
             use crate::gmk3_app::components::color_palette::ColorPalette;
             use crate::gmk3_app::components::colors::{palette_color, palette_content};
-            const PALETTE_ALL: [Palette; 10] = [
+            const PALETTE_ALL: [Palette; 11] = [
                 Palette::Atom,
                 Palette::Red,
-                Palette::Sun,
                 Palette::Amber,
-                Palette::Ube,
+                Palette::Sun,
+                Palette::Cherry,
                 Palette::Cyan,
                 Palette::Forest,
-                Palette::Navy,
+                Palette::Ube,
                 Palette::Sky,
+                Palette::Navy,
                 Palette::Witch,
             ];
             ui.label("颜色");

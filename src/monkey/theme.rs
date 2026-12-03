@@ -25,6 +25,8 @@ pub enum Palette {
     Navy,
     Sky,
     Witch,
+    /// 全局主题色（与 UI 强调色同源）。
+    Cherry,
 }
 
 impl Default for Palette {
@@ -47,6 +49,7 @@ impl Palette {
             "navy" => Some(Palette::Navy),
             "sky" => Some(Palette::Sky),
             "witch" => Some(Palette::Witch),
+            "cherry" => Some(Palette::Cherry),
             _ => None,
         }
     }
@@ -64,6 +67,7 @@ impl Palette {
             Palette::Navy => "navy",
             Palette::Sky => "sky",
             Palette::Witch => "witch",
+            Palette::Cherry => "cherry",
         }
     }
 
@@ -92,6 +96,8 @@ impl Palette {
             (Palette::Sky, false) => [0.15, 0.42, 0.70],
             (Palette::Witch, true) => [0.68, 0.44, 0.82],
             (Palette::Witch, false) => [0.42, 0.16, 0.52],
+            (Palette::Cherry, true) => [0.969, 0.702, 0.784],
+            (Palette::Cherry, false) => [0.667, 0.369, 0.478],
         };
         [rgb[0], rgb[1], rgb[2], 1.0]
     }
@@ -151,6 +157,22 @@ impl Palette {
             }
         };
         [rgb[0], rgb[1], rgb[2], 1.0]
+    }
+
+    /// 选中光晕色（RGBA，含不透明度）：按主题独立调配的衍生色，
+    /// 而不是"对象显示色 × 固定透明度"。
+    ///
+    /// - 日间：本色向白混 10%，alpha 0.35（浅底上柔和不糊）；
+    /// - 夜间：本色向白混 40%，alpha 0.55（深底上更亮、选中更明显）。
+    pub fn halo(self, dark: bool) -> [f32; 4] {
+        let c = self.resolve(dark);
+        let (t, a) = if dark { (0.13, 0.40) } else { (0.10, 0.35) };
+        [
+            c[0] + t * (1.0 - c[0]),
+            c[1] + t * (1.0 - c[1]),
+            c[2] + t * (1.0 - c[2]),
+            a,
+        ]
     }
 
     /// Telescope 底（[`Palette::chip`]）上的对象名文字色：本体色向主题极值拉近，
@@ -366,6 +388,7 @@ mod tests {
             (Palette::Navy, "navy"),
             (Palette::Sky, "sky"),
             (Palette::Witch, "witch"),
+            (Palette::Cherry, "cherry"),
         ] {
             assert_eq!(Palette::from_token(tok), Some(p));
             assert_eq!(p.token(), tok);
@@ -415,6 +438,7 @@ mod tests {
             Palette::Navy,
             Palette::Sky,
             Palette::Witch,
+            Palette::Cherry,
         ] {
             let ct = p.content(true);
             assert_eq!(ct[3], 1.0, "内容色不透明");
@@ -462,6 +486,7 @@ mod tests {
             Palette::Navy,
             Palette::Sky,
             Palette::Witch,
+            Palette::Cherry,
         ];
         for dark in [true, false] {
             let neutral: [f32; 3] = if dark {
@@ -516,6 +541,7 @@ mod tests {
             Palette::Navy,
             Palette::Sky,
             Palette::Witch,
+            Palette::Cherry,
         ];
         for dark in [true, false] {
             for p in all {
@@ -535,6 +561,39 @@ mod tests {
                         "{p:?} on_chip 色相方向一致"
                     );
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn halo_is_theme_derived() {
+        let dark = Palette::Cherry.halo(true);
+        let light = Palette::Cherry.halo(false);
+        // 夜间光晕更亮、更不透明
+        assert!(dark[3] > light[3]);
+        // 光晕比本色更接近白
+        let base_dark = Palette::Cherry.resolve(true);
+        for i in 0..3 {
+            assert!(dark[i] >= base_dark[i] - 1e-6);
+        }
+        // 每个色板都能给出有限光晕色
+        for p in [
+            Palette::Atom,
+            Palette::Red,
+            Palette::Sun,
+            Palette::Amber,
+            Palette::Ube,
+            Palette::Cyan,
+            Palette::Forest,
+            Palette::Navy,
+            Palette::Sky,
+            Palette::Witch,
+            Palette::Cherry,
+        ] {
+            for dark in [true, false] {
+                let h = p.halo(dark);
+                assert!(h.iter().all(|x| x.is_finite()));
+                assert!((0.0..=1.0).contains(&h[3]));
             }
         }
     }
