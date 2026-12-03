@@ -556,7 +556,10 @@ impl Gmk3App {
                 }
             });
         // 粗细
-        ui.add(egui::Slider::new(&mut s.width, 0.75..=3.0).text("粗细"));
+        crate::gmk3_app::components::slider::M3Slider::new(&mut s.width, 0.75..=3.0)
+            .width(150.0)
+            .label("粗细")
+            .show(ui);
         // 复选框
         crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.visible, "显示");
         crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.label_visible, "显示标签");

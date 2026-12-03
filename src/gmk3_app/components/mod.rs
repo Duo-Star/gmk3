@@ -6,5 +6,6 @@ pub mod code_editor;
 pub mod colors;
 pub mod checkbox;
 pub mod drag_value;
+pub mod slider;
 
 pub use colors::ACCENT;
