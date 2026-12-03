@@ -17,7 +17,7 @@ pub fn dark() -> Visuals {
     v.window_fill = Color32::from_rgb(0x22, 0x1f, 0x18);
     v.extreme_bg_color = Color32::from_rgb(0x15, 0x14, 0x10);
     v.faint_bg_color = Color32::from_rgb(0x26, 0x23, 0x1b);
-    v.code_bg_color = Color32::from_rgb(0x19, 0x17, 0x12);
+    v.extreme_bg_color = Color32::from_rgb(0x19, 0x17, 0x12);
     v.window_stroke = Stroke::new(1.0, Color32::from_rgb(0x3c, 0x37, 0x2c));
     v.hyperlink_color = Color32::from_rgb(0x83, 0xa5, 0x98);
     v.selection.bg_fill = Color32::from_rgb(0x3e, 0x37, 0x2b);
@@ -60,7 +60,7 @@ pub fn light() -> Visuals {
     v.window_fill = Color32::from_rgb(0xfa, 0xf5, 0xe6);
     v.extreme_bg_color = Color32::from_rgb(0xe8, 0xe2, 0xcb);
     v.faint_bg_color = Color32::from_rgb(0xef, 0xe9, 0xd4);
-    v.code_bg_color = Color32::from_rgb(0xf0, 0xea, 0xd6);
+    v.extreme_bg_color = Color32::from_rgb(0xf0, 0xea, 0xd6);
     v.window_stroke = Stroke::new(1.0, Color32::from_rgb(0xc9, 0xbe, 0xa3));
     v.hyperlink_color = Color32::from_rgb(0x45, 0x85, 0x88);
     v.selection.bg_fill = Color32::from_rgb(0xd8, 0xcf, 0xb4);

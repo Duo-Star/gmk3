@@ -2,6 +2,8 @@
 
 扩展欧氏几何可视化和探索软件，基于复齐次坐标，以自由射影视角显示，专为圆锥曲线设计
 
+在线使用：**[open GeoMKY 3](https://gmk3.mduo.cloud/)**
+
 ---
 
 ![想象一张应用截图](doc/res/Screenshot_0.png)
