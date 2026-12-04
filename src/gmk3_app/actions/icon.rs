@@ -30,6 +30,22 @@ pub enum ActIcon {
     Diameter,
     Radical,
     Elements,
+    ConjEllipse,
+    ConjHyperbola,
+    Parabola,
+    EllipseFoci,
+    HyperFoci,
+    OnLine,
+    OnCurve,
+    ConjDiam,
+    ConjCrossLine,
+    QuDotFromPairs,
+    DerivedLine,
+    DerivedPair,
+    Parallel,
+    Perpendicular,
+    Vertices,
+    Axes,
     Generic,
 }
 
@@ -169,6 +185,89 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             painter.circle_filled(b, r * 0.11, color);
             painter.circle_filled(d, r * 0.11, color);
         }
+        ActIcon::ConjEllipse => {
+            ellipse(0.78, 0.5);
+            line(0.0, 0.0, 0.55, 0.0);
+            line(0.0, 0.0, 0.0, 0.42);
+            dot(0.0, 0.0, 0.1);
+        }
+        ActIcon::ConjHyperbola => {
+            hyperbola(painter, c, r, s);
+            line(-0.85, 0.0, 0.85, 0.0);
+            dot(0.0, 0.0, 0.1);
+        }
+        ActIcon::Parabola => {
+            curve(painter, c, r, s, -0.85, 0.85, |x| 0.55 * x * x - 0.35);
+        }
+        ActIcon::EllipseFoci => {
+            ellipse(0.78, 0.5);
+            dot(-0.4, 0.0, 0.12);
+            dot(0.4, 0.0, 0.12);
+        }
+        ActIcon::HyperFoci => {
+            hyperbola(painter, c, r, s);
+            dot(-0.45, 0.0, 0.12);
+            dot(0.45, 0.0, 0.12);
+        }
+        ActIcon::OnLine => {
+            line(-0.8, 0.35, 0.8, -0.35);
+            dot(0.1, 0.03, 0.16);
+        }
+        ActIcon::OnCurve => {
+            ellipse(0.75, 0.5);
+            dot(0.42, 0.36, 0.16);
+        }
+        ActIcon::ConjDiam => {
+            ellipse(0.8, 0.5);
+            line(-0.55, -0.35, 0.55, 0.35);
+            dot(-0.55, -0.35, 0.1);
+            dot(0.55, 0.35, 0.1);
+        }
+        ActIcon::ConjCrossLine => {
+            dashed(painter, p(-0.75, -0.7), p(0.75, 0.7), s);
+            dashed(painter, p(-0.75, 0.7), p(0.75, -0.7), s);
+        }
+        ActIcon::QuDotFromPairs => {
+            dot(-0.55, -0.45, 0.14);
+            dot(0.5, -0.5, 0.14);
+            dot(-0.5, 0.5, 0.14);
+            dot(0.55, 0.45, 0.14);
+        }
+        ActIcon::DerivedLine => {
+            let a = p(-0.6, 0.55);
+            let b = p(0.6, 0.55);
+            let d = p(0.0, -0.6);
+            painter.line_segment([a, b], s);
+            painter.line_segment([b, d], s);
+            painter.line_segment([d, a], s);
+            line(-0.75, 0.0, 0.75, 0.0);
+        }
+        ActIcon::DerivedPair => {
+            dot(-0.65, 0.0, 0.13);
+            dot(-0.2, 0.0, 0.13);
+            ring(0.25, 0.0, 0.13);
+            ring(0.7, 0.0, 0.13);
+        }
+        ActIcon::Parallel => {
+            line(-0.8, -0.25, 0.8, -0.25);
+            line(-0.8, 0.3, 0.8, 0.3);
+        }
+        ActIcon::Perpendicular => {
+            line(-0.7, 0.25, 0.7, 0.25);
+            line(0.0, 0.8, 0.0, -0.75);
+        }
+        ActIcon::Vertices => {
+            ellipse(0.78, 0.5);
+            dot(-0.78, 0.0, 0.11);
+            dot(0.78, 0.0, 0.11);
+            dot(0.0, -0.5, 0.11);
+            dot(0.0, 0.5, 0.11);
+        }
+        ActIcon::Axes => {
+            ellipse(0.75, 0.5);
+            line(-0.85, 0.0, 0.85, 0.0);
+            line(0.0, -0.85, 0.0, 0.85);
+        }
         ActIcon::Generic => {
             ring(0.0, 0.0, 0.65);
             dot(0.0, 0.0, 0.12);
@@ -186,4 +285,29 @@ fn dashed(painter: &Painter, a: egui::Pos2, b: egui::Pos2, stroke: Stroke) {
         let p1 = a + (b - a) * t1;
         painter.line_segment([p0, p1], stroke);
     }
+}
+
+/// 采样曲线（用于抛物线 / 双曲线图标）。
+fn curve(
+    painter: &Painter,
+    c: egui::Pos2,
+    r: f32,
+    stroke: Stroke,
+    x0: f32,
+    x1: f32,
+    f: impl Fn(f32) -> f32,
+) {
+    let pts: Vec<egui::Pos2> = (0..=16)
+        .map(|i| {
+            let x = x0 + (x1 - x0) * i as f32 / 16.0;
+            pos2(c.x + x * r, c.y + f(x) * r)
+        })
+        .collect();
+    painter.add(Shape::line(pts, stroke));
+}
+
+/// 双曲线图标（左右两支）。
+fn hyperbola(painter: &Painter, c: egui::Pos2, r: f32, stroke: Stroke) {
+    curve(painter, c, r, stroke, 0.3, 0.9, |x| 0.22 / x);
+    curve(painter, c, r, stroke, -0.9, -0.3, |x| 0.22 / x);
 }

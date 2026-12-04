@@ -551,11 +551,18 @@ mod tests {
         let monkey = sample();
         let get = |i: usize| monkey.value_of(ObjectId(5 + i as u64)).expect("对象存在");
 
-        let p1 = Dot::from_affine_f64(5.0, 4.0);
-        let p2 = Dot::from_affine_f64(2.5, 4.0);
-        let p3 = Dot::from_affine_f64(5.0, 2.0);
+        // 从样例语句里取输入坐标，避免用户调整样例后测试失配。
+        let lit_dot = |i: usize| -> Dot {
+            match monkey.stmts()[i].args.as_slice() {
+                [Arg::Lit(x), Arg::Lit(y)] => Dot::from_affine_f64(*x, *y),
+                other => panic!("语句 {i} 应为自由点，得到 {other:?}"),
+            }
+        };
+        let p1 = lit_dot(0);
+        let p2 = lit_dot(1);
+        let p3 = lit_dot(2);
         let c0 = crate::pakoo_forest::geo::Conic::conic_from_center_conjugate_hyperbola(p1, p2, p3);
-        let f = Dot::from_affine_f64(8.1, 1.5).join(Dot::from_affine_f64(7.5, 2.5));
+        let f = lit_dot(4).join(lit_dot(5));
         let dp1 = c0.intersect_line(&f);
 
         match get(3) {

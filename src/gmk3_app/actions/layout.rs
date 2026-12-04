@@ -5,8 +5,10 @@
 //! 哪个按钮大、哪两个小按钮上下叠放、绑定哪个实参槽。
 //! 增删按钮、调整顺序、改分组标题都在本文件完成，核心不做任何推导。
 //!
-//! 新增条目后请跑 `layouts_are_valid` 测试：它会校验方法名、槽位、
-//! 选中类型、字面量填充方式是否自洽。
+//! 新增条目后请跑测试：
+//! - `layouts_are_valid`：方法名、槽位、类型、字面量填充方式自洽；
+//! - `every_method_is_reachable`：注册表里每个方法至少出现在一个上下文
+//!   （自由点由 `CreatePoint` 覆盖）。
 
 use super::icon::ActIcon;
 use super::{Action, ActionCtx, ActionSpec, Cell, Group, Layout, LiteralFill};
@@ -38,6 +40,33 @@ const fn m(method: &'static str, bind: &'static [u8]) -> ActionSpec {
     }
 }
 
+/// 点击画布取直线上参数（`slot` 为已绑定的直线槽）。
+const fn on_line(method: &'static str, bind: &'static [u8], slot: u8) -> ActionSpec {
+    ActionSpec::Method {
+        method,
+        bind,
+        literal: LiteralFill::OnLine { slot },
+    }
+}
+
+/// 点击画布取曲线上参数（`slot` 为已绑定的曲线槽）。
+const fn on_curve(method: &'static str, bind: &'static [u8], slot: u8) -> ActionSpec {
+    ActionSpec::Method {
+        method,
+        bind,
+        literal: LiteralFill::OnCurve { slot },
+    }
+}
+
+/// 数值字面量：`defaults` 按字面量槽顺序给出默认值。
+const fn num(method: &'static str, bind: &'static [u8], defaults: &'static [f64]) -> ActionSpec {
+    ActionSpec::Method {
+        method,
+        bind,
+        literal: LiteralFill::Number { defaults },
+    }
+}
+
 /// 画布（无选中）：新建对象。
 pub static CANVAS: Layout = Layout {
     groups: &[
@@ -46,26 +75,52 @@ pub static CANVAS: Layout = Layout {
             cells: &[big(ActionSpec::CreatePoint, ActIcon::Point)],
         },
         Group {
+            title: Text::ActGroupLine,
+            cells: &[big(m("l_join_d_d", &[]), ActIcon::Line)],
+        },
+        Group {
             title: Text::ActGroupCircle,
             cells: &[
                 big(m("c_circle_cp_d_d", &[]), ActIcon::Circle),
+                big(m("c_circle_3d_d_d_d", &[]), ActIcon::Circle),
                 Cell::Stack2([
-                    small(m("c_circle_3d_d_d_d", &[]), ActIcon::Circle),
                     small(m("c_circle_dia_dd", &[]), ActIcon::Diameter),
+                    small(num("c_circle_cr_d_f", &[], &[1.0]), ActIcon::Circle),
                 ]),
             ],
-        },
-        Group {
-            title: Text::ActGroupLine,
-            cells: &[big(m("l_join_d_d", &[]), ActIcon::Line)],
         },
         Group {
             title: Text::ActGroupConic,
             cells: &[
                 big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::Conic),
+                big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::Tangent),
                 Cell::Stack2([
-                    small(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::Tangent),
-                    small(m("c_conic_cde_d_d_d", &[]), ActIcon::Elements),
+                    small(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
+                    small(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),
+                ]),
+                Cell::Stack2([
+                    small(
+                        num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
+                        ActIcon::Dual,
+                    ),
+                    small(num("c_conic_fde_d_l_f", &[], &[0.8]), ActIcon::Directrix),
+                ]),
+            ],
+        },
+        Group {
+            title: Text::ActGroupFoci,
+            cells: &[
+                Cell::Stack2([
+                    small(m("c_parab_fd_d_l", &[]), ActIcon::Parabola),
+                    small(m("c_ellip_fp_dd_d", &[]), ActIcon::EllipseFoci),
+                ]),
+                Cell::Stack2([
+                    small(m("c_hyper_fp_dd_d", &[]), ActIcon::HyperFoci),
+                    small(m("c_ellip_f2p_d_d_d", &[]), ActIcon::EllipseFoci),
+                ]),
+                Cell::Stack2([
+                    small(m("c_hyper_f2p_d_d_d", &[]), ActIcon::HyperFoci),
+                    small(m("c_hyper_ad_x_d", &[]), ActIcon::Conic),
                 ]),
             ],
         },
@@ -83,22 +138,56 @@ pub static POINT: Layout = Layout {
             ],
         },
         Group {
-            title: Text::ActGroupCircle,
-            cells: &[big(m("c_circle_cp_d_d", &[0]), ActIcon::Circle)],
+            title: Text::ActGroupLine,
+            cells: &[
+                big(m("l_par_d_l", &[0]), ActIcon::Parallel),
+                big(m("l_perp_d_l", &[0]), ActIcon::Perpendicular),
+            ],
         },
         Group {
-            title: Text::ActGroupConstruct,
+            title: Text::ActGroupCircle,
+            cells: &[
+                big(m("c_circle_cp_d_d", &[0]), ActIcon::Circle),
+                big(m("c_circle_3d_d_d_d", &[0]), ActIcon::Circle),
+                big(num("c_circle_cr_d_f", &[0], &[1.0]), ActIcon::Circle),
+            ],
+        },
+        Group {
+            title: Text::ActGroupConic,
+            cells: &[
+                big(m("c_conic5d_d_d_d_d_d", &[0]), ActIcon::Conic),
+                Cell::Stack2([
+                    small(m("c_conic_cde_d_d_d", &[0]), ActIcon::ConjEllipse),
+                    small(m("c_conic_cdh_d_d_d", &[0]), ActIcon::ConjHyperbola),
+                ]),
+                Cell::Stack2([
+                    small(m("c_parab_fd_d_l", &[0]), ActIcon::Parabola),
+                    small(num("c_conic_fde_d_l_f", &[0], &[0.8]), ActIcon::Directrix),
+                ]),
+                Cell::Stack2([
+                    small(m("c_ellip_f2p_d_d_d", &[0]), ActIcon::EllipseFoci),
+                    small(m("c_hyper_f2p_d_d_d", &[0]), ActIcon::HyperFoci),
+                ]),
+                Cell::Stack2([
+                    small(m("c_ellip_fp_dd_d", &[1]), ActIcon::EllipseFoci),
+                    small(m("c_hyper_fp_dd_d", &[1]), ActIcon::HyperFoci),
+                ]),
+                big(m("c_hyper_ad_x_d", &[1]), ActIcon::HyperFoci),
+            ],
+        },
+        Group {
+            title: Text::ActGroupTransform,
             cells: &[
                 Cell::Stack2([
                     small(m("l_polar_d_c", &[0]), ActIcon::Polar),
                     small(m("d_invert_c_d", &[1]), ActIcon::Invert),
                 ]),
-                big(m("d_conj_d", &[0]), ActIcon::Conjugate),
+                Cell::Stack2([
+                    small(m("x_tangent_d_c", &[0]), ActIcon::Tangent),
+                    small(m("d_conj_d", &[0]), ActIcon::Conjugate),
+                ]),
+                big(m("c_asconic_d", &[0]), ActIcon::PointCircle),
             ],
-        },
-        Group {
-            title: Text::ActGroupCurve,
-            cells: &[big(m("c_asconic_d", &[0]), ActIcon::PointCircle)],
         },
     ],
 };
@@ -111,21 +200,33 @@ pub static LINE: Layout = Layout {
             cells: &[
                 big(m("d_meet_l_l", &[0]), ActIcon::Intersection),
                 big(m("d_inf_l", &[0]), ActIcon::Infinity),
+                big(on_line("d_onl_l_f", &[0], 0), ActIcon::OnLine),
+            ],
+        },
+        Group {
+            title: Text::ActGroupLine,
+            cells: &[
+                big(m("l_par_d_l", &[1]), ActIcon::Parallel),
+                big(m("l_perp_d_l", &[1]), ActIcon::Perpendicular),
+                big(m("l_conj_l", &[0]), ActIcon::Conjugate),
             ],
         },
         Group {
             title: Text::ActGroupCurve,
             cells: &[
                 Cell::Stack2([
+                    small(m("l_conjdiam_c_l", &[1]), ActIcon::ConjDiam),
                     small(m("c_asconic_l", &[0]), ActIcon::Dual),
-                    small(m("l_conj_l", &[0]), ActIcon::Conjugate),
                 ]),
-                big(m("l_conjdiam_c_l", &[1]), ActIcon::Diameter),
+                Cell::Stack2([
+                    small(m("c_invert_c_l", &[1]), ActIcon::Invert),
+                    small(m("dd_ins_c_l", &[1]), ActIcon::Intersection),
+                ]),
+                Cell::Stack2([
+                    small(m("d_d_ins_c_l", &[1]), ActIcon::Intersection),
+                    small(m("c_conic5l_l_l_l_l_l", &[0]), ActIcon::Tangent),
+                ]),
             ],
-        },
-        Group {
-            title: Text::ActGroupTransform,
-            cells: &[big(m("c_invert_c_l", &[1]), ActIcon::Invert)],
         },
     ],
 };
@@ -141,11 +242,23 @@ pub static CONIC: Layout = Layout {
                     small(m("l_polar_d_c", &[1]), ActIcon::Polar),
                     small(m("dd_ins_c_l", &[0]), ActIcon::Intersection),
                 ]),
+                Cell::Stack2([
+                    small(m("dd_ins_c_c", &[0]), ActIcon::Intersection),
+                    small(m("dd_inf_c", &[0]), ActIcon::Infinity),
+                ]),
+                Cell::Stack2([
+                    small(m("d_radcenter_c_c_c", &[0]), ActIcon::Radical),
+                    small(m("l_radaxis_c_c", &[0]), ActIcon::Radical),
+                ]),
+                Cell::Stack2([
+                    small(m("d_asdot_c", &[0]), ActIcon::Point),
+                    small(m("l_asline_c", &[0]), ActIcon::Line),
+                ]),
+                Cell::Stack2([
+                    small(m("d_invert_c_d", &[0]), ActIcon::Invert),
+                    small(on_curve("d_param_c_f", &[0], 0), ActIcon::OnCurve),
+                ]),
             ],
-        },
-        Group {
-            title: Text::ActGroupCircle,
-            cells: &[big(m("l_radaxis_c_c", &[0]), ActIcon::Radical)],
         },
         Group {
             title: Text::ActGroupCurve,
@@ -154,21 +267,39 @@ pub static CONIC: Layout = Layout {
                     small(m("c_dual_c", &[0]), ActIcon::Dual),
                     small(m("c_conj_c", &[0]), ActIcon::Conjugate),
                 ]),
-                big(m("c_conjhyper_c", &[0]), ActIcon::Conic),
+                Cell::Stack2([
+                    small(m("c_conjhyper_c", &[0]), ActIcon::ConjHyperbola),
+                    small(m("c_invert_c_c", &[1]), ActIcon::Invert),
+                ]),
+                Cell::Stack2([
+                    small(m("c_invert_c_l", &[0]), ActIcon::Invert),
+                    small(m("l_conjdiam_c_l", &[0]), ActIcon::ConjDiam),
+                ]),
             ],
         },
         Group {
-            title: Text::ActGroupElements,
+            title: Text::ActGroupMetric,
             cells: &[
                 Cell::Stack2([
                     small(m("dd_rfoci_c", &[0]), ActIcon::Foci),
-                    small(m("qd_vertices_c", &[0]), ActIcon::Elements),
+                    small(m("qd_foci_c", &[0]), ActIcon::Foci),
                 ]),
                 Cell::Stack2([
+                    small(m("qd_vertices_c", &[0]), ActIcon::Vertices),
                     small(m("x_asy_c", &[0]), ActIcon::Asymptote),
-                    small(m("x_axes_c", &[0]), ActIcon::Axis),
                 ]),
-                big(m("dx_directrix_c", &[0]), ActIcon::Directrix),
+                Cell::Stack2([
+                    small(m("x_axes_c", &[0]), ActIcon::Axes),
+                    small(m("x_rdirectrix_c", &[0]), ActIcon::Directrix),
+                ]),
+                Cell::Stack2([
+                    small(m("dx_directrix_c", &[0]), ActIcon::Directrix),
+                    small(m("x_asxline_c", &[0]), ActIcon::ConjCrossLine),
+                ]),
+                Cell::Stack2([
+                    small(m("x_polar_c_dd", &[0]), ActIcon::Polar),
+                    small(m("x_tangent_d_c", &[1]), ActIcon::Tangent),
+                ]),
             ],
         },
     ],
@@ -176,14 +307,29 @@ pub static CONIC: Layout = Layout {
 
 /// 选中 DuDot（骈点）。
 pub static DDOT: Layout = Layout {
-    groups: &[Group {
-        title: Text::ActGroupConstruct,
-        cells: &[
-            big(m("d_center_dd", &[0]), ActIcon::Center),
-            big(m("l_line_dd", &[0]), ActIcon::Line),
-            big(m("c_circle_dia_dd", &[0]), ActIcon::Diameter),
-        ],
-    }],
+    groups: &[
+        Group {
+            title: Text::ActGroupConstruct,
+            cells: &[
+                big(m("d_center_dd", &[0]), ActIcon::Center),
+                big(m("l_line_dd", &[0]), ActIcon::Line),
+                big(m("c_circle_dia_dd", &[0]), ActIcon::Diameter),
+            ],
+        },
+        Group {
+            title: Text::ActGroupCurve,
+            cells: &[
+                Cell::Stack2([
+                    small(m("c_ellip_fp_dd_d", &[0]), ActIcon::EllipseFoci),
+                    small(m("c_hyper_fp_dd_d", &[0]), ActIcon::HyperFoci),
+                ]),
+                Cell::Stack2([
+                    small(m("qd_dd2_dd_dd", &[0]), ActIcon::QuDotFromPairs),
+                    small(m("x_polar_c_dd", &[1]), ActIcon::Polar),
+                ]),
+            ],
+        },
+    ],
 };
 
 /// 选中 QuDot（四点形）。
@@ -197,8 +343,8 @@ pub static QDOT: Layout = Layout {
                 small(m("dd_pair2_qd", &[0]), ActIcon::PointPair2),
             ]),
             Cell::Stack2([
-                small(m("l_deriv_qd", &[0]), ActIcon::Line),
-                small(m("dd_deriv_qd", &[0]), ActIcon::Elements),
+                small(m("l_deriv_qd", &[0]), ActIcon::DerivedLine),
+                small(m("dd_deriv_qd", &[0]), ActIcon::DerivedPair),
             ]),
             big(m("dx_cross_qd", &[0]), ActIcon::CrossLinePair),
         ],
@@ -212,6 +358,7 @@ pub static XLINE: Layout = Layout {
         cells: &[
             big(m("d_center_x", &[0]), ActIcon::Center),
             big(m("c_asconic_x", &[0]), ActIcon::Dual),
+            big(m("c_hyper_ad_x_d", &[0]), ActIcon::HyperFoci),
         ],
     }],
 };
@@ -251,6 +398,7 @@ pub fn for_ctx(ctx: ActionCtx) -> &'static Layout {
 mod tests {
     use super::*;
     use crate::monkey::method::{ParamKind, method_by_name};
+    use std::collections::HashSet;
 
     #[test]
     fn layouts_are_valid() {
@@ -287,7 +435,6 @@ mod tests {
                                     );
                                 }
                             }
-                            // 剩余字面量槽必须有填充方式
                             let lit_slots = def
                                 .ins
                                 .iter()
@@ -303,7 +450,18 @@ mod tests {
                                     "{method} 有 {lit_slots} 个字面量槽但没有 LiteralFill"
                                 );
                             }
-                            // 同一组内不允许完全重复
+                            if let LiteralFill::Number { defaults } = literal {
+                                assert_eq!(
+                                    defaults.len(),
+                                    lit_slots,
+                                    "{method} 的数值默认值个数与字面量槽不符"
+                                );
+                            }
+                            if let LiteralFill::OnLine { slot } | LiteralFill::OnCurve { slot } =
+                                literal
+                            {
+                                assert!((slot as usize) < def.ins.len(), "{method} 参数槽越界");
+                            }
                             let key = (method, bind);
                             assert!(!group_seen.contains(&key), "分组内重复操作：{method}");
                             group_seen.push(key);
@@ -311,6 +469,32 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn every_method_is_reachable() {
+        let mut covered: HashSet<&'static str> = HashSet::new();
+        for (_, layout) in ALL {
+            for group in layout.groups {
+                for action in group.actions() {
+                    if let ActionSpec::Method { method, .. } = action.spec {
+                        covered.insert(method);
+                    }
+                }
+            }
+        }
+        for m in crate::monkey::method::METHODS {
+            // 自由点由 CreatePoint 覆盖（点击画布自动选自由/参数点）。
+            if m.name == "d_xy_f_f" {
+                continue;
+            }
+            assert!(
+                covered.contains(m.name),
+                "操作栏漏掉了方法：{}（{}）",
+                m.name,
+                m.alias_zh
+            );
         }
     }
 

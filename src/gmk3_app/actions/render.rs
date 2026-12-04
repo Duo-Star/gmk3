@@ -7,6 +7,7 @@
 use eframe::egui::{self, Color32, FontId, Rect, RichText, Sense, Stroke, pos2, vec2};
 
 use super::{Action, ActionManager, Awaiting, Cell, LiteralFill, layout};
+use crate::gmk3_app::components::drag_value::M3DragValue;
 use crate::i18n::{self, Text};
 use crate::lang::Lang;
 use crate::monkey::Monkey;
@@ -139,47 +140,88 @@ pub fn mobile_actions(
 }
 
 /// 待定条：显示当前构造、已选参数、等待什么。返回是否点了取消。
-pub fn pending_bar(ui: &mut egui::Ui, mgr: &ActionManager, monkey: &Monkey, lang: Lang) -> bool {
-    let Some(info) = mgr.pending_info() else {
-        return false;
-    };
-    let mut cancel = false;
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
-        ui.label(
-            RichText::new(Text::ActBuilding.text(lang))
-                .strong()
-                .color(crate::gmk3_app::components::ACCENT),
-        );
-        ui.label(RichText::new(info.action.label(lang)).strong());
-        for &id in info.filled {
+///
+/// 需要 `&mut` 是为了在同一个卡片里编辑数值字面量（圆心+半径、
+/// 六系数圆锥曲线、焦点准线离心率）并点「确定」提交。
+pub fn pending_bar(
+    ui: &mut egui::Ui,
+    mgr: &mut ActionManager,
+    monkey: &mut Monkey,
+    lang: Lang,
+) -> bool {
+    let cancel = {
+        let Some(info) = mgr.pending_info() else {
+            return false;
+        };
+        let mut cancel = false;
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
             ui.label(
-                RichText::new(format!("· {}", monkey.name_of(id)))
+                RichText::new(Text::ActBuilding.text(lang))
+                    .strong()
+                    .color(crate::gmk3_app::components::ACCENT),
+            );
+            ui.label(RichText::new(info.action.label(lang)).strong());
+            for &id in info.filled {
+                ui.label(
+                    RichText::new(format!("· {}", monkey.name_of(id)))
+                        .small()
+                        .color(ui.visuals().weak_text_color()),
+                );
+            }
+            let hint = match info.awaiting {
+                Awaiting::Ref(kind) => i18n::act_need(lang, i18n::kind(lang, kind)),
+                Awaiting::Point | Awaiting::Literal(LiteralFill::CanvasPoint) => {
+                    Text::ActClickCanvas.text(lang).to_owned()
+                }
+                Awaiting::Literal(LiteralFill::OnLine { .. })
+                | Awaiting::Literal(LiteralFill::OnCurve { .. }) => {
+                    Text::ActClickCanvas.text(lang).to_owned()
+                }
+                Awaiting::Literal(LiteralFill::Number { .. }) => {
+                    Text::ActInputNumber.text(lang).to_owned()
+                }
+                Awaiting::Literal(LiteralFill::None) | Awaiting::None => String::new(),
+            };
+            if !hint.is_empty() {
+                ui.label(RichText::new(hint).color(ui.visuals().weak_text_color()));
+            }
+            if crate::gmk3_app::components::chips::chip(ui, "✕").clicked() {
+                cancel = true;
+            }
+        });
+        cancel
+    };
+
+    // 数值字面量：一行 DragValue + 「确定」。
+    let (numbers_changed, commit) = {
+        let Some(numbers) = mgr.numbers_mut() else {
+            return cancel;
+        };
+        let mut commit = false;
+        let mut changed = false;
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
+            ui.label(
+                RichText::new(Text::ActValues.text(lang))
                     .small()
                     .color(ui.visuals().weak_text_color()),
             );
-        }
-        let hint = match info.awaiting {
-            Awaiting::Ref(kind) => i18n::act_need(lang, i18n::kind(lang, kind)),
-            Awaiting::Point | Awaiting::Literal(LiteralFill::CanvasPoint) => {
-                Text::ActClickCanvas.text(lang).to_owned()
+            for (_, value) in numbers.iter_mut() {
+                changed |= M3DragValue::new(value).speed(0.1).show(ui).changed();
             }
-            Awaiting::Literal(LiteralFill::OnLine { .. })
-            | Awaiting::Literal(LiteralFill::OnCurve { .. }) => {
-                Text::ActClickCanvas.text(lang).to_owned()
+            if crate::gmk3_app::components::chips::chip(ui, Text::Confirm.text(lang)).clicked() {
+                commit = true;
             }
-            Awaiting::Literal(LiteralFill::Number { .. }) => {
-                Text::ActClickCanvas.text(lang).to_owned()
-            }
-            Awaiting::Literal(LiteralFill::None) | Awaiting::None => String::new(),
-        };
-        if !hint.is_empty() {
-            ui.label(RichText::new(hint).color(ui.visuals().weak_text_color()));
-        }
-        if crate::gmk3_app::components::chips::chip(ui, "✕").clicked() {
-            cancel = true;
-        }
-    });
+        });
+        (changed, commit)
+    };
+    if numbers_changed {
+        mgr.write_numbers();
+    }
+    if commit {
+        let _ = mgr.commit_numbers(monkey);
+    }
     cancel
 }
 
@@ -386,7 +428,31 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let cancel = pending_bar(ui, &mgr, &m, lang);
+                    let cancel = pending_bar(ui, &mut mgr, &mut m, lang);
+                    assert!(!cancel);
+                });
+            });
+            out.drop_without_applying_deltas();
+        }
+
+        // 数值待定条（圆心+半径）：覆盖 DragValue 渲染路径。
+        mgr.cancel(&mut m);
+        mgr.select(a);
+        let radius = layout::for_selected(Some(crate::monkey::GeoKind::Dot))
+            .groups
+            .iter()
+            .flat_map(|g| g.actions())
+            .find(|a| a.method_name() == "c_circle_cr_d_f")
+            .expect("点布局应有圆心+半径");
+        assert_eq!(
+            mgr.arm(&mut m, radius),
+            crate::gmk3_app::actions::Outcome::Armed
+        );
+        for lang in Lang::ALL {
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let cancel = pending_bar(ui, &mut mgr, &mut m, lang);
                     assert!(!cancel);
                 });
             });

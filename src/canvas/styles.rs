@@ -194,15 +194,15 @@ impl CanvasColors {
         horizon: [1.0, 0.82, 0.45, 1.0],
     };
 
-    /// Gruvbox 夜间（偏黑黄）。
+    /// Gruvbox 夜间（更黑，仍保留一点暖调）。
     pub const GRUVBOX_DARK: Self = Self {
-        background: [0.094, 0.082, 0.063],
-        grid_minor: [0.19, 0.18, 0.15, 1.0],
-        grid_major: [0.34, 0.32, 0.27, 1.0],
-        axis: [0.75, 0.71, 0.62, 1.0],
-        tick_label: [0.80, 0.76, 0.66, 0.92],
-        axis_name: [0.95, 0.90, 0.78, 0.96],
-        border_gray: 50,
+        background: [0.06, 0.055, 0.045],
+        grid_minor: [0.16, 0.15, 0.13, 1.0],
+        grid_major: [0.29, 0.27, 0.23, 1.0],
+        axis: [0.70, 0.66, 0.58, 1.0],
+        tick_label: [0.75, 0.71, 0.62, 0.92],
+        axis_name: [0.92, 0.87, 0.76, 0.96],
+        border_gray: 44,
         horizon: [1.0, 0.92, 0.72, 1.0],
     };
 

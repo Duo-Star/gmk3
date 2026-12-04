@@ -118,8 +118,8 @@ pub enum LiteralFill {
     OnLine { slot: u8 },
     /// 点击画布，对已绑定的圆锥曲线取最近参数。
     OnCurve { slot: u8 },
-    /// 在待定条里输入数值。
-    Number { default: f64 },
+    /// 在待定条里输入数值（按字面量槽顺序给出默认值）。
+    Number { defaults: &'static [f64] },
 }
 
 /// 当前等待的参数。
@@ -177,6 +177,8 @@ struct Pending {
     /// 本次构造自动生成的点（取消时逆序删除）。
     created: Vec<ObjectId>,
     literal: LiteralFill,
+    /// 待输入数值：(实参槽, 当前值)。
+    numbers: Vec<(u8, f64)>,
 }
 
 impl Pending {
@@ -266,6 +268,7 @@ impl ActionManager {
                     filled: Vec::new(),
                     created: Vec::new(),
                     literal: LiteralFill::CanvasPoint,
+                    numbers: Vec::new(),
                 });
                 Outcome::Armed
             }
@@ -296,6 +299,17 @@ impl ActionManager {
                     args[slot as usize] = Some(Arg::Id(sel));
                     filled.push(sel);
                 }
+                let numbers = match literal {
+                    LiteralFill::Number { defaults } => def
+                        .ins
+                        .iter()
+                        .enumerate()
+                        .filter(|(i, p)| **p == ParamKind::Lit && !bind.contains(&(*i as u8)))
+                        .enumerate()
+                        .map(|(k, (i, _))| (i as u8, defaults.get(k).copied().unwrap_or(0.0)))
+                        .collect(),
+                    _ => Vec::new(),
+                };
                 self.pending = Some(Pending {
                     action,
                     method: Some(mid),
@@ -304,6 +318,7 @@ impl ActionManager {
                     filled,
                     created: Vec::new(),
                     literal,
+                    numbers,
                 });
                 match self.try_commit(monkey) {
                     Outcome::Committed(ids) => Outcome::Committed(ids),
@@ -385,6 +400,39 @@ impl ActionManager {
             }
         };
         self.fill_current(monkey, id, created)
+    }
+
+    /// 当前待输入的数值（无则 `None`）。
+    pub fn numbers(&self) -> Option<&[(u8, f64)]> {
+        let p = self.pending.as_ref()?;
+        (!p.numbers.is_empty()).then_some(p.numbers.as_slice())
+    }
+
+    /// 可编辑的数值槽（无则 `None`）。
+    pub fn numbers_mut(&mut self) -> Option<&mut [(u8, f64)]> {
+        let p = self.pending.as_mut()?;
+        (!p.numbers.is_empty()).then_some(p.numbers.as_mut_slice())
+    }
+
+    /// 把编辑中的数值写入实参（不提交；用于"改完数值再点参数"的场景）。
+    pub fn write_numbers(&mut self) {
+        let Some(p) = self.pending.as_mut() else {
+            return;
+        };
+        for &(slot, value) in &p.numbers {
+            if let Some(arg) = p.args.get_mut(slot as usize) {
+                *arg = Some(Arg::Lit(value));
+            }
+        }
+    }
+
+    /// 把当前数值写入实参并尝试完成构造（供待定条的"确定"按钮调用）。
+    pub fn commit_numbers(&mut self, monkey: &mut Monkey) -> Outcome {
+        if self.numbers().is_none() {
+            return Outcome::Ignored;
+        }
+        self.write_numbers();
+        self.try_commit(monkey)
     }
 
     /// 填充剩余的字面量槽（按顺序），随后尝试完成构造。
@@ -771,6 +819,43 @@ mod tests {
             vec![Arg::Id(a), Arg::Id(b)],
         );
         assert!(mgr.action_enabled(&m, polar), "有曲线后极线可用");
+    }
+
+    #[test]
+    fn number_literal_circle_radius() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let mut mgr = ActionManager::new();
+        mgr.select(a);
+        let action = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+        let numbers = mgr.numbers_mut().expect("应有半径输入");
+        assert_eq!(numbers.len(), 1);
+        assert_eq!(numbers[0].1, 1.0);
+        numbers[0].1 = 2.5;
+        assert!(matches!(mgr.commit_numbers(&mut m), Outcome::Committed(_)));
+        assert_eq!(
+            m.stmts().last().unwrap().args,
+            vec![Arg::Id(a), Arg::Lit(2.5)]
+        );
+    }
+
+    #[test]
+    fn number_literal_six_coefficients() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let action = action(None, "c_quad_f_f_f_f_f_f");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+        let numbers = mgr.numbers_mut().expect("应有六个系数");
+        assert_eq!(numbers.len(), 6);
+        for (k, (_, value)) in numbers.iter_mut().enumerate() {
+            *value = k as f64 + 0.5;
+        }
+        assert!(matches!(mgr.commit_numbers(&mut m), Outcome::Committed(_)));
+        let args = &m.stmts().last().unwrap().args;
+        assert_eq!(args.len(), 6);
+        assert_eq!(args[0], Arg::Lit(0.5));
+        assert_eq!(args[5], Arg::Lit(5.5));
     }
 
     #[test]

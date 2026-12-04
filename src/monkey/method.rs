@@ -550,10 +550,10 @@ pub static METHODS: &[MethodDef] = &[
         name: "c_conic_cde_d_d_d",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
-        alias_zh: "椭圆·中心+共轭点",
+        alias_zh: "共轭确定椭圆",
         alias_en: "Ellipse by center & conjugate points",
-        explain_zh: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭决定点的椭圆",
-        explain_en: "[out 0] is the ellipse centered at [in 0] with conjugate points [in 1] and [in 2]",
+        explain_zh: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭直径端点的椭圆",
+        explain_en: "[out 0] is the ellipse determined by center [in 0] and conjugate diameter endpoints [in 1] and [in 2]",
         eval: |args| {
             one(GeoObject::Conic(
                 Conic::conic_from_center_conjugate_ellipse(
@@ -568,10 +568,10 @@ pub static METHODS: &[MethodDef] = &[
         name: "c_conic_cdh_d_d_d",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
-        alias_zh: "双曲线·中心+共轭点",
+        alias_zh: "共轭确定双曲线",
         alias_en: "Hyperbola by center & conjugate points",
-        explain_zh: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭决定点的双曲线",
-        explain_en: "[out 0] is the hyperbola centered at [in 0] with conjugate points [in 1] and [in 2]",
+        explain_zh: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭直径端点的双曲线",
+        explain_en: "[out 0] is the hyperbola determined by center [in 0] and conjugate diameter endpoints [in 1] and [in 2]",
         eval: |args| {
             one(GeoObject::Conic(
                 Conic::conic_from_center_conjugate_hyperbola(

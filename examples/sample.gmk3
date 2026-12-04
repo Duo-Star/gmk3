@@ -1,37 +1,19 @@
 // gmk3 0.0.5
 
-//
-p1: d_xy_f_f 5 4
-p2: d_xy_f_f 2.5 4
-p3: d_xy_f_f 5 2
-
-//
-c0: c_conic_cdh_d_d_d p1 p2 p3 # ube
-
-//
-F: d_xy_f_f 8.1 1.5
-G: d_xy_f_f 7.5 2.5
-H: d_xy_f_f 7.8 2.7
-
-//
-f: l_join_d_d F G # navy
-g: l_join_d_d F H # navy
-
-//
-dp1: dd_ins_c_l c0 f
-dp2: dd_ins_c_l c0 g
-
-//
-xl1: x_polar_c_dd c0 dp1 # red
-xl2: x_polar_c_dd c0 dp2 # forest
-
-//
-M: d_center_x xl1
-N: d_center_x xl2
-
-//
-qp: qd_dd2_dd_dd dp1 dp2
-
-//
-tl: l_deriv_qd qp  # sun
-
+p1 : d_xy_f_f 5 4
+p2 : d_xy_f_f 2.752046496661075 5.2424812426746215
+p3 : d_xy_f_f 4.704945978674926 1.713568660733316
+c0 : c_conic_cdh_d_d_d p1 p2 p3 # ube
+F : d_xy_f_f 3.3118768856535796 0.8617533966551214
+G : d_xy_f_f 2.747736257173597 3.0007390267785934
+H : d_xy_f_f 8.202187343132733 3.9420541347167504
+f : l_join_d_d F G # navy
+g : l_join_d_d F H # navy
+dp1 : dd_ins_c_l c0 f
+dp2 : dd_ins_c_l c0 g
+xl1 : x_polar_c_dd c0 dp1 # red
+xl2 : x_polar_c_dd c0 dp2 # forest
+M : d_center_x xl1
+N : d_center_x xl2
+qp : qd_dd2_dd_dd dp1 dp2
+tl : l_deriv_qd qp # sun

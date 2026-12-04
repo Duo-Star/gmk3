@@ -1392,8 +1392,8 @@ impl Gmk3App {
                     if self.actions.is_busy() && tab != MobileTab::Tools {
                         let cancel = crate::gmk3_app::actions::render::pending_bar(
                             ui,
-                            &self.actions,
-                            &self.monkey,
+                            &mut self.actions,
+                            &mut self.monkey,
                             self.lang,
                         );
                         if cancel {
@@ -1677,8 +1677,8 @@ impl Gmk3App {
                             crate::gmk3_app::actions::render::pending_frame(ui).show(ui, |ui| {
                                 crate::gmk3_app::actions::render::pending_bar(
                                     ui,
-                                    &self.actions,
-                                    &self.monkey,
+                                    &mut self.actions,
+                                    &mut self.monkey,
                                     self.lang,
                                 )
                             });
