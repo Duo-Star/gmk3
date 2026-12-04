@@ -206,16 +206,16 @@ impl CanvasColors {
         horizon: [1.0, 0.92, 0.72, 1.0],
     };
 
-    /// Gruvbox 日间（偏暖黄）。
+    /// Gruvbox 日间（暖米色，介于纯白与暖黄之间）。
     pub const GRUVBOX_LIGHT: Self = Self {
-        background: [0.96, 0.93, 0.86],
-        grid_minor: [0.87, 0.84, 0.77, 1.0],
-        grid_major: [0.75, 0.71, 0.63, 1.0],
-        axis: [0.38, 0.35, 0.30, 1.0],
-        tick_label: [0.35, 0.32, 0.28, 0.92],
-        axis_name: [0.18, 0.16, 0.13, 0.96],
-        border_gray: 200,
-        horizon: [0.92, 0.72, 0.35, 1.0],
+        background: [0.966, 0.947, 0.902],
+        grid_minor: [0.885, 0.865, 0.82, 1.0],
+        grid_major: [0.775, 0.75, 0.69, 1.0],
+        axis: [0.39, 0.365, 0.32, 1.0],
+        tick_label: [0.365, 0.34, 0.30, 0.92],
+        axis_name: [0.175, 0.16, 0.135, 0.96],
+        border_gray: 202,
+        horizon: [0.91, 0.71, 0.34, 1.0],
     };
 
     /// Atom 家族按亮暗取色。
