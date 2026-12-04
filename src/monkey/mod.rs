@@ -49,11 +49,12 @@ pub mod gmk;
 pub mod method;
 pub mod solve;
 pub mod theme;
+pub mod view;
 
 use std::collections::HashMap;
 
 use crate::lang::Lang;
-use crate::monkey::method::MethodId;
+use crate::monkey::method::{MethodId, ParamKind};
 use crate::monkey::solve::Solved;
 use crate::pakoo_forest::geo::{Conic, Ddot, Dot, DXLine, Line, Qdot, XLine};
 
@@ -111,6 +112,33 @@ pub enum GeoKind {
 }
 
 impl GeoKind {
+    /// 类型在 [`view::KindMask`] 中的位下标（0..7）。
+    #[inline]
+    pub const fn index(self) -> u8 {
+        match self {
+            GeoKind::Dot => 0,
+            GeoKind::Line => 1,
+            GeoKind::Conic => 2,
+            GeoKind::Ddot => 3,
+            GeoKind::Qdot => 4,
+            GeoKind::XLine => 5,
+            GeoKind::DXLine => 6,
+        }
+    }
+
+    /// 自动命名前缀（操作栏新建对象时使用）。
+    pub const fn name_prefix(self) -> &'static str {
+        match self {
+            GeoKind::Dot => "d",
+            GeoKind::Line => "l",
+            GeoKind::Conic => "c",
+            GeoKind::Ddot => "dd",
+            GeoKind::Qdot => "q",
+            GeoKind::XLine => "x",
+            GeoKind::DXLine => "dx",
+        }
+    }
+
     /// 类型码。
     pub fn code(self) -> &'static str {
         match self {
@@ -234,9 +262,6 @@ pub struct Monkey {
     next_id: u64,
     /// 解算缓存（`solve` 后与 `stmts` 等长；帧内查询用）。
     solved: Vec<Solved>,
-    /// 有序选中列表（运行时 UI 状态，**不进 `.gmk`**）：空闲态通常单元素，
-    /// 构造流程可多选并保持点击次序。首元素为「主对象」。
-    selection: Vec<ObjectId>,
 }
 
 impl Default for Monkey {
@@ -257,7 +282,6 @@ impl Monkey {
             names,
             next_id: FIRST_USER_ID,
             solved: Vec::new(),
-            selection: Vec::new(),
         }
     }
 
@@ -294,14 +318,24 @@ impl Monkey {
     /// 绘制一帧：清空绘图器并提交本帧解算出的几何。
     ///
     /// 必须先调用 [`Monkey::solve`]（否则不提交任何内容）。
-    pub fn draw(&self, plotter: &mut crate::canvas::plotter::Plotter, dark: bool) {
+    pub fn draw(
+        &self,
+        plotter: &mut crate::canvas::plotter::Plotter,
+        dark: bool,
+        view: &view::ViewState<'_>,
+    ) {
         plotter.clear();
-        self.draw_into(plotter, dark);
+        self.draw_into(plotter, dark, view);
     }
 
     /// 仅提交几何（不清空绘图器），供外部已清空缓冲的绘图器使用。
-    pub fn draw_into(&self, plotter: &mut crate::canvas::plotter::Plotter, dark: bool) {
-        solve::draw_into(self, plotter, dark);
+    pub fn draw_into(
+        &self,
+        plotter: &mut crate::canvas::plotter::Plotter,
+        dark: bool,
+        view: &view::ViewState<'_>,
+    ) {
+        solve::draw_into(self, plotter, dark, view);
     }
 
     /// 生成对象名标签（本轮仅点），与坐标轴标签合并进同一缓冲。
@@ -310,9 +344,10 @@ impl Monkey {
         plotter: &crate::canvas::plotter::Plotter,
         viewport_px: [f32; 2],
         dark: bool,
+        view: &view::ViewState<'_>,
         out: &mut Vec<crate::canvas::labels::CanvasLabel>,
     ) {
-        solve::collect_labels(self, plotter, viewport_px, dark, out);
+        solve::collect_labels(self, plotter, viewport_px, dark, view, out);
     }
 
     /// 画布命中检测：返回距离点击位置最近的对象（全部超出阈值则 `None`）。
@@ -325,7 +360,20 @@ impl Monkey {
         viewport_px: [f32; 2],
         pos_ndc: [f64; 2],
     ) -> Option<ObjectId> {
-        solve::pick(self, plotter, viewport_px, pos_ndc)
+        solve::pick(self, plotter, viewport_px, pos_ndc, None)
+    }
+
+    /// 带类型筛选的命中检测：只有 `mask` 内的类型参与拾取。
+    ///
+    /// 构造流程用它实现"点穿"：等待点时可以忽略挡在前面的直线。
+    pub fn pick_filtered(
+        &self,
+        plotter: &crate::canvas::plotter::Plotter,
+        viewport_px: [f32; 2],
+        pos_ndc: [f64; 2],
+        mask: view::KindMask,
+    ) -> Option<ObjectId> {
+        solve::pick(self, plotter, viewport_px, pos_ndc, Some(mask))
     }
 
     // ------------------------------------------------------------------
@@ -377,6 +425,15 @@ impl Monkey {
         self.stmts
             .get((id.0 - FIRST_USER_ID) as usize)
             .map(|s| s.method.def().outs[s.out_index as usize])
+    }
+
+    /// 文档中已存在的类型集合（操作栏可用性判断）。
+    pub fn kinds_present(&self) -> view::KindMask {
+        let mut mask = view::KindMask::NONE;
+        for stmt in &self.stmts {
+            mask.insert(stmt.method.def().outs[stmt.out_index as usize]);
+        }
+        mask
     }
 
     /// 按类型查询所有对象（文档顺序），返回 `(名字, ID)`。
@@ -463,6 +520,47 @@ impl Monkey {
     // ------------------------------------------------------------------
     // 变更接口（唯一事实源的编辑入口；变更后解算缓存失效，下一帧重新 solve）
     // ------------------------------------------------------------------
+
+    /// 操作栏入口：追加一条构造，自动命名（`d1` / `l1` / `c1` / `dd1` /
+    /// `q1` / `x1` / `dx1`，取最小可用编号）并使用类型默认样式。
+    ///
+    /// 多输出方法返回全部输出 ID。调用方负责保证实参个数与类型正确
+    /// （操作栏由方法签名驱动，不会传错）；这里只做 debug 断言。
+    pub fn add(&mut self, method: MethodId, args: Vec<Arg>) -> Vec<ObjectId> {
+        let def = method.def();
+        debug_assert_eq!(args.len(), def.ins.len(), "实参个数与方法签名不符");
+        #[cfg(debug_assertions)]
+        for (arg, param) in args.iter().zip(def.ins) {
+            match (arg, param) {
+                (Arg::Id(id), ParamKind::Ref(kind)) => {
+                    debug_assert_eq!(self.kind_of(*id), Some(*kind), "实参类型与方法签名不符");
+                }
+                (Arg::Lit(_), ParamKind::Lit) => {}
+                _ => debug_assert!(false, "实参种类与方法签名不符"),
+            }
+        }
+
+        let style = theme::StyleSpec::default_for(def.outs[0]);
+        let mut ids = Vec::with_capacity(def.outs.len());
+        for out_index in 0..def.outs.len() {
+            let name = self.fresh_name(def.outs[out_index]);
+            let id = self
+                .push_output(name, method, args.clone(), style, out_index as u16)
+                .expect("自动生成的名字必不重复");
+            ids.push(id);
+        }
+        self.solved.clear();
+        ids
+    }
+
+    /// 某类型下一个可用的自动名字（最小可用编号；删除后可复用）。
+    fn fresh_name(&self, kind: GeoKind) -> String {
+        let prefix = kind.name_prefix();
+        (1u64..)
+            .map(|n| format!("{prefix}{n}"))
+            .find(|name| !self.names.contains_key(name) && !gmk::is_reserved_name(name))
+            .expect("编号空间无限")
+    }
 
     /// 追加一条单输出语句（构造新对象，放在序列末尾）。
     ///
@@ -656,52 +754,6 @@ impl Monkey {
         }
         self.solved.clear();
         Ok(())
-    }
-
-    // ------------------------------------------------------------------
-    // 选中态：有序选中列表（运行时 UI 状态，不进 `.gmk`）
-    // ------------------------------------------------------------------
-
-    /// 是否被选中。
-    pub fn is_selected(&self, id: ObjectId) -> bool {
-        self.selection.contains(&id)
-    }
-
-    /// 整体替换选中列表。
-    pub fn set_selection(&mut self, ids: Vec<ObjectId>) {
-        self.selection = ids;
-    }
-
-    /// 清空后单选（空闲态点击对象）。
-    pub fn select(&mut self, id: ObjectId) {
-        self.selection = vec![id];
-    }
-
-    /// 追加选中（构造流程选参；去重）。
-    pub fn select_add(&mut self, id: ObjectId) {
-        if !self.selection.contains(&id) {
-            self.selection.push(id);
-        }
-    }
-
-    /// 移除选中。
-    pub fn select_remove(&mut self, id: ObjectId) {
-        self.selection.retain(|&x| x != id);
-    }
-
-    /// 清空选中（点击空白处）。
-    pub fn select_none(&mut self) {
-        self.selection.clear();
-    }
-
-    /// 有序选中列表。
-    pub fn selection(&self) -> &[ObjectId] {
-        &self.selection
-    }
-
-    /// 主选中对象（首元素；无选中为 `None`）。
-    pub fn selected_id(&self) -> Option<ObjectId> {
-        self.selection.first().copied()
     }
 
     // ------------------------------------------------------------------
@@ -995,6 +1047,46 @@ mod tests {
     }
 
     #[test]
+    fn add_auto_names_and_reuses_numbers() {
+        use crate::monkey::method::method_by_name;
+        let mut m = Monkey::new();
+        let d_xy = method_by_name("d_xy_f_f").unwrap();
+        let a = m.add(d_xy, vec![Arg::Lit(1.0), Arg::Lit(2.0)]);
+        let b = m.add(d_xy, vec![Arg::Lit(3.0), Arg::Lit(4.0)]);
+        assert_eq!(m.name_of(a[0]), "d1");
+        assert_eq!(m.name_of(b[0]), "d2");
+        m.remove(a[0]).unwrap();
+        let c = m.add(d_xy, vec![Arg::Lit(5.0), Arg::Lit(6.0)]);
+        assert_eq!(m.name_of(c[0]), "d1", "删除后复用最小可用编号");
+    }
+
+    #[test]
+    fn add_multi_output_and_invalidates_cache() {
+        use crate::monkey::method::method_by_name;
+        let mut m = Monkey::new();
+        let d_xy = method_by_name("d_xy_f_f").unwrap();
+        let join = method_by_name("l_join_d_d").unwrap();
+        let circle = method_by_name("c_circle_cp_d_d").unwrap();
+        let ins = method_by_name("d_d_ins_c_l").unwrap();
+
+        let a = m.add(d_xy, vec![Arg::Lit(0.0), Arg::Lit(0.0)]);
+        let b = m.add(d_xy, vec![Arg::Lit(2.0), Arg::Lit(0.0)]);
+        let c = m.add(circle, vec![Arg::Id(a[0]), Arg::Id(b[0])]);
+        let l = m.add(join, vec![Arg::Id(a[0]), Arg::Id(b[0])]);
+        assert_eq!(m.name_of(c[0]), "c1");
+        assert_eq!(m.name_of(l[0]), "l1");
+
+        m.solve();
+        assert!(m.value_of(c[0]).is_some());
+
+        let d = m.add(ins, vec![Arg::Id(c[0]), Arg::Id(l[0])]);
+        assert_eq!(d.len(), 2);
+        assert_eq!(m.name_of(d[0]), "d3");
+        assert_eq!(m.name_of(d[1]), "d4");
+        assert!(m.value_of(d[0]).is_none(), "新增语句后解算缓存失效");
+    }
+
+    #[test]
     fn remove_preview_lists_cascade_without_removing() {
         let m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
         // 预览删 a：级联 a、l、x
@@ -1003,29 +1095,6 @@ mod tests {
         assert_eq!(m.len(), 4);
         // 无后依赖（x 不被任何对象引用）：只删自己
         assert_eq!(m.remove_preview(ObjectId(8)).unwrap(), vec!["x"]);
-    }
-
-    #[test]
-    fn select_ordered_list_invariant() {
-        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\n");
-        m.select(ObjectId(5));
-        assert_eq!(m.selection(), &[ObjectId(5)]);
-        assert_eq!(m.selected_id(), Some(ObjectId(5)));
-        assert!(m.is_selected(ObjectId(5)));
-        // 构造流程多选（保序、去重）
-        m.select_add(ObjectId(6));
-        m.select_add(ObjectId(5));
-        assert_eq!(m.selection(), &[ObjectId(5), ObjectId(6)]);
-        assert_eq!(m.selected_id(), Some(ObjectId(5)), "首元素为主对象");
-        m.select_remove(ObjectId(5));
-        assert_eq!(m.selection(), &[ObjectId(6)]);
-        m.select_none();
-        assert!(m.selection().is_empty());
-        assert_eq!(m.selected_id(), None);
-        assert!(!m.is_selected(ObjectId(6)));
-        // 整体替换
-        m.set_selection(vec![ObjectId(5), ObjectId(6)]);
-        assert_eq!(m.selection(), &[ObjectId(5), ObjectId(6)]);
     }
 
     #[test]

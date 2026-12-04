@@ -4,11 +4,13 @@ use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
+use crate::gmk3_app::actions::ActionManager;
 use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
 use crate::i18n::{self, Text};
 use crate::lang::Lang;
 use crate::monkey::gmk::Diagnostic;
 use crate::monkey::theme::{Palette, Shape};
+use crate::monkey::view::Emphasis;
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
 use crate::pakoo_forest::geo::Dot;
 use eframe::{egui, egui_wgpu};
@@ -210,6 +212,8 @@ pub struct Gmk3App {
     pub plotter: Plotter,
     /// 中间表示（Monkey）：几何构造的单一事实源（每帧解算并绘制）
     monkey: Monkey,
+    /// 操作管理器：唯一选中 + 构造状态机（选中不属于几何 IR）
+    actions: ActionManager,
     start_time: Instant,
     paused: bool,
     paused_t: f64,
@@ -293,6 +297,7 @@ impl Gmk3App {
         Self {
             plotter: Plotter::new(),
             monkey,
+            actions: ActionManager::new(),
             start_time: Instant::now(),
             paused: false,
             paused_t: 0.0,
@@ -482,10 +487,17 @@ impl Gmk3App {
         });
     }
 
-    fn draw_act_bar(&self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.label(Text::ActBar.text(self.lang));
-        });
+    fn draw_act_bar(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(2.0);
+        if let Some(action) =
+            crate::gmk3_app::actions::render::ribbon(ui, &self.actions, &self.monkey, self.lang)
+        {
+            if self.actions.is_busy() {
+                self.actions.cancel(&mut self.monkey);
+            } else {
+                let _ = self.actions.arm(&mut self.monkey, action);
+            }
+        }
     }
 
     /// 2. 右侧最外层：工具栏（加载示例 / 导入 / 导出）
@@ -512,6 +524,7 @@ impl Gmk3App {
                 match Monkey::from_dsl(text) {
                     Ok(m) => {
                         self.monkey = m;
+                        self.actions.reset();
                         self.drag = None;
                         self.delete_confirm = None;
                     }
@@ -546,7 +559,7 @@ impl Gmk3App {
 
     /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
     fn draw_properties_panel(&mut self, ui: &mut egui::Ui) {
-        if let Some(id) = self.monkey.selected_id() {
+        if let Some(id) = self.actions.selected() {
             let name = self.monkey.name_of(id).to_string();
             let kind = self
                 .monkey
@@ -563,7 +576,7 @@ impl Gmk3App {
             .id_salt("properties_scroll")
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                if let Some(id) = self.monkey.selected_id() {
+                if let Some(id) = self.actions.selected() {
                     self.draw_selected_properties(ui, id);
                 } else {
                     self.draw_canvas_properties(ui);
@@ -574,7 +587,7 @@ impl Gmk3App {
     /// 选中对象的属性（名字 / 序号 / 类型 + 样式编辑器）。
     fn draw_selected_properties(&mut self, ui: &mut egui::Ui, id: ObjectId) {
         let Some(stmt) = self.monkey.stmt_of(id) else {
-            self.monkey.select_none();
+            self.actions.select_none();
             return;
         };
         let kind = self.monkey.kind_of(id).unwrap();
@@ -676,7 +689,8 @@ impl Gmk3App {
         }
 
         ui.separator();
-        {
+        // 构造中不允许删除锚点（属性编辑本身不参与构造）。
+        if !self.actions.is_busy() {
             use crate::gmk3_app::components::chips::{Chip, ChipStyle};
             use crate::gmk3_app::components::colors::palette;
             let error = palette(ui.visuals().dark_mode).error;
@@ -771,7 +785,7 @@ impl Gmk3App {
 
         if confirmed {
             let _ = self.monkey.remove(id);
-            self.monkey.select_none();
+            self.actions.reset();
             self.delete_confirm = None;
         } else if !open {
             self.delete_confirm = None;
@@ -883,6 +897,7 @@ impl Gmk3App {
                 match Monkey::from_dsl(&text) {
                     Ok(m) => {
                         self.monkey = m;
+                        self.actions.reset();
                         self.drag = None;
                         self.delete_confirm = None;
                         flags.close = true;
@@ -1143,7 +1158,11 @@ impl Gmk3App {
                     i += outputs.len();
                 }
                 if let Some(id) = clicked {
-                    self.monkey.select(id);
+                    if self.actions.is_busy() {
+                        let _ = self.actions.pick_object(&mut self.monkey, id);
+                    } else {
+                        self.actions.select(id);
+                    }
                 }
             });
     }
@@ -1155,9 +1174,11 @@ impl Gmk3App {
         id: ObjectId,
         dark: bool,
     ) -> crate::gmk3_app::telescope::TelescopeSpec<'_> {
+        let kind = self.monkey.kind_of(id).unwrap_or(GeoKind::Dot);
+        let view = self.actions.list_view_state();
         crate::gmk3_app::telescope::TelescopeSpec {
             name: self.monkey.name_of(id),
-            kind: self.monkey.kind_of(id).unwrap_or(GeoKind::Dot),
+            kind,
             object: self.monkey.value_of(id),
             palette: match self.monkey.style_of(id) {
                 Some(style) => style.color,
@@ -1165,8 +1186,33 @@ impl Gmk3App {
             },
             dark,
             lang: self.lang,
-            selected: self.monkey.is_selected(id),
+            selected: view.is_highlighted(id),
+            dimmed: view.emphasis(id, kind) == Emphasis::Dimmed,
         }
+    }
+
+    // ------------------------------------------------------------------
+    // 构造交互：画布点击 → 点 / 对象 / 字面量
+    // ------------------------------------------------------------------
+
+    /// 构造中处理一次画布点击。
+    fn handle_construction_click(
+        &mut self,
+        ndc: [f64; 2],
+        viewport_pt: [f32; 2],
+        viewport_px: [f32; 2],
+    ) {
+        let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
+        let _ = crate::gmk3_app::actions::point::handle_click(
+            &mut self.actions,
+            &mut self.monkey,
+            &self.plotter,
+            ndc,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            self.snap_to_grid,
+        );
     }
 
     // ------------------------------------------------------------------
@@ -1341,6 +1387,21 @@ impl Gmk3App {
 
                     ui.separator();
 
+                    // 构造中的待定条：留在 sheet 顶部，下面的 UI 下移。
+                    // 对象列 / 属性栏也显示，方便用户去列表里继续选参数。
+                    if self.actions.is_busy() && tab != MobileTab::Tools {
+                        let cancel = crate::gmk3_app::actions::render::pending_bar(
+                            ui,
+                            &self.actions,
+                            &self.monkey,
+                            self.lang,
+                        );
+                        if cancel {
+                            self.actions.cancel(&mut self.monkey);
+                        }
+                        ui.separator();
+                    }
+
                     // 切换栏目时的轻微淡入上浮过渡
                     let sw = self.mobile_switch_anim;
                     let sw_ease = 1.0 - (1.0 - sw).powi(3);
@@ -1360,7 +1421,22 @@ impl Gmk3App {
                                 .max_height(avail_h)
                                 .auto_shrink([false, false])
                                 .show(ui, |ui| match other {
-                                    MobileTab::Act => self.draw_act_bar(ui),
+                                    MobileTab::Act => {
+                                        if let Some(action) =
+                                            crate::gmk3_app::actions::render::mobile_actions(
+                                                ui,
+                                                &self.actions,
+                                                &self.monkey,
+                                                self.lang,
+                                            )
+                                        {
+                                            if self.actions.is_busy() {
+                                                self.actions.cancel(&mut self.monkey);
+                                            } else {
+                                                let _ = self.actions.arm(&mut self.monkey, action);
+                                            }
+                                        }
+                                    }
                                     MobileTab::Tools => self.draw_tool_switch(ui),
                                     _ => {}
                                 });
@@ -1438,13 +1514,17 @@ impl Gmk3App {
         if !multi_touch_active && !pointer_blocked {
             if response.clicked_by(egui::PointerButton::Primary) {
                 if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
-                    match self.monkey.pick(&self.plotter, viewport_pt, ndc) {
-                        Some(id) => self.monkey.select(id),
-                        None => self.monkey.select_none(),
+                    if self.actions.is_busy() {
+                        self.handle_construction_click(ndc, viewport_pt, viewport_px);
+                    } else {
+                        match self.monkey.pick(&self.plotter, viewport_pt, ndc) {
+                            Some(id) => self.actions.select(id),
+                            None => self.actions.select_none(),
+                        }
                     }
                 }
             }
-            if response.drag_started_by(egui::PointerButton::Primary) {
+            if response.drag_started_by(egui::PointerButton::Primary) && !self.actions.is_busy() {
                 if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
                     let _ = self.try_start_drag(ndc, viewport_pt);
                 }
@@ -1532,12 +1612,13 @@ impl Gmk3App {
         // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题家族与亮暗
         self.plotter.set_colors(self.theme.canvas_colors());
         let t = self.time_sec;
+        let view = self.actions.view_state();
         let monkey = &mut self.monkey;
         #[cfg(target_os = "android")]
         let solve_start = Instant::now();
         self.plotter.update(t, |p| {
             monkey.solve();
-            monkey.draw_into(p, dark);
+            monkey.draw_into(p, dark, &view);
         });
         #[cfg(target_os = "android")]
         {
@@ -1561,8 +1642,13 @@ impl Gmk3App {
         self.plotter
             .prepare_labels_into(viewport_px, ppp, &mut self.canvas_labels);
         // 对象名标签（本轮仅点），与刻度标签合并绘制
-        self.monkey
-            .collect_labels(&self.plotter, viewport_px, dark, &mut self.canvas_labels);
+        self.monkey.collect_labels(
+            &self.plotter,
+            viewport_px,
+            dark,
+            &view,
+            &mut self.canvas_labels,
+        );
 
         painter.add(egui_wgpu::Callback::new_paint_callback(
             canvas_rect,
@@ -1578,6 +1664,29 @@ impl Gmk3App {
                 Stroke::new(1.0, egui::Color32::from_gray(colors.border_gray)),
                 egui::StrokeKind::Inside,
             );
+
+            // 桌面待定条：画布右上角浮动卡片。
+            if self.actions.is_busy() {
+                let ctx = ui.ctx().clone();
+                egui::Area::new(egui::Id::unique("desktop_pending_bar"))
+                    .order(egui::Order::Foreground)
+                    .fixed_pos(canvas_rect.right_top() + vec2(-12.0, 12.0))
+                    .pivot(egui::Align2::RIGHT_TOP)
+                    .show(&ctx, |ui| {
+                        let cancel =
+                            crate::gmk3_app::actions::render::pending_frame(ui).show(ui, |ui| {
+                                crate::gmk3_app::actions::render::pending_bar(
+                                    ui,
+                                    &self.actions,
+                                    &self.monkey,
+                                    self.lang,
+                                )
+                            });
+                        if cancel.inner {
+                            self.actions.cancel(&mut self.monkey);
+                        }
+                    });
+            }
         }
     }
 }
@@ -1603,6 +1712,18 @@ impl eframe::App for Gmk3App {
 
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.time_sec
         self.advance_time();
+
+        // Esc：构造中取消；空闲时清空选中（对话框打开时让给对话框）
+        if self.dsl_dialog.is_none()
+            && self.delete_confirm.is_none()
+            && ui.ctx().input(|i| i.key_pressed(egui::Key::Escape))
+        {
+            if self.actions.is_busy() {
+                self.actions.cancel(&mut self.monkey);
+            } else {
+                self.actions.select_none();
+            }
+        }
 
         // 网页端：把当前主题同步到浏览器状态栏颜色（原生端不适用）
         #[cfg(target_arch = "wasm32")]

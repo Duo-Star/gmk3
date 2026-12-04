@@ -1,0 +1,396 @@
+// src/gmk3_app/actions/point.rs
+//! 画布点击 → 点来源的解析。
+//!
+//! 优先级：已有点 > 线上参数点 > 曲线上参数点 > 网格吸附自由点。
+//! 全部使用逻辑 pt 做命中（与 `Monkey::pick` 一致），网格吸附复用绘图器的
+//! 主网格步长，保证与拖拽手感一致。
+
+use crate::canvas::plotter::Plotter;
+use crate::monkey::view::KindMask;
+use crate::monkey::{GeoKind, GeoObject, Monkey};
+use crate::pakoo_forest::geo::Dot;
+
+use super::{ActionManager, Awaiting, LiteralFill, Outcome, PointChoice};
+
+/// 构造中处理一次画布点击（点 / 对象 / 字面量），返回状态机结果。
+#[allow(clippy::too_many_arguments)]
+pub fn handle_click(
+    mgr: &mut ActionManager,
+    monkey: &mut Monkey,
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    viewport_px: [f32; 2],
+    snap_to_grid: bool,
+) -> Outcome {
+    match mgr.awaiting() {
+        Awaiting::Point | Awaiting::Ref(GeoKind::Dot) => {
+            match resolve(
+                monkey,
+                plotter,
+                ndc,
+                aspect,
+                viewport_pt,
+                viewport_px,
+                snap_to_grid,
+            ) {
+                Some(choice) => mgr.apply_point(monkey, choice),
+                None => Outcome::Ignored,
+            }
+        }
+        Awaiting::Ref(kind) => {
+            match monkey.pick_filtered(plotter, viewport_pt, ndc, KindMask::of(kind)) {
+                Some(id) => mgr.pick_object(monkey, id),
+                None => Outcome::Ignored,
+            }
+        }
+        Awaiting::Literal(LiteralFill::CanvasPoint) => {
+            match world_point_snapped(plotter, ndc, aspect, viewport_px, snap_to_grid) {
+                Some((x, y)) => mgr.fill_literals(monkey, &[x, y]),
+                None => Outcome::Ignored,
+            }
+        }
+        Awaiting::Literal(LiteralFill::OnLine { slot }) => {
+            let Some(line_id) = mgr.bound_slot(slot) else {
+                return Outcome::Ignored;
+            };
+            let Some((wx, wy)) = world_of(plotter, ndc, aspect) else {
+                return Outcome::Ignored;
+            };
+            let Some(GeoObject::Line(l)) = monkey.value_of(line_id) else {
+                return Outcome::Ignored;
+            };
+            let t = l.param_of(&Dot::from_affine_f64(wx, wy));
+            if t.is_finite() {
+                mgr.fill_literals(monkey, &[t])
+            } else {
+                Outcome::Ignored
+            }
+        }
+        Awaiting::Literal(LiteralFill::OnCurve { slot }) => {
+            let Some(conic_id) = mgr.bound_slot(slot) else {
+                return Outcome::Ignored;
+            };
+            let Some((wx, wy)) = world_of(plotter, ndc, aspect) else {
+                return Outcome::Ignored;
+            };
+            let Some(GeoObject::Conic(c)) = monkey.value_of(conic_id) else {
+                return Outcome::Ignored;
+            };
+            let target = Dot::from_affine_f64(wx, wy);
+            match c.nearest_param(&target, 1e-12) {
+                Some(t) => mgr.fill_literals(monkey, &[t]),
+                None => Outcome::Ignored,
+            }
+        }
+        Awaiting::Literal(LiteralFill::Number { .. })
+        | Awaiting::Literal(LiteralFill::None)
+        | Awaiting::None => Outcome::Ignored,
+    }
+}
+
+/// 解析一次画布点击。
+pub fn resolve(
+    monkey: &Monkey,
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    viewport_px: [f32; 2],
+    snap_to_grid: bool,
+) -> Option<PointChoice> {
+    // 1. 已有点（点优先于线，与绘制/拾取优先级一致）
+    if let Some(id) = monkey.pick_filtered(plotter, viewport_pt, ndc, KindMask::of(GeoKind::Dot)) {
+        return Some(PointChoice::Existing(id));
+    }
+
+    // 2. 线 / 曲线上的参数点
+    let mask = KindMask::of(GeoKind::Line).union(KindMask::of(GeoKind::Conic));
+    if let Some(id) = monkey.pick_filtered(plotter, viewport_pt, ndc, mask) {
+        if let Some((wx, wy)) = world_of(plotter, ndc, aspect) {
+            let target = Dot::from_affine_f64(wx, wy);
+            match monkey.value_of(id) {
+                Some(GeoObject::Line(l)) => {
+                    let t = l.param_of(&target);
+                    if t.is_finite() {
+                        return Some(PointChoice::OnLine { line: id, t });
+                    }
+                }
+                Some(GeoObject::Conic(c)) => {
+                    if let Some(t) = c.nearest_param(&target, 1e-12) {
+                        return Some(PointChoice::OnConic { conic: id, t });
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    // 3. 空白处：自由点（可选主网格吸附）
+    world_point_snapped(plotter, ndc, aspect, viewport_px, snap_to_grid)
+        .map(|(x, y)| PointChoice::Free { x, y })
+}
+
+/// NDC → 世界仿射坐标。
+pub fn world_of(plotter: &Plotter, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
+    let (_, h_inv) = plotter.camera().ndc_transforms(aspect);
+    let w = h_inv.mul_vec([ndc[0], ndc[1], 1.0]);
+    if w[2].abs() <= 1e-12 {
+        return None;
+    }
+    Some((w[0] / w[2], w[1] / w[2]))
+}
+
+/// NDC → 世界坐标 + 可选主网格吸附。
+pub fn world_point_snapped(
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_px: [f32; 2],
+    snap_to_grid: bool,
+) -> Option<(f64, f64)> {
+    let (mut wx, mut wy) = world_of(plotter, ndc, aspect)?;
+    if snap_to_grid {
+        let step = plotter.major_grid_step(aspect, viewport_px);
+        if step.is_finite() && step > 0.0 {
+            let sx = (wx / step).round() * step;
+            let sy = (wy / step).round() * step;
+            let near = step * 0.2;
+            if (wx - sx).abs() <= near {
+                wx = sx;
+            }
+            if (wy - sy).abs() <= near {
+                wy = sy;
+            }
+        }
+    }
+    Some((wx, wy))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::monkey::Arg;
+    use crate::monkey::method::method_by_name;
+
+    fn dot(m: &mut Monkey, x: f64, y: f64) -> crate::monkey::ObjectId {
+        m.add(
+            method_by_name("d_xy_f_f").unwrap(),
+            vec![Arg::Lit(x), Arg::Lit(y)],
+        )[0]
+    }
+
+    fn line(
+        m: &mut Monkey,
+        a: crate::monkey::ObjectId,
+        b: crate::monkey::ObjectId,
+    ) -> crate::monkey::ObjectId {
+        m.add(
+            method_by_name("l_join_d_d").unwrap(),
+            vec![Arg::Id(a), Arg::Id(b)],
+        )[0]
+    }
+
+    fn world_to_ndc(plotter: &Plotter, x: f64, y: f64, aspect: f64) -> [f64; 2] {
+        let (h, _) = plotter.camera().ndc_transforms(aspect);
+        let p = h.mul_vec(Dot::from_affine_f64(x, y).to_3f64());
+        [p[0] / p[2], p[1] / p[2]]
+    }
+
+    fn action_for(ctx: Option<GeoKind>, name: &'static str) -> &'static super::super::Action {
+        super::super::layout::for_selected(ctx)
+            .groups
+            .iter()
+            .flat_map(|g| g.actions())
+            .find(|a| a.method_name() == name)
+            .unwrap_or_else(|| panic!("布局里找不到 {name}"))
+    }
+
+    #[test]
+    fn full_click_flow_creates_circle_from_two_free_points() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let action = action_for(None, "c_circle_cp_d_d");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+
+        let ndc0 = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        assert_eq!(
+            handle_click(
+                &mut mgr,
+                &mut m,
+                &plotter,
+                ndc0,
+                aspect,
+                [800.0, 600.0],
+                [800.0, 600.0],
+                false
+            ),
+            Outcome::Filled
+        );
+        let ndc1 = world_to_ndc(&plotter, 2.0, 0.0, aspect);
+        assert!(matches!(
+            handle_click(
+                &mut mgr,
+                &mut m,
+                &plotter,
+                ndc1,
+                aspect,
+                [800.0, 600.0],
+                [800.0, 600.0],
+                false
+            ),
+            Outcome::Committed(_)
+        ));
+        let names: Vec<_> = m.stmts().iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, vec!["d1", "d2", "c1"]);
+        assert_eq!(m.stmts()[2].method.def().name, "c_circle_cp_d_d");
+    }
+
+    #[test]
+    fn click_on_existing_dot_reuses_it() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let b = dot(&mut m, 2.0, 2.0);
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(a);
+        let action = action_for(Some(GeoKind::Dot), "d_mid_d_d");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let ndc = world_to_ndc(&plotter, 2.0, 2.0, aspect);
+        assert!(matches!(
+            handle_click(
+                &mut mgr,
+                &mut m,
+                &plotter,
+                ndc,
+                aspect,
+                [800.0, 600.0],
+                [800.0, 600.0],
+                false
+            ),
+            Outcome::Committed(_)
+        ));
+        let names: Vec<_> = m.stmts().iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, vec!["d1", "d2", "d3"], "复用已有点，不新建");
+        assert_eq!(m.stmts()[2].args, vec![Arg::Id(a), Arg::Id(b)]);
+    }
+
+    #[test]
+    fn click_on_line_creates_param_point_before_commit() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, -2.0, 0.0);
+        let b = dot(&mut m, 2.0, 0.0);
+        let l = line(&mut m, a, b);
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(a);
+        let action = action_for(Some(GeoKind::Dot), "d_mid_d_d");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        assert!(matches!(
+            handle_click(
+                &mut mgr,
+                &mut m,
+                &plotter,
+                ndc,
+                aspect,
+                [800.0, 600.0],
+                [800.0, 600.0],
+                false
+            ),
+            Outcome::Committed(_)
+        ));
+        let names: Vec<_> = m.stmts().iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, vec!["d1", "d2", "l1", "d3", "d4"]);
+        assert_eq!(m.stmts()[3].method.def().name, "d_onl_l_f");
+        assert_eq!(m.stmts()[3].args, vec![Arg::Id(l), Arg::Lit(0.0)]);
+    }
+
+    #[test]
+    fn existing_dot_has_priority() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        m.solve();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let choice = resolve(
+            &m,
+            &plotter,
+            ndc,
+            aspect,
+            [800.0, 600.0],
+            [800.0, 600.0],
+            false,
+        );
+        assert_eq!(choice, Some(PointChoice::Existing(a)));
+    }
+
+    #[test]
+    fn click_on_line_becomes_param_point() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, -2.0, 0.0);
+        let b = dot(&mut m, 2.0, 0.0);
+        let l = line(&mut m, a, b);
+        m.solve();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        // 线上但离两个端点足够远
+        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let choice = resolve(
+            &m,
+            &plotter,
+            ndc,
+            aspect,
+            [800.0, 600.0],
+            [800.0, 600.0],
+            false,
+        );
+        match choice {
+            Some(PointChoice::OnLine { line, t }) => {
+                assert_eq!(line, l);
+                assert!(t.is_finite());
+            }
+            other => panic!("应得到线上参数点，得到 {other:?}"),
+        }
+    }
+
+    #[test]
+    fn empty_click_snaps_to_major_grid() {
+        let mut m = Monkey::new();
+        m.solve();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let step = plotter.major_grid_step(aspect, [800.0, 600.0]);
+        assert!(step.is_finite() && step > 0.0);
+        // 点在网格交点附近（阈值内）
+        let x = step * 2.0 + step * 0.05;
+        let y = step * 3.0 - step * 0.05;
+        let ndc = world_to_ndc(&plotter, x, y, aspect);
+        let choice = resolve(
+            &m,
+            &plotter,
+            ndc,
+            aspect,
+            [800.0, 600.0],
+            [800.0, 600.0],
+            true,
+        );
+        match choice {
+            Some(PointChoice::Free { x, y }) => {
+                assert!((x - step * 2.0).abs() < 1e-9, "x 应吸附到网格: {x}");
+                assert!((y - step * 3.0).abs() < 1e-9, "y 应吸附到网格: {y}");
+            }
+            other => panic!("应得到自由点，得到 {other:?}"),
+        }
+    }
+}

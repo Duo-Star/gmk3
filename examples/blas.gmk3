@@ -1,0 +1,29 @@
+// gmk3 0.0.5
+d1 : d_xy_f_f 3.364784292472392 7.2896985752010774 # hidden
+d2 : d_xy_f_f 9.779712134739691 7.464636922649282 # hidden
+l1 : l_join_d_d d1 d2 # sky
+d3 : d_xy_f_f 12.409866131515374 6.019560932231529 # hidden
+d4 : d_xy_f_f 12.946156095164767 3.9615580186473025 # hidden
+l2 : l_join_d_d d3 d4 # red
+d5 : d_xy_f_f 12.34965061417798 1.8076651219890307 # hidden
+d6 : d_xy_f_f 4.203682161518668 3.0724690733556446 # hidden
+l3 : l_join_d_d d5 d6 # sky
+d7 : d_xy_f_f 3.52816598194719 5.945964578903082 # hidden
+d8 : d_xy_f_f 7.084383144798461 1.9700642273710234 # hidden
+l4 : l_join_d_d d7 d8 # red
+d9 : d_xy_f_f 8.685823286349228 9.395766378991055 # hidden
+d10 : d_xy_f_f 1.441917081075652 2.492548867627988 # hidden
+l5 : l_join_d_d d9 d10 # forest
+c1 : c_conic5l_l_l_l_l_l l1 l5 l4 l3 l2 # sun 1.6123758554458618
+d11 : d_param_c_f c1 -0.8965393521878267 # hidden
+l6 : l_polar_d_c d11 c1 # forest
+d12 : d_meet_l_l l3 l4
+d13 : d_meet_l_l l1 l2
+l7 : l_join_d_d d12 d13 # sun
+d14 : d_meet_l_l l5 l4
+d15 : d_meet_l_l l6 l2
+l8 : l_join_d_d d15 d14 # sun
+d16 : d_meet_l_l l5 l1
+d17 : d_meet_l_l l3 l6
+l9 : l_join_d_d d16 d17 # sun
+d18 : d_meet_l_l l7 l8 # sun 1.30694580078125

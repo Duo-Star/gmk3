@@ -778,6 +778,8 @@ pub struct TelescopeSpec<'a> {
     pub dark: bool,
     pub lang: Lang,
     pub selected: bool,
+    /// 当前操作不需要的类型：淡化显示，且不可拾取。
+    pub dimmed: bool,
 }
 
 /// 文本宽度（pt）。
@@ -847,10 +849,11 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
         return response;
     }
 
-    let base = rgba32(spec.palette.resolve(spec.dark));
-    let chip = rgba32(spec.palette.chip(spec.dark));
-    let on_chip = rgba32(spec.palette.on_chip(spec.dark));
-    let content = rgba32(spec.palette.content(spec.dark));
+    let fade = |c: Color32| if spec.dimmed { c.gamma_multiply(0.32) } else { c };
+    let base = fade(rgba32(spec.palette.resolve(spec.dark)));
+    let chip = fade(rgba32(spec.palette.chip(spec.dark)));
+    let on_chip = fade(rgba32(spec.palette.on_chip(spec.dark)));
+    let content = fade(rgba32(spec.palette.content(spec.dark)));
 
     let p = ui.painter();
 
@@ -1329,6 +1332,7 @@ mod tests {
                                     dark: true,
                                     lang: Lang::Zh,
                                     selected: false,
+                                    dimmed: false,
                                 };
                                 let resp = telescope(ui, &spec);
                                 assert!(resp.rect.is_finite(), "控件矩形有限");

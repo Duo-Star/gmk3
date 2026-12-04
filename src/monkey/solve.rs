@@ -15,6 +15,7 @@ use crate::canvas::plotter::Plotter;
 use crate::canvas::styles::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
 use crate::monkey::method::ArgValue;
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
+use crate::monkey::view::{Emphasis, KindMask, ViewState};
 use crate::monkey::{Arg, CONSTANTS, FIRST_USER_ID, GeoObject, Monkey};
 use crate::pakoo_forest::geo::{Conic, Dot};
 
@@ -86,10 +87,21 @@ fn line_shape(s: Shape) -> LineShape {
     }
 }
 
+/// 淡化时保留对象色相，只降低不透明度（画布背景色会透出来）。
+const DIM_ALPHA: f32 = 0.28;
+
+/// 按强调级别调整 RGBA（淡化只改 alpha）。
+fn dimmed(mut color: [f32; 4], dim: bool) -> [f32; 4] {
+    if dim {
+        color[3] *= DIM_ALPHA;
+    }
+    color
+}
+
 /// 点类样式。
-fn dot_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> DotStyle {
+fn dot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool) -> DotStyle {
     DotStyle {
-        color: s.color.resolve(dark),
+        color: dimmed(s.color.resolve(dark), dim),
         radius_px: DOT_BASE_RADIUS_PX * s.width,
         shape: dot_shape(s.shape),
         label,
@@ -100,9 +112,9 @@ fn dot_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> DotSty
 }
 
 /// 骈点样式（本轮骈点绘制不变：仍为实心圆，形状/选中暂不生效）。
-fn ddot_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> DdotStyle {
+fn ddot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool) -> DdotStyle {
     DdotStyle {
-        color: s.color.resolve(dark),
+        color: dimmed(s.color.resolve(dark), dim),
         radius_px: DOT_BASE_RADIUS_PX * s.width,
         shape: DotShape::Solid,
         label,
@@ -113,9 +125,9 @@ fn ddot_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> DdotS
 }
 
 /// 直线样式（dashed/dotted/hollow 渲染下一轮落地，数据先行）。
-fn line_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> LineStyle {
+fn line_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool) -> LineStyle {
     LineStyle {
-        color: s.color.resolve(dark),
+        color: dimmed(s.color.resolve(dark), dim),
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
         label,
@@ -126,9 +138,15 @@ fn line_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> LineS
 }
 
 /// 圆锥曲线样式（同直线）。
-fn conic_style(s: &StyleSpec, dark: bool, label: String, selected: bool) -> ConicStyle {
+fn conic_style(
+    s: &StyleSpec,
+    dark: bool,
+    label: String,
+    selected: bool,
+    dim: bool,
+) -> ConicStyle {
     ConicStyle {
-        color: s.color.resolve(dark),
+        color: dimmed(s.color.resolve(dark), dim),
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
         label,
@@ -148,7 +166,12 @@ const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 /// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
 /// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
-pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
+pub(crate) fn draw_into(
+    monkey: &Monkey,
+    plotter: &mut Plotter,
+    dark: bool,
+    view: &ViewState<'_>,
+) {
     if monkey.solved.len() != monkey.stmts().len() {
         // 尚未 solve（或缓存失效）：不提交
         return;
@@ -162,43 +185,45 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
             continue;
         }
         let label = stmt.name.clone();
-        let selected = monkey.is_selected(stmt.id);
+        let emphasis = view.emphasis(stmt.id, object.kind());
+        let selected = emphasis == Emphasis::Highlighted;
+        let dim = emphasis == Emphasis::Dimmed;
         let style = &stmt.style;
         match object {
             GeoObject::Dot(d) => {
-                plotter.draw_dot_with(*d, dot_style(style, dark, label, selected));
+                plotter.draw_dot_with(*d, dot_style(style, dark, label, selected, dim));
             }
             GeoObject::Ddot(dd) => {
-                plotter.draw_d_dot_with(*dd, ddot_style(style, dark, label, selected));
+                plotter.draw_d_dot_with(*dd, ddot_style(style, dark, label, selected, dim));
             }
             GeoObject::Line(l) => {
                 if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false);
+                    let mut halo = line_style(style, dark, label.clone(), false, false);
                     halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                     plotter.draw_line_with(*l, halo);
                 }
-                plotter.draw_line_with(*l, line_style(style, dark, label, selected));
+                plotter.draw_line_with(*l, line_style(style, dark, label, selected, dim));
             }
             GeoObject::Conic(c) => {
                 if selected {
-                    let mut halo = conic_style(style, dark, label.clone(), false);
+                    let mut halo = conic_style(style, dark, label.clone(), false, false);
                     halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                     plotter.draw_conic_with(*c, halo);
                 }
-                plotter.draw_conic_with(*c, conic_style(style, dark, label, selected));
+                plotter.draw_conic_with(*c, conic_style(style, dark, label, selected, dim));
             }
             GeoObject::XLine(xl) => {
                 // 交叉直线 = 两条直线；选中时先画光晕再画本体（同直线/曲线）
                 if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false);
+                    let mut halo = line_style(style, dark, label.clone(), false, false);
                     halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                     plotter.draw_line_with(xl.lm(), halo.clone());
                     plotter.draw_line_with(xl.ln(), halo);
                 }
-                let ls = line_style(style, dark, label, selected);
+                let ls = line_style(style, dark, label, selected, dim);
                 plotter.draw_line_with(xl.lm(), ls.clone());
                 plotter.draw_line_with(xl.ln(), ls);
             }
@@ -210,21 +235,21 @@ pub(crate) fn draw_into(monkey: &Monkey, plotter: &mut Plotter, dark: bool) {
                     dxl.xln().ln(),
                 ];
                 if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false);
+                    let mut halo = line_style(style, dark, label.clone(), false, false);
                     halo.color = style.color.halo(dark);
                     halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                     for l in lines {
                         plotter.draw_line_with(l, halo.clone());
                     }
                 }
-                let ls = line_style(style, dark, label, selected);
+                let ls = line_style(style, dark, label, selected, dim);
                 for l in lines {
                     plotter.draw_line_with(l, ls.clone());
                 }
             }
             GeoObject::Qdot(q) => {
                 // 四点形 = 四个点；选中时走选中点样式
-                let ds = dot_style(style, dark, label, selected);
+                let ds = dot_style(style, dark, label, selected, dim);
                 let d1 = q.ddot_1();
                 let d2 = q.ddot_2();
                 for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
@@ -250,6 +275,7 @@ pub(crate) fn collect_labels(
     plotter: &Plotter,
     viewport_px: [f32; 2],
     dark: bool,
+    view: &ViewState<'_>,
     out: &mut Vec<CanvasLabel>,
 ) {
     if monkey.solved.len() != monkey.stmts().len() {
@@ -279,13 +305,14 @@ pub(crate) fn collect_labels(
         if !x.is_finite() || !y.is_finite() || x.abs() > 1.05 || y.abs() > 1.05 {
             continue;
         }
+        let dim = view.emphasis(stmt.id, crate::monkey::GeoKind::Dot) == Emphasis::Dimmed;
         out.push(CanvasLabel {
             pos_ndc: [x as f32, y as f32],
             offset_pt: LABEL_OFFSET_PT,
             anchor: LabelAnchor::BottomLeft,
             text: stmt.name.clone(),
             color: stmt.style.color.resolve(dark),
-            alpha: 1.0, // 不做灭线渐隐
+            alpha: if dim { DIM_ALPHA } else { 1.0 }, // 不做灭线渐隐
             font_size_pt: LABEL_FONT_SIZE_PT,
             kind: LabelKind::ObjectName,
         });
@@ -339,6 +366,7 @@ pub(crate) fn pick(
     plotter: &Plotter,
     viewport_pt: [f32; 2],
     pos_ndc: [f64; 2],
+    mask: Option<KindMask>,
 ) -> Option<crate::monkey::ObjectId> {
     if monkey.solved.len() != monkey.stmts().len() {
         return None;
@@ -358,6 +386,9 @@ pub(crate) fn pick(
             continue;
         }
         let kind = stmt.method.def().outs[stmt.out_index as usize];
+        if mask.is_some_and(|m| !m.contains(kind)) {
+            continue;
+        }
         if let Some(d) = dist_to_object(o, &h_mat, &h_inv, w, h, pos_ndc) {
             let norm = d / hit_radius(kind, &stmt.style);
             if norm > 1.0 {
@@ -482,6 +513,15 @@ fn min_opt(a: Option<f64>, b: Option<f64>) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 测试用视图态。
+    fn view(selected: Option<ObjectId>) -> crate::monkey::view::ViewState<'static> {
+        crate::monkey::view::ViewState {
+            selected,
+            highlighted: &[],
+            focus: None,
+        }
+    }
     use crate::monkey::ObjectId;
     use crate::pakoo_forest::geo::Dot;
 
@@ -600,7 +640,7 @@ mod tests {
         .expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(None));
         assert_eq!(plotter.lines().0.len(), 0);
         assert_eq!(plotter.dots().0.len(), 3);
     }
@@ -628,7 +668,7 @@ mod tests {
             }
         }
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(None));
         assert_eq!(plotter.dots().0.len(), exp_dots);
         assert_eq!(plotter.d_dots().0.len(), exp_ddots);
         assert_eq!(plotter.lines().0.len(), exp_lines);
@@ -644,7 +684,7 @@ mod tests {
             Monkey::from_dsl("a: d_xy_f_f 1 2 # hidden\nb: d_xy_f_f 3 4\n").expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(None));
         assert_eq!(plotter.dots().0.len(), 1);
     }
 
@@ -657,7 +697,13 @@ mod tests {
         monkey.solve();
         let plotter = Plotter::new();
         let mut labels = Vec::new();
-        monkey.collect_labels(&plotter, [800.0, 600.0], false, &mut labels);
+        monkey.collect_labels(
+            &plotter,
+            [800.0, 600.0],
+            false,
+            &view(None),
+            &mut labels,
+        );
         assert_eq!(labels.len(), 1);
         assert_eq!(labels[0].text, "a");
         assert_eq!(labels[0].kind, LabelKind::ObjectName);
@@ -666,27 +712,13 @@ mod tests {
     }
 
     #[test]
-    fn selected_stored_in_selection_not_in_dsl() {
-        let mut monkey = Monkey::from_dsl("a: d_xy_f_f 1 1\n").expect("解析成功");
-        assert!(!monkey.is_selected(ObjectId(5)), "导入后无选中");
-        monkey.select(monkey.id_of("a").unwrap());
-        assert!(monkey.is_selected(ObjectId(5)));
-        assert_eq!(monkey.selected_id(), Some(ObjectId(5)));
-        let text = monkey.export_dsl();
-        assert!(!text.contains("selected"), "selected 不进 DSL：{text}");
-        // 再次导入：选中态复位
-        let again = Monkey::from_dsl(&text).expect("往返解析成功");
-        assert!(again.selection().is_empty());
-    }
-
-    #[test]
     fn selected_line_draws_halo_first() {
         let mut monkey = Monkey::from_dsl("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n")
             .expect("解析成功");
         monkey.solve();
-        monkey.select(monkey.id_of("l").unwrap());
+        let id = monkey.id_of("l").unwrap();
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(Some(id)));
         let (lines, styles) = plotter.lines();
         assert_eq!(lines.len(), 2, "选中直线应先画光晕再画本体");
         assert!(styles[0].width_px > styles[1].width_px);
@@ -699,7 +731,7 @@ mod tests {
 
         // 夜间光晕更亮更不透明
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, true);
+        monkey.draw(&mut plotter, true, &view(Some(id)));
         let (_, styles) = plotter.lines();
         let halo_dark = crate::monkey::theme::Palette::Atom.halo(true);
         assert!((styles[0].color[3] - halo_dark[3]).abs() < 1e-6);
@@ -712,9 +744,9 @@ mod tests {
             Monkey::from_dsl("a: d_xy_f_f 0 0\nb: d_xy_f_f 2 0\nc: c_circle_cp_d_d a b\n")
                 .expect("解析成功");
         monkey.solve();
-        monkey.select(monkey.id_of("c").unwrap());
+        let id = monkey.id_of("c").unwrap();
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(Some(id)));
         let (conics, styles) = plotter.conics();
         assert_eq!(conics.len(), 2);
         assert!(styles[0].width_px > styles[1].width_px);
@@ -727,7 +759,7 @@ mod tests {
             .expect("解析成功");
         monkey.solve();
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(None));
         assert_eq!(plotter.lines().0.len(), 1);
     }
 
@@ -744,7 +776,7 @@ mod tests {
             "切线对是交叉直线"
         );
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(None));
         assert_eq!(plotter.lines().0.len(), 2, "交叉直线绘制为两条直线");
 
         // 四点形（椭圆顶点）→ 4 个点
@@ -762,7 +794,7 @@ mod tests {
             "椭圆顶点为实四点形"
         );
         let mut plotter2 = Plotter::new();
-        monkey2.draw(&mut plotter2, false);
+        monkey2.draw(&mut plotter2, false, &view(None));
         assert_eq!(plotter2.dots().0.len(), 3 + 4, "o、p、q2 三点 + 四点形四点");
 
         // 一对交叉直线（实四点形的骈交叉直线）→ 4 条直线
@@ -783,7 +815,7 @@ mod tests {
             "实四点形的骈交叉直线为实"
         );
         let mut plotter3 = Plotter::new();
-        monkey3.draw(&mut plotter3, false);
+        monkey3.draw(&mut plotter3, false, &view(None));
         assert_eq!(plotter3.lines().0.len(), 4, "一对交叉直线绘制为四条直线");
     }
 
@@ -795,10 +827,10 @@ mod tests {
         )
         .expect("解析成功");
         monkey.solve();
-        monkey.select(monkey.id_of("t").unwrap());
-        assert_eq!(monkey.selected_id(), Some(ObjectId(9)));
+        let id = monkey.id_of("t").unwrap();
+        assert_eq!(id, ObjectId(9));
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(Some(id)));
         let (lines, styles) = plotter.lines();
         assert_eq!(lines.len(), 4, "选中交叉直线先光晕后本体");
         // 前两条是光晕（更宽更淡）
@@ -812,9 +844,9 @@ mod tests {
             Monkey::from_dsl("o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\ndd: dd_ins_c_l c f\n")
                 .expect("解析成功");
         monkey.solve();
-        monkey.select(monkey.id_of("dd").unwrap());
+        let id = monkey.id_of("dd").unwrap();
         let mut plotter = Plotter::new();
-        monkey.draw(&mut plotter, false);
+        monkey.draw(&mut plotter, false, &view(Some(id)));
         let (_, ddot_styles) = plotter.d_dots();
         assert_eq!(ddot_styles.len(), 1);
         assert!(ddot_styles[0].selected, "骈点选中态传入绘制");

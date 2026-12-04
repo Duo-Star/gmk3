@@ -21,6 +21,7 @@ pub mod fonts;
 
 // 操作栏里的图标
 pub mod act_icon;
+pub mod actions;
 
 // 自定 UI 组件（移动端底栏图标、画布标签、工具栏按钮）
 pub mod widgets;
