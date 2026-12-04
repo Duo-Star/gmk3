@@ -12,6 +12,8 @@
 //! （世界坐标原坐标系、与画布相机 / Mat33 视角无关，可单元测试），
 //! 再由 painter 光栅化到色块内。虚（真复）与退化对象画淡化占位图并加 "img" 角标。
 
+use crate::i18n::{self, Text};
+use crate::lang::Lang;
 use crate::monkey::theme::Palette;
 use crate::monkey::{GeoKind, GeoObject};
 use crate::pakoo_forest::geo::{Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, XLine};
@@ -774,6 +776,7 @@ pub struct TelescopeSpec<'a> {
     pub object: Option<&'a GeoObject>,
     pub palette: Palette,
     pub dark: bool,
+    pub lang: Lang,
     pub selected: bool,
 }
 
@@ -794,23 +797,23 @@ pub fn telescope_width(ui: &Ui, spec: &TelescopeSpec<'_>) -> f32 {
         + ICON_GAP
         + text_width(ui, spec.name, NAME_FONT_SIZE)
         + NAME_GAP
-        + text_width(ui, spec.kind.cn_short(), KIND_FONT_SIZE)
+        + text_width(ui, i18n::kind_short(spec.lang, spec.kind), KIND_FONT_SIZE)
         + TELESCOPE_MARGIN
 }
 
 /// 字面量（实数实参）名牌的宽度（无图标版 telescope）。
-pub fn literal_telescope_width(ui: &Ui, text: &str) -> f32 {
+pub fn literal_telescope_width(ui: &Ui, text: &str, lang: Lang) -> f32 {
     TELESCOPE_MARGIN
         + text_width(ui, text, NAME_FONT_SIZE)
         + NAME_GAP
-        + text_width(ui, "实数", KIND_FONT_SIZE)
+        + text_width(ui, Text::Real.text(lang), KIND_FONT_SIZE)
         + TELESCOPE_MARGIN
 }
 
 /// 字面量（实数实参）名牌：与 telescope 同底 / 同字号，但不画图标，
 /// 右上角标注类型「实数」。配色固定为 `Atom`（与默认对象一致）。
-pub fn literal_telescope(ui: &mut Ui, text: &str, dark: bool) -> egui::Response {
-    let width = literal_telescope_width(ui, text);
+pub fn literal_telescope(ui: &mut Ui, text: &str, dark: bool, lang: Lang) -> egui::Response {
+    let width = literal_telescope_width(ui, text, lang);
     let (rect, response) = ui.allocate_exact_size(vec2(width, TELESCOPE_HEIGHT), Sense::hover());
     if !ui.is_rect_visible(rect) {
         return response;
@@ -829,7 +832,7 @@ pub fn literal_telescope(ui: &mut Ui, text: &str, dark: bool) -> egui::Response 
     p.text(
         rect.right_top() + vec2(-TELESCOPE_MARGIN, TELESCOPE_MARGIN),
         Align2::RIGHT_TOP,
-        "实数",
+        Text::Real.text(lang),
         FontId::proportional(KIND_FONT_SIZE),
         on_chip.gamma_multiply(0.65),
     );
@@ -905,7 +908,7 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
     p.text(
         rect.right_top() + vec2(-TELESCOPE_MARGIN, TELESCOPE_MARGIN),
         Align2::RIGHT_TOP,
-        spec.kind.cn_short(),
+        i18n::kind_short(spec.lang, spec.kind),
         FontId::proportional(KIND_FONT_SIZE),
         on_chip.gamma_multiply(0.65),
     );
@@ -1324,6 +1327,7 @@ mod tests {
                                     object: monkey.value_of(oid),
                                     palette: Palette::Atom,
                                     dark: true,
+                                    lang: Lang::Zh,
                                     selected: false,
                                 };
                                 let resp = telescope(ui, &spec);
@@ -1331,7 +1335,8 @@ mod tests {
                             }
                             for arg in &stmt.args {
                                 if let crate::monkey::Arg::Lit(x) = arg {
-                                    let resp = literal_telescope(ui, &format!("{x}"), true);
+                                    let resp =
+                                        literal_telescope(ui, &format!("{x}"), true, Lang::Zh);
                                     assert!(resp.rect.is_finite(), "字面量名牌矩形有限");
                                 }
                             }

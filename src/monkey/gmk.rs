@@ -15,6 +15,7 @@
 //! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA YA INF I J`）；
 //! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环。
 
+use crate::lang::Lang;
 use crate::monkey::method::{method_by_name, ParamKind};
 use crate::monkey::theme::{is_reserved_token, StyleSpec};
 use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey};
@@ -23,6 +24,49 @@ use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey};
 pub const GMK_NAME: &str = "gmk3";
 pub const GMK_VERSION: &str = "0.0.5";
 
+/// 结构化诊断：只保存"哪种错误 + 相关数据"，到显示时再按语言渲染。
+///
+/// 文案见 [`crate::i18n::diagnostic`]。这样切换界面语言时，
+/// 已经产生的诊断也能立即用新语言重绘。
+#[derive(Clone, Debug, PartialEq)]
+pub enum DiagKind {
+    /// 缺少 `:` 与方法名。
+    MissingColon,
+    /// 未知方法名。
+    UnknownMethod(String),
+    /// 输出名字个数与方法产出的对象个数不符。
+    OutputNameCount {
+        method: String,
+        outs: usize,
+        got: usize,
+    },
+    /// 非法标识符。
+    IllegalName(String),
+    /// 与保留字冲突。
+    ReservedName(String),
+    /// 与已有名字重复。
+    DuplicateDef(String),
+    /// 同一行输出名字内部重复。
+    DuplicateName(String),
+    /// 实参个数不符。
+    ArgCount {
+        method: String,
+        need: usize,
+        got: usize,
+    },
+    /// 需要实数字面量。
+    NeedReal(String),
+    /// 实参类型不符。
+    TypeMismatch {
+        method: String,
+        need: GeoKind,
+        arg: String,
+        got: GeoKind,
+    },
+    /// 未知名字（未定义或前向引用）。
+    UnknownName(String),
+}
+
 /// 带位置的解析诊断。
 #[derive(Clone, Debug, PartialEq)]
 pub struct Diagnostic {
@@ -30,7 +74,15 @@ pub struct Diagnostic {
     pub line: usize,
     /// 1 基列号（token 起始，按字符计）。
     pub col: usize,
-    pub message: String,
+    /// 结构化错误内容。
+    pub kind: DiagKind,
+}
+
+impl Diagnostic {
+    /// 按当前界面语言渲染成完整句子（含行 / 列）。
+    pub fn message(&self, lang: Lang) -> String {
+        crate::i18n::diagnostic(lang, self)
+    }
 }
 
 /// 解析失败时返回全部诊断（不遇错即停，一次给出所有问题，便于 AI 生成文件修复）。
@@ -51,14 +103,18 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
             continue;
         }
         if rest.is_empty() {
-            diags.push(diag(line_no, 1, "缺少 ':' 与方法名".to_string()));
+            diags.push(diag(line_no, 1, DiagKind::MissingColon));
             continue;
         }
 
         // 1. 方法名
         let method_tok = &rest[0];
         let Some(mid) = method_by_name(&method_tok.text) else {
-            diags.push(diag(line_no, method_tok.col, format!("未知方法「{}」", method_tok.text)));
+            diags.push(diag(
+                line_no,
+                method_tok.col,
+                DiagKind::UnknownMethod(method_tok.text.clone()),
+            ));
             continue;
         };
         let def = mid.def();
@@ -68,13 +124,11 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
             diags.push(diag(
                 line_no,
                 outputs[0].col,
-                format!(
-                    "方法「{}」产出 {} 个对象，需要 {} 个名字（得到 {} 个）",
-                    def.name,
-                    def.outs.len(),
-                    def.outs.len(),
-                    outputs.len()
-                ),
+                DiagKind::OutputNameCount {
+                    method: def.name.to_owned(),
+                    outs: def.outs.len(),
+                    got: outputs.len(),
+                },
             ));
             continue;
         }
@@ -83,20 +137,36 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
         let mut ok = true;
         for name_tok in &outputs {
             if !valid_ident(&name_tok.text) {
-                diags.push(diag(line_no, name_tok.col, format!("非法名字「{}」", name_tok.text)));
+                diags.push(diag(
+                    line_no,
+                    name_tok.col,
+                    DiagKind::IllegalName(name_tok.text.clone()),
+                ));
                 ok = false;
             } else if is_reserved_name(&name_tok.text) {
-                diags.push(diag(line_no, name_tok.col, format!("名字「{}」与保留字冲突", name_tok.text)));
+                diags.push(diag(
+                    line_no,
+                    name_tok.col,
+                    DiagKind::ReservedName(name_tok.text.clone()),
+                ));
                 ok = false;
             } else if program.contains_name(&name_tok.text) {
-                diags.push(diag(line_no, name_tok.col, format!("名字「{}」重复定义", name_tok.text)));
+                diags.push(diag(
+                    line_no,
+                    name_tok.col,
+                    DiagKind::DuplicateDef(name_tok.text.clone()),
+                ));
                 ok = false;
             }
         }
         for i in 0..outputs.len() {
             for j in (i + 1)..outputs.len() {
                 if outputs[i].text == outputs[j].text {
-                    diags.push(diag(line_no, outputs[j].col, format!("名字「{}」重复", outputs[j].text)));
+                    diags.push(diag(
+                        line_no,
+                        outputs[j].col,
+                        DiagKind::DuplicateName(outputs[j].text.clone()),
+                    ));
                     ok = false;
                 }
             }
@@ -108,12 +178,11 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
             diags.push(diag(
                 line_no,
                 method_tok.col,
-                format!(
-                    "方法「{}」需要 {} 个实参，得到 {} 个",
-                    def.name,
-                    def.ins.len(),
-                    arg_toks.len()
-                ),
+                DiagKind::ArgCount {
+                    method: def.name.to_owned(),
+                    need: def.ins.len(),
+                    got: arg_toks.len(),
+                },
             ));
             continue;
         }
@@ -125,7 +194,7 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
                 ParamKind::Lit => match tok.text.parse::<f64>() {
                     Ok(x) if x.is_finite() => args.push(Arg::Lit(x)),
                     _ => {
-                        diags.push(diag(line_no, tok.col, format!("此处需要实数，得到「{}」", tok.text)));
+                        diags.push(diag(line_no, tok.col, DiagKind::NeedReal(tok.text.clone())));
                         ok = false;
                     }
                 },
@@ -138,13 +207,12 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
                             diags.push(diag(
                                 line_no,
                                 tok.col,
-                                format!(
-                                    "类型不符：方法「{}」此处需要{}，而「{}」是{}",
-                                    def.name,
-                                    kind.cn(),
-                                    tok.text,
-                                    got.cn()
-                                ),
+                                DiagKind::TypeMismatch {
+                                    method: def.name.to_owned(),
+                                    need: kind,
+                                    arg: tok.text.clone(),
+                                    got,
+                                },
                             ));
                             ok = false;
                         }
@@ -153,7 +221,7 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
                         diags.push(diag(
                             line_no,
                             tok.col,
-                            format!("未知名字「{}」（未定义或前向引用）", tok.text),
+                            DiagKind::UnknownName(tok.text.clone()),
                         ));
                         ok = false;
                     }
@@ -310,8 +378,8 @@ fn tokenize_line(line: &str) -> (Vec<Tok>, Vec<Tok>, Vec<String>) {
     (outputs, rest, attrs)
 }
 
-fn diag(line: usize, col: usize, message: String) -> Diagnostic {
-    Diagnostic { line, col, message }
+fn diag(line: usize, col: usize, kind: DiagKind) -> Diagnostic {
+    Diagnostic { line, col, kind }
 }
 
 /// Unicode 标识符：字母 / 下划线开头，其后字母数字下划线（中文等非 ASCII 字母可用）。
@@ -445,9 +513,15 @@ mod tests {
     #[test]
     fn multi_output_requires_matching_name_count() {
         let err = parse("s1: d_d_ins_c_l c l\n").unwrap_err();
-        assert!(err[0].message.contains("需要 2 个名字"), "{err:?}");
+        assert!(
+            matches!(err[0].kind, DiagKind::OutputNameCount { outs: 2, got: 1, .. }),
+            "{err:?}"
+        );
         let err2 = parse("s1 s2 s3: d_d_ins_c_l c l\n").unwrap_err();
-        assert!(err2[0].message.contains("需要 2 个名字"), "{err2:?}");
+        assert!(
+            matches!(err2[0].kind, DiagKind::OutputNameCount { outs: 2, got: 3, .. }),
+            "{err2:?}"
+        );
     }
 
     #[test]
@@ -467,7 +541,8 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
     #[test]
     fn missing_colon_rejected() {
         let err = parse("a d_xy_f_f 1 1\n").unwrap_err();
-        assert!(err.iter().any(|d| d.message.contains(":")), "{err:?}");
+        assert!(matches!(err[0].kind, DiagKind::MissingColon), "{err:?}");
+        assert!(err[0].message(Lang::En).contains(':'));
     }
 
     #[test]
@@ -475,27 +550,37 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
         let err = parse("a: d_xy_f_f 1 1\na: d_xy_f_f 2 2\n").unwrap_err();
         assert_eq!(err.len(), 1);
         assert_eq!(err[0].line, 2);
-        assert!(err[0].message.contains("重复"));
+        assert!(matches!(err[0].kind, DiagKind::DuplicateDef(ref n) if n == "a"));
     }
 
     #[test]
     fn unknown_method_rejected() {
         let err = parse("a: d_zzz_ff 1 1\n").unwrap_err();
         assert_eq!(err.len(), 1);
-        assert!(err[0].message.contains("未知方法"));
+        assert!(
+            matches!(err[0].kind, DiagKind::UnknownMethod(ref m) if m == "d_zzz_ff"),
+            "{err:?}"
+        );
     }
 
     #[test]
     fn wrong_arity_rejected() {
         let err = parse("a: d_xy_f_f 1\n").unwrap_err();
-        assert!(err[0].message.contains("实参"));
+        assert!(
+            matches!(err[0].kind, DiagKind::ArgCount { need: 2, got: 1, .. }),
+            "{err:?}"
+        );
     }
 
     #[test]
     fn forward_reference_rejected() {
         let err = parse("l: l_join_d_d a b\na: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\n").unwrap_err();
         assert_eq!(err.len(), 2);
-        assert!(err.iter().all(|d| d.message.contains("未知名字")));
+        assert!(
+            err.iter()
+                .all(|d| matches!(d.kind, DiagKind::UnknownName(_))),
+            "{err:?}"
+        );
     }
 
     #[test]
@@ -503,7 +588,7 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
         for name in ["XA", "red", "d_xy_f_f", "fixed"] {
             let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
-                err.iter().any(|d| d.message.contains("保留字")),
+                err.iter().any(|d| matches!(d.kind, DiagKind::ReservedName(_))),
                 "{name} 应触发保留字诊断：{err:?}"
             );
         }
@@ -514,7 +599,7 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
         for name in ["1a", "a-b"] {
             let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
-                err.iter().any(|d| d.message.contains("非法名字")),
+                err.iter().any(|d| matches!(d.kind, DiagKind::IllegalName(_))),
                 "{name} 应触发非法名字诊断：{err:?}"
             );
         }
@@ -531,20 +616,40 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
     fn wrong_arg_type_rejected() {
         let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d a a\nc: c_circle_cp_d_d a l\n").unwrap_err();
         assert_eq!(err.len(), 1);
-        assert!(err[0].message.contains("类型不符"), "{err:?}");
+        assert!(
+            matches!(
+                err[0].kind,
+                DiagKind::TypeMismatch {
+                    need: GeoKind::Dot,
+                    got: GeoKind::Line,
+                    ..
+                }
+            ),
+            "{err:?}"
+        );
         assert_eq!(err[0].line, 3);
     }
 
     #[test]
     fn literal_where_ref_expected_rejected() {
         let err = parse("c: c_circle_cp_d_d 1 2\n").unwrap_err();
-        assert!(err.iter().any(|d| d.message.contains("未知名字")));
+        assert!(
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::UnknownName(_))),
+            "{err:?}"
+        );
     }
 
     #[test]
     fn ref_where_literal_expected_rejected() {
         let err = parse("a: d_xy_f_f 1 1\np: d_param_c_f a 2\nq: d_param_c_f p XA\n").unwrap_err();
-        assert!(err.iter().any(|d| d.message.contains("需要实数")));
+        assert!(
+            err.iter().any(|d| matches!(d.kind, DiagKind::NeedReal(_))),
+            "{err:?}"
+        );
+        // 英文诊断同样可渲染
+        assert!(!err.is_empty());
+        assert!(err[0].message(Lang::En).starts_with("Line "));
     }
 
     #[test]

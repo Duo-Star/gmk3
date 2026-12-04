@@ -11,6 +11,8 @@ use eframe::egui::{self, Visuals};
 
 use super::gruvbox;
 use crate::canvas::styles::CanvasColors;
+use crate::i18n::Text;
+use crate::lang::Lang;
 
 /// 四套主题。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -30,13 +32,13 @@ impl Theme {
         Theme::AtomDay,
     ];
 
-    /// 显示名称。
-    pub const fn label(self) -> &'static str {
+    /// 当前语言下的显示名称。
+    pub const fn label(self, lang: Lang) -> &'static str {
         match self {
-            Theme::GruvboxNight => "Gruvbox 夜间",
-            Theme::GruvboxDay => "Gruvbox 日间",
-            Theme::AtomNight => "Atom 夜间",
-            Theme::AtomDay => "Atom 日间",
+            Theme::GruvboxNight => Text::ThemeGruvboxNight.text(lang),
+            Theme::GruvboxDay => Text::ThemeGruvboxDay.text(lang),
+            Theme::AtomNight => Text::ThemeAtomNight.text(lang),
+            Theme::AtomDay => Text::ThemeAtomDay.text(lang),
         }
     }
 
@@ -92,16 +94,24 @@ impl Theme {
 #[cfg(test)]
 mod tests {
     use super::Theme;
+    use crate::lang::Lang;
 
     #[test]
     fn four_themes_are_unique_and_consistent() {
         assert_eq!(Theme::ALL.len(), 4);
-        let mut labels: Vec<_> = Theme::ALL.iter().map(|t| t.label()).collect();
-        labels.sort_unstable();
-        labels.dedup();
-        assert_eq!(labels.len(), 4, "四个主题名称唯一");
+        for lang in Lang::ALL {
+            let mut labels: Vec<_> = Theme::ALL.iter().map(|t| t.label(lang)).collect();
+            labels.sort_unstable();
+            labels.dedup();
+            assert_eq!(labels.len(), 4, "四个主题名称唯一");
+        }
         for t in Theme::ALL {
-            assert_eq!(t.visuals().dark_mode, t.dark(), "{} 的亮暗标志", t.label());
+            assert_eq!(
+                t.visuals().dark_mode,
+                t.dark(),
+                "{} 的亮暗标志",
+                t.label(Lang::Zh)
+            );
         }
         assert!(Theme::from_system(true).dark());
         assert!(!Theme::from_system(false).dark());

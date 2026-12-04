@@ -1,6 +1,7 @@
 // src/main.rs
 use eframe::AppCreator;
 use gmk3::app::Gmk3App;
+use gmk3::lang::Lang;
 use gmk3::monkey::Monkey;
 
 /// 启动时导入内嵌样例 DSL（文本 ⇄ 中间表示 ⇄ 画布 的演示）。
@@ -10,7 +11,7 @@ fn se() -> AppCreator<'static> {
             Ok(m) => m,
             Err(diags) => {
                 for d in &diags {
-                    eprintln!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message);
+                    eprintln!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message(Lang::Zh));
                 }
                 panic!("样例 DSL 解析失败");
             }

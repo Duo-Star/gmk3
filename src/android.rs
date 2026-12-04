@@ -9,6 +9,7 @@
 
 use android_activity::AndroidApp;
 use crate::app::Gmk3App;
+use crate::lang::Lang;
 use crate::monkey::Monkey;
 use eframe::egui;
 use jni::objects::{Global, JClass};
@@ -326,7 +327,7 @@ pub fn android_main(app: AndroidApp) {
         Ok(m) => m,
         Err(diags) => {
             for d in &diags {
-                log::error!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message);
+                log::error!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message(Lang::Zh));
             }
             panic!("样例 DSL 解析失败");
         }

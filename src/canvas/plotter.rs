@@ -39,21 +39,8 @@ pub enum GridMode {
 }
 
 impl GridMode {
-    /// 全部模式与 UI 文案。
-    pub const ALL: [(GridMode, &'static str); 3] = [
-        (GridMode::Off, "无网格"),
-        (GridMode::Major, "主要网格"),
-        (GridMode::Full, "主要和次要网格"),
-    ];
-
-    /// UI 文案。
-    pub fn label(self) -> &'static str {
-        match self {
-            GridMode::Off => "无网格",
-            GridMode::Major => "主要网格",
-            GridMode::Full => "主要和次要网格",
-        }
-    }
+    /// 全部模式（下拉框顺序；文案见 `i18n::grid_mode`）。
+    pub const ALL: [GridMode; 3] = [GridMode::Off, GridMode::Major, GridMode::Full];
 
     /// 着色器编号（0/1/2）。
     #[inline]

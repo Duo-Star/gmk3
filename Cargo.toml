@@ -18,6 +18,8 @@ egui = "0.38"
 egui-wgpu = "0.38"
 wgpu = "30"
 bytemuck = { version = "1.25", features = ["derive"] }
+# 系统语言检测（Linux / Windows / macOS / Android / wasm）
+sys-locale = { version = "0.3", features = ["js"] }
 
 # 桌面 / 网页端：eframe 默认特性（含 wgpu 渲染器、内置字体、系统字体回退）
 [target.'cfg(not(target_os = "android"))'.dependencies]
@@ -30,7 +32,7 @@ eframe = "0.38"
 # - android-activity 提供 android_main 入口约定与 ANativeActivity_onCreate glue
 # - android_logger 把 log 输出转发到 logcat
 [target.'cfg(target_os = "android")'.dependencies]
-eframe = { version = "0.37", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
     "android-native-activity",
     "default_fonts",
     "system_fonts",

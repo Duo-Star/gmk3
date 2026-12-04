@@ -52,6 +52,7 @@ pub mod theme;
 
 use std::collections::HashMap;
 
+use crate::lang::Lang;
 use crate::monkey::method::MethodId;
 use crate::monkey::solve::Solved;
 use crate::pakoo_forest::geo::{Conic, Ddot, Dot, DXLine, Line, Qdot, XLine};
@@ -134,32 +135,6 @@ impl GeoKind {
             "x" => Some(GeoKind::XLine),
             "dx" => Some(GeoKind::DXLine),
             _ => None,
-        }
-    }
-
-    /// 中文名（用于诊断信息与 UI）。
-    pub fn cn(self) -> &'static str {
-        match self {
-            GeoKind::Dot => "点",
-            GeoKind::Line => "直线",
-            GeoKind::Conic => "圆锥曲线",
-            GeoKind::Ddot => "骈点",
-            GeoKind::Qdot => "四点形",
-            GeoKind::XLine => "交叉直线",
-            GeoKind::DXLine => "一对交叉直线",
-        }
-    }
-
-    /// 简写中文名（telescope 右上角的小字类型标注）。
-    pub fn cn_short(self) -> &'static str {
-        match self {
-            GeoKind::Dot => "点",
-            GeoKind::Line => "线",
-            GeoKind::Conic => "曲线",
-            GeoKind::Ddot => "骈点",
-            GeoKind::Qdot => "四点形",
-            GeoKind::XLine => "叉线",
-            GeoKind::DXLine => "双叉线",
         }
     }
 }
@@ -413,11 +388,11 @@ impl Monkey {
             .collect()
     }
 
-    /// 生成对象的构造解释：用方法注册表的 `explain` 模板，
+    /// 生成对象的构造解释：用方法注册表当前语言的解释模板，
     /// 把 `[out N]` / `[in N]` 占位符替换为实际对象名（字面量替换为数值）。
-    pub fn explain(&self, id: ObjectId) -> Option<String> {
+    pub fn explain(&self, id: ObjectId, lang: Lang) -> Option<String> {
         let stmt = self.stmt_of(id)?;
-        let mut text = stmt.method.def().explain.to_string();
+        let mut text = stmt.method.def().explain(lang).to_string();
         // [out N] → 该输出（多输出组内第 N 个）的名字
         for g in self.group_indices(id) {
             let out_idx = self.stmts[g].out_index as usize;
@@ -990,12 +965,33 @@ mod tests {
     #[test]
     fn explain_fills_placeholders() {
         let m = program("a: d_xy_f_f 1 1\nc: c_circle_cp_d_d a a\nl: l_polar_d_c a c\n");
-        // l 是点 a 关于曲线 c 的极线
-        let text = m.explain(m.id_of("l").unwrap()).unwrap();
-        assert_eq!(text, "l 是点 a 关于曲线 c 的极线");
+        let l = m.id_of("l").unwrap();
+        assert_eq!(
+            m.explain(l, Lang::Zh).unwrap(),
+            "l 是点 a 关于曲线 c 的极线"
+        );
+        assert_eq!(
+            m.explain(l, Lang::En).unwrap(),
+            "l is the polar of point a with respect to conic c"
+        );
         // 自由点无占位符
-        let free = m.explain(m.id_of("a").unwrap()).unwrap();
-        assert_eq!(free, "a 是自由点");
+        let a = m.id_of("a").unwrap();
+        assert_eq!(m.explain(a, Lang::Zh).unwrap(), "a 是自由点");
+        assert_eq!(m.explain(a, Lang::En).unwrap(), "a is a free point");
+    }
+
+    #[test]
+    fn explain_templates_resolve_in_both_languages() {
+        let m = program(include_str!("../../examples/sample.gmk3"));
+        for stmt in m.stmts() {
+            for lang in Lang::ALL {
+                let text = m.explain(stmt.id, lang).unwrap();
+                assert!(
+                    !text.contains("[in ") && !text.contains("[out "),
+                    "{lang:?} 下仍有未替换的占位符：{text}"
+                );
+            }
+        }
     }
 
     #[test]

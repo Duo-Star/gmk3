@@ -3,6 +3,8 @@
 
 use crate::canvas::labels::{CanvasLabel, LabelAnchor};
 use crate::gmk3_app::telescope_icon::telescope_line_icon;
+use crate::i18n::Text;
+use crate::lang::Lang;
 use crate::pakoo_forest::geo::Line;
 use eframe::egui;
 use egui::{Button, Color32, CornerRadius, Image, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
@@ -17,12 +19,23 @@ pub enum MobileTab {
 }
 
 impl MobileTab {
-    pub const ALL: [(MobileTab, &'static str); 4] = [
-        (MobileTab::Objects, "对象"),
-        (MobileTab::Act, "操作"),
-        (MobileTab::Properties, "属性"),
-        (MobileTab::Tools, "工具"),
+    /// 底栏顺序。
+    pub const ALL: [MobileTab; 4] = [
+        MobileTab::Objects,
+        MobileTab::Act,
+        MobileTab::Properties,
+        MobileTab::Tools,
     ];
+
+    /// 当前语言下的栏目名。
+    pub const fn label(self, lang: Lang) -> &'static str {
+        match self {
+            MobileTab::Objects => Text::TabObjects.text(lang),
+            MobileTab::Act => Text::TabAct.text(lang),
+            MobileTab::Properties => Text::TabProps.text(lang),
+            MobileTab::Tools => Text::TabTools.text(lang),
+        }
+    }
 }
 
 /// 绘制移动端栏目图标（三角形 / 线与圆 / 田字格 / 蝴蝶结）。

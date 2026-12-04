@@ -6,6 +6,8 @@
 
 pub mod app;
 pub mod canvas;
+pub mod i18n;
+pub mod lang;
 pub mod monkey;
 pub mod pakoo_forest;
 

@@ -5,6 +5,9 @@ use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
+use crate::i18n::{self, Text};
+use crate::lang::Lang;
+use crate::monkey::gmk::Diagnostic;
 use crate::monkey::theme::{Palette, Shape};
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
 use crate::pakoo_forest::geo::Dot;
@@ -61,13 +64,14 @@ enum DslDialogKind {
 struct DslDialogState {
     kind: DslDialogKind,
     text: String,
-    error: Option<String>,
+    /// 结构化诊断：绘制时按当前语言渲染，切换语言即时生效。
+    error: Option<Vec<Diagnostic>>,
     /// 语法高亮缓存（名字 → 颜色，由当前文本的解析结果生成）
     highlight: crate::gmk3_app::components::code_editor::HighlightCache,
 }
 
 impl DslDialogState {
-    fn new(kind: DslDialogKind, text: String, error: Option<String>) -> Self {
+    fn new(kind: DslDialogKind, text: String, error: Option<Vec<Diagnostic>>) -> Self {
         Self {
             kind,
             text,
@@ -77,11 +81,11 @@ impl DslDialogState {
     }
 }
 
-/// 把解析诊断拼成多行提示。
-fn format_diagnostics(diags: &[crate::monkey::gmk::Diagnostic]) -> String {
+/// 把解析诊断按当前语言拼成多行提示。
+fn format_diagnostics(lang: Lang, diags: &[Diagnostic]) -> String {
     diags
         .iter()
-        .map(|d| format!("第 {} 行第 {} 列：{}", d.line, d.col, d.message))
+        .map(|d| d.message(lang))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -121,17 +125,18 @@ fn dsl_dialog_content(
     dialog: &mut DslDialogState,
     is_import: bool,
     editor_h: f32,
+    lang: Lang,
     flags: &mut DialogFlags,
 ) {
     ui.heading(if is_import {
-        "导入 gmk3"
+        Text::ImportTitle.text(lang)
     } else {
-        "导出 gmk3"
+        Text::ExportTitle.text(lang)
     });
     ui.label(if is_import {
-        "粘贴或输入 .gmk3 文本，点击「确定」载入。"
+        Text::ImportHint.text(lang)
     } else {
-        "当前程序的 .gmk3 文本，可编辑后复制。"
+        Text::ExportHint.text(lang)
     });
     dialog.highlight.sync(&dialog.text);
     egui::ScrollArea::vertical()
@@ -145,29 +150,36 @@ fn dsl_dialog_content(
             .desired_rows(10)
             .show(ui);
         });
-    if let Some(err) = &dialog.error {
-        ui.colored_label(ui.visuals().error_fg_color, err);
+    if let Some(diags) = &dialog.error {
+        ui.colored_label(ui.visuals().error_fg_color, format_diagnostics(lang, diags));
     }
     ui.separator();
     ui.horizontal(|ui| {
         use crate::gmk3_app::components::chips::{Chip, ChipStyle};
         // 确定在最左，其次复制 / 粘贴 / 取消
-        if Chip::new("确定")
+        if Chip::new(Text::Confirm.text(lang))
             .style(ChipStyle::Filled)
             .show(ui)
             .clicked()
         {
             flags.confirm = true;
         }
-        if Chip::new("复制").style(ChipStyle::Tonal).show(ui).clicked() {
+        if Chip::new(Text::Copy.text(lang))
+            .style(ChipStyle::Tonal)
+            .show(ui)
+            .clicked()
+        {
             flags.copy = true;
         }
         if crate::gmk3_app::clipboard::read_supported()
-            && Chip::new("粘贴").style(ChipStyle::Tonal).show(ui).clicked()
+            && Chip::new(Text::Paste.text(lang))
+                .style(ChipStyle::Tonal)
+                .show(ui)
+                .clicked()
         {
             flags.paste = true;
         }
-        if Chip::new("取消").show(ui).clicked() {
+        if Chip::new(Text::Cancel.text(lang)).show(ui).clicked() {
             flags.close = true;
         }
     });
@@ -221,6 +233,8 @@ pub struct Gmk3App {
     mobile_switch_anim: f32,
     /// 当前界面主题（家族 × 亮暗）
     theme: crate::gmk3_app::theme::Theme,
+    /// 当前界面语言
+    lang: Lang,
     /// 网页端：已同步给浏览器的主题色（`None` = 尚未同步）
     #[cfg(target_arch = "wasm32")]
     web_color_hex: Option<String>,
@@ -273,6 +287,9 @@ impl Gmk3App {
         #[cfg(target_os = "android")]
         crate::android::sync_system_bars(&cc.egui_ctx);
 
+        // 界面语言：系统语言 `zh*` → 中文，其余 → English
+        let lang = Lang::from_system();
+
         Self {
             plotter: Plotter::new(),
             monkey,
@@ -292,6 +309,7 @@ impl Gmk3App {
             mobile_sheet_ratio: 0.3,
             mobile_switch_anim: 1.0,
             theme,
+            lang,
             #[cfg(target_arch = "wasm32")]
             web_color_hex: None,
             #[cfg(target_os = "android")]
@@ -466,7 +484,7 @@ impl Gmk3App {
 
     fn draw_act_bar(&self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label("操作栏");
+            ui.label(Text::ActBar.text(self.lang));
         });
     }
 
@@ -476,17 +494,19 @@ impl Gmk3App {
 
         ui.add_space(4.0);
         ui.vertical_centered(|ui| {
-            ui.label("工具栏");
+            ui.label(Text::ToolBar.text(self.lang));
         });
         ui.separator();
 
         {
             let names: Vec<&str> = EXAMPLES.iter().map(|(name, _)| *name).collect();
             let width = ui.available_width().clamp(90.0, 200.0);
-            if let Some(i) =
-                crate::gmk3_app::components::select::M3Select::new("加载示例", names.as_slice())
-                    .width(width)
-                    .show(ui)
+            if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
+                Text::LoadExample.text(self.lang),
+                names.as_slice(),
+            )
+            .width(width)
+            .show(ui)
             {
                 let (_, text) = EXAMPLES[i];
                 match Monkey::from_dsl(text) {
@@ -500,7 +520,7 @@ impl Gmk3App {
                         self.dsl_dialog = Some(DslDialogState::new(
                             DslDialogKind::Import,
                             text.to_owned(),
-                            Some(format_diagnostics(&diags)),
+                            Some(diags),
                         ));
                     }
                 }
@@ -508,14 +528,14 @@ impl Gmk3App {
         }
 
         ui.add_space(4.0);
-        if chips::tonal(ui, "导入 gmk3").clicked() {
+        if chips::tonal(ui, Text::ImportTitle.text(self.lang)).clicked() {
             self.dsl_dialog = Some(DslDialogState::new(
                 DslDialogKind::Import,
                 String::new(),
                 None,
             ));
         }
-        if chips::tonal(ui, "导出 gmk3").clicked() {
+        if chips::tonal(ui, Text::ExportTitle.text(self.lang)).clicked() {
             self.dsl_dialog = Some(DslDialogState::new(
                 DslDialogKind::Export,
                 self.monkey.export_dsl(),
@@ -528,17 +548,27 @@ impl Gmk3App {
     fn draw_properties_panel(&mut self, ui: &mut egui::Ui) {
         if let Some(id) = self.monkey.selected_id() {
             let name = self.monkey.name_of(id).to_string();
-            let kind = self.monkey.kind_of(id).map(|k| k.cn()).unwrap_or("对象");
-            ui.heading(format!("属性 - {kind} {name}"));
+            let kind = self
+                .monkey
+                .kind_of(id)
+                .map(|k| i18n::kind(self.lang, k))
+                .unwrap_or(Text::ObjectFallback.text(self.lang));
+            ui.heading(i18n::props_title(self.lang, kind, &name));
         } else {
-            ui.heading("属性 - 画布");
+            ui.heading(Text::PropsCanvas.text(self.lang));
         }
         ui.separator();
-        if let Some(id) = self.monkey.selected_id() {
-            self.draw_selected_properties(ui, id);
-        } else {
-            self.draw_canvas_properties(ui);
-        }
+        // 英文文案更长、构造解释是整句：属性栏统一纵向滚动，避免溢出。
+        egui::ScrollArea::vertical()
+            .id_salt("properties_scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if let Some(id) = self.monkey.selected_id() {
+                    self.draw_selected_properties(ui, id);
+                } else {
+                    self.draw_canvas_properties(ui);
+                }
+            });
     }
 
     /// 选中对象的属性（名字 / 序号 / 类型 + 样式编辑器）。
@@ -550,13 +580,13 @@ impl Gmk3App {
         let kind = self.monkey.kind_of(id).unwrap();
         let style = *self.monkey.style_of(id).unwrap();
 
-        ui.label(format!("名字: {}", stmt.name));
-        ui.label(format!("序号: {}", id.0 - FIRST_USER_ID + 1));
-        ui.label(format!("类型: {}", kind.cn()));
+        ui.label(i18n::field_name(self.lang, &stmt.name));
+        ui.label(i18n::field_index(self.lang, id.0 - FIRST_USER_ID + 1));
+        ui.label(i18n::field_type(self.lang, i18n::kind(self.lang, kind)));
         ui.separator();
 
         // 构造解释
-        if let Some(explain) = self.monkey.explain(id) {
+        if let Some(explain) = self.monkey.explain(id, self.lang) {
             ui.label(explain);
             ui.separator();
         }
@@ -579,7 +609,7 @@ impl Gmk3App {
                 Palette::Navy,
                 Palette::Witch,
             ];
-            ui.label("颜色");
+            ui.label(Text::Color.text(self.lang));
             let names: Vec<&str> = PALETTE_ALL.iter().map(|p| p.token()).collect();
             let dark = ui.visuals().dark_mode;
             let colors: Vec<Color32> = PALETTE_ALL
@@ -599,7 +629,7 @@ impl Gmk3App {
             }
         }
         // 线型
-        ui.label("线型");
+        ui.label(Text::LineStyle.text(self.lang));
         {
             let shapes = [Shape::Solid, Shape::Dashed, Shape::Dotted, Shape::Hollow];
             let names: Vec<&str> = shapes.iter().map(|sh| sh.token()).collect();
@@ -617,15 +647,27 @@ impl Gmk3App {
         // 粗细
         crate::gmk3_app::components::slider::M3Slider::new(&mut s.width, 0.75..=2.0)
             .width(96.0)
-            .label("粗细")
+            .label(Text::Width.text(self.lang))
             .snap_to(1.0)
             .show(ui);
         // 复选框
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.visible, "显示");
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut s.label_visible, "显示标签");
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut s.visible,
+            Text::Visible.text(self.lang),
+        );
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut s.label_visible,
+            Text::ShowLabel.text(self.lang),
+        );
         if matches!(kind, GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot) {
             let mut d = s.draggable.unwrap_or(true);
-            crate::gmk3_app::components::checkbox::checkbox(ui, &mut d, "可拖动");
+            crate::gmk3_app::components::checkbox::checkbox(
+                ui,
+                &mut d,
+                Text::Draggable.text(self.lang),
+            );
             s.draggable = Some(d);
         }
 
@@ -638,7 +680,7 @@ impl Gmk3App {
             use crate::gmk3_app::components::chips::{Chip, ChipStyle};
             use crate::gmk3_app::components::colors::palette;
             let error = palette(ui.visuals().dark_mode).error;
-            if Chip::new("删除")
+            if Chip::new(Text::Delete.text(self.lang))
                 .style(ChipStyle::Tonal)
                 .color(error)
                 .show(ui)
@@ -681,7 +723,7 @@ impl Gmk3App {
             .show(ctx, |ui| {
                 ui.set_width(340.0);
                 ui.label(
-                    egui::RichText::new("删除对象？")
+                    egui::RichText::new(Text::DeleteTitle.text(self.lang))
                         .size(20.0)
                         .strong()
                         .color(pal.on_surface),
@@ -689,16 +731,13 @@ impl Gmk3App {
                 ui.add_space(4.0);
                 if preview.len() <= 1 {
                     ui.label(
-                        egui::RichText::new("只删除自身，没有依赖对象。")
+                        egui::RichText::new(Text::DeleteNoDeps.text(self.lang))
                             .color(pal.on_surface_variant),
                     );
                 } else {
                     ui.label(
-                        egui::RichText::new(format!(
-                            "将一并删除 {} 个对象（含依赖）：",
-                            preview.len()
-                        ))
-                        .color(pal.on_surface_variant),
+                        egui::RichText::new(i18n::delete_dependents(self.lang, preview.len()))
+                            .color(pal.on_surface_variant),
                     );
                     ui.add_space(6.0);
                     egui::ScrollArea::vertical()
@@ -715,10 +754,10 @@ impl Gmk3App {
                 ui.add_space(16.0);
                 ui.horizontal(|ui| {
                     use crate::gmk3_app::components::chips::{Chip, ChipStyle};
-                    if Chip::new("取消").show(ui).clicked() {
+                    if Chip::new(Text::Cancel.text(self.lang)).show(ui).clicked() {
                         open = false;
                     }
-                    if Chip::new("删除")
+                    if Chip::new(Text::Delete.text(self.lang))
                         .style(ChipStyle::Filled)
                         .color(pal.error)
                         .show(ui)
@@ -752,6 +791,7 @@ impl Gmk3App {
             }
         }
 
+        let lang = self.lang;
         let Some(dialog) = self.dsl_dialog.as_mut() else {
             return;
         };
@@ -809,6 +849,7 @@ impl Gmk3App {
                                     dialog,
                                     is_import,
                                     sheet_h - 150.0,
+                                    lang,
                                     &mut flags,
                                 );
                             });
@@ -820,7 +861,7 @@ impl Gmk3App {
             let editor_h = (screen.height() * 0.5).clamp(240.0, 520.0);
             egui::Modal::new(egui::Id::new("dsl_dialog_modal")).show(ctx, |ui| {
                 ui.set_width(width);
-                dsl_dialog_content(ui, dialog, is_import, editor_h, &mut flags);
+                dsl_dialog_content(ui, dialog, is_import, editor_h, lang, &mut flags);
             });
         }
 
@@ -848,7 +889,7 @@ impl Gmk3App {
                     }
                     Err(diags) => {
                         if let Some(dialog) = self.dsl_dialog.as_mut() {
-                            dialog.error = Some(format_diagnostics(&diags));
+                            dialog.error = Some(diags);
                         }
                     }
                 }
@@ -863,46 +904,59 @@ impl Gmk3App {
 
     /// 全局画布设置（无选中时）。
     fn draw_canvas_properties(&mut self, ui: &mut egui::Ui) {
+        let lang = self.lang;
+
         // ---- 显示 ----
-        ui.label("显示");
+        ui.label(Text::SectionDisplay.text(lang));
         {
-            let names: Vec<&str> = GridMode::ALL.iter().map(|(_, name)| *name).collect();
+            let names: Vec<&str> = GridMode::ALL
+                .iter()
+                .map(|m| i18n::grid_mode(lang, *m))
+                .collect();
             let width = ui.available_width().clamp(90.0, 200.0);
             if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-                self.plotter.grid_mode.label(),
+                i18n::grid_mode(lang, self.plotter.grid_mode),
                 names.as_slice(),
             )
             .width(width)
             .show(ui)
             {
-                self.plotter.grid_mode = GridMode::ALL[i].0;
+                self.plotter.grid_mode = GridMode::ALL[i];
             }
         }
         crate::gmk3_app::components::checkbox::checkbox(
             ui,
             &mut self.plotter.show_axes,
-            "显示坐标轴",
+            Text::ShowAxes.text(lang),
         );
         crate::gmk3_app::components::checkbox::checkbox(
             ui,
             &mut self.plotter.show_tick_labels,
-            "显示刻度文字",
+            Text::ShowTickLabels.text(lang),
         );
         crate::gmk3_app::components::checkbox::checkbox(
             ui,
             &mut self.plotter.show_horizon,
-            "显示灭线",
+            Text::ShowHorizon.text(lang),
         );
         ui.separator();
 
         // ---- 交互 ----
-        ui.label("交互");
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.swap_buttons, "交换左右键");
-        crate::gmk3_app::components::checkbox::checkbox(ui, &mut self.snap_to_grid, "吸附主网格");
+        ui.label(Text::SectionInteraction.text(lang));
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut self.swap_buttons,
+            Text::SwapButtons.text(lang),
+        );
+        crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut self.snap_to_grid,
+            Text::SnapToGrid.text(lang),
+        );
         ui.separator();
 
         // ---- 视角矩阵 ----
-        ui.label("视角矩阵");
+        ui.label(Text::ViewMatrix.text(lang));
 
         let mut changed = false;
         {
@@ -932,58 +986,71 @@ impl Gmk3App {
 
         ui.horizontal(|ui| {
             use crate::gmk3_app::components::chips;
-            if chips::tonal(ui, "重置为俯视").clicked() {
+            if chips::tonal(ui, Text::ResetTopView.text(lang)).clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
             }
             // 视角按钮无染色（普通描边）
-            if chips::chip(ui, "前视视角").clicked() {
+            if chips::chip(ui, Text::FrontView.text(lang)).clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
             }
-            if chips::chip(ui, "侧视视角").clicked() {
+            if chips::chip(ui, Text::SideView.text(lang)).clicked() {
                 self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
             }
         });
 
         ui.separator();
-        ui.label("信息");
+        ui.label(Text::SectionInfo.text(lang));
         {
             use crate::gmk3_app::components::drag_value::M3DragValue;
             let camera = self.plotter.camera_mut();
             ui.horizontal(|ui| {
-                ui.label("中心（");
+                ui.label(i18n::center_open(lang));
                 M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
-                ui.label("，");
+                ui.label(i18n::center_comma(lang));
                 M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
-                ui.label("）");
+                ui.label(i18n::center_close(lang));
             });
             ui.horizontal(|ui| {
-                ui.label("半高：");
+                ui.label(Text::HalfHeight.text(lang));
                 M3DragValue::new(&mut camera.half_height)
                     .speed(0.05)
                     .show(ui);
             });
-            ui.label(format!(
-                "变换可逆：{}",
-                camera.proj_matrix.inverse().is_some()
+            ui.label(i18n::invertible(
+                lang,
+                camera.proj_matrix.inverse().is_some(),
             ));
         }
 
         // 主题（应用级设置；只在画布属性里出现）
         ui.separator();
-        ui.label("主题");
+        ui.label(Text::Theme.text(lang));
         let labels: Vec<&str> = crate::gmk3_app::theme::Theme::ALL
             .iter()
-            .map(|t| t.label())
+            .map(|t| t.label(lang))
             .collect();
-        let width = ui.available_width().clamp(90.0, 240.0);
+        let width = ui.available_width().clamp(130.0, 240.0);
         if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-            self.theme.label(),
+            self.theme.label(lang),
             labels.as_slice(),
         )
         .width(width)
         .show(ui)
         {
             self.set_theme(ui.ctx(), crate::gmk3_app::theme::Theme::ALL[i]);
+        }
+
+        // 语言（应用级设置；只在画布属性里出现）
+        ui.separator();
+        ui.label(Text::Language.text(lang));
+        let labels: Vec<&str> = Lang::ALL.iter().map(|l| l.label()).collect();
+        let width = ui.available_width().clamp(130.0, 240.0);
+        if let Some(i) =
+            crate::gmk3_app::components::select::M3Select::new(self.lang.label(), labels.as_slice())
+                .width(width)
+                .show(ui)
+        {
+            self.lang = Lang::ALL[i];
         }
 
         if changed && self.paused {
@@ -996,7 +1063,11 @@ impl Gmk3App {
         use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE};
 
         ui.add_space(4.0);
-        ui.label(egui::RichText::new("对象列表").size(15.0).strong());
+        ui.label(
+            egui::RichText::new(Text::ObjectList.text(self.lang))
+                .size(15.0)
+                .strong(),
+        );
         ui.add_space(4.0);
 
         let dark = ui.visuals().dark_mode;
@@ -1023,7 +1094,7 @@ impl Gmk3App {
                     }
                     let outputs = self.monkey.group_of(head);
                     let stmt = &self.monkey.stmts()[i];
-                    let method_zh = stmt.method.def().alias_zh;
+                    let method_name = stmt.method.def().alias(self.lang);
                     let args = stmt.args.clone();
 
                     ui.horizontal_wrapped(|ui| {
@@ -1043,7 +1114,7 @@ impl Gmk3App {
                                 .size(NAME_FONT_SIZE),
                         );
                         ui.label(
-                            egui::RichText::new(method_zh)
+                            egui::RichText::new(method_name)
                                 .color(method_color)
                                 .size(NAME_FONT_SIZE),
                         );
@@ -1058,7 +1129,12 @@ impl Gmk3App {
                                     }
                                 }
                                 Arg::Lit(x) => {
-                                    telescope::literal_telescope(ui, &format_literal(*x), dark);
+                                    telescope::literal_telescope(
+                                        ui,
+                                        &format_literal(*x),
+                                        dark,
+                                        self.lang,
+                                    );
                                 }
                             }
                         }
@@ -1088,6 +1164,7 @@ impl Gmk3App {
                 None => Palette::Atom,
             },
             dark,
+            lang: self.lang,
             selected: self.monkey.is_selected(id),
         }
     }
@@ -1104,7 +1181,8 @@ impl Gmk3App {
             let tab_w = (ui.available_width() / 4.0).max(1.0);
             let tab_h = 56.0; // 适配“上胶囊图标 + 下文字标签”的高度
 
-            for (tab, label) in MobileTab::ALL {
+            for tab in MobileTab::ALL {
+                let label = tab.label(self.lang);
                 let is_active = self.mobile_active_tab == Some(tab);
                 let (rect, resp) = ui.allocate_exact_size(vec2(tab_w, tab_h), Sense::click());
 
@@ -1272,9 +1350,10 @@ impl Gmk3App {
                         ui.add_space(y_shift);
                     }
 
-                    // 对象列表自带纵向滚动；其余栏目套一层纵向滚动
+                    // 对象列表 / 属性栏自带纵向滚动；其余栏目套一层纵向滚动
                     match tab {
                         MobileTab::Objects => self.draw_object_list(ui),
+                        MobileTab::Properties => self.draw_properties_panel(ui),
                         other => {
                             let avail_h = ui.available_height().max(0.0);
                             egui::ScrollArea::vertical()
@@ -1282,9 +1361,8 @@ impl Gmk3App {
                                 .auto_shrink([false, false])
                                 .show(ui, |ui| match other {
                                     MobileTab::Act => self.draw_act_bar(ui),
-                                    MobileTab::Properties => self.draw_properties_panel(ui),
                                     MobileTab::Tools => self.draw_tool_switch(ui),
-                                    MobileTab::Objects => {}
+                                    _ => {}
                                 });
                         }
                     }
@@ -1591,7 +1669,7 @@ impl eframe::App for Gmk3App {
 
                 egui::Panel::right("properties_panel")
                     .resizable(true)
-                    .min_size(96.0)
+                    .min_size(180.0)
                     .show(ui, |ui| self.draw_properties_panel(ui));
 
                 egui::Panel::left("object_list")
@@ -1637,23 +1715,32 @@ impl eframe::App for Gmk3App {
 #[cfg(test)]
 mod tests {
     use super::{DialogFlags, DslDialogKind, DslDialogState, format_literal};
+    use crate::lang::Lang;
+    use crate::monkey::gmk::{DiagKind, Diagnostic};
 
     #[test]
     fn dsl_dialog_content_renders_headless() {
-        let ctx = eframe::egui::Context::default();
-        let mut dialog = DslDialogState::new(
-            DslDialogKind::Import,
-            "a: d_xy_f_f 0 0".to_owned(),
-            Some("第 1 行第 1 列：示例错误".to_owned()),
-        );
-        let mut flags = DialogFlags::default();
-        let out = ctx.run_ui(Default::default(), |ui| {
-            eframe::egui::CentralPanel::default().show(ui, |ui| {
-                super::dsl_dialog_content(ui, &mut dialog, true, 200.0, &mut flags);
+        let diag = Diagnostic {
+            line: 1,
+            col: 1,
+            kind: DiagKind::UnknownMethod("d_zzz".to_owned()),
+        };
+        for lang in Lang::ALL {
+            let ctx = eframe::egui::Context::default();
+            let mut dialog = DslDialogState::new(
+                DslDialogKind::Import,
+                "a: d_xy_f_f 0 0".to_owned(),
+                Some(vec![diag.clone()]),
+            );
+            let mut flags = DialogFlags::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                eframe::egui::CentralPanel::default().show(ui, |ui| {
+                    super::dsl_dialog_content(ui, &mut dialog, true, 200.0, lang, &mut flags);
+                });
             });
-        });
-        out.drop_without_applying_deltas();
-        assert!(!flags.confirm && !flags.close && !flags.copy && !flags.paste);
+            out.drop_without_applying_deltas();
+            assert!(!flags.confirm && !flags.close && !flags.copy && !flags.paste);
+        }
     }
 
     #[test]
