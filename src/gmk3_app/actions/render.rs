@@ -14,6 +14,8 @@ use crate::monkey::Monkey;
 
 /// 桌面大按钮边长。
 const BIG: f32 = 64.0;
+/// Stack2 横向加宽（1.5× 大按钮），给小按钮更多文字空间。
+const STACK_W: f32 = BIG * 1.5;
 /// 桌面小按钮高度。
 const SMALL_H: f32 = 29.0;
 /// 按钮间距。
@@ -75,14 +77,14 @@ pub fn ribbon(
                                         ui.vertical(|ui| {
                                             ui.spacing_mut().item_spacing.y = GAP;
                                             if button(
-                                                ui, mgr, monkey, present, lang, a, BIG, SMALL_H,
-                                                false, busy, armed,
+                                                ui, mgr, monkey, present, lang, a, STACK_W,
+                                                SMALL_H, false, busy, armed,
                                             ) {
                                                 clicked = Some(a);
                                             }
                                             if button(
-                                                ui, mgr, monkey, present, lang, b, BIG, SMALL_H,
-                                                false, busy, armed,
+                                                ui, mgr, monkey, present, lang, b, STACK_W,
+                                                SMALL_H, false, busy, armed,
                                             ) {
                                                 clicked = Some(b);
                                             }

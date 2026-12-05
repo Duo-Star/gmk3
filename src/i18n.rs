@@ -42,7 +42,13 @@ macro_rules! texts {
 texts! {
     // ---- 面板 / 分区标题 ----
     ActBar = ("操作栏", "Actions"),
-    ToolBar = ("工具栏", "Tools"),
+    Docs = ("文档", "Docs"),
+    MenuFile = ("文件", "File"),
+    MenuHelp = ("帮助", "Help"),
+    MenuNew = ("新建", "New"),
+    MenuImport = ("导入", "Import"),
+    MenuExport = ("导出", "Export"),
+    MenuGitHub = ("GitHub", "GitHub"),
     ObjectList = ("对象列表", "Objects"),
     Theme = ("主题", "Theme"),
     Language = ("语言", "Language"),
@@ -201,7 +207,7 @@ texts! {
     TabObjects = ("对象", "Objects"),
     TabAct = ("操作", "Actions"),
     TabProps = ("属性", "Props"),
-    TabTools = ("工具", "Tools"),
+    TabDocs = ("文档", "Docs"),
 
     // ---- 主题名 ----
     ThemeGruvboxNight = ("Gruvbox 夜间", "Gruvbox Night"),

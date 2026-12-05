@@ -20,6 +20,11 @@ impl Mat3F64 {
         m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.15, 0.0, 1.0]],
     };
 
+    /// 镜像侧视预设（底行 `[-0.15, 0, 1]`），供 `Shift+←` 使用。
+    pub const SIDE_VIEW_MIRROR: Self = Self {
+        m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [-0.15, 0.0, 1.0]],
+    };
+
     #[inline]
     pub fn mul_mat(&self, rhs: &Self) -> Self {
         let mut out = [[0.0; 3]; 3];
@@ -141,6 +146,28 @@ impl ProjectiveCamera {
         if !dx_ndc.is_finite() || !dy_ndc.is_finite() {
             return;
         }
+        let (view, view_inv) = self.view_pair(aspect);
+
+        // 灵敏度：拖拽半个画布宽度 (dx_ndc = 1.0) 使灭线恰好进入画面边缘 (x_ndc = 1.0)
+        const TILT_SENSITIVITY: f64 = 1.0;
+        let kx = dx_ndc * TILT_SENSITIVITY;
+        let ky = dy_ndc * TILT_SENSITIVITY;
+
+        let t_ndc = Mat3F64 {
+            m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [kx, ky, 1.0]],
+        };
+
+        let mut p_new = view_inv
+            .mul_mat(&t_ndc)
+            .mul_mat(&view)
+            .mul_mat(&self.proj_matrix);
+
+        normalize_proj(&mut p_new);
+        self.proj_matrix = p_new;
+    }
+
+    /// 世界 → NDC 的视图矩阵及其逆。
+    fn view_pair(&self, aspect: f64) -> (Mat3F64, Mat3F64) {
         let sx = 1.0 / (self.half_height * aspect.max(1e-6));
         let sy = 1.0 / self.half_height;
         let view = Mat3F64 {
@@ -157,53 +184,69 @@ impl ProjectiveCamera {
                 [0.0, 0.0, 1.0],
             ],
         };
-
-        // 灵敏度：拖拽半个画布宽度 (dx_ndc = 1.0) 使灭线恰好进入画面边缘 (x_ndc = 1.0)
-        const TILT_SENSITIVITY: f64 = 1.0;
-        let kx = dx_ndc * TILT_SENSITIVITY;
-        let ky = dy_ndc * TILT_SENSITIVITY;
-
-        let t_ndc = Mat3F64 {
-            m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [kx, ky, 1.0]],
-        };
-
-        let mut p_new = view_inv
-            .mul_mat(&t_ndc)
-            .mul_mat(&view)
-            .mul_mat(&self.proj_matrix);
-
-        // 保持齐次矩阵量级处于数值健康区间（兼容 UI DragValue [-100, 100]，不改变几何含义）
-        let mut max_abs = 0.0_f64;
-        for row in p_new.m {
-            for v in row {
-                max_abs = max_abs.max(v.abs());
-            }
-        }
-        if max_abs > 20.0 || (max_abs > 1e-18 && max_abs < 0.05) {
-            let s = 1.0 / max_abs;
-            for row in &mut p_new.m {
-                for v in row {
-                    *v *= s;
-                }
-            }
-        }
-
-        self.proj_matrix = p_new;
+        (view, view_inv)
     }
 
     pub fn ndc_transforms(&self, aspect: f64) -> (Mat3F64, Mat3F64) {
-        let sx = 1.0 / (self.half_height * aspect.max(1e-6));
-        let sy = 1.0 / self.half_height;
-        let view = Mat3F64 {
-            m: [
-                [sx, 0.0, -self.center[0] * sx],
-                [0.0, sy, -self.center[1] * sy],
-                [0.0, 0.0, 1.0],
-            ],
-        };
+        let (view, _) = self.view_pair(aspect);
         let h = view.mul_mat(&self.proj_matrix);
         let h_inv = h.inverse().unwrap_or(Mat3F64::IDENTITY);
         (h, h_inv)
+    }
+
+    /// 以屏幕 NDC 点 `focus_ndc` 为中心旋转视图（真正的屏幕空间旋转）。
+    ///
+    /// 直接改 `proj_matrix`（mat33）。NDC 的 x/y 归一化尺度不同，不能直接
+    /// 在 NDC 里套旋转矩阵，否则非正方形画布会被拉斜；这里先共轭宽高比：
+    ///
+    /// `H_new = V⁻¹ · (D · R(θ) · D⁻¹) · V · H`，`D = diag(1, aspect)`。
+    pub fn rotate_by_ndc(&mut self, angle: f64, focus_ndc: [f64; 2], aspect: f64) {
+        if !angle.is_finite() || !focus_ndc[0].is_finite() || !focus_ndc[1].is_finite() {
+            return;
+        }
+        let a = aspect.max(1e-6);
+        let (sin, cos) = angle.sin_cos();
+        let r = Mat3F64 {
+            m: [
+                [
+                    cos,
+                    -sin / a,
+                    focus_ndc[0] - cos * focus_ndc[0] + (sin / a) * focus_ndc[1],
+                ],
+                [
+                    a * sin,
+                    cos,
+                    focus_ndc[1] - a * sin * focus_ndc[0] - cos * focus_ndc[1],
+                ],
+                [0.0, 0.0, 1.0],
+            ],
+        };
+        let (view, view_inv) = self.view_pair(aspect);
+        let mut p_new = view_inv
+            .mul_mat(&r)
+            .mul_mat(&view)
+            .mul_mat(&self.proj_matrix);
+        normalize_proj(&mut p_new);
+        self.proj_matrix = p_new;
+    }
+}
+
+/// 保持齐次矩阵量级处于数值健康区间（兼容 UI DragValue [-100, 100]，
+/// 不改变几何含义）。
+fn normalize_proj(p: &mut Mat3F64) {
+    let mut max_abs = 0.0_f64;
+    for row in p.m {
+        for v in row {
+            max_abs = max_abs.max(v.abs());
+        }
+    }
+    if max_abs > 20.0 || (max_abs > 1e-18 && max_abs < 0.05) {
+        let scale = 1.0 / max_abs;
+        for row in &mut p.m {
+            for v in row {
+                *v *= scale;
+            }
+        }
     }
 }
 
@@ -414,6 +457,39 @@ mod tests {
         assert_eq!(offset_of!(CanvasUniforms, horizon_glow_px), 112);
         assert_eq!(offset_of!(CanvasUniforms, horizon_abc), 128);
         assert_eq!(offset_of!(CanvasUniforms, horizon_color), 144);
+    }
+
+    #[test]
+    fn rotate_is_aspect_correct_and_pins_focus() {
+        let mut cam = ProjectiveCamera::default();
+        let aspect = 2.5;
+        let focus = [0.35, -0.2];
+        let (h0, h0_inv) = cam.ndc_transforms(aspect);
+
+        // 屏幕焦点对应的世界点
+        let w_focus = h0_inv.mul_vec([focus[0], focus[1], 1.0]);
+        // 任意世界点，记录旋转前 NDC
+        let w = [0.7, 0.4, 1.0];
+        let p0 = h0.mul_vec(w);
+        let n0 = [p0[0] / p0[2], p0[1] / p0[2]];
+
+        cam.rotate_by_ndc(std::f64::consts::FRAC_PI_2, focus, aspect);
+        assert!(cam.proj_matrix.inverse().is_some(), "旋转后矩阵仍可逆");
+        let (h1, _) = cam.ndc_transforms(aspect);
+
+        // 焦点保持不动
+        let pf = h1.mul_vec(w_focus);
+        assert!((pf[0] / pf[2] - focus[0]).abs() < 1e-9, "焦点 x 被移动");
+        assert!((pf[1] / pf[2] - focus[1]).abs() < 1e-9, "焦点 y 被移动");
+
+        // 屏幕空间 90° 旋转（宽高比校正）：右方向变为上方向
+        let p1 = h1.mul_vec(w);
+        let n1 = [p1[0] / p1[2], p1[1] / p1[2]];
+        let dx = n0[0] - focus[0];
+        let dy = n0[1] - focus[1];
+        let expected = [focus[0] - dy / aspect, focus[1] + aspect * dx];
+        assert!((n1[0] - expected[0]).abs() < 1e-9, "旋转 x 不符: {n1:?}");
+        assert!((n1[1] - expected[1]).abs() < 1e-9, "旋转 y 不符: {n1:?}");
     }
 
     #[test]

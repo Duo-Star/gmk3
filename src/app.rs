@@ -5,6 +5,7 @@ use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::gmk3_app::actions::ActionManager;
+use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
 use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
 use crate::i18n::{self, Text};
 use crate::lang::Lang;
@@ -44,16 +45,12 @@ struct DragState {
     mode: DragMode,
 }
 
-/// 内嵌示例文件（名称与文件名一致；网页 / 原生都随二进制分发）。
-const EXAMPLES: &[(&str, &str)] = &[
-    ("conic5p.gmk3", include_str!("../examples/conic5p.gmk3")),
-    ("conic9p.gmk3", include_str!("../examples/conic9p.gmk3")),
-    (
-        "directrix_of_conic.gmk3",
-        include_str!("../examples/directrix_of_conic.gmk3"),
-    ),
-    ("sample.gmk3", include_str!("../examples/sample.gmk3")),
-];
+// 内嵌示例文件：由 build.rs 扫描 `examples/*.gmk3` 生成（编译期，运行时零开销）。
+include!(concat!(env!("OUT_DIR"), "/examples.rs"));
+
+/// 对象绘制粗细的上下限（与属性栏滑块一致）。
+const OBJECT_WIDTH_MIN: f32 = 0.75;
+const OBJECT_WIDTH_MAX: f32 = 2.0;
 
 /// gmk3 文本对话框类型。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -110,6 +107,42 @@ fn delete_tag(ui: &mut egui::Ui, text: &str, pal: &crate::gmk3_app::components::
         font,
         pal.on_error_container,
     );
+}
+
+/// Del 键的状态机结果（便于单测）。
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum DeleteShortcut {
+    None,
+    /// 打开删除确认框。
+    Open(ObjectId),
+    /// 确认删除。
+    Confirm,
+    /// 取消删除框。
+    Cancel,
+}
+
+fn delete_shortcut(
+    dialog_open: bool,
+    selected: Option<ObjectId>,
+    enter: bool,
+    del: bool,
+    esc: bool,
+) -> DeleteShortcut {
+    if dialog_open {
+        if enter || del {
+            DeleteShortcut::Confirm
+        } else if esc {
+            DeleteShortcut::Cancel
+        } else {
+            DeleteShortcut::None
+        }
+    } else if del {
+        selected
+            .map(DeleteShortcut::Open)
+            .unwrap_or(DeleteShortcut::None)
+    } else {
+        DeleteShortcut::None
+    }
 }
 
 /// 对话框按钮产生的动作。
@@ -481,10 +514,88 @@ impl Gmk3App {
     // ------------------------------------------------------------------
 
     /// 1. 上方栏
-    fn draw_top_bar(&self, ui: &mut egui::Ui) {
+    fn draw_top_bar(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label("gmk3 2026.11.27 duo");
+            ui.label(
+                egui::RichText::new("gmk3 2026.11.27 duo")
+                    .size(12.0)
+                    .color(ui.visuals().weak_text_color()),
+            );
+            ui.add_space(8.0);
+            let names: Vec<&str> = EXAMPLES.iter().map(|(name, _)| *name).collect();
+            if let Some(action) = top_menu::top_menu(ui, self.lang, &names) {
+                self.handle_top_menu(action);
+            }
         });
+    }
+
+    fn handle_top_menu(&mut self, action: TopMenuAction) {
+        match action {
+            TopMenuAction::New => self.new_document(),
+            TopMenuAction::Import => self.open_import_dialog(),
+            TopMenuAction::Export => self.open_export_dialog(),
+            TopMenuAction::Example(i) => self.load_example(i),
+            TopMenuAction::Github => {
+                const URL: &str = "https://github.com/Duo-Star/gmk3";
+                if let Err(e) = webbrowser::open(URL) {
+                    #[cfg(target_arch = "wasm32")]
+                    log::warn!("打开 GitHub 失败: {e}");
+                    #[cfg(not(target_arch = "wasm32"))]
+                    eprintln!("打开 GitHub 失败: {e}");
+                }
+            }
+        }
+    }
+
+    fn new_document(&mut self) {
+        if self.actions.is_busy() {
+            self.actions.cancel(&mut self.monkey);
+        }
+        self.monkey = Monkey::new();
+        self.actions.reset();
+        self.drag = None;
+        self.delete_confirm = None;
+    }
+
+    fn open_import_dialog(&mut self) {
+        self.dsl_dialog = Some(DslDialogState::new(
+            DslDialogKind::Import,
+            String::new(),
+            None,
+        ));
+    }
+
+    fn open_export_dialog(&mut self) {
+        self.dsl_dialog = Some(DslDialogState::new(
+            DslDialogKind::Export,
+            self.monkey.export_dsl(),
+            None,
+        ));
+    }
+
+    fn load_example(&mut self, index: usize) {
+        let Some((_, text)) = EXAMPLES.get(index) else {
+            return;
+        };
+        if self.actions.is_busy() {
+            self.actions.cancel(&mut self.monkey);
+        }
+        match Monkey::from_dsl(text) {
+            Ok(m) => {
+                self.monkey = m;
+                self.actions.reset();
+                self.drag = None;
+                self.delete_confirm = None;
+            }
+            // 示例损坏：把文本与错误一起交给导入对话框
+            Err(diags) => {
+                self.dsl_dialog = Some(DslDialogState::new(
+                    DslDialogKind::Import,
+                    (*text).to_owned(),
+                    Some(diags),
+                ));
+            }
+        }
     }
 
     fn draw_act_bar(&mut self, ui: &mut egui::Ui) {
@@ -500,61 +611,13 @@ impl Gmk3App {
         }
     }
 
-    /// 2. 右侧最外层：工具栏（加载示例 / 导入 / 导出）
-    fn draw_tool_switch(&mut self, ui: &mut egui::Ui) {
-        use crate::gmk3_app::components::chips;
-
+    /// 2. 右侧最外层：文档面板（先空着，后续放 Markdown 文档）。
+    fn draw_docs_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.vertical_centered(|ui| {
-            ui.label(Text::ToolBar.text(self.lang));
+            ui.label(Text::Docs.text(self.lang));
         });
         ui.separator();
-
-        {
-            let names: Vec<&str> = EXAMPLES.iter().map(|(name, _)| *name).collect();
-            let width = ui.available_width().clamp(90.0, 200.0);
-            if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-                Text::LoadExample.text(self.lang),
-                names.as_slice(),
-            )
-            .width(width)
-            .show(ui)
-            {
-                let (_, text) = EXAMPLES[i];
-                match Monkey::from_dsl(text) {
-                    Ok(m) => {
-                        self.monkey = m;
-                        self.actions.reset();
-                        self.drag = None;
-                        self.delete_confirm = None;
-                    }
-                    // 示例损坏：把文本与错误一起交给导入对话框
-                    Err(diags) => {
-                        self.dsl_dialog = Some(DslDialogState::new(
-                            DslDialogKind::Import,
-                            text.to_owned(),
-                            Some(diags),
-                        ));
-                    }
-                }
-            }
-        }
-
-        ui.add_space(4.0);
-        if chips::tonal(ui, Text::ImportTitle.text(self.lang)).clicked() {
-            self.dsl_dialog = Some(DslDialogState::new(
-                DslDialogKind::Import,
-                String::new(),
-                None,
-            ));
-        }
-        if chips::tonal(ui, Text::ExportTitle.text(self.lang)).clicked() {
-            self.dsl_dialog = Some(DslDialogState::new(
-                DslDialogKind::Export,
-                self.monkey.export_dsl(),
-                None,
-            ));
-        }
     }
 
     /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
@@ -658,11 +721,14 @@ impl Gmk3App {
             }
         }
         // 粗细
-        crate::gmk3_app::components::slider::M3Slider::new(&mut s.width, 0.75..=2.0)
-            .width(96.0)
-            .label(Text::Width.text(self.lang))
-            .snap_to(1.0)
-            .show(ui);
+        crate::gmk3_app::components::slider::M3Slider::new(
+            &mut s.width,
+            OBJECT_WIDTH_MIN..=OBJECT_WIDTH_MAX,
+        )
+        .width(96.0)
+        .label(Text::Width.text(self.lang))
+        .snap_to(1.0)
+        .show(ui);
         // 复选框
         crate::gmk3_app::components::checkbox::checkbox(
             ui,
@@ -784,9 +850,7 @@ impl Gmk3App {
             });
 
         if confirmed {
-            let _ = self.monkey.remove(id);
-            self.actions.reset();
-            self.delete_confirm = None;
+            self.confirm_delete();
         } else if !open {
             self.delete_confirm = None;
         }
@@ -1192,6 +1256,154 @@ impl Gmk3App {
     }
 
     // ------------------------------------------------------------------
+    // 全局快捷键
+    // ------------------------------------------------------------------
+
+    /// Del / Shift+V,D,L,C,R / Shift+方向键 / Esc。
+    ///
+    /// 只用 Shift（不用 Alt），避免浏览器把 Alt+D / Alt+← 之类当成地址栏或前进后退。
+    fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        // 删除确认框：Enter / Del / Backspace 确认，Esc 取消。
+        if self.delete_confirm.is_some() {
+            let (enter, del, esc) = ctx.input_mut(|i| {
+                (
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::Enter),
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::Delete)
+                        || i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace),
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::Escape),
+                )
+            });
+            match delete_shortcut(true, self.actions.selected(), enter, del, esc) {
+                DeleteShortcut::Confirm => self.confirm_delete(),
+                DeleteShortcut::Cancel => self.delete_confirm = None,
+                _ => {}
+            }
+            return;
+        }
+
+        // 文本输入 / DSL 对话框：不要抢键盘。
+        if self.dsl_dialog.is_some() || ctx.egui_wants_keyboard_input() {
+            return;
+        }
+
+        let busy = self.actions.is_busy();
+        let (del, esc) = ctx.input_mut(|i| {
+            (
+                !busy
+                    && (i.consume_key(egui::Modifiers::NONE, egui::Key::Delete)
+                        || i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace)),
+                i.consume_key(egui::Modifiers::NONE, egui::Key::Escape),
+            )
+        });
+
+        // Del：打开删除确认（构造中不处理）。
+        if let DeleteShortcut::Open(id) =
+            delete_shortcut(false, self.actions.selected(), false, del, esc)
+        {
+            self.delete_confirm = Some(id);
+            return;
+        }
+
+        if busy {
+            // 构造中只允许 Esc 取消。
+            if esc {
+                self.actions.cancel(&mut self.monkey);
+            }
+            return;
+        }
+
+        // Shift 组合键
+        let (v, d, l, c, r, up, down, left, right) = ctx.input_mut(|i| {
+            (
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::V),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::D),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::L),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::C),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::R),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::ArrowUp),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::ArrowDown),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::ArrowLeft),
+                i.consume_key(egui::Modifiers::SHIFT, egui::Key::ArrowRight),
+            )
+        });
+
+        if let Some(id) = self.actions.selected() {
+            if v || d || l {
+                self.toggle_selected_style(id, v, d, l);
+            }
+        } else {
+            if c {
+                self.plotter.camera_mut().center = [0.0, 0.0];
+            }
+            if r || down {
+                self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+            }
+            if up {
+                self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
+            }
+            if right {
+                self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
+            }
+            if left {
+                self.plotter
+                    .animate_proj_matrix_to(Mat3F64::SIDE_VIEW_MIRROR);
+            }
+        }
+
+        // Esc：空闲清空选中。
+        if esc {
+            self.actions.select_none();
+        }
+    }
+
+    /// Shift+V / Shift+D / Shift+L 的样式开关。
+    fn toggle_selected_style(&mut self, id: ObjectId, visible: bool, draggable: bool, label: bool) {
+        let Some(style) = self.monkey.style_of(id).copied() else {
+            return;
+        };
+        let mut s = style;
+        if visible {
+            s.visible = !s.visible;
+        }
+        if label {
+            s.label_visible = !s.label_visible;
+        }
+        if draggable
+            && matches!(
+                self.monkey.kind_of(id),
+                Some(GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot)
+            )
+        {
+            s.draggable = Some(!s.draggable.unwrap_or(true));
+        }
+        if s != style {
+            let _ = self.monkey.set_style(id, s);
+        }
+    }
+
+    /// Shift+滚轮：调整对象绘制粗细（与滑块同上下限）。
+    fn adjust_width_scroll(&mut self, id: ObjectId, delta: f32) {
+        let Some(style) = self.monkey.style_of(id).copied() else {
+            return;
+        };
+        let mut s = style;
+        s.width = (s.width + delta * 0.002).clamp(OBJECT_WIDTH_MIN, OBJECT_WIDTH_MAX);
+        if (s.width - style.width).abs() > f32::EPSILON {
+            let _ = self.monkey.set_style(id, s);
+        }
+    }
+
+    /// 执行删除（弹窗按钮与键盘共用）。
+    fn confirm_delete(&mut self) {
+        let Some(id) = self.delete_confirm.take() else {
+            return;
+        };
+        let _ = self.monkey.remove(id);
+        self.actions.reset();
+        self.drag = None;
+    }
+
+    // ------------------------------------------------------------------
     // 构造交互：画布点击 → 点 / 对象 / 字面量
     // ------------------------------------------------------------------
 
@@ -1389,7 +1601,7 @@ impl Gmk3App {
 
                     // 构造中的待定条：留在 sheet 顶部，下面的 UI 下移。
                     // 对象列 / 属性栏也显示，方便用户去列表里继续选参数。
-                    if self.actions.is_busy() && tab != MobileTab::Tools {
+                    if self.actions.is_busy() && tab != MobileTab::Docs {
                         let cancel = crate::gmk3_app::actions::render::pending_bar(
                             ui,
                             &mut self.actions,
@@ -1437,7 +1649,7 @@ impl Gmk3App {
                                             }
                                         }
                                     }
-                                    MobileTab::Tools => self.draw_tool_switch(ui),
+                                    MobileTab::Docs => self.draw_docs_panel(ui),
                                     _ => {}
                                 });
                         }
@@ -1584,16 +1796,39 @@ impl Gmk3App {
 
         // 6. 桌面端滚轮 / 笔记本触控板缩放（以光标为中心）
         if !multi_touch_active && !pointer_blocked && response.hovered() {
-            let (scroll_y, pinch_zoom, hover_pos) = ui.input(|i| {
+            let (scroll, pinch_zoom, hover_pos, shift) = ui.input(|i| {
                 (
-                    i.smooth_scroll_delta.y,
+                    i.smooth_scroll_delta,
                     i.zoom_delta(),
                     i.pointer.hover_pos(),
+                    i.modifiers.shift,
                 )
             });
+            let scroll_y = scroll.y;
+            // 部分平台 Shift+滚轮会把纵向增量换成横向，取绝对值大的分量。
+            let shift_scroll = if scroll.x.abs() > scroll.y.abs() {
+                scroll.x
+            } else {
+                scroll.y
+            };
             let focus_ndc = hover_pos.map(pos_to_ndc).unwrap_or([0.0, 0.0]);
+            let shortcuts_enabled = !self.actions.is_busy()
+                && self.dsl_dialog.is_none()
+                && self.delete_confirm.is_none();
 
-            if scroll_y.abs() > 0.0 {
+            if shift && shortcuts_enabled && shift_scroll.abs() > 0.0 {
+                // Shift+滚轮：选中对象调粗细；选中画布绕鼠标旋转。
+                if let Some(id) = self.actions.selected() {
+                    self.adjust_width_scroll(id, shift_scroll);
+                } else {
+                    self.plotter.cancel_proj_anim();
+                    self.plotter.camera_mut().rotate_by_ndc(
+                        shift_scroll as f64 * 0.002,
+                        focus_ndc,
+                        aspect,
+                    );
+                }
+            } else if scroll_y.abs() > 0.0 {
                 self.plotter.camera_mut().zoom_by_at_ndc(
                     (scroll_y as f64 * 0.002).exp(),
                     focus_ndc,
@@ -1713,17 +1948,8 @@ impl eframe::App for Gmk3App {
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.time_sec
         self.advance_time();
 
-        // Esc：构造中取消；空闲时清空选中（对话框打开时让给对话框）
-        if self.dsl_dialog.is_none()
-            && self.delete_confirm.is_none()
-            && ui.ctx().input(|i| i.key_pressed(egui::Key::Escape))
-        {
-            if self.actions.is_busy() {
-                self.actions.cancel(&mut self.monkey);
-            } else {
-                self.actions.select_none();
-            }
-        }
+        // 全局快捷键（Esc / Del / Shift+…）
+        self.handle_shortcuts(ui.ctx());
 
         // 网页端：把当前主题同步到浏览器状态栏颜色（原生端不适用）
         #[cfg(target_arch = "wasm32")]
@@ -1782,11 +2008,11 @@ impl eframe::App for Gmk3App {
                 egui::Panel::top("top_bar").show(ui, |ui| self.draw_top_bar(ui));
                 egui::Panel::top("act_bar").show(ui, |ui| self.draw_act_bar(ui));
 
-                egui::Panel::right("tool_switch")
+                egui::Panel::right("docs_panel")
                     .resizable(false)
                     .default_size(120.0)
                     .max_size(120.0)
-                    .show(ui, |ui| self.draw_tool_switch(ui));
+                    .show(ui, |ui| self.draw_docs_panel(ui));
 
                 egui::Panel::right("properties_panel")
                     .resizable(true)
@@ -1835,8 +2061,11 @@ impl eframe::App for Gmk3App {
 
 #[cfg(test)]
 mod tests {
-    use super::{DialogFlags, DslDialogKind, DslDialogState, format_literal};
+    use super::{
+        DeleteShortcut, DialogFlags, DslDialogKind, DslDialogState, delete_shortcut, format_literal,
+    };
     use crate::lang::Lang;
+    use crate::monkey::ObjectId;
     use crate::monkey::gmk::{DiagKind, Diagnostic};
 
     #[test]
@@ -1862,6 +2091,40 @@ mod tests {
             out.drop_without_applying_deltas();
             assert!(!flags.confirm && !flags.close && !flags.copy && !flags.paste);
         }
+    }
+
+    #[test]
+    fn delete_shortcut_state_machine() {
+        let id = ObjectId(5);
+        assert_eq!(
+            delete_shortcut(false, Some(id), false, true, false),
+            DeleteShortcut::Open(id)
+        );
+        assert_eq!(
+            delete_shortcut(false, None, false, true, false),
+            DeleteShortcut::None
+        );
+        assert_eq!(
+            delete_shortcut(true, Some(id), true, false, false),
+            DeleteShortcut::Confirm
+        );
+        assert_eq!(
+            delete_shortcut(true, Some(id), false, true, false),
+            DeleteShortcut::Confirm
+        );
+        assert_eq!(
+            delete_shortcut(true, Some(id), false, false, true),
+            DeleteShortcut::Cancel
+        );
+        assert_eq!(
+            delete_shortcut(true, Some(id), false, false, false),
+            DeleteShortcut::None
+        );
+        // 弹窗未打开时 Enter / Esc 不应触发删除
+        assert_eq!(
+            delete_shortcut(false, Some(id), true, false, true),
+            DeleteShortcut::None
+        );
     }
 
     #[test]

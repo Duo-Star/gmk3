@@ -15,7 +15,7 @@ pub enum MobileTab {
     Objects,
     Act,
     Properties,
-    Tools,
+    Docs,
 }
 
 impl MobileTab {
@@ -24,7 +24,7 @@ impl MobileTab {
         MobileTab::Objects,
         MobileTab::Act,
         MobileTab::Properties,
-        MobileTab::Tools,
+        MobileTab::Docs,
     ];
 
     /// 当前语言下的栏目名。
@@ -33,12 +33,12 @@ impl MobileTab {
             MobileTab::Objects => Text::TabObjects.text(lang),
             MobileTab::Act => Text::TabAct.text(lang),
             MobileTab::Properties => Text::TabProps.text(lang),
-            MobileTab::Tools => Text::TabTools.text(lang),
+            MobileTab::Docs => Text::TabDocs.text(lang),
         }
     }
 }
 
-/// 绘制移动端栏目图标（三角形 / 线与圆 / 田字格 / 蝴蝶结）。
+/// 绘制移动端栏目图标（对象 / 操作 / 属性 / 文档）。
 pub fn draw_tab_icon(painter: &egui::Painter, center: egui::Pos2, tab: MobileTab, color: Color32) {
     let stroke = Stroke::new(1.8, color);
     let r = 7.0; // 图标基准半径
@@ -64,16 +64,20 @@ pub fn draw_tab_icon(painter: &egui::Painter, center: egui::Pos2, tab: MobileTab
             painter.line_segment([rect.center_top(), rect.center_bottom()], stroke);
             painter.line_segment([rect.left_center(), rect.right_center()], stroke);
         }
-        MobileTab::Tools => {
-            let w = r * 0.78;
-            let h = r * 0.68;
-            let tl = center + vec2(-w, -h);
-            let bl = center + vec2(-w, h);
-            let tr = center + vec2(w, -h);
-            let br = center + vec2(w, h);
-
-            painter.add(egui::Shape::closed_line(vec![tl, bl, center], stroke));
-            painter.add(egui::Shape::closed_line(vec![tr, br, center], stroke));
+        MobileTab::Docs => {
+            // 文档：一页纸 + 三行文字
+            let rect = egui::Rect::from_center_size(center, vec2(r * 1.45, r * 1.85));
+            painter.rect_stroke(rect, CornerRadius::same(1), stroke, StrokeKind::Inside);
+            for k in 0..3 {
+                let y = rect.top() + rect.height() * (0.30 + 0.20 * k as f32);
+                painter.line_segment(
+                    [
+                        pos2(rect.left() + r * 0.28, y),
+                        pos2(rect.right() - r * 0.28, y),
+                    ],
+                    stroke,
+                );
+            }
         }
     }
 }
