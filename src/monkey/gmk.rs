@@ -15,7 +15,6 @@
 //! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA YA INF I J`）；
 //! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环。
 
-use crate::lang::Lang;
 use crate::monkey::method::{method_by_name, ParamKind};
 use crate::monkey::theme::{is_reserved_token, StyleSpec};
 use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey};
@@ -76,13 +75,6 @@ pub struct Diagnostic {
     pub col: usize,
     /// 结构化错误内容。
     pub kind: DiagKind,
-}
-
-impl Diagnostic {
-    /// 按当前界面语言渲染成完整句子（含行 / 列）。
-    pub fn message(&self, lang: Lang) -> String {
-        crate::i18n::diagnostic(lang, self)
-    }
 }
 
 /// 解析失败时返回全部诊断（不遇错即停，一次给出所有问题，便于 AI 生成文件修复）。
@@ -437,6 +429,7 @@ fn format_attrs(style: &StyleSpec, kind: GeoKind) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::lang::Lang;
     use crate::monkey::ObjectId;
     use crate::monkey::theme::Palette;
 

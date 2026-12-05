@@ -1,0 +1,99 @@
+# AI 交接单（上下文压缩后先读这里）
+
+## 项目
+
+**gmk3 / GeoMKY 3**：Rust 2024 + egui/eframe/egui-wgpu 0.38 + wgpu 30。
+复射影平面上的交互式几何构造/可视化软件，不是定理证明器。桌面 / wasm / Android。
+
+在线：<https://gmk3.mduo.cloud/>。仓库：<https://github.com/Duo-Star/gmk3>。
+
+## 最高优先级不变量（不要破坏）
+
+1. **几何全函数**：`MethodDef::eval` 没有 `Result`；零/退化/虚对象是合法结果。
+2. **DSL 是事实源**：`Monkey` 是唯一几何 IR；选中/高亮/筛选不进 IR。
+3. **单选**：`ActionManager` 持有唯一选中；`Monkey` 没有 selection；永远不做多选。
+4. **操作栏手排**：布局在 `src/gmk3_app/actions/layout.rs`；
+   核心不自动推导操作。新增方法必须补布局，否则 `every_method_is_reachable` 失败。
+5. **视图筛选派生**：`KindMask` + `ViewState`；不要给对象加 per-object 置灰 bool。
+6. **构造取消回滚**：自动生成的点在取消时逆序删除，提交时保留。
+7. **中英双语**：固定文案进 `i18n.rs` 的 `texts!`；EN 列不得含汉字（测试）。
+8. **不自动 commit/push**；用户经常自己提交、频繁改 examples。
+
+## 当前状态（2026-12-05）
+
+- 265 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（67 方法全覆盖）、
+  自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
+  Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板。
+- 未做：直线/曲线标签绘制、图标美化、待定条精修、Markdown 文档面板、
+  ghost 预览、undo、多选（设计上永久不做）。
+
+## 常见任务 -> 改哪里
+
+| 任务 | 文件 |
+|---|---|
+| 加/调操作栏按钮、分组、顺序、bind | `src/gmk3_app/actions/layout.rs` |
+| 加新几何方法 | `src/monkey/method.rs`（+ 别名/解释 + 布局） |
+| 改 DSL 语法/诊断 | `src/monkey/gmk.rs`、`i18n.rs` |
+| 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
+| 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
+| 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
+| 改组件/菜单 | `gmk3_app/components/` |
+| 改快捷键/面板/对话框 | `src/app.rs` |
+| 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
+| 加文案 | `src/i18n.rs` |
+| 改 Android | `src/android.rs`、`android/` |
+
+## 命令
+
+```bash
+cargo run
+cargo test
+cargo build --release
+cargo check --target wasm32-unknown-unknown
+# Android
+android/dev.sh build
+# 或
+NDK=~/Android/Sdk/ndk/30.0.16248370
+CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang \
+  cargo build --target aarch64-linux-android
+```
+
+## 必须知道的坑
+
+1. **Cargo 时间戳**：系统时钟回拨会让产物 mtime 在未来，`cargo build` 秒过但
+   不重编；`stat` 确认后 `cargo clean -p gmk3`（release 加 `--release`）。
+2. **三处 egui 版本**：根 `egui`/`egui-wgpu` 和 Android 段里的 `eframe` 必须同为
+   0.38，否则 Android 链两套 egui。
+3. **examples 是用户数据**：不要覆盖；`sample.gmk3` 被多处测试引用。
+4. **build.rs 自动内嵌**：示例新增/改名会自动进菜单，但**必须能解析**。
+5. **`rustfmt src/gmk3_app/components/mod.rs` 会递归格式化整个组件树**；
+   不要用它顺手改无关文件。
+6. **BottomSheet** 必须保持单个 Foreground Area（先遮罩后面板）。
+7. **快捷键是 Shift，不是 Alt**（浏览器冲突）。
+8. **操作栏布局**的 `bind` 槽类型必须等于上下文类型；字面量槽必须有填充方式；
+   `actions/layout.rs` 的两个测试是安全网。
+
+## 关键入口
+
+- `src/app.rs`：`Gmk3App::ui`（面板组合）、`handle_shortcuts`、
+  `draw_examples_picker`、`draw_top_bar`。
+- `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`。
+- `src/gmk3_app/actions/mod.rs`：`ActionManager::arm` / `pick_object` /
+  `apply_point` / `cancel` / `commit_numbers`。
+- `src/gmk3_app/actions/point.rs`：`resolve` / `handle_click`。
+- `src/gmk3_app/actions/layout.rs`：手排布局表。
+- `src/canvas/camera.rs`：`rotate_by_ndc`（改 `proj_matrix`）、视角预设。
+
+## 下一步候选
+
+1. 图标美化（操作栏线稿 -> 统一风格的矢量图标）。
+2. 待定条精修（参数 chip 可移除/重填、数值输入布局）。
+3. 直线/曲线名字标签绘制。
+4. 文档面板：`.gmk` 内嵌 Markdown 区域。
+5. 可选：undo/redo、ghost 预览、更完整的 wasm CJK 字体。
+
+## 阅读顺序
+
+`doc/README.md` → `doc/architecture.md` → `doc/geometry.md` →
+`doc/ui-ux.md` → `doc/action-bar.md` → `doc/workflow.md` → `doc/decisions.md`。

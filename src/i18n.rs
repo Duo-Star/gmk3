@@ -195,6 +195,7 @@ texts! {
     ActConjEllipse = ("共轭确定椭圆", "Conj. ellipse"),
     ActConjHyperbola = ("共轭确定双曲线", "Conj. hyperbola"),
     ActValues = ("数值", "Values"),
+    ExamplesHint = ("选择一个示例载入。", "Choose an example to load."),
     ActInputNumber = ("输入数值", "Enter values"),
     ActEmpty = ("此类型暂无操作", "No actions for this type"),
     ActBuilding = ("构造中", "Building"),
@@ -425,6 +426,16 @@ pub fn diag_location(lang: Lang, line: usize, col: usize, message: &str) -> Stri
     match lang {
         Lang::Zh => format!("第 {line} 行第 {col} 列：{message}"),
         Lang::En => format!("Line {line}, column {col}: {message}"),
+    }
+}
+
+impl Diagnostic {
+    /// 按当前界面语言渲染成完整句子（含行 / 列）。
+    ///
+    /// 方法定义在 i18n 层，保持 `monkey` 不反向依赖文案层；
+    /// 调用方仍然可以 `d.message(lang)`。
+    pub fn message(&self, lang: Lang) -> String {
+        diagnostic(lang, self)
     }
 }
 

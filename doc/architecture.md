@@ -1,0 +1,220 @@
+# 架构
+
+## 1. 设计原则
+
+1. **正确性优先**：几何内核的语义、退化情形、复数情形优先于 UI 便利。
+2. **射影全函数**：构造没有"失败"分支；退化用零对象/退化对象表达。
+3. **单一事实源**：DSL 文本 ⇄ `Monkey` IR ⇄ 解算结果 ⇄ 绘制/拾取。
+4. **UI 是前端，不是 IR**：选中、操作栏 armed、构造高亮、置灰筛选都只在
+   表现层；不写回几何对象。
+5. **手排优于自动**：操作栏的按钮取舍/顺序/分组由人决定，核心不推导。
+6. **派生优于缓存**：视图态（选中/高亮/筛选）每帧从状态派生，避免
+   per-object 布尔失效。
+7. **零依赖/小运行时**：组件、菜单、文案表、图标都是手写；画布走 wgpu。
+8. **性能可预期**：热路径无分配、无哈希查找；每帧 O(对象数)。
+
+## 2. 模块地图
+
+```
+src/
+├── main.rs                 桌面 / wasm 入口；启动示例
+├── lib.rs                  库入口；导出 app/canvas/monkey/pakoo_forest/i18n/lang
+├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线
+├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
+├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
+├── i18n.rs                 Text 文案宏表、动态文案、诊断渲染、方法短标签
+│
+├── canvas/
+│   ├── camera.rs           Mat3F64、ProjectiveCamera、视角预设、旋转
+│   ├── plotter.rs          CPU 侧绘制缓冲、相机动画、网格步长
+│   ├── renderer.rs         wgpu 管线 / uniform / callback
+│   ├── shaders.wgsl        画布着色器（网格、轴、曲线、点、灭线）
+│   ├── labels.rs           画布文字标签（刻度 / 轴名 / 对象名）
+│   └── styles.rs           CanvasColors（主题中性色）
+│
+├── monkey/
+│   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt、增删改查
+│   ├── gmk.rs              .gmk 解析 / 序列化 / DiagKind 诊断
+│   ├── method.rs           67 个方法注册表 + 双语别名/解释 + eval
+│   ├── solve.rs            单遍解算、draw_into、pick、labels
+│   ├── theme.rs            Palette、Shape、StyleSpec、属性 token
+│   └── view.rs             KindMask、ViewState、Emphasis（纯表现态）
+│
+├── gmk3_app/
+│   ├── theme.rs            Theme 四主题、canvas_colors、apply
+│   ├── gruvbox.rs          Gruvbox 明暗 Visuals
+│   ├── fonts.rs            内嵌 Jost
+│   ├── widgets.rs          MobileTab、画布标签绘制、底栏图标
+│   ├── telescope.rs        对象名牌（telescope）+ 图标计划
+│   ├── telescope_icon.rs   名牌图标线稿
+│   ├── clipboard.rs        三端剪贴板
+│   ├── act_icon.rs         历史占位（空；实际操作图标在 actions/icon.rs）
+│   ├── components/         Material 3 风格组件 + top_menu
+│   └── actions/            操作栏：状态机、布局、点获取、渲染、图标
+│
+└── pakoo_forest/
+    ├── calc/               Vec3C / Mat3C / Cov3C / Complex
+    └── geo/                Dot / Line / Conic / Ddot / Qdot / XLine / DXLine
+```
+
+依赖方向（简化）：
+
+```
+app ──> gmk3_app ──> canvas ──> monkey ──> pakoo_forest
+ │           │                     │
+ └───────────┴──> i18n / lang <────┘
+```
+
+- `lang` 是叶子（只有语言枚举与系统检测）；
+- `i18n` 依赖 `monkey`/`canvas` 的类型做词表/诊断渲染；
+- `monkey` 只依赖 `lang`（方法注册表的双语元数据）与 `pakoo_forest`；
+- `canvas` 不依赖 UI 文案（网格模式名称已上提到 `i18n`）。
+
+## 3. 核心数据流
+
+### 3.1 文本 → 几何
+
+```
+.gmk 文本
+  └─ monkey::gmk::parse
+       ├─ tokenize_line       名字 : 方法 实参 # 属性 // 注释
+       ├─ 方法签名校验        个数 / 类型 / 前向引用
+       ├─ 名字校验            合法 / 保留字 / 重复
+       └─ Monkey::push_output  Stmt { id, name, method, args, style, out_index }
+```
+
+`Monkey` 是 SSA 构造序列：每条语句只引用之前的语句；没有环、没有前向引用。
+`ObjectId` 只在一次操作内有效：删除采用**压紧 + 重映射**，跨帧要用名字重查。
+
+### 3.2 解算 → 绘制
+
+```
+Monkey::solve()
+  └─ solve::solve
+       └─ 逐 Stmt 调 MethodDef::eval
+            └─ ArgValue::Ref / Lit
+                 └─ 写入 Solved { object: GeoObject }
+```
+
+```
+Monkey::draw_into(plotter, dark, &ViewState)
+  └─ solve::draw_into
+       ├─ 跳过零对象 / 非实对象 / 不可见
+       ├─ ViewState::emphasis(id, kind) -> Highlighted / Normal / Dimmed
+       ├─ 复合类型展开为图元（XLine=2 线，DXLine=4 线，Qdot=4 点）
+       └─ Plotter 的 Dot/Line/Conic 样式缓冲
+            └─ canvas::renderer 上传 wgpu 并 GPU 绘制
+```
+
+### 3.3 命中检测
+
+```
+Monkey::pick / pick_filtered
+  └─ solve::pick
+       ├─ 投影到 NDC，按像素各向异性算距离
+       ├─ 命中半径：点类视觉半径×1.5（最小 8pt），线类线宽+8.5pt
+       ├─ 优先级：点/骈点/四点形 > 线/曲线
+       └─ 跳过零 / 非实 / 不可见 / 不在 KindMask 的类型
+```
+
+### 3.4 操作栏 → 构造
+
+```
+用户点操作按钮
+  └─ ActionManager::arm(monkey, action)
+       ├─ 解析方法名 -> MethodId
+       ├─ 按 ActionSpec::bind 把当前选中对象填入实参槽
+       ├─ 初始化数值槽 / 点工具状态
+       └─ 若所有槽已满 -> Monkey::add -> 清空选中
+
+用户点画布 / 对象列表
+  └─ actions::point::handle_click
+       ├─ 等待点：已有点 > 线上参数点 > 曲线参数点 > 网格吸附自由点
+       ├─ 等待其他引用：pick_filtered(该类型)
+       └─ 等待字面量：CanvasPoint / OnLine / OnCurve / Number
+
+所有槽填满
+  └─ Monkey::add(method, args)
+       ├─ 自动命名 d1/l1/c1/dd1/q1/x1/dx1（最小可用编号）
+       ├─ StyleSpec::default_for(kind)
+       └─ 清空缓存；下一帧 solve/draw
+```
+
+## 4. 关键类型
+
+| 类型 | 位置 | 作用 |
+|---|---|---|
+| `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
+| `Stmt` | `monkey/mod.rs` | 一条构造语句（方法、实参、样式、输出序号） |
+| `GeoKind` | `monkey/mod.rs` | 7 种类型：Dot/Line/Conic/Ddot/Qdot/XLine/DXLine |
+| `GeoObject` | `monkey/mod.rs` | 解算后的实际对象（含复数坐标） |
+| `MethodDef` | `monkey/method.rs` | 规范名、签名、双语别名/解释、`eval` |
+| `StyleSpec` | `monkey/theme.rs` | 可序列化绘图属性（色/粗细/线型/可见/标签/可拖动） |
+| `KindMask` | `monkey/view.rs` | 7 位类型集合，u8 |
+| `ViewState` | `monkey/view.rs` | 选中 + 构造高亮 + 画布筛选 |
+| `Emphasis` | `monkey/view.rs` | Highlighted / Normal / Dimmed |
+| `Theme` | `gmk3_app/theme.rs` | 四主题唯一事实源 |
+| `ActionManager` | `actions/mod.rs` | 唯一选中 + 构造状态机 |
+| `Layout` | `actions/layout.rs` | 手排操作栏表 |
+| `Lang` / `Text` | `lang.rs` / `i18n.rs` | 运行时语言 + 双语文案表 |
+
+## 5. 必须保持的不变量
+
+1. **几何全函数**：`MethodDef::eval` 不返回 `Result`；零对象是合法结果。
+2. **SSA**：解析器保证实参只引用已定义对象；`Monkey::add` 由操作栏保证。
+3. **名字**：对象名合法、唯一、非保留字；自动命名用最小可用编号。
+4. **样式**：`StyleSpec` 是唯一进 DSL 的表现属性；选中/高亮/筛选不进 DSL。
+5. **选中归属**：`ActionManager` 持有唯一选中；`Monkey` 不再存 selection。
+6. **筛选派生**：不存 per-object 置灰 bool；用 `ViewState` + `KindMask` 每帧派生。
+7. **操作栏完整性**：布局表必须覆盖方法注册表中的每个方法
+   （`every_method_is_reachable` 测试；`d_xy_f_f` 由点工具覆盖）。
+8. **布局合法性**：`bind` 槽类型必须等于上下文类型；字面量槽必须有填充方式
+   （`layouts_are_valid` 测试）。
+9. **示例**：`examples/*.gmk3` 必须都能解析（`bundled_examples_parse`）。
+
+## 6. 性能模型
+
+- 解算：每帧 O(stmts) 单遍；解算缓存 `Monkey::solved` 在结构变更时失效。
+- 绘制：每帧 O(对象数) 收集图元；wgpu 实例化/线带批量提交。
+- 拾取：每帧仅点击时 O(对象数)，在 NDC 空间算像素距离。
+- 操作栏：布局表是 `'static` 数据；按钮/分组/图标每帧直接遍历，
+  不分配（除示例名 Vec 等极小量）。
+- 视图态：`KindMask` 是 `u8`，`ViewState` 可 `Copy`，无每帧分配。
+- 字体：Jost `include_bytes!` 编入二进制；无运行时文件 IO。
+- 示例：`build.rs` 编译期 `include_str!`；无运行时文件 IO。
+
+## 7. 扩展点
+
+| 要加的东西 | 改哪里 | 别忘 |
+|---|---|---|
+| 新几何方法 | `monkey/method.rs` 追加 `MethodDef` + `eval` | 中英别名/解释、签名测试、布局覆盖测试 |
+| 新操作栏按钮/分组/顺序 | `gmk3_app/actions/layout.rs` | 跑 `layouts_are_valid` / `every_method_is_reachable` |
+| 新对象类型 | `GeoKind`/`GeoObject`、`pakoo_forest`、`solve`、telescope 图标 | 类型码、KindMask 位、名称/解释、测试 |
+| 新主题 | `gmk3_app/theme.rs` + `gruvbox.rs`/`CanvasColors` | 几何色板不动；下拉只在画布属性 |
+| 新组件 | `gmk3_app/components/` | 主题色走 palette；无图片资源 |
+| 新文案 | `i18n.rs` 的 `texts!` 表 | 中英都要；EN 不得含汉字 |
+| 新语言 | `lang.rs` + `Text::text` 分支 | 文案表是全量穷尽匹配 |
+| 新示例 | 往 `examples/` 丢 `.gmk3` | 重新编译即自动进菜单；必须能解析 |
+
+## 8. 测试地图
+
+- `monkey/gmk.rs`：解析/序列化/诊断；
+- `monkey/solve.rs`：解算、绘制、选中光晕、命中；
+- `monkey/method.rs`：注册表签名、别名/解释完整性；
+- `canvas/camera.rs`：uniform 布局、倾斜、**绕鼠标旋转**；
+- `canvas/plotter.rs`：网格步长；
+- `gmk3_app/actions/`：状态机、点获取、布局合法性、覆盖、数值槽、渲染 smoke；
+- `gmk3_app/components/`：组件 headless smoke；
+- `app.rs`：对话框渲染、删除快捷键状态机、示例解析；
+- `i18n.rs`：文案完整性、英文无汉字、诊断双语；
+- `pakoo_forest/*`：几何内核与分类、度量。
+
+命令：
+
+```bash
+cargo test
+cargo build
+cargo build --release
+cargo check --target wasm32-unknown-unknown
+# Android 见 workflow.md
+```

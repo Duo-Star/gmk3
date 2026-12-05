@@ -1,0 +1,225 @@
+# 操作栏（Action Bar）
+
+## 1. 目标与原则
+
+- 选中一个对象后，操作栏显示"以这个对象为参数"的可选构造；
+  未选中（即选中画布）时显示"新建对象"。
+- **手排、不自动推导**：核心不计算"某对象有哪些操作"。
+  按钮取舍、顺序、分组、大/小、绑定哪个实参槽，全部写在
+  `src/gmk3_app/actions/layout.rs` 的静态表里。
+- 电脑上是 Office/WPS 式 ribbon；手机上是按标题分组的流式卡片。
+- 构造过程是"选操作 → 再点参数"；可以自动生成需要的点。
+- 选中/构造中的高亮只是表现层；`Monkey` 只存几何 IR。
+
+## 2. 模块
+
+```
+gmk3_app/actions/
+├── mod.rs      ActionManager / Pending / ActionSpec / LiteralFill / Outcome
+├── layout.rs   手排布局表 + 合法性与完整性测试
+├── point.rs    画布点击 -> 已有点/线上参数点/曲线参数点/网格自由点
+├── render.rs   桌面 ribbon / 手机列表 / 待定条
+└── icon.rs     操作图标（纯矢量）
+```
+
+## 3. 布局数据模型
+
+```rust
+pub struct Layout { pub groups: &'static [Group] }
+pub struct Group { pub title: Text, pub cells: &'static [Cell] }
+pub enum Cell { Big(Action), Stack2([Action; 2]) }
+
+pub struct Action {
+    pub spec: ActionSpec,
+    pub icon: ActIcon,
+    pub label: Option<Text>, // None = 用 i18n 短标签/方法别名
+}
+
+pub enum ActionSpec {
+    Method {
+        method: &'static str,       // 方法注册表规范名
+        bind: &'static [u8],        // 当前选中对象填入哪些实参槽
+        literal: LiteralFill,       // 剩余字面量槽怎么填
+    },
+    CreatePoint,                    // 点工具（自由点/参数点）
+}
+
+pub enum LiteralFill {
+    None,
+    CanvasPoint,                    // 一次点击填 x,y
+    OnLine { slot: u8 },            // 点画布，对绑定的直线取最近参数
+    OnCurve { slot: u8 },           // 点画布，对绑定的曲线取最近参数
+    Number { defaults: &'static [f64] }, // 待定条内输入数值
+}
+```
+
+布局选择：
+
+```rust
+layout::for_selected(monkey.kind_of(selected)) // None = CANVAS
+```
+
+上下文：`Canvas` + 7 种 `GeoKind`。手机忽略 `Cell` 差异，按分组拍平。
+
+## 4. 状态机
+
+```rust
+pub struct ActionManager {
+    selected: Option<ObjectId>, // 空闲态唯一选中
+    pending: Option<Pending>,   // 构造中
+}
+
+struct Pending {
+    action: &'static Action,
+    method: Option<MethodId>,   // CreatePoint 为 None
+    ins: &'static [ParamKind],
+    args: Vec<Option<Arg>>,
+    filled: Vec<ObjectId>,      // 视觉高亮 + 待定条
+    created: Vec<ObjectId>,     // 本次自动生成的点（取消回滚）
+    literal: LiteralFill,
+    numbers: Vec<(u8, f64)>,    // Number 槽
+}
+```
+
+`Outcome`：`Ignored / Selected / Armed / Filled / Committed(Vec<ObjectId>)`。
+
+流程：
+
+1. **arm**：解析方法；按 `bind` 把选中对象写入实参槽；初始化数值槽；
+   所有槽已满则立即提交（一键操作）。
+2. **等待**：`Awaiting` 取第一个空槽：
+   - `Ref(kind)`：等待该类型对象；
+   - `Literal(fill)`：等待画布点击或数值输入；
+   - `Point`：点工具等待画布点击。
+3. **填槽**：`pick_object`（列表/严格画布点选）或 `apply_point`
+   （点槽/点工具/坐标字面量）。
+4. **提交**：`Monkey::add` 自动命名 + 默认样式；清空选中与 pending。
+5. **取消**：`cancel` 按创建逆序删除本次自动点，保留锚点选中。
+
+## 5. 槽位绑定（bind）
+
+`bind` 是当前选中对象填入的实参槽。示例：
+
+| 操作 | 签名 | 选中点 `bind` | 选中曲线 `bind` |
+|---|---|---|---|
+| 极线 | `l_polar_d_c(Dot, Conic)` | `[0]`，再点曲线 | `[1]`，再点点 |
+| 反演点 | `d_invert_c_d(Conic, Dot)` | `[1]`，再点圆 | `[0]`，再点点 |
+| 共轭直径 | `l_conjdiam_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
+| 切线对 | `x_tangent_d_c(Dot, Conic)` | `[0]`，再点曲线 | `[1]`，再点点 |
+| 曲线与直线交点 | `dd_ins_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
+
+**同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
+`bind` 槽类型必须等于上下文类型。
+
+## 6. 点获取（PointAcquirer）
+
+`actions/point::resolve` 的优先级：
+
+```
+1. 已有点（pick_filtered Dot）
+2. 线 / 曲线上的参数点
+   - Line  -> d_onl_l_f(line, t)
+   - Conic -> d_param_c_f(conic, t)
+3. 空白处 -> 网格吸附自由点 d_xy_f_f(x, y)
+```
+
+- 命中半径/优先级与 `Monkey::pick` 一致（逻辑 pt）。
+- 网格吸附与拖拽共用 `major_grid_step`；靠近主网格交点才吸附。
+- **自动生成的点是真实对象**，立即入 IR；命名走 `Monkey::add`。
+- 取消构造时按创建逆序删除（它们总在文档末尾，不会移动锚点 ID）。
+- 提交后这些点保留，参与后续构造。
+- `CreatePoint` 是点工具：点击空白/线/曲线，分别生成自由点/参数点。
+
+## 7. 数值字面量
+
+`LiteralFill::Number { defaults }` 用于：
+
+- 圆心 + 半径（`c_circle_cr_d_f`）；
+- 焦点 + 准线 + 离心率（`c_conic_fde_d_l_f`）；
+- 六系数圆锥曲线（`c_quad_f_f_f_f_f_f`）。
+
+待定条显示 `数值 + DragValue… + 确定`。编辑数值会写入实参（不提交）；
+点「确定」后尝试提交；如果还有引用槽未填，会继续等待。
+
+## 8. 视觉筛选（置灰）
+
+**不给对象存 bool**。每帧从 pending 槽派生 `KindMask`：
+
+| 等待 | 画布 focus | 对象列表 focus |
+|---|---|---|
+| `Ref(Dot)` | `{Dot, Line, Conic}` | `{Dot}` |
+| `Ref(Line)` | `{Line}` | `{Line}` |
+| `Ref(Conic)` | `{Conic}` | `{Conic}` |
+| 其他复合类型 | 对应类型 | 对应类型 |
+| 字面量 / 点工具 | `None`（不淡化） | `KindMask::NONE`（全灰） |
+
+- 画布：`Monkey::draw_into(..., &ViewState)` → `Emphasis::Dimmed` 降低 alpha；
+- 列表：`TelescopeSpec.dimmed`；
+- 拾取：`Monkey::pick_filtered(mask)` 只命中允许类型（可点穿）。
+- 锚点/已填参数永远高亮，优先于淡化。
+- 好处：单一事实源、无失效、O(1) 位测试、画布/列表可有不同可用集合。
+
+## 9. 渲染
+
+### 桌面 ribbon
+
+- 大按钮 64×64（图标 22 + 10px 标签）。
+- `Stack2` 两个小按钮 **96×29**（横向 1.5×），合计高度约 64。
+- 分组横排，组间固定高度竖线；组名 10px 弱化文字在底部。
+- 只启用横向滚动：指针在 ribbon 内时滚轮横向滚动。
+- 不可用操作置灰；armed 操作强调描边；busy 时只有 armed 可点（再点取消）。
+
+### 手机
+
+- 忽略 Big/Stack2，按组标题 + `horizontal_wrapped` 84×56 卡片。
+- 构造中 sheet 顶部显示待定条；点击操作后 sheet 不自动收起（用户可自己收）。
+
+### 待定条
+
+- 内容：`构造中 + 操作名 + 已选参数名 + 还需要… + ✕`；
+  数值操作追加一行 `数值 + DragValue + 确定`。
+- 桌面：画布右上角浮动卡片。
+- 手机：sheet 顶部（操作/对象/属性），文档 tab 不显示。
+- 取消会回滚本次自动点。
+
+## 10. 如何加/调操作
+
+1. 在 `layout.rs` 的对应 `Layout` 里加行：
+   ```rust
+   big(m("l_join_d_d", &[0]), ActIcon::Line),
+   small(m("d_mid_d_d", &[0]), ActIcon::Midpoint),
+   Cell::Stack2([small(...), small(...)]),
+   ```
+   - `m` 普通方法；`on_line`/`on_curve` 画布取参数；`num` 数值槽。
+2. 需要新短标签：在 `i18n.rs` 的 `texts!` 加 `Text` 项，并在
+   `action_label` 里映射方法名；否则回退到方法别名。
+3. 需要新图标：在 `actions/icon.rs` 加 `ActIcon` 变体 + 画法。
+4. 跑测试：
+   - `layouts_are_valid`：方法名、bind 槽、类型、字面量、分组重复；
+   - `every_method_is_reachable`：注册表每个方法至少出现一次
+     （`d_xy_f_f` 由 CreatePoint 覆盖）。
+5. 新增方法时，记得同时补 `alias_zh/en`、`explain_zh/en`，否则测试失败。
+
+## 11. 不变式与测试
+
+- 构造前最多一个选中。
+- 构造中不改变选中；参数高亮是 `ViewState`，不写 IR。
+- 完成后清空选中与 armed。
+- 自动点名 = `d1/l1/c1/dd1/q1/x1/dx1`，最小可用编号。
+- 取消回滚自动点；提交保留自动点。
+- 布局完整性/合法性测试是 CI 的安全网。
+
+关键测试文件：
+
+- `actions/mod.rs`：状态机、点槽、极线方向、一键操作、取消回滚、数值槽、筛选；
+- `actions/point.rs`：点获取优先级、完整点击流程、线上参数点；
+- `actions/layout.rs`：布局合法性、方法覆盖；
+- `actions/render.rs`：ribbon/待定条 headless smoke + 高度。
+
+## 12. 已知留白
+
+- 数值槽的交互还比较基础（多值只显示 DragValue，没有单位/字段名）。
+- 直线/曲线标签尚未绘制。
+- 图标是简单线稿。
+- 待定条参数 chip 还不能单独移除/重填。
+- 没有结果脉冲、没有 ghost 预览、没有 undo（设计决定/暂缓）。

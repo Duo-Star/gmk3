@@ -17,12 +17,12 @@ pub enum TopMenuAction {
     New,
     Import,
     Export,
-    Example(usize),
+    Examples,
     Github,
 }
 
 /// 绘制顶栏菜单；返回被点击的动作。
-pub fn top_menu(ui: &mut Ui, lang: Lang, examples: &[&str]) -> Option<TopMenuAction> {
+pub fn top_menu(ui: &mut Ui, lang: Lang) -> Option<TopMenuAction> {
     let mut action = None;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
@@ -39,18 +39,10 @@ pub fn top_menu(ui: &mut Ui, lang: Lang, examples: &[&str]) -> Option<TopMenuAct
                 *action = Some(TopMenuAction::Export);
                 close_all(ui);
             }
-            ui.add_space(2.0);
-            let sub = submenu_row(ui, Text::LoadExample.text(lang));
-            egui::Popup::menu(&sub).frame(frame(ui)).show(|ui| {
-                ui.set_min_width(MENU_W);
-                ui.spacing_mut().item_spacing.y = 0.0;
-                for (i, name) in examples.iter().enumerate() {
-                    if row(ui, name).clicked() {
-                        *action = Some(TopMenuAction::Example(i));
-                        close_all(ui);
-                    }
-                }
-            });
+            if row(ui, Text::LoadExample.text(lang)).clicked() {
+                *action = Some(TopMenuAction::Examples);
+                close_all(ui);
+            }
         });
         trigger(ui, Text::MenuHelp.text(lang), &mut action, |ui, action| {
             if row(ui, Text::MenuGitHub.text(lang)).clicked() {
@@ -120,20 +112,6 @@ fn row(ui: &mut Ui, label: &str) -> Response {
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// 带右侧箭头的子菜单行。
-fn submenu_row(ui: &mut Ui, label: &str) -> Response {
-    let resp = row(ui, label);
-    let rect = resp.rect;
-    ui.painter().text(
-        pos2(rect.right() - 8.0, rect.center().y),
-        Align2::RIGHT_CENTER,
-        "▸",
-        FontId::proportional(10.0),
-        ui.visuals().weak_text_color(),
-    );
-    resp
-}
-
 /// 弹层：与整体面板同底、轻阴影。
 fn frame(ui: &Ui) -> egui::Frame {
     let pal = palette(ui.visuals().dark_mode);
@@ -163,8 +141,8 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let _ = top_menu(ui, Lang::Zh, &["a.gmk3", "b.gmk3"]);
-                let _ = top_menu(ui, Lang::En, &["a.gmk3"]);
+                let _ = top_menu(ui, Lang::Zh);
+                let _ = top_menu(ui, Lang::En);
             });
         });
         out.drop_without_applying_deltas();

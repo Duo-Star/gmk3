@@ -1,0 +1,115 @@
+# 术语表 / 速查
+
+## 1. 几何对象
+
+| 中文 | 英文（UI） | 代码类型 | 说明 |
+|---|---|---|---|
+| 点 | Dot | `Dot` | 齐次 3 维复向量 |
+| 直线 | Line | `Line` | 协变 3 维复向量 |
+| 圆锥曲线 | Conic | `Conic` | 3×3 复对称矩阵 |
+| 骈点 | **DuDot** | `Ddot` | 无序点对 `{p,q}` |
+| 四点形 | **QuDot** | `Qdot` | 完全四点形（四个点） |
+| 交叉直线 | **CrossLine** | `XLine` | 无序线对 `{l,m}` |
+| 一对交叉直线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
+
+> 英文类型名是用户指定的固定译名；不要改成 "Pair/Quad" 之类。
+
+## 2. 常用几何词
+
+| 中文 | 英文 | 备注 |
+|---|---|---|
+| 极线 | polar | `l_polar_d_c` |
+| 根轴 | radical axis | `l_radaxis_c_c` |
+| 根心 | radical center | `d_radcenter_c_c_c` |
+| 共轭 | conjugate | 点/线/曲线 |
+| 共轭直径 | conjugate diameter | `l_conjdiam_c_l` |
+| 共轭确定椭圆/双曲线 | ellipse/hyperbola by conjugate diameters | 中心 + 两共轭直径端点 |
+| 准线 | directrix | 实/复 |
+| 渐近线 | asymptote | 交叉直线 |
+| 主轴 | axes | 交叉直线 |
+| 反演 | inversion | 点/线/曲线 |
+| 对偶 | dual | 曲线 |
+| 退化 | degenerate | 退化点/线/交叉直线等 |
+| 实 / 虚 | real / imaginary | 复坐标 |
+| 无穷远 | infinity | `INF`、`z=0` |
+| 全函数 | total function | 构造永远有结果 |
+
+## 3. DSL 类型码
+
+| 码 | 类型 |
+|---|---|
+| `d` | Dot |
+| `l` | Line |
+| `c` | Conic |
+| `dd` | Ddot |
+| `qd` | Qdot |
+| `x` | XLine |
+| `dx` | DXLine |
+| `f` | f64 字面量 |
+| `b` | bool（预留） |
+
+方法名：`<输出码...>_<动词>_<参数码...>`，如 `d_meet_l_l`、`x_polar_c_dd`。
+
+## 4. 内置常量
+
+| 名字 | 类型 | 含义 |
+|---|---|---|
+| `XA` | Line | x 轴 |
+| `YA` | Line | y 轴 |
+| `INF` | Line | 无穷远直线 |
+| `I` | Dot | 虚圆点之一 |
+| `J` | Dot | 虚圆点之二 |
+
+## 5. 属性 token
+
+- 颜色：`atom red sun amber ube cyan forest navy sky witch cherry`
+- 线型：`solid dashed dotted hollow`
+- 粗细：正实数（如 `1.25`）
+- 可见：`visual` / `hidden`
+- 标签：`label_visible` / `label_hidden`
+- 拖动：`draggable` / `fixed`
+
+## 6. 自动命名
+
+| 类型 | 前缀 | 例 |
+|---|---|---|
+| Dot | `d` | `d1` |
+| Line | `l` | `l1` |
+| Conic | `c` | `c1` |
+| Ddot | `dd` | `dd1` |
+| Qdot | `q` | `q1` |
+| XLine | `x` | `x1` |
+| DXLine | `dx` | `dx1` |
+
+取最小可用编号；删除后可复用；冲突自动跳过。
+
+## 7. 文件地图
+
+| 想知道… | 看 |
+|---|---|
+| 应用入口 / 面板 / 快捷键 | `src/app.rs` |
+| 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
+| 操作栏 / 布局 / 待定条 | `src/gmk3_app/actions/` |
+| 组件 / 菜单 | `src/gmk3_app/components/` |
+| DSL 解析 / 诊断 | `src/monkey/gmk.rs` |
+| 方法注册表 | `src/monkey/method.rs` |
+| 解算 / 绘制 / 拾取 | `src/monkey/solve.rs` |
+| 相机 / 矩阵 / 视角 | `src/canvas/camera.rs` |
+| wgpu 渲染 | `src/canvas/renderer.rs`、`shaders.wgsl` |
+| 射影计算库 | `src/pakoo_forest/` |
+| 中英文案 | `src/i18n.rs`、`src/lang.rs` |
+| 示例内嵌 | `build.rs`、`examples/` |
+| Android 壳 | `src/android.rs`、`android/` |
+| 设计决策 | `doc/decisions.md` |
+
+## 8. 设备 / 布局术语
+
+| 术语 | 含义 |
+|---|---|
+| ribbon | 桌面顶部横向操作栏 |
+| Big / Stack2 | ribbon 的大按钮 / 上下两小按钮 |
+| telescope | 对象列表里的对象名牌 |
+| pending bar | 构造中的待定条 |
+| BottomSheet | 手机底部可拖拽覆盖面板 |
+| focus / list focus | 画布/列表的可用类型集合 |
+| armed | 已选中操作、等待参数的状态 |

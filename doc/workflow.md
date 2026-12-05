@@ -1,0 +1,160 @@
+# 开发工作流
+
+## 1. 环境
+
+- Rust stable（edition 2024）；
+- 网页：`trunk`；
+- Android：Android SDK + NDK（本机示例 `~/Android/Sdk/ndk/30.0.16248370`）、
+  Gradle Wrapper 已随 `android/`；
+- 本机图形：Linux 桌面 / X11 或 Wayland；wgpu 需要可用的 Vulkan/GL。
+
+## 2. 常用命令
+
+| 目的 | 命令 |
+|---|---|
+| 桌面调试 | `cargo run` |
+| 桌面发布 | `cargo build --release` |
+| 全部测试 | `cargo test` |
+| 警告检查 | `cargo build 2>&1 \| grep -c warning:` |
+| 网页调试 | `trunk serve --open` |
+| 网页发布 | `trunk build --release`（产物在 `dist/`） |
+| Android 一键 | `android/dev.sh` |
+| Android 只构建 | `android/dev.sh build` |
+| Android 发布版 | `android/dev.sh coooool` |
+
+wasm 检查（不启动浏览器）：
+
+```bash
+cargo check --target wasm32-unknown-unknown
+```
+
+Android 检查（不走 Gradle，只编 Rust）：
+
+```bash
+NDK=~/Android/Sdk/ndk/30.0.16248370
+CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang \
+  cargo build --target aarch64-linux-android
+```
+
+> `android/README.md` 是 Android 壳工程的权威说明（签名、ABI、logcat、崩溃符号化）。
+
+## 3. 示例（examples/）
+
+- 目录：`examples/*.gmk3`；
+- **自动内嵌**：`build.rs` 编译期扫描目录，按文件名排序生成
+  `EXAMPLES: &[(&str, &str)]`，内容用 `include_str!` 编进二进制；
+  运行时零文件 IO。
+- 新增示例：直接把 `.gmk3` 放进 `examples/`，重新编译即可出现在
+  「文件 → 加载示例」弹窗里。
+- `cargo:rerun-if-changed=examples` 会让新增/删除/修改触发重建。
+- **所有示例必须能解析**：`bundled_examples_parse` 会遍历全部。
+- 当前示例命名（snake_case）：
+
+| 文件 | 主题 |
+|---|---|
+| `brianchon.gmk3` | 布利安桑定理（帕斯卡对偶） |
+| `conic_directrix.gmk3` | 圆锥曲线准线 |
+| `conic_ruler.gmk3` | 圆锥曲线尺（帕斯卡） |
+| `nine_point_conic.gmk3` | 九点圆锥曲线 |
+| `radical_axis.gmk3` | 根轴演示 |
+| `sample.gmk3` | 测试/基础样例（测试固定引用） |
+
+- `sample.gmk3` 被多处测试 `include_str!`；**改名要全局搜 `examples/sample.gmk3`**。
+- 启动示例在 `src/main.rs`：`conic_directrix.gmk3`。
+- Android 启动示例在 `src/android.rs`：`sample.gmk3`。
+- 示例选择弹窗会显示文件名 + 文件内第一条非版本头 `//` 注释作为简介。
+
+## 4. 代码约定
+
+- **Rust 2024**；注释、文档、UI 文案以中文为主，英文只用于 i18n 的 EN 列。
+- 不引入不必要的依赖；组件/菜单/图标优先手写。
+- 几何层不写 UI 文案、不存选中；UI 层不直接改几何对象字段。
+- 热路径避免分配/哈希；每帧 O(对象数) 是预期。
+- 公共 API 加文档注释；复杂算法加"为什么"注释与单测。
+- 文案：固定文案进 `i18n.rs` 的 `texts!`，带参数文案用函数；
+  英文列不得含汉字（测试保证）。
+- 操作栏：只改 `actions/layout.rs` 的数据；核心不推导布局。
+
+## 5. Git / 提交
+
+- **默认不自动 commit / push**；用户经常自己提交、频繁改 examples。
+- 只有用户明确要求时才推送。
+- 大改动保持单一主题；不要顺手格式化无关文件
+  （注意：`rustfmt src/gmk3_app/components/mod.rs` 会递归格式化整个模块树）。
+- 工作区里 `examples/*.gmk3` 经常是用户未提交的编辑；不要覆盖。
+
+## 6. 常见坑
+
+### 6.1 "改了没反应" / Cargo 不重建
+
+系统时钟回拨会导致产物 mtime 在"未来"，Cargo 认为二进制比源码新而跳过编译。
+排查：
+
+```bash
+date
+stat -c '%y %n' src/app.rs target/debug/gmk3-web
+```
+
+处理：
+
+```bash
+cargo clean -p gmk3
+# release 另加：
+cargo clean --release -p gmk3
+rm -f target/release/gmk3-web
+```
+
+### 6.2 egui / eframe / egui-wgpu 版本必须一致
+
+Android 的 eframe 依赖是**单独的一段** `[target.'cfg(target_os = "android")'.dependencies]`。
+升级时三处都要改，否则 Android 会同时链两套 egui，
+报 `PaintCallbackInfo` / `Context` 类型不匹配。
+
+### 6.3 Android NDK 特性
+
+`ndk = "0.9"` **不要开 `nativewindow` 特性**：NDK r30 的 API<35 sysroot
+移除了 `libnativewindow.so`，会链接失败；`ANativeWindow_setFrameRate`
+用运行时 `dlsym` 解析。
+
+### 6.4 示例测试
+
+用户改 `examples/sample.gmk3` 坐标会导致硬编码几何测试失败。
+`sample_geometry_matches_kernel` 已改为从样例语句读取输入；
+新增示例后确保 `bundled_examples_parse` 通过。
+
+### 6.5 wasm 中文字体
+
+Jost 只覆盖拉丁。桌面/Android 有系统 CJK 回退；
+wasm 的 CJK 覆盖取决于浏览器/字体 provider，若中文显示方框，
+需要内嵌 CJK 子集（已知待办）。
+
+### 6.6 浏览器快捷键
+
+应用快捷键统一使用 **Shift**（不是 Alt），避免 `Alt+D` / `Alt+←` 等
+浏览器保留键。`Shift+滚轮/方向键` 仍可能受浏览器影响，需实机确认。
+
+### 6.7 手机 BottomSheet
+
+必须保持"单个 Foreground Area + 先遮罩后面板"的结构；
+两个顶层 Area 会在点击外部后层级翻转，出现"变灰锁死"。
+
+## 7. 发布
+
+- 网页：`trunk build --release` → `dist/`；`vercel.json` 已配置；
+- 桌面：`cargo build --release`；
+- Android：`android/dev.sh coooool`（`profile.dist`：无调试信息、strip、LTO、
+  codegen-units=1、panic=abort）。
+- `profile.release` 保留 line-tables，便于 Android 崩溃栈还原。
+
+## 8. 验证清单（提交前）
+
+```bash
+cargo test
+cargo build
+cargo build --release
+cargo check --target wasm32-unknown-unknown
+# Android：cargo build --target aarch64-linux-android（或 android/dev.sh build）
+```
+
+当前基线（2026-12-05）：**265 个测试通过，0 warning**，桌面 / release /
+wasm / aarch64-linux-android 均构建通过。
