@@ -33,6 +33,7 @@
 | 实 / 虚 | real / imaginary | 复坐标 |
 | 无穷远 | infinity | `INF`、`z=0` |
 | 全函数 | total function | 构造永远有结果 |
+| 注释/trivia | comment / trivia | 语句的 `above` / `inline` 源码注释 |
 
 ## 3. DSL 类型码
 
@@ -100,6 +101,7 @@
 | 中英文案 | `src/i18n.rs`、`src/lang.rs` |
 | 示例内嵌 | `build.rs`、`examples/` |
 | Android 壳 | `src/android.rs`、`android/` |
+| 注释设计 | `doc/comments.md`、`src/monkey/gmk.rs`、`src/monkey/mod.rs` |
 | 设计决策 | `doc/decisions.md` |
 
 ## 8. 设备 / 布局术语

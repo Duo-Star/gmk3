@@ -74,6 +74,8 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 - 文案：固定文案进 `i18n.rs` 的 `texts!`，带参数文案用函数；
   英文列不得含汉字（测试保证）。
 - 操作栏：只改 `actions/layout.rs` 的数据；核心不推导布局。
+- 注释：只使用 `StmtNotes` / `tail_note`；详见 `doc/comments.md`，
+  不要新增独立注释锚点或注释 ID。
 
 ## 5. Git / 提交
 
@@ -156,5 +158,5 @@ cargo check --target wasm32-unknown-unknown
 # Android：cargo build --target aarch64-linux-android（或 android/dev.sh build）
 ```
 
-当前基线（2026-12-05）：**266 个测试通过，0 warning**，桌面 / release /
+当前基线（2026-12-05）：**275 个测试通过，0 warning**，桌面 / release /
 wasm / aarch64-linux-android 均构建通过。

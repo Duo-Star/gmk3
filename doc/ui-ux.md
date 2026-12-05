@@ -63,7 +63,8 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 - 顶栏：版本文字 + 文件/帮助小菜单。
 - 操作栏：顶部 `Panel::top("act_bar")`，横向可滚动；滚轮在 ribbon 内横向滚动。
-- 左侧对象列表：`default_size(440)`，telescope 名牌流式布局。
+- 左侧对象列表：`default_size(440)`，telescope 名牌流式布局；
+  构造行上方/行末可显示注释块（`comments.md`）。
 - 右侧属性栏：`min_size(180)`，内容纵向滚动（英文/解释较长）。
 - 最右文档面板：`120` 宽，目前只有「文档」标题（占位）。
 - 画布：`CentralPanel`，四周 16px 留白；边框细灰线。
@@ -105,6 +106,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 | `actions/icon` | 操作图标矢量线稿 |
 | `telescope` | 对象名牌（telescope）+ 示意图 |
 | `telescope_icon` | 名牌内的几何线稿 |
+| `components/comment` | 注释块显示与就地编辑（背景同实数 telescope） |
 
 原则：
 
@@ -129,6 +131,14 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 - 筛选：`Dimmed` 降低 alpha（画布与列表使用不同 `KindMask`）；
 - 隐藏对象仍保持选中（便于再按 `Shift+V` 恢复）；画布上点不到时，
   从对象列表重新选中。
+
+### 注释行
+
+- `above` 注释在构造行上方独立成行；`inline` 注释在构造行内部强制换行。
+- 注释块背景使用 `Palette::Atom.chip`，与实数 telescope 一致。
+- 点击注释进入就地编辑；Enter 换行，Esc/点击别处提交，空白则删除。
+- 右键/长按构造行的非 telescope 区域（`:`、方法名、行尾空白）打开菜单：
+  上方新增注释 / 行末新增注释 / 构造详情。已有对应槽位时菜单项置灰。
 
 ## 7. 交互模型
 

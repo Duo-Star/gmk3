@@ -15,9 +15,9 @@
 //! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA YA INF I J`）；
 //! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环。
 
-use crate::monkey::method::{method_by_name, ParamKind};
-use crate::monkey::theme::{is_reserved_token, StyleSpec};
-use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey};
+use crate::monkey::method::{ParamKind, method_by_name};
+use crate::monkey::theme::{StyleSpec, is_reserved_token};
+use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey, NoteSlot, ObjectId, clean_note_text};
 
 /// `.gmk` 版本（文件首行 `// gmk3 0.0.5`）。
 pub const GMK_NAME: &str = "gmk3";
@@ -64,6 +64,8 @@ pub enum DiagKind {
     },
     /// 未知名字（未定义或前向引用）。
     UnknownName(String),
+    /// 块注释没有闭合。
+    UnterminatedBlockComment,
 }
 
 /// 带位置的解析诊断。
@@ -81,9 +83,17 @@ pub struct Diagnostic {
 pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
     let mut program = Monkey::new();
     let mut diags: Vec<Diagnostic> = Vec::new();
+    let scanned = scan_source(text);
+    diags.extend(scanned.diags);
 
-    for (idx, raw) in text.lines().enumerate() {
+    // 源行 → 构造组下标（用于把行末注释挂回对应语句组）。
+    let mut line_to_group: Vec<Option<usize>> = vec![None; scanned.lines.len()];
+    // 构造组：(源起始行, 组首 ID)，按文档顺序。
+    let mut groups: Vec<(usize, ObjectId)> = Vec::new();
+
+    for (idx, raw) in scanned.lines.iter().enumerate() {
         let line_no = idx + 1;
+        let raw = raw.as_str();
         let trimmed = raw.trim();
         if trimmed.is_empty() {
             continue;
@@ -231,16 +241,228 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
         }
 
         // 7. 入表：每个输出名字一条语句
+        let mut head = None;
         for (oi, name_tok) in outputs.iter().enumerate() {
-            let _ = program.push_output(name_tok.text.clone(), mid, args.clone(), style, oi as u16);
+            let id = program
+                .push_output(name_tok.text.clone(), mid, args.clone(), style, oi as u16)
+                .expect("解析器已校验名字唯一");
+            head.get_or_insert(id);
+        }
+        if let Some(head) = head {
+            line_to_group[idx] = Some(groups.len());
+            groups.push((line_no, head));
         }
     }
+
+    attach_comments(&mut program, &scanned.comments, &groups, &line_to_group);
 
     if diags.is_empty() {
         Ok(program)
     } else {
         Err(diags)
     }
+}
+
+/// 源文本中的一条原始注释。
+struct RawComment {
+    text: String,
+    start_line: usize,
+    end_line: usize,
+    /// 注释是否从一条已有代码的行末开始。
+    trailing: bool,
+}
+
+/// 注释剥离后的源码 + 原始注释。
+struct ScannedSource {
+    /// 与源文件行一一对应；注释字符替换为空格，保留列位置。
+    lines: Vec<String>,
+    comments: Vec<RawComment>,
+    diags: Vec<Diagnostic>,
+}
+
+/// 剥离 `//`、`/* ... */` 与整行 `#` 注释，同时记录注释位置和归属信息。
+///
+/// 这是解析器唯一的注释词法入口：后续仍按“每行一条语句”的旧逻辑工作，
+/// 因此行号、列号与既有诊断保持稳定。
+fn scan_source(text: &str) -> ScannedSource {
+    let raw_lines: Vec<&str> = text.split('\n').collect();
+    let mut lines: Vec<String> = raw_lines
+        .iter()
+        .map(|l| l.trim_end_matches('\r').to_string())
+        .collect();
+    let mut comments: Vec<RawComment> = Vec::new();
+    let mut diags: Vec<Diagnostic> = Vec::new();
+
+    let mut in_block = false;
+    let mut block_trailing = false;
+    let mut block_start = (1usize, 1usize);
+    let mut block_text = String::new();
+
+    for (li, raw_line) in raw_lines.iter().enumerate() {
+        let chars: Vec<char> = raw_line.trim_end_matches('\r').chars().collect();
+        let mut code = chars.clone();
+        let mut line_has_code = false;
+        let mut ci = 0;
+
+        while ci < chars.len() {
+            if in_block {
+                if chars[ci] == '*' && chars.get(ci + 1) == Some(&'/') {
+                    code[ci] = ' ';
+                    code[ci + 1] = ' ';
+                    ci += 2;
+                    in_block = false;
+                    push_comment(
+                        &mut comments,
+                        &block_text,
+                        block_start.0,
+                        li + 1,
+                        block_trailing,
+                    );
+                    block_text.clear();
+                } else {
+                    block_text.push(chars[ci]);
+                    code[ci] = ' ';
+                    ci += 1;
+                }
+                continue;
+            }
+
+            let ch = chars[ci];
+            if ch.is_whitespace() {
+                ci += 1;
+                continue;
+            }
+            if ch == '/' && chars.get(ci + 1) == Some(&'/') {
+                let comment: String = chars[ci + 2..].iter().collect();
+                push_comment(&mut comments, &comment, li + 1, li + 1, line_has_code);
+                code[ci..].fill(' ');
+                break;
+            }
+            if ch == '/' && chars.get(ci + 1) == Some(&'*') {
+                block_trailing = line_has_code;
+                block_start = (li + 1, ci + 1);
+                block_text.clear();
+                code[ci] = ' ';
+                code[ci + 1] = ' ';
+                ci += 2;
+                in_block = true;
+                continue;
+            }
+            // 整行 `#` 注释（旧格式）：仅当本行此前没有代码时成立。
+            if ch == '#' && !line_has_code {
+                let comment: String = chars[ci + 1..].iter().collect();
+                push_comment(&mut comments, &comment, li + 1, li + 1, false);
+                code[ci..].fill(' ');
+                break;
+            }
+            line_has_code = true;
+            ci += 1;
+        }
+
+        if in_block {
+            block_text.push('\n');
+        }
+        lines[li] = code.into_iter().collect();
+    }
+
+    if in_block {
+        diags.push(diag(
+            block_start.0,
+            block_start.1,
+            DiagKind::UnterminatedBlockComment,
+        ));
+    }
+
+    ScannedSource {
+        lines,
+        comments,
+        diags,
+    }
+}
+
+fn push_comment(
+    comments: &mut Vec<RawComment>,
+    text: &str,
+    start_line: usize,
+    end_line: usize,
+    trailing: bool,
+) {
+    if let Some(text) = clean_note_text(text) {
+        comments.push(RawComment {
+            text: text.to_string(),
+            start_line,
+            end_line,
+            trailing,
+        });
+    }
+}
+
+/// 把原始注释挂到语句组：行末 → inline，独立 → 下一条语句的 above。
+fn attach_comments(
+    program: &mut Monkey,
+    comments: &[RawComment],
+    groups: &[(usize, ObjectId)],
+    line_to_group: &[Option<usize>],
+) {
+    let mut above: Vec<Option<String>> = vec![None; groups.len()];
+    let mut inline: Vec<Option<String>> = vec![None; groups.len()];
+    let mut tail: Option<String> = None;
+    let mut group_i = 0;
+
+    for comment in comments {
+        // 首行 `// gmk3 <版本>` 是文件头，不属于任何构造。
+        if comment.start_line == 1 && is_version_header(&comment.text) {
+            continue;
+        }
+        if comment.trailing {
+            if let Some(gi) = line_to_group
+                .get(comment.start_line.saturating_sub(1))
+                .copied()
+                .flatten()
+            {
+                append_note(&mut inline[gi], &comment.text);
+            }
+            continue;
+        }
+
+        // 独立注释归下一条语句组；同一组前的连续注释合并为一段。
+        while group_i < groups.len() && groups[group_i].0 < comment.end_line {
+            group_i += 1;
+        }
+        if group_i < groups.len() {
+            append_note(&mut above[group_i], &comment.text);
+        } else {
+            append_note(&mut tail, &comment.text);
+        }
+    }
+
+    for (gi, (_, head)) in groups.iter().enumerate() {
+        if let Some(text) = above[gi].take() {
+            program.set_note(*head, NoteSlot::Above, &text);
+        }
+        if let Some(text) = inline[gi].take() {
+            program.set_note(*head, NoteSlot::Inline, &text);
+        }
+    }
+    if let Some(text) = tail {
+        program.set_tail_note(&text);
+    }
+}
+
+fn append_note(dst: &mut Option<String>, text: &str) {
+    match dst {
+        Some(s) => {
+            s.push('\n');
+            s.push_str(text);
+        }
+        None => *dst = Some(text.to_owned()),
+    }
+}
+
+/// 首行版本头：`gmk3 <单个非空 token>`。
+fn is_version_header(text: &str) -> bool {
+    text.strip_prefix("gmk3 ")
+        .is_some_and(|v| !v.is_empty() && v.split_whitespace().count() == 1)
 }
 
 /// 序列化为 `.gmk` 文本（含版本头；多输出方法合成一行 `n1 n2 : ...`）。
@@ -257,6 +479,12 @@ pub fn emit(program: &Monkey) -> String {
     while i < stmts.len() {
         let stmt = &stmts[i];
         let k = stmt.method.def().outs.len();
+        let notes = stmt.notes.as_deref();
+
+        // 上游独立注释。
+        if let Some(above) = notes.and_then(|n| n.above.as_deref()) {
+            write_standalone_note(&mut out, above);
+        }
 
         // 多输出：尝试组合成一个 `n1 n2 : ...` 行
         let mut names = vec![stmt.name.clone()];
@@ -292,11 +520,57 @@ pub fn emit(program: &Monkey) -> String {
             out.push_str(" # ");
             out.push_str(&attrs);
         }
-        out.push('\n');
+        // 行末注释与语句同行；多行用块注释，单行用行注释。
+        if let Some(inline) = notes.and_then(|n| n.inline.as_deref()) {
+            write_inline_note(&mut out, inline);
+        } else {
+            out.push('\n');
+        }
 
         i += if grouped { k } else { 1 };
     }
+
+    // 文档末尾注释。
+    if let Some(tail) = program.tail_note() {
+        write_standalone_note(&mut out, tail);
+    }
     out
+}
+
+/// 写一段独立注释（构造行上方或文档末尾）。
+fn write_standalone_note(out: &mut String, text: &str) {
+    if text.contains('\n') {
+        out.push_str("/* ");
+        push_block_body(out, text);
+        out.push_str(" */\n");
+    } else {
+        out.push_str("// ");
+        out.push_str(text);
+        out.push('\n');
+    }
+}
+
+/// 把行末注释追加到当前语句行；函数负责换行。
+fn write_inline_note(out: &mut String, text: &str) {
+    if text.contains('\n') {
+        out.push_str(" /* ");
+        push_block_body(out, text);
+        out.push_str(" */\n");
+    } else {
+        out.push_str(" // ");
+        out.push_str(text);
+        out.push('\n');
+    }
+}
+
+/// 块注释正文：避免注释文本提前闭合当前块。
+fn push_block_body(out: &mut String, text: &str) {
+    for (i, part) in text.split("*/").enumerate() {
+        if i > 0 {
+            out.push_str("* /");
+        }
+        out.push_str(part);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -416,7 +690,14 @@ fn format_attrs(style: &StyleSpec, kind: GeoKind) -> String {
         parts.push(if style.visible { "visual" } else { "hidden" }.to_string());
     }
     if style.label_visible != default.label_visible {
-        parts.push(if style.label_visible { "label_visible" } else { "label_hidden" }.to_string());
+        parts.push(
+            if style.label_visible {
+                "label_visible"
+            } else {
+                "label_hidden"
+            }
+            .to_string(),
+        );
     }
     match style.draggable {
         Some(false) => parts.push("fixed".to_string()),
@@ -449,7 +730,11 @@ mod tests {
         assert_eq!(program.stmts()[3].method.def().name, "c_conic_cdh_d_d_d");
         assert_eq!(
             program.stmts()[3].args,
-            vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(6)), Arg::Id(ObjectId(7))]
+            vec![
+                Arg::Id(ObjectId(5)),
+                Arg::Id(ObjectId(6)),
+                Arg::Id(ObjectId(7))
+            ]
         );
         assert_eq!(program.stmts()[3].style.color, Palette::Ube);
 
@@ -507,12 +792,26 @@ mod tests {
     fn multi_output_requires_matching_name_count() {
         let err = parse("s1: d_d_ins_c_l c l\n").unwrap_err();
         assert!(
-            matches!(err[0].kind, DiagKind::OutputNameCount { outs: 2, got: 1, .. }),
+            matches!(
+                err[0].kind,
+                DiagKind::OutputNameCount {
+                    outs: 2,
+                    got: 1,
+                    ..
+                }
+            ),
             "{err:?}"
         );
         let err2 = parse("s1 s2 s3: d_d_ins_c_l c l\n").unwrap_err();
         assert!(
-            matches!(err2[0].kind, DiagKind::OutputNameCount { outs: 2, got: 3, .. }),
+            matches!(
+                err2[0].kind,
+                DiagKind::OutputNameCount {
+                    outs: 2,
+                    got: 3,
+                    ..
+                }
+            ),
             "{err2:?}"
         );
     }
@@ -527,8 +826,97 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
 ";
         let program = parse(text).expect("解析成功");
         assert_eq!(program.stmts().len(), 2);
-        assert_eq!(program.stmts()[1].args, vec![Arg::Lit(-1.5), Arg::Lit(0.002)]);
+        assert_eq!(
+            program.stmts()[1].args,
+            vec![Arg::Lit(-1.5), Arg::Lit(0.002)]
+        );
         assert_eq!(program.stmts()[1].style.color, Palette::Red);
+    }
+
+    #[test]
+    fn comments_are_preserved_and_round_trip() {
+        let text = "\
+// gmk3 0.0.5
+/* aaa
+bbbbbb
+ccc */
+a: d_xy_f_f 0 0
+// p0 将围绕 p 旋转
+b: d_xy_f_f 1 0
+c: d_xy_f_f 1 1 #navy /*  i love gmk3
+yes */
+d: d_meet_l_l XA YA #witch 1.6 // 将会落在圆锥曲线上
+// tail one
+// tail two
+";
+        let program = parse(text).expect("解析成功");
+        assert_eq!(
+            program.note(program.stmts()[0].id, NoteSlot::Above),
+            Some("aaa\nbbbbbb\nccc")
+        );
+        assert_eq!(
+            program.note(program.stmts()[1].id, NoteSlot::Above),
+            Some("p0 将围绕 p 旋转")
+        );
+        assert_eq!(
+            program.note(program.stmts()[2].id, NoteSlot::Inline),
+            Some("i love gmk3\nyes")
+        );
+        assert_eq!(
+            program.note(program.stmts()[3].id, NoteSlot::Inline),
+            Some("将会落在圆锥曲线上")
+        );
+        assert_eq!(program.tail_note(), Some("tail one\ntail two"));
+
+        let emitted = emit(&program);
+        assert!(emitted.contains("/* aaa\nbbbbbb\nccc */\n"));
+        assert!(emitted.contains("b : d_xy_f_f 1 0\n"));
+        assert!(emitted.contains(" /* i love gmk3\nyes */\n"));
+        assert!(emitted.contains(" // 将会落在圆锥曲线上\n"));
+        assert!(emitted.ends_with("/* tail one\ntail two */\n"));
+
+        let round = parse(&emitted).expect("往返解析成功");
+        assert_eq!(round.stmts(), program.stmts());
+        assert_eq!(round.tail_note(), program.tail_note());
+    }
+
+    #[test]
+    fn whole_line_hash_comment_is_kept() {
+        let program = parse("# 整行\n// 第二行\na: d_xy_f_f 1 2\n").expect("解析成功");
+        assert_eq!(
+            program.note(program.stmts()[0].id, NoteSlot::Above),
+            Some("整行\n第二行")
+        );
+        assert!(emit(&program).contains("/* 整行\n第二行 */\n"));
+    }
+
+    #[test]
+    fn unterminated_block_comment_is_diagnosed() {
+        let err = parse("a: d_xy_f_f 0 0\n/* never closed\n").unwrap_err();
+        assert!(
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::UnterminatedBlockComment)),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn multi_output_comment_is_stored_once() {
+        let text = "\
+a: d_xy_f_f 0 0
+b: d_xy_f_f 3 0
+c: c_circle_cp_d_d a b
+f: l_join_d_d a b
+q1 q2: d_d_ins_c_l c f // pair
+";
+        let program = parse(text).expect("解析成功");
+        let q1 = program.id_of("q1").unwrap();
+        let q2 = program.id_of("q2").unwrap();
+        assert_eq!(program.note(q1, NoteSlot::Inline), Some("pair"));
+        assert_eq!(program.note(q2, NoteSlot::Inline), Some("pair"));
+        assert!(program.stmt_of(q2).unwrap().notes.is_none());
+        let emitted = emit(&program);
+        assert_eq!(emitted.matches("// pair").count(), 1);
     }
 
     #[test]
@@ -560,7 +948,14 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
     fn wrong_arity_rejected() {
         let err = parse("a: d_xy_f_f 1\n").unwrap_err();
         assert!(
-            matches!(err[0].kind, DiagKind::ArgCount { need: 2, got: 1, .. }),
+            matches!(
+                err[0].kind,
+                DiagKind::ArgCount {
+                    need: 2,
+                    got: 1,
+                    ..
+                }
+            ),
             "{err:?}"
         );
     }
@@ -581,7 +976,8 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
         for name in ["XA", "red", "d_xy_f_f", "fixed"] {
             let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
-                err.iter().any(|d| matches!(d.kind, DiagKind::ReservedName(_))),
+                err.iter()
+                    .any(|d| matches!(d.kind, DiagKind::ReservedName(_))),
                 "{name} 应触发保留字诊断：{err:?}"
             );
         }
@@ -592,7 +988,8 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
         for name in ["1a", "a-b"] {
             let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
-                err.iter().any(|d| matches!(d.kind, DiagKind::IllegalName(_))),
+                err.iter()
+                    .any(|d| matches!(d.kind, DiagKind::IllegalName(_))),
                 "{name} 应触发非法名字诊断：{err:?}"
             );
         }
@@ -607,7 +1004,8 @@ b: d_xy_f_f -1.5 2e-3 # red fixed 1.5 hollow // 属性后再注释
 
     #[test]
     fn wrong_arg_type_rejected() {
-        let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d a a\nc: c_circle_cp_d_d a l\n").unwrap_err();
+        let err =
+            parse("a: d_xy_f_f 1 1\nl: l_join_d_d a a\nc: c_circle_cp_d_d a l\n").unwrap_err();
         assert_eq!(err.len(), 1);
         assert!(
             matches!(

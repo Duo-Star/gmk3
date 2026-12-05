@@ -56,7 +56,7 @@ use std::collections::HashMap;
 use crate::lang::Lang;
 use crate::monkey::method::{MethodId, ParamKind};
 use crate::monkey::solve::Solved;
-use crate::pakoo_forest::geo::{Conic, Ddot, Dot, DXLine, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, XLine};
 
 // ---------------------------------------------------------------------------
 // 语句与类型系统（语言的核心词汇）
@@ -78,6 +78,26 @@ pub enum Arg {
     Lit(f64),
 }
 
+/// 一条构造语句的注释（trivia）。
+///
+/// 只挂在源语句的组首（`out_index == 0`）上；多输出方法的其余输出为空。
+/// `above` / `inline` 各最多一段，连续的多行注释在解析时合并成一段。
+/// 文本可含 `\n`：导出时单行用 `//`，多行自动改用 `/* ... */`。
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StmtNotes {
+    /// 构造行上方的一段注释。
+    pub above: Option<Box<str>>,
+    /// 构造行末的一段注释。
+    pub inline: Option<Box<str>>,
+}
+
+impl StmtNotes {
+    #[inline]
+    pub fn is_empty(&self) -> bool {
+        self.above.is_none() && self.inline.is_none()
+    }
+}
+
 /// 一条构造语句：`名字 = 方法(实参…)`，附绘图属性。
 ///
 /// 固定形式、单条语句只产出一个对象；实参只允许引用先前语句（由解析器保证），
@@ -92,6 +112,37 @@ pub struct Stmt {
     pub style: theme::StyleSpec,
     /// 该方法第几个输出（多输出方法时 0 起；单输出恒为 0）。
     pub out_index: u16,
+    /// 源码注释；只有多输出组的组首持有（见 [`StmtNotes`]）。
+    ///
+    /// 用 `Option<Box<_>>` 保持无注释语句只多一个空指针，热路径不触碰。
+    pub notes: Option<Box<StmtNotes>>,
+}
+
+/// 注释槽位：构造行上方 / 行末。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoteSlot {
+    Above,
+    Inline,
+}
+
+/// 规范化注释文本：统一换行、去掉首尾空白与多余空行；空注释返回 `None`。
+///
+/// 内部换行与缩进保留；只裁掉整体首尾空白和行尾空白，避免导出时越来越脏。
+pub(crate) fn clean_note_text(text: &str) -> Option<Box<str>> {
+    let normalized = text.replace("\r\n", "\n").replace('\r', "\n");
+    let mut lines: Vec<&str> = normalized.split('\n').map(str::trim_end).collect();
+    while lines.first().is_some_and(|l| l.trim().is_empty()) {
+        lines.remove(0);
+    }
+    while lines.last().is_some_and(|l| l.trim().is_empty()) {
+        lines.pop();
+    }
+    if lines.is_empty() {
+        return None;
+    }
+    let joined = lines.join("\n");
+    let trimmed = joined.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_owned().into_boxed_str())
 }
 
 /// 几何对象类型（IR 层面）。
@@ -256,6 +307,8 @@ pub struct RemovedObject {
 pub struct Monkey {
     /// 按构造顺序排列的语句（事实源）。
     stmts: Vec<Stmt>,
+    /// 最后一条构造之后的注释（没有则不分配）。
+    tail_note: Option<Box<str>>,
     /// 名字 → ID（含内置常量名）。
     names: HashMap<String, ObjectId>,
     /// 下一个可分配的用户对象 ID。
@@ -279,6 +332,7 @@ impl Monkey {
         }
         Self {
             stmts: Vec::new(),
+            tail_note: None,
             names,
             next_id: FIRST_USER_ID,
             solved: Vec::new(),
@@ -508,6 +562,69 @@ impl Monkey {
             .collect()
     }
 
+    /// 多输出组的组首 ID（注释只存在组首）；单输出 / 常量返回自身。
+    pub fn group_head(&self, id: ObjectId) -> ObjectId {
+        if id.0 < FIRST_USER_ID {
+            return id;
+        }
+        let idx = (id.0 - FIRST_USER_ID) as usize;
+        if idx >= self.stmts.len() {
+            return id;
+        }
+        let start = self.group_indices(id)[0];
+        self.stmts[start].id
+    }
+
+    /// 指定组的注释（组首持有）。
+    pub fn notes_of(&self, id: ObjectId) -> Option<&StmtNotes> {
+        let head = self.group_head(id);
+        if head.0 < FIRST_USER_ID {
+            return None;
+        }
+        self.stmts
+            .get((head.0 - FIRST_USER_ID) as usize)?
+            .notes
+            .as_deref()
+    }
+
+    /// 读取一个注释槽位；没有注释返回 `None`。
+    pub fn note(&self, id: ObjectId, slot: NoteSlot) -> Option<&str> {
+        let notes = self.notes_of(id)?;
+        match slot {
+            NoteSlot::Above => notes.above.as_deref(),
+            NoteSlot::Inline => notes.inline.as_deref(),
+        }
+    }
+
+    /// 设置一个注释槽位；空文本会删除该槽位。
+    pub fn set_note(&mut self, id: ObjectId, slot: NoteSlot, text: &str) {
+        if id.0 < FIRST_USER_ID {
+            return;
+        }
+        let head = self.group_head(id);
+        let idx = (head.0 - FIRST_USER_ID) as usize;
+        let Some(stmt) = self.stmts.get_mut(idx) else {
+            return;
+        };
+        let clean = clean_note_text(text);
+        let mut notes = stmt.notes.take().map(|b| *b).unwrap_or_default();
+        match slot {
+            NoteSlot::Above => notes.above = clean,
+            NoteSlot::Inline => notes.inline = clean,
+        }
+        stmt.notes = (!notes.is_empty()).then(|| Box::new(notes));
+    }
+
+    /// 文档末尾注释。
+    pub fn tail_note(&self) -> Option<&str> {
+        self.tail_note.as_deref()
+    }
+
+    /// 设置文档末尾注释；空文本会删除。
+    pub fn set_tail_note(&mut self, text: &str) {
+        self.tail_note = clean_note_text(text);
+    }
+
     /// 直接依赖者（引用该对象的语句 ID，按文档顺序）。
     pub fn dependents_of(&self, id: ObjectId) -> Vec<ObjectId> {
         self.stmts
@@ -597,6 +714,7 @@ impl Monkey {
             args,
             style,
             out_index,
+            notes: None,
         });
         Ok(id)
     }
@@ -857,7 +975,8 @@ mod tests {
 
     #[test]
     fn remove_cascades_dependents() {
-        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+        let mut m =
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
         let removed = m.remove(ObjectId(5)).unwrap(); // 删 a
         assert_eq!(removed.len(), 3); // a + l + x（级联）
         assert_eq!(removed[0].name, "a");
@@ -870,7 +989,8 @@ mod tests {
 
     #[test]
     fn remove_compacts_and_remaps_ids_and_args() {
-        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nc: d_xy_f_f 4 5\nl: l_join_d_d a c\n");
+        let mut m =
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nc: d_xy_f_f 4 5\nl: l_join_d_d a c\n");
         m.remove(ObjectId(6)).unwrap(); // 删 b（无依赖者）
         assert_eq!(m.len(), 3);
         assert_eq!(m.stmts[0].id, ObjectId(5)); // a
@@ -894,8 +1014,20 @@ mod tests {
         let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\n");
         let removed = m.remove(ObjectId(5)).unwrap();
         assert_eq!(removed.len(), 2);
-        assert_eq!(removed[0], RemovedObject { name: "a".into(), kind: GeoKind::Dot });
-        assert_eq!(removed[1], RemovedObject { name: "l".into(), kind: GeoKind::Line });
+        assert_eq!(
+            removed[0],
+            RemovedObject {
+                name: "a".into(),
+                kind: GeoKind::Dot
+            }
+        );
+        assert_eq!(
+            removed[1],
+            RemovedObject {
+                name: "l".into(),
+                kind: GeoKind::Line
+            }
+        );
     }
 
     #[test]
@@ -917,7 +1049,9 @@ mod tests {
 
     #[test]
     fn remove_multi_output_removes_whole_group() {
-        let mut m = program("o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\nq1 q2: d_d_ins_c_l c f\n");
+        let mut m = program(
+            "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nc: c_circle_cp_d_d o p\nf: l_join_d_d o p\nq1 q2: d_d_ins_c_l c f\n",
+        );
         assert_eq!(m.len(), 6); // o p c f q1 q2
         // 删 q1 → q1 q2 整组一起删
         let removed = m.remove(m.id_of("q1").unwrap()).unwrap();
@@ -963,25 +1097,39 @@ mod tests {
     #[test]
     fn set_args_valid_change_and_validation() {
         let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 3\nl: l_join_d_d a b\n");
-        m.set_args(ObjectId(5), vec![Arg::Lit(9.0), Arg::Lit(9.0)]).unwrap();
+        m.set_args(ObjectId(5), vec![Arg::Lit(9.0), Arg::Lit(9.0)])
+            .unwrap();
         m.solve();
         match m.value_of(ObjectId(5)).unwrap() {
             GeoObject::Dot(d) => assert_eq!(d.to_affine_f64(), Some((9.0, 9.0))),
             o => panic!("a 应为点：{o:?}"),
         }
         assert!(m.set_args(ObjectId(5), vec![Arg::Lit(1.0)]).is_err());
-        assert!(m
-            .set_args(ObjectId(7), vec![Arg::Lit(1.0), Arg::Lit(2.0)])
-            .is_err());
-        assert!(m
-            .set_args(ObjectId(7), vec![Arg::Id(ObjectId(0)), Arg::Id(ObjectId(6))])
-            .is_err());
-        assert!(m
-            .set_args(ObjectId(7), vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(7))])
-            .is_err());
-        assert!(m
-            .set_args(ObjectId(7), vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(999))])
-            .is_err());
+        assert!(
+            m.set_args(ObjectId(7), vec![Arg::Lit(1.0), Arg::Lit(2.0)])
+                .is_err()
+        );
+        assert!(
+            m.set_args(
+                ObjectId(7),
+                vec![Arg::Id(ObjectId(0)), Arg::Id(ObjectId(6))]
+            )
+            .is_err()
+        );
+        assert!(
+            m.set_args(
+                ObjectId(7),
+                vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(7))]
+            )
+            .is_err()
+        );
+        assert!(
+            m.set_args(
+                ObjectId(7),
+                vec![Arg::Id(ObjectId(5)), Arg::Id(ObjectId(999))]
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -1006,8 +1154,12 @@ mod tests {
 
     #[test]
     fn dependencies_and_dependents() {
-        let m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
-        assert_eq!(m.dependencies_of(ObjectId(8)), vec![ObjectId(7), ObjectId(0)]);
+        let m =
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+        assert_eq!(
+            m.dependencies_of(ObjectId(8)),
+            vec![ObjectId(7), ObjectId(0)]
+        );
         assert_eq!(m.dependents_of(ObjectId(7)), vec![ObjectId(8)]);
         assert!(m.dependencies_of(ObjectId(5)).is_empty());
         assert_eq!(m.dependents_of(ObjectId(5)), vec![ObjectId(7)]);
@@ -1044,6 +1196,45 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn notes_are_set_cleared_and_round_trip() {
+        let mut m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\n");
+        let a = m.id_of("a").unwrap();
+        m.set_note(a, NoteSlot::Above, "  above line  \nsecond  ");
+        m.set_note(a, NoteSlot::Inline, "inline");
+        m.set_tail_note("tail");
+        assert_eq!(m.note(a, NoteSlot::Above), Some("above line\nsecond"));
+        assert_eq!(m.note(a, NoteSlot::Inline), Some("inline"));
+        assert_eq!(m.tail_note(), Some("tail"));
+        let text = m.export_dsl();
+        assert!(text.contains("/* above line\nsecond */\na : d_xy_f_f 1 1 // inline\n"));
+        assert!(text.ends_with("// tail\n"));
+
+        m.set_note(a, NoteSlot::Above, "   \n  ");
+        m.set_note(a, NoteSlot::Inline, "");
+        m.set_tail_note("  ");
+        assert!(m.note(a, NoteSlot::Above).is_none());
+        assert!(m.note(a, NoteSlot::Inline).is_none());
+        assert!(m.tail_note().is_none());
+        assert!(m.stmt_of(a).unwrap().notes.is_none(), "空注释不保留字段");
+    }
+
+    #[test]
+    fn notes_follow_group_head_and_are_removed_with_the_group() {
+        let mut m = program(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 3 0\nc: c_circle_cp_d_d a b\nf: l_join_d_d a b\nq1 q2: d_d_ins_c_l c f\n",
+        );
+        let q1 = m.id_of("q1").unwrap();
+        let q2 = m.id_of("q2").unwrap();
+        m.set_note(q2, NoteSlot::Inline, "pair");
+        assert_eq!(m.note(q1, NoteSlot::Inline), Some("pair"), "写到组首");
+        assert!(m.stmt_of(q1).unwrap().notes.is_some());
+        assert!(m.stmt_of(q2).unwrap().notes.is_none());
+        m.set_tail_note("tail");
+        m.remove(q1).unwrap();
+        assert!(m.tail_note().is_some(), "文档尾注释独立保留");
     }
 
     #[test]
@@ -1088,7 +1279,8 @@ mod tests {
 
     #[test]
     fn remove_preview_lists_cascade_without_removing() {
-        let m = program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+        let m =
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
         // 预览删 a：级联 a、l、x
         assert_eq!(m.remove_preview(ObjectId(5)).unwrap(), vec!["a", "l", "x"]);
         // 未实际删除

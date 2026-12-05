@@ -12,7 +12,7 @@ use crate::lang::Lang;
 use crate::monkey::gmk::Diagnostic;
 use crate::monkey::theme::{Palette, Shape};
 use crate::monkey::view::Emphasis;
-use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, ObjectId};
+use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, NoteSlot, ObjectId};
 use crate::pakoo_forest::geo::Dot;
 use eframe::{egui, egui_wgpu};
 use egui::{Color32, CornerRadius, Sense, Stroke, pos2, vec2};
@@ -67,6 +67,30 @@ struct DslDialogState {
     error: Option<Vec<Diagnostic>>,
     /// 语法高亮缓存（名字 → 颜色，由当前文本的解析结果生成）
     highlight: crate::gmk3_app::components::code_editor::HighlightCache,
+}
+
+/// 注释编辑目标（只对应 IR 里的两个槽位或文档末尾）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum NoteTarget {
+    Above(ObjectId),
+    Inline(ObjectId),
+    Tail,
+}
+
+/// 正在就地编辑的注释。
+struct CommentEdit {
+    target: NoteTarget,
+    buffer: String,
+    /// 刚进入编辑：下一帧请求焦点。
+    request_focus: bool,
+}
+
+/// 构造行右键菜单动作。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NoteMenuAction {
+    AddAbove(ObjectId),
+    AddInline(ObjectId),
+    Details(ObjectId),
 }
 
 impl DslDialogState {
@@ -303,6 +327,91 @@ fn format_literal(x: f64) -> String {
     }
 }
 
+/// 给构造行的非 telescope 区域挂注释菜单。
+fn note_context_menu(
+    response: &egui::Response,
+    head: ObjectId,
+    has_above: bool,
+    has_inline: bool,
+    lang: Lang,
+    action: &mut Option<NoteMenuAction>,
+) {
+    response.context_menu(|ui| {
+        if ui
+            .add_enabled(!has_above, egui::Button::new(Text::NoteAddAbove.text(lang)))
+            .clicked()
+        {
+            *action = Some(NoteMenuAction::AddAbove(head));
+            ui.close();
+        }
+        if ui
+            .add_enabled(
+                !has_inline,
+                egui::Button::new(Text::NoteAddInline.text(lang)),
+            )
+            .clicked()
+        {
+            *action = Some(NoteMenuAction::AddInline(head));
+            ui.close();
+        }
+        ui.separator();
+        if ui.button(Text::ConstructionDetails.text(lang)).clicked() {
+            *action = Some(NoteMenuAction::Details(head));
+            ui.close();
+        }
+    });
+}
+
+/// 渲染一个注释槽位；正在编辑时改为内联编辑器。
+#[allow(clippy::too_many_arguments)]
+fn draw_note_area(
+    ui: &mut egui::Ui,
+    target: NoteTarget,
+    text: Option<&str>,
+    edit: &mut Option<CommentEdit>,
+    commit: &mut Option<(NoteTarget, String)>,
+    dark: bool,
+    lang: Lang,
+) {
+    if edit.as_ref().is_some_and(|e| e.target == target) {
+        let e = edit.as_mut().expect("已确认目标匹配");
+        let response = crate::gmk3_app::components::comment::comment_editor(
+            ui,
+            ("gmk_note_editor", target),
+            &mut e.buffer,
+            dark,
+            e.request_focus,
+            Text::NoteInputHint.text(lang),
+        );
+        e.request_focus = false;
+        let esc = ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        // egui 的焦点不一定因点击空白自动释放；显式检测“点到了注释框外”。
+        let clicked_elsewhere =
+            ui.input(|i| i.pointer.any_click()) && !response.contains_pointer();
+        if response.lost_focus() || esc || clicked_elsewhere {
+            let text = std::mem::take(&mut e.buffer);
+            *commit = Some((target, text));
+            *edit = None;
+            if esc || clicked_elsewhere {
+                response.surrender_focus();
+            }
+        }
+    } else if let Some(text) = text {
+        let response = crate::gmk3_app::components::comment::comment_block(ui, text, dark);
+        if response.clicked() {
+            // 切换编辑目标前先提交旧编辑，避免丢字。
+            if let Some(old) = edit.take() {
+                *commit = Some((old.target, old.buffer));
+            }
+            *edit = Some(CommentEdit {
+                target,
+                buffer: text.to_owned(),
+                request_focus: true,
+            });
+        }
+    }
+}
+
 pub struct Gmk3App {
     pub plotter: Plotter,
     /// 中间表示（Monkey）：几何构造的单一事实源（每帧解算并绘制）
@@ -324,6 +433,10 @@ pub struct Gmk3App {
     drag: Option<DragState>,
     /// 待确认删除的对象
     delete_confirm: Option<ObjectId>,
+    /// 正在就地编辑的注释
+    comment_edit: Option<CommentEdit>,
+    /// 构造详情弹窗的语句组首
+    construction_details: Option<ObjectId>,
     /// gmk3 导入 / 导出对话框（`None` = 关闭）
     dsl_dialog: Option<DslDialogState>,
     canvas_labels: Vec<CanvasLabel>,
@@ -404,6 +517,8 @@ impl Gmk3App {
             snap_to_grid: false,
             drag: None,
             delete_confirm: None,
+            comment_edit: None,
+            construction_details: None,
             dsl_dialog: None,
             canvas_labels: Vec::with_capacity(48),
             was_multi_touch: false,
@@ -619,6 +734,8 @@ impl Gmk3App {
         self.actions.reset();
         self.drag = None;
         self.delete_confirm = None;
+        self.comment_edit = None;
+        self.construction_details = None;
     }
 
     fn open_import_dialog(&mut self) {
@@ -650,6 +767,8 @@ impl Gmk3App {
                 self.actions.reset();
                 self.drag = None;
                 self.delete_confirm = None;
+                self.comment_edit = None;
+                self.construction_details = None;
             }
             // 示例损坏：把文本与错误一起交给导入对话框
             Err(diags) => {
@@ -909,6 +1028,82 @@ impl Gmk3App {
         }
     }
 
+    /// 构造详情弹窗：当前占位，后续从方法注册表取词条。
+    #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
+    fn draw_construction_details(&mut self, ctx: &egui::Context) {
+        let Some(head) = self.construction_details else {
+            return;
+        };
+        let Some(stmt) = self.monkey.stmt_of(head) else {
+            self.construction_details = None;
+            return;
+        };
+        let alias = stmt.method.def().alias(self.lang).to_owned();
+        let method = stmt.method.def().name.to_owned();
+
+        let mut open = true;
+        let dark = ctx.global_style().visuals.dark_mode;
+        let pal = crate::gmk3_app::components::colors::palette(dark);
+        let frame = egui::Frame::new()
+            .fill(pal.surface)
+            .inner_margin(egui::Margin::symmetric(20, 18))
+            .corner_radius(egui::CornerRadius::same(16))
+            .stroke(egui::Stroke::new(
+                1.0,
+                crate::gmk3_app::components::colors::with_alpha(pal.outline_variant, 0.6),
+            ))
+            .shadow(egui::epaint::Shadow {
+                offset: [0, 10],
+                blur: 30,
+                spread: 0,
+                color: egui::Color32::from_black_alpha(80),
+            });
+
+        let modal = egui::Modal::new(egui::Id::new("construction_details_modal"))
+            .frame(frame)
+            .show(ctx, |ui| {
+                ui.set_width(380.0);
+                ui.label(
+                    egui::RichText::new(Text::ConstructionDetails.text(self.lang))
+                        .size(20.0)
+                        .strong()
+                        .color(pal.on_surface),
+                );
+                ui.add_space(4.0);
+                ui.label(
+                    egui::RichText::new(alias)
+                        .size(14.0)
+                        .color(pal.on_surface_variant),
+                );
+                ui.label(
+                    egui::RichText::new(method)
+                        .monospace()
+                        .size(11.5)
+                        .color(pal.on_surface_variant),
+                );
+                ui.add_space(10.0);
+                ui.separator();
+                ui.add_space(10.0);
+                ui.label(
+                    egui::RichText::new(Text::DetailsPlaceholder.text(self.lang))
+                        .size(13.0)
+                        .color(pal.on_surface),
+                );
+                ui.add_space(16.0);
+                use crate::gmk3_app::components::chips::Chip;
+                if Chip::new(Text::Confirm.text(self.lang)).show(ui).clicked() {
+                    open = false;
+                }
+            });
+
+        if modal.should_close() {
+            open = false;
+        }
+        if !open {
+            self.construction_details = None;
+        }
+    }
+
     /// 删除确认弹窗（Material 风格）：圆角表面、破坏性配色标签、Chips 按钮。
     #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
     fn draw_delete_confirm(&mut self, ctx: &egui::Context) {
@@ -1102,6 +1297,8 @@ impl Gmk3App {
                         self.actions.reset();
                         self.drag = None;
                         self.delete_confirm = None;
+                        self.comment_edit = None;
+                        self.construction_details = None;
                         flags.close = true;
                     }
                     Err(diags) => {
@@ -1277,7 +1474,7 @@ impl Gmk3App {
 
     /// 4. 左侧：对象列表栏（与 `.gmk` 行一致的 telescope 序列）
     fn draw_object_list(&mut self, ui: &mut egui::Ui) {
-        use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE};
+        use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE, TELESCOPE_HEIGHT};
 
         ui.add_space(4.0);
         ui.label(
@@ -1288,106 +1485,234 @@ impl Gmk3App {
         ui.add_space(4.0);
 
         let dark = ui.visuals().dark_mode;
+        let lang = self.lang;
         let item_gap = 5.0;
         let arg_extra = 6.0;
         let avail_h = ui.available_height();
 
-        // 整体只做上下滚动；单行超出宽度时自动换行（`horizontal_wrapped`），
-        // 避免嵌套横向滚动区抢走竖向拖动。
-        egui::ScrollArea::vertical()
-            .id_salt("object_list_scroll")
-            .max_height(avail_h)
-            .auto_shrink([false, false])
-            .show(ui, |ui| {
-                ui.spacing_mut().item_spacing.x = item_gap;
-                let mut clicked: Option<ObjectId> = None;
-                let n = self.monkey.len();
-                let mut i = 0;
-                while i < n {
-                    let head = self.monkey.stmts()[i].id;
-                    if self.monkey.stmts()[i].out_index != 0 {
-                        i += 1;
-                        continue;
-                    }
-                    let outputs = self.monkey.group_of(head);
-                    let stmt = &self.monkey.stmts()[i];
-                    let method_name = stmt.method.def().alias(self.lang);
-                    let args = stmt.args.clone();
+        let mut clicked: Option<ObjectId> = None;
+        let mut menu_action: Option<NoteMenuAction> = None;
+        let mut commit_note: Option<(NoteTarget, String)> = None;
 
-                    ui.horizontal_wrapped(|ui| {
-                        for oid in &outputs {
-                            let spec = self.telescope_spec(*oid, dark);
-                            let resp = telescope::telescope(ui, &spec);
-                            if resp.clicked() {
-                                clicked = Some(*oid);
-                            }
+        // 只借用需要的字段：monkey 只读、comment_edit 可写，互不冲突。
+        {
+            let monkey = &self.monkey;
+            let actions = &self.actions;
+            let edit = &mut self.comment_edit;
+
+            // 整体只做上下滚动；单行超出宽度时自动换行（`horizontal_wrapped`），
+            // 避免嵌套横向滚动区抢走竖向拖动。
+            egui::ScrollArea::vertical()
+                .id_salt("object_list_scroll")
+                .max_height(avail_h)
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.x = item_gap;
+                    let n = monkey.len();
+                    let mut i = 0;
+                    while i < n {
+                        let head = monkey.stmts()[i].id;
+                        if monkey.stmts()[i].out_index != 0 {
+                            i += 1;
+                            continue;
                         }
-                        let label_color = ui.visuals().text_color();
-                        let method_color =
-                            crate::gmk3_app::components::colors::method_name_color(dark);
-                        ui.label(
-                            egui::RichText::new(":")
-                                .color(label_color)
-                                .size(NAME_FONT_SIZE),
+                        let outputs = monkey.group_of(head);
+                        let stmt = &monkey.stmts()[i];
+                        let notes = stmt.notes.as_deref();
+                        let above = notes.and_then(|n| n.above.as_deref());
+                        let inline = notes.and_then(|n| n.inline.as_deref());
+                        let has_above = above.is_some();
+                        let has_inline = inline.is_some();
+                        let method_name = stmt.method.def().alias(lang);
+                        let args = stmt.args.clone();
+
+                        // 构造行上方的独立注释。
+                        draw_note_area(
+                            ui,
+                            NoteTarget::Above(head),
+                            above,
+                            edit,
+                            &mut commit_note,
+                            dark,
+                            lang,
                         );
-                        ui.label(
-                            egui::RichText::new(method_name)
-                                .color(method_color)
-                                .size(NAME_FONT_SIZE),
-                        );
-                        ui.add_space(arg_extra);
-                        for arg in &args {
-                            match arg {
-                                Arg::Id(aid) => {
-                                    let spec = self.telescope_spec(*aid, dark);
-                                    let resp = telescope::telescope(ui, &spec);
-                                    if resp.clicked() {
-                                        clicked = Some(*aid);
+
+                        ui.horizontal_wrapped(|ui| {
+                            for oid in &outputs {
+                                let spec = Self::telescope_spec(monkey, actions, lang, *oid, dark);
+                                let resp = telescope::telescope(ui, &spec);
+                                if resp.clicked() {
+                                    clicked = Some(*oid);
+                                }
+                            }
+                            let label_color = ui.visuals().text_color();
+                            let method_color =
+                                crate::gmk3_app::components::colors::method_name_color(dark);
+                            let colon = ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(":")
+                                        .color(label_color)
+                                        .size(NAME_FONT_SIZE),
+                                )
+                                .sense(Sense::click()),
+                            );
+                            note_context_menu(
+                                &colon,
+                                head,
+                                has_above,
+                                has_inline,
+                                lang,
+                                &mut menu_action,
+                            );
+                            let method = ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(method_name)
+                                        .color(method_color)
+                                        .size(NAME_FONT_SIZE),
+                                )
+                                .sense(Sense::click()),
+                            );
+                            note_context_menu(
+                                &method,
+                                head,
+                                has_above,
+                                has_inline,
+                                lang,
+                                &mut menu_action,
+                            );
+                            ui.add_space(arg_extra);
+                            for arg in &args {
+                                match arg {
+                                    Arg::Id(aid) => {
+                                        let spec =
+                                            Self::telescope_spec(monkey, actions, lang, *aid, dark);
+                                        let resp = telescope::telescope(ui, &spec);
+                                        if resp.clicked() {
+                                            clicked = Some(*aid);
+                                        }
+                                    }
+                                    Arg::Lit(x) => {
+                                        telescope::literal_telescope(
+                                            ui,
+                                            &format_literal(*x),
+                                            dark,
+                                            lang,
+                                        );
                                     }
                                 }
-                                Arg::Lit(x) => {
-                                    telescope::literal_telescope(
-                                        ui,
-                                        &format_literal(*x),
-                                        dark,
-                                        self.lang,
-                                    );
-                                }
                             }
-                        }
-                    });
-                    ui.separator();
-                    i += outputs.len();
-                }
-                if let Some(id) = clicked {
-                    if self.actions.is_busy() {
-                        let _ = self.actions.pick_object(&mut self.monkey, id);
-                    } else {
-                        self.actions.select(id);
+                            // 行尾留一小块可右键区域，覆盖方法名之外的行内空白。
+                            let (_, tail) = ui.allocate_exact_size(
+                                egui::vec2(10.0, TELESCOPE_HEIGHT),
+                                Sense::click(),
+                            );
+                            note_context_menu(
+                                &tail,
+                                head,
+                                has_above,
+                                has_inline,
+                                lang,
+                                &mut menu_action,
+                            );
+                        });
+
+                        // 行末注释：无论宽度是否足够，都强制换到下一行。
+                        draw_note_area(
+                            ui,
+                            NoteTarget::Inline(head),
+                            inline,
+                            edit,
+                            &mut commit_note,
+                            dark,
+                            lang,
+                        );
+
+                        ui.separator();
+                        i += outputs.len();
                     }
+
+                    // 文档末尾注释。
+                    draw_note_area(
+                        ui,
+                        NoteTarget::Tail,
+                        monkey.tail_note(),
+                        edit,
+                        &mut commit_note,
+                        dark,
+                        lang,
+                    );
+                });
+        }
+
+        // 注释提交在只读借用结束后统一写入 IR。
+        if let Some((target, text)) = commit_note {
+            self.apply_note(target, &text);
+        }
+
+        if let Some(action) = menu_action {
+            // 右键菜单操作前，先提交可能仍在编辑的注释。
+            if let Some(old) = self.comment_edit.take() {
+                self.apply_note(old.target, &old.buffer);
+            }
+            match action {
+                NoteMenuAction::AddAbove(head) => {
+                    self.comment_edit = Some(CommentEdit {
+                        target: NoteTarget::Above(head),
+                        buffer: String::new(),
+                        request_focus: true,
+                    });
                 }
-            });
+                NoteMenuAction::AddInline(head) => {
+                    self.comment_edit = Some(CommentEdit {
+                        target: NoteTarget::Inline(head),
+                        buffer: String::new(),
+                        request_focus: true,
+                    });
+                }
+                NoteMenuAction::Details(head) => {
+                    self.construction_details = Some(head);
+                }
+            }
+        }
+
+        if let Some(id) = clicked {
+            if self.actions.is_busy() {
+                let _ = self.actions.pick_object(&mut self.monkey, id);
+            } else {
+                self.actions.select(id);
+            }
+        }
+    }
+
+    fn apply_note(&mut self, target: NoteTarget, text: &str) {
+        match target {
+            NoteTarget::Above(id) => self.monkey.set_note(id, NoteSlot::Above, text),
+            NoteTarget::Inline(id) => self.monkey.set_note(id, NoteSlot::Inline, text),
+            NoteTarget::Tail => self.monkey.set_tail_note(text),
+        }
     }
 
     /// 生成某对象的 telescope 内容（名字 / 类型 / 解算值 / 配色 / 选中态）。
     /// 内置常量无绘图属性，用 `Atom` 配色。
-    fn telescope_spec(
-        &self,
+    fn telescope_spec<'a>(
+        monkey: &'a Monkey,
+        actions: &ActionManager,
+        lang: Lang,
         id: ObjectId,
         dark: bool,
-    ) -> crate::gmk3_app::telescope::TelescopeSpec<'_> {
-        let kind = self.monkey.kind_of(id).unwrap_or(GeoKind::Dot);
-        let view = self.actions.list_view_state();
+    ) -> crate::gmk3_app::telescope::TelescopeSpec<'a> {
+        let kind = monkey.kind_of(id).unwrap_or(GeoKind::Dot);
+        let view = actions.list_view_state();
         crate::gmk3_app::telescope::TelescopeSpec {
-            name: self.monkey.name_of(id),
+            name: monkey.name_of(id),
             kind,
-            object: self.monkey.value_of(id),
-            palette: match self.monkey.style_of(id) {
+            object: monkey.value_of(id),
+            palette: match monkey.style_of(id) {
                 Some(style) => style.color,
                 None => Palette::Atom,
             },
             dark,
-            lang: self.lang,
+            lang,
             selected: view.is_highlighted(id),
             dimmed: view.emphasis(id, kind) == Emphasis::Dimmed,
         }
@@ -2183,6 +2508,8 @@ impl eframe::App for Gmk3App {
         self.draw_dsl_dialog(ui.ctx());
         // 加载示例选择弹窗
         self.draw_examples_picker(ui.ctx());
+        // 构造详情弹窗
+        self.draw_construction_details(ui.ctx());
 
         #[cfg(target_os = "android")]
         {

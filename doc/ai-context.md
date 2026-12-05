@@ -18,13 +18,16 @@
 6. **构造取消回滚**：自动生成的点在取消时逆序删除，提交时保留。
 7. **中英双语**：固定文案进 `i18n.rs` 的 `texts!`；EN 列不得含汉字（测试）。
 8. **不自动 commit/push**；用户经常自己提交、频繁改 examples。
+9. **注释是语句 trivia**：只有组首 `Stmt.notes` 持有 above/inline；文档尾在
+   `Monkey::tail_note`。不要重新引入独立注释 ID / 注释锚点 / 多注释列表。
 
 ## 当前状态（2026-12-05）
 
-- 266 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 275 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（76 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
-  Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板。
+  Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
+  `//` / `/* */` / 整行 `#` 注释持久化与对象列表就地编辑、构造详情占位弹窗。
 - 未做：直线/曲线标签绘制、图标美化、待定条精修、Markdown 文档面板、
   ghost 预览、undo、多选（设计上永久不做）。
 
@@ -35,6 +38,8 @@
 | 加/调操作栏按钮、分组、顺序、bind | `src/gmk3_app/actions/layout.rs` |
 | 加新几何方法 | `src/monkey/method.rs`（+ 别名/解释 + 布局） |
 | 改 DSL 语法/诊断 | `src/monkey/gmk.rs`、`i18n.rs` |
+| 改注释 IR / 解析 / 导出 | `doc/comments.md`、`src/monkey/mod.rs`、`src/monkey/gmk.rs` |
+| 改注释显示/编辑/右键菜单 | `src/app.rs`、`gmk3_app/components/comment.rs` |
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
@@ -83,6 +88,8 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   `apply_point` / `cancel` / `commit_numbers`。
 - `src/gmk3_app/actions/point.rs`：`resolve` / `handle_click`。
 - `src/gmk3_app/actions/layout.rs`：手排布局表。
+- `src/app.rs::draw_object_list`：注释显示 / 就地编辑 / 右键菜单；
+  `draw_construction_details`：构造详情占位弹窗。
 - `src/canvas/camera.rs`：`rotate_by_ndc`（改 `proj_matrix`）、视角预设。
 
 ## 下一步候选
@@ -96,4 +103,5 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 ## 阅读顺序
 
 `doc/README.md` → `doc/architecture.md` → `doc/geometry.md` →
-`doc/ui-ux.md` → `doc/action-bar.md` → `doc/workflow.md` → `doc/decisions.md`。
+`doc/ui-ux.md` → `doc/comments.md` → `doc/action-bar.md` →
+`doc/workflow.md` → `doc/decisions.md`。

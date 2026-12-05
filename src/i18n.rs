@@ -209,6 +209,11 @@ texts! {
     ExamplesHint = ("选择一个示例载入。", "Choose an example to load."),
     ActInputNumber = ("输入数值", "Enter values"),
     ActEmpty = ("此类型暂无操作", "No actions for this type"),
+    NoteAddAbove = ("上方新增注释", "Add comment above"),
+    NoteAddInline = ("行末新增注释", "Add trailing comment"),
+    NoteInputHint = ("写点注释…", "Write a comment…"),
+    ConstructionDetails = ("构造详情", "Construction details"),
+    DetailsPlaceholder = ("我没写", "Not written"),
     ActBuilding = ("构造中", "Building"),
     ActNeed = ("还需要", "Needs"),
     ActClickCanvas = ("在画布上点击", "Click the canvas"),
@@ -523,6 +528,10 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
         DiagKind::UnknownName(name) => match lang {
             Lang::Zh => format!("未知名字「{name}」（未定义或前向引用）"),
             Lang::En => format!("unknown name \"{name}\" (undefined or used before definition)"),
+        },
+        DiagKind::UnterminatedBlockComment => match lang {
+            Lang::Zh => "块注释没有闭合（缺少 `*/`）".to_owned(),
+            Lang::En => "unterminated block comment (missing `*/`)".to_owned(),
         },
     };
     diag_location(lang, d.line, d.col, &message)

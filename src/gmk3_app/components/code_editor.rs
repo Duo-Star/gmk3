@@ -44,7 +44,6 @@ fn number_color() -> Color32 {
     NUMBER_DARK
 }
 
-
 /// 名字 → 颜色 的高亮缓存（由 Monkey 解析结果生成）。
 #[derive(Default)]
 pub struct HighlightCache {
@@ -124,9 +123,8 @@ impl<'a> CodeEditor<'a> {
 
         ui.scope(|ui| {
             // 选中高亮跟随主题色
-            ui.visuals_mut().selection.bg_fill = crate::gmk3_app::components::colors::with_alpha(
-                accent, 0.30,
-            );
+            ui.visuals_mut().selection.bg_fill =
+                crate::gmk3_app::components::colors::with_alpha(accent, 0.30);
             ui.visuals_mut().selection.stroke = egui::Stroke::new(1.0, accent);
 
             let mut layouter = |ui: &Ui, buf: &dyn TextBuffer, wrap_width: f32| {
@@ -167,21 +165,69 @@ fn highlight_job(text: &str, name_colors: &HashMap<String, Color32>) -> LayoutJo
     };
     let mut job = LayoutJob::default();
     let neutral = text_color();
+    let mut in_block = false;
 
     for line in text.split_inclusive('\n') {
         let (code, newline) = match line.strip_suffix('\n') {
             Some(code) => (code, "\n"),
             None => (line, ""),
         };
-        let comment_at = code.find("//");
-        let (code_part, comment_part) = match comment_at {
-            Some(i) => (&code[..i], Some(&code[i..])),
-            None => (code, None),
-        };
-        highlight_code(code_part, name_colors, neutral, &fmt, &mut job);
-        if let Some(comment) = comment_part {
-            job.append(comment, 0.0, fmt(COMMENT_GREEN));
+
+        // 整行 `#` 注释（旧格式）：首个非空白字符是 `#`。
+        let first = code.len() - code.trim_start().len();
+        if !in_block && first < code.len() && code[first..].starts_with('#') {
+            if first > 0 {
+                job.append(&code[..first], 0.0, fmt(neutral));
+            }
+            job.append(&code[first..], 0.0, fmt(COMMENT_GREEN));
+            if !newline.is_empty() {
+                job.append(newline, 0.0, fmt(neutral));
+            }
+            continue;
         }
+
+        let mut pos = 0;
+        while pos < code.len() {
+            let rest = &code[pos..];
+            if in_block {
+                if let Some(end) = rest.find("*/") {
+                    job.append(&rest[..end + 2], 0.0, fmt(COMMENT_GREEN));
+                    pos += end + 2;
+                    in_block = false;
+                } else {
+                    job.append(rest, 0.0, fmt(COMMENT_GREEN));
+                    pos = code.len();
+                }
+                continue;
+            }
+
+            let line_comment = rest.find("//");
+            let block_comment = rest.find("/*");
+            match (line_comment, block_comment) {
+                (Some(l), Some(b)) if b < l => {
+                    highlight_code(&rest[..b], name_colors, neutral, &fmt, &mut job);
+                    job.append(&rest[b..b + 2], 0.0, fmt(COMMENT_GREEN));
+                    pos += b + 2;
+                    in_block = true;
+                }
+                (Some(l), _) => {
+                    highlight_code(&rest[..l], name_colors, neutral, &fmt, &mut job);
+                    job.append(&rest[l..], 0.0, fmt(COMMENT_GREEN));
+                    pos = code.len();
+                }
+                (None, Some(b)) => {
+                    highlight_code(&rest[..b], name_colors, neutral, &fmt, &mut job);
+                    job.append(&rest[b..b + 2], 0.0, fmt(COMMENT_GREEN));
+                    pos += b + 2;
+                    in_block = true;
+                }
+                (None, None) => {
+                    highlight_code(rest, name_colors, neutral, &fmt, &mut job);
+                    pos = code.len();
+                }
+            }
+        }
+
         if !newline.is_empty() {
             job.append(newline, 0.0, fmt(neutral));
         }
@@ -298,10 +344,7 @@ mod tests {
     }
 
     fn job_text(job: &LayoutJob) -> String {
-        job.sections
-            .iter()
-            .map(|s| section_text(job, s))
-            .collect()
+        job.sections.iter().map(|s| section_text(job, s)).collect()
     }
 
     #[test]
@@ -319,6 +362,24 @@ mod tests {
             .map(|s| s.format.color)
             .expect("注释段存在");
         assert_eq!(comment_color, COMMENT_GREEN);
+    }
+
+    #[test]
+    fn block_and_hash_comments_are_green() {
+        let text = "# 整行注释\n/* block\nstill block */\na: d_xy_f_f 1 2 // tail\n";
+        let mut cache = HighlightCache::default();
+        cache.sync(text);
+        let job = highlight_job(text, cache.colors());
+        assert_eq!(job_text(&job), text, "块注释高亮不得丢失字符");
+        for needle in ["# 整行注释", "/* block", "still block */", "// tail"] {
+            let color = job
+                .sections
+                .iter()
+                .find(|s| section_text(&job, s).contains(needle))
+                .map(|s| s.format.color)
+                .unwrap_or_else(|| panic!("找不到注释段 {needle}"));
+            assert_eq!(color, COMMENT_GREEN, "{needle} 应为注释绿");
+        }
     }
 
     #[test]

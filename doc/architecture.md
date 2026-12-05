@@ -33,8 +33,8 @@ src/
 │   └── styles.rs           CanvasColors（主题中性色）
 │
 ├── monkey/
-│   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt、增删改查
-│   ├── gmk.rs              .gmk 解析 / 序列化 / DiagKind 诊断
+│   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt/StmtNotes、增删改查
+│   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
 │   ├── method.rs           76 个方法注册表 + 双语别名/解释 + eval
 │   ├── solve.rs            单遍解算、draw_into、pick、labels
 │   ├── theme.rs            Palette、Shape、StyleSpec、属性 token
@@ -46,6 +46,7 @@ src/
 │   ├── fonts.rs            内嵌 Jost
 │   ├── widgets.rs          MobileTab、画布标签绘制、底栏图标
 │   ├── telescope.rs        对象名牌（telescope）+ 图标计划
+│   ├── components/comment.rs 注释块与就地编辑器
 │   ├── telescope_icon.rs   名牌图标线稿
 │   ├── clipboard.rs        三端剪贴板
 │   ├── act_icon.rs         历史占位（空；实际操作图标在 actions/icon.rs）
@@ -77,10 +78,12 @@ app ──> gmk3_app ──> canvas ──> monkey ──> pakoo_forest
 ```
 .gmk 文本
   └─ monkey::gmk::parse
-       ├─ tokenize_line       名字 : 方法 实参 # 属性 // 注释
+       ├─ scan_source         剥离 // / /* */ / 整行 #，记录注释与源行
+       ├─ tokenize_line       名字 : 方法 实参 # 属性（注释已净化）
        ├─ 方法签名校验        个数 / 类型 / 前向引用
        ├─ 名字校验            合法 / 保留字 / 重复
-       └─ Monkey::push_output  Stmt { id, name, method, args, style, out_index }
+       ├─ Monkey::push_output  Stmt { id, name, method, args, style, out_index, notes }
+       └─ attach_comments     行末 → inline；独立 → 下一条 above；末尾 → tail_note
 ```
 
 `Monkey` 是 SSA 构造序列：每条语句只引用之前的语句；没有环、没有前向引用。
@@ -145,7 +148,8 @@ Monkey::pick / pick_filtered
 | 类型 | 位置 | 作用 |
 |---|---|---|
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
-| `Stmt` | `monkey/mod.rs` | 一条构造语句（方法、实参、样式、输出序号） |
+| `Stmt` | `monkey/mod.rs` | 一条构造语句（方法、实参、样式、输出序号、trivia） |
+| `StmtNotes` | `monkey/mod.rs` | 组首的 above/inline 注释；`Monkey::tail_note` 存文档尾注释 |
 | `GeoKind` | `monkey/mod.rs` | 7 种类型：Dot/Line/Conic/Ddot/Qdot/XLine/DXLine |
 | `GeoObject` | `monkey/mod.rs` | 解算后的实际对象（含复数坐标） |
 | `MethodDef` | `monkey/method.rs` | 规范名、签名、双语别名/解释、`eval` |
@@ -195,16 +199,18 @@ Monkey::pick / pick_filtered
 | 新文案 | `i18n.rs` 的 `texts!` 表 | 中英都要；EN 不得含汉字 |
 | 新语言 | `lang.rs` + `Text::text` 分支 | 文案表是全量穷尽匹配 |
 | 新示例 | 往 `examples/` 丢 `.gmk3` | 重新编译即自动进菜单；必须能解析 |
+| 改注释设计 | `doc/comments.md`、`monkey/mod.rs`、`monkey/gmk.rs`、`app.rs` | 保持组首 trivia，不新增注释锚点 |
 
 ## 8. 测试地图
 
-- `monkey/gmk.rs`：解析/序列化/诊断；
+- `monkey/gmk.rs`：解析/序列化/诊断、注释扫描与往返；
+- `monkey/mod.rs`：注释 API、组首归一化、删除生命周期；
 - `monkey/solve.rs`：解算、绘制、选中光晕、命中；
 - `monkey/method.rs`：注册表签名、别名/解释完整性；
 - `canvas/camera.rs`：uniform 布局、倾斜、**绕鼠标旋转**；
 - `canvas/plotter.rs`：网格步长；
 - `gmk3_app/actions/`：状态机、点获取、布局合法性、覆盖、数值槽、渲染 smoke；
-- `gmk3_app/components/`：组件 headless smoke；
+- `gmk3_app/components/`：组件 headless smoke（含注释块/编辑器）；
 - `app.rs`：对话框渲染、删除快捷键状态机、示例解析；
 - `i18n.rs`：文案完整性、英文无汉字、诊断双语；
 - `pakoo_forest/*`：几何内核与分类、度量。
