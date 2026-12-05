@@ -21,8 +21,8 @@
 
 ## 当前状态（2026-12-05）
 
-- 265 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
-- 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（67 方法全覆盖）、
+- 266 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（76 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板。
 - 未做：直线/曲线标签绘制、图标美化、待定条精修、Markdown 文档面板、

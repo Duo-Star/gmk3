@@ -176,6 +176,17 @@ pub static POINT: Layout = Layout {
             ],
         },
         Group {
+            title: Text::ActGroupComposite,
+            cells: &[
+                big(m("dd_pair_d_d", &[0]), ActIcon::PointPair1),
+                big(m("qd_d4_d_d_d_d", &[0]), ActIcon::QuDotFromPairs),
+                Cell::Stack2([
+                    small(m("x_d4_d_d_d_d", &[0]), ActIcon::CrossLinePair),
+                    small(m("x_center_d_dd", &[0]), ActIcon::CrossLinePair),
+                ]),
+            ],
+        },
+        Group {
             title: Text::ActGroupTransform,
             cells: &[
                 Cell::Stack2([
@@ -210,6 +221,10 @@ pub static LINE: Layout = Layout {
                 big(m("l_perp_d_l", &[1]), ActIcon::Perpendicular),
                 big(m("l_conj_l", &[0]), ActIcon::Conjugate),
             ],
+        },
+        Group {
+            title: Text::ActGroupComposite,
+            cells: &[big(m("x_pair_l_l", &[0]), ActIcon::CrossLinePair)],
         },
         Group {
             title: Text::ActGroupCurve,
@@ -251,14 +266,17 @@ pub static CONIC: Layout = Layout {
                     small(m("l_radaxis_c_c", &[0]), ActIcon::Radical),
                 ]),
                 Cell::Stack2([
-                    small(m("d_asdot_c", &[0]), ActIcon::Point),
-                    small(m("l_asline_c", &[0]), ActIcon::Line),
-                ]),
-                Cell::Stack2([
                     small(m("d_invert_c_d", &[0]), ActIcon::Invert),
                     small(on_curve("d_param_c_f", &[0], 0), ActIcon::OnCurve),
                 ]),
             ],
+        },
+        Group {
+            title: Text::ActGroupAs,
+            cells: &[Cell::Stack2([
+                small(m("d_asdot_c", &[0]), ActIcon::Point),
+                small(m("l_asline_c", &[0]), ActIcon::Line),
+            ])],
         },
         Group {
             title: Text::ActGroupCurve,
@@ -359,12 +377,24 @@ pub static XLINE: Layout = Layout {
             big(m("d_center_x", &[0]), ActIcon::Center),
             big(m("c_asconic_x", &[0]), ActIcon::Dual),
             big(m("c_hyper_ad_x_d", &[0]), ActIcon::HyperFoci),
+            Cell::Stack2([
+                small(m("dd_meet_x_l", &[0]), ActIcon::Intersection),
+                small(m("dx_pair_x_x", &[0]), ActIcon::CrossLinePair),
+            ]),
         ],
     }],
 };
 
-/// 选中 DuCrossLine（一对交叉直线）。
-pub static DXLINE: Layout = Layout { groups: &[] };
+/// 选中 DuCrossLine（骈叉线）。
+pub static DXLINE: Layout = Layout {
+    groups: &[Group {
+        title: Text::ActGroupConstruct,
+        cells: &[
+            big(m("dd_center_dx", &[0]), ActIcon::Center),
+            big(m("qd_meet_dx_l", &[0]), ActIcon::CrossLinePair),
+        ],
+    }],
+};
 
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[

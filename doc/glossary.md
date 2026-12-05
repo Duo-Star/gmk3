@@ -10,7 +10,7 @@
 | 骈点 | **DuDot** | `Ddot` | 无序点对 `{p,q}` |
 | 四点形 | **QuDot** | `Qdot` | 完全四点形（四个点） |
 | 交叉直线 | **CrossLine** | `XLine` | 无序线对 `{l,m}` |
-| 一对交叉直线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
+| 骈叉线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
 
 > 英文类型名是用户指定的固定译名；不要改成 "Pair/Quad" 之类。
 

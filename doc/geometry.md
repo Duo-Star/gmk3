@@ -33,7 +33,7 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 | 骈点 `Ddot` | `{p, q}` 无序对 | 直线∩曲线、焦点对、两圆交点等 |
 | 四点形 `Qdot` | 四个点（完全四点形） | 由两对骈点按约定配对 |
 | 交叉直线 `XLine` | `{l, m}` 无序对 | 骈点的连线、圆锥曲线的切线对等 |
-| 一对交叉直线 `DXLine` | `{XLine, XLine}` | 准线、渐近线等四线结构 |
+| 骈叉线 `DXLine` | `{XLine, XLine}` | 准线、渐近线等四线结构 |
 
 - 所有坐标是 `f64` 复数（`Vec3C` / `Mat3C` / `Cov3C`）。
 - 内置常量（`monkey::CONSTANTS`）：
@@ -57,7 +57,7 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 | `dd` | Ddot | 骈点 | **DuDot** |
 | `qd` | Qdot | 四点形 | **QuDot** |
 | `x` | XLine | 交叉直线 | **CrossLine** |
-| `dx` | DXLine | 一对交叉直线 | **DuCrossLine** |
+| `dx` | DXLine | 骈叉线 | **DuCrossLine** |
 
 操作栏自动命名前缀：`d1` / `l1` / `c1` / `dd1` / `q1` / `x1` / `dx1`
 （取最小可用编号，删除后可复用）。
@@ -91,7 +91,7 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **67** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **76** 个。
 `MethodDef` 同时携带：
 
 - 规范名 `name`；

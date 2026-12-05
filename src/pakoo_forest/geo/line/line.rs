@@ -274,7 +274,11 @@ impl Line {
         if pz.abs() <= 1e-12 {
             // 无穷远点：按方向定符号
             let s = px * b - py * a;
-            return if s >= 0.0 { f64::INFINITY } else { f64::NEG_INFINITY };
+            return if s >= 0.0 {
+                f64::INFINITY
+            } else {
+                f64::NEG_INFINITY
+            };
         }
         b * (px / pz) - a * (py / pz)
     }

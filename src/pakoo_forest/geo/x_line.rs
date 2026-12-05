@@ -55,6 +55,12 @@ impl XLine {
         self.lm.meet(self.ln)
     }
 
+    /// 与直线交与一个骈点
+    #[inline]
+    pub fn meet_line(&self, other: Line) -> Ddot {
+        Ddot::new(self.lm.meet(other), self.ln.meet(other))
+    }
+
     /// 提升为（至多秩 2 的）二次曲线：`Q = ½(lₘᵀ·lₙ + lₙᵀ·lₘ)`。
     #[inline]
     #[must_use]

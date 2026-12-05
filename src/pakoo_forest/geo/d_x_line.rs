@@ -1,6 +1,6 @@
 // src/pakoo_forest/geo/d_x_line.rs
 
-use crate::pakoo_forest::geo::x_line::XLine;
+use crate::pakoo_forest::geo::{Ddot, Line, Qdot, XLine};
 use std::fmt;
 
 /// 一对交叉直线 `{xlm, xln}`，彼此不区分。
@@ -27,6 +27,17 @@ impl DXLine {
     #[inline]
     pub const fn xln(&self) -> XLine {
         self.xln
+    }
+
+    #[inline]
+    pub fn center(&self) -> Ddot {
+        Ddot::new(self.xlm.center(), self.xln.center())
+    }
+
+    /// 与一个直线交于合点
+    #[inline]
+    pub fn meet_line(&self, other: Line) -> Qdot {
+        Qdot::from_ddot2(self.xlm.meet_line(other), self.xln.meet_line(other))
     }
 
     #[inline]

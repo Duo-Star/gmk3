@@ -293,12 +293,6 @@ fn button(
             egui::CornerRadius::same(8),
             crate::gmk3_app::components::ACCENT.gamma_multiply(0.16),
         );
-        painter.rect_stroke(
-            rect,
-            egui::CornerRadius::same(8),
-            Stroke::new(1.0, crate::gmk3_app::components::ACCENT),
-            egui::StrokeKind::Inside,
-        );
     } else if interactive && response.hovered() {
         painter.rect_filled(
             rect,

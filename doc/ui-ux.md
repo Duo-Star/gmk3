@@ -124,7 +124,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 - 图标由纯函数 `icon_plan(object)` 生成归一化图元，
   与相机/视角无关，可单测；
 - 支持实点、直线、圆/椭圆/抛物线/双曲线、骈点、四点形、交叉直线、
-  一对交叉直线；虚/退化对象用虚线占位 + `img` 角标；
+  骈叉线；虚/退化对象用虚线占位 + `img` 角标；
 - 选中/构造参数：`ViewState` 的 `Highlighted` 给整条更强强调；
 - 筛选：`Dimmed` 降低 alpha（画布与列表使用不同 `KindMask`）；
 - 隐藏对象仍保持选中（便于再按 `Shift+V` 恢复）；画布上点不到时，

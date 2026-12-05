@@ -29,7 +29,7 @@
 
 use crate::lang::Lang;
 use crate::monkey::{GeoKind, GeoObject};
-use crate::pakoo_forest::geo::{Conic, Ddot, Dot, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, XLine};
 
 /// 求值期实参（已由解算器解析）。
 pub enum ArgValue<'a> {
@@ -172,6 +172,14 @@ fn xline(args: &[ArgValue<'_>], i: usize) -> XLine {
     }
 }
 
+#[inline]
+fn dxline(args: &[ArgValue<'_>], i: usize) -> DXLine {
+    match args[i] {
+        ArgValue::Ref(GeoObject::DXLine(x)) => *x,
+        _ => unreachable!("签名校验保证实参类型"),
+    }
+}
+
 use GeoKind::{
     Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ, XLine as KXL,
 };
@@ -293,6 +301,16 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Dot(qdot(args, 0).center())),
     },
     MethodDef {
+        name: "dd_center_dx",
+        outs: &[KDD],
+        ins: &[PRef(KDXL)],
+        alias_zh: "骈叉线中心",
+        alias_en: "Center of DuCrossLine",
+        explain_zh: "[out 0] 是骈叉线 [in 0] 的两个中心",
+        explain_en: "[out 0] is the pair of centers of DuCrossLine [in 0]",
+        eval: |args| one(GeoObject::Ddot(dxline(args, 0).center())),
+    },
+    MethodDef {
         name: "d_radcenter_c_c_c",
         outs: &[KD],
         ins: &[PRef(KC), PRef(KC), PRef(KC)],
@@ -359,7 +377,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Parallel line through point",
         explain_zh: "[out 0] 是过点 [in 0] 且平行于直线 [in 1] 的直线",
         explain_en: "[out 0] is the line through point [in 0] parallel to line [in 1]",
-        eval: |args| one(GeoObject::Line(line(args, 1).parallel_through(&dot(args, 0)))),
+        eval: |args| {
+            one(GeoObject::Line(
+                line(args, 1).parallel_through(&dot(args, 0)),
+            ))
+        },
     },
     MethodDef {
         name: "l_perp_d_l",
@@ -798,6 +820,16 @@ pub static METHODS: &[MethodDef] = &[
     },
     // ---- 骈点 ----
     MethodDef {
+        name: "dd_pair_d_d",
+        outs: &[KDD],
+        ins: &[PRef(KD), PRef(KD)],
+        alias_zh: "两点骈点",
+        alias_en: "DuDot from two points",
+        explain_zh: "[out 0] 是由点 [in 0] 与 [in 1] 构成的骈点",
+        explain_en: "[out 0] is the DuDot formed by points [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Ddot(Ddot::new(dot(args, 0), dot(args, 1)))),
+    },
+    MethodDef {
         name: "dd_ins_c_l",
         outs: &[KDD],
         ins: &[PRef(KC), PRef(KL)],
@@ -877,6 +909,58 @@ pub static METHODS: &[MethodDef] = &[
     },
     // ---- 交叉直线 ----
     MethodDef {
+        name: "dd_meet_x_l",
+        outs: &[KDD],
+        ins: &[PRef(KXL), PRef(KL)],
+        alias_zh: "叉线与直线交点",
+        alias_en: "CrossLine-line intersections",
+        explain_zh: "[out 0] 是叉线 [in 0] 与直线 [in 1] 的两个交点",
+        explain_en: "[out 0] is the pair of intersections of CrossLine [in 0] with line [in 1]",
+        eval: |args| one(GeoObject::Ddot(xline(args, 0).meet_line(line(args, 1)))),
+    },
+    MethodDef {
+        name: "x_pair_l_l",
+        outs: &[KXL],
+        ins: &[PRef(KL), PRef(KL)],
+        alias_zh: "两线叉线",
+        alias_en: "CrossLine from two lines",
+        explain_zh: "[out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线",
+        explain_en: "[out 0] is the CrossLine formed by lines [in 0] and [in 1]",
+        eval: |args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1)))),
+    },
+    MethodDef {
+        name: "x_d4_d_d_d_d",
+        outs: &[KXL],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "四点叉线",
+        alias_en: "CrossLine from four points",
+        explain_zh: "[out 0] 是由点 [in 0]、[in 1] 与点 [in 2]、[in 3] 两两连线构成的叉线",
+        explain_en: "[out 0] is the CrossLine of the lines through [in 0]-[in 1] and [in 2]-[in 3]",
+        eval: |args| {
+            one(GeoObject::XLine(XLine::from_d4(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+            )))
+        },
+    },
+    MethodDef {
+        name: "x_center_d_dd",
+        outs: &[KXL],
+        ins: &[PRef(KD), PRef(KDD)],
+        alias_zh: "点+骈点叉线",
+        alias_en: "CrossLine from point and DuDot",
+        explain_zh: "[out 0] 是以点 [in 0] 为中心、过骈点 [in 1] 两点的叉线",
+        explain_en: "[out 0] is the CrossLine centered at [in 0] through the two points of DuDot [in 1]",
+        eval: |args| {
+            one(GeoObject::XLine(XLine::from_d_dp(
+                dot(args, 0),
+                ddot(args, 1),
+            )))
+        },
+    },
+    MethodDef {
         name: "x_tangent_d_c",
         outs: &[KXL],
         ins: &[PRef(KD), PRef(KC)],
@@ -938,6 +1022,23 @@ pub static METHODS: &[MethodDef] = &[
     },
     // ---- 四点形 ----
     MethodDef {
+        name: "qd_d4_d_d_d_d",
+        outs: &[KQ],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "四点形·四点",
+        alias_en: "QuDot from four points",
+        explain_zh: "[out 0] 是由点 [in 0]、[in 1]、[in 2]、[in 3] 构成的四点形",
+        explain_en: "[out 0] is the QuDot formed by points [in 0], [in 1], [in 2], [in 3]",
+        eval: |args| {
+            one(GeoObject::Qdot(Qdot::new(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+            )))
+        },
+    },
+    MethodDef {
         name: "qd_foci_c",
         outs: &[KQ],
         ins: &[PRef(KC)],
@@ -973,6 +1074,31 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     // ---- 一对交叉直线 ----
+    MethodDef {
+        name: "dx_pair_x_x",
+        outs: &[KDXL],
+        ins: &[PRef(KXL), PRef(KXL)],
+        alias_zh: "两叉线骈叉线",
+        alias_en: "DuCrossLine from two CrossLines",
+        explain_zh: "[out 0] 是由叉线 [in 0] 与 [in 1] 构成的骈叉线",
+        explain_en: "[out 0] is the DuCrossLine formed by CrossLines [in 0] and [in 1]",
+        eval: |args| {
+            one(GeoObject::DXLine(DXLine::new(
+                xline(args, 0),
+                xline(args, 1),
+            )))
+        },
+    },
+    MethodDef {
+        name: "qd_meet_dx_l",
+        outs: &[KQ],
+        ins: &[PRef(KDXL), PRef(KL)],
+        alias_zh: "骈叉线与直线交点",
+        alias_en: "DuCrossLine-line intersections",
+        explain_zh: "[out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点",
+        explain_en: "[out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1]",
+        eval: |args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1)))),
+    },
     MethodDef {
         name: "dx_directrix_c",
         outs: &[KDXL],
@@ -1095,5 +1221,67 @@ mod tests {
     #[test]
     fn registry_scale() {
         assert!(METHODS.len() >= 60, "方法注册表应覆盖计算库主要构造");
+    }
+
+    #[test]
+    fn composite_constructors_eval() {
+        let p = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let q = GeoObject::Dot(Dot::from_affine_f64(1.0, 0.0));
+        let r = GeoObject::Dot(Dot::from_affine_f64(0.0, 1.0));
+        let s = GeoObject::Dot(Dot::from_affine_f64(1.0, 1.0));
+        let lx = GeoObject::Line(Line::X_AXIS);
+        let ly = GeoObject::Line(Line::Y_AXIS);
+
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+
+        let dd = eval("dd_pair_d_d", &[ArgValue::Ref(&p), ArgValue::Ref(&q)]);
+        assert!(matches!(dd.as_slice(), [GeoObject::Ddot(_)]));
+
+        let qd = eval(
+            "qd_d4_d_d_d_d",
+            &[
+                ArgValue::Ref(&p),
+                ArgValue::Ref(&q),
+                ArgValue::Ref(&r),
+                ArgValue::Ref(&s),
+            ],
+        );
+        assert!(matches!(qd.as_slice(), [GeoObject::Qdot(_)]));
+
+        let x = eval("x_pair_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&ly)]);
+        assert!(matches!(x.as_slice(), [GeoObject::XLine(_)]));
+        let x = x[0].clone();
+
+        let x4 = eval(
+            "x_d4_d_d_d_d",
+            &[
+                ArgValue::Ref(&p),
+                ArgValue::Ref(&q),
+                ArgValue::Ref(&r),
+                ArgValue::Ref(&s),
+            ],
+        );
+        assert!(matches!(x4.as_slice(), [GeoObject::XLine(_)]));
+
+        let xc = eval("x_center_d_dd", &[ArgValue::Ref(&p), ArgValue::Ref(&dd[0])]);
+        assert!(matches!(xc.as_slice(), [GeoObject::XLine(_)]));
+
+        let dx = eval("dx_pair_x_x", &[ArgValue::Ref(&x), ArgValue::Ref(&x)]);
+        assert!(matches!(dx.as_slice(), [GeoObject::DXLine(_)]));
+        let dx = dx[0].clone();
+
+        let c = eval("dd_center_dx", &[ArgValue::Ref(&dx)]);
+        assert!(matches!(c.as_slice(), [GeoObject::Ddot(_)]));
+
+        let meet = eval("qd_meet_dx_l", &[ArgValue::Ref(&dx), ArgValue::Ref(&lx)]);
+        assert!(matches!(meet.as_slice(), [GeoObject::Qdot(_)]));
+
+        let meet = eval("dd_meet_x_l", &[ArgValue::Ref(&x), ArgValue::Ref(&lx)]);
+        assert!(matches!(meet.as_slice(), [GeoObject::Ddot(_)]));
     }
 }
