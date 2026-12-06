@@ -32,6 +32,7 @@ struct PerfLog {
 }
 
 /// 拖拽语义。
+#[derive(Clone, Copy)]
 enum DragMode {
     /// 自由点：改其全部字面量实参（世界坐标）。
     Free,
@@ -472,6 +473,27 @@ fn dot_to_canvas_pos(
     ))
 }
 
+/// 横虚线分隔线（对象列表：前注释与对象描述之间）。
+fn dashed_separator(ui: &mut egui::Ui) {
+    let width = ui.available_width().max(1.0);
+    let (rect, _) = ui.allocate_exact_size(vec2(width, 3.0), Sense::hover());
+    if !ui.is_rect_visible(rect) {
+        return;
+    }
+    let color = ui.visuals().weak_text_color().gamma_multiply(0.50);
+    let stroke = Stroke::new(0.8, color);
+    let y = rect.center().y;
+    let left = rect.left() + 2.0;
+    let right = rect.right() - 2.0;
+    let mut x = left;
+    while x < right {
+        let end = (x + 4.0).min(right);
+        ui.painter()
+            .line_segment([pos2(x, y), pos2(end, y)], stroke);
+        x += 7.0;
+    }
+}
+
 pub struct Gmk3App {
     pub plotter: Plotter,
     /// 中间表示（Monkey）：几何构造的单一事实源（每帧解算并绘制）
@@ -710,7 +732,8 @@ impl Gmk3App {
         let Some((mut wx, mut wy)) = self.world_of(ndc, aspect) else {
             return;
         };
-        if self.snap_to_grid {
+        // 只有自由点吸附主网格；直线/曲线上的参数点必须落在对象上。
+        if self.snap_to_grid && matches!(drag.mode, DragMode::Free) {
             let step = self.plotter.major_grid_step(aspect, viewport_px);
             let sx = (wx / step).round() * step;
             let sy = (wy / step).round() * step;
@@ -1617,6 +1640,11 @@ impl Gmk3App {
                         let inline = notes.and_then(|n| n.inline.as_deref());
                         let has_above = above.is_some();
                         let has_inline = inline.is_some();
+                        let above_shown = above.is_some()
+                            || edit.as_ref().is_some_and(|e| {
+                                e.surface == NoteSurface::Objects
+                                    && e.target == NoteTarget::Above(head)
+                            });
                         let method_name = stmt.method.def().alias(lang);
                         let args = stmt.args.clone();
 
@@ -1632,6 +1660,9 @@ impl Gmk3App {
                             lang,
                             None,
                         );
+                        if above_shown {
+                            dashed_separator(ui);
+                        }
 
                         ui.horizontal_wrapped(|ui| {
                             for oid in &outputs {
@@ -1794,6 +1825,13 @@ impl Gmk3App {
         }
     }
 
+    /// 提交并关闭当前注释编辑（Esc 第一下 / 外部逻辑需要）。
+    fn flush_comment_edit(&mut self) {
+        if let Some(edit) = self.comment_edit.take() {
+            self.apply_note(edit.target, &edit.buffer);
+        }
+    }
+
     /// 生成某对象的 telescope 内容（名字 / 类型 / 解算值 / 配色 / 选中态）。
     /// 内置常量无绘图属性，用 `Atom` 配色。
     fn telescope_spec<'a>(
@@ -1850,6 +1888,14 @@ impl Gmk3App {
         if self.examples_picker {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
                 self.examples_picker = false;
+            }
+            return;
+        }
+
+        // 注释编辑中：Esc 第一下只提交并退出编辑，不取消对象选中。
+        if self.comment_edit.is_some() {
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+                self.flush_comment_edit();
             }
             return;
         }

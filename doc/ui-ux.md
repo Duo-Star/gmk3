@@ -135,6 +135,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 ### 注释行
 
 - `above` 注释在构造行上方独立成行；`inline` 注释在构造行内部强制换行。
+- 前注释与对象描述之间使用横虚线分隔。
 - 注释块背景使用 `Palette::Atom.chip`，与实数 telescope 一致。
 - 点击注释进入就地编辑；Enter 换行，Esc/点击别处提交，空白则删除。
 - 选中对象的属性栏也提供「上方注释 / 行末注释」两个区域；空槽显示

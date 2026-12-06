@@ -54,7 +54,9 @@ pub mod view;
 use std::collections::HashMap;
 
 use crate::lang::Lang;
-use crate::monkey::method::{MethodId, ParamKind};
+use crate::monkey::method::MethodId;
+#[cfg(debug_assertions)]
+use crate::monkey::method::ParamKind;
 use crate::monkey::solve::Solved;
 use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, XLine};
 
