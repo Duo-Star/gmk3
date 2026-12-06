@@ -954,7 +954,7 @@ pub static METHODS: &[MethodDef] = &[
         explain_zh: "[out 0] 是以点 [in 0] 为中心、过骈点 [in 1] 两点的叉线",
         explain_en: "[out 0] is the CrossLine centered at [in 0] through the two points of DuDot [in 1]",
         eval: |args| {
-            one(GeoObject::XLine(XLine::from_d_dp(
+            one(GeoObject::XLine(XLine::from_d_dd(
                 dot(args, 0),
                 ddot(args, 1),
             )))

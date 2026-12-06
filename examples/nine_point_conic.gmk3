@@ -1,8 +1,14 @@
 // gmk3 0.0.5
+// 九点圆的拓展 -- 九点圆锥曲线定理（Nine-point conic theorem）
 
-// 九点圆的拓展 -- 九点圆锥曲线
+/* ​给定三角形ABC和平面上一点P，以下九个点通常落在同一条圆锥曲线上：
+​1. 三角形ABC三边BC、CA、AB的中点（3个）
+​2. 线段PA、PB、PC的中点（3个）
+​3. 直线PA、PB、PC分别与对边BC、CA、AB的交点（3个）
+---
+*/
 
-// 三点形
+// 三点形 A B C
 A: d_xy_f_f 7 3 #navy
 B: d_xy_f_f 2.5 3.5 #navy
 C: d_xy_f_f 6 6 #navy

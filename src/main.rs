@@ -7,15 +7,21 @@ use gmk3::monkey::Monkey;
 /// 启动时导入内嵌样例 DSL（文本 ⇄ 中间表示 ⇄ 画布 的演示）。
 fn se() -> AppCreator<'static> {
     Box::new(|cc| {
-        let monkey = match Monkey::from_dsl(include_str!("../examples/conic_directrix.gmk3")) {
-            Ok(m) => m,
-            Err(diags) => {
-                for d in &diags {
-                    eprintln!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message(Lang::Zh));
+        let monkey =
+            match Monkey::from_dsl("" /*include_str!("../examples/conic_directrix.gmk3")*/) {
+                Ok(m) => m,
+                Err(diags) => {
+                    for d in &diags {
+                        eprintln!(
+                            "样例 DSL 第 {} 行第 {} 列: {}",
+                            d.line,
+                            d.col,
+                            d.message(Lang::Zh)
+                        );
+                    }
+                    panic!("样例 DSL 解析失败");
                 }
-                panic!("样例 DSL 解析失败");
-            }
-        };
+            };
         Ok(Box::new(Gmk3App::new(cc, monkey)))
     })
 }

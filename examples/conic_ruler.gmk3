@@ -7,7 +7,7 @@ B: d_xy_f_f 2.5 3.5 #navy
 C: d_xy_f_f 3 2 #navy
 D: d_xy_f_f 3.2 4.5 #navy
 E: d_xy_f_f 6 3 #navy
-// 
+// 构造相关
 lab: l_join_d_d A B
 lae: l_join_d_d A E
 lbc: l_join_d_d B C

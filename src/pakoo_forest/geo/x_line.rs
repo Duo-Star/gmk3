@@ -30,8 +30,14 @@ impl XLine {
 
     /// 从点和骈点构造（点作为交叉直线的中心）
     #[inline]
-    pub fn from_d_dp(dot: Dot, d_dot: Ddot) -> XLine {
+    pub fn from_d_dd(dot: Dot, d_dot: Ddot) -> XLine {
         XLine::from_d4(dot, d_dot.p(), dot, d_dot.q())
+    }
+
+    /// 从点和两个点构造（第一个点作为交叉直线的中心）
+    #[inline]
+    pub fn from_d_d_d(dot: Dot, d1: Dot, d2: Dot) -> XLine {
+        XLine::from_d4(dot, d1, dot, d2)
     }
 
     /// XY 坐标轴
