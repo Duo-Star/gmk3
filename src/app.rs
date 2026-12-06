@@ -77,8 +77,18 @@ enum NoteTarget {
     Tail,
 }
 
+/// 编辑入口：对象列表 / 属性栏。
+///
+/// 同一个目标只在一个 surface 显示编辑器，避免两侧同时抢焦点。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum NoteSurface {
+    Objects,
+    Properties,
+}
+
 /// 正在就地编辑的注释。
 struct CommentEdit {
+    surface: NoteSurface,
     target: NoteTarget,
     buffer: String,
     /// 刚进入编辑：下一帧请求焦点。
@@ -366,18 +376,23 @@ fn note_context_menu(
 #[allow(clippy::too_many_arguments)]
 fn draw_note_area(
     ui: &mut egui::Ui,
+    surface: NoteSurface,
     target: NoteTarget,
     text: Option<&str>,
     edit: &mut Option<CommentEdit>,
     commit: &mut Option<(NoteTarget, String)>,
     dark: bool,
     lang: Lang,
+    empty_hint: Option<&str>,
 ) {
-    if edit.as_ref().is_some_and(|e| e.target == target) {
+    if edit
+        .as_ref()
+        .is_some_and(|e| e.target == target && e.surface == surface)
+    {
         let e = edit.as_mut().expect("已确认目标匹配");
         let response = crate::gmk3_app::components::comment::comment_editor(
             ui,
-            ("gmk_note_editor", target),
+            ("gmk_note_editor", surface, target),
             &mut e.buffer,
             dark,
             e.request_focus,
@@ -399,17 +414,62 @@ fn draw_note_area(
     } else if let Some(text) = text {
         let response = crate::gmk3_app::components::comment::comment_block(ui, text, dark);
         if response.clicked() {
-            // 切换编辑目标前先提交旧编辑，避免丢字。
+            // 切换编辑目标前先提交旧编辑；同一目标跨 surface 切换时沿用旧缓冲。
+            let mut same_target_buffer = None;
             if let Some(old) = edit.take() {
+                if old.target == target {
+                    same_target_buffer = Some(old.buffer.clone());
+                }
                 *commit = Some((old.target, old.buffer));
             }
             *edit = Some(CommentEdit {
+                surface,
                 target,
-                buffer: text.to_owned(),
+                buffer: same_target_buffer.unwrap_or_else(|| text.to_owned()),
+                request_focus: true,
+            });
+        }
+    } else if let Some(hint) = empty_hint {
+        let response = crate::gmk3_app::components::comment::comment_placeholder(ui, hint, dark);
+        if response.clicked() {
+            let mut same_target_buffer = None;
+            if let Some(old) = edit.take() {
+                if old.target == target {
+                    same_target_buffer = Some(old.buffer.clone());
+                }
+                *commit = Some((old.target, old.buffer));
+            }
+            *edit = Some(CommentEdit {
+                surface,
+                target,
+                buffer: same_target_buffer.unwrap_or_default(),
                 request_focus: true,
             });
         }
     }
+}
+
+/// 世界点 → 画布屏幕坐标；无穷远 / 非有限投影返回 `None`。
+fn dot_to_canvas_pos(
+    plotter: &Plotter,
+    canvas_rect: egui::Rect,
+    aspect: f64,
+    dot: &Dot,
+) -> Option<egui::Pos2> {
+    let (h, _) = plotter.camera().ndc_transforms(aspect);
+    let p = h.mul_vec(dot.to_3f64());
+    if p[2].abs() <= 1e-12 {
+        return None;
+    }
+    let x = p[0] / p[2];
+    let y = p[1] / p[2];
+    if !x.is_finite() || !y.is_finite() {
+        return None;
+    }
+    Some(egui::pos2(
+        canvas_rect.center().x + (x as f32) * 0.5 * canvas_rect.width(),
+        canvas_rect.center().y - (y as f32) * 0.5 * canvas_rect.height(),
+    ))
 }
 
 pub struct Gmk3App {
@@ -838,6 +898,7 @@ impl Gmk3App {
         };
         let kind = self.monkey.kind_of(id).unwrap();
         let style = *self.monkey.style_of(id).unwrap();
+        let dark = ui.visuals().dark_mode;
 
         ui.label(i18n::field_name(self.lang, &stmt.name));
         ui.label(i18n::field_index(self.lang, id.0 - FIRST_USER_ID + 1));
@@ -849,6 +910,40 @@ impl Gmk3App {
             ui.label(explain);
             ui.separator();
         }
+
+        // 注释：与对象列表共用同一套 comment block / 编辑器状态。
+        let above = self.monkey.note(id, NoteSlot::Above).map(str::to_owned);
+        let inline = self.monkey.note(id, NoteSlot::Inline).map(str::to_owned);
+        let mut note_commit: Option<(NoteTarget, String)> = None;
+        ui.label(egui::RichText::new(Text::Notes.text(self.lang)).strong());
+        ui.label(Text::NoteAbove.text(self.lang));
+        draw_note_area(
+            ui,
+            NoteSurface::Properties,
+            NoteTarget::Above(id),
+            above.as_deref(),
+            &mut self.comment_edit,
+            &mut note_commit,
+            dark,
+            self.lang,
+            Some(Text::NoteAddAboveHint.text(self.lang)),
+        );
+        ui.label(Text::NoteInline.text(self.lang));
+        draw_note_area(
+            ui,
+            NoteSurface::Properties,
+            NoteTarget::Inline(id),
+            inline.as_deref(),
+            &mut self.comment_edit,
+            &mut note_commit,
+            dark,
+            self.lang,
+            Some(Text::NoteAddInlineHint.text(self.lang)),
+        );
+        if let Some((target, text)) = note_commit {
+            self.apply_note(target, &text);
+        }
+        ui.separator();
 
         let mut s = style;
         // 颜色（Material 色板）
@@ -870,7 +965,6 @@ impl Gmk3App {
             ];
             ui.label(Text::Color.text(self.lang));
             let names: Vec<&str> = PALETTE_ALL.iter().map(|p| p.token()).collect();
-            let dark = ui.visuals().dark_mode;
             let colors: Vec<Color32> = PALETTE_ALL
                 .iter()
                 .map(|p| palette_color(*p, dark))
@@ -1529,12 +1623,14 @@ impl Gmk3App {
                         // 构造行上方的独立注释。
                         draw_note_area(
                             ui,
+                            NoteSurface::Objects,
                             NoteTarget::Above(head),
                             above,
                             edit,
                             &mut commit_note,
                             dark,
                             lang,
+                            None,
                         );
 
                         ui.horizontal_wrapped(|ui| {
@@ -1619,12 +1715,14 @@ impl Gmk3App {
                         // 行末注释：无论宽度是否足够，都强制换到下一行。
                         draw_note_area(
                             ui,
+                            NoteSurface::Objects,
                             NoteTarget::Inline(head),
                             inline,
                             edit,
                             &mut commit_note,
                             dark,
                             lang,
+                            None,
                         );
 
                         ui.separator();
@@ -1634,12 +1732,14 @@ impl Gmk3App {
                     // 文档末尾注释。
                     draw_note_area(
                         ui,
+                        NoteSurface::Objects,
                         NoteTarget::Tail,
                         monkey.tail_note(),
                         edit,
                         &mut commit_note,
                         dark,
                         lang,
+                        None,
                     );
                 });
         }
@@ -1657,6 +1757,7 @@ impl Gmk3App {
             match action {
                 NoteMenuAction::AddAbove(head) => {
                     self.comment_edit = Some(CommentEdit {
+                        surface: NoteSurface::Objects,
                         target: NoteTarget::Above(head),
                         buffer: String::new(),
                         request_focus: true,
@@ -1664,6 +1765,7 @@ impl Gmk3App {
                 }
                 NoteMenuAction::AddInline(head) => {
                     self.comment_edit = Some(CommentEdit {
+                        surface: NoteSurface::Objects,
                         target: NoteTarget::Inline(head),
                         buffer: String::new(),
                         request_focus: true,
@@ -2129,6 +2231,103 @@ impl Gmk3App {
             });
     }
 
+    /// 构造等待点时，在鼠标位置画点预览虚影。
+    ///
+    /// 与点击解析共用 `point::preview`，因此“看到的”就是“点下去会得到的”。
+    #[allow(clippy::too_many_arguments)]
+    fn draw_point_preview(
+        &self,
+        ui: &mut egui::Ui,
+        canvas_rect: egui::Rect,
+        aspect: f64,
+        viewport_pt: [f32; 2],
+        viewport_px: [f32; 2],
+        pointer_blocked: bool,
+    ) {
+        let awaiting = self.actions.awaiting();
+        if !matches!(
+            awaiting,
+            crate::gmk3_app::actions::Awaiting::Point
+                | crate::gmk3_app::actions::Awaiting::Ref(GeoKind::Dot)
+        ) {
+            return;
+        }
+        if pointer_blocked {
+            return;
+        }
+        let Some(pos) = ui.input(|i| i.pointer.hover_pos()) else {
+            return;
+        };
+        if !canvas_rect.contains(pos) {
+            return;
+        }
+        let ndc = [
+            ((pos.x - canvas_rect.center().x) / (0.5 * canvas_rect.width())) as f64,
+            (-(pos.y - canvas_rect.center().y) / (0.5 * canvas_rect.height())) as f64,
+        ];
+        let Some(preview) = crate::gmk3_app::actions::point::preview(
+            &self.monkey,
+            &self.plotter,
+            ndc,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            self.snap_to_grid,
+        ) else {
+            return;
+        };
+        let Some(screen) = dot_to_canvas_pos(&self.plotter, canvas_rect, aspect, &preview.dot)
+        else {
+            return;
+        };
+
+        let accent = crate::gmk3_app::components::ACCENT;
+        let weak = ui.visuals().weak_text_color();
+        let painter = ui.painter_at(canvas_rect);
+
+        // 吸附到对象 / 网格时，从鼠标到实际落点画一条很淡的引导线。
+        if preview.kind != crate::gmk3_app::actions::point::PointPreviewKind::Free {
+            let delta = screen - pos;
+            if delta.length() > 3.0 {
+                painter.line_segment(
+                    [pos, screen],
+                    Stroke::new(0.8, accent.gamma_multiply(0.30)),
+                );
+            }
+        }
+
+        use crate::gmk3_app::actions::point::PointPreviewKind;
+        match preview.kind {
+            PointPreviewKind::Existing => {
+                painter.circle_stroke(screen, 10.0, Stroke::new(1.6, accent));
+            }
+            PointPreviewKind::OnLine | PointPreviewKind::OnConic => {
+                painter.circle_filled(screen, 4.0, accent);
+                painter.circle_stroke(screen, 8.0, Stroke::new(1.2, accent.gamma_multiply(0.55)));
+            }
+            PointPreviewKind::FreeGrid => {
+                let rect = egui::Rect::from_center_size(screen, vec2(9.0, 9.0));
+                painter.rect_stroke(
+                    rect,
+                    CornerRadius::same(1),
+                    Stroke::new(1.4, accent),
+                    egui::StrokeKind::Inside,
+                );
+                painter.line_segment(
+                    [screen + vec2(-7.0, 0.0), screen + vec2(7.0, 0.0)],
+                    Stroke::new(1.0, accent.gamma_multiply(0.65)),
+                );
+                painter.line_segment(
+                    [screen + vec2(0.0, -7.0), screen + vec2(0.0, 7.0)],
+                    Stroke::new(1.0, accent.gamma_multiply(0.65)),
+                );
+            }
+            PointPreviewKind::Free => {
+                painter.circle_stroke(screen, 4.5, Stroke::new(1.2, weak));
+            }
+        }
+    }
+
     /// 5. 中间画布区域（桌面端保留 16px 边距；竖屏无空隙贴合边缘）
     fn draw_canvas(
         &mut self,
@@ -2362,6 +2561,16 @@ impl Gmk3App {
         ));
 
         draw_canvas_labels(&painter, canvas_rect, &self.canvas_labels);
+
+        // 构造等待点时：鼠标位置的预览虚影（吸附对象 / 网格的视觉反馈）。
+        self.draw_point_preview(
+            ui,
+            canvas_rect,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            pointer_blocked,
+        );
 
         if !is_portrait {
             painter.rect_stroke(
@@ -2642,5 +2851,17 @@ mod tests {
         // 极大 / 极小用 5 位小数科学计数法
         assert_eq!(format_literal(1.633123935319537e16), "1.63312e16");
         assert_eq!(format_literal(-0.00003), "-3.00000e-5");
+    }
+
+    #[test]
+    fn dot_projects_to_canvas_center() {
+        let plotter = crate::canvas::plotter::Plotter::new();
+        let rect = eframe::egui::Rect::from_min_size(
+            eframe::egui::pos2(0.0, 0.0),
+            eframe::egui::vec2(800.0, 600.0),
+        );
+        let dot = crate::pakoo_forest::geo::Dot::from_affine_f64(0.0, 0.0);
+        let pos = super::dot_to_canvas_pos(&plotter, rect, 4.0 / 3.0, &dot).expect("原点可投影");
+        assert!((pos - rect.center()).length() < 1e-3);
     }
 }

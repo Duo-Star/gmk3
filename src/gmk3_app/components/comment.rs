@@ -34,6 +34,16 @@ fn colors(dark: bool) -> (Color32, Color32) {
 /// 只读注释块：占满当前可用宽度，点击返回响应。
 pub fn comment_block(ui: &mut Ui, text: &str, dark: bool) -> egui::Response {
     let (chip, on_chip) = colors(dark);
+    comment_box(ui, text, chip, on_chip)
+}
+
+/// 空注释占位块：与注释块同底，但文字弱化，点击进入编辑。
+pub fn comment_placeholder(ui: &mut Ui, text: &str, dark: bool) -> egui::Response {
+    let (chip, on_chip) = colors(dark);
+    comment_box(ui, text, chip, on_chip.gamma_multiply(0.55))
+}
+
+fn comment_box(ui: &mut Ui, text: &str, chip: Color32, on_chip: Color32) -> egui::Response {
     let width = ui.available_width().max(1.0);
     let wrap = (width - 2.0 * PAD_X).max(1.0);
     let galley = ui.painter().layout(
@@ -98,6 +108,7 @@ mod tests {
         let out = ctx.run_ui(Default::default(), |ui| {
             let _ = comment_block(ui, "单行注释", true);
             let _ = comment_block(ui, "第一行\n第二行\n第三行", false);
+            let _ = comment_placeholder(ui, "点击添加注释", true);
         });
         out.drop_without_applying_deltas();
     }

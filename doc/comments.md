@@ -155,15 +155,30 @@ tail_note
 comment_edit: Option<CommentEdit>
 ```
 
-`CommentEdit` 只记录目标、缓冲文本、是否请求焦点：
+`CommentEdit` 记录编辑来源、目标、缓冲文本与是否请求焦点：
 
 ```rust
+enum NoteSurface {
+    Objects,
+    Properties,
+}
+
 enum NoteTarget {
     Above(ObjectId),
     Inline(ObjectId),
     Tail,
 }
 ```
+
+对象列表和属性栏共用同一套状态；同一个目标只在一个 surface 显示编辑器，
+跨 surface 点击时先提交旧缓冲，避免双焦点与丢字。
+
+属性栏在构造解释之后增加「注释」区：
+
+- 上方注释；
+- 行末注释。
+
+有注释显示 comment block，没有则显示「点击添加…」占位块；点击进入同一套就地编辑。
 
 行为：
 

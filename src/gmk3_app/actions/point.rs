@@ -90,6 +90,47 @@ pub fn handle_click(
     }
 }
 
+/// 内部解析结果：比 `PointChoice` 多带“是否吸附网格”等预览信息。
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum PointResolution {
+    Existing(crate::monkey::ObjectId),
+    OnLine {
+        line: crate::monkey::ObjectId,
+        t: f64,
+    },
+    OnConic {
+        conic: crate::monkey::ObjectId,
+        t: f64,
+    },
+    Free {
+        x: f64,
+        y: f64,
+        grid_snapped: bool,
+    },
+}
+
+/// 点的预览类型（决定画布虚影的形态）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointPreviewKind {
+    /// 命中已有点：只画强调环，不重复画点。
+    Existing,
+    /// 吸附到直线上。
+    OnLine,
+    /// 吸附到圆锥曲线上。
+    OnConic,
+    /// 自由点，未吸附网格。
+    Free,
+    /// 自由点，已吸附到主网格。
+    FreeGrid,
+}
+
+/// 画布上的点的预览虚影。
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PointPreview {
+    pub dot: Dot,
+    pub kind: PointPreviewKind,
+}
+
 /// 解析一次画布点击。
 pub fn resolve(
     monkey: &Monkey,
@@ -100,9 +141,36 @@ pub fn resolve(
     viewport_px: [f32; 2],
     snap_to_grid: bool,
 ) -> Option<PointChoice> {
+    resolve_detail(
+        monkey,
+        plotter,
+        ndc,
+        aspect,
+        viewport_pt,
+        viewport_px,
+        snap_to_grid,
+    )
+    .map(|r| match r {
+        PointResolution::Existing(id) => PointChoice::Existing(id),
+        PointResolution::OnLine { line, t } => PointChoice::OnLine { line, t },
+        PointResolution::OnConic { conic, t } => PointChoice::OnConic { conic, t },
+        PointResolution::Free { x, y, .. } => PointChoice::Free { x, y },
+    })
+}
+
+/// 与 [`resolve`] 相同的优先级，但保留预览所需的来源信息。
+pub(crate) fn resolve_detail(
+    monkey: &Monkey,
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    viewport_px: [f32; 2],
+    snap_to_grid: bool,
+) -> Option<PointResolution> {
     // 1. 已有点（点优先于线，与绘制/拾取优先级一致）
     if let Some(id) = monkey.pick_filtered(plotter, viewport_pt, ndc, KindMask::of(GeoKind::Dot)) {
-        return Some(PointChoice::Existing(id));
+        return Some(PointResolution::Existing(id));
     }
 
     // 2. 线 / 曲线上的参数点
@@ -114,12 +182,12 @@ pub fn resolve(
                 Some(GeoObject::Line(l)) => {
                     let t = l.param_of(&target);
                     if t.is_finite() {
-                        return Some(PointChoice::OnLine { line: id, t });
+                        return Some(PointResolution::OnLine { line: id, t });
                     }
                 }
                 Some(GeoObject::Conic(c)) => {
                     if let Some(t) = c.nearest_param(&target, 1e-12) {
-                        return Some(PointChoice::OnConic { conic: id, t });
+                        return Some(PointResolution::OnConic { conic: id, t });
                     }
                 }
                 _ => {}
@@ -128,8 +196,68 @@ pub fn resolve(
     }
 
     // 3. 空白处：自由点（可选主网格吸附）
-    world_point_snapped(plotter, ndc, aspect, viewport_px, snap_to_grid)
-        .map(|(x, y)| PointChoice::Free { x, y })
+    world_point_snapped_detail(plotter, ndc, aspect, viewport_px, snap_to_grid).map(
+        |(x, y, grid_snapped)| PointResolution::Free {
+            x,
+            y,
+            grid_snapped,
+        },
+    )
+}
+
+/// 构造画布预览虚影；与点击解析使用同一套优先级。
+pub fn preview(
+    monkey: &Monkey,
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    viewport_px: [f32; 2],
+    snap_to_grid: bool,
+) -> Option<PointPreview> {
+    let resolution = resolve_detail(
+        monkey,
+        plotter,
+        ndc,
+        aspect,
+        viewport_pt,
+        viewport_px,
+        snap_to_grid,
+    )?;
+    match resolution {
+        PointResolution::Existing(id) => match monkey.value_of(id) {
+            Some(GeoObject::Dot(dot)) if !dot.is_zero() && dot.is_real() => Some(PointPreview {
+                dot: *dot,
+                kind: PointPreviewKind::Existing,
+            }),
+            _ => None,
+        },
+        PointResolution::OnLine { line, t } => match monkey.value_of(line) {
+            Some(GeoObject::Line(l)) => preview_dot(l.point_at(t), PointPreviewKind::OnLine),
+            _ => None,
+        },
+        PointResolution::OnConic { conic, t } => match monkey.value_of(conic) {
+            Some(GeoObject::Conic(c)) => {
+                preview_dot(c.point_at_f64(t, 1e-12), PointPreviewKind::OnConic)
+            }
+            _ => None,
+        },
+        PointResolution::Free { x, y, grid_snapped } => {
+            let dot = Dot::from_affine_f64(x, y);
+            Some(PointPreview {
+                dot,
+                kind: if grid_snapped {
+                    PointPreviewKind::FreeGrid
+                } else {
+                    PointPreviewKind::Free
+                },
+            })
+        }
+    }
+}
+
+fn preview_dot(dot: Dot, kind: PointPreviewKind) -> Option<PointPreview> {
+    (!dot.is_zero() && dot.is_real()).then_some(PointPreview { dot, kind })
 }
 
 /// NDC → 世界仿射坐标。
@@ -150,7 +278,20 @@ pub fn world_point_snapped(
     viewport_px: [f32; 2],
     snap_to_grid: bool,
 ) -> Option<(f64, f64)> {
+    world_point_snapped_detail(plotter, ndc, aspect, viewport_px, snap_to_grid)
+        .map(|(x, y, _)| (x, y))
+}
+
+/// 与 [`world_point_snapped`] 相同，并返回是否至少有一个轴吸附到了主网格。
+fn world_point_snapped_detail(
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_px: [f32; 2],
+    snap_to_grid: bool,
+) -> Option<(f64, f64, bool)> {
     let (mut wx, mut wy) = world_of(plotter, ndc, aspect)?;
+    let mut snapped = false;
     if snap_to_grid {
         let step = plotter.major_grid_step(aspect, viewport_px);
         if step.is_finite() && step > 0.0 {
@@ -159,13 +300,15 @@ pub fn world_point_snapped(
             let near = step * 0.2;
             if (wx - sx).abs() <= near {
                 wx = sx;
+                snapped = true;
             }
             if (wy - sy).abs() <= near {
                 wy = sy;
+                snapped = true;
             }
         }
     }
-    Some((wx, wy))
+    Some((wx, wy, snapped))
 }
 
 #[cfg(test)]
@@ -392,5 +535,57 @@ mod tests {
             }
             other => panic!("应得到自由点，得到 {other:?}"),
         }
+    }
+
+    #[test]
+    fn preview_matches_existing_dot_and_line_snap() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let b = dot(&mut m, -2.0, 1.0);
+        let c = dot(&mut m, 2.0, 1.0);
+        let _l = line(&mut m, b, c);
+        m.solve();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+
+        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("已有点应有预览");
+        assert_eq!(p.kind, PointPreviewKind::Existing);
+        assert_eq!(p.dot.to_affine_f64(), Some((0.0, 0.0)));
+        assert_eq!(
+            resolve(&m, &plotter, ndc, aspect, vp, vp, true),
+            Some(PointChoice::Existing(a))
+        );
+
+        // 线上远离已有点的位置
+        let ndc = world_to_ndc(&plotter, 0.0, 1.0, aspect);
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("线上应有预览");
+        assert_eq!(p.kind, PointPreviewKind::OnLine);
+        let (x, y) = p.dot.to_affine_f64().expect("线上参数点应有限");
+        assert!((y - 1.0).abs() < 1e-9, "预览点应落在直线上: {x}, {y}");
+    }
+
+    #[test]
+    fn preview_marks_grid_snap() {
+        let mut m = Monkey::new();
+        m.solve();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let step = plotter.major_grid_step(aspect, vp);
+        let x = step * 2.0 + step * 0.05;
+        let y = step * 3.0 - step * 0.05;
+        let ndc = world_to_ndc(&plotter, x, y, aspect);
+
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("自由点应有预览");
+        assert_eq!(p.kind, PointPreviewKind::FreeGrid);
+        assert_eq!(
+            p.dot.to_affine_f64(),
+            Some((step * 2.0, step * 3.0))
+        );
+
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp, false).expect("关闭吸附仍有预览");
+        assert_eq!(p.kind, PointPreviewKind::Free);
     }
 }
