@@ -191,7 +191,7 @@ impl CanvasColors {
         tick_label: [0.33, 0.33, 0.36, 0.92],
         axis_name: [0.15, 0.15, 0.18, 0.96],
         border_gray: 200,
-        horizon: [1.0, 0.82, 0.45, 1.0],
+        horizon: [0.64, 0.64, 0.68, 1.0],
     };
 
     /// Gruvbox 夜间（更黑，仍保留一点暖调）。
@@ -210,12 +210,12 @@ impl CanvasColors {
     pub const GRUVBOX_LIGHT: Self = Self {
         background: [0.966, 0.947, 0.902],
         grid_minor: [0.885, 0.865, 0.82, 1.0],
-        grid_major: [0.775, 0.75, 0.69, 1.0],
+        grid_major: [0.84, 0.815, 0.765, 1.0],
         axis: [0.39, 0.365, 0.32, 1.0],
         tick_label: [0.365, 0.34, 0.30, 0.92],
         axis_name: [0.175, 0.16, 0.135, 0.96],
         border_gray: 202,
-        horizon: [0.91, 0.71, 0.34, 1.0],
+        horizon: [0.68, 0.65, 0.60, 1.0],
     };
 
     /// Atom 家族按亮暗取色。

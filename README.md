@@ -4,8 +4,6 @@
 
 在线使用：**[open GeoMKY 3](https://gmk3.mduo.cloud/)**
 
-开发文档：**[doc/work/README.md](doc/work/README.md)**（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
-
 ---
 
 ![想象一张应用截图](doc/res/Screenshot_0.png)
@@ -45,6 +43,9 @@
 本项目不是纯古法编程：
 代码库含有 ai 生成代码，但这不影响代码质量
 事实上，我（Duo）将会持续努力保证工程严谨，架构清晰可持续，性能和运行时开销，完全掌握程序行为
+
+开发文档：**[doc/work/README.md](doc/work/README.md)**（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
+
 
 ## 开始
 

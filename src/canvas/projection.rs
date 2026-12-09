@@ -94,6 +94,30 @@ impl CompactCamera {
         self.rotate_disk(roll);
     }
 
+    /// 当前圆盘绕法向的 roll 角（相对 canonical e1）。
+    ///
+    /// 与 [`Self::set_from_normal_and_roll`] 互为逆；用于属性栏显示和编辑。
+    pub fn roll(&self) -> f64 {
+        let mut reference = CompactCamera {
+            center: self.center,
+            radius: self.radius,
+            normal: self.normal,
+            e1: [1.0, 0.0, 0.0],
+            e2: [0.0, 1.0, 0.0],
+        };
+        reference.orthonormalize();
+        let cos = dot3(reference.e1, self.e1);
+        let sin = -dot3(cross3(reference.e1, self.e1), self.normal);
+        sin.atan2(cos)
+    }
+
+    /// 设置圆盘 roll 角，保持当前法向不变。
+    pub fn set_roll(&mut self, roll: f64) {
+        if roll.is_finite() {
+            self.set_from_normal_and_roll(self.normal, roll);
+        }
+    }
+
     /// 在当前圆盘平面内旋转（绕 `normal` 转动 `angle` 弧度）。
     pub fn rotate_disk(&mut self, angle: f64) {
         if !angle.is_finite() || angle.abs() < 1e-15 {
@@ -631,6 +655,19 @@ mod tests {
         assert!(dot3(cam.normal, cam.e1).abs() < 1e-12);
         assert!(dot3(cam.normal, cam.e2).abs() < 1e-12);
         assert!(dot3(cam.e1, cam.e2).abs() < 1e-12);
+    }
+
+    #[test]
+    fn compact_roll_round_trips_with_disk_rotation() {
+        let mut cam = CompactCamera::default();
+        cam.rotate_disk(0.7);
+        assert!((cam.roll() - 0.7).abs() < 1e-9, "roll={}", cam.roll());
+        cam.set_roll(-0.4);
+        assert!((cam.roll() + 0.4).abs() < 1e-9, "roll={}", cam.roll());
+
+        let n = [0.3, -0.5, -0.81];
+        cam.set_from_normal_and_roll(n, 0.9);
+        assert!((cam.roll() - 0.9).abs() < 1e-9, "roll={}", cam.roll());
     }
 
     #[test]

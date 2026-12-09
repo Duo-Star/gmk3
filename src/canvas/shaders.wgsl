@@ -86,11 +86,9 @@ fn fs_grid(in: GridVertexOut) -> @location(0) vec4<f32> {
         if (ab2 > 1e-12) {
             let d_ndc = dot(u.horizon_abc.xy, in.ndc) + u.horizon_abc.z;
             let d_px = d_ndc * (0.5 * max(u.viewport_px.y, 1.0));
-            let g_w = max(u.horizon_glow_px, 1.0);
-            let glow = exp(-(d_px * d_px) / (g_w * g_w));
             let c_w = max(u.horizon_line_px, 0.5);
             let core = exp(-(d_px * d_px) / (c_w * c_w));
-            h_a = u.horizon_color.a * min(0.22 * glow + 0.85 * core, 1.0);
+            h_a = u.horizon_color.a * min(0.85 * core, 1.0);
             h_rgb = u.horizon_color.rgb;
         }
     }

@@ -83,6 +83,7 @@ texts! {
     ViewCompact = ("压缩视图", "Compact view"),
     ViewRadius = ("半径：", "Radius:"),
     ViewNormal = ("半球法向：", "Hemisphere normal:"),
+    ViewRoll = ("视图旋转：", "View rotation:"),
     ResetOrientation = ("复位视野", "Reset view"),
     ShowOldInfinity = ("显示旧无穷远线", "Show old infinity"),
     NothingHere = ("这里没东西", "Nothing here"),

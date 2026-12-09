@@ -4,8 +4,8 @@ use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::projection::{ViewData, ViewKind, ViewProjection, ViewSet};
-use crate::document::{Document, export_dsl};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
+use crate::document::{Document, export_dsl};
 use crate::gmk3_app::actions::ActionManager;
 use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
 use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
@@ -106,6 +106,15 @@ enum NoteMenuAction {
     AddAbove(ObjectId),
     AddInline(ObjectId),
     Details(ObjectId),
+}
+
+/// 移动端页面行上的单次动作。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PageRowAction {
+    Switch,
+    Clone,
+    Rename,
+    Close,
 }
 
 impl DslDialogState {
@@ -421,8 +430,7 @@ fn draw_note_area(
         e.request_focus = false;
         let esc = ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
         // egui 的焦点不一定因点击空白自动释放；显式检测“点到了注释框外”。
-        let clicked_elsewhere =
-            ui.input(|i| i.pointer.any_click()) && !response.contains_pointer();
+        let clicked_elsewhere = ui.input(|i| i.pointer.any_click()) && !response.contains_pointer();
         if response.lost_focus() || esc || clicked_elsewhere {
             let text = std::mem::take(&mut e.buffer);
             *commit = Some((target, text));
@@ -645,7 +653,6 @@ impl Gmk3App {
             cjk_checked: false,
         }
     }
-
 
     // ------------------------------------------------------------------
     // 多视图标签页
@@ -1077,78 +1084,164 @@ impl Gmk3App {
         });
     }
 
+    /// 移动端「页面」sheet 中的单行标签控件。
+    fn draw_page_row(&self, ui: &mut egui::Ui, idx: usize) -> Option<PageRowAction> {
+        const ROW_H: f32 = 52.0;
+        let active = self.views.active == Some(idx);
+        let full_w = ui.available_width();
+        let (outer, _) = ui.allocate_exact_size(vec2(full_w, ROW_H), Sense::hover());
+        if !ui.is_rect_visible(outer) {
+            return None;
+        }
+        let row = outer.shrink2(vec2(6.0, 0.0));
+        let accent = crate::gmk3_app::components::ACCENT;
+        let close_rect = egui::Rect::from_center_size(
+            egui::pos2(row.right() - 16.0, row.center().y),
+            egui::vec2(28.0, 28.0),
+        );
+        let main_rect =
+            egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
+
+        let main_resp = ui.interact(
+            main_rect,
+            ui.scope_id().with(("page_main", idx)),
+            Sense::click(),
+        );
+        let close_resp = ui
+            .interact(
+                close_rect,
+                ui.scope_id().with(("page_close", idx)),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+
+        let painter = ui.painter();
+        if active {
+            painter.rect_filled(
+                row,
+                egui::CornerRadius::same(8),
+                accent.gamma_multiply(0.10),
+            );
+            painter.rect_filled(
+                egui::Rect::from_min_max(
+                    egui::pos2(row.left(), row.top() + 3.0),
+                    egui::pos2(row.left() + 4.0, row.bottom() - 3.0),
+                ),
+                egui::CornerRadius::same(2),
+                accent,
+            );
+        } else if main_resp.hovered() {
+            painter.rect_filled(
+                row,
+                egui::CornerRadius::same(8),
+                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
+            );
+        }
+
+        let strong = ui.visuals().strong_text_color();
+        let weak = ui.visuals().weak_text_color();
+        let name = self.view_display_name(idx);
+        let kind = self
+            .views
+            .views
+            .get(idx)
+            .map(|view| match view.kind {
+                ViewKind::Projective => Text::ViewProjective.text(self.lang),
+                ViewKind::Compact => Text::ViewCompact.text(self.lang),
+            })
+            .unwrap_or_default();
+        let text_left = row.left() + 12.0;
+        painter.text(
+            egui::pos2(text_left, row.center().y - 8.0),
+            egui::Align2::LEFT_CENTER,
+            name,
+            egui::FontId::proportional(13.5),
+            strong,
+        );
+        painter.text(
+            egui::pos2(text_left, row.center().y + 10.0),
+            egui::Align2::LEFT_CENTER,
+            kind,
+            egui::FontId::proportional(10.5),
+            weak,
+        );
+
+        if close_resp.hovered() {
+            painter.circle_filled(close_rect.center(), 12.0, accent.gamma_multiply(0.12));
+        }
+        painter.text(
+            close_rect.center(),
+            egui::Align2::CENTER_CENTER,
+            "×",
+            egui::FontId::proportional(17.0),
+            if close_resp.hovered() { accent } else { weak },
+        );
+
+        let mut action = if main_resp.clicked() {
+            Some(PageRowAction::Switch)
+        } else {
+            None
+        };
+        main_resp.context_menu(|ui| {
+            if ui.button(Text::Clone.text(self.lang)).clicked() {
+                action = Some(PageRowAction::Clone);
+                ui.close();
+            }
+            if ui.button(Text::Rename.text(self.lang)).clicked() {
+                action = Some(PageRowAction::Rename);
+                ui.close();
+            }
+            if ui.button(Text::Close.text(self.lang)).clicked() {
+                action = Some(PageRowAction::Close);
+                ui.close();
+            }
+        });
+        if close_resp.clicked() {
+            action = Some(PageRowAction::Close);
+        }
+        action
+    }
+
     /// 移动端「页面」sheet：标签列表与新建/管理入口。
     fn draw_pages_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
-        ui.label(
-            egui::RichText::new(Text::Pages.text(self.lang))
-                .size(15.0)
-                .strong(),
-        );
-        ui.separator();
-
-        let mut switch = None;
-        let mut clone = None;
-        let mut close = None;
-        let mut rename = None;
-        for idx in 0..self.views.views.len() {
-            let active = self.views.active == Some(idx);
-            ui.horizontal(|ui| {
-                let name = self.view_display_name(idx);
-                let resp = ui.selectable_label(active, name);
-                if resp.clicked() {
-                    switch = Some(idx);
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(Text::Pages.text(self.lang))
+                    .size(15.0)
+                    .strong(),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(Text::ViewCompact.text(self.lang)).clicked() {
+                    self.add_view(ViewKind::Compact);
                 }
-                resp.context_menu(|ui| {
-                    if ui.button(Text::Clone.text(self.lang)).clicked() {
-                        clone = Some(idx);
-                        ui.close();
-                    }
-                    if ui.button(Text::Rename.text(self.lang)).clicked() {
-                        rename = Some(idx);
-                        ui.close();
-                    }
-                    if ui.button(Text::Close.text(self.lang)).clicked() {
-                        close = Some(idx);
-                        ui.close();
-                    }
-                });
-                if ui
-                    .add(egui::Button::new("×").frame(false))
-                    .on_hover_text(Text::Close.text(self.lang))
-                    .clicked()
-                {
-                    close = Some(idx);
+                if ui.button(Text::ViewProjective.text(self.lang)).clicked() {
+                    self.add_view(ViewKind::Projective);
                 }
             });
-        }
-        ui.separator();
-        ui.horizontal_wrapped(|ui| {
-            if ui.button(Text::NewProjectiveView.text(self.lang)).clicked() {
-                switch = None;
-                self.add_view(ViewKind::Projective);
-            }
-            if ui.button(Text::NewCompactView.text(self.lang)).clicked() {
-                switch = None;
-                self.add_view(ViewKind::Compact);
-            }
         });
+        ui.separator();
 
-        if let Some(idx) = clone {
-            self.clone_view(idx);
+        let mut action: Option<(usize, PageRowAction)> = None;
+        for idx in 0..self.views.views.len() {
+            if let Some(a) = self.draw_page_row(ui, idx) {
+                action = Some((idx, a));
+            }
         }
-        if let Some(idx) = rename {
-            let current = self.views.views[idx]
-                .name
-                .clone()
-                .unwrap_or_else(|| self.view_display_name(idx));
-            self.view_rename = Some((idx, current));
-        }
-        if let Some(idx) = close {
-            self.close_view(idx);
-        }
-        if let Some(idx) = switch {
-            self.switch_view(idx);
+
+        if let Some((idx, action)) = action {
+            match action {
+                PageRowAction::Switch => self.switch_view(idx),
+                PageRowAction::Clone => self.clone_view(idx),
+                PageRowAction::Rename => {
+                    let current = self.views.views[idx]
+                        .name
+                        .clone()
+                        .unwrap_or_else(|| self.view_display_name(idx));
+                    self.view_rename = Some((idx, current));
+                }
+                PageRowAction::Close => self.close_view(idx),
+            }
         }
     }
 
@@ -1744,10 +1837,7 @@ impl Gmk3App {
 
         if flags.views_changed {
             self.store_active_view();
-            let include = self
-                .dsl_dialog
-                .as_ref()
-                .is_some_and(|d| d.include_views);
+            let include = self.dsl_dialog.as_ref().is_some_and(|d| d.include_views);
             let text = export_dsl(&self.monkey, &self.views, include);
             if let Some(dialog) = self.dsl_dialog.as_mut() {
                 dialog.text = text;
@@ -1888,13 +1978,43 @@ impl Gmk3App {
                         .range(1e-3..=1e6)
                         .show(ui);
                 });
-                ui.label(format!(
-                    "{} ({:.3}, {:.3}, {:.3})",
-                    Text::ViewNormal.text(lang),
-                    camera.normal[0],
-                    camera.normal[1],
-                    camera.normal[2]
-                ));
+                let roll = camera.roll();
+                let mut normal = camera.normal;
+                let mut roll_value = roll;
+                let mut normal_changed = false;
+                let mut roll_changed = false;
+                ui.horizontal(|ui| {
+                    ui.label(Text::ViewNormal.text(lang));
+                    normal_changed |= M3DragValue::new(&mut normal[0])
+                        .speed(0.005)
+                        .range(-2.0..=2.0)
+                        .show(ui)
+                        .changed();
+                    normal_changed |= M3DragValue::new(&mut normal[1])
+                        .speed(0.005)
+                        .range(-2.0..=2.0)
+                        .show(ui)
+                        .changed();
+                    normal_changed |= M3DragValue::new(&mut normal[2])
+                        .speed(0.005)
+                        .range(-2.0..=2.0)
+                        .show(ui)
+                        .changed();
+                });
+                ui.horizontal(|ui| {
+                    ui.label(Text::ViewRoll.text(lang));
+                    roll_changed |= M3DragValue::new(&mut roll_value)
+                        .speed(0.01)
+                        .range(-std::f64::consts::PI..=std::f64::consts::PI)
+                        .show(ui)
+                        .changed();
+                });
+                if normal_changed {
+                    camera.set_from_normal_and_roll(normal, roll);
+                }
+                if roll_changed {
+                    camera.set_roll(roll_value);
+                }
                 use crate::gmk3_app::components::chips;
                 if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
                     reset_orientation = true;
@@ -1953,7 +2073,10 @@ impl Gmk3App {
                         .speed(0.05)
                         .show(ui);
                 });
-                ui.label(i18n::invertible(lang, camera.proj_matrix.inverse().is_some()));
+                ui.label(i18n::invertible(
+                    lang,
+                    camera.proj_matrix.inverse().is_some(),
+                ));
             }
             if changed {
                 self.plotter.cancel_proj_anim();
@@ -2734,10 +2857,7 @@ impl Gmk3App {
         if preview.kind != crate::gmk3_app::actions::point::PointPreviewKind::Free {
             let delta = screen - pos;
             if delta.length() > 3.0 {
-                painter.line_segment(
-                    [pos, screen],
-                    Stroke::new(0.8, accent.gamma_multiply(0.30)),
-                );
+                painter.line_segment([pos, screen], Stroke::new(0.8, accent.gamma_multiply(0.30)));
             }
         }
 
@@ -2896,7 +3016,8 @@ impl Gmk3App {
             match self.plotter.view_mut() {
                 ViewProjection::Projective(cam) => cam.tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect),
                 ViewProjection::Compact(cam) => {
-                    cam.rotate_trackball_by_ndc_delta(dx_ndc, dy_ndc, aspect)
+                    // 屏幕拖动方向与半球法向的轨道旋转方向相反，视觉上才“跟着手走”。
+                    cam.rotate_trackball_by_ndc_delta(-dx_ndc * 0.2, -dy_ndc * 0.2, aspect)
                 }
             }
         }
@@ -2946,11 +3067,9 @@ impl Gmk3App {
                 } else {
                     self.plotter.cancel_proj_anim();
                     match self.plotter.view_mut() {
-                        ViewProjection::Projective(cam) => cam.rotate_by_ndc(
-                            shift_scroll as f64 * 0.002,
-                            focus_ndc,
-                            aspect,
-                        ),
+                        ViewProjection::Projective(cam) => {
+                            cam.rotate_by_ndc(shift_scroll as f64 * 0.002, focus_ndc, aspect)
+                        }
                         ViewProjection::Compact(cam) => {
                             cam.rotate_disk(shift_scroll as f64 * 0.002)
                         }
