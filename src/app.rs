@@ -986,11 +986,9 @@ impl Gmk3App {
         let active = self.views.active == Some(idx);
         let name = self.view_display_name(idx);
         let font = egui::FontId::proportional(12.5);
-        let galley = ui.painter().layout_no_wrap(
-            name.clone(),
-            font.clone(),
-            ui.visuals().text_color(),
-        );
+        let galley =
+            ui.painter()
+                .layout_no_wrap(name.clone(), font.clone(), ui.visuals().text_color());
         let width = (galley.size().x + 34.0).max(72.0);
         let (outer, _) = ui.allocate_exact_size(vec2(width, 28.0), Sense::hover());
         if !ui.is_rect_visible(outer) {
@@ -1002,32 +1000,36 @@ impl Gmk3App {
             egui::pos2(row.right() - 12.0, row.center().y),
             egui::vec2(20.0, 20.0),
         );
-        let main_rect = egui::Rect::from_min_max(
-            row.min,
-            egui::pos2(close_rect.left(), row.bottom()),
-        );
+        let main_rect =
+            egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
         let main_resp = ui.interact(
             main_rect,
             ui.scope_id().with(("desktop_tab", idx)),
             Sense::click(),
         );
-        let close_resp = ui.interact(
-            close_rect,
-            ui.scope_id().with(("desktop_tab_close", idx)),
-            Sense::click(),
-        ).on_hover_cursor(egui::CursorIcon::PointingHand);
+        let close_resp = ui
+            .interact(
+                close_rect,
+                ui.scope_id().with(("desktop_tab_close", idx)),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
 
         let painter = ui.painter();
         if active {
-            painter.rect_filled(row, egui::CornerRadius::same(7), accent.gamma_multiply(0.12));
             painter.rect_filled(
-                egui::Rect::from_min_max(
-                    egui::pos2(row.left() + 6.0, row.bottom() - 2.0),
-                    egui::pos2(row.right() - 6.0, row.bottom()),
-                ),
-                egui::CornerRadius::same(1),
-                accent,
+                row,
+                egui::CornerRadius::same(7),
+                accent.gamma_multiply(0.25),
             );
+            // painter.rect_filled(
+            //     egui::Rect::from_min_max(
+            //         egui::pos2(row.left() + 6.0, row.bottom() - 2.0),
+            //         egui::pos2(row.right() - 6.0, row.bottom()),
+            //     ),
+            //     egui::CornerRadius::same(1),
+            //     accent,
+            // );
         } else if main_resp.hovered() {
             painter.rect_filled(
                 row,
@@ -1042,7 +1044,11 @@ impl Gmk3App {
             egui::Align2::LEFT_CENTER,
             name,
             font,
-            if active { strong } else { ui.visuals().text_color() },
+            if active {
+                strong
+            } else {
+                ui.visuals().text_color()
+            },
         );
         if close_resp.hovered() {
             painter.circle_filled(close_rect.center(), 9.0, accent.gamma_multiply(0.12));
@@ -1195,16 +1201,16 @@ impl Gmk3App {
             painter.rect_filled(
                 row,
                 egui::CornerRadius::same(8),
-                accent.gamma_multiply(0.10),
+                accent.gamma_multiply(0.25),
             );
-            painter.rect_filled(
-                egui::Rect::from_min_max(
-                    egui::pos2(row.left(), row.top() + 3.0),
-                    egui::pos2(row.left() + 4.0, row.bottom() - 3.0),
-                ),
-                egui::CornerRadius::same(2),
-                accent,
-            );
+            // painter.rect_filled(
+            //     egui::Rect::from_min_max(
+            //         egui::pos2(row.left(), row.top() + 3.0),
+            //         egui::pos2(row.left() + 4.0, row.bottom() - 3.0),
+            //     ),
+            //     egui::CornerRadius::same(2),
+            //     accent,
+            // );
         } else if main_resp.hovered() {
             painter.rect_filled(
                 row,
