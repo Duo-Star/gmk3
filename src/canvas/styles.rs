@@ -197,8 +197,8 @@ impl CanvasColors {
     /// Gruvbox 夜间（更黑，仍保留一点暖调）。
     pub const GRUVBOX_DARK: Self = Self {
         background: [0.06, 0.055, 0.045],
-        grid_minor: [0.16, 0.15, 0.13, 1.0],
-        grid_major: [0.29, 0.27, 0.23, 1.0],
+        grid_minor: [0.12, 0.115, 0.105, 1.0],
+        grid_major: [0.22, 0.21, 0.19, 1.0],
         axis: [0.70, 0.66, 0.58, 1.0],
         tick_label: [0.75, 0.71, 0.62, 0.92],
         axis_name: [0.92, 0.87, 0.76, 0.96],

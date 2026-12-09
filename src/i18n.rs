@@ -307,6 +307,14 @@ pub const fn grid_mode(lang: Lang, mode: GridMode) -> &'static str {
 // 带参数的文案
 // ---------------------------------------------------------------------------
 
+/// 画布属性栏标题：`属性 - 画布 - 平面视图` / `Properties · Canvas · Plane view`。
+pub fn props_canvas_title(lang: Lang, kind: &str) -> String {
+    match lang {
+        Lang::Zh => format!("属性 - 画布 - {kind}"),
+        Lang::En => format!("Properties · Canvas · {kind}"),
+    }
+}
+
 /// 属性栏标题：`属性 - 点 A` / `Properties · Dot A`。
 pub fn props_title(lang: Lang, kind: &str, name: &str) -> String {
     match lang {

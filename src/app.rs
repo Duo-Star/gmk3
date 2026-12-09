@@ -981,6 +981,101 @@ impl Gmk3App {
         }
     }
 
+    /// 桌面端单个标签控件：名称 + 内嵌关闭键。
+    fn draw_desktop_tab(&self, ui: &mut egui::Ui, idx: usize) -> Option<PageRowAction> {
+        let active = self.views.active == Some(idx);
+        let name = self.view_display_name(idx);
+        let font = egui::FontId::proportional(12.5);
+        let galley = ui.painter().layout_no_wrap(
+            name.clone(),
+            font.clone(),
+            ui.visuals().text_color(),
+        );
+        let width = (galley.size().x + 34.0).max(72.0);
+        let (outer, _) = ui.allocate_exact_size(vec2(width, 28.0), Sense::hover());
+        if !ui.is_rect_visible(outer) {
+            return None;
+        }
+        let row = outer.shrink2(vec2(1.0, 1.0));
+        let accent = crate::gmk3_app::components::ACCENT;
+        let close_rect = egui::Rect::from_center_size(
+            egui::pos2(row.right() - 12.0, row.center().y),
+            egui::vec2(20.0, 20.0),
+        );
+        let main_rect = egui::Rect::from_min_max(
+            row.min,
+            egui::pos2(close_rect.left(), row.bottom()),
+        );
+        let main_resp = ui.interact(
+            main_rect,
+            ui.scope_id().with(("desktop_tab", idx)),
+            Sense::click(),
+        );
+        let close_resp = ui.interact(
+            close_rect,
+            ui.scope_id().with(("desktop_tab_close", idx)),
+            Sense::click(),
+        ).on_hover_cursor(egui::CursorIcon::PointingHand);
+
+        let painter = ui.painter();
+        if active {
+            painter.rect_filled(row, egui::CornerRadius::same(7), accent.gamma_multiply(0.12));
+            painter.rect_filled(
+                egui::Rect::from_min_max(
+                    egui::pos2(row.left() + 6.0, row.bottom() - 2.0),
+                    egui::pos2(row.right() - 6.0, row.bottom()),
+                ),
+                egui::CornerRadius::same(1),
+                accent,
+            );
+        } else if main_resp.hovered() {
+            painter.rect_filled(
+                row,
+                egui::CornerRadius::same(7),
+                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
+            );
+        }
+        let strong = ui.visuals().strong_text_color();
+        let weak = ui.visuals().weak_text_color();
+        painter.text(
+            egui::pos2(row.left() + 9.0, row.center().y),
+            egui::Align2::LEFT_CENTER,
+            name,
+            font,
+            if active { strong } else { ui.visuals().text_color() },
+        );
+        if close_resp.hovered() {
+            painter.circle_filled(close_rect.center(), 9.0, accent.gamma_multiply(0.12));
+        }
+        painter.text(
+            close_rect.center(),
+            egui::Align2::CENTER_CENTER,
+            "×",
+            egui::FontId::proportional(14.0),
+            if close_resp.hovered() { accent } else { weak },
+        );
+
+        let mut action = main_resp.clicked().then_some(PageRowAction::Switch);
+        main_resp.context_menu(|ui| {
+            if ui.button(Text::Clone.text(self.lang)).clicked() {
+                action = Some(PageRowAction::Clone);
+                ui.close();
+            }
+            if ui.button(Text::Rename.text(self.lang)).clicked() {
+                action = Some(PageRowAction::Rename);
+                ui.close();
+            }
+            if ui.button(Text::Close.text(self.lang)).clicked() {
+                action = Some(PageRowAction::Close);
+                ui.close();
+            }
+        });
+        if close_resp.clicked() {
+            action = Some(PageRowAction::Close);
+        }
+        action
+    }
+
     /// 桌面标签栏：切换 / 新建 / 克隆 / 重命名 / 关闭。
     fn draw_view_tabs(&mut self, ui: &mut egui::Ui) {
         let mut switch = None;
@@ -992,34 +1087,14 @@ impl Gmk3App {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 3.0;
             for idx in 0..self.views.views.len() {
-                let active = self.views.active == Some(idx);
-                let name = self.view_display_name(idx);
-                let resp = ui.selectable_label(active, name);
-                if resp.clicked() {
-                    switch = Some(idx);
+                if let Some(action) = self.draw_desktop_tab(ui, idx) {
+                    match action {
+                        PageRowAction::Switch => switch = Some(idx),
+                        PageRowAction::Clone => clone = Some(idx),
+                        PageRowAction::Rename => rename = Some(idx),
+                        PageRowAction::Close => close = Some(idx),
+                    }
                 }
-                resp.context_menu(|ui| {
-                    if ui.button(Text::Clone.text(self.lang)).clicked() {
-                        clone = Some(idx);
-                        ui.close();
-                    }
-                    if ui.button(Text::Rename.text(self.lang)).clicked() {
-                        rename = Some(idx);
-                        ui.close();
-                    }
-                    if ui.button(Text::Close.text(self.lang)).clicked() {
-                        close = Some(idx);
-                        ui.close();
-                    }
-                });
-                if ui
-                    .add(egui::Button::new("×").frame(false))
-                    .on_hover_text(Text::Close.text(self.lang))
-                    .clicked()
-                {
-                    close = Some(idx);
-                }
-                ui.separator();
             }
 
             let plus = ui.button("+");
@@ -1339,7 +1414,11 @@ impl Gmk3App {
                 .unwrap_or(Text::ObjectFallback.text(self.lang));
             ui.heading(i18n::props_title(self.lang, kind, &name));
         } else {
-            ui.heading(Text::PropsCanvas.text(self.lang));
+            let kind = match self.plotter.view() {
+                ViewProjection::Projective(_) => Text::ViewProjective.text(self.lang),
+                ViewProjection::Compact(_) => Text::ViewCompact.text(self.lang),
+            };
+            ui.heading(i18n::props_canvas_title(self.lang, kind));
         }
         ui.separator();
         // 英文文案更长、构造解释是整句：属性栏统一纵向滚动，避免溢出。
