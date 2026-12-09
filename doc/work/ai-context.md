@@ -21,13 +21,14 @@
 9. **注释是语句 trivia**：只有组首 `Stmt.notes` 持有 above/inline；文档尾在
    `Monkey::tail_note`。不要重新引入独立注释 ID / 注释锚点 / 多注释列表。
 
-## 当前状态（2026-12-05）
+## 当前状态（2026-12-09）
 
-- 278 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 291 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（76 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
-  `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、构造详情占位弹窗、点构造预览虚影。
+  `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、构造详情占位弹窗、点构造预览虚影、
+  多标签页（平面视图 / 压缩视图）与 `.gmk3` 视图分区。
 - 未做：直线/曲线标签绘制、图标美化、待定条精修、Markdown 文档面板、
   ghost 预览、undo、多选（设计上永久不做）。
 
@@ -40,6 +41,7 @@
 | 改 DSL 语法/诊断 | `src/monkey/gmk.rs`、`i18n.rs` |
 | 改注释 IR / 解析 / 导出 | `doc/comments.md`、`src/monkey/mod.rs`、`src/monkey/gmk.rs` |
 | 改注释显示/编辑/右键菜单 | `src/app.rs`、`gmk3_app/components/comment.rs` |
+| 改多视图/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/app.rs` |
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |

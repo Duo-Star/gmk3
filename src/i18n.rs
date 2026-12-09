@@ -43,6 +43,8 @@ texts! {
     // ---- 面板 / 分区标题 ----
     ActBar = ("操作栏", "Actions"),
     Docs = ("文档", "Docs"),
+    Pages = ("页面", "Pages"),
+    MenuSettings = ("设置", "Settings"),
     MenuFile = ("文件", "File"),
     MenuHelp = ("帮助", "Help"),
     MenuNew = ("新建", "New"),
@@ -56,7 +58,7 @@ texts! {
     SectionInteraction = ("交互", "Interaction"),
     ViewMatrix = ("视角矩阵", "View matrix"),
     SectionInfo = ("信息", "Info"),
-    PropsCanvas = ("属性 - 画布", "Properties · Canvas"),
+    PropsCanvas = ("属性 - 视图", "Properties · View"),
 
     // ---- 对象属性 ----
     Color = ("颜色", "Color"),
@@ -76,6 +78,21 @@ texts! {
     FrontView = ("前视视角", "Front view"),
     SideView = ("侧视视角", "Side view"),
     HalfHeight = ("半高：", "Half-height:"),
+    ViewSection = ("视图", "View"),
+    ViewProjective = ("平面视图", "Plane view"),
+    ViewCompact = ("压缩视图", "Compact view"),
+    ViewRadius = ("半径：", "Radius:"),
+    ViewNormal = ("半球法向：", "Hemisphere normal:"),
+    ResetOrientation = ("复位视野", "Reset view"),
+    ShowOldInfinity = ("显示旧无穷远线", "Show old infinity"),
+    NothingHere = ("这里没东西", "Nothing here"),
+    NewProjectiveView = ("新建平面视图", "New plane view"),
+    NewCompactView = ("新建压缩视图", "New compact view"),
+    Rename = ("重命名", "Rename"),
+    Clone = ("克隆标签页", "Clone tab"),
+    Close = ("关闭", "Close"),
+    ViewName = ("视图名称", "View name"),
+    ExportIncludeViews = ("包含视图标签", "Include view tabs"),
     GridOff = ("无网格", "No grid"),
     GridMajor = ("主要网格", "Major grid"),
     GridFull = ("主要和次要网格", "Major + minor grid"),
@@ -229,7 +246,7 @@ texts! {
     TabObjects = ("对象", "Objects"),
     TabAct = ("操作", "Actions"),
     TabProps = ("属性", "Props"),
-    TabDocs = ("文档", "Docs"),
+    TabPages = ("页面", "Pages"),
 
     // ---- 主题名 ----
     ThemeGruvboxNight = ("Gruvbox 夜间", "Gruvbox Night"),

@@ -1,5 +1,6 @@
 use crate::canvas::camera::{Mat3F64, ProjectiveCamera};
-use crate::canvas::plotter::{MAJOR_EVERY, grid_minor_step};
+use crate::canvas::plotter::{MAJOR_EVERY, grid_minor_step, grid_minor_step_compact};
+use crate::canvas::projection::{CompactCamera, ViewProjection, disk_ndc_radii};
 use crate::canvas::styles::CanvasColors;
 
 /// 字号（逻辑点 pt）
@@ -734,6 +735,37 @@ fn pick_closer_vertical_edge(
 
 /// 生成本帧全部画布文字标签（追加到 `out` 中，便于外层复用内存）
 pub fn collect_canvas_labels(
+    view: &ViewProjection,
+    show_axes: bool,
+    show_tick_labels: bool,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+    colors: &CanvasColors,
+    out: &mut Vec<CanvasLabel>,
+) {
+    match view {
+        ViewProjection::Projective(cam) => collect_canvas_labels_projective(
+            cam,
+            show_axes,
+            show_tick_labels,
+            viewport_px,
+            pixels_per_point,
+            colors,
+            out,
+        ),
+        ViewProjection::Compact(cam) => collect_canvas_labels_compact(
+            cam,
+            show_axes,
+            show_tick_labels,
+            viewport_px,
+            pixels_per_point,
+            colors,
+            out,
+        ),
+    }
+}
+
+pub fn collect_canvas_labels_projective(
     camera: &ProjectiveCamera,
     show_axes: bool,
     show_tick_labels: bool,
@@ -894,6 +926,212 @@ pub fn collect_canvas_labels(
     }
 }
 
+/// 压缩视图下沿弯曲坐标轴采集刻度与轴名标签。
+pub fn collect_canvas_labels_compact(
+    cam: &CompactCamera,
+    show_axes: bool,
+    show_tick_labels: bool,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+    colors: &CanvasColors,
+    out: &mut Vec<CanvasLabel>,
+) {
+    out.clear();
+    if !show_axes && !show_tick_labels {
+        return;
+    }
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let ppp = pixels_per_point.max(1e-3);
+    let w_pt = (w_px / ppp) as f64;
+    let h_pt = (h_px / ppp) as f64;
+    if w_pt < 24.0 || h_pt < 24.0 {
+        return;
+    }
+
+    let aspect = (w_px as f64) / (h_px as f64);
+    let minor_step = grid_minor_step_compact(cam, aspect, viewport_px);
+    let major_step = minor_step * (MAJOR_EVERY as f64);
+    let mut placed_rects: Vec<[f32; 4]> = Vec::with_capacity(48);
+
+    if show_axes {
+        let x_probe = cam.center[0] + 0.85 * cam.radius;
+        if let Some(ndc) = cam.world_hom_to_ndc([x_probe, 0.0, 1.0], aspect) {
+            if is_inside_compact_disk(ndc, aspect) {
+                try_push_label(
+                    CanvasLabel {
+                        pos_ndc: [ndc[0] as f32, ndc[1] as f32],
+                        offset_pt: [0.0, -8.0],
+                        anchor: LabelAnchor::BottomCenter,
+                        text: "X".to_owned(),
+                        color: colors.axis_name,
+                        alpha: 1.0,
+                        font_size_pt: AXIS_NAME_FONT_SIZE_PT,
+                        kind: LabelKind::AxisName,
+                    },
+                    w_pt as f32,
+                    h_pt as f32,
+                    &mut placed_rects,
+                    out,
+                );
+            }
+        }
+        let y_probe = cam.center[1] + 0.85 * cam.radius;
+        if let Some(ndc) = cam.world_hom_to_ndc([0.0, y_probe, 1.0], aspect) {
+            if is_inside_compact_disk(ndc, aspect) {
+                try_push_label(
+                    CanvasLabel {
+                        pos_ndc: [ndc[0] as f32, ndc[1] as f32],
+                        offset_pt: [8.0, 0.0],
+                        anchor: LabelAnchor::CenterLeft,
+                        text: "Y".to_owned(),
+                        color: colors.axis_name,
+                        alpha: 1.0,
+                        font_size_pt: AXIS_NAME_FONT_SIZE_PT,
+                        kind: LabelKind::AxisName,
+                    },
+                    w_pt as f32,
+                    h_pt as f32,
+                    &mut placed_rects,
+                    out,
+                );
+            }
+        }
+    }
+
+    if !show_tick_labels {
+        return;
+    }
+
+    let mut drew_zero = false;
+    let k0_x = (cam.center[0] / major_step).round() as i64;
+    if let Some(ndc0) = cam.world_hom_to_ndc([0.0, 0.0, 1.0], aspect) {
+        if is_inside_compact_disk(ndc0, aspect) {
+            drew_zero = try_push_label(
+                CanvasLabel {
+                    pos_ndc: [ndc0[0] as f32, ndc0[1] as f32],
+                    offset_pt: [0.0, 6.0],
+                    anchor: LabelAnchor::TopCenter,
+                    text: "0".to_owned(),
+                    color: colors.tick_label,
+                    alpha: 1.0,
+                    font_size_pt: TICK_FONT_SIZE_PT,
+                    kind: LabelKind::AxisTick,
+                },
+                w_pt as f32,
+                h_pt as f32,
+                &mut placed_rects,
+                out,
+            );
+        }
+    }
+
+    emit_compact_axis_ticks(
+        cam,
+        aspect,
+        w_pt,
+        h_pt,
+        major_step,
+        minor_step,
+        k0_x,
+        AxisKind::X,
+        false,
+        colors,
+        &mut placed_rects,
+        out,
+    );
+
+    let k0_y = (cam.center[1] / major_step).round() as i64;
+    emit_compact_axis_ticks(
+        cam,
+        aspect,
+        w_pt,
+        h_pt,
+        major_step,
+        minor_step,
+        k0_y,
+        AxisKind::Y,
+        drew_zero,
+        colors,
+        &mut placed_rects,
+        out,
+    );
+}
+
+fn is_inside_compact_disk(ndc: [f64; 2], aspect: f64) -> bool {
+    let [rx, ry] = disk_ndc_radii(aspect);
+    let u = ndc[0] / rx;
+    let v = ndc[1] / ry;
+    u * u + v * v < 0.96 * 0.96
+}
+
+#[allow(clippy::too_many_arguments)]
+fn emit_compact_axis_ticks(
+    cam: &CompactCamera,
+    aspect: f64,
+    w_pt: f64,
+    h_pt: f64,
+    major_step: f64,
+    minor_step: f64,
+    k_start: i64,
+    axis: AxisKind,
+    skip_zero: bool,
+    colors: &CanvasColors,
+    placed_rects: &mut Vec<[f32; 4]>,
+    out: &mut Vec<CanvasLabel>,
+) {
+    let (offset_pt, anchor) = match axis {
+        AxisKind::X => ([0.0, 6.0], LabelAnchor::TopCenter),
+        AxisKind::Y => ([-7.0, 0.0], LabelAnchor::CenterRight),
+    };
+
+    for dir in [0_i64, 1, -1] {
+        let mut prev_pt: Option<[f64; 2]> = None;
+        let max_steps = if dir == 0 { 1 } else { 64 };
+        for step_i in 0..max_steps {
+            let k = if dir == 0 {
+                k_start
+            } else {
+                k_start.saturating_add(dir * (step_i + 1))
+            };
+            if skip_zero && k == 0 {
+                continue;
+            }
+            let coord = (k as f64) * major_step;
+            let p = match axis {
+                AxisKind::X => [coord, 0.0, 1.0],
+                AxisKind::Y => [0.0, coord, 1.0],
+            };
+            let Some(ndc) = cam.world_hom_to_ndc(p, aspect) else {
+                continue;
+            };
+            if !is_inside_compact_disk(ndc, aspect) {
+                continue;
+            }
+            let pt = ndc_to_pt(ndc, w_pt, h_pt);
+            if let Some(prev) = prev_pt {
+                let d = ((pt[0] - prev[0]).powi(2) + (pt[1] - prev[1]).powi(2)).sqrt();
+                if d < 12.0 {
+                    break;
+                }
+            }
+            prev_pt = Some(pt);
+
+            let label = CanvasLabel {
+                pos_ndc: [ndc[0] as f32, ndc[1] as f32],
+                offset_pt,
+                anchor,
+                text: format_tick_value(k, major_step, minor_step),
+                color: colors.tick_label,
+                alpha: 1.0,
+                font_size_pt: TICK_FONT_SIZE_PT,
+                kind: LabelKind::AxisTick,
+            };
+            try_push_label(label, w_pt as f32, h_pt as f32, placed_rects, out);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -905,7 +1143,7 @@ mod tests {
         cam.half_height = 4.0;
 
         let mut labels = Vec::new();
-        collect_canvas_labels(&cam, true, true, [800.0, 600.0], 1.0, &CanvasColors::DARK, &mut labels);
+        collect_canvas_labels_projective(&cam, true, true, [800.0, 600.0], 1.0, &CanvasColors::DARK, &mut labels);
 
         assert!(!labels.is_empty());
         // 第二象限：所有 X 刻度均贴下边缘 (y_ndc = -1)，所有 Y 刻度均贴右边缘 (x_ndc = +1)
@@ -940,7 +1178,7 @@ mod tests {
     fn origin_view_draws_axes_names_and_single_zero() {
         let cam = ProjectiveCamera::default();
         let mut labels = Vec::new();
-        collect_canvas_labels(&cam, true, true, [800.0, 600.0], 1.0, &CanvasColors::DARK, &mut labels);
+        collect_canvas_labels_projective(&cam, true, true, [800.0, 600.0], 1.0, &CanvasColors::DARK, &mut labels);
 
         let zeros = labels.iter().filter(|l| l.text == "0").count();
         assert_eq!(zeros, 1);
@@ -964,7 +1202,7 @@ mod tests {
             m: [[1.0, 0.15, 0.0], [0.05, 1.0, 0.0], [0.35, 0.45, 1.0]],
         };
         let mut labels = Vec::new();
-        collect_canvas_labels(&cam, true, true, [1200.0, 900.0], 1.0, &CanvasColors::DARK, &mut labels);
+        collect_canvas_labels_projective(&cam, true, true, [1200.0, 900.0], 1.0, &CanvasColors::DARK, &mut labels);
 
         assert!(labels.len() < 128);
         assert!(labels.iter().all(|l| l.alpha > 0.0 && l.alpha <= 1.0));

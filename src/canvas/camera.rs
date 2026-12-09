@@ -386,11 +386,27 @@ pub struct CanvasUniforms {
     pub horizon_line_px: f32,
     /// 灭线光晕高斯宽度（px）
     pub horizon_glow_px: f32,
-    /// 显式填充：把 `horizon_abc` 顶到 16 字节对齐（WGSL vec4 对齐 16）
-    pub(crate) _pad0: [f32; 3],
+    /// 视图类型：0 = Projective（平面），1 = Compact（压缩圆盘）
+    pub view_kind: u32,
+    /// Compact：是否显示旧无穷远线（q_z = 0）
+    pub show_old_infinity: u32,
+    /// Compact：radius / minor_step
+    pub compact_radius_grid: f32,
     /// 归一化 NDC 灭线系数 `a·x + b·y + c = 0`（|(a,b)| = 1），w 未用
     pub horizon_abc: [f32; 4],
     pub horizon_color: [f32; 4],
+    /// Compact：xyz = e1, w = disk_rx (NDC)
+    pub compact_e1: [f32; 4],
+    /// Compact：xyz = e2, w = disk_ry (NDC)
+    pub compact_e2: [f32; 4],
+    /// Compact：xyz = normal, w = unused
+    pub compact_normal: [f32; 4],
+    /// Compact：xy = (center - snap) / minor_step, zw = unused
+    pub compact_grid_shift: [f32; 4],
+    /// Compact：旧无穷远线颜色
+    pub compact_old_inf_color: [f32; 4],
+    /// Compact：圆盘外部遮罩底色
+    pub compact_outer_bg: [f32; 4],
 }
 
 #[repr(C)]
@@ -411,6 +427,18 @@ pub struct ConicInstance {
     pub color: [f32; 4],
 }
 
+/// 压缩视图曲线实例（统一承载球面上的弯曲直线与圆锥曲线）：
+/// `f(q) = qᵀ Q_q q + l_q · q = 0`。
+#[repr(C)]
+#[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct CompactCurveInstance {
+    pub quad_abc: [f32; 3],
+    pub quad_def: [f32; 3],
+    pub linear_xyz: [f32; 3],
+    pub half_width_px: f32,
+    pub color: [f32; 4],
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct PointInstance {
@@ -426,10 +454,13 @@ pub struct PointInstance {
 #[derive(Clone)]
 pub struct PreparedDrawData {
     pub uniforms: CanvasUniforms,
-    /// 坐标轴顶点数（渲染器据此把直线缓冲拆成两段：坐标轴 → 圆锥曲线 → 用户直线 → 点）
+    /// 坐标轴顶点数（Projective：直线缓冲前段为坐标轴）
     pub axis_vertex_count: usize,
     pub line_vertices: Vec<LineVertex>,
     pub conic_instances: Vec<ConicInstance>,
+    /// Compact：前 `compact_axis_count` 条为坐标轴，其后为用户直线与圆锥曲线
+    pub compact_axis_count: usize,
+    pub compact_curve_instances: Vec<CompactCurveInstance>,
     pub point_instances: Vec<PointInstance>,
 }
 
@@ -442,7 +473,7 @@ mod tests {
     /// （WGSL vec4 对齐 16，Rust `[f32;4]` 对齐 4，偏移靠显式 padding 保证）。
     #[test]
     fn canvas_uniforms_layout_matches_wgsl() {
-        assert_eq!(size_of::<CanvasUniforms>(), 160);
+        assert_eq!(size_of::<CanvasUniforms>(), 256);
         assert_eq!(offset_of!(CanvasUniforms, viewport_px), 0);
         assert_eq!(offset_of!(CanvasUniforms, grid_mode), 8);
         assert_eq!(offset_of!(CanvasUniforms, grid_inv_col0), 16);
@@ -455,8 +486,17 @@ mod tests {
         assert_eq!(offset_of!(CanvasUniforms, show_horizon), 104);
         assert_eq!(offset_of!(CanvasUniforms, horizon_line_px), 108);
         assert_eq!(offset_of!(CanvasUniforms, horizon_glow_px), 112);
+        assert_eq!(offset_of!(CanvasUniforms, view_kind), 116);
+        assert_eq!(offset_of!(CanvasUniforms, show_old_infinity), 120);
+        assert_eq!(offset_of!(CanvasUniforms, compact_radius_grid), 124);
         assert_eq!(offset_of!(CanvasUniforms, horizon_abc), 128);
         assert_eq!(offset_of!(CanvasUniforms, horizon_color), 144);
+        assert_eq!(offset_of!(CanvasUniforms, compact_e1), 160);
+        assert_eq!(offset_of!(CanvasUniforms, compact_e2), 176);
+        assert_eq!(offset_of!(CanvasUniforms, compact_normal), 192);
+        assert_eq!(offset_of!(CanvasUniforms, compact_grid_shift), 208);
+        assert_eq!(offset_of!(CanvasUniforms, compact_old_inf_color), 224);
+        assert_eq!(offset_of!(CanvasUniforms, compact_outer_bg), 240);
     }
 
     #[test]

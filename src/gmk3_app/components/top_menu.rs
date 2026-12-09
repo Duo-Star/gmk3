@@ -4,6 +4,7 @@
 use eframe::egui::{self, Align2, Color32, FontId, Response, Sense, Ui, pos2, vec2};
 
 use super::colors::{palette, with_alpha};
+use crate::gmk3_app::theme::Theme;
 use crate::i18n::Text;
 use crate::lang::Lang;
 
@@ -19,10 +20,16 @@ pub enum TopMenuAction {
     Export,
     Examples,
     Github,
+    SetTheme(Theme),
+    SetLanguage(Lang),
 }
 
 /// 绘制顶栏菜单；返回被点击的动作。
-pub fn top_menu(ui: &mut Ui, lang: Lang) -> Option<TopMenuAction> {
+pub fn top_menu(
+    ui: &mut Ui,
+    lang: Lang,
+    theme: Theme,
+) -> Option<TopMenuAction> {
     let mut action = None;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
@@ -49,6 +56,24 @@ pub fn top_menu(ui: &mut Ui, lang: Lang) -> Option<TopMenuAction> {
                 *action = Some(TopMenuAction::Github);
                 close_all(ui);
             }
+        });
+        trigger(ui, Text::MenuSettings.text(lang), &mut action, |ui, action| {
+            for t in Theme::ALL {
+                let label = t.label(lang);
+                if row(ui, label).clicked() {
+                    *action = Some(TopMenuAction::SetTheme(t));
+                    close_all(ui);
+                }
+            }
+            ui.separator();
+            for l in Lang::ALL {
+                let label = l.label();
+                if row(ui, label).clicked() {
+                    *action = Some(TopMenuAction::SetLanguage(l));
+                    close_all(ui);
+                }
+            }
+            let _ = theme;
         });
     });
     action
@@ -141,8 +166,8 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let _ = top_menu(ui, Lang::Zh);
-                let _ = top_menu(ui, Lang::En);
+                let _ = top_menu(ui, Lang::Zh, Theme::GruvboxNight);
+                let _ = top_menu(ui, Lang::En, Theme::AtomNight);
             });
         });
         out.drop_without_applying_deltas();

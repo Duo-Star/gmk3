@@ -12,12 +12,17 @@ struct CanvasUniforms {
     show_horizon: u32,
     horizon_line_px: f32,
     horizon_glow_px: f32,
-    // 三个 f32 标量把 horizon_abc 顶到 16 对齐（勿用 vec3：WGSL vec3 对齐 16，会撑大结构）
-    _pad0a: f32,
-    _pad0b: f32,
-    _pad0c: f32,
+    view_kind: u32,
+    show_old_infinity: u32,
+    compact_radius_grid: f32,
     horizon_abc: vec4<f32>,
     horizon_color: vec4<f32>,
+    compact_e1: vec4<f32>,
+    compact_e2: vec4<f32>,
+    compact_normal: vec4<f32>,
+    compact_grid_shift: vec4<f32>,
+    compact_old_inf_color: vec4<f32>,
+    compact_outer_bg: vec4<f32>,
 };
 
 @group(0) @binding(0)
@@ -348,4 +353,238 @@ fn fs_point(in: PointVertexOut) -> @location(0) vec4<f32> {
         discard;
     }
     return vec4<f32>(in.color.rgb, in.color.a * a_total);
+}
+
+// ------------------------------------------------------------------
+// 4. 压缩视图：圆盘底图（逆映射网格 + 旧无穷远线 + 新圆盘边界）与曲线
+// ------------------------------------------------------------------
+fn eval_grid_from_w(w: vec3<f32>, dw_dx: vec3<f32>, dw_dy: vec3<f32>) -> vec4<f32> {
+    if (u.grid_mode == 0u) {
+        return vec4<f32>(0.0);
+    }
+    let wz = w.z;
+    let wz_safe = select(wz, select(1e-7, -1e-7, wz < 0.0), abs(wz) < 1e-7);
+    let uv = w.xy / wz_safe;
+
+    let inv_wz2 = 1.0 / max(wz * wz, 1e-12);
+    let du_dx = (wz * dw_dx.x - w.x * dw_dx.z) * inv_wz2;
+    let du_dy = (wz * dw_dy.x - w.x * dw_dy.z) * inv_wz2;
+    let dv_dx = (wz * dw_dx.y - w.y * dw_dx.z) * inv_wz2;
+    let dv_dy = (wz * dw_dy.y - w.y * dw_dy.z) * inv_wz2;
+
+    var uv_deriv = vec2<f32>(
+        length(vec2<f32>(du_dx, du_dy)),
+        length(vec2<f32>(dv_dx, dv_dy))
+    );
+
+    let grad_wz_px = length(vec2<f32>(dw_dx.z, dw_dy.z));
+    if (grad_wz_px > 1e-8 && abs(wz) < grad_wz_px) {
+        uv_deriv = max(uv_deriv, vec2<f32>(u.major_every));
+    }
+
+    var minor_a: f32 = 0.0;
+    if (u.grid_mode == 2u) {
+        let minor_cov = eval_grid_coverage(uv, uv_deriv, u.minor_line_px, 0.085);
+        minor_a = u.grid_minor_color.a * minor_cov;
+    }
+    let major_uv = uv / u.major_every;
+    let major_deriv = uv_deriv / u.major_every;
+    let major_cov = eval_grid_coverage(major_uv, major_deriv, u.major_line_px, 0.05);
+    let major_a = u.grid_major_color.a * major_cov;
+
+    let g_a = major_a + minor_a * (1.0 - major_a);
+    let g_rgb = (u.grid_major_color.rgb * major_a
+        + u.grid_minor_color.rgb * minor_a * (1.0 - major_a))
+        / max(g_a, 1e-6);
+    return vec4<f32>(g_rgb, g_a);
+}
+
+@fragment
+fn fs_compact_bg(in: GridVertexOut) -> @location(0) vec4<f32> {
+    let radii = max(vec2<f32>(u.compact_e1.w, u.compact_e2.w), vec2<f32>(1e-6));
+    let uv_disk = in.ndc / radii;
+    let r2 = dot(uv_disk, uv_disk);
+    let r = sqrt(r2);
+    let disk_px_rad = 0.5 * min(radii.x * u.viewport_px.x, radii.y * u.viewport_px.y);
+    let rim_dist_px = (r - 1.0) * disk_px_rad;
+
+    // 圆盘边界环 + 可选新无穷远光晕
+    var rim_a: f32 = 0.0;
+    let rim_core = 1.0 - smoothstep(0.0, 1.35, abs(rim_dist_px));
+    if (u.show_horizon == 1u) {
+        let g_w = max(u.horizon_glow_px * 0.75, 1.0);
+        let glow = exp(-(rim_dist_px * rim_dist_px) / (g_w * g_w));
+        rim_a = u.horizon_color.a * min(0.24 * glow + 0.85 * rim_core, 1.0);
+    } else {
+        rim_a = 0.35 * rim_core;
+    }
+    let rim_rgb = u.horizon_color.rgb;
+
+    // 圆盘外部遮罩底色（与边界环合成）
+    let out_mask = smoothstep(-0.75, 0.75, rim_dist_px);
+    var base_rgb = u.compact_outer_bg.rgb;
+    var base_a = out_mask;
+
+    if (r2 < 1.0) {
+        let s = sqrt(max(1.0 - r2, 1e-8));
+        let e1 = u.compact_e1.xyz;
+        let e2 = u.compact_e2.xyz;
+        let n = u.compact_normal.xyz;
+        let q = uv_disk.x * e1 + uv_disk.y * e2 + s * n;
+
+        let dq_du = e1 - (uv_disk.x / s) * n;
+        let dq_dv = e2 - (uv_disk.y / s) * n;
+        let du_dx_px = 2.0 / max(radii.x * u.viewport_px.x, 1.0);
+        let dv_dy_px = 2.0 / max(radii.y * u.viewport_px.y, 1.0);
+        let dq_dx = dq_du * du_dx_px;
+        let dq_dy = dq_dv * dv_dy_px;
+
+        // 1. 逆映射网格
+        let wz = -q.z;
+        let ax = u.compact_radius_grid;
+        let bx = u.compact_grid_shift.x;
+        let by = u.compact_grid_shift.y;
+        let w = vec3<f32>(ax * q.x + bx * wz, ax * q.y + by * wz, wz);
+        let dw_dx = vec3<f32>(ax * dq_dx.x - bx * dq_dx.z, ax * dq_dx.y - by * dq_dx.z, -dq_dx.z);
+        let dw_dy = vec3<f32>(ax * dq_dy.x - bx * dq_dy.z, ax * dq_dy.y - by * dq_dy.z, -dq_dy.z);
+        let g = eval_grid_from_w(w, dw_dx, dw_dy);
+
+        // 2. 旧无穷远线（q.z = 0，虚线样式以区分新圆盘边界）
+        var inf_a: f32 = 0.0;
+        if (u.show_old_infinity == 1u) {
+            let grad_qz = vec2<f32>(dq_dx.z, dq_dy.z);
+            let dist_inf_px = abs(q.z) / max(length(grad_qz), 1e-6);
+            let hw = max(u.horizon_line_px * 1.15, 0.75);
+            let line_cov = 1.0 - smoothstep(max(hw - 0.65, 0.0), hw + 0.65, dist_inf_px);
+            let dash = step(0.42, fract(atan2(q.y, q.x) * (20.0 / 6.2831853)));
+            inf_a = u.compact_old_inf_color.a * line_cov * dash;
+        }
+
+        // 在圆盘内，网格、旧灭线、外部抗锯齿合成
+        let inside_a = 1.0 - out_mask;
+        let grid_a = g.a * inside_a;
+        let old_inf_a = inf_a * inside_a * (1.0 - 0.15 * grid_a);
+
+        // 依次按 premultiplied-like 混合到 base
+        let c0_a = grid_a;
+        let c0_rgb = g.rgb;
+        let c1_a = old_inf_a + c0_a * (1.0 - old_inf_a);
+        let c1_rgb = select(
+            vec3<f32>(0.0),
+            (u.compact_old_inf_color.rgb * old_inf_a + c0_rgb * c0_a * (1.0 - old_inf_a)) / max(c1_a, 1e-6),
+            c1_a > 1e-5
+        );
+
+        base_a = out_mask + c1_a * (1.0 - out_mask);
+        base_rgb = select(
+            u.compact_outer_bg.rgb,
+            (u.compact_outer_bg.rgb * out_mask + c1_rgb * c1_a * (1.0 - out_mask)) / max(base_a, 1e-6),
+            base_a > 1e-5
+        );
+    }
+
+    let final_a = rim_a + base_a * (1.0 - rim_a);
+    if (final_a <= 0.001) {
+        discard;
+    }
+    let final_rgb = (rim_rgb * rim_a + base_rgb * base_a * (1.0 - rim_a)) / final_a;
+    return vec4<f32>(final_rgb, final_a);
+}
+
+struct CompactCurveInstanceIn {
+    @location(0) quad_abc: vec3<f32>,
+    @location(1) quad_def: vec3<f32>,
+    @location(2) linear_xyz: vec3<f32>,
+    @location(3) half_width_px: f32,
+    @location(4) color: vec4<f32>,
+};
+
+struct CompactCurveVertexOut {
+    @builtin(position) clip_pos: vec4<f32>,
+    @location(0) ndc: vec2<f32>,
+    @location(1) quad_abc: vec3<f32>,
+    @location(2) quad_def: vec3<f32>,
+    @location(3) linear_xyz: vec3<f32>,
+    @location(4) half_width_px: f32,
+    @location(5) color: vec4<f32>,
+};
+
+@vertex
+fn vs_compact_curve(@builtin(vertex_index) vid: u32, inst: CompactCurveInstanceIn) -> CompactCurveVertexOut {
+    var corners = array<vec2<f32>, 6>(
+        vec2<f32>(-1.0, -1.0),
+        vec2<f32>( 1.0, -1.0),
+        vec2<f32>( 1.0,  1.0),
+        vec2<f32>(-1.0, -1.0),
+        vec2<f32>( 1.0,  1.0),
+        vec2<f32>(-1.0,  1.0),
+    );
+    let radii = max(vec2<f32>(u.compact_e1.w, u.compact_e2.w), vec2<f32>(1e-6));
+    let pad_ndc = (inst.half_width_px + 2.0) * (2.0 / max(u.viewport_px, vec2<f32>(1.0)));
+    let ndc = corners[vid] * (radii + pad_ndc);
+
+    var out: CompactCurveVertexOut;
+    out.clip_pos = vec4<f32>(ndc, 0.0, 1.0);
+    out.ndc = ndc;
+    out.quad_abc = inst.quad_abc;
+    out.quad_def = inst.quad_def;
+    out.linear_xyz = inst.linear_xyz;
+    out.half_width_px = inst.half_width_px;
+    out.color = inst.color;
+    return out;
+}
+
+@fragment
+fn fs_compact_curve(in: CompactCurveVertexOut) -> @location(0) vec4<f32> {
+    let radii = max(vec2<f32>(u.compact_e1.w, u.compact_e2.w), vec2<f32>(1e-6));
+    let uv_disk = in.ndc / radii;
+    let r2 = dot(uv_disk, uv_disk);
+    if (r2 >= 1.0) {
+        discard;
+    }
+
+    let r = sqrt(r2);
+    let disk_px_rad = 0.5 * min(radii.x * u.viewport_px.x, radii.y * u.viewport_px.y);
+    let rim_fade = 1.0 - smoothstep(-1.0, 0.0, (r - 1.0) * disk_px_rad);
+
+    let s = sqrt(max(1.0 - r2, 1e-8));
+    let e1 = u.compact_e1.xyz;
+    let e2 = u.compact_e2.xyz;
+    let n = u.compact_normal.xyz;
+    let q = uv_disk.x * e1 + uv_disk.y * e2 + s * n;
+
+    let a = in.quad_abc.x;
+    let b = in.quad_abc.y;
+    let c = in.quad_abc.z;
+    let d = in.quad_def.x;
+    let e = in.quad_def.y;
+    let f = in.quad_def.z;
+
+    let q_quad = a * q.x * q.x + 2.0 * b * q.x * q.y + c * q.y * q.y
+        + 2.0 * d * q.x * q.z + 2.0 * e * q.y * q.z + f * q.z * q.z;
+    let val = q_quad + dot(in.linear_xyz, q);
+
+    let grad_q = vec3<f32>(
+        2.0 * (a * q.x + b * q.y + d * q.z),
+        2.0 * (b * q.x + c * q.y + e * q.z),
+        2.0 * (d * q.x + e * q.y + f * q.z)
+    ) + in.linear_xyz;
+
+    let dq_du = e1 - (uv_disk.x / s) * n;
+    let dq_dv = e2 - (uv_disk.y / s) * n;
+    let du_dx_px = 2.0 / max(radii.x * u.viewport_px.x, 1.0);
+    let dv_dy_px = 2.0 / max(radii.y * u.viewport_px.y, 1.0);
+
+    let grad_px = vec2<f32>(
+        dot(grad_q, dq_du) * du_dx_px,
+        dot(grad_q, dq_dv) * dv_dy_px
+    );
+    let dist_px = abs(val) / max(length(grad_px), 1e-6);
+
+    let hw = in.half_width_px;
+    let alpha = (1.0 - smoothstep(max(hw - 0.75, 0.0), hw + 0.75, dist_px)) * rim_fade;
+    if (alpha <= 0.001) {
+        discard;
+    }
+    return vec4<f32>(in.color.rgb, in.color.a * alpha);
 }

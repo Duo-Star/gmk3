@@ -19,13 +19,15 @@
 src/
 ├── main.rs                 桌面 / wasm 入口；启动示例
 ├── lib.rs                  库入口；导出 app/canvas/monkey/pakoo_forest/i18n/lang
-├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线
+├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线、标签页
+├── document.rs             Document/ViewSet：几何 + 多视图分区序列化
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
 ├── i18n.rs                 Text 文案宏表、动态文案、诊断渲染、方法短标签
 │
 ├── canvas/
 │   ├── camera.rs           Mat3F64、ProjectiveCamera、视角预设、旋转
+│   ├── projection.rs       ViewProjection/CompactCamera：平面/压缩视图正逆映射
 │   ├── plotter.rs          CPU 侧绘制缓冲、相机动画、网格步长
 │   ├── renderer.rs         wgpu 管线 / uniform / callback
 │   ├── shaders.wgsl        画布着色器（网格、轴、曲线、点、灭线）
@@ -194,7 +196,8 @@ Monkey::pick / pick_filtered
 | 新几何方法 | `monkey/method.rs` 追加 `MethodDef` + `eval` | 中英别名/解释、签名测试、布局覆盖测试 |
 | 新操作栏按钮/分组/顺序 | `gmk3_app/actions/layout.rs` | 跑 `layouts_are_valid` / `every_method_is_reachable` |
 | 新对象类型 | `GeoKind`/`GeoObject`、`pakoo_forest`、`solve`、telescope 图标 | 类型码、KindMask 位、名称/解释、测试 |
-| 新主题 | `gmk3_app/theme.rs` + `gruvbox.rs`/`CanvasColors` | 几何色板不动；下拉只在画布属性 |
+| 新视图类型 | `canvas/projection.rs`、`document.rs`、`app.rs` | 序列化、标签栏、拾取/标签、投影测试 |
+| 新主题 | `gmk3_app/theme.rs` + `gruvbox.rs`/`CanvasColors` | 几何色板不动；入口在顶栏设置 |
 | 新组件 | `gmk3_app/components/` | 主题色走 palette；无图片资源 |
 | 新文案 | `i18n.rs` 的 `texts!` 表 | 中英都要；EN 不得含汉字 |
 | 新语言 | `lang.rs` + `Text::text` 分支 | 文案表是全量穷尽匹配 |

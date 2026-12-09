@@ -1,5 +1,6 @@
 use crate::canvas::camera::{
-    CanvasUniforms, ConicInstance, LineVertex, PointInstance, PreparedDrawData,
+    CanvasUniforms, CompactCurveInstance, ConicInstance, LineVertex, PointInstance,
+    PreparedDrawData,
 };
 use crate::canvas::styles::CanvasColors;
 use eframe::egui_wgpu::{CallbackResources, CallbackTrait, ScreenDescriptor};
@@ -61,17 +62,23 @@ pub struct CanvasGpuResources {
     grid_pipeline: wgpu::RenderPipeline,
     line_pipeline: wgpu::RenderPipeline,
     conic_pipeline: wgpu::RenderPipeline,
+    compact_bg_pipeline: wgpu::RenderPipeline,
+    compact_curve_pipeline: wgpu::RenderPipeline,
     point_pipeline: wgpu::RenderPipeline,
 
     line_vbo: DynamicGpuBuffer,
     conic_ibo: DynamicGpuBuffer,
+    compact_curve_ibo: DynamicGpuBuffer,
     point_ibo: DynamicGpuBuffer,
 
+    is_compact: bool,
     show_grid: bool,
     show_horizon: bool,
     line_vertex_count: u32,
     axis_vertex_count: u32,
     conic_instance_count: u32,
+    compact_axis_count: u32,
+    compact_curve_instance_count: u32,
     point_instance_count: u32,
 }
 
@@ -96,9 +103,22 @@ impl CanvasGpuResources {
             show_horizon: 0,
             horizon_line_px: 0.8,
             horizon_glow_px: 16.0,
-            _pad0: [0.0, 0.0, 0.0],
+            view_kind: 0,
+            show_old_infinity: 0,
+            compact_radius_grid: 1.0,
             horizon_abc: [0.0, 0.0, 1.0, 0.0],
             horizon_color: CanvasColors::DARK.horizon,
+            compact_e1: [1.0, 0.0, 0.0, 1.0],
+            compact_e2: [0.0, 1.0, 0.0, 1.0],
+            compact_normal: [0.0, 0.0, -1.0, 0.0],
+            compact_grid_shift: [0.0; 4],
+            compact_old_inf_color: CanvasColors::DARK.horizon,
+            compact_outer_bg: [
+                CanvasColors::DARK.background[0],
+                CanvasColors::DARK.background[1],
+                CanvasColors::DARK.background[2],
+                1.0,
+            ],
         };
         let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("gmk3_canvas_uniforms"),
@@ -224,6 +244,58 @@ impl CanvasGpuResources {
             color_target.clone(),
         );
 
+        let compact_bg_pipeline = create_pipeline(
+            device,
+            "gmk3_compact_bg_pipeline",
+            &pipeline_layout,
+            &shader,
+            "vs_grid",
+            "fs_compact_bg",
+            &[],
+            color_target.clone(),
+        );
+
+        let compact_curve_pipeline = create_pipeline(
+            device,
+            "gmk3_compact_curve_pipeline",
+            &pipeline_layout,
+            &shader,
+            "vs_compact_curve",
+            "fs_compact_curve",
+            &[Some(wgpu::VertexBufferLayout {
+                array_stride: std::mem::size_of::<CompactCurveInstance>() as wgpu::BufferAddress,
+                step_mode: wgpu::VertexStepMode::Instance,
+                attributes: &[
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32x3,
+                        offset: 0,
+                        shader_location: 0,
+                    },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32x3,
+                        offset: 12,
+                        shader_location: 1,
+                    },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32x3,
+                        offset: 24,
+                        shader_location: 2,
+                    },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32,
+                        offset: 36,
+                        shader_location: 3,
+                    },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32x4,
+                        offset: 40,
+                        shader_location: 4,
+                    },
+                ],
+            })],
+            color_target.clone(),
+        );
+
         let point_pipeline = create_pipeline(
             device,
             "gmk3_point_pipeline",
@@ -271,6 +343,8 @@ impl CanvasGpuResources {
             grid_pipeline,
             line_pipeline,
             conic_pipeline,
+            compact_bg_pipeline,
+            compact_curve_pipeline,
             point_pipeline,
             line_vbo: DynamicGpuBuffer::new(
                 device,
@@ -284,17 +358,26 @@ impl CanvasGpuResources {
                 wgpu::BufferUsages::VERTEX,
                 1024,
             ),
+            compact_curve_ibo: DynamicGpuBuffer::new(
+                device,
+                "gmk3_compact_curve_ibo",
+                wgpu::BufferUsages::VERTEX,
+                2048,
+            ),
             point_ibo: DynamicGpuBuffer::new(
                 device,
                 "gmk3_point_ibo",
                 wgpu::BufferUsages::VERTEX,
                 1024,
             ),
+            is_compact: false,
             show_grid: true,
             show_horizon: false,
             line_vertex_count: 0,
             axis_vertex_count: 0,
             conic_instance_count: 0,
+            compact_axis_count: 0,
+            compact_curve_instance_count: 0,
             point_instance_count: 0,
         }
     }
@@ -365,6 +448,7 @@ impl CallbackTrait for CanvasCallback {
             bytemuck::bytes_of(&self.data.uniforms),
         );
 
+        res.is_compact = self.data.uniforms.view_kind == 1;
         res.show_grid = self.data.uniforms.grid_mode != 0;
         res.show_horizon = self.data.uniforms.show_horizon != 0;
         res.line_vertex_count = self.data.line_vertices.len() as u32;
@@ -380,6 +464,14 @@ impl CallbackTrait for CanvasCallback {
             device,
             queue,
             bytemuck::cast_slice(&self.data.conic_instances),
+        );
+
+        res.compact_axis_count = self.data.compact_axis_count as u32;
+        res.compact_curve_instance_count = self.data.compact_curve_instances.len() as u32;
+        res.compact_curve_ibo.write(
+            device,
+            queue,
+            bytemuck::cast_slice(&self.data.compact_curve_instances),
         );
 
         res.point_instance_count = self.data.point_instances.len() as u32;
@@ -402,38 +494,53 @@ impl CallbackTrait for CanvasCallback {
             return;
         };
 
-        // 0. 底图层：无限射影网格 + 灭线光晕（O(1) 全屏着色器）
-        if res.show_grid || res.show_horizon {
-            render_pass.set_pipeline(&res.grid_pipeline);
+        if res.is_compact {
+            // 0. 压缩视图圆盘底图（外部遮罩 + 逆映射网格 + 旧无穷远线 + 圆盘边界）
+            render_pass.set_pipeline(&res.compact_bg_pipeline);
             render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
             render_pass.draw(0..6, 0..1);
+
+            // 1. 坐标轴 + 圆锥曲线 + 用户直线（同管线实例化，按提交顺序绘制）
+            if res.compact_curve_instance_count > 0 {
+                render_pass.set_pipeline(&res.compact_curve_pipeline);
+                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, res.compact_curve_ibo.buffer.slice(..));
+                render_pass.draw(0..6, 0..res.compact_curve_instance_count);
+            }
+        } else {
+            // 0. 底图层：无限射影网格 + 灭线光晕（O(1) 全屏着色器）
+            if res.show_grid || res.show_horizon {
+                render_pass.set_pipeline(&res.grid_pipeline);
+                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
+                render_pass.draw(0..6, 0..1);
+            }
+
+            // 1. 世界坐标轴
+            if res.axis_vertex_count > 0 {
+                render_pass.set_pipeline(&res.line_pipeline);
+                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, res.line_vbo.buffer.slice(..));
+                render_pass.draw(0..res.axis_vertex_count, 0..1);
+            }
+
+            // 2. 圆锥曲线
+            if res.conic_instance_count > 0 {
+                render_pass.set_pipeline(&res.conic_pipeline);
+                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, res.conic_ibo.buffer.slice(..));
+                render_pass.draw(0..6, 0..res.conic_instance_count);
+            }
+
+            // 3. 用户直线
+            if res.line_vertex_count > res.axis_vertex_count {
+                render_pass.set_pipeline(&res.line_pipeline);
+                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, res.line_vbo.buffer.slice(..));
+                render_pass.draw(res.axis_vertex_count..res.line_vertex_count, 0..1);
+            }
         }
 
-        // 1. 世界坐标轴
-        if res.axis_vertex_count > 0 {
-            render_pass.set_pipeline(&res.line_pipeline);
-            render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-            render_pass.set_vertex_buffer(0, res.line_vbo.buffer.slice(..));
-            render_pass.draw(0..res.axis_vertex_count, 0..1);
-        }
-
-        // 2. 圆锥曲线
-        if res.conic_instance_count > 0 {
-            render_pass.set_pipeline(&res.conic_pipeline);
-            render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-            render_pass.set_vertex_buffer(0, res.conic_ibo.buffer.slice(..));
-            render_pass.draw(0..6, 0..res.conic_instance_count);
-        }
-
-        // 3. 用户直线
-        if res.line_vertex_count > res.axis_vertex_count {
-            render_pass.set_pipeline(&res.line_pipeline);
-            render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-            render_pass.set_vertex_buffer(0, res.line_vbo.buffer.slice(..));
-            render_pass.draw(res.axis_vertex_count..res.line_vertex_count, 0..1);
-        }
-
-        // 4. 点与骈点
+        // 4. 点与骈点（两种视图共用）
         if res.point_instance_count > 0 {
             render_pass.set_pipeline(&res.point_pipeline);
             render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);

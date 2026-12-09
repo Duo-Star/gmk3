@@ -12,6 +12,7 @@
 use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::{CanvasLabel, LabelAnchor, LabelKind};
 use crate::canvas::plotter::Plotter;
+use crate::canvas::projection::{CompactCamera, ViewProjection, disk_ndc_radii};
 use crate::canvas::styles::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
 use crate::monkey::method::ArgValue;
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
@@ -285,7 +286,7 @@ pub(crate) fn collect_labels(
         return;
     }
     let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
-    let (h, _) = plotter.camera().ndc_transforms(aspect);
+    let view_proj = plotter.view();
 
     for (i, stmt) in monkey.stmts().iter().enumerate() {
         let object = &monkey.solved[i].object;
@@ -296,13 +297,10 @@ pub(crate) fn collect_labels(
         let GeoObject::Dot(dot) = object else {
             continue; // 本轮仅点的名字标签
         };
-        let p = h.mul_vec(dot.to_3f64());
-        if p[2].abs() <= 1e-12 {
-            continue; // 无穷远点
-        }
-        let x = p[0] / p[2];
-        let y = p[1] / p[2];
-        if !x.is_finite() || !y.is_finite() || x.abs() > 1.05 || y.abs() > 1.05 {
+        let Some([x, y]) = view_proj.world_dot_to_ndc(dot, aspect) else {
+            continue;
+        };
+        if !x.is_finite() || !y.is_finite() || !ndc_in_view(view_proj, [x, y], aspect) {
             continue;
         }
         let dim = view.emphasis(stmt.id, crate::monkey::GeoKind::Dot) == Emphasis::Dimmed;
@@ -377,7 +375,11 @@ pub(crate) fn pick(
     let w = f64::from(viewport_pt[0]);
     let h = f64::from(viewport_pt[1]);
     let aspect = w / h;
-    let (h_mat, h_inv) = plotter.camera().ndc_transforms(aspect);
+    let view = plotter.view();
+    let (h_mat, h_inv) = match view {
+        ViewProjection::Projective(cam) => cam.ndc_transforms(aspect),
+        ViewProjection::Compact(_) => (Mat3F64::IDENTITY, Mat3F64::IDENTITY),
+    };
 
     let mut best: Option<(u8, f64, crate::monkey::ObjectId)> = None;
     for (i, stmt) in monkey.stmts().iter().enumerate() {
@@ -389,7 +391,13 @@ pub(crate) fn pick(
         if mask.is_some_and(|m| !m.contains(kind)) {
             continue;
         }
-        if let Some(d) = dist_to_object(o, &h_mat, &h_inv, w, h, pos_ndc) {
+        let d = match view {
+            ViewProjection::Projective(_) => dist_to_object(o, &h_mat, &h_inv, w, h, pos_ndc),
+            ViewProjection::Compact(cam) => {
+                dist_to_object_compact(o, cam, aspect, w, h, pos_ndc)
+            }
+        };
+        if let Some(d) = d {
             let norm = d / hit_radius(kind, &stmt.style);
             if norm > 1.0 {
                 continue;
@@ -401,6 +409,18 @@ pub(crate) fn pick(
         }
     }
     best.map(|(_, _, id)| id)
+}
+
+fn ndc_in_view(view: &ViewProjection, ndc: [f64; 2], aspect: f64) -> bool {
+    match view {
+        ViewProjection::Projective(_) => ndc[0].abs() <= 1.05 && ndc[1].abs() <= 1.05,
+        ViewProjection::Compact(_) => {
+            let [rx, ry] = disk_ndc_radii(aspect);
+            let u = ndc[0] / rx.max(1e-12);
+            let v = ndc[1] / ry.max(1e-12);
+            u * u + v * v <= 0.97 * 0.97
+        }
+    }
 }
 
 /// 点距离（像素）。投影到 NDC 无穷远（`w≈0`）的点不可选。
@@ -454,6 +474,105 @@ fn dist_to_conic(c: &Conic, h_inv: &Mat3F64, w: f64, h_px: f64, pos: [f64; 2]) -
         return None;
     }
     Some(val.abs() / den)
+}
+
+/// 压缩视图下各类型到鼠标的像素距离。
+fn dist_to_object_compact(
+    o: &GeoObject,
+    cam: &CompactCamera,
+    aspect: f64,
+    w: f64,
+    h_px: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    match o {
+        GeoObject::Dot(d) => dist_to_dot_compact(d, cam, aspect, w, h_px, pos),
+        GeoObject::Line(l) => dist_to_line_compact(l.to_3f64(), cam, aspect, w, h_px, pos),
+        GeoObject::Conic(c) => dist_to_conic_compact(c, cam, aspect, w, h_px, pos),
+        GeoObject::Ddot(dd) => min_opt(
+            dist_to_dot_compact(&dd.p(), cam, aspect, w, h_px, pos),
+            dist_to_dot_compact(&dd.q(), cam, aspect, w, h_px, pos),
+        ),
+        GeoObject::XLine(xl) => min_opt(
+            dist_to_line_compact(xl.lm().to_3f64(), cam, aspect, w, h_px, pos),
+            dist_to_line_compact(xl.ln().to_3f64(), cam, aspect, w, h_px, pos),
+        ),
+        GeoObject::DXLine(dxl) => {
+            let mut d = None;
+            for l in [
+                dxl.xlm().lm(),
+                dxl.xlm().ln(),
+                dxl.xln().lm(),
+                dxl.xln().ln(),
+            ] {
+                d = min_opt(
+                    d,
+                    dist_to_line_compact(l.to_3f64(), cam, aspect, w, h_px, pos),
+                );
+            }
+            d
+        }
+        GeoObject::Qdot(q) => {
+            let (d1, d2) = (q.ddot_1(), q.ddot_2());
+            let mut d = None;
+            for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
+                d = min_opt(d, dist_to_dot_compact(&p, cam, aspect, w, h_px, pos));
+            }
+            d
+        }
+    }
+}
+
+fn dist_to_dot_compact(
+    d: &Dot,
+    cam: &CompactCamera,
+    aspect: f64,
+    w: f64,
+    h_px: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    let [nx, ny] = cam.world_hom_to_ndc(d.to_3f64(), aspect)?;
+    let dx = (nx - pos[0]) * 0.5 * w;
+    let dy = (ny - pos[1]) * 0.5 * h_px;
+    Some((dx * dx + dy * dy).sqrt())
+}
+
+fn dist_to_line_compact(
+    l: [f64; 3],
+    cam: &CompactCamera,
+    aspect: f64,
+    w: f64,
+    h_px: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    let (p, dpdx, dpdy) =
+        cam.ndc_to_world_hom_with_deriv(pos, aspect, [w as f32, h_px as f32])?;
+    let val = l[0] * p[0] + l[1] * p[1] + l[2] * p[2];
+    let gx = l[0] * dpdx[0] + l[1] * dpdx[1] + l[2] * dpdx[2];
+    let gy = l[0] * dpdy[0] + l[1] * dpdy[1] + l[2] * dpdy[2];
+    let den = (gx * gx + gy * gy).sqrt();
+    (den > 1e-12).then_some(val.abs() / den)
+}
+
+fn dist_to_conic_compact(
+    c: &Conic,
+    cam: &CompactCamera,
+    aspect: f64,
+    w: f64,
+    h_px: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    let q = Mat3F64 {
+        m: c.try_to_3x3f64(1e-12)?,
+    };
+    let (p, dpdx, dpdy) =
+        cam.ndc_to_world_hom_with_deriv(pos, aspect, [w as f32, h_px as f32])?;
+    let qp = q.mul_vec(p);
+    let val = p[0] * qp[0] + p[1] * qp[1] + p[2] * qp[2];
+    let gx = 2.0 * (dpdx[0] * qp[0] + dpdx[1] * qp[1] + dpdx[2] * qp[2]);
+    let gy = 2.0 * (dpdy[0] * qp[0] + dpdy[1] * qp[1] + dpdy[2] * qp[2]);
+    let den = (gx * gx + gy * gy).sqrt();
+    (den > 1e-12).then_some(val.abs() / den)
 }
 
 /// 各类型到点击位置的距离（像素）；`None` = 不可选。
@@ -530,6 +649,65 @@ mod tests {
             Monkey::from_dsl(include_str!("../../examples/sample.gmk3")).expect("样例应解析成功");
         monkey.solve();
         monkey
+    }
+
+    #[test]
+    fn compact_view_pick_and_labels_use_projection() {
+        use crate::canvas::projection::{ViewData, ViewKind};
+
+        let mut m = Monkey::from_dsl(
+            "a: d_xy_f_f 1 1\nb: d_xy_f_f 2 0\nl: l_join_d_d a b\nc: c_circle_cp_d_d a b\n",
+        )
+        .expect("解析成功");
+        m.solve();
+        let mut plotter = Plotter::new();
+        let mut vd = ViewData::default_for(ViewKind::Compact);
+        vd.normal = [0.0, 0.35, -0.94];
+        plotter.load_view(&vd);
+
+        let a = m.id_of("a").unwrap();
+        let dot = crate::pakoo_forest::geo::Dot::from_affine_f64(1.0, 1.0);
+        let ndc = plotter.world_dot_to_ndc(&dot, 4.0 / 3.0).unwrap();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc), Some(a));
+
+        // 线 shader / 拾取使用同一投影：线上非端点处应能选中直线。
+        let mid = crate::pakoo_forest::geo::Dot::from_affine_f64(1.5, 0.5);
+        let ndc = plotter.world_dot_to_ndc(&mid, 4.0 / 3.0).unwrap();
+        let l = m.id_of("l").unwrap();
+        assert_eq!(
+            m.pick_filtered(
+                &plotter,
+                [800.0, 600.0],
+                ndc,
+                crate::monkey::view::KindMask::of(crate::monkey::GeoKind::Line),
+            ),
+            Some(l)
+        );
+
+        // 圆：(x-1)^2 + (y-1)^2 = 1；取非已有点的曲线上点测试圆锥曲线拾取。
+        let c = m.id_of("c").unwrap();
+        let on_circle =
+            crate::pakoo_forest::geo::Dot::from_affine_f64(1.0, 1.0 + 2.0_f64.sqrt());
+        let ndc = plotter.world_dot_to_ndc(&on_circle, 4.0 / 3.0).unwrap();
+        assert_eq!(
+            m.pick_filtered(
+                &plotter,
+                [800.0, 600.0],
+                ndc,
+                crate::monkey::view::KindMask::of(crate::monkey::GeoKind::Conic),
+            ),
+            Some(c)
+        );
+
+        let mut labels = Vec::new();
+        m.collect_labels(
+            &plotter,
+            [800.0, 600.0],
+            true,
+            &crate::monkey::view::ViewState::default(),
+            &mut labels,
+        );
+        assert!(labels.iter().any(|l| l.text == "a"), "压缩视图集合点标签");
     }
 
     #[test]
@@ -971,11 +1149,11 @@ mod tests {
         let mut plotter = Plotter::new();
         // 沿 y 方向倾斜，使 y 方向无穷远点进入画面（测试用独立矩阵，
         // 不依赖「前视视角」预设的具体强度）
-        plotter.camera_mut().proj_matrix = Mat3F64 {
+        plotter.projective_camera_mut().unwrap().proj_matrix = Mat3F64 {
             m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.6, 1.0]],
         };
         let aspect = 800.0 / 600.0;
-        let (h, _) = plotter.camera().ndc_transforms(aspect);
+        let (h, _) = plotter.projective_camera().unwrap().ndc_transforms(aspect);
         let inf_id = m.id_of("inf").unwrap();
         let GeoObject::Dot(d) = m.value_of(inf_id).unwrap() else {
             panic!("inf 应为点");
@@ -1047,9 +1225,9 @@ mod tests {
 
         // 相机对准样例区域，在 tl 的 NDC 影像上点击 → 命中 tl
         let mut plotter = Plotter::new();
-        plotter.camera_mut().center = [4.0, 2.0];
+        plotter.projective_camera_mut().unwrap().center = [4.0, 2.0];
         let aspect = 800.0 / 600.0;
-        let (_, h_inv) = plotter.camera().ndc_transforms(aspect);
+        let (_, h_inv) = plotter.projective_camera().unwrap().ndc_transforms(aspect);
         let GeoObject::Line(l) = *m.value_of(tl_id).unwrap() else {
             panic!("tl 应为直线");
         };

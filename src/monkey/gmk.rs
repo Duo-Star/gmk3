@@ -79,11 +79,107 @@ pub struct Diagnostic {
     pub kind: DiagKind,
 }
 
+/// 按 `[geometry]` / `[views]` 分区拆分源码。
+///
+/// - 默认起始分区为 `Geometry`（兼容无分区头的旧 `.gmk3` 文件）；
+/// - `geometry_text` 与原文本逐行对齐（非几何行置空），因此诊断行号与原文件严格一致；
+/// - `/* ... */` 块注释内部的 `[geometry]` / `[views]` 不会触发分区切换。
+pub struct SectionSplit {
+    pub geometry_text: String,
+    pub views_lines: Vec<(usize, String)>,
+    pub has_views_section: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Section {
+    Geometry,
+    Views,
+}
+
+fn strip_line_for_section_header(line: &str, in_block: &mut bool) -> Option<Section> {
+    let chars: Vec<char> = line.chars().collect();
+    let mut i = 0;
+    let mut out = String::new();
+    while i < chars.len() {
+        if *in_block {
+            if chars[i] == '*' && chars.get(i + 1) == Some(&'/') {
+                *in_block = false;
+                i += 2;
+            } else {
+                i += 1;
+            }
+            continue;
+        }
+        if chars[i] == '/' && chars.get(i + 1) == Some(&'/') {
+            break;
+        }
+        if chars[i] == '/' && chars.get(i + 1) == Some(&'*') {
+            *in_block = true;
+            i += 2;
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    if *in_block {
+        return None;
+    }
+    match out.trim() {
+        "[geometry]" => Some(Section::Geometry),
+        "[views]" => Some(Section::Views),
+        _ => None,
+    }
+}
+
+pub fn split_sections(text: &str) -> SectionSplit {
+    let mut section = Section::Geometry;
+    let mut in_block = false;
+    let mut geo_lines: Vec<&str> = Vec::new();
+    let mut views_lines: Vec<(usize, String)> = Vec::new();
+    let mut has_views_section = false;
+
+    for (idx, raw) in text.split('\n').enumerate() {
+        let line = raw.trim_end_matches('\r');
+        match section {
+            Section::Geometry => {
+                if let Some(next) = strip_line_for_section_header(line, &mut in_block) {
+                    section = next;
+                    if next == Section::Views {
+                        has_views_section = true;
+                    }
+                    geo_lines.push("");
+                } else {
+                    geo_lines.push(line);
+                }
+            }
+            Section::Views => {
+                let mut dummy_block = false;
+                if let Some(next) = strip_line_for_section_header(line, &mut dummy_block) {
+                    section = next;
+                    if next == Section::Views {
+                        has_views_section = true;
+                    }
+                } else {
+                    views_lines.push((idx + 1, line.to_owned()));
+                }
+                geo_lines.push("");
+            }
+        }
+    }
+
+    SectionSplit {
+        geometry_text: geo_lines.join("\n"),
+        views_lines,
+        has_views_section,
+    }
+}
+
 /// 解析失败时返回全部诊断（不遇错即停，一次给出所有问题，便于 AI 生成文件修复）。
 pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
+    let split = split_sections(text);
     let mut program = Monkey::new();
     let mut diags: Vec<Diagnostic> = Vec::new();
-    let scanned = scan_source(text);
+    let scanned = scan_source(&split.geometry_text);
     diags.extend(scanned.diags);
 
     // 源行 → 构造组下标（用于把行末注释挂回对应语句组）。
@@ -1072,5 +1168,21 @@ q1 q2: d_d_ins_c_l c f // pair
     fn default_attrs_not_emitted() {
         let text = emit(&parse("a: d_xy_f_f 1 1\nb: l_join_d_d a a\n").unwrap());
         assert!(!text.contains(" # "), "全默认属性不应输出：{text}");
+    }
+
+    #[test]
+    fn split_sections_preserves_geometry_lines_and_ignores_views() {
+        let src = "// gmk3 0.0.5\n\n[geometry]\na: d_xy_f_f 1 2\n/*\n[views]\n*/\nb: d_xy_f_f 3 4\n\n[views]\n// view comment\nactive 0\nview mode=projective\n";
+        let split = split_sections(src);
+        assert!(split.has_views_section);
+        assert_eq!(split.views_lines.len(), 4);
+        let m = parse(src).expect("带 [views] 分区应能解析几何");
+        assert_eq!(m.stmts().len(), 2);
+        assert!(m.tail_note().is_none(), "[views] 内注释不应进入 tail_note");
+
+        // 诊断行号与原文件行号一致
+        let bad = "// gmk3 0.0.5\n\n[views]\nactive 0\n\n[geometry]\nbad_line\n";
+        let err = parse(bad).unwrap_err();
+        assert_eq!(err[0].line, 7);
     }
 }

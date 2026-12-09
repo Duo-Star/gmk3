@@ -3,6 +3,8 @@
 use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::CanvasLabel;
 use crate::canvas::plotter::{GridMode, Plotter};
+use crate::canvas::projection::{ViewData, ViewKind, ViewProjection, ViewSet};
+use crate::document::{Document, export_dsl};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::gmk3_app::actions::ActionManager;
 use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
@@ -64,6 +66,8 @@ enum DslDialogKind {
 struct DslDialogState {
     kind: DslDialogKind,
     text: String,
+    /// 导出时是否包含 `[views]` 分区。
+    include_views: bool,
     /// 结构化诊断：绘制时按当前语言渲染，切换语言即时生效。
     error: Option<Vec<Diagnostic>>,
     /// 语法高亮缓存（名字 → 颜色，由当前文本的解析结果生成）
@@ -109,6 +113,7 @@ impl DslDialogState {
         Self {
             kind,
             text,
+            include_views: false,
             error,
             highlight: Default::default(),
         }
@@ -249,6 +254,7 @@ struct DialogFlags {
     copy: bool,
     paste: bool,
     confirm: bool,
+    views_changed: bool,
 }
 
 /// 导入 / 导出对话框的内容（Modal 与 BottomSheet 共用）。
@@ -270,6 +276,19 @@ fn dsl_dialog_content(
     } else {
         Text::ExportHint.text(lang)
     });
+    if !is_import {
+        let mut include = dialog.include_views;
+        if crate::gmk3_app::components::checkbox::checkbox(
+            ui,
+            &mut include,
+            Text::ExportIncludeViews.text(lang),
+        )
+        .changed()
+        {
+            dialog.include_views = include;
+            flags.views_changed = true;
+        }
+    }
     dialog.highlight.sync(&dialog.text);
     egui::ScrollArea::vertical()
         .max_height(editor_h.max(80.0))
@@ -457,13 +476,7 @@ fn dot_to_canvas_pos(
     aspect: f64,
     dot: &Dot,
 ) -> Option<egui::Pos2> {
-    let (h, _) = plotter.camera().ndc_transforms(aspect);
-    let p = h.mul_vec(dot.to_3f64());
-    if p[2].abs() <= 1e-12 {
-        return None;
-    }
-    let x = p[0] / p[2];
-    let y = p[1] / p[2];
+    let [x, y] = plotter.view().world_dot_to_ndc(dot, aspect)?;
     if !x.is_finite() || !y.is_finite() {
         return None;
     }
@@ -498,6 +511,12 @@ pub struct Gmk3App {
     pub plotter: Plotter,
     /// 中间表示（Monkey）：几何构造的单一事实源（每帧解算并绘制）
     monkey: Monkey,
+    /// 标签页视图数据（纯数据；只有活动页装入 Plotter）
+    views: ViewSet,
+    /// 当前 Plotter 装载的视图下标。
+    loaded_view: Option<usize>,
+    /// 标签页重命名弹窗：(视图下标, 输入缓冲)。
+    view_rename: Option<(usize, String)>,
     /// 操作管理器：唯一选中 + 构造状态机（选中不属于几何 IR）
     actions: ActionManager,
     /// 「加载示例」选择弹窗
@@ -589,6 +608,9 @@ impl Gmk3App {
         Self {
             plotter: Plotter::new(),
             monkey,
+            views: ViewSet::single_default(),
+            loaded_view: Some(0),
+            view_rename: None,
             actions: ActionManager::new(),
             examples_picker: false,
             start_time: Instant::now(),
@@ -622,6 +644,92 @@ impl Gmk3App {
             #[cfg(target_os = "android")]
             cjk_checked: false,
         }
+    }
+
+
+    // ------------------------------------------------------------------
+    // 多视图标签页
+    // ------------------------------------------------------------------
+
+    /// 把当前 Plotter 的相机/显示状态写回活动 ViewData。
+    fn store_active_view(&mut self) {
+        if let Some(idx) = self.loaded_view {
+            if self.views.active == Some(idx) {
+                if let Some(view) = self.views.views.get_mut(idx) {
+                    self.plotter.save_view(view);
+                }
+            }
+        }
+    }
+
+    /// 把当前活动 ViewData 装入 Plotter。
+    fn load_active_view(&mut self) {
+        self.loaded_view = self.views.active;
+        if let Some(idx) = self.loaded_view {
+            if let Some(view) = self.views.views.get(idx) {
+                let view = view.clone();
+                self.plotter.load_view(&view);
+            }
+        }
+    }
+
+    fn switch_view(&mut self, idx: usize) {
+        if idx >= self.views.views.len() || self.views.active == Some(idx) {
+            return;
+        }
+        self.store_active_view();
+        self.flush_comment_edit();
+        self.drag = None;
+        self.views.active = Some(idx);
+        self.load_active_view();
+    }
+
+    fn add_view(&mut self, kind: ViewKind) {
+        self.store_active_view();
+        self.flush_comment_edit();
+        self.drag = None;
+        self.views.add(ViewData::default_for(kind));
+        self.load_active_view();
+    }
+
+    fn clone_view(&mut self, idx: usize) {
+        self.store_active_view();
+        self.flush_comment_edit();
+        self.drag = None;
+        if self.views.clone_at(idx).is_some() {
+            self.load_active_view();
+        }
+    }
+
+    fn close_view(&mut self, idx: usize) {
+        self.store_active_view();
+        self.flush_comment_edit();
+        self.drag = None;
+        if self.views.close_at(idx) {
+            self.load_active_view();
+        }
+    }
+
+    fn rename_view(&mut self, idx: usize, name: &str) {
+        let name = name.replace(['\n', '\r'], " ");
+        let name = name.trim();
+        if let Some(view) = self.views.views.get_mut(idx) {
+            view.name = (!name.is_empty()).then(|| name.to_owned());
+        }
+    }
+
+    fn view_display_name(&self, idx: usize) -> String {
+        let Some(view) = self.views.views.get(idx) else {
+            return String::new();
+        };
+        if let Some(name) = view.name.as_deref().filter(|s| !s.is_empty()) {
+            return name.to_owned();
+        }
+        let kind = match view.kind {
+            ViewKind::Projective => Text::ViewProjective.text(self.lang),
+            ViewKind::Compact => Text::ViewCompact.text(self.lang),
+        };
+        format!("{kind} {}", idx + 1)
     }
 
     /// 每帧推进一次时间（暂停则冻结），帧内各处共用 `self.time_sec`。
@@ -665,12 +773,7 @@ impl Gmk3App {
 
     /// NDC → 世界仿射坐标（`h_inv` 变换）。
     fn world_of(&self, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
-        let (_, h_inv) = self.plotter.camera().ndc_transforms(aspect);
-        let w = h_inv.mul_vec([ndc[0], ndc[1], 1.0]);
-        if w[2].abs() <= 1e-12 {
-            return None;
-        }
-        Some((w[0] / w[2], w[1] / w[2]))
+        self.plotter.ndc_to_world_affine(ndc, aspect)
     }
 
     /// 尝试在 `ndc` 处开始拖拽对象；命中可拖点则进入拖拽模式并返回 `true`。
@@ -785,13 +888,13 @@ impl Gmk3App {
                     .color(ui.visuals().weak_text_color()),
             );
             ui.add_space(8.0);
-            if let Some(action) = top_menu::top_menu(ui, self.lang) {
-                self.handle_top_menu(action);
+            if let Some(action) = top_menu::top_menu(ui, self.lang, self.theme) {
+                self.handle_top_menu(ui.ctx(), action);
             }
         });
     }
 
-    fn handle_top_menu(&mut self, action: TopMenuAction) {
+    fn handle_top_menu(&mut self, ctx: &egui::Context, action: TopMenuAction) {
         match action {
             TopMenuAction::New => self.new_document(),
             TopMenuAction::Import => self.open_import_dialog(),
@@ -806,6 +909,8 @@ impl Gmk3App {
                     eprintln!("打开 GitHub 失败: {e}");
                 }
             }
+            TopMenuAction::SetTheme(theme) => self.set_theme(ctx, theme),
+            TopMenuAction::SetLanguage(lang) => self.lang = lang,
         }
     }
 
@@ -814,6 +919,8 @@ impl Gmk3App {
             self.actions.cancel(&mut self.monkey);
         }
         self.monkey = Monkey::new();
+        self.views = ViewSet::single_default();
+        self.load_active_view();
         self.actions.reset();
         self.drag = None;
         self.delete_confirm = None;
@@ -830,11 +937,12 @@ impl Gmk3App {
     }
 
     fn open_export_dialog(&mut self) {
-        self.dsl_dialog = Some(DslDialogState::new(
-            DslDialogKind::Export,
-            self.monkey.export_dsl(),
-            None,
-        ));
+        self.store_active_view();
+        let include_views = !self.views.views.is_empty();
+        let text = export_dsl(&self.monkey, &self.views, include_views);
+        let mut dialog = DslDialogState::new(DslDialogKind::Export, text, None);
+        dialog.include_views = include_views;
+        self.dsl_dialog = Some(dialog);
     }
 
     fn load_example(&mut self, index: usize) {
@@ -844,9 +952,11 @@ impl Gmk3App {
         if self.actions.is_busy() {
             self.actions.cancel(&mut self.monkey);
         }
-        match Monkey::from_dsl(text) {
-            Ok(m) => {
-                self.monkey = m;
+        match Document::from_dsl(text) {
+            Ok(doc) => {
+                self.monkey = doc.monkey;
+                self.views = doc.views;
+                self.load_active_view();
                 self.actions.reset();
                 self.drag = None;
                 self.delete_confirm = None;
@@ -864,8 +974,252 @@ impl Gmk3App {
         }
     }
 
+    /// 桌面标签栏：切换 / 新建 / 克隆 / 重命名 / 关闭。
+    fn draw_view_tabs(&mut self, ui: &mut egui::Ui) {
+        let mut switch = None;
+        let mut clone = None;
+        let mut close = None;
+        let mut rename = None;
+        let mut add = None;
+
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 3.0;
+            for idx in 0..self.views.views.len() {
+                let active = self.views.active == Some(idx);
+                let name = self.view_display_name(idx);
+                let resp = ui.selectable_label(active, name);
+                if resp.clicked() {
+                    switch = Some(idx);
+                }
+                resp.context_menu(|ui| {
+                    if ui.button(Text::Clone.text(self.lang)).clicked() {
+                        clone = Some(idx);
+                        ui.close();
+                    }
+                    if ui.button(Text::Rename.text(self.lang)).clicked() {
+                        rename = Some(idx);
+                        ui.close();
+                    }
+                    if ui.button(Text::Close.text(self.lang)).clicked() {
+                        close = Some(idx);
+                        ui.close();
+                    }
+                });
+                if ui
+                    .add(egui::Button::new("×").frame(false))
+                    .on_hover_text(Text::Close.text(self.lang))
+                    .clicked()
+                {
+                    close = Some(idx);
+                }
+                ui.separator();
+            }
+
+            let plus = ui.button("+");
+            egui::Popup::menu(&plus).show(|ui| {
+                if ui.button(Text::NewProjectiveView.text(self.lang)).clicked() {
+                    add = Some(ViewKind::Projective);
+                    ui.close();
+                }
+                if ui.button(Text::NewCompactView.text(self.lang)).clicked() {
+                    add = Some(ViewKind::Compact);
+                    ui.close();
+                }
+            });
+        });
+
+        if let Some(idx) = clone {
+            self.clone_view(idx);
+        }
+        if let Some(idx) = rename {
+            let current = self.views.views[idx]
+                .name
+                .clone()
+                .unwrap_or_else(|| self.view_display_name(idx));
+            self.view_rename = Some((idx, current));
+        }
+        if let Some(idx) = close {
+            self.close_view(idx);
+        }
+        if let Some(kind) = add {
+            self.add_view(kind);
+        }
+        if let Some(idx) = switch {
+            self.switch_view(idx);
+        }
+    }
+
+    /// 0 标签页时的画布空状态。
+    fn draw_empty_view(&mut self, ui: &mut egui::Ui) {
+        ui.vertical_centered(|ui| {
+            ui.add_space((ui.available_height() * 0.35).max(20.0));
+            ui.label(
+                egui::RichText::new(Text::NothingHere.text(self.lang))
+                    .size(18.0)
+                    .color(ui.visuals().weak_text_color()),
+            );
+            ui.add_space(12.0);
+            use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+            if Chip::new(Text::NewProjectiveView.text(self.lang))
+                .style(ChipStyle::Tonal)
+                .show(ui)
+                .clicked()
+            {
+                self.add_view(ViewKind::Projective);
+            }
+            if Chip::new(Text::NewCompactView.text(self.lang))
+                .style(ChipStyle::Tonal)
+                .show(ui)
+                .clicked()
+            {
+                self.add_view(ViewKind::Compact);
+            }
+        });
+    }
+
+    /// 移动端「页面」sheet：标签列表与新建/管理入口。
+    fn draw_pages_panel(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        ui.label(
+            egui::RichText::new(Text::Pages.text(self.lang))
+                .size(15.0)
+                .strong(),
+        );
+        ui.separator();
+
+        let mut switch = None;
+        let mut clone = None;
+        let mut close = None;
+        let mut rename = None;
+        for idx in 0..self.views.views.len() {
+            let active = self.views.active == Some(idx);
+            ui.horizontal(|ui| {
+                let name = self.view_display_name(idx);
+                let resp = ui.selectable_label(active, name);
+                if resp.clicked() {
+                    switch = Some(idx);
+                }
+                resp.context_menu(|ui| {
+                    if ui.button(Text::Clone.text(self.lang)).clicked() {
+                        clone = Some(idx);
+                        ui.close();
+                    }
+                    if ui.button(Text::Rename.text(self.lang)).clicked() {
+                        rename = Some(idx);
+                        ui.close();
+                    }
+                    if ui.button(Text::Close.text(self.lang)).clicked() {
+                        close = Some(idx);
+                        ui.close();
+                    }
+                });
+                if ui
+                    .add(egui::Button::new("×").frame(false))
+                    .on_hover_text(Text::Close.text(self.lang))
+                    .clicked()
+                {
+                    close = Some(idx);
+                }
+            });
+        }
+        ui.separator();
+        ui.horizontal_wrapped(|ui| {
+            if ui.button(Text::NewProjectiveView.text(self.lang)).clicked() {
+                switch = None;
+                self.add_view(ViewKind::Projective);
+            }
+            if ui.button(Text::NewCompactView.text(self.lang)).clicked() {
+                switch = None;
+                self.add_view(ViewKind::Compact);
+            }
+        });
+
+        if let Some(idx) = clone {
+            self.clone_view(idx);
+        }
+        if let Some(idx) = rename {
+            let current = self.views.views[idx]
+                .name
+                .clone()
+                .unwrap_or_else(|| self.view_display_name(idx));
+            self.view_rename = Some((idx, current));
+        }
+        if let Some(idx) = close {
+            self.close_view(idx);
+        }
+        if let Some(idx) = switch {
+            self.switch_view(idx);
+        }
+    }
+
+    /// 标签页重命名弹窗。
+    #[allow(deprecated)]
+    fn draw_view_rename(&mut self, ctx: &egui::Context) {
+        let Some((idx, mut name)) = self.view_rename.take() else {
+            return;
+        };
+        if idx >= self.views.views.len() {
+            return;
+        }
+        let mut open = true;
+        let mut confirm = false;
+        let lang = self.lang;
+        let dark = ctx.global_style().visuals.dark_mode;
+        let pal = crate::gmk3_app::components::colors::palette(dark);
+        let frame = egui::Frame::new()
+            .fill(pal.surface)
+            .inner_margin(egui::Margin::symmetric(20, 18))
+            .corner_radius(egui::CornerRadius::same(16))
+            .stroke(egui::Stroke::new(
+                1.0,
+                crate::gmk3_app::components::colors::with_alpha(pal.outline_variant, 0.6),
+            ));
+        let modal = egui::Modal::new(egui::Id::new("view_rename_modal"))
+            .frame(frame)
+            .show(ctx, |ui| {
+                ui.set_width(320.0);
+                ui.label(
+                    egui::RichText::new(Text::Rename.text(lang))
+                        .size(18.0)
+                        .strong(),
+                );
+                ui.add_space(8.0);
+                ui.label(Text::ViewName.text(lang));
+                let resp = ui.add(
+                    egui::TextEdit::singleline(&mut name)
+                        .desired_width(f32::INFINITY)
+                        .hint_text(Text::ViewName.text(lang)),
+                );
+                if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    confirm = true;
+                }
+                ui.add_space(12.0);
+                use crate::gmk3_app::components::chips::Chip;
+                ui.horizontal(|ui| {
+                    if Chip::new(Text::Confirm.text(lang)).show(ui).clicked() {
+                        confirm = true;
+                    }
+                    if Chip::new(Text::Cancel.text(lang)).show(ui).clicked() {
+                        open = false;
+                    }
+                });
+            });
+        if modal.should_close() {
+            open = false;
+        }
+        if confirm {
+            self.rename_view(idx, &name);
+        } else if open {
+            self.view_rename = Some((idx, name));
+        }
+    }
+
     fn draw_act_bar(&mut self, ui: &mut egui::Ui) {
         ui.add_space(2.0);
+        if self.views.active.is_none() {
+            ui.label(Text::NothingHere.text(self.lang));
+            return;
+        }
         if let Some(action) =
             crate::gmk3_app::actions::render::ribbon(ui, &self.actions, &self.monkey, self.lang)
         {
@@ -877,17 +1231,12 @@ impl Gmk3App {
         }
     }
 
-    /// 2. 右侧最外层：文档面板（先空着，后续放 Markdown 文档）。
-    fn draw_docs_panel(&mut self, ui: &mut egui::Ui) {
-        ui.add_space(4.0);
-        ui.vertical_centered(|ui| {
-            ui.label(Text::Docs.text(self.lang));
-        });
-        ui.separator();
-    }
-
     /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
     fn draw_properties_panel(&mut self, ui: &mut egui::Ui) {
+        if self.views.active.is_none() {
+            ui.heading(Text::NothingHere.text(self.lang));
+            return;
+        }
         if let Some(id) = self.actions.selected() {
             let name = self.monkey.name_of(id).to_string();
             let kind = self
@@ -1393,6 +1742,19 @@ impl Gmk3App {
             });
         }
 
+        if flags.views_changed {
+            self.store_active_view();
+            let include = self
+                .dsl_dialog
+                .as_ref()
+                .is_some_and(|d| d.include_views);
+            let text = export_dsl(&self.monkey, &self.views, include);
+            if let Some(dialog) = self.dsl_dialog.as_mut() {
+                dialog.text = text;
+                dialog.error = None;
+                dialog.highlight = Default::default();
+            }
+        }
         if flags.copy {
             if let Some(dialog) = self.dsl_dialog.as_ref() {
                 ctx.copy_text(dialog.text.clone());
@@ -1408,9 +1770,11 @@ impl Gmk3App {
                     .as_ref()
                     .map(|d| d.text.clone())
                     .unwrap_or_default();
-                match Monkey::from_dsl(&text) {
-                    Ok(m) => {
-                        self.monkey = m;
+                match Document::from_dsl(&text) {
+                    Ok(doc) => {
+                        self.monkey = doc.monkey;
+                        self.views = doc.views;
+                        self.load_active_view();
                         self.actions.reset();
                         self.drag = None;
                         self.delete_confirm = None;
@@ -1433,9 +1797,20 @@ impl Gmk3App {
         }
     }
 
-    /// 全局画布设置（无选中时）。
+    /// 当前视图的画布属性（无选中几何对象时）。
     fn draw_canvas_properties(&mut self, ui: &mut egui::Ui) {
         let lang = self.lang;
+
+        // ---- 视图信息 ----
+        ui.label(Text::ViewSection.text(lang));
+        if let Some(view) = self.views.active_view() {
+            let kind = match view.kind {
+                ViewKind::Projective => Text::ViewProjective.text(lang),
+                ViewKind::Compact => Text::ViewCompact.text(lang),
+            };
+            ui.label(egui::RichText::new(kind).strong());
+        }
+        ui.separator();
 
         // ---- 显示 ----
         ui.label(Text::SectionDisplay.text(lang));
@@ -1470,6 +1845,13 @@ impl Gmk3App {
             &mut self.plotter.show_horizon,
             Text::ShowHorizon.text(lang),
         );
+        if matches!(self.plotter.view(), ViewProjection::Compact(_)) {
+            crate::gmk3_app::components::checkbox::checkbox(
+                ui,
+                &mut self.plotter.show_old_infinity,
+                Text::ShowOldInfinity.text(lang),
+            );
+        }
         ui.separator();
 
         // ---- 交互 ----
@@ -1486,105 +1868,102 @@ impl Gmk3App {
         );
         ui.separator();
 
-        // ---- 视角矩阵 ----
-        ui.label(Text::ViewMatrix.text(lang));
-
-        let mut changed = false;
-        {
-            let camera = self.plotter.camera_mut();
-            egui::Grid::new("proj_matrix_grid")
-                .spacing([6.0, 6.0])
-                .show(ui, |ui| {
-                    for row in 0..3 {
-                        for col in 0..3 {
-                            let response =
-                                crate::gmk3_app::components::drag_value::M3DragValue::new(
-                                    &mut camera.proj_matrix.m[row][col],
-                                )
-                                .speed(0.005)
-                                .range(-100.0..=100.0)
-                                .show(ui);
-                            changed |= response.changed();
+        let is_compact = matches!(self.plotter.view(), ViewProjection::Compact(_));
+        if is_compact {
+            let mut reset_orientation = false;
+            if let ViewProjection::Compact(camera) = self.plotter.view_mut() {
+                ui.label(Text::SectionInfo.text(lang));
+                use crate::gmk3_app::components::drag_value::M3DragValue;
+                ui.horizontal(|ui| {
+                    ui.label(i18n::center_open(lang));
+                    M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
+                    ui.label(i18n::center_comma(lang));
+                    M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
+                    ui.label(i18n::center_close(lang));
+                });
+                ui.horizontal(|ui| {
+                    ui.label(Text::ViewRadius.text(lang));
+                    M3DragValue::new(&mut camera.radius)
+                        .speed(0.05)
+                        .range(1e-3..=1e6)
+                        .show(ui);
+                });
+                ui.label(format!(
+                    "{} ({:.3}, {:.3}, {:.3})",
+                    Text::ViewNormal.text(lang),
+                    camera.normal[0],
+                    camera.normal[1],
+                    camera.normal[2]
+                ));
+                use crate::gmk3_app::components::chips;
+                if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
+                    reset_orientation = true;
+                }
+            }
+            if reset_orientation {
+                self.plotter.animate_compact_reset();
+            }
+        } else {
+            let mut changed = false;
+            let mut reset_view: Option<Mat3F64> = None;
+            if let ViewProjection::Projective(camera) = self.plotter.view_mut() {
+                ui.label(Text::ViewMatrix.text(lang));
+                egui::Grid::new("proj_matrix_grid")
+                    .spacing([6.0, 6.0])
+                    .show(ui, |ui| {
+                        for row in 0..3 {
+                            for col in 0..3 {
+                                let response =
+                                    crate::gmk3_app::components::drag_value::M3DragValue::new(
+                                        &mut camera.proj_matrix.m[row][col],
+                                    )
+                                    .speed(0.005)
+                                    .range(-100.0..=100.0)
+                                    .show(ui);
+                                changed |= response.changed();
+                            }
+                            ui.end_row();
                         }
-                        ui.end_row();
+                    });
+                ui.horizontal(|ui| {
+                    use crate::gmk3_app::components::chips;
+                    if chips::tonal(ui, Text::ResetTopView.text(lang)).clicked() {
+                        reset_view = Some(Mat3F64::IDENTITY);
+                    }
+                    if chips::chip(ui, Text::FrontView.text(lang)).clicked() {
+                        reset_view = Some(Mat3F64::FRONT_VIEW);
+                    }
+                    if chips::chip(ui, Text::SideView.text(lang)).clicked() {
+                        reset_view = Some(Mat3F64::SIDE_VIEW);
                     }
                 });
-        }
-        // 手动编辑矩阵：取消正在进行的视角动画，避免互相覆盖
-        if changed {
-            self.plotter.cancel_proj_anim();
-        }
-
-        ui.horizontal(|ui| {
-            use crate::gmk3_app::components::chips;
-            if chips::tonal(ui, Text::ResetTopView.text(lang)).clicked() {
-                self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+                ui.separator();
+                ui.label(Text::SectionInfo.text(lang));
+                use crate::gmk3_app::components::drag_value::M3DragValue;
+                ui.horizontal(|ui| {
+                    ui.label(i18n::center_open(lang));
+                    M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
+                    ui.label(i18n::center_comma(lang));
+                    M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
+                    ui.label(i18n::center_close(lang));
+                });
+                ui.horizontal(|ui| {
+                    ui.label(Text::HalfHeight.text(lang));
+                    M3DragValue::new(&mut camera.half_height)
+                        .speed(0.05)
+                        .show(ui);
+                });
+                ui.label(i18n::invertible(lang, camera.proj_matrix.inverse().is_some()));
             }
-            // 视角按钮无染色（普通描边）
-            if chips::chip(ui, Text::FrontView.text(lang)).clicked() {
-                self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
+            if changed {
+                self.plotter.cancel_proj_anim();
             }
-            if chips::chip(ui, Text::SideView.text(lang)).clicked() {
-                self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
+            if let Some(target) = reset_view {
+                self.plotter.animate_proj_matrix_to(target);
             }
-        });
-
-        ui.separator();
-        ui.label(Text::SectionInfo.text(lang));
-        {
-            use crate::gmk3_app::components::drag_value::M3DragValue;
-            let camera = self.plotter.camera_mut();
-            ui.horizontal(|ui| {
-                ui.label(i18n::center_open(lang));
-                M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
-                ui.label(i18n::center_comma(lang));
-                M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
-                ui.label(i18n::center_close(lang));
-            });
-            ui.horizontal(|ui| {
-                ui.label(Text::HalfHeight.text(lang));
-                M3DragValue::new(&mut camera.half_height)
-                    .speed(0.05)
-                    .show(ui);
-            });
-            ui.label(i18n::invertible(
-                lang,
-                camera.proj_matrix.inverse().is_some(),
-            ));
         }
 
-        // 主题（应用级设置；只在画布属性里出现）
-        ui.separator();
-        ui.label(Text::Theme.text(lang));
-        let labels: Vec<&str> = crate::gmk3_app::theme::Theme::ALL
-            .iter()
-            .map(|t| t.label(lang))
-            .collect();
-        let width = ui.available_width().clamp(130.0, 240.0);
-        if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-            self.theme.label(lang),
-            labels.as_slice(),
-        )
-        .width(width)
-        .show(ui)
-        {
-            self.set_theme(ui.ctx(), crate::gmk3_app::theme::Theme::ALL[i]);
-        }
-
-        // 语言（应用级设置；只在画布属性里出现）
-        ui.separator();
-        ui.label(Text::Language.text(lang));
-        let labels: Vec<&str> = Lang::ALL.iter().map(|l| l.label()).collect();
-        let width = ui.available_width().clamp(130.0, 240.0);
-        if let Some(i) =
-            crate::gmk3_app::components::select::M3Select::new(self.lang.label(), labels.as_slice())
-                .width(width)
-                .show(ui)
-        {
-            self.lang = Lang::ALL[i];
-        }
-
-        if changed && self.paused {
+        if self.paused {
             ui.ctx().request_repaint();
         }
     }
@@ -1594,6 +1973,16 @@ impl Gmk3App {
         use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE, TELESCOPE_HEIGHT};
 
         ui.add_space(4.0);
+        if self.views.active.is_none() {
+            ui.label(
+                egui::RichText::new(Text::ObjectList.text(self.lang))
+                    .size(15.0)
+                    .strong(),
+            );
+            ui.add_space(8.0);
+            ui.label(Text::NothingHere.text(self.lang));
+            return;
+        }
         ui.label(
             egui::RichText::new(Text::ObjectList.text(self.lang))
                 .size(15.0)
@@ -1952,20 +2341,30 @@ impl Gmk3App {
             }
         } else {
             if c {
-                self.plotter.camera_mut().center = [0.0, 0.0];
+                match self.plotter.view_mut() {
+                    ViewProjection::Projective(cam) => cam.center = [0.0, 0.0],
+                    ViewProjection::Compact(cam) => cam.center = [0.0, 0.0],
+                }
             }
             if r || down {
-                self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+                match self.plotter.view() {
+                    ViewProjection::Projective(_) => {
+                        self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+                    }
+                    ViewProjection::Compact(_) => self.plotter.animate_compact_reset(),
+                }
             }
-            if up {
-                self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
-            }
-            if right {
-                self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
-            }
-            if left {
-                self.plotter
-                    .animate_proj_matrix_to(Mat3F64::SIDE_VIEW_MIRROR);
+            if matches!(self.plotter.view(), ViewProjection::Projective(_)) {
+                if up {
+                    self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
+                }
+                if right {
+                    self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
+                }
+                if left {
+                    self.plotter
+                        .animate_proj_matrix_to(Mat3F64::SIDE_VIEW_MIRROR);
+                }
             }
         }
 
@@ -2220,7 +2619,7 @@ impl Gmk3App {
 
                     // 构造中的待定条：留在 sheet 顶部，下面的 UI 下移。
                     // 对象列 / 属性栏也显示，方便用户去列表里继续选参数。
-                    if self.actions.is_busy() && tab != MobileTab::Docs {
+                    if self.actions.is_busy() && tab != MobileTab::Pages {
                         let cancel = crate::gmk3_app::actions::render::pending_bar(
                             ui,
                             &mut self.actions,
@@ -2268,7 +2667,7 @@ impl Gmk3App {
                                             }
                                         }
                                     }
-                                    MobileTab::Docs => self.draw_docs_panel(ui),
+                                    MobileTab::Pages => self.draw_pages_panel(ui),
                                     _ => {}
                                 });
                         }
@@ -2384,7 +2783,7 @@ impl Gmk3App {
         let canvas_rect = if is_portrait {
             ui.max_rect()
         } else {
-            ui.max_rect().shrink(16.0)
+            ui.available_rect_before_wrap().shrink(16.0)
         };
         if canvas_rect.width() <= 2.0 || canvas_rect.height() <= 2.0 {
             return;
@@ -2422,7 +2821,7 @@ impl Gmk3App {
                 let dy_ndc = (-mt.translation_delta.y / (0.5 * canvas_rect.height())) as f64;
                 if dx_ndc.abs() > 0.0 || dy_ndc.abs() > 0.0 {
                     self.plotter
-                        .camera_mut()
+                        .view_mut()
                         .pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
                 }
 
@@ -2430,7 +2829,7 @@ impl Gmk3App {
                 if zoom.is_finite() && zoom > 0.0 && (zoom - 1.0).abs() > 1e-5 {
                     let focus_ndc = pos_to_ndc(mt.center_pos);
                     self.plotter
-                        .camera_mut()
+                        .view_mut()
                         .zoom_by_at_ndc(zoom, focus_ndc, aspect);
                 }
                 true
@@ -2477,7 +2876,12 @@ impl Gmk3App {
             (egui::PointerButton::Primary, egui::PointerButton::Secondary)
         };
         if !multi_touch_active && !pointer_blocked && response.double_clicked_by(tilt_btn) {
-            self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+            match self.plotter.view() {
+                ViewProjection::Projective(_) => {
+                    self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+                }
+                ViewProjection::Compact(_) => self.plotter.animate_compact_reset(),
+            }
         }
         // 4. 拖动倾斜键：转动射影视角（直接更新 proj_matrix，并取消进行中的动画）
         else if !multi_touch_active
@@ -2489,9 +2893,12 @@ impl Gmk3App {
             let delta = response.drag_delta();
             let dx_ndc = (2.6 * delta.x / (0.5 * canvas_rect.width())) as f64;
             let dy_ndc = (2.6 * (-delta.y) / (0.5 * canvas_rect.height())) as f64;
-            self.plotter
-                .camera_mut()
-                .tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect);
+            match self.plotter.view_mut() {
+                ViewProjection::Projective(cam) => cam.tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect),
+                ViewProjection::Compact(cam) => {
+                    cam.rotate_trackball_by_ndc_delta(dx_ndc, dy_ndc, aspect)
+                }
+            }
         }
         // 5. 拖动平移键 / 中键：平移画布（屏蔽双指期间及刚抬起一指的过渡帧）
         else if !multi_touch_active
@@ -2504,7 +2911,7 @@ impl Gmk3App {
             let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
             let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
             self.plotter
-                .camera_mut()
+                .view_mut()
                 .pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
         }
 
@@ -2538,21 +2945,26 @@ impl Gmk3App {
                     self.adjust_width_scroll(id, shift_scroll);
                 } else {
                     self.plotter.cancel_proj_anim();
-                    self.plotter.camera_mut().rotate_by_ndc(
-                        shift_scroll as f64 * 0.002,
-                        focus_ndc,
-                        aspect,
-                    );
+                    match self.plotter.view_mut() {
+                        ViewProjection::Projective(cam) => cam.rotate_by_ndc(
+                            shift_scroll as f64 * 0.002,
+                            focus_ndc,
+                            aspect,
+                        ),
+                        ViewProjection::Compact(cam) => {
+                            cam.rotate_disk(shift_scroll as f64 * 0.002)
+                        }
+                    }
                 }
             } else if scroll_y.abs() > 0.0 {
-                self.plotter.camera_mut().zoom_by_at_ndc(
+                self.plotter.view_mut().zoom_by_at_ndc(
                     (scroll_y as f64 * 0.002).exp(),
                     focus_ndc,
                     aspect,
                 );
             } else if pinch_zoom > 0.0 && (pinch_zoom - 1.0).abs() > 1e-5 {
                 self.plotter
-                    .camera_mut()
+                    .view_mut()
                     .zoom_by_at_ndc(pinch_zoom as f64, focus_ndc, aspect);
             }
         }
@@ -2722,8 +3134,13 @@ impl eframe::App for Gmk3App {
                 let blocking_rect = sheet_geom.map(|(r, ..)| r);
 
                 // 3. 中间最下层绘图区（无空隙）
-                egui::CentralPanel::no_frame()
-                    .show(ui, |ui| self.draw_canvas(ui, true, blocking_rect));
+                egui::CentralPanel::no_frame().show(ui, |ui| {
+                    if self.views.active.is_none() {
+                        self.draw_empty_view(ui);
+                    } else {
+                        self.draw_canvas(ui, true, blocking_rect);
+                    }
+                });
 
                 // 4. 上浮覆盖层（从底栏上边缘向上展开）
                 if let Some(geom) = sheet_geom {
@@ -2734,12 +3151,6 @@ impl eframe::App for Gmk3App {
                 egui::Panel::top("top_bar").show(ui, |ui| self.draw_top_bar(ui));
                 egui::Panel::top("act_bar").show(ui, |ui| self.draw_act_bar(ui));
 
-                egui::Panel::right("docs_panel")
-                    .resizable(false)
-                    .default_size(120.0)
-                    .max_size(120.0)
-                    .show(ui, |ui| self.draw_docs_panel(ui));
-
                 egui::Panel::right("properties_panel")
                     .resizable(true)
                     .min_size(180.0)
@@ -2749,9 +3160,20 @@ impl eframe::App for Gmk3App {
                     .default_size(440.0)
                     .show(ui, |ui| self.draw_object_list(ui));
 
-                egui::CentralPanel::default().show(ui, |ui| self.draw_canvas(ui, false, None));
+                egui::CentralPanel::default().show(ui, |ui| {
+                    egui::Panel::top("view_tabs").show(ui, |ui| {
+                        self.draw_view_tabs(ui);
+                    });
+                    if self.views.active.is_none() {
+                        self.draw_empty_view(ui);
+                    } else {
+                        self.draw_canvas(ui, false, None);
+                    }
+                });
             }
         });
+
+        self.store_active_view();
 
         if !self.paused {
             ui.ctx().request_repaint();
@@ -2765,6 +3187,8 @@ impl eframe::App for Gmk3App {
         self.draw_examples_picker(ui.ctx());
         // 构造详情弹窗
         self.draw_construction_details(ui.ctx());
+        // 标签页重命名
+        self.draw_view_rename(ui.ctx());
 
         #[cfg(target_os = "android")]
         {

@@ -1,8 +1,11 @@
 use crate::canvas::camera::{
-    CanvasUniforms, ConicInstance, LineVertex, Mat3F64, PointInstance, PreparedDrawData,
-    ProjectiveCamera, clip_line_to_ndc, extrude_line_quad,
+    CanvasUniforms, CompactCurveInstance, ConicInstance, LineVertex, Mat3F64, PointInstance,
+    PreparedDrawData, ProjectiveCamera, clip_line_to_ndc, extrude_line_quad,
 };
 use crate::canvas::labels::{CanvasLabel, collect_canvas_labels};
+use crate::canvas::projection::{
+    CompactCamera, ViewData, ViewProjection, disk_ndc_radii,
+};
 use crate::canvas::styles::{CanvasColors, ConicStyle, DdotStyle, DotStyle, LineStyle};
 use crate::pakoo_forest::geo::d_dot::Ddot;
 use crate::pakoo_forest::geo::{conic::Conic, dot::Dot, line::Line};
@@ -84,6 +87,16 @@ pub fn grid_minor_step(camera: &ProjectiveCamera, aspect: f64, viewport_px: [f32
     nice_step(world_per_px * MINOR_TARGET_PX)
 }
 
+/// 压缩视图在圆盘中心处的网格次步长（由圆盘直径像素与球半径 `radius` 决定）。
+pub fn grid_minor_step_compact(cam: &CompactCamera, aspect: f64, viewport_px: [f32; 2]) -> f64 {
+    let w_px = f64::from(viewport_px[0].max(1.0));
+    let h_px = f64::from(viewport_px[1].max(1.0));
+    let [rx, ry] = disk_ndc_radii(aspect);
+    let disk_px = (rx * w_px).min(ry * h_px).max(1.0);
+    let world_per_px = (2.0 * cam.radius) / disk_px;
+    nice_step(world_per_px * MINOR_TARGET_PX)
+}
+
 /// 在 `f64` 下构造 `NDC -> 次网格单位坐标` 的 3x3 逆变换矩阵：
 /// 预先把原点对齐到当前视口附近的主网格整数倍，消除高倍缩放/大平移下的 `f32` 抖动，
 /// 同时在射影视角下严格保持所有主/次网格线的射影不变性。
@@ -162,11 +175,98 @@ fn push_projected_dot(
     }
 }
 
+#[inline]
+fn push_compact_line(
+    l_world: [f64; 3],
+    m_t: &Mat3F64,
+    half_width_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<CompactCurveInstance>,
+) {
+    let l_q = m_t.mul_vec(l_world);
+    let max_abs = l_q[0].abs().max(l_q[1].abs()).max(l_q[2].abs());
+    if max_abs > 1e-15 {
+        let s = 1.0 / max_abs;
+        out.push(CompactCurveInstance {
+            quad_abc: [0.0; 3],
+            quad_def: [0.0; 3],
+            linear_xyz: [(l_q[0] * s) as f32, (l_q[1] * s) as f32, (l_q[2] * s) as f32],
+            half_width_px,
+            color,
+        });
+    }
+}
+
+#[inline]
+fn push_compact_conic(
+    q_world: [[f64; 3]; 3],
+    m: &Mat3F64,
+    m_t: &Mat3F64,
+    half_width_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<CompactCurveInstance>,
+) {
+    let q_q = m_t.mul_mat(&Mat3F64 { m: q_world }).mul_mat(m);
+    let a = q_q.m[0][0];
+    let b = 0.5 * (q_q.m[0][1] + q_q.m[1][0]);
+    let c = q_q.m[1][1];
+    let d = 0.5 * (q_q.m[0][2] + q_q.m[2][0]);
+    let e = 0.5 * (q_q.m[1][2] + q_q.m[2][1]);
+    let f = q_q.m[2][2];
+    let max_abs = [a, b, c, d, e, f]
+        .into_iter()
+        .map(f64::abs)
+        .fold(0.0_f64, f64::max);
+    if max_abs > 1e-15 {
+        let s = 1.0 / max_abs;
+        out.push(CompactCurveInstance {
+            quad_abc: [(a * s) as f32, (b * s) as f32, (c * s) as f32],
+            quad_def: [(d * s) as f32, (e * s) as f32, (f * s) as f32],
+            linear_xyz: [0.0; 3],
+            half_width_px,
+            color,
+        });
+    }
+}
+
+#[inline]
+fn push_compact_dot(
+    dot: &Dot,
+    cam: &CompactCamera,
+    aspect: f64,
+    radius_px: f32,
+    color: [f32; 4],
+    shape: u32,
+    selected: u32,
+    out: &mut Vec<PointInstance>,
+) {
+    if let Some([x, y]) = cam.world_hom_to_ndc(dot.to_3f64(), aspect) {
+        out.push(PointInstance {
+            center_ndc: [x as f32, y as f32],
+            radius_px,
+            color,
+            shape,
+            selected,
+        });
+    }
+}
+
 /// 视角矩阵插值动画：逐元素线性插值 + smoothstep 缓动，按 [`Plotter::time_sec`] 推进。
 #[derive(Clone, Copy, Debug)]
 struct ProjAnim {
     start: Mat3F64,
     target: Mat3F64,
+    t0: f64,
+    dur: f64,
+}
+
+/// 压缩视图复位动画：平滑插值 `(normal, e1)` 回到默认固定地平线。
+#[derive(Clone, Copy, Debug)]
+struct CompactOrientAnim {
+    start_n: [f64; 3],
+    start_e1: [f64; 3],
+    target_n: [f64; 3],
+    target_e1: [f64; 3],
     t0: f64,
     dur: f64,
 }
@@ -186,20 +286,25 @@ pub struct Plotter {
     conic_styles: Vec<ConicStyle>,
     d_dot_styles: Vec<DdotStyle>,
 
-    pub camera: ProjectiveCamera,
+    /// 当前活动视图的投影模型（平面射影 / 压缩球面）
+    pub view: ViewProjection,
     /// 网格显示模式（无 / 仅主网格 / 主+次网格，默认主+次）
     pub grid_mode: GridMode,
     /// 是否显示世界坐标系坐标轴（默认开启）
     pub show_axes: bool,
     /// 是否显示坐标刻度文字（独立于网格，默认开启）
     pub show_tick_labels: bool,
-    /// 是否显示灭线（无穷远直线处的细线 + 光晕，默认关闭）
+    /// 是否显示灭线（平面视图：无穷远直线光晕；压缩视图：圆盘新边界高亮）
     pub show_horizon: bool,
+    /// 压缩视图：是否显示原平面的旧无穷远线（`q_z = 0`）
+    pub show_old_infinity: bool,
     /// 底图配色（背景 / 网格 / 坐标轴 / 标签 / 边框 / 灭线），随主题切换
     pub colors: CanvasColors,
     time_sec: f64,
     /// 视角矩阵插值动画（进行中为 `Some`）
     proj_anim: Option<ProjAnim>,
+    /// 压缩视图方向复位动画
+    compact_anim: Option<CompactOrientAnim>,
 }
 
 impl Default for Plotter {
@@ -219,101 +324,204 @@ impl Plotter {
             line_styles: Vec::new(),
             conic_styles: Vec::new(),
             d_dot_styles: Vec::new(),
-            camera: ProjectiveCamera::default(),
+            view: ViewProjection::default(),
             grid_mode: GridMode::Full,
             show_axes: true,
             show_tick_labels: true,
             show_horizon: false,
+            show_old_infinity: true,
             colors: CanvasColors::DARK,
             time_sec: 0.0,
             proj_anim: None,
+            compact_anim: None,
         }
     }
 
-    /// 按主题切换底图配色（`dark = true` 夜间，`false` 日间）。
+    /// 装载目标标签页的纯数据视图到当前活动 Plotter（不重置几何缓冲容量）。
+    pub fn load_view(&mut self, data: &ViewData) {
+        self.proj_anim = None;
+        self.compact_anim = None;
+        self.view = data.to_projection();
+        self.grid_mode = data.grid_mode;
+        self.show_axes = data.show_axes;
+        self.show_tick_labels = data.show_tick_labels;
+        self.show_horizon = data.show_horizon;
+        self.show_old_infinity = data.show_old_infinity;
+    }
+
+    /// 将当前活动 Plotter 状态写回目标标签页纯数据视图（切换标签页卸载时调用）。
+    pub fn save_view(&self, data: &mut ViewData) {
+        data.apply_projection(&self.view);
+        data.grid_mode = self.grid_mode;
+        data.show_axes = self.show_axes;
+        data.show_tick_labels = self.show_tick_labels;
+        data.show_horizon = self.show_horizon;
+        data.show_old_infinity = self.show_old_infinity;
+    }
+
     #[inline]
+    pub fn view(&self) -> &ViewProjection {
+        &self.view
+    }
+
+    #[inline]
+    pub fn view_mut(&mut self) -> &mut ViewProjection {
+        &mut self.view
+    }
+
+    #[inline]
+    pub fn projective_camera(&self) -> Option<&ProjectiveCamera> {
+        match &self.view {
+            ViewProjection::Projective(cam) => Some(cam),
+            ViewProjection::Compact(_) => None,
+        }
+    }
+
+    #[inline]
+    pub fn projective_camera_mut(&mut self) -> Option<&mut ProjectiveCamera> {
+        match &mut self.view {
+            ViewProjection::Projective(cam) => Some(cam),
+            ViewProjection::Compact(_) => None,
+        }
+    }
+
+    #[inline]
+    pub fn compact_camera(&self) -> Option<&CompactCamera> {
+        match &self.view {
+            ViewProjection::Compact(cam) => Some(cam),
+            ViewProjection::Projective(_) => None,
+        }
+    }
+
+    #[inline]
+    pub fn compact_camera_mut(&mut self) -> Option<&mut CompactCamera> {
+        match &mut self.view {
+            ViewProjection::Compact(cam) => Some(cam),
+            ViewProjection::Projective(_) => None,
+        }
+    }
+
+    #[inline]
+    pub fn world_dot_to_ndc(&self, dot: &Dot, aspect: f64) -> Option<[f64; 2]> {
+        self.view.world_dot_to_ndc(dot, aspect)
+    }
+
+    #[inline]
+    pub fn ndc_to_world_affine(&self, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
+        self.view.ndc_to_world_affine(ndc, aspect)
+    }
+
     /// 直接设置画布配色（由应用层按主题家族选择）。
+    #[inline]
     pub fn set_colors(&mut self, colors: CanvasColors) {
         self.colors = colors;
     }
 
     /// 主网格步长（吸附用）：与绘制的网格一致。
     pub fn major_grid_step(&self, aspect: f64, viewport_px: [f32; 2]) -> f64 {
-        grid_minor_step(&self.camera, aspect, viewport_px) * (MAJOR_EVERY as f64)
+        let minor = match &self.view {
+            ViewProjection::Projective(cam) => grid_minor_step(cam, aspect, viewport_px),
+            ViewProjection::Compact(cam) => grid_minor_step_compact(cam, aspect, viewport_px),
+        };
+        minor * (MAJOR_EVERY as f64)
     }
 
     /// 启动视角矩阵插值动画：从当前矩阵平滑过渡到 `target`（时长约 0.24s）。
-    ///
-    /// 再次调用会以当前插值结果为新的起点，天然平滑衔接。
     pub fn animate_proj_matrix_to(&mut self, target: Mat3F64) {
-        self.proj_anim = Some(ProjAnim {
-            start: self.camera.proj_matrix,
-            target,
-            t0: self.time_sec,
-            dur: PROJ_ANIM_DURATION,
-        });
+        if let ViewProjection::Projective(cam) = &self.view {
+            self.proj_anim = Some(ProjAnim {
+                start: cam.proj_matrix,
+                target,
+                t0: self.time_sec,
+                dur: PROJ_ANIM_DURATION,
+            });
+        }
     }
 
-    /// 取消进行中的视角矩阵动画（用户直接操作相机时调用，避免互相覆盖）。
+    /// 压缩视图方向平滑复位到固定地平线 `n = (0, 0, -1)`。
+    pub fn animate_compact_reset(&mut self) {
+        if let ViewProjection::Compact(cam) = &self.view {
+            self.compact_anim = Some(CompactOrientAnim {
+                start_n: cam.normal,
+                start_e1: cam.e1,
+                target_n: [0.0, 0.0, -1.0],
+                target_e1: [1.0, 0.0, 0.0],
+                t0: self.time_sec,
+                dur: PROJ_ANIM_DURATION,
+            });
+        }
+    }
+
+    /// 取消进行中的视角动画（用户直接操作相机时调用，避免互相覆盖）。
     pub fn cancel_proj_anim(&mut self) {
         self.proj_anim = None;
+        self.compact_anim = None;
     }
 
-    /// 是否有视角矩阵动画正在进行。
+    /// 是否有视角动画正在进行。
     pub fn proj_anim_active(&self) -> bool {
-        self.proj_anim.is_some()
+        self.proj_anim.is_some() || self.compact_anim.is_some()
     }
 
-    /// 按 `time_sec` 推进视角矩阵动画（`update` 内调用）。
+    /// 按 `time_sec` 推进视角动画（`update` 内调用）。
     fn tick_proj_anim(&mut self) {
-        let Some(anim) = self.proj_anim else {
-            return;
-        };
-        let s = ((self.time_sec - anim.t0) / anim.dur).clamp(0.0, 1.0);
-        // smoothstep 缓动：起止都柔
-        let e = s * s * (3.0 - 2.0 * s);
+        if let Some(anim) = self.proj_anim {
+            if let ViewProjection::Projective(cam) = &mut self.view {
+                let s = ((self.time_sec - anim.t0) / anim.dur).clamp(0.0, 1.0);
+                let e = s * s * (3.0 - 2.0 * s);
 
-        let mut m = [[0.0_f64; 3]; 3];
-        for i in 0..3 {
-            for j in 0..3 {
-                m[i][j] = (1.0 - e) * anim.start.m[i][j] + e * anim.target.m[i][j];
-            }
-        }
-        // 齐次矩阵整体缩放不改变射影意义：仅保持数值量级健康
-        let mut max_abs = 0.0_f64;
-        for row in m {
-            for v in row {
-                max_abs = max_abs.max(v.abs());
-            }
-        }
-        if max_abs > 20.0 || (max_abs > 1e-18 && max_abs < 0.05) {
-            let sc = 1.0 / max_abs;
-            for row in &mut m {
-                for v in row {
-                    *v *= sc;
+                let mut m = [[0.0_f64; 3]; 3];
+                for i in 0..3 {
+                    for j in 0..3 {
+                        m[i][j] = (1.0 - e) * anim.start.m[i][j] + e * anim.target.m[i][j];
+                    }
                 }
+                let mut max_abs = 0.0_f64;
+                for row in m {
+                    for v in row {
+                        max_abs = max_abs.max(v.abs());
+                    }
+                }
+                if max_abs > 20.0 || (max_abs > 1e-18 && max_abs < 0.05) {
+                    let sc = 1.0 / max_abs;
+                    for row in &mut m {
+                        for v in row {
+                            *v *= sc;
+                        }
+                    }
+                }
+
+                cam.proj_matrix = Mat3F64 { m };
+                if s >= 1.0 {
+                    self.proj_anim = None;
+                }
+            } else {
+                self.proj_anim = None;
             }
         }
 
-        self.camera.proj_matrix = Mat3F64 { m };
-        if s >= 1.0 {
-            self.proj_anim = None;
+        if let Some(anim) = self.compact_anim {
+            if let ViewProjection::Compact(cam) = &mut self.view {
+                let s = ((self.time_sec - anim.t0) / anim.dur).clamp(0.0, 1.0);
+                let e = s * s * (3.0 - 2.0 * s);
+                for k in 0..3 {
+                    cam.normal[k] = (1.0 - e) * anim.start_n[k] + e * anim.target_n[k];
+                    cam.e1[k] = (1.0 - e) * anim.start_e1[k] + e * anim.target_e1[k];
+                }
+                cam.orthonormalize();
+                if s >= 1.0 {
+                    cam.reset_orientation();
+                    self.compact_anim = None;
+                }
+            } else {
+                self.compact_anim = None;
+            }
         }
     }
 
     #[inline]
     pub fn t(&self) -> f64 {
         self.time_sec
-    }
-
-    #[inline]
-    pub fn camera(&self) -> &ProjectiveCamera {
-        &self.camera
-    }
-
-    #[inline]
-    pub fn camera_mut(&mut self) -> &mut ProjectiveCamera {
-        &mut self.camera
     }
 
     /// 清空本帧缓冲（保留已分配内存容量，避免每帧堆分配）
@@ -421,16 +629,32 @@ impl Plotter {
         viewport_px: [f32; 2],
         pixels_per_point: f32,
     ) -> PreparedDrawData {
+        match &self.view {
+            ViewProjection::Projective(camera) => {
+                self.prepare_projective_draw_data(camera, viewport_px, pixels_per_point)
+            }
+            ViewProjection::Compact(camera) => {
+                self.prepare_compact_draw_data(camera, viewport_px, pixels_per_point)
+            }
+        }
+    }
+
+    fn prepare_projective_draw_data(
+        &self,
+        camera: &ProjectiveCamera,
+        viewport_px: [f32; 2],
+        pixels_per_point: f32,
+    ) -> PreparedDrawData {
         let w_px = viewport_px[0].max(1.0);
         let h_px = viewport_px[1].max(1.0);
         let aspect = (w_px as f64) / (h_px as f64);
 
-        let (h, h_inv) = self.camera.ndc_transforms(aspect);
+        let (h, h_inv) = camera.ndc_transforms(aspect);
         let h_inv_t = h_inv.transpose();
 
         // 0. 无限射影网格矩阵（由 GPU 片元着色器在全画布求值）
-        let minor_step = grid_minor_step(&self.camera, aspect, viewport_px);
-        let grid_inv = build_grid_inv_matrix(&self.camera, &h_inv, minor_step);
+        let minor_step = grid_minor_step(camera, aspect, viewport_px);
+        let grid_inv = build_grid_inv_matrix(camera, &h_inv, minor_step);
 
         // 1. 世界坐标系坐标轴（仅 2 条线，排在用户直线之前）
         let mut line_vertices = Vec::with_capacity(self.lines.len() * 6 + 12);
@@ -518,7 +742,6 @@ impl Plotter {
                 continue;
             }
             let r = style.radius_px * pixels_per_point;
-            // 骈点：两个分量点都渲染选中光晕（点击一个点即选中整个骈点）
             push_projected_dot(
                 &d_dot.p(),
                 &h,
@@ -539,7 +762,7 @@ impl Plotter {
             );
         }
 
-        // 4. 灭线（无穷远直线）在 NDC 的系数（归一化，|(a,b)| = 1）
+        // 5. 灭线（无穷远直线）在 NDC 的系数（归一化，|(a,b)| = 1）
         let l_inf_ndc = h_inv.mul_cov([0.0, 0.0, 1.0]);
         let n_inf = (l_inf_ndc[0] * l_inf_ndc[0] + l_inf_ndc[1] * l_inf_ndc[1]).sqrt();
         let horizon_abc = if n_inf > 1e-12 {
@@ -550,7 +773,6 @@ impl Plotter {
                 0.0,
             ]
         } else {
-            // 灭线在 NDC 的无穷远处（仿射视角）：a=b=0，着色器直接跳过
             [0.0, 0.0, 1.0, 0.0]
         };
 
@@ -570,13 +792,208 @@ impl Plotter {
                 show_horizon: u32::from(self.show_horizon),
                 horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
                 horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
-                _pad0: [0.0, 0.0, 0.0],
+                view_kind: 0,
+                show_old_infinity: 0,
+                compact_radius_grid: 1.0,
                 horizon_abc,
                 horizon_color: self.colors.horizon,
+                compact_e1: [1.0, 0.0, 0.0, 1.0],
+                compact_e2: [0.0, 1.0, 0.0, 1.0],
+                compact_normal: [0.0, 0.0, -1.0, 0.0],
+                compact_grid_shift: [0.0; 4],
+                compact_old_inf_color: self.colors.horizon,
+                compact_outer_bg: [
+                    self.colors.background[0],
+                    self.colors.background[1],
+                    self.colors.background[2],
+                    1.0,
+                ],
             },
             axis_vertex_count,
             line_vertices,
             conic_instances,
+            compact_axis_count: 0,
+            compact_curve_instances: Vec::new(),
+            point_instances,
+        }
+    }
+
+    fn prepare_compact_draw_data(
+        &self,
+        cam: &CompactCamera,
+        viewport_px: [f32; 2],
+        pixels_per_point: f32,
+    ) -> PreparedDrawData {
+        let w_px = viewport_px[0].max(1.0);
+        let h_px = viewport_px[1].max(1.0);
+        let aspect = (w_px as f64) / (h_px as f64);
+        let [rx, ry] = disk_ndc_radii(aspect);
+
+        let minor_step = grid_minor_step_compact(cam, aspect, viewport_px);
+        let major_step = minor_step * (MAJOR_EVERY as f64);
+        let snap_x = (cam.center[0] / major_step).round() * major_step;
+        let snap_y = (cam.center[1] / major_step).round() * major_step;
+
+        let m = cam.sphere_to_world_matrix();
+        let m_t = m.transpose();
+
+        let mut compact_curve_instances =
+            Vec::with_capacity(self.lines.len() + self.conics.len() + 2);
+        if self.show_axes {
+            for l_world in [[0.0, 1.0, 0.0], [1.0, 0.0, 0.0]] {
+                push_compact_line(
+                    l_world,
+                    &m_t,
+                    0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                    self.colors.axis,
+                    &mut compact_curve_instances,
+                );
+            }
+        }
+        let compact_axis_count = compact_curve_instances.len();
+
+        // 圆锥曲线与直线按「圆锥曲线先、用户直线后」提交，与平面视图层序保持一致
+        for (conic, style) in self.conics.iter().zip(&self.conic_styles) {
+            if !style.visible {
+                continue;
+            }
+            push_compact_conic(
+                conic.to_3x3f64(),
+                &m,
+                &m_t,
+                0.5 * style.width_px * pixels_per_point,
+                style.color,
+                &mut compact_curve_instances,
+            );
+        }
+        for (line, style) in self.lines.iter().zip(&self.line_styles) {
+            if !style.visible {
+                continue;
+            }
+            push_compact_line(
+                line.to_3f64(),
+                &m_t,
+                0.5 * style.width_px * pixels_per_point,
+                style.color,
+                &mut compact_curve_instances,
+            );
+        }
+
+        let mut point_instances = Vec::with_capacity(self.dots.len() + self.d_dots.len() * 2);
+        for (dot, style) in self.dots.iter().zip(&self.dot_styles) {
+            if !style.visible {
+                continue;
+            }
+            push_compact_dot(
+                dot,
+                cam,
+                aspect,
+                style.radius_px * pixels_per_point,
+                style.color,
+                style.shape.shader_code(),
+                u32::from(style.selected),
+                &mut point_instances,
+            );
+        }
+        for (d_dot, style) in self.d_dots.iter().zip(&self.d_dot_styles) {
+            if !style.visible {
+                continue;
+            }
+            let r = style.radius_px * pixels_per_point;
+            push_compact_dot(
+                &d_dot.p(),
+                cam,
+                aspect,
+                r,
+                style.color,
+                0,
+                u32::from(style.selected),
+                &mut point_instances,
+            );
+            push_compact_dot(
+                &d_dot.q(),
+                cam,
+                aspect,
+                r,
+                style.color,
+                0,
+                u32::from(style.selected),
+                &mut point_instances,
+            );
+        }
+
+        let bg = self.colors.background;
+        let is_dark = (bg[0] + bg[1] + bg[2]) < 1.5;
+        let outer_bg = if is_dark {
+            [
+                (bg[0] * 0.72).clamp(0.0, 1.0),
+                (bg[1] * 0.72).clamp(0.0, 1.0),
+                (bg[2] * 0.72).clamp(0.0, 1.0),
+                1.0,
+            ]
+        } else {
+            [
+                (bg[0] * 0.93).clamp(0.0, 1.0),
+                (bg[1] * 0.93).clamp(0.0, 1.0),
+                (bg[2] * 0.93).clamp(0.0, 1.0),
+                1.0,
+            ]
+        };
+        let mut old_inf_color = self.colors.horizon;
+        old_inf_color[3] = (old_inf_color[3] * 0.80).max(0.55);
+
+        PreparedDrawData {
+            uniforms: CanvasUniforms {
+                viewport_px: [w_px, h_px],
+                grid_mode: self.grid_mode.as_u32(),
+                minor_line_px: GRID_MINOR_LINE_PX * pixels_per_point,
+                grid_inv_col0: [1.0, 0.0, 0.0, 0.0],
+                grid_inv_col1: [0.0, 1.0, 0.0, 0.0],
+                grid_inv_col2: [0.0, 0.0, 1.0, 0.0],
+                grid_minor_color: self.colors.grid_minor,
+                grid_major_color: self.colors.grid_major,
+                major_line_px: GRID_MAJOR_LINE_PX * pixels_per_point,
+                major_every: MAJOR_EVERY as f32,
+                show_horizon: u32::from(self.show_horizon),
+                horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
+                horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
+                view_kind: 1,
+                show_old_infinity: u32::from(self.show_old_infinity),
+                compact_radius_grid: (cam.radius / minor_step) as f32,
+                horizon_abc: [0.0, 0.0, 1.0, 0.0],
+                horizon_color: self.colors.horizon,
+                compact_e1: [
+                    cam.e1[0] as f32,
+                    cam.e1[1] as f32,
+                    cam.e1[2] as f32,
+                    rx as f32,
+                ],
+                compact_e2: [
+                    cam.e2[0] as f32,
+                    cam.e2[1] as f32,
+                    cam.e2[2] as f32,
+                    ry as f32,
+                ],
+                compact_normal: [
+                    cam.normal[0] as f32,
+                    cam.normal[1] as f32,
+                    cam.normal[2] as f32,
+                    0.0,
+                ],
+                compact_grid_shift: [
+                    ((cam.center[0] - snap_x) / minor_step) as f32,
+                    ((cam.center[1] - snap_y) / minor_step) as f32,
+                    0.0,
+                    0.0,
+                ],
+                compact_old_inf_color: old_inf_color,
+                compact_outer_bg: outer_bg,
+            },
+            axis_vertex_count: 0,
+            line_vertices: Vec::new(),
+            conic_instances: Vec::new(),
+            compact_axis_count,
+            compact_curve_instances,
             point_instances,
         }
     }
@@ -588,7 +1005,7 @@ impl Plotter {
         out: &mut Vec<CanvasLabel>,
     ) {
         collect_canvas_labels(
-            &self.camera,
+            &self.view,
             self.show_axes,
             self.show_tick_labels,
             viewport_px,
@@ -743,7 +1160,7 @@ mod tests {
         let mut p = Plotter::new();
         p.show_horizon = true;
         // 前视视角：灭线进入画面
-        p.camera.proj_matrix = Mat3F64::FRONT_VIEW;
+        p.projective_camera_mut().unwrap().proj_matrix = Mat3F64::FRONT_VIEW;
         let data = p.prepare_draw_data([800.0, 600.0], 1.0);
         assert_eq!(data.uniforms.show_horizon, 1);
         let n =
@@ -765,7 +1182,7 @@ mod tests {
     #[test]
     fn proj_anim_interpolates_and_completes() {
         let mut p = Plotter::new();
-        p.camera.proj_matrix = Mat3F64::SIDE_VIEW;
+        p.projective_camera_mut().unwrap().proj_matrix = Mat3F64::SIDE_VIEW;
         p.update(0.0, |_| {});
         p.animate_proj_matrix_to(Mat3F64::IDENTITY);
         assert!(p.proj_anim_active());
@@ -773,7 +1190,7 @@ mod tests {
         // t = 0.12（s = 0.5，smoothstep e = 0.5）：底行恰为起点与目标的中点
         p.update(0.12, |_| {});
         assert!(p.proj_anim_active());
-        let m = p.camera.proj_matrix.m;
+        let m = p.projective_camera().unwrap().proj_matrix.m;
         assert!((m[2][0] - 0.075).abs() < 1e-12);
         assert!(m[2][1].abs() < 1e-12);
         assert!((m[2][2] - 1.0).abs() < 1e-12);
@@ -782,7 +1199,10 @@ mod tests {
         // t = 0.25：动画结束，矩阵精确等于目标
         p.update(0.25, |_| {});
         assert!(!p.proj_anim_active());
-        assert_eq!(p.camera.proj_matrix.m, Mat3F64::IDENTITY.m);
+        assert_eq!(
+            p.projective_camera().unwrap().proj_matrix.m,
+            Mat3F64::IDENTITY.m
+        );
     }
 
     #[test]
@@ -793,26 +1213,43 @@ mod tests {
         p.update(0.1, |_| {}); // 动画中途
         assert!(p.proj_anim_active());
         p.cancel_proj_anim();
-        let mid = p.camera.proj_matrix.m;
+        let mid = p.projective_camera().unwrap().proj_matrix.m;
         p.update(1.0, |_| {}); // 取消后不再推进
         assert!(!p.proj_anim_active());
-        assert_eq!(p.camera.proj_matrix.m, mid);
+        assert_eq!(p.projective_camera().unwrap().proj_matrix.m, mid);
     }
 
     #[test]
     fn proj_anim_restart_uses_current_as_start() {
         let mut p = Plotter::new();
-        p.camera.proj_matrix = Mat3F64::SIDE_VIEW;
+        p.projective_camera_mut().unwrap().proj_matrix = Mat3F64::SIDE_VIEW;
         p.update(0.0, |_| {});
         p.animate_proj_matrix_to(Mat3F64::IDENTITY);
         p.update(0.15, |_| {}); // 中途
-        let mid = p.camera.proj_matrix.m;
+        let mid = p.projective_camera().unwrap().proj_matrix.m;
         // 重新开启动画到前视：新起点应为当前插值
         p.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
-        assert_eq!(p.camera.proj_matrix.m, mid);
+        assert_eq!(p.projective_camera().unwrap().proj_matrix.m, mid);
         p.update(0.151, |_| {}); // 前进一小步
-        let step = p.camera.proj_matrix.m;
+        let step = p.projective_camera().unwrap().proj_matrix.m;
         assert!((step[2][0] - mid[2][0]).abs() > 0.0);
         assert!((step[2][1] - mid[2][1]).abs() > 0.0); // 向 [0, 0.15] 前进
+    }
+
+    #[test]
+    fn load_and_save_view_round_trips_compact_and_projective() {
+        let mut p = Plotter::new();
+        let mut v_compact = ViewData::default_for(crate::canvas::projection::ViewKind::Compact);
+        v_compact.center = [2.0, -3.0];
+        v_compact.scale = 9.0;
+        v_compact.show_old_infinity = false;
+        p.load_view(&v_compact);
+        assert!(p.compact_camera().is_some());
+        p.compact_camera_mut()
+            .unwrap()
+            .rotate_trackball_by_ndc_delta(0.2, 0.1, 1.5);
+        p.save_view(&mut v_compact);
+        assert_ne!(v_compact.normal, [0.0, 0.0, -1.0]);
+        assert!(!v_compact.show_old_infinity);
     }
 }

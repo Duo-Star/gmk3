@@ -261,13 +261,8 @@ fn preview_dot(dot: Dot, kind: PointPreviewKind) -> Option<PointPreview> {
 }
 
 /// NDC → 世界仿射坐标。
-pub fn world_of(plotter: &Plotter, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
-    let (_, h_inv) = plotter.camera().ndc_transforms(aspect);
-    let w = h_inv.mul_vec([ndc[0], ndc[1], 1.0]);
-    if w[2].abs() <= 1e-12 {
-        return None;
-    }
-    Some((w[0] / w[2], w[1] / w[2]))
+pub fn world_of(plotter: &Plotter, ndc: [f64; 2], _aspect: f64) -> Option<(f64, f64)> {
+    plotter.ndc_to_world_affine(ndc, _aspect)
 }
 
 /// NDC → 世界坐标 + 可选主网格吸附。
@@ -336,7 +331,10 @@ mod tests {
     }
 
     fn world_to_ndc(plotter: &Plotter, x: f64, y: f64, aspect: f64) -> [f64; 2] {
-        let (h, _) = plotter.camera().ndc_transforms(aspect);
+        let (h, _) = plotter
+        .projective_camera()
+        .expect("world_to_ndc helper 只用于平面视图测试")
+        .ndc_transforms(aspect);
         let p = h.mul_vec(Dot::from_affine_f64(x, y).to_3f64());
         [p[0] / p[2], p[1] / p[2]]
     }

@@ -4,7 +4,7 @@
 
 在线使用：**[open GeoMKY 3](https://gmk3.mduo.cloud/)**
 
-开发文档：**[doc/README.md](doc/README.md)**（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
+开发文档：**[doc/work/README.md](doc/work/README.md)**（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
 
 ---
 
