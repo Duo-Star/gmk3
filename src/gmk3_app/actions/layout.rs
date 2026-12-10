@@ -169,10 +169,10 @@ pub static POINT: Layout = Layout {
                     small(m("c_hyper_f2p_d_d_d", &[0]), ActIcon::HyperFoci),
                 ]),
                 Cell::Stack2([
-                    small(m("c_ellip_fp_dd_d", &[1]), ActIcon::EllipseFoci),
-                    small(m("c_hyper_fp_dd_d", &[1]), ActIcon::HyperFoci),
+                    small(m("c_ellip_fp_d_dd", &[0]), ActIcon::EllipseFoci),
+                    small(m("c_hyper_fp_d_dd", &[0]), ActIcon::HyperFoci),
                 ]),
-                big(m("c_hyper_ad_x_d", &[1]), ActIcon::HyperFoci),
+                big(m("c_hyper_ad_d_x", &[0]), ActIcon::HyperFoci),
             ],
         },
         Group {
@@ -191,7 +191,7 @@ pub static POINT: Layout = Layout {
             cells: &[
                 Cell::Stack2([
                     small(m("l_polar_d_c", &[0]), ActIcon::Polar),
-                    small(m("d_invert_c_d", &[1]), ActIcon::Invert),
+                    small(m("d_invert_d_c", &[0]), ActIcon::Invert),
                 ]),
                 Cell::Stack2([
                     small(m("x_tangent_d_c", &[0]), ActIcon::Tangent),
@@ -217,8 +217,8 @@ pub static LINE: Layout = Layout {
         Group {
             title: Text::ActGroupLine,
             cells: &[
-                big(m("l_par_d_l", &[1]), ActIcon::Parallel),
-                big(m("l_perp_d_l", &[1]), ActIcon::Perpendicular),
+                big(m("l_par_l_d", &[0]), ActIcon::Parallel),
+                big(m("l_perp_l_d", &[0]), ActIcon::Perpendicular),
                 big(m("l_conj_l", &[0]), ActIcon::Conjugate),
             ],
         },
@@ -230,15 +230,15 @@ pub static LINE: Layout = Layout {
             title: Text::ActGroupCurve,
             cells: &[
                 Cell::Stack2([
-                    small(m("l_conjdiam_c_l", &[1]), ActIcon::ConjDiam),
+                    small(m("l_conjdiam_l_c", &[0]), ActIcon::ConjDiam),
                     small(m("c_asconic_l", &[0]), ActIcon::Dual),
                 ]),
                 Cell::Stack2([
-                    small(m("c_invert_c_l", &[1]), ActIcon::Invert),
-                    small(m("dd_ins_c_l", &[1]), ActIcon::Intersection),
+                    small(m("c_invert_l_c", &[0]), ActIcon::Invert),
+                    small(m("dd_ins_l_c", &[0]), ActIcon::Intersection),
                 ]),
                 Cell::Stack2([
-                    small(m("d_d_ins_c_l", &[1]), ActIcon::Intersection),
+                    small(m("d_d_ins_l_c", &[0]), ActIcon::Intersection),
                     small(m("c_conic5l_l_l_l_l_l", &[0]), ActIcon::Tangent),
                 ]),
             ],
@@ -254,9 +254,10 @@ pub static CONIC: Layout = Layout {
             cells: &[
                 big(m("d_center_c", &[0]), ActIcon::Center),
                 Cell::Stack2([
-                    small(m("l_polar_d_c", &[1]), ActIcon::Polar),
+                    small(m("l_polar_c_d", &[0]), ActIcon::Polar),
                     small(m("dd_ins_c_l", &[0]), ActIcon::Intersection),
                 ]),
+                big(m("d_d_ins_c_l", &[0]), ActIcon::Intersection),
                 Cell::Stack2([
                     small(m("dd_ins_c_c", &[0]), ActIcon::Intersection),
                     small(m("dd_inf_c", &[0]), ActIcon::Infinity),
@@ -316,7 +317,7 @@ pub static CONIC: Layout = Layout {
                 ]),
                 Cell::Stack2([
                     small(m("x_polar_c_dd", &[0]), ActIcon::Polar),
-                    small(m("x_tangent_d_c", &[1]), ActIcon::Tangent),
+                    small(m("x_tangent_c_d", &[0]), ActIcon::Tangent),
                 ]),
             ],
         },
@@ -343,7 +344,7 @@ pub static DDOT: Layout = Layout {
                 ]),
                 Cell::Stack2([
                     small(m("qd_dd2_dd_dd", &[0]), ActIcon::QuDotFromPairs),
-                    small(m("x_polar_c_dd", &[1]), ActIcon::Polar),
+                    small(m("x_polar_dd_c", &[0]), ActIcon::Polar),
                 ]),
             ],
         },

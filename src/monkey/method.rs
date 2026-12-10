@@ -1133,6 +1133,175 @@ pub static METHODS: &[MethodDef] = &[
             vec![GeoObject::Dot(dd.p()), GeoObject::Dot(dd.q())]
         },
     },
+    // ---- 参数顺序变体（UI 操作顺序与参数顺序对齐；语义与原命令相同） ----
+    MethodDef {
+        name: "d_invert_d_c",
+        outs: &[KD],
+        ins: &[PRef(KD), PRef(KC)],
+        alias_zh: "反演点",
+        alias_en: "Invert point",
+        explain_zh: "[out 0] 是点 [in 0] 关于圆 [in 1] 的反演点",
+        explain_en: "[out 0] is the inverse of point [in 0] with respect to circle [in 1]",
+        eval: |args| {
+            one(GeoObject::Dot(
+                conic(args, 1).circle_invert_dot(&dot(args, 0)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "c_ellip_fp_d_dd",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KDD)],
+        alias_zh: "椭圆·焦点对+点",
+        alias_en: "Ellipse by foci pair & point",
+        explain_zh: "[out 0] 是以骈点 [in 1] 为焦点、过 [in 0] 的椭圆",
+        explain_en: "[out 0] is the ellipse with DuDot [in 1] as foci through [in 0]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_foci_point_ellipse(
+                ddot(args, 1),
+                dot(args, 0),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_hyper_fp_d_dd",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KDD)],
+        alias_zh: "双曲线·焦点对+点",
+        alias_en: "Hyperbola by foci pair & point",
+        explain_zh: "[out 0] 是以骈点 [in 1] 为焦点、过 [in 0] 的双曲线",
+        explain_en: "[out 0] is the hyperbola with DuDot [in 1] as foci through [in 0]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_foci_point_hyperbola(
+                ddot(args, 1),
+                dot(args, 0),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_hyper_ad_d_x",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KXL)],
+        alias_zh: "双曲线·渐近线+点",
+        alias_en: "Hyperbola by asymptotes & point",
+        explain_zh: "[out 0] 是以 [in 1] 为渐近线、过 [in 0] 的双曲线",
+        explain_en: "[out 0] is the hyperbola with asymptotes [in 1] through [in 0]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_asymptotes_dot(
+                xline(args, 1),
+                dot(args, 0),
+            )))
+        },
+    },
+    MethodDef {
+        name: "l_par_l_d",
+        outs: &[KL],
+        ins: &[PRef(KL), PRef(KD)],
+        alias_zh: "过点平行线",
+        alias_en: "Parallel line through point",
+        explain_zh: "[out 0] 是过点 [in 1] 且平行于直线 [in 0] 的直线",
+        explain_en: "[out 0] is the line through point [in 1] parallel to line [in 0]",
+        eval: |args| one(GeoObject::Line(line(args, 0).parallel_through(&dot(args, 1)))),
+    },
+    MethodDef {
+        name: "l_perp_l_d",
+        outs: &[KL],
+        ins: &[PRef(KL), PRef(KD)],
+        alias_zh: "过点垂线",
+        alias_en: "Perpendicular line through point",
+        explain_zh: "[out 0] 是过点 [in 1] 且垂直于直线 [in 0] 的直线",
+        explain_en: "[out 0] is the line through point [in 1] perpendicular to line [in 0]",
+        eval: |args| {
+            one(GeoObject::Line(
+                line(args, 0).perpendicular_through(&dot(args, 1)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "l_conjdiam_l_c",
+        outs: &[KL],
+        ins: &[PRef(KL), PRef(KC)],
+        alias_zh: "共轭直径",
+        alias_en: "Conjugate diameter",
+        explain_zh: "[out 0] 是直线 [in 0] 关于曲线 [in 1] 的共轭直径",
+        explain_en: "[out 0] is the conjugate diameter of line [in 0] with respect to conic [in 1]",
+        eval: |args| {
+            one(GeoObject::Line(
+                conic(args, 1).conic_conjugate_diameter(&line(args, 0)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "c_invert_l_c",
+        outs: &[KC],
+        ins: &[PRef(KL), PRef(KC)],
+        alias_zh: "反演直线",
+        alias_en: "Invert line",
+        explain_zh: "[out 0] 是直线 [in 0] 关于圆 [in 1] 的反演",
+        explain_en: "[out 0] is the inversion of line [in 0] with respect to circle [in 1]",
+        eval: |args| {
+            one(GeoObject::Conic(
+                conic(args, 1).circle_invert_line(&line(args, 0)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "dd_ins_l_c",
+        outs: &[KDD],
+        ins: &[PRef(KL), PRef(KC)],
+        alias_zh: "曲线与直线交点",
+        alias_en: "Conic-line intersections",
+        explain_zh: "[out 0] 是直线 [in 0] 与曲线 [in 1] 的交点",
+        explain_en: "[out 0] is an intersection of line [in 0] and conic [in 1]",
+        eval: |args| {
+            one(GeoObject::Ddot(
+                conic(args, 1).intersect_line(&line(args, 0)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "d_d_ins_l_c",
+        outs: &[KD, KD],
+        ins: &[PRef(KL), PRef(KC)],
+        alias_zh: "交点·两点",
+        alias_en: "Intersection points",
+        explain_zh: "[out 0]、[out 1] 是直线 [in 0] 与曲线 [in 1] 的交点",
+        explain_en: "[out 0] and [out 1] are the intersections of line [in 0] and conic [in 1]",
+        eval: |args| {
+            let dd = conic(args, 1).intersect_line(&line(args, 0));
+            vec![GeoObject::Dot(dd.p()), GeoObject::Dot(dd.q())]
+        },
+    },
+    MethodDef {
+        name: "l_polar_c_d",
+        outs: &[KL],
+        ins: &[PRef(KC), PRef(KD)],
+        alias_zh: "极线",
+        alias_en: "Polar",
+        explain_zh: "[out 0] 是点 [in 1] 关于曲线 [in 0] 的极线",
+        explain_en: "[out 0] is the polar of point [in 1] with respect to conic [in 0]",
+        eval: |args| one(GeoObject::Line(conic(args, 0).polar(&dot(args, 1)))),
+    },
+    MethodDef {
+        name: "x_tangent_c_d",
+        outs: &[KXL],
+        ins: &[PRef(KC), PRef(KD)],
+        alias_zh: "切线对",
+        alias_en: "Tangent pair",
+        explain_zh: "[out 0] 是点 [in 1] 到曲线 [in 0] 的切线对",
+        explain_en: "[out 0] is the tangent pair from point [in 1] to conic [in 0]",
+        eval: |args| one(GeoObject::XLine(conic(args, 0).tangents(&dot(args, 1)))),
+    },
+    MethodDef {
+        name: "x_polar_dd_c",
+        outs: &[KXL],
+        ins: &[PRef(KDD), PRef(KC)],
+        alias_zh: "骈点极线",
+        alias_en: "Polars of DuDot",
+        explain_zh: "[out 0] 是骈点 [in 0] 关于曲线 [in 1] 的极线",
+        explain_en: "[out 0] is the polar pair of DuDot [in 0] with respect to conic [in 1]",
+        eval: |args| one(GeoObject::XLine(ddot(args, 0).polar(conic(args, 1)))),
+    },
 ];
 
 #[cfg(test)]
@@ -1221,6 +1390,102 @@ mod tests {
     #[test]
     fn registry_scale() {
         assert!(METHODS.len() >= 60, "方法注册表应覆盖计算库主要构造");
+    }
+
+    #[test]
+    fn reordered_variants_match_canonical_eval() {
+        let a = Dot::from_affine_f64(2.0, 0.0);
+        let p = GeoObject::Dot(a);
+        let line = GeoObject::Line(Line::from_f64s(1.0, 0.0, -2.0));
+        let conic = GeoObject::Conic(Conic::UNIT_CIRCLE);
+        let dd = GeoObject::Ddot(Ddot::new(
+            Dot::from_affine_f64(-1.0, 0.0),
+            Dot::from_affine_f64(1.0, 0.0),
+        ));
+        let x = GeoObject::XLine(XLine::new(Line::X_AXIS, Line::Y_AXIS));
+
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let same = |a: &str, a_args: &[ArgValue<'_>], b: &str, b_args: &[ArgValue<'_>]| {
+            assert_eq!(eval(a, a_args), eval(b, b_args), "{a} 与 {b} 应语义相同");
+        };
+
+        same(
+            "l_polar_c_d",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&p)],
+            "l_polar_d_c",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&conic)],
+        );
+        same(
+            "d_invert_d_c",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&conic)],
+            "d_invert_c_d",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&p)],
+        );
+        same(
+            "c_invert_l_c",
+            &[ArgValue::Ref(&line), ArgValue::Ref(&conic)],
+            "c_invert_c_l",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&line)],
+        );
+        same(
+            "l_conjdiam_l_c",
+            &[ArgValue::Ref(&line), ArgValue::Ref(&conic)],
+            "l_conjdiam_c_l",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&line)],
+        );
+        same(
+            "dd_ins_l_c",
+            &[ArgValue::Ref(&line), ArgValue::Ref(&conic)],
+            "dd_ins_c_l",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&line)],
+        );
+        same(
+            "x_tangent_c_d",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&p)],
+            "x_tangent_d_c",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&conic)],
+        );
+        same(
+            "x_polar_dd_c",
+            &[ArgValue::Ref(&dd), ArgValue::Ref(&conic)],
+            "x_polar_c_dd",
+            &[ArgValue::Ref(&conic), ArgValue::Ref(&dd)],
+        );
+        same(
+            "c_ellip_fp_d_dd",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&dd)],
+            "c_ellip_fp_dd_d",
+            &[ArgValue::Ref(&dd), ArgValue::Ref(&p)],
+        );
+        same(
+            "c_hyper_fp_d_dd",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&dd)],
+            "c_hyper_fp_dd_d",
+            &[ArgValue::Ref(&dd), ArgValue::Ref(&p)],
+        );
+        same(
+            "c_hyper_ad_d_x",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&x)],
+            "c_hyper_ad_x_d",
+            &[ArgValue::Ref(&x), ArgValue::Ref(&p)],
+        );
+        same(
+            "l_par_l_d",
+            &[ArgValue::Ref(&line), ArgValue::Ref(&p)],
+            "l_par_d_l",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&line)],
+        );
+        same(
+            "l_perp_l_d",
+            &[ArgValue::Ref(&line), ArgValue::Ref(&p)],
+            "l_perp_d_l",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&line)],
+        );
     }
 
     #[test]

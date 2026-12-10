@@ -97,7 +97,9 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **76** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **89** 个。
+其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
+与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 `MethodDef` 同时携带：
 
 - 规范名 `name`；

@@ -681,7 +681,7 @@ mod tests {
     }
 
     #[test]
-    fn polar_binds_conic_to_slot_one() {
+    fn polar_binds_conic_to_slot_zero() {
         let mut m = Monkey::new();
         let a = dot(&mut m, 0.0, 0.0);
         let b = dot(&mut m, 2.0, 0.0);
@@ -692,14 +692,14 @@ mod tests {
         let mut mgr = ActionManager::new();
         mgr.select(c);
         assert_eq!(
-            mgr.arm(&mut m, action(Some(GeoKind::Conic), "l_polar_d_c")),
+            mgr.arm(&mut m, action(Some(GeoKind::Conic), "l_polar_c_d")),
             Outcome::Armed
         );
         assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Dot));
         mgr.pick_object(&mut m, a);
         let stmt = m.stmts().last().unwrap();
-        assert_eq!(stmt.method.def().name, "l_polar_d_c");
-        assert_eq!(stmt.args, vec![Arg::Id(a), Arg::Id(c)], "选中曲线填 1 号槽");
+        assert_eq!(stmt.method.def().name, "l_polar_c_d");
+        assert_eq!(stmt.args, vec![Arg::Id(c), Arg::Id(a)], "选中曲线填 0 号槽");
     }
 
     #[test]

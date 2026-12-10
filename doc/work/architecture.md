@@ -37,7 +37,7 @@ src/
 ├── monkey/
 │   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt/StmtNotes、增删改查
 │   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
-│   ├── method.rs           76 个方法注册表 + 双语别名/解释 + eval
+│   ├── method.rs           89 个方法注册表 + 双语别名/解释 + eval
 │   ├── solve.rs            单遍解算、draw_into、pick、labels
 │   ├── theme.rs            Palette、Shape、StyleSpec、属性 token
 │   └── view.rs             KindMask、ViewState、Emphasis（纯表现态）
