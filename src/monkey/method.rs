@@ -325,20 +325,6 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
-        name: "d_invert_c_d",
-        outs: &[KD],
-        ins: &[PRef(KC), PRef(KD)],
-        alias_zh: "反演点",
-        alias_en: "Invert point",
-        explain_zh: "[out 0] 是点 [in 1] 关于圆 [in 0] 的反演点",
-        explain_en: "[out 0] is the inverse of point [in 1] with respect to circle [in 0]",
-        eval: |args| {
-            one(GeoObject::Dot(
-                conic(args, 0).circle_invert_dot(&dot(args, 1)),
-            ))
-        },
-    },
-    MethodDef {
         name: "d_asdot_c",
         outs: &[KD],
         ins: &[PRef(KC)],
@@ -796,25 +782,11 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KC), PRef(KC)],
         alias_zh: "反演曲线",
         alias_en: "Invert conic",
-        explain_zh: "[out 0] 是曲线 [in 1] 关于圆 [in 0] 的反演",
-        explain_en: "[out 0] is the inversion of conic [in 1] with respect to circle [in 0]",
+        explain_zh: "[out 0] 是曲线 [in 0] 关于圆 [in 1] 的反演",
+        explain_en: "[out 0] is the inversion of conic [in 0] with respect to circle [in 1]",
         eval: |args| {
             one(GeoObject::Conic(
-                conic(args, 0).circle_invert_conic_as_circle(&conic(args, 1)),
-            ))
-        },
-    },
-    MethodDef {
-        name: "c_invert_c_l",
-        outs: &[KC],
-        ins: &[PRef(KC), PRef(KL)],
-        alias_zh: "反演直线",
-        alias_en: "Invert line",
-        explain_zh: "[out 0] 是直线 [in 1] 关于圆 [in 0] 的反演",
-        explain_en: "[out 0] is the inversion of line [in 1] with respect to circle [in 0]",
-        eval: |args| {
-            one(GeoObject::Conic(
-                conic(args, 0).circle_invert_line(&line(args, 1)),
+                conic(args, 1).circle_invert_conic_as_circle(&conic(args, 0)),
             ))
         },
     },
@@ -1421,18 +1393,6 @@ mod tests {
             &[ArgValue::Ref(&p), ArgValue::Ref(&conic)],
         );
         same(
-            "d_invert_d_c",
-            &[ArgValue::Ref(&p), ArgValue::Ref(&conic)],
-            "d_invert_c_d",
-            &[ArgValue::Ref(&conic), ArgValue::Ref(&p)],
-        );
-        same(
-            "c_invert_l_c",
-            &[ArgValue::Ref(&line), ArgValue::Ref(&conic)],
-            "c_invert_c_l",
-            &[ArgValue::Ref(&conic), ArgValue::Ref(&line)],
-        );
-        same(
             "l_conjdiam_l_c",
             &[ArgValue::Ref(&line), ArgValue::Ref(&conic)],
             "l_conjdiam_c_l",
@@ -1479,6 +1439,22 @@ mod tests {
             &[ArgValue::Ref(&line), ArgValue::Ref(&p)],
             "l_par_d_l",
             &[ArgValue::Ref(&p), ArgValue::Ref(&line)],
+        );
+
+        // c_invert_c_c 现在是 (曲线, 圆)，与其余反演方法一致。
+        let curve = Conic::circle_from_center_r_f64(Dot::from_affine_f64(0.0, 0.0), 2.0);
+        let circle = Conic::circle_from_center_r_f64(Dot::from_affine_f64(1.0, 0.0), 0.5);
+        let curve_obj = GeoObject::Conic(curve);
+        let circle_obj = GeoObject::Conic(circle);
+        assert_eq!(
+            eval(
+                "c_invert_c_c",
+                &[ArgValue::Ref(&curve_obj), ArgValue::Ref(&circle_obj)]
+            ),
+            vec![GeoObject::Conic(
+                circle.circle_invert_conic_as_circle(&curve)
+            )],
+            "c_invert_c_c 的第一个参数应是被反演曲线"
         );
         same(
             "l_perp_l_d",

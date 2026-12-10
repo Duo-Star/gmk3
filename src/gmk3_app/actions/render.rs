@@ -1,14 +1,13 @@
 // src/gmk3_app/actions/render.rs
-//! 操作栏渲染：桌面 ribbon、手机分组列表、共享待定条。
+//! 操作栏渲染：桌面 ribbon、手机分组列表。
 //!
 //! 渲染层只读 [`ActionManager`] / [`Monkey`]；点击后把 `&'static Action`
 //! 返回给应用层，由应用层调用 `arm` / `cancel`，避免 UI 与状态机互相持有。
 
-use eframe::egui::{self, Color32, FontId, Rect, RichText, Sense, Stroke, pos2, vec2};
+use eframe::egui::{self, FontId, Rect, RichText, Sense, pos2, vec2};
 
-use super::{Action, ActionManager, Awaiting, Cell, LiteralFill, layout};
-use crate::gmk3_app::components::drag_value::M3DragValue;
-use crate::i18n::{self, Text};
+use super::{Action, ActionManager, Cell, layout};
+use crate::i18n::Text;
 use crate::lang::Lang;
 use crate::monkey::Monkey;
 
@@ -35,7 +34,7 @@ pub fn ribbon(
     let layout = layout::for_selected(ctx);
     let present = monkey.kinds_present();
     let busy = mgr.is_busy();
-    let armed = mgr.pending_info().map(|info| info.action);
+    let armed = mgr.armed_action();
     let mut clicked = None;
 
     // 只启用横向滚动：滚轮直接横向移动（需求 7）。
@@ -116,7 +115,7 @@ pub fn mobile_actions(
     let layout = layout::for_selected(ctx);
     let present = monkey.kinds_present();
     let busy = mgr.is_busy();
-    let armed = mgr.pending_info().map(|info| info.action);
+    let armed = mgr.armed_action();
     let mut clicked = None;
 
     if layout.groups.is_empty() {
@@ -141,111 +140,8 @@ pub fn mobile_actions(
     clicked
 }
 
-/// 待定条：显示当前构造、已选参数、等待什么。返回是否点了取消。
-///
-/// 需要 `&mut` 是为了在同一个卡片里编辑数值字面量（圆心+半径、
-/// 六系数圆锥曲线、焦点准线离心率）并点「确定」提交。
-pub fn pending_bar(
-    ui: &mut egui::Ui,
-    mgr: &mut ActionManager,
-    monkey: &mut Monkey,
-    lang: Lang,
-) -> bool {
-    let cancel = {
-        let Some(info) = mgr.pending_info() else {
-            return false;
-        };
-        let mut cancel = false;
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
-            ui.label(
-                RichText::new(Text::ActBuilding.text(lang))
-                    .strong()
-                    .color(crate::gmk3_app::components::ACCENT),
-            );
-            ui.label(RichText::new(info.action.label(lang)).strong());
-            for &id in info.filled {
-                ui.label(
-                    RichText::new(format!("· {}", monkey.name_of(id)))
-                        .small()
-                        .color(ui.visuals().weak_text_color()),
-                );
-            }
-            let hint = match info.awaiting {
-                Awaiting::Ref(kind) => i18n::act_need(lang, i18n::kind(lang, kind)),
-                Awaiting::Point | Awaiting::Literal(LiteralFill::CanvasPoint) => {
-                    Text::ActClickCanvas.text(lang).to_owned()
-                }
-                Awaiting::Literal(LiteralFill::OnLine { .. })
-                | Awaiting::Literal(LiteralFill::OnCurve { .. }) => {
-                    Text::ActClickCanvas.text(lang).to_owned()
-                }
-                Awaiting::Literal(LiteralFill::Number { .. }) => {
-                    Text::ActInputNumber.text(lang).to_owned()
-                }
-                Awaiting::Literal(LiteralFill::None) | Awaiting::None => String::new(),
-            };
-            if !hint.is_empty() {
-                ui.label(RichText::new(hint).color(ui.visuals().weak_text_color()));
-            }
-            if crate::gmk3_app::components::chips::chip(ui, "✕").clicked() {
-                cancel = true;
-            }
-        });
-        cancel
-    };
-
-    // 数值字面量：一行 DragValue + 「确定」。
-    let (numbers_changed, commit) = {
-        let Some(numbers) = mgr.numbers_mut() else {
-            return cancel;
-        };
-        let mut commit = false;
-        let mut changed = false;
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
-            ui.label(
-                RichText::new(Text::ActValues.text(lang))
-                    .small()
-                    .color(ui.visuals().weak_text_color()),
-            );
-            for (_, value) in numbers.iter_mut() {
-                changed |= M3DragValue::new(value).speed(0.1).show(ui).changed();
-            }
-            if crate::gmk3_app::components::chips::chip(ui, Text::Confirm.text(lang)).clicked() {
-                commit = true;
-            }
-        });
-        (changed, commit)
-    };
-    if numbers_changed {
-        mgr.write_numbers();
-    }
-    if commit {
-        let _ = mgr.commit_numbers(monkey);
-    }
-    cancel
-}
-
-/// 待定条的浮动卡片样式（桌面画布右上角）。
-pub fn pending_frame(ui: &egui::Ui) -> egui::Frame {
-    let dark = ui.visuals().dark_mode;
-    let pal = crate::gmk3_app::components::colors::palette(dark);
-    egui::Frame::new()
-        .fill(ui.visuals().panel_fill)
-        .inner_margin(egui::Margin::symmetric(10, 7))
-        .corner_radius(egui::CornerRadius::same(10))
-        .stroke(Stroke::new(
-            1.0,
-            crate::gmk3_app::components::colors::with_alpha(pal.outline_variant, 0.7),
-        ))
-        .shadow(egui::epaint::Shadow {
-            offset: [0, 4],
-            blur: 12,
-            spread: 0,
-            color: Color32::from_rgba_unmultiplied(96, 96, 96, 40),
-        })
-}
+/// 待定条（实现见 [`super::pending`]）。
+pub use super::pending::{bar as pending_bar, frame as pending_frame};
 
 /// 一个按钮；返回是否被点击。
 #[allow(clippy::too_many_arguments)]

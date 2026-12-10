@@ -11,5 +11,6 @@ pub mod checkbox;
 pub mod drag_value;
 pub mod slider;
 pub mod top_menu;
+pub mod value_field;
 
 pub use colors::ACCENT;

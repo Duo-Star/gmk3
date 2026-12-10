@@ -18,7 +18,8 @@ gmk3_app/actions/
 ├── mod.rs      ActionManager / Pending / ActionSpec / LiteralFill / Outcome
 ├── layout.rs   手排布局表 + 合法性与完整性测试
 ├── point.rs    画布点击 -> 已有点/线上参数点/曲线参数点/网格自由点
-├── render.rs   桌面 ribbon / 手机列表 / 待定条
+├── pending.rs  待定条（对象列表风格的未完成行）
+├── render.rs   桌面 ribbon / 手机列表
 └── icon.rs     操作图标（纯矢量）
 ```
 
@@ -74,10 +75,11 @@ struct Pending {
     method: Option<MethodId>,   // CreatePoint 为 None
     ins: &'static [ParamKind],
     args: Vec<Option<Arg>>,
-    filled: Vec<ObjectId>,      // 视觉高亮 + 待定条
-    created: Vec<ObjectId>,     // 本次自动生成的点（取消回滚）
+    filled: Vec<ObjectId>,      // 视觉高亮
+    created: Vec<(u8, ObjectId)>, // (槽位, 自动点)；取消 / 退回时逆序删除
     literal: LiteralFill,
     numbers: Vec<(u8, f64)>,    // Number 槽
+    names: Vec<Option<String>>, // None = 每帧重新建议的自动名
 }
 ```
 
@@ -93,20 +95,25 @@ struct Pending {
    - `Point`：点工具等待画布点击。
 3. **填槽**：`pick_object`（列表/严格画布点选）或 `apply_point`
    （点槽/点工具/坐标字面量）。
-4. **提交**：`Monkey::add` 自动命名 + 默认样式；清空选中与 pending。
+4. **提交**：`Monkey::add_named` 使用待定条里的名字 + 默认样式；
+   清空选中与 pending。未编辑的名字在提交时按当前文档重新建议。
 5. **取消**：`cancel` 按创建逆序删除本次自动点，保留锚点选中。
+6. **退回**：点击已填对象 chip 或 Backspace，清空该槽及之后的非绑定
+   引用槽，并删除对应的自动点；绑定槽不可退回。
 
 ## 5. 槽位绑定（bind）
 
 `bind` 是当前选中对象填入的实参槽。示例：
 
-| 操作 | 签名 | 选中点 `bind` | 选中曲线 `bind` |
+| 操作 | 签名 | 选中点 / 直线 `bind` | 选中曲线 `bind` |
 |---|---|---|---|
-| 极线 | `l_polar_d_c(Dot, Conic)` | `[0]`，再点曲线 | `[1]`，再点点 |
-| 反演点 | `d_invert_c_d(Conic, Dot)` | `[1]`，再点圆 | `[0]`，再点点 |
-| 共轭直径 | `l_conjdiam_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
-| 切线对 | `x_tangent_d_c(Dot, Conic)` | `[0]`，再点曲线 | `[1]`，再点点 |
-| 曲线与直线交点 | `dd_ins_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
+| 极线 | `l_polar_d_c(Dot, Conic)` / `l_polar_c_d(Conic, Dot)` | `l_polar_d_c`：`[0]`，再点曲线 | `l_polar_c_d`：`[0]`，再点点 |
+| 反演点 | `d_invert_d_c(Dot, Conic)` | `[0]`，再点圆 | 不适用（反演点只从点上下文进入） |
+| 反演直线 | `c_invert_l_c(Line, Conic)` | `[0]`，再点圆 | 不适用（反演直线只从直线上下文进入） |
+| 反演曲线 | `c_invert_c_c(Conic, Conic)` | 不适用 | `[0]`，再点圆 |
+| 共轭直径 | `l_conjdiam_l_c(Line, Conic)` / `l_conjdiam_c_l(Conic, Line)` | `l_conjdiam_l_c`：`[0]`，再点曲线 | `l_conjdiam_c_l`：`[0]`，再点线 |
+| 切线对 | `x_tangent_d_c(Dot, Conic)` / `x_tangent_c_d(Conic, Dot)` | `x_tangent_d_c`：`[0]`，再点曲线 | `x_tangent_c_d`：`[0]`，再点点 |
+| 曲线与直线交点 | `dd_ins_c_l(Conic, Line)` / `dd_ins_l_c(Line, Conic)` | `dd_ins_l_c`：`[0]`，再点曲线 | `dd_ins_c_l`：`[0]`，再点线 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。
@@ -138,8 +145,9 @@ struct Pending {
 - 焦点 + 准线 + 离心率（`c_conic_fde_d_l_f`）；
 - 六系数圆锥曲线（`c_quad_f_f_f_f_f_f`）。
 
-待定条显示 `数值 + DragValue… + 确定`。编辑数值会写入实参（不提交）；
-点「确定」后尝试提交；如果还有引用槽未填，会继续等待。
+数值槽在待定条里直接显示为可拖动 / 键入的实数 chip，与对象列表的实数
+chip 同源。默认值在开始构造时就已就绪；所有槽就绪后底部出现「构造」，
+点击后写入实参并提交。
 
 ## 8. 视觉筛选（置灰）
 
@@ -176,11 +184,27 @@ struct Pending {
 
 ### 待定条
 
-- 内容：`构造中 + 操作名 + 已选参数名 + 还需要… + ✕`；
-  数值操作追加一行 `数值 + DragValue + 确定`。
-- 桌面：画布右上角浮动卡片。
-- 手机：sheet 顶部（操作/对象/属性），文档 tab 不显示。
+对象列表风格的“未完成行”：
+
+```text
+[l1 ✎]                          选择一点
+极线 : [● c1 圆锥曲线] [＋ 点]      l_polar_c_d
+                                      取消 / 构造
+```
+
+- 第一行：每个输出一个名字输入框，默认自动名；非法 / 重名时红色下划线，
+  不能提交。多输出就是多个名字框。
+- 第二行：`方法别名 : 参数槽`。已填对象槽是实心 telescope，未填是虚线框；
+  数值槽是可编辑的实数 chip；原始方法名以小号等宽字放在右侧。
+- 点击已填对象 chip 退回该步；绑定槽不可退回；Backspace 同上。
+- 所有槽就绪后出现「构造」；数值默认值也算就绪。
+- 桌面：画布右上角浮动卡片；手机：sheet 顶部（操作/对象/属性）。
 - 取消会回滚本次自动点。
+
+### 对象列表实数
+
+对象列表里的实数 chip 是只读的；点击弹出输入框，Enter / 确定写回，
+Esc / 取消关闭。编辑通过 `Monkey::set_args` 生效，不改变当前几何选中。
 
 ## 10. 如何加/调操作
 
@@ -214,12 +238,14 @@ struct Pending {
 - `actions/mod.rs`：状态机、点槽、极线方向、一键操作、取消回滚、数值槽、筛选；
 - `actions/point.rs`：点获取优先级、完整点击流程、线上参数点；
 - `actions/layout.rs`：布局合法性、方法覆盖；
-- `actions/render.rs`：ribbon/待定条 headless smoke + 高度。
+- `actions/render.rs`：ribbon headless smoke + 高度；
+- `actions/pending.rs`：待定条名字 / 槽位 / 退回头less smoke。
 
 ## 12. 已知留白
 
 - 数值槽的交互还比较基础（多值只显示 DragValue，没有单位/字段名）。
 - 直线/曲线标签尚未绘制。
 - 图标是简单线稿。
-- 待定条参数 chip 还不能单独移除/重填。
+- 待定条名字目前只能手动输入，没有“恢复自动名”按钮。
+- 数值槽还没有字段名 / 单位。
 - 没有结果脉冲、没有 ghost 预览、没有 undo（设计决定/暂缓）。

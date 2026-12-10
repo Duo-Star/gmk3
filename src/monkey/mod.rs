@@ -71,6 +71,17 @@ pub struct ObjectId(pub u64);
 /// 首个用户对象 ID。
 pub const FIRST_USER_ID: u64 = CONSTANTS.len() as u64;
 
+/// 名字校验失败的原因（语言无关，UI 自行翻译）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NameError {
+    /// 不是合法标识符。
+    Illegal,
+    /// 与保留字冲突。
+    Reserved,
+    /// 已被现有对象或同批输出占用。
+    Taken,
+}
+
 /// 实参：对象引用或实数字面量。
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Arg {
@@ -646,6 +657,21 @@ impl Monkey {
     /// 多输出方法返回全部输出 ID。调用方负责保证实参个数与类型正确
     /// （操作栏由方法签名驱动，不会传错）；这里只做 debug 断言。
     pub fn add(&mut self, method: MethodId, args: Vec<Arg>) -> Vec<ObjectId> {
+        let names = self.suggest_names(method.def().outs);
+        self.add_named(method, args, &names)
+            .expect("自动生成的名字必不重复")
+    }
+
+    /// 追加一条构造，使用调用方给出的输出名字。
+    ///
+    /// 名字在写入前统一校验；任何一个不合法 / 保留字 / 重名都会整体失败，
+    /// 不会留下半条语句。多输出方法要求名字个数与输出个数一致。
+    pub fn add_named(
+        &mut self,
+        method: MethodId,
+        args: Vec<Arg>,
+        names: &[String],
+    ) -> Result<Vec<ObjectId>, NameError> {
         let def = method.def();
         debug_assert_eq!(args.len(), def.ins.len(), "实参个数与方法签名不符");
         #[cfg(debug_assertions)]
@@ -658,27 +684,63 @@ impl Monkey {
                 _ => debug_assert!(false, "实参种类与方法签名不符"),
             }
         }
+        if names.len() != def.outs.len() {
+            return Err(NameError::Illegal);
+        }
+        for (i, name) in names.iter().enumerate() {
+            self.validate_name(name)?;
+            if names[..i].contains(name) {
+                return Err(NameError::Taken);
+            }
+        }
 
         let style = theme::StyleSpec::default_for(def.outs[0]);
         let mut ids = Vec::with_capacity(def.outs.len());
-        for out_index in 0..def.outs.len() {
-            let name = self.fresh_name(def.outs[out_index]);
+        for (out_index, name) in names.iter().enumerate() {
             let id = self
-                .push_output(name, method, args.clone(), style, out_index as u16)
-                .expect("自动生成的名字必不重复");
+                .push_output(
+                    name.clone(),
+                    method,
+                    args.clone(),
+                    style,
+                    out_index as u16,
+                )
+                .map_err(|_| NameError::Taken)?;
             ids.push(id);
         }
         self.solved.clear();
-        ids
+        Ok(ids)
     }
 
-    /// 某类型下一个可用的自动名字（最小可用编号；删除后可复用）。
-    fn fresh_name(&self, kind: GeoKind) -> String {
-        let prefix = kind.name_prefix();
-        (1u64..)
-            .map(|n| format!("{prefix}{n}"))
-            .find(|name| !self.names.contains_key(name) && !gmk::is_reserved_name(name))
-            .expect("编号空间无限")
+    /// 为一批输出类型建议自动名字（考虑批内不重复）。
+    pub fn suggest_names(&self, kinds: &[GeoKind]) -> Vec<String> {
+        let mut used: Vec<String> = self.names.keys().cloned().collect();
+        kinds
+            .iter()
+            .map(|kind| {
+                let prefix = kind.name_prefix();
+                let name = (1u64..)
+                    .map(|n| format!("{prefix}{n}"))
+                    .find(|name| !used.contains(name) && !gmk::is_reserved_name(name))
+                    .expect("编号空间无限");
+                used.push(name.clone());
+                name
+            })
+            .collect()
+    }
+
+    /// 校验一个新名字是否可以用于待创建对象。
+    pub fn validate_name(&self, name: &str) -> Result<(), NameError> {
+        if !gmk::valid_ident(name) {
+            return Err(NameError::Illegal);
+        }
+        if gmk::is_reserved_name(name) {
+            return Err(NameError::Reserved);
+        }
+        if self.names.contains_key(name) {
+            return Err(NameError::Taken);
+        }
+        Ok(())
     }
 
     /// 追加一条单输出语句（构造新对象，放在序列末尾）。
@@ -1067,6 +1129,37 @@ mod tests {
     // ------------------------------------------------------------------
     // 重命名 / 改样式 / 改实参 / 按类型查询
     // ------------------------------------------------------------------
+
+    #[test]
+    fn suggest_names_avoids_batch_duplicates() {
+        let m = Monkey::new();
+        assert_eq!(m.suggest_names(&[GeoKind::Dot, GeoKind::Dot]), vec!["d1", "d2"]);
+        let m = program("d1: d_xy_f_f 0 0\n");
+        assert_eq!(m.suggest_names(&[GeoKind::Dot, GeoKind::Dot]), vec!["d2", "d3"]);
+    }
+
+    #[test]
+    fn add_named_validates_and_creates() {
+        let mut m = Monkey::new();
+        let f = crate::monkey::method::method_by_name("d_xy_f_f").unwrap();
+        let id = m
+            .add_named(f, vec![Arg::Lit(1.0), Arg::Lit(2.0)], &["p".to_owned()])
+            .unwrap()[0];
+        assert_eq!(m.name_of(id), "p");
+        assert_eq!(
+            m.add_named(f, vec![Arg::Lit(0.0), Arg::Lit(0.0)], &["".to_owned()]),
+            Err(NameError::Illegal)
+        );
+        assert_eq!(
+            m.add_named(f, vec![Arg::Lit(0.0), Arg::Lit(0.0)], &["p".to_owned()]),
+            Err(NameError::Taken)
+        );
+        assert_eq!(
+            m.add_named(f, vec![Arg::Lit(0.0), Arg::Lit(0.0)], &["red".to_owned()]),
+            Err(NameError::Reserved)
+        );
+        assert_eq!(m.len(), 1, "失败不留半条语句");
+    }
 
     #[test]
     fn rename_updates_name_map_and_export() {

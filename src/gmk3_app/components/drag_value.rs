@@ -18,6 +18,11 @@ pub struct M3DragValue<'a> {
     speed: f64,
     range: RangeInclusive<f64>,
     color: Option<Color32>,
+    underline: bool,
+    padding: egui::Vec2,
+    width: Option<f32>,
+    formatter: Option<fn(f64) -> String>,
+    parser: Option<fn(&str) -> Option<f64>>,
 }
 
 impl<'a> M3DragValue<'a> {
@@ -27,6 +32,11 @@ impl<'a> M3DragValue<'a> {
             speed: 0.01,
             range: f64::NEG_INFINITY..=f64::INFINITY,
             color: None,
+            underline: true,
+            padding: vec2(10.0, 4.0),
+            width: None,
+            formatter: None,
+            parser: None,
         }
     }
 
@@ -45,6 +55,36 @@ impl<'a> M3DragValue<'a> {
     /// 文字颜色（默认主题色 `primary`）。
     pub fn color(mut self, color: Color32) -> Self {
         self.color = Some(color);
+        self
+    }
+
+    /// 是否绘制底部细线（嵌进 chip 时关掉）。
+    pub fn underline(mut self, on: bool) -> Self {
+        self.underline = on;
+        self
+    }
+
+    /// 内边距。
+    pub fn padding(mut self, padding: egui::Vec2) -> Self {
+        self.padding = padding;
+        self
+    }
+
+    /// 固定宽度（`None` = 按内容自适应）。
+    pub fn width(mut self, width: f32) -> Self {
+        self.width = Some(width);
+        self
+    }
+
+    /// 自定义显示格式。
+    pub fn formatter(mut self, formatter: fn(f64) -> String) -> Self {
+        self.formatter = Some(formatter);
+        self
+    }
+
+    /// 自定义文本解析。
+    pub fn parser(mut self, parser: fn(&str) -> Option<f64>) -> Self {
+        self.parser = Some(parser);
         self
     }
 
@@ -78,29 +118,39 @@ impl<'a> M3DragValue<'a> {
                 }
             }
             // 内边距略大于原生（原生为 (8, 2)）
-            ui.spacing_mut().button_padding = vec2(10.0, 4.0);
-            let response = ui.add(
-                egui::DragValue::new(self.value)
-                    .speed(self.speed)
-                    .range(self.range),
-            );
-
-            // 底部细线：与文字同色、左右留边距（不是整条下划线）；拖动时加深
-            let rect = response.rect;
-            let inset = 6.0;
-            let y = rect.bottom() - 3.0;
-            let line_color = if response.dragged() {
-                color
-            } else {
-                with_alpha(color, 0.45)
+            ui.spacing_mut().button_padding = self.padding;
+            let mut drag = egui::DragValue::new(self.value)
+                .speed(self.speed)
+                .range(self.range);
+            if let Some(formatter) = self.formatter {
+                drag = drag.custom_formatter(move |value, _| formatter(value));
+            }
+            if let Some(parser) = self.parser {
+                drag = drag.custom_parser(move |text| parser(text));
+            }
+            let response = match self.width {
+                Some(width) => ui.add_sized(vec2(width, ui.available_height()), drag),
+                None => ui.add(drag),
             };
-            ui.painter().line_segment(
-                [
-                    egui::pos2(rect.left() + inset, y),
-                    egui::pos2(rect.right() - inset, y),
-                ],
-                Stroke::new(1.0, line_color),
-            );
+
+            if self.underline {
+                // 底部细线：与文字同色、左右留边距（不是整条下划线）；拖动时加深
+                let rect = response.rect;
+                let inset = 6.0;
+                let y = rect.bottom() - 3.0;
+                let line_color = if response.dragged() {
+                    color
+                } else {
+                    with_alpha(color, 0.45)
+                };
+                ui.painter().line_segment(
+                    [
+                        egui::pos2(rect.left() + inset, y),
+                        egui::pos2(rect.right() - inset, y),
+                    ],
+                    Stroke::new(1.0, line_color),
+                );
+            }
             response
         })
         .inner

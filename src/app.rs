@@ -8,6 +8,7 @@ use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::document::{Document, export_dsl};
 use crate::gmk3_app::actions::ActionManager;
 use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
+use crate::gmk3_app::components::value_field;
 use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
 use crate::i18n::{self, Text};
 use crate::lang::Lang;
@@ -97,6 +98,15 @@ struct CommentEdit {
     target: NoteTarget,
     buffer: String,
     /// 刚进入编辑：下一帧请求焦点。
+    request_focus: bool,
+}
+
+/// 对象列表里正在编辑的实数（弹出输入框，不改变几何选中）。
+struct LiteralEdit {
+    head: ObjectId,
+    slot: u8,
+    text: String,
+    /// 刚打开：下一帧请求输入框焦点。
     request_focus: bool,
 }
 
@@ -345,27 +355,6 @@ fn dsl_dialog_content(
     });
 }
 
-/// 实数字面量的名牌文本：截断（向零）保留 5 位小数、去掉尾随零；
-/// 极大/极小值改用 5 位小数的科学计数法，避免超长或退化成 "0"。
-fn format_literal(x: f64) -> String {
-    if !x.is_finite() {
-        return format!("{x}");
-    }
-    let ax = x.abs();
-    if ax >= 1e5 || (ax > 0.0 && ax < 1e-4) {
-        return format!("{x:.5e}");
-    }
-    // 截断（而非四舍五入）：先放大到整数再向零取整
-    let v = (x * 1e5).trunc() / 1e5;
-    let s = format!("{v:.5}");
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s.is_empty() || s == "-0" {
-        "0".to_owned()
-    } else {
-        s.to_owned()
-    }
-}
-
 /// 给构造行的非 telescope 区域挂注释菜单。
 fn note_context_menu(
     response: &egui::Response,
@@ -544,6 +533,8 @@ pub struct Gmk3App {
     delete_confirm: Option<ObjectId>,
     /// 正在就地编辑的注释
     comment_edit: Option<CommentEdit>,
+    /// 正在编辑的对象列表实数
+    literal_edit: Option<LiteralEdit>,
     /// 构造详情弹窗的语句组首
     construction_details: Option<ObjectId>,
     /// gmk3 导入 / 导出对话框（`None` = 关闭）
@@ -630,6 +621,7 @@ impl Gmk3App {
             drag: None,
             delete_confirm: None,
             comment_edit: None,
+            literal_edit: None,
             construction_details: None,
             dsl_dialog: None,
             canvas_labels: Vec::with_capacity(48),
@@ -932,6 +924,7 @@ impl Gmk3App {
         self.drag = None;
         self.delete_confirm = None;
         self.comment_edit = None;
+        self.literal_edit = None;
         self.construction_details = None;
     }
 
@@ -1954,6 +1947,7 @@ impl Gmk3App {
                         self.drag = None;
                         self.delete_confirm = None;
                         self.comment_edit = None;
+                        self.literal_edit = None;
                         self.construction_details = None;
                         flags.close = true;
                     }
@@ -2180,6 +2174,15 @@ impl Gmk3App {
     fn draw_object_list(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE, TELESCOPE_HEIGHT};
 
+        // 文档被替换 / 对象被删除后，清掉失效的实数编辑弹框。
+        if self
+            .literal_edit
+            .as_ref()
+            .is_some_and(|edit| self.monkey.stmt_of(edit.head).is_none())
+        {
+            self.literal_edit = None;
+        }
+
         ui.add_space(4.0);
         if self.views.active.is_none() {
             ui.label(
@@ -2207,12 +2210,14 @@ impl Gmk3App {
         let mut clicked: Option<ObjectId> = None;
         let mut menu_action: Option<NoteMenuAction> = None;
         let mut commit_note: Option<(NoteTarget, String)> = None;
+        let mut literal_commit: Option<(ObjectId, u8, f64)> = None;
 
         // 只借用需要的字段：monkey 只读、comment_edit 可写，互不冲突。
         {
             let monkey = &self.monkey;
             let actions = &self.actions;
             let edit = &mut self.comment_edit;
+            let literal_edit = &mut self.literal_edit;
 
             // 整体只做上下滚动；单行超出宽度时自动换行（`horizontal_wrapped`），
             // 避免嵌套横向滚动区抢走竖向拖动。
@@ -2305,7 +2310,7 @@ impl Gmk3App {
                                 &mut menu_action,
                             );
                             ui.add_space(arg_extra);
-                            for arg in &args {
+                            for (slot, arg) in args.iter().enumerate() {
                                 match arg {
                                     Arg::Id(aid) => {
                                         let spec =
@@ -2316,12 +2321,96 @@ impl Gmk3App {
                                         }
                                     }
                                     Arg::Lit(x) => {
-                                        telescope::literal_telescope(
-                                            ui,
-                                            &format_literal(*x),
-                                            dark,
-                                            lang,
-                                        );
+                                        let resp = value_field::literal_chip(ui, *x, dark, lang);
+                                        if resp.clicked() {
+                                            *literal_edit = Some(LiteralEdit {
+                                                head,
+                                                slot: slot as u8,
+                                                text: value_field::format_literal(*x),
+                                                request_focus: true,
+                                            });
+                                        }
+                                        let matches = literal_edit.as_ref().is_some_and(|e| {
+                                            e.head == head && e.slot == slot as u8
+                                        });
+                                        if matches {
+                                            let mut open = true;
+                                            let mut close = false;
+                                            let mut close_requested = false;
+                                            let mut commit: Option<f64> = None;
+                                            if let Some(edit) = literal_edit.as_mut() {
+                                                egui::Popup::from_response(&resp)
+                                                    .close_behavior(
+                                                        egui::PopupCloseBehavior::CloseOnClickOutside,
+                                                    )
+                                                    .open_bool(&mut open)
+                                                    .show(|ui| {
+                                                        ui.set_min_width(132.0);
+                                                        let response = ui.add(
+                                                            egui::TextEdit::singleline(
+                                                                &mut edit.text,
+                                                            )
+                                                            .desired_width(104.0),
+                                                        );
+                                                        if edit.request_focus {
+                                                            response.request_focus();
+                                                            edit.request_focus = false;
+                                                        }
+                                                        let enter = ui.input(|i| {
+                                                            i.key_pressed(egui::Key::Enter)
+                                                        });
+                                                        let esc = ui.input(|i| {
+                                                            i.key_pressed(egui::Key::Escape)
+                                                        });
+                                                        let mut ok = enter;
+                                                        let mut cancel = esc;
+                                                        if ui
+                                                            .button(Text::Confirm.text(lang))
+                                                            .clicked()
+                                                        {
+                                                            ok = true;
+                                                        }
+                                                        if ui
+                                                            .button(Text::Cancel.text(lang))
+                                                            .clicked()
+                                                        {
+                                                            cancel = true;
+                                                        }
+                                                        if ok {
+                                                            match value_field::parse_literal(
+                                                                &edit.text,
+                                                            ) {
+                                                                Some(value) => {
+                                                                    commit = Some(value)
+                                                                }
+                                                                None => {
+                                                                    ui.colored_label(
+                                                                        ui.visuals()
+                                                                            .error_fg_color,
+                                                                        Text::ActValueInvalid
+                                                                            .text(lang),
+                                                                    );
+                                                                }
+                                                            }
+                                                        }
+                                                        if cancel {
+                                                            close_requested = true;
+                                                        }
+                                                    });
+                                                if close_requested || commit.is_some() {
+                                                    open = false;
+                                                }
+                                            }
+                                            if let Some(value) = commit {
+                                                literal_commit = Some((head, slot as u8, value));
+                                            }
+                                            if !open {
+                                                close = true;
+                                            }
+                                            if close {
+                                                *literal_edit = None;
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -2370,6 +2459,17 @@ impl Gmk3App {
                         None,
                     );
                 });
+        }
+
+        // 实数编辑在只读借用结束后统一写入 IR（不改变几何选中）。
+        if let Some((head, slot, value)) = literal_commit {
+            if let Some(stmt) = self.monkey.stmt_of(head) {
+                let mut args = stmt.args.clone();
+                if let Some(arg) = args.get_mut(slot as usize) {
+                    *arg = Arg::Lit(value);
+                }
+                let _ = self.monkey.set_args(head, args);
+            }
         }
 
         // 注释提交在只读借用结束后统一写入 IR。
@@ -2503,12 +2603,13 @@ impl Gmk3App {
         }
 
         let busy = self.actions.is_busy();
-        let (del, esc) = ctx.input_mut(|i| {
+        let (del, esc, back) = ctx.input_mut(|i| {
             (
                 !busy
                     && (i.consume_key(egui::Modifiers::NONE, egui::Key::Delete)
                         || i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace)),
                 i.consume_key(egui::Modifiers::NONE, egui::Key::Escape),
+                busy && i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace),
             )
         });
 
@@ -2521,9 +2622,11 @@ impl Gmk3App {
         }
 
         if busy {
-            // 构造中只允许 Esc 取消。
+            // 构造中：Esc 取消，Backspace 退回最后一个已填对象槽。
             if esc {
                 self.actions.cancel(&mut self.monkey);
+            } else if back {
+                self.actions.step_back(&mut self.monkey);
             }
             return;
         }
@@ -2626,6 +2729,7 @@ impl Gmk3App {
         };
         let _ = self.monkey.remove(id);
         self.actions.reset();
+        self.literal_edit = None;
         self.drag = None;
     }
 
@@ -3419,9 +3523,7 @@ impl eframe::App for Gmk3App {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        DeleteShortcut, DialogFlags, DslDialogKind, DslDialogState, delete_shortcut, format_literal,
-    };
+    use super::{DeleteShortcut, DialogFlags, DslDialogKind, DslDialogState, delete_shortcut};
     use crate::lang::Lang;
     use crate::monkey::ObjectId;
     use crate::monkey::gmk::{DiagKind, Diagnostic};
@@ -3509,22 +3611,6 @@ mod tests {
                 "内置示例 {name} 解析失败"
             );
         }
-    }
-
-    #[test]
-    fn literal_display_truncates_to_five_decimals() {
-        assert_eq!(format_literal(8.123456), "8.12345");
-        assert_eq!(format_literal(1.23456789), "1.23456");
-        assert_eq!(format_literal(8.1), "8.1");
-        assert_eq!(format_literal(2.0), "2");
-        assert_eq!(format_literal(2.0000000000000004), "2");
-        assert_eq!(format_literal(-0.35), "-0.35");
-        assert_eq!(format_literal(0.0), "0");
-        assert_eq!(format_literal(-0.0), "0");
-        assert_eq!(format_literal(12345.678), "12345.678");
-        // 极大 / 极小用 5 位小数科学计数法
-        assert_eq!(format_literal(1.633123935319537e16), "1.63312e16");
-        assert_eq!(format_literal(-0.00003), "-3.00000e-5");
     }
 
     #[test]

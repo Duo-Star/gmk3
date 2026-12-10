@@ -266,10 +266,7 @@ pub static CONIC: Layout = Layout {
                     small(m("d_radcenter_c_c_c", &[0]), ActIcon::Radical),
                     small(m("l_radaxis_c_c", &[0]), ActIcon::Radical),
                 ]),
-                Cell::Stack2([
-                    small(m("d_invert_c_d", &[0]), ActIcon::Invert),
-                    small(on_curve("d_param_c_f", &[0], 0), ActIcon::OnCurve),
-                ]),
+                big(on_curve("d_param_c_f", &[0], 0), ActIcon::OnCurve),
             ],
         },
         Group {
@@ -288,12 +285,9 @@ pub static CONIC: Layout = Layout {
                 ]),
                 Cell::Stack2([
                     small(m("c_conjhyper_c", &[0]), ActIcon::ConjHyperbola),
-                    small(m("c_invert_c_c", &[1]), ActIcon::Invert),
+                    small(m("c_invert_c_c", &[0]), ActIcon::Invert),
                 ]),
-                Cell::Stack2([
-                    small(m("c_invert_c_l", &[0]), ActIcon::Invert),
-                    small(m("l_conjdiam_c_l", &[0]), ActIcon::ConjDiam),
-                ]),
+                big(m("l_conjdiam_c_l", &[0]), ActIcon::ConjDiam),
             ],
         },
         Group {

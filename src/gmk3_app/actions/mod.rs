@@ -11,6 +11,7 @@
 
 pub mod icon;
 pub mod layout;
+pub mod pending;
 pub mod point;
 pub mod render;
 
@@ -18,7 +19,7 @@ use crate::i18n::Text;
 use crate::lang::Lang;
 use crate::monkey::method::{MethodId, ParamKind, method_by_name};
 use crate::monkey::view::{KindMask, ViewState};
-use crate::monkey::{Arg, GeoKind, Monkey, ObjectId};
+use crate::monkey::{Arg, GeoKind, Monkey, NameError, ObjectId};
 
 /// 操作栏上下文：画布（无选中）或某类型的单个选中对象。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -163,6 +164,62 @@ pub enum Outcome {
     Committed(Vec<ObjectId>),
 }
 
+/// 点工具的输出类型（用于名字建议）。
+const POINT_OUTS: &[GeoKind] = &[GeoKind::Dot];
+
+/// 槽位在 UI 里的输入方式。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SlotInput {
+    /// 需要点选一个指定类型的对象。
+    Object(GeoKind),
+    /// 可拖动 / 键入的数值。
+    Number,
+    /// 在画布上点击直线取参数。
+    OnLine,
+    /// 在画布上点击曲线取参数。
+    OnCurve,
+    /// 点工具：在画布上点击取位置。
+    CanvasPoint,
+}
+
+/// 一个参数槽的只读快照。
+#[derive(Clone, Copy, Debug)]
+pub struct SlotInfo {
+    /// 签名下标；点工具为 `None`。
+    pub index: Option<u8>,
+    pub input: SlotInput,
+    pub arg: Option<Arg>,
+    /// 数值槽当前值。
+    pub number: Option<f64>,
+    /// 该槽由按钮的 `bind` 预填（来自构造前的选中对象）。
+    pub bound: bool,
+    /// 下一个需要填写的槽。
+    pub current: bool,
+    /// 该槽对象是本次构造自动生成的。
+    pub created: bool,
+}
+
+/// 一个输出名字的只读快照。
+#[derive(Clone, Debug)]
+pub struct OutputInfo {
+    pub kind: GeoKind,
+    pub name: String,
+    pub error: Option<NameError>,
+}
+
+/// 待定信息的只读快照（owned；渲染层可自由持有并继续 `&mut mgr`）。
+#[derive(Clone)]
+pub struct PendingInfo {
+    pub action: &'static Action,
+    pub method: Option<MethodId>,
+    pub slots: Vec<SlotInfo>,
+    pub outputs: Vec<OutputInfo>,
+    pub awaiting: Awaiting,
+    pub can_step_back: bool,
+    /// 所有槽位都已就绪（数值默认值也算就绪）。
+    pub all_ready: bool,
+}
+
 /// 构造中的待定状态（只在管理器内存在）。
 struct Pending {
     action: &'static Action,
@@ -174,11 +231,13 @@ struct Pending {
     args: Vec<Option<Arg>>,
     /// 已填的真实对象（锚点 + 参数 + 自动点），用于视觉高亮。
     filled: Vec<ObjectId>,
-    /// 本次构造自动生成的点（取消时逆序删除）。
-    created: Vec<ObjectId>,
+    /// 本次构造自动生成的点：(实参槽, 对象)。取消 / 退回时逆序删除。
+    created: Vec<(u8, ObjectId)>,
     literal: LiteralFill,
     /// 待输入数值：(实参槽, 当前值)。
     numbers: Vec<(u8, f64)>,
+    /// 输出的自定义名字；`None` = 自动名（每帧按当前文档重新建议）。
+    names: Vec<Option<String>>,
 }
 
 impl Pending {
@@ -189,13 +248,81 @@ impl Pending {
     fn all_filled(&self) -> bool {
         self.args.iter().all(Option::is_some)
     }
-}
 
-/// 待定信息的只读视图（给渲染层用）。
-pub struct PendingInfo<'a> {
-    pub action: &'static Action,
-    pub awaiting: Awaiting,
-    pub filled: &'a [ObjectId],
+    /// 该槽是否由按钮的 `bind` 预填。
+    fn is_bound(&self, slot: u8) -> bool {
+        match self.action.spec {
+            ActionSpec::Method { bind, .. } => bind.contains(&slot),
+            ActionSpec::CreatePoint => false,
+        }
+    }
+
+    /// 槽位是否已经就绪（数值槽有值即就绪，不必先写入实参）。
+    fn slot_ready(&self, index: usize) -> bool {
+        match self.ins[index] {
+            ParamKind::Ref(_) => self.args[index].is_some(),
+            ParamKind::Lit => match self.literal {
+                LiteralFill::Number { .. } => {
+                    self.numbers.iter().any(|(slot, _)| *slot == index as u8)
+                }
+                _ => self.args[index].is_some(),
+            },
+        }
+    }
+
+    /// 从实参重建画布高亮缓存。
+    fn refresh_filled(&mut self) {
+        self.filled = self
+            .args
+            .iter()
+            .filter_map(|arg| match arg {
+                Some(Arg::Id(id)) => Some(*id),
+                _ => None,
+            })
+            .collect();
+    }
+
+    /// 计算当前生效的输出名字：自定义名优先，其余按当前文档重新建议。
+    ///
+    /// 自动名每帧重算，避免画布上刚生成的参数点占用了提前建议的名字。
+    fn effective_names(&self, monkey: &Monkey) -> Vec<String> {
+        let outs = self.method.map(|m| m.def().outs).unwrap_or(POINT_OUTS);
+        let mut used: Vec<String> = Vec::new();
+        let mut names = Vec::with_capacity(outs.len());
+        for (i, kind) in outs.iter().enumerate() {
+            if let Some(custom) = self.names.get(i).and_then(Option::as_ref) {
+                used.push(custom.clone());
+                names.push(custom.clone());
+                continue;
+            }
+            let prefix = kind.name_prefix();
+            let name = (1u64..)
+                .map(|n| format!("{prefix}{n}"))
+                .find(|name| monkey.validate_name(name).is_ok() && !used.contains(name))
+                .expect("编号空间无限");
+            used.push(name.clone());
+            names.push(name);
+        }
+        names
+    }
+
+    /// 逐输出校验名字；同批重名时，后面的那个报 `Taken`。
+    fn name_errors(&self, monkey: &Monkey) -> Vec<Option<NameError>> {
+        let names = self.effective_names(monkey);
+        let mut errors = Vec::with_capacity(names.len());
+        for (i, name) in names.iter().enumerate() {
+            let mut err = if self.names.get(i).is_some_and(Option::is_some) {
+                monkey.validate_name(name).err()
+            } else {
+                None
+            };
+            if err.is_none() && names[..i].contains(name) {
+                err = Some(NameError::Taken);
+            }
+            errors.push(err);
+        }
+        errors
+    }
 }
 
 /// 操作管理器：选中 + 构造状态机。
@@ -249,6 +376,11 @@ impl ActionManager {
         self.pending.is_some()
     }
 
+    /// 当前构造按钮（ribbon 高亮用）。
+    pub fn armed_action(&self) -> Option<&'static Action> {
+        self.pending.as_ref().map(|p| p.action)
+    }
+
     // ------------------------------------------------------------------
     // 构造
     // ------------------------------------------------------------------
@@ -269,6 +401,7 @@ impl ActionManager {
                     created: Vec::new(),
                     literal: LiteralFill::CanvasPoint,
                     numbers: Vec::new(),
+                    names: vec![None],
                 });
                 Outcome::Armed
             }
@@ -319,6 +452,7 @@ impl ActionManager {
                     created: Vec::new(),
                     literal,
                     numbers,
+                    names: vec![None; def.outs.len()],
                 });
                 match self.try_commit(monkey) {
                     Outcome::Committed(ids) => Outcome::Committed(ids),
@@ -334,8 +468,56 @@ impl ActionManager {
             return;
         };
         // 自动点总是追加在文档末尾，逆序删除不会移动更早的对象 ID。
-        for id in p.created.into_iter().rev() {
+        for (_, id) in p.created.into_iter().rev() {
             let _ = monkey.remove(id);
+        }
+    }
+
+    /// 退回至第 `slot` 个实参之前：清空该槽及之后的所有非绑定引用槽。
+    ///
+    /// 非绑定槽总是按下标升序填写，因此这里等价于截断最后几步；
+    /// 绑定槽（来自构造前的选中对象）不会被退回。
+    pub fn rewind_to(&mut self, monkey: &mut Monkey, slot: u8) -> bool {
+        let Some(p) = self.pending.as_mut() else {
+            return false;
+        };
+        let index = slot as usize;
+        if index >= p.args.len() || p.is_bound(slot) || p.args[index].is_none() {
+            return false;
+        }
+        let mut cleared = Vec::new();
+        for i in index..p.args.len() {
+            if matches!(p.ins[i], ParamKind::Ref(_))
+                && !p.is_bound(i as u8)
+                && p.args[i].is_some()
+            {
+                p.args[i] = None;
+                cleared.push(i as u8);
+            }
+        }
+        // 逆创建序删除自动点：被清掉的自动点一定是较新的后缀，
+        // 因此不会移动更早对象的 ID。
+        for (created_slot, id) in p.created.iter().rev() {
+            if cleared.contains(created_slot) {
+                let _ = monkey.remove(*id);
+            }
+        }
+        p.created.retain(|(s, _)| !cleared.contains(s));
+        p.refresh_filled();
+        true
+    }
+
+    /// 撤销最后一个已填的非绑定对象槽。
+    pub fn step_back(&mut self, monkey: &mut Monkey) -> bool {
+        let Some(p) = self.pending.as_ref() else {
+            return false;
+        };
+        let slot = (0..p.args.len()).rev().find(|&i| {
+            matches!(p.ins[i], ParamKind::Ref(_)) && !p.is_bound(i as u8) && p.args[i].is_some()
+        });
+        match slot {
+            Some(index) => self.rewind_to(monkey, index as u8),
+            None => false,
         }
     }
 
@@ -359,9 +541,15 @@ impl ActionManager {
         let Some(pending) = self.pending.as_ref() else {
             return Outcome::Ignored;
         };
+        let point_tool = pending.method.is_none();
+        let name = if point_tool {
+            pending.effective_names(monkey).into_iter().next()
+        } else {
+            None
+        };
 
         // 点工具：直接生成/选中一个点，然后结束。
-        if pending.method.is_none() {
+        if point_tool {
             match choice {
                 PointChoice::Existing(id) => {
                     if monkey.kind_of(id) != Some(GeoKind::Dot) {
@@ -372,7 +560,7 @@ impl ActionManager {
                     return Outcome::Selected;
                 }
                 other => {
-                    let Some(id) = create_point(monkey, other) else {
+                    let Some(id) = create_point(monkey, other, name.as_deref()) else {
                         return Outcome::Ignored;
                     };
                     self.pending = None;
@@ -393,7 +581,7 @@ impl ActionManager {
                 (id, None)
             }
             other => {
-                let Some(id) = create_point(monkey, other) else {
+                let Some(id) = create_point(monkey, other, None) else {
                     return Outcome::Ignored;
                 };
                 (id, Some(id))
@@ -414,6 +602,15 @@ impl ActionManager {
         (!p.numbers.is_empty()).then_some(p.numbers.as_mut_slice())
     }
 
+    /// 按实参下标取数值槽的可编辑值。
+    pub fn number_mut(&mut self, slot: u8) -> Option<&mut f64> {
+        let p = self.pending.as_mut()?;
+        p.numbers
+            .iter_mut()
+            .find(|(s, _)| *s == slot)
+            .map(|(_, value)| value)
+    }
+
     /// 把编辑中的数值写入实参（不提交；用于"改完数值再点参数"的场景）。
     pub fn write_numbers(&mut self) {
         let Some(p) = self.pending.as_mut() else {
@@ -426,13 +623,25 @@ impl ActionManager {
         }
     }
 
-    /// 把当前数值写入实参并尝试完成构造（供待定条的"确定"按钮调用）。
+    /// 把当前数值写入实参并尝试完成构造（供待定条的「构造」按钮调用）。
+    pub fn commit(&mut self, monkey: &mut Monkey) -> Outcome {
+        self.write_numbers();
+        self.try_commit(monkey)
+    }
+
+    /// 兼容旧调用：数值槽提交。
     pub fn commit_numbers(&mut self, monkey: &mut Monkey) -> Outcome {
         if self.numbers().is_none() {
             return Outcome::Ignored;
         }
-        self.write_numbers();
-        self.try_commit(monkey)
+        self.commit(monkey)
+    }
+
+    /// 设置某个输出的自定义名字。
+    pub fn set_name(&mut self, index: usize, name: String) {
+        if let Some(slot) = self.pending.as_mut().and_then(|p| p.names.get_mut(index)) {
+            *slot = Some(name);
+        }
     }
 
     /// 填充剩余的字面量槽（按顺序），随后尝试完成构造。
@@ -472,29 +681,43 @@ impl ActionManager {
             p.args[slot] = Some(Arg::Id(id));
             p.filled.push(id);
             if let Some(cid) = created {
-                p.created.push(cid);
+                p.created.push((slot as u8, cid));
             }
         }
         self.try_commit(monkey)
     }
 
     fn try_commit(&mut self, monkey: &mut Monkey) -> Outcome {
-        if !self.pending.as_ref().is_some_and(Pending::all_filled) {
+        let Some(p) = self.pending.as_ref() else {
+            return Outcome::Ignored;
+        };
+        if !p.all_filled() || p.method.is_none() {
             return Outcome::Filled;
         }
-        let p = self.pending.take().expect("all_filled 蕴含存在 pending");
+        // 名字非法 / 重名时不提交，待定条继续显示错误。
+        if p.name_errors(monkey).iter().any(Option::is_some) {
+            return Outcome::Filled;
+        }
+        let p = self.pending.take().expect("上方已确认存在 pending");
         let args: Vec<Arg> = p
             .args
-            .into_iter()
+            .iter()
             .map(|a| a.expect("all_filled 蕴含全部已填"))
             .collect();
-        let ids = match p.method {
-            Some(method) => monkey.add(method, args),
-            None => Vec::new(),
-        };
-        // 需求：构造完成后回到"选中画布"。
-        self.selected = None;
-        Outcome::Committed(ids)
+        let method = p.method.expect("点工具已提前返回");
+        let names = p.effective_names(monkey);
+        match monkey.add_named(method, args, &names) {
+            Ok(ids) => {
+                // 需求：构造完成后回到"选中画布"。
+                self.selected = None;
+                Outcome::Committed(ids)
+            }
+            Err(_) => {
+                // 名字在提交瞬间失效：恢复待定状态，让用户改名。
+                self.pending = Some(p);
+                Outcome::Filled
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -573,12 +796,83 @@ impl ActionManager {
         }
     }
 
-    pub fn pending_info(&self) -> Option<PendingInfo<'_>> {
+    pub fn pending_info(&self, monkey: &Monkey) -> Option<PendingInfo> {
         let p = self.pending.as_ref()?;
+
+        let mut slots = Vec::with_capacity(p.ins.len().max(1));
+        if p.method.is_none() {
+            slots.push(SlotInfo {
+                index: None,
+                input: SlotInput::CanvasPoint,
+                arg: None,
+                number: None,
+                bound: false,
+                current: true,
+                created: false,
+            });
+        } else {
+            for (i, param) in p.ins.iter().enumerate() {
+                let input = match *param {
+                    ParamKind::Ref(kind) => SlotInput::Object(kind),
+                    ParamKind::Lit => match p.literal {
+                        LiteralFill::OnLine { .. } => SlotInput::OnLine,
+                        LiteralFill::OnCurve { .. } => SlotInput::OnCurve,
+                        LiteralFill::CanvasPoint => SlotInput::CanvasPoint,
+                        LiteralFill::Number { .. } | LiteralFill::None => SlotInput::Number,
+                    },
+                };
+                slots.push(SlotInfo {
+                    index: Some(i as u8),
+                    input,
+                    arg: p.args[i],
+                    number: p
+                        .numbers
+                        .iter()
+                        .find(|(slot, _)| *slot == i as u8)
+                        .map(|(_, value)| *value),
+                    bound: p.is_bound(i as u8),
+                    current: false,
+                    created: p.created.iter().any(|(slot, _)| *slot == i as u8),
+                });
+            }
+
+            // 第一个未就绪槽 = 当前槽。
+            let ready: Vec<bool> = (0..p.ins.len()).map(|i| p.slot_ready(i)).collect();
+            if let Some(current) = ready.iter().position(|r| !r) {
+                slots[current].current = true;
+            }
+        }
+
+        let all_ready = if p.method.is_none() {
+            false
+        } else {
+            (0..p.ins.len()).all(|i| p.slot_ready(i))
+        };
+        let can_step_back = (0..p.args.len()).any(|i| {
+            matches!(p.ins[i], ParamKind::Ref(_)) && !p.is_bound(i as u8) && p.args[i].is_some()
+        });
+
+        let outs = p.method.map(|m| m.def().outs).unwrap_or(POINT_OUTS);
+        let names = p.effective_names(monkey);
+        let errors = p.name_errors(monkey);
+        let outputs = outs
+            .iter()
+            .enumerate()
+            .map(|(i, kind)| OutputInfo {
+                kind: *kind,
+                name: names.get(i).cloned().unwrap_or_default(),
+                error: errors.get(i).copied().flatten(),
+            })
+            .collect();
+
         Some(PendingInfo {
             action: p.action,
+            method: p.method,
+            slots,
+            outputs,
             awaiting: self.awaiting(),
-            filled: &p.filled,
+            can_step_back,
+            all_ready,
         })
     }
 
@@ -622,7 +916,7 @@ impl ActionManager {
 }
 
 /// 生成一个点（自由 / 线上参数 / 曲线参数），返回新对象 ID。
-fn create_point(monkey: &mut Monkey, choice: PointChoice) -> Option<ObjectId> {
+fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) -> Option<ObjectId> {
     let (method, args) = match choice {
         PointChoice::Existing(_) => return None,
         PointChoice::Free { x, y } => ("d_xy_f_f", vec![Arg::Lit(x), Arg::Lit(y)]),
@@ -630,7 +924,13 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice) -> Option<ObjectId> {
         PointChoice::OnConic { conic, t } => ("d_param_c_f", vec![Arg::Id(conic), Arg::Lit(t)]),
     };
     let mid = method_by_name(method)?;
-    monkey.add(mid, args).into_iter().next()
+    match name {
+        Some(name) => {
+            let names = [name.to_owned()];
+            monkey.add_named(mid, args, &names).ok()?.into_iter().next()
+        }
+        None => monkey.add(mid, args).into_iter().next(),
+    }
 }
 
 #[cfg(test)]
@@ -896,6 +1196,91 @@ mod tests {
         assert!(list.contains(GeoKind::Dot));
         assert!(!list.contains(GeoKind::Line), "列表不能给线生成参数点");
         let _ = b;
+    }
+
+    #[test]
+    fn pending_slots_follow_signature_order() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let b = dot(&mut m, 2.0, 0.0);
+        let c = m.add(
+            method_by_name("c_circle_cp_d_d").unwrap(),
+            vec![Arg::Id(a), Arg::Id(b)],
+        )[0];
+        let mut mgr = ActionManager::new();
+        mgr.select(c);
+        assert_eq!(
+            mgr.arm(&mut m, action(Some(GeoKind::Conic), "l_polar_c_d")),
+            Outcome::Armed
+        );
+        let info = mgr.pending_info(&m).expect("应在构造中");
+        assert_eq!(info.slots.len(), 2);
+        assert_eq!(info.slots[0].index, Some(0));
+        assert!(info.slots[0].bound, "选中曲线预填 0 号槽");
+        assert_eq!(info.slots[0].arg, Some(Arg::Id(c)));
+        assert!(!info.slots[0].current);
+        assert_eq!(info.slots[1].index, Some(1));
+        assert!(info.slots[1].current, "1 号槽是当前槽");
+        assert_eq!(info.outputs.len(), 1);
+        assert_eq!(info.outputs[0].name, "l1");
+        assert!(info.outputs[0].error.is_none());
+    }
+
+    #[test]
+    fn rewind_truncates_later_slots_and_created_points() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let act = action(None, "c_circle_3d_d_d_d");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert_eq!(
+            mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 }),
+            Outcome::Filled
+        );
+        assert_eq!(
+            mgr.apply_point(&mut m, PointChoice::Free { x: 1.0, y: 0.0 }),
+            Outcome::Filled
+        );
+        assert_eq!(m.stmts().len(), 2);
+        assert!(mgr.rewind_to(&mut m, 0), "应能退回第一步");
+        assert!(mgr.is_busy());
+        assert!(m.stmts().is_empty(), "两个自动点都应删除");
+        let info = mgr.pending_info(&m).unwrap();
+        assert!(info.slots[0].current);
+        assert_eq!(info.slots[0].arg, None);
+        assert_eq!(info.slots[1].arg, None);
+    }
+
+    #[test]
+    fn step_back_removes_last_created_point() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        mgr.arm(&mut m, action(None, "c_circle_3d_d_d_d"));
+        mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 });
+        mgr.apply_point(&mut m, PointChoice::Free { x: 1.0, y: 0.0 });
+        assert!(mgr.step_back(&mut m));
+        assert_eq!(m.stmts().len(), 1, "只删除最后一个自动点");
+        let info = mgr.pending_info(&m).unwrap();
+        assert!(info.slots[0].arg.is_some());
+        assert!(info.slots[1].current);
+        assert!(info.can_step_back);
+    }
+
+    #[test]
+    fn pending_name_blocks_commit_until_valid() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let mut mgr = ActionManager::new();
+        mgr.select(a);
+        let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        mgr.set_name(0, String::new());
+        let info = mgr.pending_info(&m).unwrap();
+        assert_eq!(info.outputs[0].error, Some(NameError::Illegal));
+        assert_eq!(mgr.commit(&mut m), Outcome::Filled);
+        assert!(mgr.is_busy(), "非法名字不能提交");
+        mgr.set_name(0, "c9".to_owned());
+        assert!(matches!(mgr.commit(&mut m), Outcome::Committed(_)));
+        assert!(m.id_of("c9").is_some());
     }
 
     #[test]
