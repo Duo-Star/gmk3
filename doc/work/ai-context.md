@@ -21,22 +21,23 @@
 8. **不自动 commit/push**；用户经常自己提交、频繁改 examples。
 9. **注释是语句 trivia**：只有组首 `Stmt.notes` 持有 above/inline；文档尾在
    `Monkey::tail_note`。不要重新引入独立注释 ID / 注释锚点 / 多注释列表。
-   preamble（版本行之后、第一个分区头之前）的注释属于 `Document.subtitle` /
-   `preamble_notes`，不挂语句。
+   文件头（版本行之后、第一个分区头之前）的注释属于
+   `Document.title` / `subtitle` / `content`，不挂语句；三者是前缀槽位。
 10. **Document 单一事实源**：`.gmk3` 文档必须至少有一个 `[geometry ...]`；
     几何分区都在 `[views]` 之前；活动几何从活动视图的 `geometry=` 派生，
     不要再加一份 app 级 `monkey` 工作副本。
 
 ## 当前状态（2026-12-11）
 
-- 317 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 320 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（87 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
   `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、构造详情占位弹窗、点构造预览虚影、
   多标签页（平面视图 / 压缩视图）与 `.gmk3` 视图分区、
   构造待定条（输出命名 / 槽位 telescope / 退回 / 对象列表实数弹框编辑）、
-  多几何图表 `[geometry name]`、文件副标题/preamble、新建标签页页面、
+  多几何图表 `[geometry name]`、文件标题/副标题/注解、
+  新建标签页首页（原地编辑 / 几何图表列表 / 新建图表）、
   页面模式快捷键隔离、视图 mode/active 下标诊断。
 - 未做：直线/曲线标签绘制、图标美化、Markdown 文档面板、
   ghost 预览、undo、多选（设计上永久不做）。
@@ -51,7 +52,7 @@
 | 改注释 IR / 解析 / 导出 | `doc/comments.md`、`src/monkey/mod.rs`、`src/monkey/gmk.rs` |
 | 改注释显示/编辑/右键菜单 | `src/app.rs`、`gmk3_app/components/comment.rs` |
 | 改多视图/多几何/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/app.rs` |
-| 改 DSL 分区/副标题/诊断 | `src/monkey/gmk.rs`、`src/document.rs`、`src/i18n.rs` |
+| 改 DSL 分区/文件头/诊断 | `src/monkey/gmk.rs`、`src/document.rs`、`src/i18n.rs` |
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |

@@ -101,6 +101,19 @@ struct CommentEdit {
     request_focus: bool,
 }
 
+/// 空标签页 / 首页上正在编辑的文本字段。
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PageField {
+    Title,
+    Subtitle,
+    Content,
+}
+
+struct PageEdit {
+    field: PageField,
+    request_focus: bool,
+}
+
 /// 对象列表里正在编辑的实数（弹出输入框，不改变几何选中）。
 struct LiteralEdit {
     head: ObjectId,
@@ -506,10 +519,12 @@ fn dashed_separator(ui: &mut egui::Ui) {
 
 pub struct Gmk3App {
     pub plotter: Plotter,
-    /// 文档：副标题 + 多个几何图表 + 视图标签页（唯一事实源）
+    /// 文档：标题 / 副标题 / 注解 + 多个几何图表 + 视图标签页（唯一事实源）
     doc: Document,
     /// 是否显示“新建标签页”页面
     tab_picker: bool,
+    /// 首页标题 / 副标题 / 内容的原地编辑状态
+    page_edit: Option<PageEdit>,
     /// 当前 Plotter 装载的视图下标。
     loaded_view: Option<usize>,
     /// 标签页重命名弹窗：(视图下标, 输入缓冲)。
@@ -556,6 +571,85 @@ pub struct Gmk3App {
     perf: PerfLog,
     #[cfg(target_os = "android")]
     cjk_checked: bool,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn page_text_field(
+    ui: &mut egui::Ui,
+    edit: &mut Option<PageEdit>,
+    field: PageField,
+    text: &mut String,
+    size: f32,
+    strong: bool,
+    multiline: bool,
+    fallback: &str,
+    enabled: bool,
+) {
+    let editing = edit.as_ref().is_some_and(|state| state.field == field);
+    if editing {
+        let font = egui::FontId::proportional(size);
+        let response = if multiline {
+            ui.add(
+                egui::TextEdit::multiline(text)
+                    .desired_width(ui.available_width())
+                    .desired_rows(3)
+                    .font(font)
+                    .frame(egui::Frame::NONE)
+                    .hint_text(fallback),
+            )
+        } else {
+            ui.add(
+                egui::TextEdit::singleline(text)
+                    .desired_width(ui.available_width())
+                    .font(font)
+                    .frame(egui::Frame::NONE)
+                    .hint_text(fallback),
+            )
+        };
+        if edit.as_ref().is_some_and(|state| state.request_focus) {
+            response.request_focus();
+            if let Some(state) = edit.as_mut() {
+                state.request_focus = false;
+            }
+        }
+        let color = ui.visuals().weak_text_color();
+        let y = response.rect.bottom() + 2.0;
+        ui.painter().line_segment(
+            [
+                pos2(response.rect.left(), y),
+                pos2(response.rect.right(), y),
+            ],
+            Stroke::new(1.0, color),
+        );
+        if response.lost_focus() {
+            *edit = None;
+        }
+    } else {
+        let empty = text.trim().is_empty();
+        let display = if empty { fallback } else { text.as_str() };
+        let mut rich = egui::RichText::new(display).size(size);
+        if strong {
+            rich = rich.strong();
+        }
+        if empty {
+            rich = rich.weak();
+        }
+        let sense = if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        };
+        let response = ui.add(egui::Label::new(rich).sense(sense).wrap());
+        if enabled {
+            let response = response.on_hover_cursor(egui::CursorIcon::Text);
+            if response.clicked() {
+                *edit = Some(PageEdit {
+                    field,
+                    request_focus: true,
+                });
+            }
+        }
+    }
 }
 
 impl Gmk3App {
@@ -608,6 +702,7 @@ impl Gmk3App {
             plotter: Plotter::new(),
             doc,
             tab_picker: false,
+            page_edit: None,
             loaded_view: None,
             view_rename: None,
             actions: ActionManager::new(),
@@ -687,6 +782,7 @@ impl Gmk3App {
         self.drag = None;
         self.delete_confirm = None;
         self.literal_edit = None;
+        self.page_edit = None;
         self.construction_details = None;
         self.tab_picker = true;
     }
@@ -697,6 +793,12 @@ impl Gmk3App {
         }
     }
 
+    /// 结束首页原地编辑并强制文件头前缀约束。
+    fn finish_page_edit(&mut self) {
+        self.page_edit = None;
+        self.doc.normalize_header();
+    }
+
     /// 切换几何图表时清掉只属于旧几何的 UI 状态。
     fn reset_geometry_ui(&mut self) {
         self.actions.reset();
@@ -704,11 +806,13 @@ impl Gmk3App {
         self.comment_edit = None;
         self.literal_edit = None;
         self.delete_confirm = None;
+        self.finish_page_edit();
         self.construction_details = None;
     }
 
     fn switch_view(&mut self, idx: usize) {
         self.tab_picker = false;
+        self.finish_page_edit();
         if idx >= self.doc.views.views.len() {
             return;
         }
@@ -742,6 +846,20 @@ impl Gmk3App {
             self.load_active_view();
         }
         self.tab_picker = false;
+        self.finish_page_edit();
+    }
+
+    /// 新建一个空几何图表，并用默认平面视图打开。
+    fn new_geometry(&mut self) {
+        self.cancel_pending_if_busy();
+        self.reset_geometry_ui();
+        let name = self.doc.add_empty_geometry();
+        if self.doc.add_view(&name, ViewKind::Projective).is_ok() {
+            self.load_active_view();
+        }
+        self.tab_picker = false;
+        self.finish_page_edit();
+        self.mobile_active_tab = None;
     }
 
     fn clone_view(&mut self, idx: usize) {
@@ -752,6 +870,7 @@ impl Gmk3App {
             self.load_active_view();
         }
         self.tab_picker = false;
+        self.finish_page_edit();
     }
 
     fn close_view(&mut self, idx: usize) {
@@ -771,6 +890,7 @@ impl Gmk3App {
             self.load_active_view();
         }
         self.tab_picker = false;
+        self.finish_page_edit();
     }
 
     fn rename_view(&mut self, idx: usize, name: &str) {
@@ -1001,6 +1121,7 @@ impl Gmk3App {
         self.delete_confirm = None;
         self.comment_edit = None;
         self.literal_edit = None;
+        self.page_edit = None;
         self.construction_details = None;
     }
 
@@ -1013,6 +1134,7 @@ impl Gmk3App {
     }
 
     fn open_export_dialog(&mut self) {
+        self.finish_page_edit();
         self.store_active_view();
         let include_views = !self.doc.views.views.is_empty();
         let text = self.doc.export_dsl(include_views);
@@ -1038,6 +1160,7 @@ impl Gmk3App {
                 self.delete_confirm = None;
                 self.comment_edit = None;
                 self.literal_edit = None;
+                self.page_edit = None;
                 self.construction_details = None;
             }
             // 示例损坏：把文本与错误一起交给导入对话框
@@ -1199,105 +1322,114 @@ impl Gmk3App {
         }
     }
 
-    /// 新建标签页 / 空状态页面：列出全部几何图表与两种视图类型。
+    /// 空标签页 / 首页：文件标题、副标题、注解 + 几何图表列表。
     fn draw_new_tab_page(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::components::chips::{Chip, ChipStyle};
 
-        let can_cancel = self.doc.views.active.is_some();
-        let subtitle = self.doc.subtitle.clone();
+        let width = ui.available_width();
+        let narrow = width < 700.0;
+        let margin = if narrow { 16.0 } else { 48.0 };
         let mut picked: Option<(String, ViewKind)> = None;
 
-        ui.vertical_centered(|ui| {
-            ui.add_space(32.0);
-            if !subtitle.is_empty() {
-                ui.label(
-                    egui::RichText::new(&subtitle)
-                        .size(13.0)
-                        .color(ui.visuals().weak_text_color()),
-                );
-                ui.add_space(4.0);
-            }
-            ui.heading(Text::NewTab.text(self.lang));
-            ui.add_space(4.0);
-            ui.label(
-                egui::RichText::new(Text::NewTabHint.text(self.lang))
-                    .size(12.0)
-                    .color(ui.visuals().weak_text_color()),
-            );
-            ui.add_space(16.0);
+        egui::ScrollArea::vertical()
+            .id_salt("home_page")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add_space(margin);
+                    ui.vertical(|ui| {
+                        ui.set_max_width((width - margin * 2.0).max(200.0).min(760.0));
+                        ui.add_space(if narrow { 20.0 } else { 40.0 });
 
-            if can_cancel && Chip::new(Text::Cancel.text(self.lang)).show(ui).clicked() {
-                self.tab_picker = false;
-            }
-            ui.add_space(8.0);
+                        let title_size = if narrow { 27.0 } else { 31.0 };
+                        let subtitle_size = if narrow { 16.0 } else { 18.0 };
+                        let can_subtitle = !self.doc.title.trim().is_empty();
+                        let can_content = !self.doc.subtitle.trim().is_empty();
 
-            let list_height = (ui.available_height() - 12.0).max(120.0);
-            egui::ScrollArea::vertical()
-                .id_salt("new_tab_geometries")
-                .max_height(list_height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    ui.set_max_width(560.0);
-                    for geometry in self.doc.geometries() {
-                        let name = geometry.name.clone();
-                        let count = geometry.monkey.len();
-                        egui::Frame::new()
-                            .fill(ui.visuals().faint_bg_color)
-                            .stroke(egui::Stroke::new(
-                                1.0,
-                                ui.visuals()
-                                    .widgets
-                                    .noninteractive
-                                    .bg_stroke
-                                    .color
-                                    .gamma_multiply(0.55),
-                            ))
-                            .corner_radius(egui::CornerRadius::same(10))
-                            .inner_margin(egui::Margin::symmetric(14, 12))
-                            .show(ui, |ui| {
-                                ui.set_width(ui.available_width());
-                                ui.horizontal(|ui| {
-                                    ui.label(
-                                        egui::RichText::new(&name).strong().size(15.0),
-                                    );
-                                    ui.label(
-                                        egui::RichText::new(i18n::objects_count(
-                                            self.lang, count,
-                                        ))
-                                        .size(10.5)
-                                        .color(ui.visuals().weak_text_color()),
-                                    );
-                                    ui.with_layout(
-                                        egui::Layout::right_to_left(egui::Align::Center),
-                                        |ui| {
-                                            if Chip::new(Text::ViewCompact.text(self.lang))
-                                                .style(ChipStyle::Tonal)
-                                                .show(ui)
-                                                .clicked()
-                                            {
-                                                picked =
-                                                    Some((name.clone(), ViewKind::Compact));
-                                            }
-                                            if Chip::new(
-                                                Text::ViewProjective.text(self.lang),
-                                            )
-                                            .style(ChipStyle::Tonal)
-                                            .show(ui)
-                                            .clicked()
-                                            {
-                                                picked = Some((
-                                                    name.clone(),
-                                                    ViewKind::Projective,
-                                                ));
-                                            }
-                                        },
-                                    );
-                                });
+                        page_text_field(
+                            ui,
+                            &mut self.page_edit,
+                            PageField::Title,
+                            &mut self.doc.title,
+                            title_size,
+                            true,
+                            false,
+                            Text::Untitled.text(self.lang),
+                            true,
+                        );
+                        ui.add_space(4.0);
+                        page_text_field(
+                            ui,
+                            &mut self.page_edit,
+                            PageField::Subtitle,
+                            &mut self.doc.subtitle,
+                            subtitle_size,
+                            false,
+                            false,
+                            Text::NoSubtitle.text(self.lang),
+                            can_subtitle,
+                        );
+                        ui.add_space(6.0);
+                        page_text_field(
+                            ui,
+                            &mut self.page_edit,
+                            PageField::Content,
+                            &mut self.doc.content,
+                            13.0,
+                            false,
+                            true,
+                            Text::NoNotes.text(self.lang),
+                            can_content,
+                        );
+
+                        if self.page_edit.is_none() {
+                            self.doc.normalize_header();
+                        }
+
+                        ui.add_space(14.0);
+                        ui.separator();
+                        ui.add_space(12.0);
+                        ui.label(
+                            egui::RichText::new(Text::Open.text(self.lang))
+                                .size(12.0)
+                                .color(ui.visuals().weak_text_color()),
+                        );
+                        ui.add_space(6.0);
+
+                        let weak = ui.visuals().weak_text_color();
+                        for geometry in self.doc.geometries() {
+                            let name = geometry.name.clone();
+                            let count = geometry.monkey.len();
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(
+                                    egui::RichText::new(&name).strong().size(15.0),
+                                );
+                                ui.label(
+                                    egui::RichText::new(i18n::objects_count(self.lang, count))
+                                        .size(11.0)
+                                        .color(weak),
+                                );
+                                ui.add_space(10.0);
+                                if Chip::new(Text::ViewProjective.text(self.lang))
+                                    .style(ChipStyle::Tonal)
+                                    .show(ui)
+                                    .clicked()
+                                {
+                                    picked = Some((name.clone(), ViewKind::Projective));
+                                }
+                                if Chip::new(Text::ViewCompact.text(self.lang))
+                                    .style(ChipStyle::Tonal)
+                                    .show(ui)
+                                    .clicked()
+                                {
+                                    picked = Some((name.clone(), ViewKind::Compact));
+                                }
                             });
-                        ui.add_space(8.0);
-                    }
+                            ui.add_space(4.0);
+                        }
+                    });
                 });
-        });
+            });
 
         if let Some((name, kind)) = picked {
             self.add_view(&name, kind);
@@ -1531,9 +1663,17 @@ impl Gmk3App {
     }
 
     fn draw_act_bar(&mut self, ui: &mut egui::Ui) {
+        use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+
         ui.add_space(2.0);
         if self.page_mode() {
-            ui.label(Text::NothingHere.text(self.lang));
+            if Chip::new(Text::NewGeometry.text(self.lang))
+                .style(ChipStyle::Tonal)
+                .show(ui)
+                .clicked()
+            {
+                self.new_geometry();
+            }
             return;
         }
         if let Some(action) =
@@ -2098,6 +2238,7 @@ impl Gmk3App {
                         self.delete_confirm = None;
                         self.comment_edit = None;
                         self.literal_edit = None;
+                        self.page_edit = None;
                         self.construction_details = None;
                         flags.close = true;
                     }
@@ -2974,9 +3115,6 @@ impl Gmk3App {
 
                 // 5. 点击展开/再次点击收起逻辑
                 if resp.clicked() {
-                    if self.tab_picker {
-                        self.tab_picker = false;
-                    }
                     if self.mobile_active_tab == Some(tab) {
                         self.mobile_active_tab = None;
                     } else {
@@ -3597,16 +3735,12 @@ impl eframe::App for Gmk3App {
                     .resizable(false)
                     .show(ui, |ui| self.draw_mobile_bottom_md3_bar(ui));
 
-                let sheet_geom = if self.tab_picker {
-                    None
-                } else {
-                    self.compute_mobile_sheet_geometry(
-                        ui.ctx(),
-                        screen_rect,
-                        top_resp.response.rect.bottom(),
-                        bottom_resp.response.rect.top(),
-                    )
-                };
+                let sheet_geom = self.compute_mobile_sheet_geometry(
+                    ui.ctx(),
+                    screen_rect,
+                    top_resp.response.rect.bottom(),
+                    bottom_resp.response.rect.top(),
+                );
                 let blocking_rect = sheet_geom.map(|(r, ..)| r);
 
                 // 3. 中间最下层绘图区（无空隙）
@@ -3627,14 +3761,16 @@ impl eframe::App for Gmk3App {
                 egui::Panel::top("top_bar").show(ui, |ui| self.draw_top_bar(ui));
                 egui::Panel::top("act_bar").show(ui, |ui| self.draw_act_bar(ui));
 
-                egui::Panel::right("properties_panel")
-                    .resizable(true)
-                    .min_size(180.0)
-                    .show(ui, |ui| self.draw_properties_panel(ui));
+                if !self.page_mode() {
+                    egui::Panel::right("properties_panel")
+                        .resizable(true)
+                        .min_size(180.0)
+                        .show(ui, |ui| self.draw_properties_panel(ui));
 
-                egui::Panel::left("object_list")
-                    .default_size(440.0)
-                    .show(ui, |ui| self.draw_object_list(ui));
+                    egui::Panel::left("object_list")
+                        .default_size(440.0)
+                        .show(ui, |ui| self.draw_object_list(ui));
+                }
 
                 egui::CentralPanel::default().show(ui, |ui| {
                     egui::Panel::top("view_tabs").show(ui, |ui| {

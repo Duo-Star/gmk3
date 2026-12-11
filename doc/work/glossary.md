@@ -41,8 +41,9 @@
 |---|---|---|
 | 几何图表 | geometry (chart) | `[geometry]` / `[geometry 名字]`；一个独立 `Monkey` |
 | 主几何图表 | main geometry | 无名 `[geometry]`，名为 `main` |
-| 文件副标题 | subtitle | 版本行后、第一个分区头前的第一个注释 |
-| preamble 注释 | preamble notes | 副标题之外的其余文件头注释 |
+| 文件标题 | title | 版本行后、第一个分区头前的第一个注释 |
+| 文件副标题 | subtitle | 第二个文件头注释 |
+| 文件注解 | content | 第三个及之后的文件头注释合并 |
 | 视图实例 / 标签页 | view / tab | `ViewData { geometry, kind, name, ... }` |
 | 新建标签页页面 | new-tab page | 中央画布区按“几何图表 × 视图类型”创建 |
 | 活动几何图表 | active geometry | 由活动视图的 `geometry=` 派生 |

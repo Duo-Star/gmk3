@@ -1,5 +1,5 @@
 // src/document.rs
-//! 多几何、多视图文档模型：`Document` 持有文件副标题、若干具名 `Geometry`
+//! 多几何、多视图文档模型：`Document` 持有文件标题/副标题/注解、若干具名 `Geometry`
 //! （各自一个 `Monkey`）与全局 `ViewSet`，并负责 `.gmk3` 的
 //! `[geometry 名字]` / `[views]` 分区解析与序列化。
 
@@ -16,13 +16,15 @@ pub struct Geometry {
     pub monkey: Monkey,
 }
 
-/// 完整几何文档：文件副标题 + 多个几何图表 + 全局视图标签页。
+/// 完整几何文档：文件标题 / 副标题 / 注解 + 多个几何图表 + 全局视图标签页。
 #[derive(Clone, Debug)]
 pub struct Document {
     /// 版本行之后、第一个分区头之前的第一个注释。
+    pub title: String,
+    /// 第二个注释。
     pub subtitle: String,
-    /// 副标题之外的其余 preamble 注释。
-    pub preamble_notes: Vec<String>,
+    /// 第三个及之后的注释合并成一整段。
+    pub content: String,
     geometries: Vec<Geometry>,
     pub views: ViewSet,
 }
@@ -42,8 +44,9 @@ impl From<Monkey> for Document {
 impl Document {
     pub fn new() -> Self {
         Self {
+            title: String::new(),
             subtitle: String::new(),
-            preamble_notes: Vec::new(),
+            content: String::new(),
             geometries: vec![Geometry {
                 name: "main".to_owned(),
                 monkey: Monkey::new(),
@@ -54,8 +57,9 @@ impl Document {
 
     pub fn from_monkey(monkey: Monkey) -> Self {
         Self {
+            title: String::new(),
             subtitle: String::new(),
-            preamble_notes: Vec::new(),
+            content: String::new(),
             geometries: vec![Geometry {
                 name: "main".to_owned(),
                 monkey,
@@ -102,8 +106,9 @@ impl Document {
             return Err(diags);
         }
         Ok(Self {
-            subtitle: split.subtitle.unwrap_or_default(),
-            preamble_notes: split.preamble_notes,
+            title: split.title,
+            subtitle: split.subtitle,
+            content: split.content,
             geometries,
             views,
         })
@@ -149,6 +154,35 @@ impl Document {
         &mut self.active_geometry_mut().monkey
     }
 
+    /// 新建一个空几何图表，返回自动生成的名字（`geometry1` / `geometry2` …）。
+    pub fn add_empty_geometry(&mut self) -> String {
+        let name = (1u64..)
+            .map(|n| format!("geometry{n}"))
+            .find(|name| self.geometry(name).is_none())
+            .expect("编号空间无限");
+        self.geometries.push(Geometry {
+            name: name.clone(),
+            monkey: Monkey::new(),
+        });
+        name
+    }
+
+    /// 标题 / 副标题单行化，并保持“标题 → 副标题 → 内容”的前缀约束。
+    ///
+    /// 不允许“有副标题但没有标题”或“有内容但没有副标题”：没有占位注释时
+    /// 这种状态无法在 `.gmk3` 中无歧义地表达。
+    pub fn normalize_header(&mut self) {
+        self.title = gmk::single_line(&self.title);
+        self.subtitle = gmk::single_line(&self.subtitle);
+        self.content = self.content.trim().to_owned();
+        if self.title.is_empty() {
+            self.subtitle.clear();
+            self.content.clear();
+        } else if self.subtitle.is_empty() {
+            self.content.clear();
+        }
+    }
+
     /// 为指定几何图表新建一个视图并激活。
     pub fn add_view(&mut self, geometry: &str, kind: ViewKind) -> Result<usize, &'static str> {
         if self.geometry(geometry).is_none() {
@@ -167,11 +201,26 @@ impl Document {
         out.push(' ');
         out.push_str(gmk::GMK_VERSION);
         out.push('\n');
-        if !self.subtitle.is_empty() {
-            gmk::write_standalone_note(&mut out, &self.subtitle);
+        // 无占位注释：只写非空槽；同时保证导出前缀合法（标题 → 副标题 → 内容）。
+        let title = self.title.trim();
+        let subtitle = if title.is_empty() {
+            ""
+        } else {
+            self.subtitle.trim()
+        };
+        let content = if subtitle.is_empty() {
+            ""
+        } else {
+            self.content.trim()
+        };
+        if !title.is_empty() {
+            gmk::write_standalone_note(&mut out, title);
         }
-        for note in &self.preamble_notes {
-            gmk::write_standalone_note(&mut out, note);
+        if !subtitle.is_empty() {
+            gmk::write_standalone_note(&mut out, subtitle);
+        }
+        if !content.is_empty() {
+            gmk::write_standalone_note(&mut out, content);
         }
         out.push('\n');
 
@@ -704,8 +753,9 @@ mod tests {
     fn multi_geometry_subtitle_and_views_round_trip() {
         let src = "// gmk3 0.0.5\n// 总副标题\n// 额外注释\n\n[geometry]\na: d_xy_f_f 0 0\n\n[geometry sheet2]\na: d_xy_f_f 1 1\n\n[views]\nactive 1\nview geometry=main mode=projective name=\"主视图\"\nview geometry=sheet2 mode=compact\n";
         let doc = Document::from_dsl(src).expect("多几何解析成功");
-        assert_eq!(doc.subtitle, "总副标题");
-        assert_eq!(doc.preamble_notes, vec!["额外注释"]);
+        assert_eq!(doc.title, "总副标题");
+        assert_eq!(doc.subtitle, "额外注释");
+        assert_eq!(doc.content, "");
         assert_eq!(doc.geometries().len(), 2);
         assert_eq!(doc.geometries()[0].name, "main");
         assert_eq!(doc.geometries()[1].name, "sheet2");
@@ -719,8 +769,9 @@ mod tests {
         assert!(dsl.contains("[geometry sheet2]"));
         assert!(dsl.contains("geometry=sheet2"));
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
+        assert_eq!(parsed.title, doc.title);
         assert_eq!(parsed.subtitle, doc.subtitle);
-        assert_eq!(parsed.preamble_notes, doc.preamble_notes);
+        assert_eq!(parsed.content, doc.content);
         assert_eq!(parsed.geometries().len(), 2);
         assert_eq!(parsed.views.views.len(), 2);
 
@@ -731,16 +782,30 @@ mod tests {
     }
 
     #[test]
-    fn example_subtitle_round_trips() {
+    fn example_header_round_trips() {
         let doc = Document::from_dsl(include_str!("../examples/sample.gmk3")).unwrap();
-        assert_eq!(doc.subtitle, "第一个演示");
+        assert_eq!(doc.title, "第一个演示");
         let parsed = Document::from_dsl(&doc.export_dsl(true)).unwrap();
-        assert_eq!(parsed.subtitle, "第一个演示");
+        assert_eq!(parsed.title, "第一个演示");
 
         let doc = Document::from_dsl(include_str!("../examples/brianchon.gmk3")).unwrap();
-        assert!(doc.subtitle.starts_with("布利安桑定理"));
+        assert!(doc.title.starts_with("布利安桑定理"));
+        assert!(!doc.title.contains('\n'), "标题应单行化");
         let parsed = Document::from_dsl(&doc.export_dsl(true)).unwrap();
+        assert_eq!(parsed.title, doc.title);
+    }
+
+    #[test]
+    fn preamble_title_subtitle_content_round_trip() {
+        let src = "// gmk3 0.0.5\n// 标题\n// 副标题\n// 注解一\n// 注解二\n\n[geometry]\na: d_xy_f_f 0 0\n";
+        let doc = Document::from_dsl(src).unwrap();
+        assert_eq!(doc.title, "标题");
+        assert_eq!(doc.subtitle, "副标题");
+        assert_eq!(doc.content, "注解一\n注解二");
+        let parsed = Document::from_dsl(&doc.export_dsl(true)).unwrap();
+        assert_eq!(parsed.title, doc.title);
         assert_eq!(parsed.subtitle, doc.subtitle);
+        assert_eq!(parsed.content, doc.content);
     }
 
     #[test]
@@ -761,6 +826,40 @@ mod tests {
         assert_eq!(doc.views.views[idx].geometry, "main");
         assert_eq!(doc.views.views[idx].kind, ViewKind::Compact);
         assert!(doc.add_view("nope", ViewKind::Projective).is_err());
+    }
+
+    #[test]
+    fn add_empty_geometry_auto_names() {
+        let mut doc = Document::new();
+        let first = doc.add_empty_geometry();
+        let second = doc.add_empty_geometry();
+        assert_eq!(first, "geometry1");
+        assert_eq!(second, "geometry2");
+        assert!(doc.geometry(&first).is_some());
+        assert!(doc.geometry(&second).is_some());
+    }
+
+    #[test]
+    fn normalize_header_enforces_prefix() {
+        let mut doc = Document::new();
+        doc.title = "  标题  ".to_owned();
+        doc.subtitle = "\n副标题\n".to_owned();
+        doc.content = " 注解 ".to_owned();
+        doc.normalize_header();
+        assert_eq!(doc.title, "标题");
+        assert_eq!(doc.subtitle, "副标题");
+        assert_eq!(doc.content, "注解");
+
+        doc.title.clear();
+        doc.normalize_header();
+        assert!(doc.subtitle.is_empty());
+        assert!(doc.content.is_empty());
+
+        doc.title = "标题".to_owned();
+        doc.subtitle.clear();
+        doc.content = "注解".to_owned();
+        doc.normalize_header();
+        assert!(doc.content.is_empty());
     }
 
     #[test]

@@ -148,7 +148,7 @@
 
 ## D20. Document 单一事实源；多几何图表用 `[geometry name]`
 
-- **决策**：`Document { subtitle, preamble_notes, geometries, views }` 是唯一事实源；
+- **决策**：`Document { title, subtitle, content, geometries, views }` 是唯一事实源；
   每个 `Geometry` 拥有一个独立 `Monkey`；`ViewData.geometry` 用名字引用图表；
   活动几何从活动视图派生（`active_monkey()`），app 不再保存 `monkey` 工作副本。
 - **理由**：多几何 + 多视图下，工作副本需要显式同步，容易在切换/导出时丢改动；
@@ -156,15 +156,17 @@
 - **代价**：app 中约 90 处 `self.monkey` / `self.views` 访问改为 `self.doc.*`；
   切换几何时要先取消 pending 再改活动视图（自动点属于旧几何）。
 
-## D21. `.gmk3` 严格分区与文件副标题
+## D21. `.gmk3` 严格分区与文件头槽位
 
 - **决策**：`.gmk3` 必须至少有一个 `[geometry ...]`；几何分区都在 `[views]` 之前；
-  版本行之后、第一个分区头之前的第一个注释是 `subtitle`，其余进 `preamble_notes`；
+  版本行之后、第一个分区头之前的注释按位置是 `title` / `subtitle` / `content`：
+  第一个注释标题、第二个副标题、第三个及以后合并成内容；
   视图用 `geometry=` 指向图表，`name=` 仍是标签标题。
-- **理由**：多几何文件需要一个明确的默认图表和稳定的作用域；副标题是文件级
-  信息，不应挂到第一条语句的 above note；多余 preamble 注释必须保留。
-- **代价**：旧的无 `[geometry]` 文件导入会报错（`Monkey::from_dsl` 仍保留纯几何
-  兼容路径）；导出格式规范化注释排版。
+- **理由**：多几何文件需要一个明确的默认图表和稳定的作用域；标题/副标题/注解
+  是文件级信息，不应挂到第一条语句的 above note。
+- **代价**：空标题/空副标题不使用占位注释，因此文件头是前缀槽位
+  （标题 → 副标题 → 内容）；UI 编辑和导出都强制这个约束。旧的无 `[geometry]`
+  文件导入会报错（`Monkey::from_dsl` 仍保留纯几何兼容路径）。
 
 ## D22. 新建标签页用独立页面，而不是弹窗/双按钮
 

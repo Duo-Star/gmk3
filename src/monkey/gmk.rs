@@ -132,10 +132,12 @@ pub struct GeometrySectionText {
 /// 每个几何分区的 `text` 与原文件逐行对齐，其他分区 / preamble 置空；
 /// 这样 `Monkey::from_dsl` 可以独立解析且诊断行号不变。
 pub struct SectionSplit {
-    /// 版本行之后、第一个分区头之前的第一个注释。
-    pub subtitle: Option<String>,
-    /// 副标题之外的其余 preamble 注释（保留，导出时不丢）。
-    pub preamble_notes: Vec<String>,
+    /// 版本行之后、第一个分区头之前的第一个注释（单行化）。
+    pub title: String,
+    /// 第二个注释（单行化）。
+    pub subtitle: String,
+    /// 第三个及之后的注释合并成一整段。
+    pub content: String,
     pub geometries: Vec<GeometrySectionText>,
     pub views_lines: Vec<(usize, String)>,
     pub has_geometry_section: bool,
@@ -219,14 +221,19 @@ fn parse_header(code: &str, col: usize) -> Option<Header> {
     }
 }
 
+/// 标题 / 副标题单行化：换行和连续空白折叠成一个空格。
+pub(crate) fn single_line(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// 解析版本行之后、第一个分区头之前的注释。
 fn parse_preamble(
     lines: &[&str],
     end: usize,
     diags: &mut Vec<Diagnostic>,
-) -> (Option<String>, Vec<String>) {
+) -> (String, String, String) {
     if end == 0 {
-        return (None, Vec::new());
+        return (String::new(), String::new(), String::new());
     }
     let mut masked = String::new();
     for (i, line) in lines.iter().enumerate() {
@@ -258,9 +265,18 @@ fn parse_preamble(
     {
         comments.remove(0);
     }
-    let subtitle = comments.first().map(|c| c.text.clone());
-    let notes = comments.iter().skip(1).map(|c| c.text.clone()).collect();
-    (subtitle, notes)
+    let title = comments.first().map(|c| single_line(&c.text)).unwrap_or_default();
+    let subtitle = comments
+        .get(1)
+        .map(|c| single_line(&c.text))
+        .unwrap_or_default();
+    let content = comments
+        .iter()
+        .skip(2)
+        .map(|c| c.text.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    (title, subtitle, content)
 }
 
 pub fn split_sections(text: &str) -> SectionSplit {
@@ -371,16 +387,17 @@ pub fn split_sections(text: &str) -> SectionSplit {
         })
         .unwrap_or_default();
 
-    let (subtitle, preamble_notes) = if has_geometry_section {
+    let (title, subtitle, content) = if has_geometry_section {
         let end = first_header.unwrap_or(n);
         parse_preamble(&lines, end, &mut diags)
     } else {
-        (None, Vec::new())
+        (String::new(), String::new(), String::new())
     };
 
     SectionSplit {
+        title,
         subtitle,
-        preamble_notes,
+        content,
         geometries,
         views_lines,
         has_geometry_section,

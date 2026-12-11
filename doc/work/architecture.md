@@ -21,7 +21,7 @@ src/
 ├── main.rs                 桌面 / wasm 入口；启动示例
 ├── lib.rs                  库入口；导出 app/canvas/monkey/pakoo_forest/i18n/lang
 ├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线、标签页
-├── document.rs             Document/Geometry/ViewSet：多几何图表 + 副标题 + 多视图
+├── document.rs             Document/Geometry/ViewSet：多几何图表 + 标题/副标题/注解 + 多视图
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
 ├── i18n.rs                 Text 文案宏表、动态文案、诊断渲染、方法短标签
@@ -118,8 +118,9 @@ Monkey::draw_into(plotter, dark, &ViewState)
 .gmk3 文本
   └─ gmk::split_sections
        ├─ preamble           版本头之后、第一个分区头之前
-       │    ├─ subtitle      第一个注释
-       │    └─ preamble_notes 其余注释
+       │    ├─ title         第一个注释（单行化）
+       │    ├─ subtitle      第二个注释（单行化）
+       │    └─ content       第三个及之后的注释合并
        ├─ geometries[]      [geometry] / [geometry 名字] → 等长 mask 文本
        └─ views_lines       [views] 原文行
             ↓
@@ -179,7 +180,7 @@ Monkey::pick / pick_filtered
 
 | 类型 | 位置 | 作用 |
 |---|---|---|
-| `Document` | `document.rs` | 副标题 + `Vec<Geometry>` + `ViewSet`；唯一事实源 |
+| `Document` | `document.rs` | 标题/副标题/注解 + `Vec<Geometry>` + `ViewSet`；唯一事实源 |
 | `Geometry` | `document.rs` | 一个具名几何图表：`name` + 独立 `Monkey` |
 | `ViewData` | `canvas/projection.rs` | 一个视图实例：`geometry` 所属图表 + 相机/显示状态 |
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
