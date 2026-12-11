@@ -1,0 +1,24 @@
+// gmk3 0.0.5
+
+[geometry]
+// 西姆松定理
+d1 : d_xy_f_f 2.790613291252971 5.533689224161208
+d2 : d_xy_f_f 2.2491053403035277 4.732529754445638
+d3 : d_xy_f_f 4.240833523424353 3.1467589019024396
+c1 : c_circle_3d_d_d_d d1 d2 d3 # red
+l1 : l_join_d_d d1 d2 # sky
+l2 : l_join_d_d d1 d3 # sky
+l3 : l_join_d_d d2 d3 # sky
+d4 : d_param_c_f c1 0.04740997181860925
+l4 : l_perp_d_l d4 l2
+l5 : l_perp_d_l d4 l3
+l6 : l_perp_d_l d4 l1
+d5 : d_meet_l_l l6 l1 # sun
+d6 : d_meet_l_l l4 l2 # sun
+d7 : d_meet_l_l l5 l3 # sun
+l7 : l_join_d_d d5 d7 # sun
+
+[views]
+active 1
+view mode=projective center=3.5752062108506575,4.361459365382407 half_height=3.9362797181182088 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=compact center=3.4382935248963187,4.160992182959253 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1 old_inf=1

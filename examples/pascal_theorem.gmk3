@@ -1,0 +1,25 @@
+// gmk3 0.0.5
+
+[geometry]
+// 帕斯卡定理
+d1 : d_xy_f_f 1.7648885025646863 4.255581910585457
+d2 : d_xy_f_f 2.9501810639733677 4.98499263765474
+d3 : d_xy_f_f 4.788904144519375 4.772247804568119
+d4 : d_xy_f_f 2.646259871555433 2.0673494626101236
+d5 : d_xy_f_f 4.317826323907123 2.614407551824429
+c1 : c_conic5d_d_d_d_d_d d1 d2 d3 d4 d5 # witch
+d6 : d_param_c_f c1 0.3495519567694471
+l1 : l_join_d_d d1 d5 # amber
+l2 : l_join_d_d d2 d4 # amber
+l3 : l_join_d_d d2 d6 # sky
+l4 : l_join_d_d d3 d5 # sky
+l5 : l_join_d_d d1 d6 # cherry
+l6 : l_join_d_d d3 d4 # cherry
+d7 : d_meet_l_l l2 l1 # sun
+d8 : d_meet_l_l l6 l5 # sun
+d9 : d_meet_l_l l3 l4 # sun
+l7 : l_join_d_d d7 d9 # sun
+
+[views]
+active 0
+view mode=projective center=3.3705380477275706,3.6714493177863705 half_height=4.658774771072427 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0

@@ -384,6 +384,26 @@ mod tests {
     }
 
     #[test]
+    fn pending_bar_renders_six_number_fields() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("c_quad_f_f_f_f_f_f"));
+        for lang in Lang::ALL {
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let cancel = bar(ui, &mut mgr, &mut m, lang);
+                    assert!(!cancel);
+                });
+            });
+            out.drop_without_applying_deltas();
+        }
+        let info = mgr.pending_info(&m).unwrap();
+        assert_eq!(info.slots.len(), 6);
+        assert!(info.slots.iter().all(|s| s.input == SlotInput::Number));
+    }
+
+    #[test]
     fn pending_bar_renders_names_and_slots() {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();

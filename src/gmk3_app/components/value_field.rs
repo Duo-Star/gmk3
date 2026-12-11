@@ -192,21 +192,21 @@ impl<'a> ValueField<'a> {
             pos2(rect.left() + 3.0, rect.top() + 2.0),
             pos2(rect.right() - label_w - 3.0, rect.bottom() - 2.0),
         );
-        let response = ui
-            .scope_builder(UiBuilder::new().max_rect(inner), |ui| {
-                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                    M3DragValue::new(self.value)
-                        .color(on_chip)
-                        .padding(vec2(2.0, 1.0))
-                        .underline(false)
-                        .width(inner.width())
-                        .formatter(format_literal)
-                        .parser(parse_literal)
-                        .show(ui)
-                })
-                .inner
-            })
-            .inner;
+        // 直接开子 UI 放 DragValue：`scope_builder` / `put` 会再次推进父游标，
+        // 连续数值 chip 会因此重叠并逐行错位。
+        let mut child = ui.new_child(
+            UiBuilder::new()
+                .max_rect(inner)
+                .layout(Layout::left_to_right(Align::Center)),
+        );
+        let response = M3DragValue::new(self.value)
+            .color(on_chip)
+            .padding(vec2(2.0, 1.0))
+            .underline(false)
+            .width(inner.width())
+            .formatter(format_literal)
+            .parser(parse_literal)
+            .show(&mut child);
 
         let active = response.hovered() || response.dragged() || response.has_focus();
         paint_under(ui, rect, on_chip, active);
@@ -225,7 +225,33 @@ impl<'a> ValueField<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{format_literal, parse_literal};
+    use super::{ValueField, format_literal, parse_literal};
+
+    #[test]
+    fn value_fields_do_not_overlap() {
+        let ctx = eframe::egui::Context::default();
+        let mut values = [1.0_f64, 0.0, 0.0, 1.0, 0.0, -1.0];
+        let out = ctx.run_ui(Default::default(), |ui| {
+            eframe::egui::CentralPanel::default().show(ui, |ui| {
+                let mut rects = Vec::new();
+                ui.horizontal_wrapped(|ui| {
+                    for value in values.iter_mut() {
+                        rects.push(ValueField::new(value).show(ui).rect);
+                    }
+                });
+                assert_eq!(rects.len(), 6);
+                for pair in rects.windows(2) {
+                    assert!(
+                        !pair[0].intersects(pair[1]),
+                        "数值 chip 重叠：{:?} / {:?}",
+                        pair[0],
+                        pair[1]
+                    );
+                }
+            });
+        });
+        out.drop_without_applying_deltas();
+    }
 
     #[test]
     fn literal_format_and_parse() {

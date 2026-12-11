@@ -1,12 +1,14 @@
 // gmk3 0.0.5
+
+[geometry]
 // 第一个演示
 p1 : d_xy_f_f 5 4
 p2 : d_xy_f_f 2.752046496661075 5.2424812426746215
-p3 : d_xy_f_f 4.704945978674926 1.713568660733316
+p3 : d_xy_f_f 6.457714420731537 5.431513238836281
 c0 : c_conic_cdh_d_d_d p1 p2 p3 # ube
 F : d_xy_f_f 3.3118768856535796 0.8617533966551214
-G : d_xy_f_f 2.747736257173597 3.0007390267785934
-H : d_xy_f_f 8.202187343132733 3.9420541347167504
+G : d_xy_f_f 3.8375440980277196 -0.41145840645140375
+H : d_xy_f_f 1.7935448052752765 0.40894495932452735
 f : l_join_d_d F G # navy
 g : l_join_d_d F H # navy
 dp1 : dd_ins_c_l c0 f
@@ -17,3 +19,7 @@ M : d_center_x xl1
 N : d_center_x xl2
 qp : qd_dd2_dd_dd dp1 dp2
 tl : l_deriv_qd qp # sun
+
+[views]
+active 0
+view mode=projective center=6.386691229201614,3.465586536308155 half_height=7.585923593182054 proj=1,0,0,0,1,0,0,0,1 grid=major axes=0 ticks=0 horizon=0

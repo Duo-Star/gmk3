@@ -1,5 +1,7 @@
 // gmk3 0.0.5
 // 演示根轴
+
+[geometry]
 d6 : d_xy_f_f 15.242637495784372 16.09665236273811
 d7 : d_xy_f_f 6.124874056934403 6.021179083805721
 c2 : c_circle_cp_d_d d6 d7 # red
@@ -21,3 +23,7 @@ d5 : d_xy_f_f -27.07011543527307 -31.224091952489967
 c6 : c_circle_cp_d_d d4 d5
 dd1 : dd_ins_c_c c6 c2 // 相离也没关系，不过是虚交点
 l5 : l_line_dd dd1 // 实直线，根轴
+
+[views]
+active 0
+view mode=projective center=0,0 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

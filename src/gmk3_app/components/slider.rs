@@ -254,21 +254,21 @@ impl<'a> M3Slider<'a> {
             let mut tmp = f64::from(*value);
             let minf = f64::from(min);
             let maxf = f64::from(max);
-            ui.scope_builder(
+            // 子 UI 只负责把 DragValue 放到已分配的 value_rect 里；
+            // 用 new_child 而不是 scope_builder，避免再次推进父游标。
+            let mut child = ui.new_child(
                 egui::UiBuilder::new()
                     .max_rect(value_rect)
                     .layout(egui::Layout::left_to_right(egui::Align::Center)),
-                |ui| {
-                    let r = super::drag_value::M3DragValue::new(&mut tmp)
-                        .speed(0.01)
-                        .range(minf..=maxf)
-                        .show(ui);
-                    if r.changed() {
-                        *value = tmp as f32;
-                        response.mark_changed();
-                    }
-                },
             );
+            let r = super::drag_value::M3DragValue::new(&mut tmp)
+                .speed(0.01)
+                .range(minf..=maxf)
+                .show(&mut child);
+            if r.changed() {
+                *value = tmp as f32;
+                response.mark_changed();
+            }
         }
 
         if enabled {

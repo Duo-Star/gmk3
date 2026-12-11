@@ -1,30 +1,32 @@
 // gmk3 0.0.5
-// 圆锥曲线尺
-// 利用帕斯卡定理，当 p0 在圆上滑动时 pp 绘制出 过 A B C D E 的圆锥曲线
-// 用于确定目标圆锥曲线的五点
-A: d_xy_f_f 5 4 #navy
-B: d_xy_f_f 2.5 3.5 #navy
-C: d_xy_f_f 3 2 #navy
-D: d_xy_f_f 3.2 4.5 #navy
-E: d_xy_f_f 6 3 #navy
-// 构造相关
-lab: l_join_d_d A B
-lae: l_join_d_d A E
-lbc: l_join_d_d B C
-lcd: l_join_d_d C D
-// p0 将围绕 p 旋转
-p: d_meet_l_l lae lcd
-cir: c_circle_cr_d_f p 1
-p0: d_param_c_f cir 0
-// lp 将会过 p 且旋转
-lp: l_join_d_d p p0
-//
-pab: d_meet_l_l lp lab
-pbc: d_meet_l_l lp lbc
-//
-lm: l_join_d_d pab D
-ln: l_join_d_d pbc E
-pp: d_meet_l_l lm ln #witch 1.6 // 将会落在圆锥曲线上
-//
-c0: c_conic5d_d_d_d_d_d A B C D E #ube 1.6
 
+[geometry]
+/* 圆锥曲线尺
+利用帕斯卡定理，当 p0 在圆上滑动时 pp 绘制出 过 A B C D E 的圆锥曲线
+用于确定目标圆锥曲线的五点 */
+A : d_xy_f_f 5.152106812863985 4.685001846466997 # navy
+B : d_xy_f_f 3.7768672740706077 1.6164769050211008 # navy
+C : d_xy_f_f 3 2 # navy
+D : d_xy_f_f 3.588085422526894 3.9329623348979523 # navy
+E : d_xy_f_f 6 3 # navy
+// 构造相关
+lab : l_join_d_d A B
+lae : l_join_d_d A E
+lbc : l_join_d_d B C
+lcd : l_join_d_d C D
+// p0 将围绕 p 旋转
+p : d_meet_l_l lae lcd # red
+cir : c_circle_cr_d_f p 1 # red
+p0 : d_param_c_f cir 2.2152987277393237 # red
+// lp 将会过 p 且旋转
+lp : l_join_d_d p p0
+pab : d_meet_l_l lp lab
+pbc : d_meet_l_l lp lbc
+lm : l_join_d_d pab D
+ln : l_join_d_d pbc E
+pp : d_meet_l_l lm ln # sun // 将会落在圆锥曲线上
+c0 : c_conic5d_d_d_d_d_d A B C D E # cherry
+
+[views]
+active 0
+view mode=projective center=4.8292362084613085,4.529529918779231 half_height=4.705071677376185 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0

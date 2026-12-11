@@ -1,0 +1,29 @@
+// gmk3 0.0.5
+
+[geometry]
+// 笛沙格定理
+d1 : d_xy_f_f 2.9968778220870007 6.010675906203687
+d2 : d_xy_f_f 1.939772399928971 4.038271783851087
+d3 : d_xy_f_f 2.958203217658309 5.056702612899244
+d4 : d_xy_f_f 3.7832811120563767 4.0959237942965965
+l1 : l_join_d_d d1 d3 # ube
+l2 : l_join_d_d d1 d2 # ube
+l3 : l_join_d_d d1 d4 # ube
+l4 : l_join_d_d d3 d2 # forest
+l5 : l_join_d_d d3 d4 # forest
+l6 : l_join_d_d d2 d4 # forest
+d5 : d_onl_l_f l1 -3.714261266866524
+d6 : d_onl_l_f l2 -4.917638136192308
+d7 : d_onl_l_f l3 -2.5370736080317973
+l7 : l_join_d_d d5 d6 # red
+l8 : l_join_d_d d5 d7 # red
+l9 : l_join_d_d d7 d6 # red
+d8 : d_meet_l_l l6 l9 # sun
+d9 : d_meet_l_l l8 l5 # sun
+d10 : d_meet_l_l l4 l7 # sun
+l10 : l_join_d_d d8 d10 # sun
+
+[views]
+active 1
+view mode=projective center=2.2479013297745127,3.3880801530514955 half_height=12.328683708339945 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=compact center=2.5735785169355587,3.077463936215201 radius=4.864335143186909 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
