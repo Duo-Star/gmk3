@@ -10,8 +10,8 @@
 ## 最高优先级不变量（不要破坏）
 
 1. **几何全函数**：`MethodDef::eval` 没有 `Result`；零/退化/虚对象是合法结果。
-2. **DSL 是事实源**：`Document` 拥有若干独立 `Monkey`（每个几何图表一个）；
-   选中/高亮/筛选不进 IR。
+2. **DSL 是事实源**：`Document` 拥有若干独立 `Geometry`（每个含一个 `Monkey`
+   和一个 `ViewSet`）；选中/高亮/筛选不进 IR。
 3. **单选**：`ActionManager` 持有唯一选中；`Monkey` 没有 selection；永远不做多选。
 4. **操作栏手排**：布局在 `src/gmk3_app/actions/layout.rs`；
    核心不自动推导操作。新增方法必须补布局，否则 `every_method_is_reachable` 失败。
@@ -24,21 +24,23 @@
    文件头（版本行之后、第一个分区头之前）的注释属于
    `Document.title` / `subtitle` / `content`，不挂语句；三者是前缀槽位。
 10. **Document 单一事实源**：`.gmk3` 文档必须至少有一个 `[geometry ...]`；
-    几何分区都在 `[views]` 之前；活动几何从活动视图的 `geometry=` 派生，
-    不要再加一份 app 级 `monkey` 工作副本。
+    每个图表可有 `[views 名字]` 分区（在其 `[geometry ...]` 之后、每图表最多一次）；
+    视图行不再写 `geometry=`；`[document] active=<名>` 记录文件级当前图表；
+    活动几何由 `active_geometry` 下标决定，不要再加一份 app 级 `monkey` 工作副本。
 
-## 当前状态（2026-12-11）
+## 当前状态（2026-12-12）
 
-- 320 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 323 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（87 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
   `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、构造详情占位弹窗、点构造预览虚影、
   多标签页（平面视图 / 压缩视图）与 `.gmk3` 视图分区、
   构造待定条（输出命名 / 槽位 telescope / 退回 / 对象列表实数弹框编辑）、
-  多几何图表 `[geometry name]`、文件标题/副标题/注解、
-  新建标签页首页（原地编辑 / 几何图表列表 / 新建图表）、
-  页面模式快捷键隔离、视图 mode/active 下标诊断。
+   多几何图表 `[geometry name]` + 每图表 `[views 名字]`、文件标题/副标题/注解、
+   两级导航（底部图表栏 + 顶部视图条 + 全局标签页 总览/代码/AI）、
+   文件级 `[document] active=`、图表重命名/删除对话框、竖屏 Pages hub、
+   页面模式快捷键隔离、视图 mode/active 下标诊断。
 - 未做：直线/曲线标签绘制、图标美化、Markdown 文档面板、
   ghost 预览、undo、多选（设计上永久不做）。
 

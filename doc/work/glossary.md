@@ -44,9 +44,11 @@
 | 文件标题 | title | 版本行后、第一个分区头前的第一个注释 |
 | 文件副标题 | subtitle | 第二个文件头注释 |
 | 文件注解 | content | 第三个及之后的文件头注释合并 |
-| 视图实例 / 标签页 | view / tab | `ViewData { geometry, kind, name, ... }` |
-| 新建标签页页面 | new-tab page | 中央画布区按“几何图表 × 视图类型”创建 |
-| 活动几何图表 | active geometry | 由活动视图的 `geometry=` 派生 |
+| 视图实例 | view | `ViewData { kind, name, ... }`；归属所在图表的 `ViewSet` |
+| 视图分区 | views section | `[views]` / `[views 名字]`，紧跟其 `[geometry ...]` |
+| 底部图表栏 | chart bar | 贯穿全宽，切换几何图表 + 全局标签页 |
+| 全局标签页 | global tab | 总览 / 代码 / AI，与图表切换互斥单选 |
+| 活动几何图表 | active geometry | 由 `Document.active_geometry` 下标决定 |
 
 ## 3. DSL 类型码
 

@@ -1,7 +1,7 @@
 // src/document.rs
-//! 多几何、多视图文档模型：`Document` 持有文件标题/副标题/注解、若干具名 `Geometry`
-//! （各自一个 `Monkey`）与全局 `ViewSet`，并负责 `.gmk3` 的
-//! `[geometry 名字]` / `[views]` 分区解析与序列化。
+//! 多几何、多视图文档模型：`Document` 持有文件标题/副标题/注解、若干具名
+//! `Geometry`（各自一个 `Monkey` 与一个 `ViewSet`），并负责 `.gmk3` 的
+//! `[document]` / `[geometry 名字]` / `[views 名字]` 分区解析与序列化。
 
 use crate::canvas::camera::Mat3F64;
 use crate::canvas::plotter::GridMode;
@@ -9,14 +9,18 @@ use crate::canvas::projection::{CompactCamera, ViewData, ViewKind, ViewSet};
 use crate::monkey::Monkey;
 use crate::monkey::gmk::{self, DiagKind, Diagnostic};
 
-/// 一个几何图表：名字 + 独立的几何 IR。
+/// 一个几何图表：名字 + 独立的几何 IR + 该图表的视图集合。
 #[derive(Clone, Debug)]
 pub struct Geometry {
     pub name: String,
     pub monkey: Monkey,
+    pub views: ViewSet,
 }
 
-/// 完整几何文档：文件标题 / 副标题 / 注解 + 多个几何图表 + 全局视图标签页。
+/// 完整几何文档：文件标题 / 副标题 / 注解 + 多个几何图表 + 当前图表下标。
+///
+/// 不变量：`geometries` 非空；每个图表的 `views` 至少一个视图；
+/// `active_geometry` 始终是有效下标。
 #[derive(Clone, Debug)]
 pub struct Document {
     /// 版本行之后、第一个分区头之前的第一个注释。
@@ -26,7 +30,7 @@ pub struct Document {
     /// 第三个及之后的注释合并成一整段。
     pub content: String,
     geometries: Vec<Geometry>,
-    pub views: ViewSet,
+    active_geometry: usize,
 }
 
 impl Default for Document {
@@ -50,8 +54,9 @@ impl Document {
             geometries: vec![Geometry {
                 name: "main".to_owned(),
                 monkey: Monkey::new(),
+                views: ViewSet::single_default(),
             }],
-            views: ViewSet::single_default(),
+            active_geometry: 0,
         }
     }
 
@@ -63,8 +68,9 @@ impl Document {
             geometries: vec![Geometry {
                 name: "main".to_owned(),
                 monkey,
+                views: ViewSet::single_default(),
             }],
-            views: ViewSet::single_default(),
+            active_geometry: 0,
         }
     }
 
@@ -83,24 +89,39 @@ impl Document {
             return Err(diags);
         }
 
-        let names: Vec<String> = split
-            .geometries
-            .iter()
-            .map(|section| section.name.clone())
-            .collect();
         let mut geometries = Vec::with_capacity(split.geometries.len());
         for section in &split.geometries {
             match Monkey::from_dsl(&section.text) {
                 Ok(monkey) => geometries.push(Geometry {
                     name: section.name.clone(),
                     monkey,
+                    views: ViewSet::single_default(),
                 }),
                 Err(mut parse_diags) => diags.append(&mut parse_diags),
             }
         }
 
-        let (views, mut view_diags) = parse_views_section(&split.views_lines, &names);
-        diags.append(&mut view_diags);
+        // 每个图表的视图分区（缺失 / 空块自动补默认平面视图）。
+        for (index, section) in split.geometries.iter().enumerate() {
+            let (views, mut view_diags) = parse_views_section(&section.views_lines);
+            diags.append(&mut view_diags);
+            if let Some(geometry) = geometries.get_mut(index) {
+                geometry.views = views;
+            }
+        }
+
+        // `[document] active=<name>`：文件级当前图表。
+        let mut active_geometry = 0usize;
+        if let Some(name) = parse_document_active(&split.document_lines) {
+            match geometries.iter().position(|g| g.name == name) {
+                Some(index) => active_geometry = index,
+                None => diags.push(Diagnostic {
+                    line: 1,
+                    col: 1,
+                    kind: DiagKind::UnknownGeometry(name),
+                }),
+            }
+        }
 
         if !diags.is_empty() {
             return Err(diags);
@@ -110,7 +131,7 @@ impl Document {
             subtitle: split.subtitle,
             content: split.content,
             geometries,
-            views,
+            active_geometry,
         })
     }
 
@@ -122,24 +143,37 @@ impl Document {
         self.geometries.iter().find(|geometry| geometry.name == name)
     }
 
+    pub fn geometry_mut(&mut self, name: &str) -> Option<&mut Geometry> {
+        self.geometries.iter_mut().find(|geometry| geometry.name == name)
+    }
+
     pub fn active_geometry_index(&self) -> usize {
-        self.views
-            .active_view()
-            .and_then(|view| {
-                self.geometries
-                    .iter()
-                    .position(|geometry| geometry.name == view.geometry)
-            })
-            .unwrap_or(0)
+        self.active_geometry
+    }
+
+    pub fn set_active_geometry(&mut self, index: usize) {
+        if !self.geometries.is_empty() {
+            self.active_geometry = index.min(self.geometries.len() - 1);
+        }
+    }
+
+    /// 按名字切换当前图表；名字不存在时返回 `false` 且不改变状态。
+    pub fn set_active_geometry_by_name(&mut self, name: &str) -> bool {
+        match self.geometries.iter().position(|g| g.name == name) {
+            Some(index) => {
+                self.active_geometry = index;
+                true
+            }
+            None => false,
+        }
     }
 
     pub fn active_geometry(&self) -> &Geometry {
-        &self.geometries[self.active_geometry_index()]
+        &self.geometries[self.active_geometry]
     }
 
     pub fn active_geometry_mut(&mut self) -> &mut Geometry {
-        let index = self.active_geometry_index();
-        &mut self.geometries[index]
+        &mut self.geometries[self.active_geometry]
     }
 
     pub fn active_geometry_name(&self) -> &str {
@@ -154,7 +188,16 @@ impl Document {
         &mut self.active_geometry_mut().monkey
     }
 
-    /// 新建一个空几何图表，返回自动生成的名字（`geometry1` / `geometry2` …）。
+    pub fn active_views(&self) -> &ViewSet {
+        &self.active_geometry().views
+    }
+
+    pub fn active_views_mut(&mut self) -> &mut ViewSet {
+        &mut self.active_geometry_mut().views
+    }
+
+    /// 新建一个空几何图表（含默认平面视图），返回自动生成的名字
+    /// （`geometry1` / `geometry2` …），并切换到它。
     pub fn add_empty_geometry(&mut self) -> String {
         let name = (1u64..)
             .map(|n| format!("geometry{n}"))
@@ -163,7 +206,9 @@ impl Document {
         self.geometries.push(Geometry {
             name: name.clone(),
             monkey: Monkey::new(),
+            views: ViewSet::single_default(),
         });
+        self.active_geometry = self.geometries.len() - 1;
         name
     }
 
@@ -183,14 +228,50 @@ impl Document {
         }
     }
 
-    /// 为指定几何图表新建一个视图并激活。
+    /// 为指定几何图表新建一个视图，激活它并切换到该图表。
     pub fn add_view(&mut self, geometry: &str, kind: ViewKind) -> Result<usize, &'static str> {
-        if self.geometry(geometry).is_none() {
+        let Some(index) = self.geometries.iter().position(|g| g.name == geometry) else {
             return Err("几何图表不存在");
+        };
+        let view = ViewData::default_for(kind);
+        let view_index = self.geometries[index].views.add(view);
+        self.active_geometry = index;
+        Ok(view_index)
+    }
+
+    /// 重命名几何图表（视图仍归属其中，无需改写任何引用）。
+    pub fn rename_geometry(&mut self, name: &str, new_name: &str) -> Result<(), &'static str> {
+        let new_name = new_name.trim();
+        if !gmk::valid_ident(new_name) {
+            return Err("非法几何名");
         }
-        let mut view = ViewData::default_for(kind);
-        view.geometry = geometry.to_owned();
-        Ok(self.views.add(view))
+        if new_name != name && self.geometry(new_name).is_some() {
+            return Err("几何名已存在");
+        }
+        let Some(geometry) = self.geometries.iter_mut().find(|g| g.name == name) else {
+            return Err("几何图表不存在");
+        };
+        geometry.name = new_name.to_owned();
+        Ok(())
+    }
+
+    /// 删除几何图表（连带其视图）。至少保留一个图表。
+    ///
+    /// 删除当前图表时落到原位置的下一个（末尾则上一个）。
+    pub fn remove_geometry(&mut self, name: &str) -> Result<(), &'static str> {
+        if self.geometries.len() <= 1 {
+            return Err("至少保留一个图表");
+        }
+        let Some(index) = self.geometries.iter().position(|g| g.name == name) else {
+            return Err("几何图表不存在");
+        };
+        self.geometries.remove(index);
+        if self.active_geometry >= self.geometries.len() {
+            self.active_geometry = self.geometries.len() - 1;
+        } else if index < self.active_geometry {
+            self.active_geometry -= 1;
+        }
+        Ok(())
     }
 
     /// 导出为 `.gmk3` 文本。
@@ -224,6 +305,17 @@ impl Document {
         }
         out.push('\n');
 
+        // 文件级当前图表：仅当不是第一个图表时写出，避免冗余。
+        if self.active_geometry != 0 {
+            if let Some(name) = self.geometries.get(self.active_geometry).map(|g| g.name.as_str())
+            {
+                out.push_str("[document]\n");
+                out.push_str("active=");
+                out.push_str(name);
+                out.push_str("\n\n");
+            }
+        }
+
         for (index, geometry) in self.geometries.iter().enumerate() {
             if index > 0 {
                 out.push('\n');
@@ -236,48 +328,64 @@ impl Document {
                 out.push_str("]\n");
             }
             out.push_str(&geometry.monkey.export_body());
-        }
 
-        if include_views {
-            out.push('\n');
-            out.push_str("[views]\n");
-            match self.views.active {
-                Some(index) if index < self.views.views.len() => {
-                    out.push_str(&format!("active {index}\n"));
-                }
-                _ => {
-                    out.push_str("active none\n");
-                }
-            }
-            for view in &self.views.views {
-                out.push_str(&format_view_line(view));
+            // 唯一且等于默认平面视图时省略 `[views]`，保持简单文件极简。
+            if include_views && !is_single_default_view(&geometry.views) {
                 out.push('\n');
+                if geometry.name == "main" {
+                    out.push_str("[views]\n");
+                } else {
+                    out.push_str("[views ");
+                    out.push_str(&geometry.name);
+                    out.push_str("]\n");
+                }
+                if let Some(active) = geometry.views.active {
+                    if active != 0 {
+                        out.push_str(&format!("active {active}\n"));
+                    }
+                }
+                for view in &geometry.views.views {
+                    out.push_str(&format_view_line(view));
+                    out.push('\n');
+                }
             }
         }
         out
     }
 }
 
-fn default_geometry(names: &[String]) -> Option<String> {
-    if names.iter().any(|name| name == "main") {
-        Some("main".to_owned())
-    } else if names.len() == 1 {
-        Some(names[0].clone())
-    } else {
-        None
-    }
+/// 唯一且为默认平面视图时省略 `[views]` 分区。
+fn is_single_default_view(views: &ViewSet) -> bool {
+    views.views.len() == 1
+        && views.active == Some(0)
+        && views.views[0] == ViewData::default_for(ViewKind::Projective)
 }
 
-fn parse_views_section(
-    lines: &[(usize, String)],
-    names: &[String],
-) -> (ViewSet, Vec<Diagnostic>) {
+/// 解析 `[document]` 分区里的 `active=<name>` 行（可无 `=`，兼容 `active name`）。
+fn parse_document_active(lines: &[(usize, String)]) -> Option<String> {
+    for (_, raw) in lines {
+        let line = strip_view_line_comment(raw).trim();
+        if line.is_empty() {
+            continue;
+        }
+        if let Some(rest) = line.strip_prefix("active") {
+            let rest = rest.trim_start();
+            let value = rest.strip_prefix('=').unwrap_or(rest).trim();
+            if !value.is_empty() {
+                return Some(value.to_owned());
+            }
+        }
+        // 忽略其它行（前向兼容）。
+    }
+    None
+}
+
+/// 解析单个 `[views 名字]` 分区（不含分区头）。
+fn parse_views_section(lines: &[(usize, String)]) -> (ViewSet, Vec<Diagnostic>) {
     let mut views: Vec<ViewData> = Vec::new();
     let mut active: Option<usize> = None;
     let mut active_line: Option<usize> = None;
-    let mut active_explicit_none = false;
     let mut diags = Vec::new();
-    let default_for_omitted = default_geometry(names);
 
     for (line_no, raw) in lines {
         let line = strip_view_line_comment(raw).trim();
@@ -290,83 +398,45 @@ fn parse_views_section(
         }
         match tokens[0].as_str() {
             "active" => {
-                if let Some(val) = tokens.get(1) {
+                if let Some(value) = tokens.get(1) {
                     active_line = Some(*line_no);
-                    if val == "none" {
-                        active = None;
-                        active_explicit_none = true;
-                    } else if let Ok(idx) = val.parse::<usize>() {
+                    // `active none` 不再合法：每图表至少一个视图。
+                    if value == "none" {
+                        diags.push(Diagnostic {
+                            line: *line_no,
+                            col: 1,
+                            kind: DiagKind::InvalidActiveView(value.clone()),
+                        });
+                    } else if let Ok(idx) = value.parse::<usize>() {
                         active = Some(idx);
-                        active_explicit_none = false;
                     } else {
                         diags.push(Diagnostic {
                             line: *line_no,
                             col: 1,
-                            kind: DiagKind::InvalidActiveView(val.clone()),
+                            kind: DiagKind::InvalidActiveView(value.clone()),
                         });
                     }
                 }
             }
-            "view" => {
-                let mut view = match parse_view_tokens(&tokens[1..]) {
-                    Ok(view) => view,
-                    Err(mode) => {
-                        diags.push(Diagnostic {
-                            line: *line_no,
-                            col: 1,
-                            kind: DiagKind::InvalidViewMode(mode),
-                        });
-                        continue;
-                    }
-                };
-                let geometry_token = tokens.iter().find_map(|token| {
-                    token.strip_prefix("geometry=")
-                });
-                if geometry_token == Some("") {
-                    diags.push(Diagnostic {
-                        line: *line_no,
-                        col: 1,
-                        kind: DiagKind::ViewGeometryMissing,
-                    });
-                    continue;
-                }
-                let explicit = geometry_token.filter(|value| !value.is_empty());
-                let geometry = match explicit {
-                    Some(name) => name.to_owned(),
-                    None => match &default_for_omitted {
-                        Some(name) => name.clone(),
-                        None => {
-                            diags.push(Diagnostic {
-                                line: *line_no,
-                                col: 1,
-                                kind: DiagKind::ViewGeometryMissing,
-                            });
-                            continue;
-                        }
-                    },
-                };
-                if !names.contains(&geometry) {
-                    diags.push(Diagnostic {
-                        line: *line_no,
-                        col: 1,
-                        kind: DiagKind::UnknownGeometry(geometry),
-                    });
-                    continue;
-                }
-                view.geometry = geometry;
-                views.push(view);
-            }
+            "view" => match parse_view_tokens(&tokens[1..]) {
+                Ok(view) => views.push(view),
+                Err(mode) => diags.push(Diagnostic {
+                    line: *line_no,
+                    col: 1,
+                    kind: DiagKind::InvalidViewMode(mode),
+                }),
+            },
             _ => {}
         }
     }
 
+    if views.is_empty() {
+        // 缺失 / 空块：默认平面视图。
+        return (ViewSet::single_default(), diags);
+    }
+
     if let Some(index) = active {
-        let count = if views.is_empty() {
-            if active_explicit_none { 0 } else { 1 }
-        } else {
-            views.len()
-        };
-        if index >= count {
+        if index >= views.len() {
             diags.push(Diagnostic {
                 line: active_line.unwrap_or(1),
                 col: 1,
@@ -374,21 +444,6 @@ fn parse_views_section(
             });
         }
     }
-
-    if views.is_empty() {
-        if active_explicit_none {
-            return (
-                ViewSet {
-                    views: Vec::new(),
-                    active: None,
-                },
-                diags,
-            );
-        }
-        let fallback = names.first().cloned().unwrap_or_else(|| "main".to_owned());
-        return (ViewSet::single_default_for(&fallback), diags);
-    }
-
     let mut set = ViewSet { views, active };
     set.normalize();
     (set, diags)
@@ -494,7 +549,6 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, String> {
         };
         match key {
             "mode" => {}
-            "geometry" => {}
             "name" => {
                 let trimmed = val.trim();
                 if !trimmed.is_empty() {
@@ -573,6 +627,7 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, String> {
                     view.show_old_infinity = b;
                 }
             }
+            // 未知字段（含历史 `geometry=`）静默忽略。
             _ => {}
         }
     }
@@ -633,7 +688,6 @@ fn format_view_line(view: &ViewData) -> String {
         ViewKind::Projective => "mode=projective".to_owned(),
         ViewKind::Compact => "mode=compact".to_owned(),
     });
-    parts.push(format!("geometry={}", view.geometry));
     if let Some(name) = view.name.as_deref().filter(|s| !s.is_empty()) {
         parts.push(format!("name=\"{}\"", escape_quoted(name)));
     }
@@ -697,9 +751,9 @@ mod tests {
         let doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 1 2\n")
             .expect("解析成功");
         assert_eq!(doc.active_monkey().stmts().len(), 1);
-        assert_eq!(doc.views.views.len(), 1);
-        assert_eq!(doc.views.active, Some(0));
-        assert_eq!(doc.views.views[0].kind, ViewKind::Projective);
+        assert_eq!(doc.active_views().views.len(), 1);
+        assert_eq!(doc.active_views().active, Some(0));
+        assert_eq!(doc.active_views().views[0].kind, ViewKind::Projective);
     }
 
     #[test]
@@ -712,7 +766,7 @@ mod tests {
         v1.normal = [0.0, 0.6, -0.8];
         v1.e1 = [1.0, 0.0, 0.0];
         v1.show_old_infinity = false;
-        doc.views.add(v1);
+        doc.active_views_mut().add(v1);
 
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("[geometry]"));
@@ -720,65 +774,62 @@ mod tests {
 
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
         assert_eq!(parsed.active_monkey().stmts().len(), 1);
-        assert_eq!(parsed.views.views.len(), 2);
-        assert_eq!(parsed.views.active, Some(1));
-        assert_eq!(parsed.views.views[1].kind, ViewKind::Compact);
+        assert_eq!(parsed.active_views().views.len(), 2);
+        assert_eq!(parsed.active_views().active, Some(1));
+        assert_eq!(parsed.active_views().views[1].kind, ViewKind::Compact);
         assert_eq!(
-            parsed.views.views[1].name.as_deref(),
+            parsed.active_views().views[1].name.as_deref(),
             Some("球面 \"主视图\"")
         );
-        assert_eq!(parsed.views.views[1].center, [1.5, -2.5]);
-        assert!(!parsed.views.views[1].show_old_infinity);
+        assert_eq!(parsed.active_views().views[1].center, [1.5, -2.5]);
+        assert!(!parsed.active_views().views[1].show_old_infinity);
     }
 
     #[test]
-    fn zero_views_round_trips_distinct_from_legacy() {
-        let mut doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n").unwrap();
-        doc.views.close_at(0);
-        assert!(doc.views.views.is_empty());
-        assert_eq!(doc.views.active, None);
-
-        let dsl = doc.export_dsl(true);
-        let parsed = Document::from_dsl(&dsl).unwrap();
-        assert!(parsed.views.views.is_empty());
-        assert_eq!(parsed.views.active, None);
-
-        let geo_only = doc.export_dsl(false);
-        assert!(!geo_only.contains("[views]"));
-        let parsed_geo = Document::from_dsl(&geo_only).unwrap();
-        assert_eq!(parsed_geo.views.views.len(), 1);
-    }
-
-    #[test]
-    fn multi_geometry_subtitle_and_views_round_trip() {
-        let src = "// gmk3 0.0.5\n// 总副标题\n// 额外注释\n\n[geometry]\na: d_xy_f_f 0 0\n\n[geometry sheet2]\na: d_xy_f_f 1 1\n\n[views]\nactive 1\nview geometry=main mode=projective name=\"主视图\"\nview geometry=sheet2 mode=compact\n";
+    fn multi_geometry_views_round_trip() {
+        let src = "// gmk3 0.0.5\n// 标题\n// 副标题\n\n[document]\nactive=sheet2\n\n[geometry]\na: d_xy_f_f 0 0\n\n[views]\nactive 0\nview mode=projective name=\"主视图\"\n\n[geometry sheet2]\na: d_xy_f_f 1 1\n\n[views sheet2]\nactive 1\nview mode=compact\nview mode=projective\n";
         let doc = Document::from_dsl(src).expect("多几何解析成功");
-        assert_eq!(doc.title, "总副标题");
-        assert_eq!(doc.subtitle, "额外注释");
+        assert_eq!(doc.title, "标题");
+        assert_eq!(doc.subtitle, "副标题");
         assert_eq!(doc.content, "");
         assert_eq!(doc.geometries().len(), 2);
         assert_eq!(doc.geometries()[0].name, "main");
         assert_eq!(doc.geometries()[1].name, "sheet2");
         assert_eq!(doc.active_geometry_name(), "sheet2");
-        assert_eq!(doc.views.views.len(), 2);
-        assert_eq!(doc.views.views[0].geometry, "main");
-        assert_eq!(doc.views.views[0].name.as_deref(), Some("主视图"));
-        assert_eq!(doc.views.views[1].geometry, "sheet2");
+        assert_eq!(doc.geometries()[0].views.views.len(), 1);
+        assert_eq!(doc.geometries()[0].views.views[0].name.as_deref(), Some("主视图"));
+        assert_eq!(doc.geometries()[1].views.views.len(), 2);
+        assert_eq!(doc.geometries()[1].views.active, Some(1));
+        assert_eq!(doc.geometries()[1].views.views[0].kind, ViewKind::Compact);
 
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("[geometry sheet2]"));
-        assert!(dsl.contains("geometry=sheet2"));
+        assert!(dsl.contains("[views sheet2]"));
+        assert!(dsl.contains("active=sheet2"));
+        assert!(!dsl.contains("geometry="), "视图行不应再有 geometry=：{dsl}");
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
         assert_eq!(parsed.title, doc.title);
         assert_eq!(parsed.subtitle, doc.subtitle);
         assert_eq!(parsed.content, doc.content);
         assert_eq!(parsed.geometries().len(), 2);
-        assert_eq!(parsed.views.views.len(), 2);
+        assert_eq!(parsed.active_geometry_name(), "sheet2");
+        assert_eq!(parsed.geometries()[1].views.views.len(), 2);
 
         let geo_only = doc.export_dsl(false);
         assert!(!geo_only.contains("[views]"));
         assert!(geo_only.contains("[geometry]"));
         assert!(geo_only.contains("[geometry sheet2]"));
+    }
+
+    #[test]
+    fn omitted_default_view_section_round_trips() {
+        // 只有一个默认平面视图时导出不写 [views]；重新导入恢复默认。
+        let doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n").unwrap();
+        let dsl = doc.export_dsl(true);
+        assert!(!dsl.contains("[views]"), "{dsl}");
+        let parsed = Document::from_dsl(&dsl).unwrap();
+        assert_eq!(parsed.active_views().views.len(), 1);
+        assert_eq!(parsed.active_views().views[0].kind, ViewKind::Projective);
     }
 
     #[test]
@@ -809,34 +860,72 @@ mod tests {
     }
 
     #[test]
-    fn active_geometry_follows_active_view() {
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry sheet2]\nb: d_xy_f_f 1 1\n[views]\nactive 1\nview geometry=main mode=projective\nview geometry=sheet2 mode=compact\n";
-        let mut doc = Document::from_dsl(src).unwrap();
-        assert_eq!(doc.active_geometry_name(), "sheet2");
-        assert_eq!(doc.active_monkey().stmts().len(), 1);
-        doc.views.active = Some(0);
+    fn document_active_geometry_persists() {
+        let mut doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry sheet2]\nb: d_xy_f_f 1 1\n")
+            .unwrap();
         assert_eq!(doc.active_geometry_name(), "main");
+        assert!(doc.set_active_geometry_by_name("sheet2"));
+        let dsl = doc.export_dsl(true);
+        assert!(dsl.contains("active=sheet2"));
+        let parsed = Document::from_dsl(&dsl).unwrap();
+        assert_eq!(parsed.active_geometry_name(), "sheet2");
     }
 
     #[test]
     fn add_view_uses_requested_geometry() {
         let mut doc = Document::new();
         let idx = doc.add_view("main", ViewKind::Compact).unwrap();
-        assert_eq!(doc.views.active, Some(idx));
-        assert_eq!(doc.views.views[idx].geometry, "main");
-        assert_eq!(doc.views.views[idx].kind, ViewKind::Compact);
+        assert_eq!(doc.active_views().active, Some(idx));
+        assert_eq!(doc.active_views().views[idx].kind, ViewKind::Compact);
         assert!(doc.add_view("nope", ViewKind::Projective).is_err());
     }
 
     #[test]
-    fn add_empty_geometry_auto_names() {
+    fn add_empty_geometry_auto_names_and_switches() {
         let mut doc = Document::new();
         let first = doc.add_empty_geometry();
         let second = doc.add_empty_geometry();
         assert_eq!(first, "geometry1");
         assert_eq!(second, "geometry2");
+        assert_eq!(doc.active_geometry_name(), "geometry2");
         assert!(doc.geometry(&first).is_some());
         assert!(doc.geometry(&second).is_some());
+        // 每个图表都自带一个默认平面视图。
+        assert_eq!(doc.geometry(&first).unwrap().views.views.len(), 1);
+        assert_eq!(doc.geometry(&second).unwrap().views.views.len(), 1);
+    }
+
+    #[test]
+    fn rename_geometry_keeps_views() {
+        let mut doc = Document::from_dsl(
+            "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nview mode=compact\n",
+        )
+        .unwrap();
+        doc.rename_geometry("main", "chart1").unwrap();
+        assert!(doc.geometry("main").is_none());
+        assert_eq!(doc.geometry("chart1").unwrap().views.views.len(), 1);
+        assert_eq!(
+            doc.geometry("chart1").unwrap().views.views[0].kind,
+            ViewKind::Compact
+        );
+        assert!(doc.rename_geometry("chart1", "1bad").is_err());
+        assert!(doc.rename_geometry("chart1", "chart1").is_ok(), "同名重命名应无害");
+    }
+
+    #[test]
+    fn remove_geometry_adjusts_active() {
+        let mut doc = Document::from_dsl(
+            "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry b]\na: d_xy_f_f 1 1\n[geometry c]\na: d_xy_f_f 2 2\n",
+        )
+        .unwrap();
+        doc.set_active_geometry_by_name("c");
+        doc.remove_geometry("c").unwrap();
+        assert_eq!(doc.active_geometry_name(), "b", "删除末尾当前图表应落到上一个");
+
+        doc.remove_geometry("main").unwrap();
+        assert_eq!(doc.active_geometry_name(), "b");
+        assert_eq!(doc.geometries().len(), 1);
+        assert!(doc.remove_geometry("b").is_err(), "最后一个图表不可删");
     }
 
     #[test]
@@ -885,15 +974,17 @@ mod tests {
 
     #[test]
     fn views_before_geometry_rejected() {
-        let src = "// gmk3 0.0.5\n[views]\nactive none\n[geometry]\na: d_xy_f_f 0 0\n";
+        let src = "// gmk3 0.0.5\n[views]\nactive 0\n[geometry]\na: d_xy_f_f 0 0\n";
         let err = Document::from_dsl(src).unwrap_err();
-        assert!(err.iter().any(|d| d.kind == DiagKind::ViewsBeforeGeometry), "{err:?}");
-        assert!(err.iter().any(|d| d.kind == DiagKind::GeometryAfterViews), "{err:?}");
+        assert!(
+            err.iter().any(|d| d.kind == DiagKind::ViewsBeforeGeometry),
+            "{err:?}"
+        );
     }
 
     #[test]
     fn duplicate_views_section_rejected() {
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 0\nview geometry=main mode=projective\n[views]\nactive none\n";
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 0\nview mode=projective\n[views]\nactive 0\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
             err.iter().any(|d| d.kind == DiagKind::DuplicateViewsSection),
@@ -914,7 +1005,7 @@ mod tests {
 
     #[test]
     fn view_unknown_geometry_rejected() {
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nview geometry=nope mode=projective\n";
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views nope]\nview mode=projective\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
             err.iter()
@@ -924,22 +1015,24 @@ mod tests {
     }
 
     #[test]
-    fn omitted_view_geometry_defaults_to_main_or_sole() {
-        let main = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry sheet2]\nb: d_xy_f_f 1 1\n[views]\nview mode=projective\n";
-        let doc = Document::from_dsl(main).unwrap();
-        assert_eq!(doc.views.views[0].geometry, "main");
-
-        let sole = "// gmk3 0.0.5\n[geometry sheet1]\na: d_xy_f_f 0 0\n[views]\nview mode=projective\n";
-        let doc = Document::from_dsl(sole).unwrap();
-        assert_eq!(doc.views.views[0].geometry, "sheet1");
+    fn document_unknown_active_geometry_rejected() {
+        let src = "// gmk3 0.0.5\n[document]\nactive=nope\n[geometry]\na: d_xy_f_f 0 0\n";
+        let err = Document::from_dsl(src).unwrap_err();
+        assert!(
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::UnknownGeometry(ref n) if n == "nope")),
+            "{err:?}"
+        );
     }
 
     #[test]
-    fn no_views_uses_first_geometry() {
-        let src = "// gmk3 0.0.5\n[geometry sheet1]\na: d_xy_f_f 0 0\n";
-        let doc = Document::from_dsl(src).unwrap();
-        assert_eq!(doc.views.views.len(), 1);
-        assert_eq!(doc.views.views[0].geometry, "sheet1");
+    fn document_after_geometry_rejected() {
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[document]\nactive=main\n";
+        let err = Document::from_dsl(src).unwrap_err();
+        assert!(
+            err.iter().any(|d| d.kind == DiagKind::DocumentAfterGeometry),
+            "{err:?}"
+        );
     }
 
     #[test]
@@ -957,7 +1050,8 @@ mod tests {
         let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 0\nview mode=unknown foo=1\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
-            err.iter().any(|d| matches!(d.kind, DiagKind::InvalidViewMode(ref m) if m == "unknown")),
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::InvalidViewMode(ref m) if m == "unknown")),
             "{err:?}"
         );
     }
@@ -967,9 +1061,9 @@ mod tests {
         let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 0\nview mode=compact center=2,3 unknown_key=abc\n";
         let doc = Document::from_dsl(src).unwrap();
         assert_eq!(doc.active_monkey().stmts().len(), 1);
-        assert_eq!(doc.views.views.len(), 1);
-        assert_eq!(doc.views.views[0].kind, ViewKind::Compact);
-        assert_eq!(doc.views.views[0].center, [2.0, 3.0]);
+        assert_eq!(doc.active_views().views.len(), 1);
+        assert_eq!(doc.active_views().views[0].kind, ViewKind::Compact);
+        assert_eq!(doc.active_views().views[0].center, [2.0, 3.0]);
     }
 
     #[test]
@@ -977,7 +1071,19 @@ mod tests {
         let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 3\nview mode=projective\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
-            err.iter().any(|d| matches!(d.kind, DiagKind::InvalidActiveView(ref v) if v == "3")),
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::InvalidActiveView(ref v) if v == "3")),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn active_none_is_diagnosed() {
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive none\n";
+        let err = Document::from_dsl(src).unwrap_err();
+        assert!(
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::InvalidActiveView(ref v) if v == "none")),
             "{err:?}"
         );
     }

@@ -87,20 +87,25 @@ texts! {
     ResetOrientation = ("复位视野", "Reset view"),
     ShowOldInfinity = ("显示旧无穷远线", "Show old infinity"),
     NothingHere = ("这里没东西", "Nothing here"),
-    NewProjectiveView = ("新建平面视图", "New plane view"),
-    NewCompactView = ("新建压缩视图", "New compact view"),
-    NewTab = ("新建标签页", "New tab"),
-    NewTabHint = ("选择一个几何图表和视图类型", "Choose a geometry and view type"),
     Geometry = ("几何图表", "Geometry"),
     Untitled = ("未命名", "Untitled"),
     NoSubtitle = ("无副标题", "No subtitle"),
     NoNotes = ("无注解", "No notes"),
-    Open = ("打开：", "Open:"),
     NewGeometry = ("新建图表", "New chart"),
+    NewViewHint = ("新建视图", "New view"),
     Rename = ("重命名", "Rename"),
     Clone = ("克隆标签页", "Clone tab"),
     Close = ("关闭", "Close"),
     ViewName = ("视图名称", "View name"),
+    GeometryName = ("图表名称", "Chart name"),
+    RenameGeometry = ("重命名图表", "Rename chart"),
+    DeleteGeometry = ("删除图表？", "Delete chart?"),
+    Charts = ("图表", "Charts"),
+    Overview = ("总览", "Overview"),
+    Code = ("代码", "Code"),
+    Ai = ("AI", "AI"),
+    CodePlaceholder = ("代码编辑器即将推出", "Code editor coming soon"),
+    AiPlaceholder = ("AI 功能即将推出", "AI coming soon"),
     ExportIncludeViews = ("包含视图标签", "Include view tabs"),
     GridOff = ("无网格", "No grid"),
     GridMajor = ("主要网格", "Major grid"),
@@ -510,6 +515,17 @@ pub fn delete_dependents(lang: Lang, count: usize) -> String {
     }
 }
 
+/// 删除图表确认提示：`将删除图表「name」及其 N 个视图。`
+pub fn delete_geometry_hint(lang: Lang, name: &str, view_count: usize) -> String {
+    match lang {
+        Lang::Zh => format!("将删除图表「{name}」及其 {view_count} 个视图。"),
+        Lang::En if view_count == 1 => {
+            format!("This deletes chart \"{name}\" and its 1 view.")
+        }
+        Lang::En => format!("This deletes chart \"{name}\" and its {view_count} views."),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 解析诊断
 // ---------------------------------------------------------------------------
@@ -606,7 +622,12 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
                 HeaderError::GeometryArguments => {
                     "分区头格式错误：geometry 只能有一个名字".to_owned()
                 }
-                HeaderError::ViewsArguments => "分区头格式错误：[views] 不接受参数".to_owned(),
+                HeaderError::ViewsArguments => {
+                    "分区头格式错误：views 只能有一个名字".to_owned()
+                }
+                HeaderError::DocumentArguments => {
+                    "分区头格式错误：[document] 不接受参数".to_owned()
+                }
                 HeaderError::Unknown(name) => format!("未知分区头 {name}"),
             },
             Lang::En => match error {
@@ -615,26 +636,33 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
                     "malformed section header: geometry takes at most one name".to_owned()
                 }
                 HeaderError::ViewsArguments => {
-                    "malformed section header: [views] takes no arguments".to_owned()
+                    "malformed section header: views takes at most one name".to_owned()
+                }
+                HeaderError::DocumentArguments => {
+                    "malformed section header: [document] takes no arguments".to_owned()
                 }
                 HeaderError::Unknown(name) => format!("unknown section header {name}"),
             },
         },
-        DiagKind::GeometryAfterViews => match lang {
-            Lang::Zh => "[geometry ...] 必须写在 [views] 之前".to_owned(),
-            Lang::En => "[geometry ...] must appear before [views]".to_owned(),
+        DiagKind::DocumentAfterGeometry => match lang {
+            Lang::Zh => "[document] 必须写在所有 [geometry ...] 之前".to_owned(),
+            Lang::En => "[document] must appear before any [geometry ...]".to_owned(),
+        },
+        DiagKind::DuplicateDocument => match lang {
+            Lang::Zh => "[document] 只能出现一次".to_owned(),
+            Lang::En => "[document] may appear only once".to_owned(),
         },
         DiagKind::DuplicateViewsSection => match lang {
-            Lang::Zh => "[views] 只能出现一次".to_owned(),
-            Lang::En => "[views] may appear only once".to_owned(),
+            Lang::Zh => "[views ...] 对同一几何图表只能出现一次".to_owned(),
+            Lang::En => "[views ...] may appear only once per geometry".to_owned(),
         },
         DiagKind::ViewsBeforeGeometry => match lang {
-            Lang::Zh => "[views] 之前必须至少有一个 [geometry ...]".to_owned(),
-            Lang::En => "at least one [geometry ...] must appear before [views]".to_owned(),
+            Lang::Zh => "[views ...] 之前必须至少有一个 [geometry ...]".to_owned(),
+            Lang::En => "at least one [geometry ...] must appear before [views ...]".to_owned(),
         },
         DiagKind::CodeOutsideGeometry => match lang {
-            Lang::Zh => "第一个 [geometry ...] 之前只能写注释".to_owned(),
-            Lang::En => "only comments are allowed before the first [geometry ...]".to_owned(),
+            Lang::Zh => "第一个分区头之前只能写注释".to_owned(),
+            Lang::En => "only comments are allowed before the first section header".to_owned(),
         },
         DiagKind::MissingGeometrySection => match lang {
             Lang::Zh => "文件缺少 [geometry] 分区".to_owned(),
@@ -649,12 +677,8 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
             Lang::En => format!("geometry \"{name}\" is already defined"),
         },
         DiagKind::UnknownGeometry(name) => match lang {
-            Lang::Zh => format!("视图引用了不存在的几何图表「{name}」"),
-            Lang::En => format!("view references unknown geometry \"{name}\""),
-        },
-        DiagKind::ViewGeometryMissing => match lang {
-            Lang::Zh => "视图缺少 geometry=，且无法确定默认几何图表".to_owned(),
-            Lang::En => "view has no geometry= and the default geometry is ambiguous".to_owned(),
+            Lang::Zh => format!("引用了不存在的几何图表「{name}」"),
+            Lang::En => format!("references unknown geometry \"{name}\""),
         },
         DiagKind::InvalidViewMode(mode) => match lang {
             Lang::Zh => format!("视图 mode 无效：「{mode}」"),

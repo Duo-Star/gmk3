@@ -28,10 +28,12 @@ pub const GMK_VERSION: &str = "0.0.5";
 pub enum HeaderError {
     /// 缺少 `]`。
     Unclosed,
-    /// `[geometry ...]` 参数过多或为空。
+    /// `[geometry ...]` 参数过多。
     GeometryArguments,
-    /// `[views ...]` 不接受参数。
+    /// `[views ...]` 参数过多。
     ViewsArguments,
+    /// `[document ...]` 不接受参数。
+    DocumentArguments,
     /// 未知分区头。
     Unknown(String),
 }
@@ -81,13 +83,15 @@ pub enum DiagKind {
     UnterminatedBlockComment,
     /// 分区头格式错误。
     MalformedSectionHeader(HeaderError),
-    /// `[geometry ...]` 出现在 `[views]` 之后。
-    GeometryAfterViews,
-    /// 重复的 `[views]`。
+    /// `[document]` 出现在某个 `[geometry ...]` 之后。
+    DocumentAfterGeometry,
+    /// 重复的 `[document]`。
+    DuplicateDocument,
+    /// 重复的 `[views ...]`。
     DuplicateViewsSection,
-    /// `[views]` 出现在任何几何分区之前。
+    /// `[views ...]` 出现在任何几何分区之前。
     ViewsBeforeGeometry,
-    /// 第一个 `[geometry]` 之前出现代码。
+    /// 第一个分区头之前出现代码。
     CodeOutsideGeometry,
     /// 文件缺少 `[geometry]`。
     MissingGeometrySection,
@@ -95,10 +99,8 @@ pub enum DiagKind {
     IllegalGeometryName(String),
     /// 几何名重复。
     DuplicateGeometry(String),
-    /// 视图引用了不存在的几何图表。
+    /// 视图分区引用了不存在的几何图表。
     UnknownGeometry(String),
-    /// 视图没有 `geometry=`，且无法确定默认几何图表。
-    ViewGeometryMissing,
     /// 视图的 `mode=` 无效。
     InvalidViewMode(String),
     /// `active` 视图下标无效。
@@ -125,12 +127,15 @@ pub struct GeometrySectionText {
     pub name_col: usize,
     /// 与原文件逐行对齐的几何文本（其他分区置空）。
     pub text: String,
+    /// 该几何图表 `[views ...]` 分区内的行（1 基行号 + 原始行）。
+    pub views_lines: Vec<(usize, String)>,
 }
 
-/// 按 `[geometry]` / `[geometry 名字]` / `[views]` 拆分源码。
+/// 按 `[document]` / `[geometry 名字]` / `[views 名字]` 拆分源码。
 ///
 /// 每个几何分区的 `text` 与原文件逐行对齐，其他分区 / preamble 置空；
-/// 这样 `Monkey::from_dsl` 可以独立解析且诊断行号不变。
+/// 这样 `Monkey::from_dsl` 可以独立解析且诊断行号不变。视图分区按名字
+/// 归属到几何图表，因此每个几何图表携带自己的 `views_lines`。
 pub struct SectionSplit {
     /// 版本行之后、第一个分区头之前的第一个注释（单行化）。
     pub title: String,
@@ -138,16 +143,18 @@ pub struct SectionSplit {
     pub subtitle: String,
     /// 第三个及之后的注释合并成一整段。
     pub content: String,
+    /// `[document]` 分区内的行（1 基行号 + 原始行）。
+    pub document_lines: Vec<(usize, String)>,
     pub geometries: Vec<GeometrySectionText>,
-    pub views_lines: Vec<(usize, String)>,
     pub has_geometry_section: bool,
-    pub has_views_section: bool,
+    pub has_document_section: bool,
     pub diags: Vec<Diagnostic>,
 }
 
 enum Header {
+    Document { col: usize },
     Geometry { name: Option<String>, col: usize },
-    Views { col: usize },
+    Views { name: Option<String>, col: usize },
     Invalid { col: usize, error: HeaderError },
 }
 
@@ -200,12 +207,21 @@ fn parse_header(code: &str, col: usize) -> Option<Header> {
     let head = parts.next().unwrap_or("");
     let rest: Vec<&str> = parts.collect();
     match (head, rest.as_slice()) {
+        ("document", []) => Some(Header::Document { col }),
+        ("document", _) => Some(Header::Invalid {
+            col,
+            error: HeaderError::DocumentArguments,
+        }),
         ("geometry", []) => Some(Header::Geometry { name: None, col }),
         ("geometry", [name]) => Some(Header::Geometry {
             name: Some((*name).to_owned()),
             col,
         }),
-        ("views", []) => Some(Header::Views { col }),
+        ("views", []) => Some(Header::Views { name: None, col }),
+        ("views", [name]) => Some(Header::Views {
+            name: Some((*name).to_owned()),
+            col,
+        }),
         ("geometry", _) => Some(Header::Invalid {
             col,
             error: HeaderError::GeometryArguments,
@@ -287,9 +303,18 @@ pub fn split_sections(text: &str) -> SectionSplit {
     let n = lines.len();
     let mut diags: Vec<Diagnostic> = Vec::new();
     let mut in_block = false;
-    let mut headers: Vec<(usize, Header)> = Vec::new();
-    let mut views_header: Option<usize> = None;
+
+    // 所有分区头按文档顺序（line 为 0 基）。
+    enum Sec {
+        Doc,
+        Geo { name: String, col: usize },
+        View { name: String },
+    }
+    let mut secs: Vec<(usize, Sec)> = Vec::new();
+    let mut document_seen = false;
+    let mut geometry_seen = false;
     let mut geometry_names: Vec<String> = Vec::new();
+    let mut views_names: Vec<String> = Vec::new();
 
     for (i, line) in lines.iter().enumerate() {
         let code = code_outside_comments(line, &mut in_block);
@@ -301,21 +326,17 @@ pub fn split_sections(text: &str) -> SectionSplit {
             Header::Invalid { col, error } => {
                 diags.push(diag(i + 1, col, DiagKind::MalformedSectionHeader(error)));
             }
-            Header::Views { col } => {
-                if views_header.is_some() {
-                    diags.push(diag(i + 1, col, DiagKind::DuplicateViewsSection));
+            Header::Document { col } => {
+                if document_seen {
+                    diags.push(diag(i + 1, col, DiagKind::DuplicateDocument));
+                } else if geometry_seen {
+                    diags.push(diag(i + 1, col, DiagKind::DocumentAfterGeometry));
                 } else {
-                    if geometry_names.is_empty() {
-                        diags.push(diag(i + 1, col, DiagKind::ViewsBeforeGeometry));
-                    }
-                    views_header = Some(i);
+                    document_seen = true;
+                    secs.push((i, Sec::Doc));
                 }
             }
             Header::Geometry { name, col } => {
-                if views_header.is_some() {
-                    diags.push(diag(i + 1, col, DiagKind::GeometryAfterViews));
-                    continue;
-                }
                 let name = name.unwrap_or_else(|| "main".to_owned());
                 if !valid_ident(&name) {
                     diags.push(diag(
@@ -329,66 +350,103 @@ pub fn split_sections(text: &str) -> SectionSplit {
                 } else {
                     geometry_names.push(name.clone());
                 }
-                headers.push((i, Header::Geometry { name: Some(name), col }));
+                geometry_seen = true;
+                secs.push((i, Sec::Geo { name, col }));
+            }
+            Header::Views { name, col } => {
+                let name = name.unwrap_or_else(|| "main".to_owned());
+                if !valid_ident(&name) {
+                    diags.push(diag(
+                        i + 1,
+                        col,
+                        DiagKind::IllegalGeometryName(name.clone()),
+                    ));
+                }
+                if !geometry_names.contains(&name) {
+                    if geometry_names.is_empty() {
+                        diags.push(diag(i + 1, col, DiagKind::ViewsBeforeGeometry));
+                    } else {
+                        diags.push(diag(i + 1, col, DiagKind::UnknownGeometry(name.clone())));
+                    }
+                } else if views_names.contains(&name) {
+                    diags.push(diag(i + 1, col, DiagKind::DuplicateViewsSection));
+                } else {
+                    views_names.push(name.clone());
+                }
+                secs.push((i, Sec::View { name }));
             }
         }
     }
 
-    let has_geometry_section = !headers.is_empty();
-    let has_views_section = views_header.is_some();
-    let first_header = headers
-        .first()
-        .map(|(i, _)| *i)
-        .into_iter()
-        .chain(views_header)
-        .min();
+    let has_geometry_section = !geometry_names.is_empty();
+    let has_document_section = document_seen;
 
+    // 视图分区按名字关联到几何图表（而非按位置），几何语句与视图行各自
+    // 取自「分区头之后、下一个分区头之前」的区间。
     let mut geometries = Vec::new();
-    if has_geometry_section {
-        for (k, (header_line, header)) in headers.iter().enumerate() {
-            let (name, col) = match header {
-                Header::Geometry { name, col } => (
-                    name.clone().unwrap_or_else(|| "main".to_owned()),
-                    *col,
-                ),
-                _ => unreachable!(),
-            };
-            let end = headers
-                .get(k + 1)
-                .map(|(i, _)| *i)
-                .or(views_header)
-                .unwrap_or(n);
-            let mut mask: Vec<&str> = vec![""; n];
-            for i in (*header_line + 1)..end {
-                mask[i] = lines[i];
-            }
-            geometries.push(GeometrySectionText {
-                name,
-                name_line: header_line + 1,
-                name_col: col,
-                text: mask.join("\n"),
-            });
+    for (header_line, name, col) in secs.iter().filter_map(|(li, s)| match s {
+        Sec::Geo { name, col } => Some((*li, name.clone(), *col)),
+        _ => None,
+    }) {
+        let views_header_line = secs.iter().find_map(|(li, s)| match s {
+            Sec::View { name: vname, .. } if *vname == name => Some(*li),
+            _ => None,
+        });
+        let stmt_end = secs
+            .iter()
+            .map(|(li, _)| *li)
+            .filter(|li| *li > header_line)
+            .min()
+            .unwrap_or(n);
+        let mut mask: Vec<&str> = vec![""; n];
+        for i in (header_line + 1)..stmt_end {
+            mask[i] = lines[i];
         }
-    } else if views_header.is_none() {
-        // 没有分区头的纯几何文本：Monkey::from_dsl 兼容路径。
+        let views_lines = match views_header_line {
+            Some(vh) => {
+                let vend = secs
+                    .iter()
+                    .map(|(li, _)| *li)
+                    .filter(|li| *li > vh)
+                    .min()
+                    .unwrap_or(n);
+                (vh + 1..vend)
+                    .map(|i| (i + 1, lines[i].to_owned()))
+                    .collect()
+            }
+            None => Vec::new(),
+        };
         geometries.push(GeometrySectionText {
-            name: "main".to_owned(),
-            name_line: 1,
-            name_col: 1,
-            text: text.to_owned(),
+            name,
+            name_line: header_line + 1,
+            name_col: col,
+            text: mask.join("\n"),
+            views_lines,
         });
     }
 
-    let views_lines: Vec<(usize, String)> = views_header
-        .map(|h| {
-            (h + 1..n)
-                .map(|i| (i + 1, lines[i].to_owned()))
-                .collect()
+    let document_lines: Vec<(usize, String)> = secs
+        .iter()
+        .find_map(|(li, s)| match s {
+            Sec::Doc => {
+                let dend = secs
+                    .iter()
+                    .map(|(l, _)| *l)
+                    .filter(|l| *l > *li)
+                    .min()
+                    .unwrap_or(n);
+                Some(
+                    (*li + 1..dend)
+                        .map(|i| (i + 1, lines[i].to_owned()))
+                        .collect(),
+                )
+            }
+            _ => None,
         })
         .unwrap_or_default();
 
     let (title, subtitle, content) = if has_geometry_section {
-        let end = first_header.unwrap_or(n);
+        let end = secs.first().map(|(li, _)| *li).unwrap_or(n);
         parse_preamble(&lines, end, &mut diags)
     } else {
         (String::new(), String::new(), String::new())
@@ -398,10 +456,10 @@ pub fn split_sections(text: &str) -> SectionSplit {
         title,
         subtitle,
         content,
+        document_lines,
         geometries,
-        views_lines,
         has_geometry_section,
-        has_views_section,
+        has_document_section,
         diags,
     }
 }
@@ -1425,19 +1483,20 @@ q1 q2: d_d_ins_c_l c f // pair
     fn split_sections_preserves_geometry_lines_and_ignores_views() {
         let src = "// gmk3 0.0.5\n\n[geometry]\na: d_xy_f_f 1 2\n/*\n[views]\n*/\nb: d_xy_f_f 3 4\n\n[views]\n// view comment\nactive 0\nview mode=projective\n";
         let split = split_sections(src);
-        assert!(split.has_views_section);
-        assert_eq!(split.views_lines.len(), 4);
+        assert_eq!(split.geometries.len(), 1);
+        // 视图行按名字归属到 main；view comment / active / view + 末尾空行共 4 行
+        assert_eq!(split.geometries[0].views_lines.len(), 4);
         let m = parse(src).expect("带 [views] 分区应能解析几何");
         assert_eq!(m.stmts().len(), 2);
         assert!(m.tail_note().is_none(), "[views] 内注释不应进入 tail_note");
 
-        // 诊断行号与原文件行号一致
+        // 诊断行号与原文件行号一致：视图分区出现在任何几何之前
         let bad = "// gmk3 0.0.5\n\n[views]\nactive 0\n\n[geometry]\nbad_line\n";
         let err = parse(bad).unwrap_err();
         assert!(
             err.iter()
-                .any(|d| d.line == 6 && d.kind == DiagKind::GeometryAfterViews),
-            "geometry 出现在 views 之后应报错：{err:?}"
+                .any(|d| d.line == 3 && d.kind == DiagKind::ViewsBeforeGeometry),
+            "views 出现在 geometry 之前应报错：{err:?}"
         );
     }
 }

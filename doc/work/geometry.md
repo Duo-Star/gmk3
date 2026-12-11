@@ -73,18 +73,24 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 // 注解第一行
 // 注解第二行
 
+[document]
+active=sheet2
+
 [geometry]
 d1 : d_xy_f_f 0 0
 ...
+
+[views]
+active 0
+view mode=projective name="主视图" center=0,0 ...
 
 [geometry sheet2]
 d1 : d_xy_f_f 2 2
 ...
 
-[views]
-active 0
-view geometry=main mode=projective name="主视图" center=0,0 ...
-view geometry=sheet2 mode=compact ...
+[views sheet2]
+active 1
+view mode=compact ...
 ```
 
 规则：
@@ -92,8 +98,10 @@ view geometry=sheet2 mode=compact ...
 - 首行 `// gmk3 0.0.5` 是版本头。纯几何解析容忍缺失，但 `.gmk3` 文档按 0.0.5 处理。
 - **`[geometry ...]` 严格必填**。`[geometry]` 等价于 `[geometry main]`；
   `[geometry 名字]` 定义其他几何图表。名字是标识符（Unicode 字母/下划线开头），
-  同一文件内唯一。每个几何图表拥有独立的 `Monkey`，对象名可跨图表重复。
-- 所有 `[geometry ...]` 必须写在 `[views]` 之前；`[views]` 最多出现一次。
+  同一文件内唯一。每个几何图表拥有独立的 `Monkey` 与独立的视图集合，对象名可跨图表重复。
+- **视图分区按名字归属到几何图表**：`[views]` 等价于 `[views main]`；
+  `[views 名字]` 定义该几何图表的视图列表。每个名字最多一个 `[views ...]`，
+  且必须出现在对应的 `[geometry ...]` 之后。
 - 版本头之后、第一个分区头之前是文件头（preamble）：
   - 第一个注释 → `Document.title`；
   - 第二个注释 → `Document.subtitle`；
@@ -106,21 +114,25 @@ view geometry=sheet2 mode=compact ...
 - 导出只写非空的前缀槽，不写空注释占位。
 - 标题/副标题/内容为空时的「未命名 / 无副标题 / 无注解」只是 UI 占位，
   不写入文件。
-- `[views]` 的每一行：
+- `[document]` 可选、最多一次、必须在所有 `[geometry ...]` 之前，内容为
+  `active=<几何名>`，记录文件打开时的当前图表。省略时默认第一个几何图表。
+- `[views ...]` 的每一行：
 
   ```text
-  view geometry=<几何名> mode=projective|compact name="标签标题" ...
+  view mode=projective|compact name="标签标题" ...
   ```
 
-  - `geometry=` 指向几何图表；省略时：有 `main` 用 `main`，没有 `main` 但只有
-    一个几何图表就用它，否则报错。
+  - 不再写 `geometry=`：视图归属由所在 `[views 名字]` 分区决定。
   - `name=` 是标签页标题，不是几何名。
   - `mode` / `center` / `half_height` / `radius` / `proj` / `n` / `e1` /
     `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 与旧版一致。
-  - `active <下标>` / `active none` 保持旧语义。
-- 没有 `[views]` 分区时，给第一个几何图表生成一个默认平面视图。
+  - `active <下标>` 是该图表内视图列表的当前下标。
+- **不变量：每个几何图表至少一个视图。** 缺失 `[views ...]` 或空块时自动补
+  默认平面视图；`active none` 不再合法。
 - 导出时 `main` 写成 `[geometry]`，其他写成 `[geometry 名字]`；
-  `geometry=` 总是写出。`include_views=false` 仍导出全部几何图表，只是不带 `[views]`。
+  `active=<名>` 仅当当前图表不是第一个时写出；唯一且为默认的平面视图省略
+  整个 `[views ...]` 分区。`include_views=false` 仍导出全部几何图表，只是不带
+  任何 `[views ...]`。
 
 ### 4.1.1 行语法
 
@@ -144,14 +156,13 @@ view geometry=sheet2 mode=compact ...
 
 - 缺少 `[geometry]`；
 - 非法 / 重复几何名；
-- `[geometry ...]` 出现在 `[views]` 之后；
-- 重复 `[views]`；
-- `[views]` 出现在任何几何分区之前；
-- 第一个 `[geometry]` 之前出现代码；
-- 视图引用不存在的几何图表；
-- 视图省略 / 留空 `geometry=` 且默认几何图表不唯一；
+- `[document]` 重复或出现在 `[geometry ...]` 之后；
+- 重复 `[views 名字]`；
+- `[views 名字]` 出现在对应 `[geometry ...]` 之前（或引用不存在的图表）；
+- 第一个分区头之前出现代码；
+- `[document] active=` 引用不存在的几何图表；
 - 视图 `mode=` 无效；
-- `active` 视图下标无效。
+- `active` 视图下标无效（含 `none`）。
 
 ### 4.2 方法名规范
 
