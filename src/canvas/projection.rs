@@ -387,6 +387,8 @@ impl ViewProjection {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ViewData {
     pub kind: ViewKind,
+    /// 该视图显示哪个几何图表（`[geometry ...]` 名）。
+    pub geometry: String,
     pub name: Option<String>,
     pub center: [f64; 2],
     /// 平面视图为 `half_height`；压缩视图为球半径 `radius`。
@@ -411,6 +413,7 @@ impl ViewData {
     pub fn default_for(kind: ViewKind) -> Self {
         Self {
             kind,
+            geometry: "main".to_owned(),
             name: None,
             center: [0.0, 0.0],
             scale: 4.0,
@@ -483,10 +486,17 @@ impl Default for ViewSet {
 }
 
 impl ViewSet {
-    /// 默认打开一个平面视图实例。
+    /// 默认打开一个平面视图实例（`main` 几何图表）。
     pub fn single_default() -> Self {
+        Self::single_default_for("main")
+    }
+
+    /// 为指定几何图表打开一个默认平面视图。
+    pub fn single_default_for(geometry: &str) -> Self {
+        let mut view = ViewData::default_for(ViewKind::Projective);
+        view.geometry = geometry.to_owned();
         Self {
-            views: vec![ViewData::default_for(ViewKind::Projective)],
+            views: vec![view],
             active: Some(0),
         }
     }

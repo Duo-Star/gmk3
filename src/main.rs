@@ -1,29 +1,11 @@
 // src/main.rs
 use eframe::AppCreator;
 use gmk3::app::Gmk3App;
-use gmk3::lang::Lang;
-use gmk3::monkey::Monkey;
+use gmk3::document::Document;
 
-/// 启动时导入内嵌样例 DSL（文本 ⇄ 中间表示 ⇄ 画布 的演示）。
+/// 启动一个空文档（`main` 几何图表 + 默认平面视图）。
 fn se() -> AppCreator<'static> {
-    Box::new(|cc| {
-        let monkey =
-            match Monkey::from_dsl("" /*include_str!("../examples/conic_directrix.gmk3")*/) {
-                Ok(m) => m,
-                Err(diags) => {
-                    for d in &diags {
-                        eprintln!(
-                            "样例 DSL 第 {} 行第 {} 列: {}",
-                            d.line,
-                            d.col,
-                            d.message(Lang::Zh)
-                        );
-                    }
-                    panic!("样例 DSL 解析失败");
-                }
-            };
-        Ok(Box::new(Gmk3App::new(cc, monkey)))
-    })
+    Box::new(|cc| Ok(Box::new(Gmk3App::new(cc, Document::new()))))
 }
 
 // 桌面端原生入口

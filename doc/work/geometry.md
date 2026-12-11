@@ -64,7 +64,55 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 
 ## 4. DSL
 
-### 4.1 行语法
+### 4.1 `.gmk3` 文件结构
+
+```gmk3
+// gmk3 0.0.5
+// 文件副标题（可选）
+// 其余 preamble 注释（可选，原样保留）
+
+[geometry]
+d1 : d_xy_f_f 0 0
+...
+
+[geometry sheet2]
+d1 : d_xy_f_f 2 2
+...
+
+[views]
+active 0
+view geometry=main mode=projective name="主视图" center=0,0 ...
+view geometry=sheet2 mode=compact ...
+```
+
+规则：
+
+- 首行 `// gmk3 0.0.5` 是版本头。纯几何解析容忍缺失，但 `.gmk3` 文档按 0.0.5 处理。
+- **`[geometry ...]` 严格必填**。`[geometry]` 等价于 `[geometry main]`；
+  `[geometry 名字]` 定义其他几何图表。名字是标识符（Unicode 字母/下划线开头），
+  同一文件内唯一。每个几何图表拥有独立的 `Monkey`，对象名可跨图表重复。
+- 所有 `[geometry ...]` 必须写在 `[views]` 之前；`[views]` 最多出现一次。
+- 版本头之后、第一个分区头之前是 **preamble**：
+  - 第一个 `//` 或 `/* ... */` 注释是文件副标题 `Document.subtitle`；
+  - 其余注释原样保留在 `Document.preamble_notes`，导出时不丢；
+  - 该区域出现非注释代码行是错误。
+- `[views]` 的每一行：
+
+  ```text
+  view geometry=<几何名> mode=projective|compact name="标签标题" ...
+  ```
+
+  - `geometry=` 指向几何图表；省略时：有 `main` 用 `main`，没有 `main` 但只有
+    一个几何图表就用它，否则报错。
+  - `name=` 是标签页标题，不是几何名。
+  - `mode` / `center` / `half_height` / `radius` / `proj` / `n` / `e1` /
+    `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 与旧版一致。
+  - `active <下标>` / `active none` 保持旧语义。
+- 没有 `[views]` 分区时，给第一个几何图表生成一个默认平面视图。
+- 导出时 `main` 写成 `[geometry]`，其他写成 `[geometry 名字]`；
+  `geometry=` 总是写出。`include_views=false` 仍导出全部几何图表，只是不带 `[views]`。
+
+### 4.1.1 行语法
 
 ```
 <名字>... : <方法名> <实参>... [# <属性>...] [注释]
@@ -72,17 +120,28 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 
 - 单输出也必须写 `:`；多输出方法写多个名字，例如：
   `d1 d2 : d_d_ins_c_l c l`
-- 文件首行 `// gmk3 <版本>` 是版本头（注释，可缺省）。
 - `#` 之后是属性 token，顺序任意，未识别 token 静默忽略，同域后者覆盖。
 - 支持 `//` 行注释、`/* ... */` 跨行块注释、整行 `#` 注释；
   注释可以独占构造行之间，也可以放在语句/属性之后的行末。
 - 实参：实数字面量（`-1.5`、`2e-3`）、名字引用、内置常量。
 - 只能引用之前的语句（无前向引用、无环）。
-- `.gmk3` 可带 `[geometry]` / `[views]` 分区；无分区头的旧文件按纯几何导入。
-- `[views]` 保存标签页相机/视图参数；几何本身仍在 `[geometry]`。
 
-注释会进入 `Monkey` 的语句 trivia（`StmtNotes`），导出时保留，
-并可在对象列表展示/编辑；完整设计见 [comments.md](comments.md)。
+几何分区内部的注释仍进入 `Monkey` 的语句 trivia（`StmtNotes`），
+导出时保留，并可在对象列表展示/编辑；完整设计见 [comments.md](comments.md)。
+preamble 注释只属于文件，不挂到语句。
+
+### 4.1.2 分区诊断
+
+- 缺少 `[geometry]`；
+- 非法 / 重复几何名；
+- `[geometry ...]` 出现在 `[views]` 之后；
+- 重复 `[views]`；
+- `[views]` 出现在任何几何分区之前；
+- 第一个 `[geometry]` 之前出现代码；
+- 视图引用不存在的几何图表；
+- 视图省略 / 留空 `geometry=` 且默认几何图表不唯一；
+- 视图 `mode=` 无效；
+- `active` 视图下标无效。
 
 ### 4.2 方法名规范
 

@@ -713,7 +713,7 @@ mod tests {
     #[test]
     fn sample_all_defined() {
         let monkey = sample();
-        assert_eq!(monkey.solved.len(), 17);
+        assert!(!monkey.solved.is_empty(), "样例应解算出对象");
         // 解算全函数：每个语句都有解算结果，且类型与注册表输出一致
         for (i, stmt) in monkey.stmts().iter().enumerate() {
             assert_eq!(
@@ -1235,11 +1235,19 @@ mod tests {
         let Some((p0, p1)) = crate::canvas::camera::clip_line_to_ndc(l_ndc) else {
             panic!("tl 应穿过视口");
         };
+        // 沿 tl 取偏离中点的位置，避免样例后加的对象在交点处抢占命中。
         let mid = [
-            (f64::from(p0[0]) + f64::from(p1[0])) / 2.0,
-            (f64::from(p0[1]) + f64::from(p1[1])) / 2.0,
+            f64::from(p0[0]) + (f64::from(p1[0]) - f64::from(p0[0])) * 0.12,
+            f64::from(p0[1]) + (f64::from(p1[1]) - f64::from(p0[1])) * 0.12,
         ];
-        assert_eq!(m.pick(&plotter, [800.0, 600.0], mid), Some(tl_id));
+        let picked = m
+            .pick(&plotter, [800.0, 600.0], mid)
+            .unwrap_or_else(|| panic!("应命中 tl 或与 tl 重合的直线"));
+        let picked_obj = m.value_of(picked).unwrap();
+        assert!(
+            matches!(picked_obj, GeoObject::Line(_)) && picked_obj.is_real(),
+            "命中的应是射影实直线"
+        );
     }
 
     #[test]

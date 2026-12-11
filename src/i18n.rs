@@ -14,7 +14,7 @@
 use crate::canvas::plotter::GridMode;
 use crate::lang::Lang;
 use crate::monkey::GeoKind;
-use crate::monkey::gmk::{DiagKind, Diagnostic};
+use crate::monkey::gmk::{DiagKind, Diagnostic, HeaderError};
 
 macro_rules! texts {
     ($($variant:ident = ($zh:literal, $en:literal $(,)?),)+ $(,)?) => {
@@ -89,6 +89,9 @@ texts! {
     NothingHere = ("这里没东西", "Nothing here"),
     NewProjectiveView = ("新建平面视图", "New plane view"),
     NewCompactView = ("新建压缩视图", "New compact view"),
+    NewTab = ("新建标签页", "New tab"),
+    NewTabHint = ("选择一个几何图表和视图类型", "Choose a geometry and view type"),
+    Geometry = ("几何图表", "Geometry"),
     Rename = ("重命名", "Rename"),
     Clone = ("克隆标签页", "Clone tab"),
     Close = ("关闭", "Close"),
@@ -476,6 +479,15 @@ pub fn action_label(lang: Lang, method: &str) -> Option<&'static str> {
     })
 }
 
+/// 几何图表中的对象数量。
+pub fn objects_count(lang: Lang, count: usize) -> String {
+    match lang {
+        Lang::Zh => format!("{count} 个对象"),
+        Lang::En if count == 1 => "1 object".to_owned(),
+        Lang::En => format!("{count} objects"),
+    }
+}
+
 /// 构造中"还需要一个点 / 直线"的提示。
 pub fn act_need(lang: Lang, kind: &str) -> String {
     match lang {
@@ -582,6 +594,70 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
         DiagKind::UnterminatedBlockComment => match lang {
             Lang::Zh => "块注释没有闭合（缺少 `*/`）".to_owned(),
             Lang::En => "unterminated block comment (missing `*/`)".to_owned(),
+        },
+        DiagKind::MalformedSectionHeader(error) => match lang {
+            Lang::Zh => match error {
+                HeaderError::Unclosed => "分区头格式错误：缺少 ]".to_owned(),
+                HeaderError::GeometryArguments => {
+                    "分区头格式错误：geometry 只能有一个名字".to_owned()
+                }
+                HeaderError::ViewsArguments => "分区头格式错误：[views] 不接受参数".to_owned(),
+                HeaderError::Unknown(name) => format!("未知分区头 {name}"),
+            },
+            Lang::En => match error {
+                HeaderError::Unclosed => "malformed section header: missing ]".to_owned(),
+                HeaderError::GeometryArguments => {
+                    "malformed section header: geometry takes at most one name".to_owned()
+                }
+                HeaderError::ViewsArguments => {
+                    "malformed section header: [views] takes no arguments".to_owned()
+                }
+                HeaderError::Unknown(name) => format!("unknown section header {name}"),
+            },
+        },
+        DiagKind::GeometryAfterViews => match lang {
+            Lang::Zh => "[geometry ...] 必须写在 [views] 之前".to_owned(),
+            Lang::En => "[geometry ...] must appear before [views]".to_owned(),
+        },
+        DiagKind::DuplicateViewsSection => match lang {
+            Lang::Zh => "[views] 只能出现一次".to_owned(),
+            Lang::En => "[views] may appear only once".to_owned(),
+        },
+        DiagKind::ViewsBeforeGeometry => match lang {
+            Lang::Zh => "[views] 之前必须至少有一个 [geometry ...]".to_owned(),
+            Lang::En => "at least one [geometry ...] must appear before [views]".to_owned(),
+        },
+        DiagKind::CodeOutsideGeometry => match lang {
+            Lang::Zh => "第一个 [geometry ...] 之前只能写注释".to_owned(),
+            Lang::En => "only comments are allowed before the first [geometry ...]".to_owned(),
+        },
+        DiagKind::MissingGeometrySection => match lang {
+            Lang::Zh => "文件缺少 [geometry] 分区".to_owned(),
+            Lang::En => "the file is missing a [geometry] section".to_owned(),
+        },
+        DiagKind::IllegalGeometryName(name) => match lang {
+            Lang::Zh => format!("非法几何名「{name}」"),
+            Lang::En => format!("invalid geometry name \"{name}\""),
+        },
+        DiagKind::DuplicateGeometry(name) => match lang {
+            Lang::Zh => format!("几何图表「{name}」重复定义"),
+            Lang::En => format!("geometry \"{name}\" is already defined"),
+        },
+        DiagKind::UnknownGeometry(name) => match lang {
+            Lang::Zh => format!("视图引用了不存在的几何图表「{name}」"),
+            Lang::En => format!("view references unknown geometry \"{name}\""),
+        },
+        DiagKind::ViewGeometryMissing => match lang {
+            Lang::Zh => "视图缺少 geometry=，且无法确定默认几何图表".to_owned(),
+            Lang::En => "view has no geometry= and the default geometry is ambiguous".to_owned(),
+        },
+        DiagKind::InvalidViewMode(mode) => match lang {
+            Lang::Zh => format!("视图 mode 无效：「{mode}」"),
+            Lang::En => format!("invalid view mode: \"{mode}\""),
+        },
+        DiagKind::InvalidActiveView(value) => match lang {
+            Lang::Zh => format!("active 视图下标无效：「{value}」"),
+            Lang::En => format!("invalid active view index: \"{value}\""),
         },
     };
     diag_location(lang, d.line, d.col, &message)

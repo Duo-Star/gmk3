@@ -4,7 +4,8 @@
 
 1. **正确性优先**：几何内核的语义、退化情形、复数情形优先于 UI 便利。
 2. **射影全函数**：构造没有"失败"分支；退化用零对象/退化对象表达。
-3. **单一事实源**：DSL 文本 ⇄ `Monkey` IR ⇄ 解算结果 ⇄ 绘制/拾取。
+3. **单一事实源**：`.gmk3` 文本 ⇄ `Document`（若干 `Monkey` + `ViewSet`）
+   ⇄ 解算结果 ⇄ 绘制/拾取。
 4. **UI 是前端，不是 IR**：选中、操作栏 armed、构造高亮、置灰筛选都只在
    表现层；不写回几何对象。
 5. **手排优于自动**：操作栏的按钮取舍/顺序/分组由人决定，核心不推导。
@@ -20,7 +21,7 @@ src/
 ├── main.rs                 桌面 / wasm 入口；启动示例
 ├── lib.rs                  库入口；导出 app/canvas/monkey/pakoo_forest/i18n/lang
 ├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线、标签页
-├── document.rs             Document/ViewSet：几何 + 多视图分区序列化
+├── document.rs             Document/Geometry/ViewSet：多几何图表 + 副标题 + 多视图
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
 ├── i18n.rs                 Text 文案宏表、动态文案、诊断渲染、方法短标签
@@ -111,7 +112,36 @@ Monkey::draw_into(plotter, dark, &ViewState)
             └─ canvas::renderer 上传 wgpu 并 GPU 绘制
 ```
 
-### 3.3 命中检测
+### 3.3 Document 与多几何
+
+```
+.gmk3 文本
+  └─ gmk::split_sections
+       ├─ preamble           版本头之后、第一个分区头之前
+       │    ├─ subtitle      第一个注释
+       │    └─ preamble_notes 其余注释
+       ├─ geometries[]      [geometry] / [geometry 名字] → 等长 mask 文本
+       └─ views_lines       [views] 原文行
+            ↓
+Document::from_dsl
+  ├─ 每个 Geometry 独立 Monkey::from_dsl(mask)
+  ├─ 校验几何名 / 顺序 / 视图引用
+  └─ ViewSet { views: Vec<ViewData>, active }
+```
+
+**活动几何图表由活动视图派生**：
+
+```
+doc.views.active_view().geometry → doc.active_monkey()
+```
+
+- `self.doc` 是 app 的唯一事实源；app 不再持有独立的 `monkey`/`views`。
+- 切换视图时如果 `geometry` 改变，先取消 pending（自动点属于旧几何），
+  再重置 `ActionManager`/拖拽/注释编辑；同一几何只切相机。
+- 没有活动视图（或打开“新建标签页”页面）时，画布区显示标签页页面，
+  对象列表/属性栏/操作栏显示空状态。
+
+### 3.4 命中检测
 
 ```
 Monkey::pick / pick_filtered
@@ -122,7 +152,7 @@ Monkey::pick / pick_filtered
        └─ 跳过零 / 非实 / 不可见 / 不在 KindMask 的类型
 ```
 
-### 3.4 操作栏 → 构造
+### 3.5 操作栏 → 构造
 
 ```
 用户点操作按钮
@@ -149,6 +179,9 @@ Monkey::pick / pick_filtered
 
 | 类型 | 位置 | 作用 |
 |---|---|---|
+| `Document` | `document.rs` | 副标题 + `Vec<Geometry>` + `ViewSet`；唯一事实源 |
+| `Geometry` | `document.rs` | 一个具名几何图表：`name` + 独立 `Monkey` |
+| `ViewData` | `canvas/projection.rs` | 一个视图实例：`geometry` 所属图表 + 相机/显示状态 |
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
 | `Stmt` | `monkey/mod.rs` | 一条构造语句（方法、实参、样式、输出序号、trivia） |
 | `StmtNotes` | `monkey/mod.rs` | 组首的 above/inline 注释；`Monkey::tail_note` 存文档尾注释 |
@@ -168,15 +201,19 @@ Monkey::pick / pick_filtered
 
 1. **几何全函数**：`MethodDef::eval` 不返回 `Result`；零对象是合法结果。
 2. **SSA**：解析器保证实参只引用已定义对象；`Monkey::add` 由操作栏保证。
-3. **名字**：对象名合法、唯一、非保留字；自动命名用最小可用编号。
-4. **样式**：`StyleSpec` 是唯一进 DSL 的表现属性；选中/高亮/筛选不进 DSL。
-5. **选中归属**：`ActionManager` 持有唯一选中；`Monkey` 不再存 selection。
-6. **筛选派生**：不存 per-object 置灰 bool；用 `ViewState` + `KindMask` 每帧派生。
-7. **操作栏完整性**：布局表必须覆盖方法注册表中的每个方法
+3. **文档单一事实源**：`Document` 拥有全部几何图表；活动 `Monkey` 从活动视图
+   的 `geometry` 派生，不保存工作副本。
+4. **分区严格性**：`.gmk3` 必须至少有一个 `[geometry ...]`；几何分区都在
+   `[views]` 之前；几何名合法且唯一；视图的 `geometry=` 必须存在。
+5. **名字**：对象名合法、唯一、非保留字；自动命名用最小可用编号。
+6. **样式**：`StyleSpec` 是唯一进 DSL 的表现属性；选中/高亮/筛选不进 DSL。
+7. **选中归属**：`ActionManager` 持有唯一选中；`Monkey` 不再存 selection。
+8. **筛选派生**：不存 per-object 置灰 bool；用 `ViewState` + `KindMask` 每帧派生。
+9. **操作栏完整性**：布局表必须覆盖方法注册表中的每个方法
    （`every_method_is_reachable` 测试；`d_xy_f_f` 由点工具覆盖）。
-8. **布局合法性**：`bind` 槽类型必须等于上下文类型；字面量槽必须有填充方式
+10. **布局合法性**：`bind` 槽类型必须等于上下文类型；字面量槽必须有填充方式
    （`layouts_are_valid` 测试）。
-9. **示例**：`examples/*.gmk3` 必须都能解析（`bundled_examples_parse`）。
+11. **示例**：`examples/*.gmk3` 必须都能解析（`bundled_examples_parse`）。
 
 ## 6. 性能模型
 

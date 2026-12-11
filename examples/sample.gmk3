@@ -1,7 +1,7 @@
 // gmk3 0.0.5
-
-[geometry]
 // 第一个演示
+
+[geometry 双曲情形]
 p1 : d_xy_f_f 5 4
 p2 : d_xy_f_f 2.752046496661075 5.2424812426746215
 p3 : d_xy_f_f 6.457714420731537 5.431513238836281
@@ -19,7 +19,29 @@ M : d_center_x xl1
 N : d_center_x xl2
 qp : qd_dd2_dd_dd dp1 dp2
 tl : l_deriv_qd qp # sun
+l1 : l_polar_d_c F c0 # sun
+
+[geometry 椭圆情形]
+p1 : d_xy_f_f 5 4
+p2 : d_xy_f_f 8.91476594707842 5.058207426386707
+p3 : d_xy_f_f 4.830859156264955 6.693642850832411
+c0 : c_conic_cde_d_d_d p1 p2 p3 # ube
+F : d_xy_f_f 3.3703279544271223 2.7199012198974706
+G : d_xy_f_f -1.6891479851579805 3.506557964835786
+H : d_xy_f_f 6.450583656602068 -0.9690324824555262
+f : l_join_d_d F G # navy
+g : l_join_d_d F H # navy
+dp1 : dd_ins_c_l c0 f
+dp2 : dd_ins_c_l c0 g
+xl1 : x_polar_c_dd c0 dp1 # red
+xl2 : x_polar_c_dd c0 dp2 # forest
+M : d_center_x xl1
+N : d_center_x xl2
+qp : qd_dd2_dd_dd dp1 dp2
+tl : l_deriv_qd qp # sun
+l1 : l_polar_d_c F c0 # sun
 
 [views]
-active 0
-view mode=projective center=6.386691229201614,3.465586536308155 half_height=7.585923593182054 proj=1,0,0,0,1,0,0,0,1 grid=major axes=0 ticks=0 horizon=0
+active 1
+view mode=projective geometry=双曲情形 center=6.386691229201614,3.465586536308155 half_height=7.585923593182054 proj=1,0,0,0,1,0,0,0,1 grid=major axes=0 ticks=0 horizon=0
+view mode=projective geometry=椭圆情形 center=4.283626762095156,3.558408138680115 half_height=8.902163734133058 proj=1,0,0,0,1,0,0,0,1 grid=major axes=0 ticks=0 horizon=0

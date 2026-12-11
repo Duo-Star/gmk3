@@ -9,8 +9,8 @@
 
 use android_activity::AndroidApp;
 use crate::app::Gmk3App;
+use crate::document::Document;
 use crate::lang::Lang;
-use crate::monkey::Monkey;
 use eframe::egui;
 use jni::objects::{Global, JClass};
 use jni::JValue;
@@ -323,8 +323,8 @@ pub fn android_main(app: AndroidApp) {
     request_high_refresh(&app);
 
     // 导入内嵌样例 DSL（与桌面端一致）
-    let monkey = match Monkey::from_dsl(include_str!("../examples/sample.gmk3")) {
-        Ok(m) => m,
+    let doc = match Document::from_dsl(include_str!("../examples/sample.gmk3")) {
+        Ok(doc) => doc,
         Err(diags) => {
             for d in &diags {
                 log::error!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message(Lang::Zh));
@@ -346,7 +346,7 @@ pub fn android_main(app: AndroidApp) {
     if let Err(e) = eframe::run_native(
         "gmk3",
         options,
-        Box::new(move |cc| Ok(Box::new(Gmk3App::new(cc, monkey)))),
+        Box::new(move |cc| Ok(Box::new(Gmk3App::new(cc, doc)))),
     ) {
         log::error!("eframe 启动失败: {e:?}");
     }

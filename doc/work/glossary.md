@@ -35,6 +35,18 @@
 | 全函数 | total function | 构造永远有结果 |
 | 注释/trivia | comment / trivia | 语句的 `above` / `inline` 源码注释 |
 
+## 3. 文档与视图
+
+| 中文 | 英文 | 说明 |
+|---|---|---|
+| 几何图表 | geometry (chart) | `[geometry]` / `[geometry 名字]`；一个独立 `Monkey` |
+| 主几何图表 | main geometry | 无名 `[geometry]`，名为 `main` |
+| 文件副标题 | subtitle | 版本行后、第一个分区头前的第一个注释 |
+| preamble 注释 | preamble notes | 副标题之外的其余文件头注释 |
+| 视图实例 / 标签页 | view / tab | `ViewData { geometry, kind, name, ... }` |
+| 新建标签页页面 | new-tab page | 中央画布区按“几何图表 × 视图类型”创建 |
+| 活动几何图表 | active geometry | 由活动视图的 `geometry=` 派生 |
+
 ## 3. DSL 类型码
 
 | 码 | 类型 |

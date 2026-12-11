@@ -10,7 +10,8 @@
 ## 最高优先级不变量（不要破坏）
 
 1. **几何全函数**：`MethodDef::eval` 没有 `Result`；零/退化/虚对象是合法结果。
-2. **DSL 是事实源**：`Monkey` 是唯一几何 IR；选中/高亮/筛选不进 IR。
+2. **DSL 是事实源**：`Document` 拥有若干独立 `Monkey`（每个几何图表一个）；
+   选中/高亮/筛选不进 IR。
 3. **单选**：`ActionManager` 持有唯一选中；`Monkey` 没有 selection；永远不做多选。
 4. **操作栏手排**：布局在 `src/gmk3_app/actions/layout.rs`；
    核心不自动推导操作。新增方法必须补布局，否则 `every_method_is_reachable` 失败。
@@ -20,16 +21,23 @@
 8. **不自动 commit/push**；用户经常自己提交、频繁改 examples。
 9. **注释是语句 trivia**：只有组首 `Stmt.notes` 持有 above/inline；文档尾在
    `Monkey::tail_note`。不要重新引入独立注释 ID / 注释锚点 / 多注释列表。
+   preamble（版本行之后、第一个分区头之前）的注释属于 `Document.subtitle` /
+   `preamble_notes`，不挂语句。
+10. **Document 单一事实源**：`.gmk3` 文档必须至少有一个 `[geometry ...]`；
+    几何分区都在 `[views]` 之前；活动几何从活动视图的 `geometry=` 派生，
+    不要再加一份 app 级 `monkey` 工作副本。
 
-## 当前状态（2026-12-10）
+## 当前状态（2026-12-11）
 
-- 300 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 317 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（87 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
   `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、构造详情占位弹窗、点构造预览虚影、
   多标签页（平面视图 / 压缩视图）与 `.gmk3` 视图分区、
-  构造待定条（输出命名 / 槽位 telescope / 退回 / 对象列表实数弹框编辑）。
+  构造待定条（输出命名 / 槽位 telescope / 退回 / 对象列表实数弹框编辑）、
+  多几何图表 `[geometry name]`、文件副标题/preamble、新建标签页页面、
+  页面模式快捷键隔离、视图 mode/active 下标诊断。
 - 未做：直线/曲线标签绘制、图标美化、Markdown 文档面板、
   ghost 预览、undo、多选（设计上永久不做）。
 
@@ -42,7 +50,8 @@
 | 改 DSL 语法/诊断 | `src/monkey/gmk.rs`、`i18n.rs` |
 | 改注释 IR / 解析 / 导出 | `doc/comments.md`、`src/monkey/mod.rs`、`src/monkey/gmk.rs` |
 | 改注释显示/编辑/右键菜单 | `src/app.rs`、`gmk3_app/components/comment.rs` |
-| 改多视图/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/app.rs` |
+| 改多视图/多几何/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/app.rs` |
+| 改 DSL 分区/副标题/诊断 | `src/monkey/gmk.rs`、`src/document.rs`、`src/i18n.rs` |
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
