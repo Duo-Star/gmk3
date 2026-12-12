@@ -15,6 +15,7 @@ pub enum ActIcon {
     Polar,
     Invert,
     Conjugate,
+    Reflect,
     Intersection,
     Infinity,
     Foci,
@@ -103,6 +104,12 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             line(-0.65, 0.65, 0.65, -0.65);
             dot(-0.65, -0.65, 0.12);
             dot(0.65, 0.65, 0.12);
+        }
+        ActIcon::Reflect => {
+            // 虚线镜轴 + 两侧对称点。
+            dashed(painter, p(0.0, -0.82), p(0.0, 0.82), s);
+            dot(-0.5, 0.0, 0.14);
+            dot(0.5, 0.0, 0.14);
         }
         ActIcon::Intersection => {
             line(-0.7, -0.7, 0.7, 0.7);

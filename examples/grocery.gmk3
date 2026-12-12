@@ -1,0 +1,22 @@
+// gmk3 0.0.5
+// 杂货铺
+
+[document]
+active=中点中点中点
+
+[geometry 中点中点中点]
+d1 : d_xy_f_f 3.529198545438637 6.24558099731803
+d2 : d_xy_f_f 1.3502266135479137 3.727775182574988
+d3 : d_xy_f_f 2.283084963629281 2.7484777878831554
+d4 : d_xy_f_f 6.8734553327141334 4.945148315280677
+d5 : d_mid_d_d d1 d2
+d6 : d_mid_d_d d1 d4
+d7 : d_mid_d_d d3 d4
+d8 : d_mid_d_d d2 d3
+d9 : d_mid_d_d d5 d7 # sun
+d10 : d_mid_d_d d1 d3 # sun
+d11 : d_mid_d_d d2 d4 # sun
+l1 : l_join_d_d d10 d11 # sun
+
+[views 中点中点中点]
+view mode=projective center=5.123353163357959,3.84564141010836 half_height=4.000000234127054 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0

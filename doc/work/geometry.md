@@ -177,12 +177,18 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **87** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **93** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
 `d_invert_d_c(点, 圆)`、`c_invert_l_c(直线, 圆)`、`c_invert_c_c(曲线, 圆)`。
 旧的圆在前版本 `d_invert_c_d` / `c_invert_c_l` 已移除。
+六个对称方法统一为“对象在前、中心/轴在后”：
+`d_symm_d_d(点, 点)`、`d_symm_d_l(点, 直线)`、`l_symm_l_d(直线, 点)`、
+`l_symm_l_l(直线, 直线)`、`c_symm_c_d(曲线, 点)`、`c_symm_c_l(曲线, 直线)`。
+内核用齐次矩阵 `H` 变换：点 `H x`、直线 `H⁻ᵀ l`、曲线 `H⁻ᵀ Q H⁻¹`；
+直线/曲线用伴随矩阵代替真逆，退化输入（中心在无穷远、轴为无穷远/零直线）
+自然传播成零或退化对象，不做回退。
 `MethodDef` 同时携带：
 
 - 规范名 `name`；

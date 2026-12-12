@@ -37,6 +37,8 @@ pub mod d_x_line;
 pub mod q_dot;
 pub mod x_line;
 
+pub mod symmetry;
+
 pub use conic::Conic;
 pub use conic::ConicClass;
 pub use dot::Dot;

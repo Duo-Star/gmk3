@@ -245,11 +245,13 @@ fn button(
     };
     painter.galley(label_pos, galley, text_color);
 
-    let response = if !available && !is_armed {
-        let hint = format!("{} · {}", action.label(lang), action.method_name());
-        response.on_hover_text(hint)
-    } else if response.hovered() {
-        response.on_hover_text(action.label(lang))
+    // 所有操作按钮的 tooltip：第一行别名，第二行原始指令名。
+    let response = if response.hovered() {
+        response.on_hover_text(format!(
+            "{}\n{}",
+            action.label(lang),
+            action.method_name()
+        ))
     } else {
         response
     };

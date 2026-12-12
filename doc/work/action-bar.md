@@ -114,6 +114,12 @@ struct Pending {
 | 共轭直径 | `l_conjdiam_l_c(Line, Conic)` / `l_conjdiam_c_l(Conic, Line)` | `l_conjdiam_l_c`：`[0]`，再点曲线 | `l_conjdiam_c_l`：`[0]`，再点线 |
 | 切线对 | `x_tangent_d_c(Dot, Conic)` / `x_tangent_c_d(Conic, Dot)` | `x_tangent_d_c`：`[0]`，再点曲线 | `x_tangent_c_d`：`[0]`，再点点 |
 | 曲线与直线交点 | `dd_ins_c_l(Conic, Line)` / `dd_ins_l_c(Line, Conic)` | `dd_ins_l_c`：`[0]`，再点曲线 | `dd_ins_c_l`：`[0]`，再点线 |
+| 点关于点对称 | `d_symm_d_d(Dot, Dot)` | `[0]`，再点点 | 不适用 |
+| 点关于线对称 | `d_symm_d_l(Dot, Line)` | `[0]`，再点线 | 不适用 |
+| 线关于点对称 | `l_symm_l_d(Line, Dot)` | `[0]`，再点点 | 不适用 |
+| 线关于线对称 | `l_symm_l_l(Line, Line)` | `[0]`，再点线 | 不适用 |
+| 曲线关于点对称 | `c_symm_c_d(Conic, Dot)` | 不适用 | `[0]`，再点点 |
+| 曲线关于线对称 | `c_symm_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。
@@ -176,6 +182,11 @@ chip 同源。默认值在开始构造时就已就绪；所有槽就绪后底部
 - 分组横排，组间固定高度竖线；组名 10px 弱化文字在底部。
 - 只启用横向滚动：指针在 ribbon 内时滚轮横向滚动。
 - 不可用操作置灰；armed 操作强调描边；busy 时只有 armed 可点（再点取消）。
+
+### 按钮提示
+
+- 每个操作按钮的 tooltip 两行：第一行方法别名，第二行原始指令名
+  （如「点关于点对称」/ `d_symm_d_d`）。
 
 ### 手机
 

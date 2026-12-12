@@ -30,6 +30,7 @@
 use crate::lang::Lang;
 use crate::monkey::{GeoKind, GeoObject};
 use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::symmetry;
 
 /// 求值期实参（已由解算器解析）。
 pub enum ArgValue<'a> {
@@ -344,6 +345,36 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the conjugate of point [in 0]",
         eval: |args| one(GeoObject::Dot(dot(args, 0).conj())),
     },
+    MethodDef {
+        name: "d_symm_d_d",
+        outs: &[KD],
+        ins: &[PRef(KD), PRef(KD)],
+        alias_zh: "点关于点对称",
+        alias_en: "Reflect point in point",
+        explain_zh: "[out 0] 是点 [in 0] 关于点 [in 1] 的对称点",
+        explain_en: "[out 0] is the reflection of point [in 0] in point [in 1]",
+        eval: |args| {
+            one(GeoObject::Dot(symmetry::point_about_point(
+                dot(args, 0),
+                dot(args, 1),
+            )))
+        },
+    },
+    MethodDef {
+        name: "d_symm_d_l",
+        outs: &[KD],
+        ins: &[PRef(KD), PRef(KL)],
+        alias_zh: "点关于线对称",
+        alias_en: "Reflect point in line",
+        explain_zh: "[out 0] 是点 [in 0] 关于直线 [in 1] 的对称点",
+        explain_en: "[out 0] is the reflection of point [in 0] in line [in 1]",
+        eval: |args| {
+            one(GeoObject::Dot(symmetry::point_about_line(
+                dot(args, 0),
+                line(args, 1),
+            )))
+        },
+    },
     // ---- 直线 ----
     MethodDef {
         name: "l_join_d_d",
@@ -436,6 +467,36 @@ pub static METHODS: &[MethodDef] = &[
         explain_zh: "[out 0] 是直线 [in 0] 的共轭直线",
         explain_en: "[out 0] is the conjugate line of line [in 0]",
         eval: |args| one(GeoObject::Line(line(args, 0).conj())),
+    },
+    MethodDef {
+        name: "l_symm_l_d",
+        outs: &[KL],
+        ins: &[PRef(KL), PRef(KD)],
+        alias_zh: "线关于点对称",
+        alias_en: "Reflect line in point",
+        explain_zh: "[out 0] 是直线 [in 0] 关于点 [in 1] 的对称直线",
+        explain_en: "[out 0] is the reflection of line [in 0] in point [in 1]",
+        eval: |args| {
+            one(GeoObject::Line(symmetry::line_about_point(
+                line(args, 0),
+                dot(args, 1),
+            )))
+        },
+    },
+    MethodDef {
+        name: "l_symm_l_l",
+        outs: &[KL],
+        ins: &[PRef(KL), PRef(KL)],
+        alias_zh: "线关于线对称",
+        alias_en: "Reflect line in line",
+        explain_zh: "[out 0] 是直线 [in 0] 关于直线 [in 1] 的对称直线",
+        explain_en: "[out 0] is the reflection of line [in 0] in line [in 1]",
+        eval: |args| {
+            one(GeoObject::Line(symmetry::line_about_line(
+                line(args, 0),
+                line(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "l_conjdiam_c_l",
@@ -716,6 +777,36 @@ pub static METHODS: &[MethodDef] = &[
         explain_zh: "[out 0] 是曲线 [in 0] 的共轭曲线",
         explain_en: "[out 0] is the conjugate conic of conic [in 0]",
         eval: |args| one(GeoObject::Conic(conic(args, 0).conj())),
+    },
+    MethodDef {
+        name: "c_symm_c_d",
+        outs: &[KC],
+        ins: &[PRef(KC), PRef(KD)],
+        alias_zh: "曲线关于点对称",
+        alias_en: "Reflect conic in point",
+        explain_zh: "[out 0] 是曲线 [in 0] 关于点 [in 1] 的对称曲线",
+        explain_en: "[out 0] is the reflection of conic [in 0] in point [in 1]",
+        eval: |args| {
+            one(GeoObject::Conic(symmetry::conic_about_point(
+                conic(args, 0),
+                dot(args, 1),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_symm_c_l",
+        outs: &[KC],
+        ins: &[PRef(KC), PRef(KL)],
+        alias_zh: "曲线关于线对称",
+        alias_en: "Reflect conic in line",
+        explain_zh: "[out 0] 是曲线 [in 0] 关于直线 [in 1] 的对称曲线",
+        explain_en: "[out 0] is the reflection of conic [in 0] in line [in 1]",
+        eval: |args| {
+            one(GeoObject::Conic(symmetry::conic_about_line(
+                conic(args, 0),
+                line(args, 1),
+            )))
+        },
     },
     MethodDef {
         name: "c_conjhyper_c",
@@ -1524,5 +1615,52 @@ mod tests {
 
         let meet = eval("dd_meet_x_l", &[ArgValue::Ref(&x), ArgValue::Ref(&lx)]);
         assert!(matches!(meet.as_slice(), [GeoObject::Ddot(_)]));
+    }
+
+    #[test]
+    fn symmetry_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = GeoObject::Dot(Dot::from_affine_f64(2.0, 3.0));
+        let center = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let axis = GeoObject::Line(Line::from_f64s(1.0, 0.0, -1.0)); // x = 1
+        let circle = GeoObject::Conic(Conic::UNIT_CIRCLE);
+
+        let d = eval("d_symm_d_d", &[ArgValue::Ref(&p), ArgValue::Ref(&center)]);
+        match &d[..] {
+            [GeoObject::Dot(d)] => {
+                let (x, y) = d.to_affine_f64().unwrap();
+                assert!((x + 2.0).abs() < 1e-9 && (y + 3.0).abs() < 1e-9);
+            }
+            other => panic!("{other:?}"),
+        }
+
+        let d = eval("d_symm_d_l", &[ArgValue::Ref(&p), ArgValue::Ref(&axis)]);
+        match &d[..] {
+            [GeoObject::Dot(d)] => {
+                let (x, y) = d.to_affine_f64().unwrap();
+                assert!(x.abs() < 1e-9 && (y - 3.0).abs() < 1e-9);
+            }
+            other => panic!("{other:?}"),
+        }
+
+        for (name, a, b) in [
+            ("l_symm_l_d", &axis, &center),
+            ("l_symm_l_l", &axis, &axis),
+        ] {
+            let out = eval(name, &[ArgValue::Ref(a), ArgValue::Ref(b)]);
+            assert!(matches!(out.as_slice(), [GeoObject::Line(_)]), "{name}");
+        }
+        for (name, a, b) in [
+            ("c_symm_c_d", &circle, &center),
+            ("c_symm_c_l", &circle, &axis),
+        ] {
+            let out = eval(name, &[ArgValue::Ref(a), ArgValue::Ref(b)]);
+            assert!(matches!(out.as_slice(), [GeoObject::Conic(_)]), "{name}");
+        }
     }
 }

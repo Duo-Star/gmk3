@@ -1,24 +1,7 @@
 // gmk3 0.0.5
-
+// 圆锥曲线作图问题
 [document]
 active=作图_椭圆
-
-[geometry 中点中点中点]
-d1 : d_xy_f_f 3.529198545438637 6.24558099731803
-d2 : d_xy_f_f 1.3502266135479137 3.727775182574988
-d3 : d_xy_f_f 2.283084963629281 2.7484777878831554
-d4 : d_xy_f_f 6.8734553327141334 4.945148315280677
-d5 : d_mid_d_d d1 d2
-d6 : d_mid_d_d d1 d4
-d7 : d_mid_d_d d3 d4
-d8 : d_mid_d_d d2 d3
-d9 : d_mid_d_d d5 d7 # sun
-d10 : d_mid_d_d d1 d3 # sun
-d11 : d_mid_d_d d2 d4 # sun
-l1 : l_join_d_d d10 d11 # sun
-
-[views 中点中点中点]
-view mode=projective center=5.123353163357959,3.84564141010836 half_height=4.000000234127054 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 做图_二次曲线中心]
 d1 : d_xy_f_f 4.225845956362974 5.41660153027624 # hidden
@@ -52,24 +35,44 @@ d16 : d_meet_l_l l3 l6 # sun
 view mode=projective center=4.4760978511744876,2.5377849206383427 half_height=4.694043564545843 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 作图_抛物线]
-d1 : d_xy_f_f 0.47737090507562835 4.654961147811265 # hidden
-d2 : d_xy_f_f 5.323374456281318 5.725689569022507 # hidden
-l1 : l_join_d_d d1 d2
-d3 : d_xy_f_f 2.7683402811227635 3.347802320029587 # hidden
-d4 : d_xy_f_f 4.6125449235363005 1.4095365195535128 # hidden
-l2 : l_join_d_d d3 d4
-d5 : d_onl_l_f l1 19.501990111443412
+// 作一抛物线，其轴为 l2，且与 l1 在 d5 处相切
+d1 : d_xy_f_f -1.175583824012838 5.741886289619003 # red
+d2 : d_xy_f_f 9.909846584633023 3.4164403665276124 # red
+l1 : l_join_d_d d1 d2 # red
+d3 : d_xy_f_f -2.1798513011079965 8.258596451704548 # sky
+d4 : d_xy_f_f -3.0867083764224272 9.196332182178608 # sky
+l2 : l_join_d_d d3 d4 # sky
+d5 : d_onl_l_f l1 33.93138577000336
+l3 : l_par_d_l d5 l2
+d6 : d_symm_d_l d5 l2
+l4 : l_par_d_l d6 l1
+d7 : d_meet_l_l l3 l4
+d8 : d_symm_d_d d6 d7
+d9 : d_symm_d_l d8 l2
+l5 : l_par_d_l d9 l1
+d10 : d_meet_l_l l3 l5
+d11 : d_symm_d_d d9 d10
+c1 : c_conic5d_d_d_d_d_d d9 d6 d5 d8 d11 # sun
+dd1 : dd_rfoci_c c1 # sun
 
 [views 作图_抛物线]
-view mode=projective center=4.876505497591062,2.8097137599252164 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=23.039032401276266,-8.060760446660494 half_height=19.812129859363058 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 作图_椭圆]
+// 作一椭圆，中心为 d3 ，过 d4 ，且与 l1 切于d5
 d1 : d_xy_f_f 2.456228266977303 5.6440116856247196 # hidden
 d2 : d_xy_f_f 5.633870311110025 6.379242846742273 # hidden
-l1 : l_join_d_d d1 d2
-d3 : d_xy_f_f 4.1051670425433295 4.365269308909775
-d4 : d_xy_f_f 6.218572336885585 5.301970908418299
-d5 : d_onl_l_f l1 16.860749750207425
+l1 : l_join_d_d d1 d2 # red
+d3 : d_xy_f_f 3.450935882013822 4.130637684836985 # witch
+d4 : d_xy_f_f 1.0412952569995009 4.201887482777239 # witch
+d5 : d_onl_l_f l1 16.860749750207425 # witch
+d6 : d_symm_d_d d5 d3
+d7 : d_symm_d_d d4 d3
+l2 : l_par_d_l d4 l1
+l3 : l_join_d_d d5 d6
+l4 : l_par_d_l d7 l3
+d8 : d_meet_l_l l2 l4
+c1 : c_conic5d_d_d_d_d_d d8 d7 d6 d4 d5 # sun
 
 [views 作图_椭圆]
-view mode=projective center=5.521924958224535,4.310026595368981 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=7.306689350799196,2.2264569423215015 half_height=5.508511102982093 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0

@@ -197,6 +197,10 @@ pub static POINT: Layout = Layout {
                     small(m("x_tangent_d_c", &[0]), ActIcon::Tangent),
                     small(m("d_conj_d", &[0]), ActIcon::Conjugate),
                 ]),
+                Cell::Stack2([
+                    small(m("d_symm_d_d", &[0]), ActIcon::Reflect),
+                    small(m("d_symm_d_l", &[0]), ActIcon::Reflect),
+                ]),
                 big(m("c_asconic_d", &[0]), ActIcon::PointCircle),
             ],
         },
@@ -221,6 +225,13 @@ pub static LINE: Layout = Layout {
                 big(m("l_perp_l_d", &[0]), ActIcon::Perpendicular),
                 big(m("l_conj_l", &[0]), ActIcon::Conjugate),
             ],
+        },
+        Group {
+            title: Text::ActGroupTransform,
+            cells: &[Cell::Stack2([
+                small(m("l_symm_l_d", &[0]), ActIcon::Reflect),
+                small(m("l_symm_l_l", &[0]), ActIcon::Reflect),
+            ])],
         },
         Group {
             title: Text::ActGroupComposite,
@@ -286,6 +297,10 @@ pub static CONIC: Layout = Layout {
                 Cell::Stack2([
                     small(m("c_conjhyper_c", &[0]), ActIcon::ConjHyperbola),
                     small(m("c_invert_c_c", &[0]), ActIcon::Invert),
+                ]),
+                Cell::Stack2([
+                    small(m("c_symm_c_d", &[0]), ActIcon::Reflect),
+                    small(m("c_symm_c_l", &[0]), ActIcon::Reflect),
                 ]),
                 big(m("l_conjdiam_c_l", &[0]), ActIcon::ConjDiam),
             ],
