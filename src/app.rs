@@ -3518,18 +3518,17 @@ impl Gmk3App {
     ) -> crate::gmk3_app::telescope::TelescopeSpec<'a> {
         let kind = monkey.kind_of(id).unwrap_or(GeoKind::Dot);
         let view = actions.list_view_state();
+        let style = monkey.style_of(id);
         crate::gmk3_app::telescope::TelescopeSpec {
             name: monkey.name_of(id),
             kind,
             object: monkey.value_of(id),
-            palette: match monkey.style_of(id) {
-                Some(style) => style.color,
-                None => Palette::Atom,
-            },
+            palette: style.map_or(Palette::Atom, |s| s.color),
             dark,
             lang,
             selected: view.is_highlighted(id),
             dimmed: view.emphasis(id, kind) == Emphasis::Dimmed,
+            visible: style.is_none_or(|s| s.visible),
         }
     }
 

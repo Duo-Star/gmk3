@@ -11,6 +11,10 @@
 //! 示意图标先由**纯函数** [`icon_plan`] 计算成归一化 `[-1,1]²` 空间内的图元
 //! （世界坐标原坐标系、与画布相机 / Mat33 视角无关，可单元测试），
 //! 再由 painter 光栅化到色块内。虚（真复）与退化对象画淡化占位图并加 "img" 角标。
+//!
+//! 可见性单独占用「图标方框」这一视觉通道：可见 = 本体色实心底 + 反色图元；
+//! 隐藏（`# hidden` / 属性栏 Visible 关闭）= 只留本体色空心描边、图元翻转为本体色。
+//! 它与整条名牌上的选中环、以及构造排除时的整体半透明互不重叠。
 
 use crate::i18n::{self, Text};
 use crate::lang::Lang;
@@ -36,6 +40,8 @@ pub const NAME_FONT_SIZE: f32 = 13.0;
 const KIND_FONT_SIZE: f32 = 8.5;
 /// 图标方块圆角（pt）。
 const ICON_CORNER: u8 = 3;
+/// 隐藏对象图标方框的描边宽度（pt）。空心方框代替实心底，图元翻转为本体色。
+const HIDDEN_ICON_STROKE: f32 = 1.5;
 /// 整条底色圆角（pt）。
 const CHIP_CORNER: u8 = 6;
 /// 示意图线宽（占方块边长的比例；painter 按边长缩放）。
@@ -780,6 +786,9 @@ pub struct TelescopeSpec<'a> {
     pub selected: bool,
     /// 当前操作不需要的类型：淡化显示，且不可拾取。
     pub dimmed: bool,
+    /// 对象自身是否可见（`# hidden` / 属性栏 Visible）。
+    /// 隐藏时图标改为空心反色，仍然留在列表里、仍然可选中。
+    pub visible: bool,
 }
 
 /// 文本宽度（pt）。
@@ -873,7 +882,7 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
         );
     }
 
-    // 图标方块（本体色底 + 示意图）
+    // 图标方块（可见：本体色底 + 反色图元；隐藏：空心框 + 本体色图元）
     let icon_rect = Rect::from_min_size(
         pos2(
             rect.left() + TELESCOPE_MARGIN,
@@ -884,9 +893,23 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
             TELESCOPE_HEIGHT - 2.0 * TELESCOPE_MARGIN,
         ),
     );
-    p.rect_filled(icon_rect, CornerRadius::same(ICON_CORNER), base);
+    let icon_ink = if spec.visible {
+        p.rect_filled(icon_rect, CornerRadius::same(ICON_CORNER), base);
+        content
+    } else {
+        // 不填底：内部透出名牌底色（选中时也透出选中底色）。
+        // 先画空心框再画图元：两者同色，贴边处自然融合；
+        // 把图元（含 "img" 角标）留在上层，角标不会被框盖住。
+        p.rect_stroke(
+            icon_rect,
+            CornerRadius::same(ICON_CORNER),
+            Stroke::new(HIDDEN_ICON_STROKE, base),
+            StrokeKind::Inside,
+        );
+        base
+    };
     match spec.object {
-        Some(obj) => paint_plan(p, icon_rect, &icon_plan(obj), content),
+        Some(obj) => paint_plan(p, icon_rect, &icon_plan(obj), icon_ink),
         None => paint_plan(
             p,
             icon_rect,
@@ -894,7 +917,7 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
                 prims: vec![Prim::DashedCircle { r: 0.42 }],
                 faded: true,
             },
-            content,
+            icon_ink,
         ),
     }
 
@@ -1307,6 +1330,62 @@ mod tests {
         }
     }
 
+    /// 可见 / 隐藏只改图标方框这一层：可见实心底、隐藏空心描边，
+    /// 且隐藏不改变整条名牌（不混入选中环 / 半透明通道）。
+    #[test]
+    fn hidden_icon_is_hollow_and_visible_icon_is_filled() {
+        let obj = GeoObject::Dot(Dot::from_affine_f64(1.0, 2.0));
+        let icon_side = TELESCOPE_HEIGHT - 2.0 * TELESCOPE_MARGIN;
+        for visible in [true, false] {
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let spec = TelescopeSpec {
+                        name: "d1",
+                        kind: GeoKind::Dot,
+                        object: Some(&obj),
+                        palette: Palette::Amber,
+                        dark: true,
+                        lang: Lang::Zh,
+                        selected: false,
+                        dimmed: false,
+                        visible,
+                    };
+                    telescope(ui, &spec);
+                });
+            });
+
+            let mut filled = 0;
+            let mut stroked = 0;
+            for clipped in &out.shapes {
+                let egui::epaint::Shape::Rect(r) = &clipped.shape else {
+                    continue;
+                };
+                // 只看图标方块（整条名牌比它宽）。
+                if (r.rect.width() - icon_side).abs() > 0.01
+                    || (r.rect.height() - icon_side).abs() > 0.01
+                {
+                    continue;
+                }
+                if r.fill.a() > 0 {
+                    filled += 1;
+                }
+                if r.stroke.width > 0.0 {
+                    stroked += 1;
+                }
+            }
+
+            if visible {
+                assert_eq!(filled, 1, "可见对象：图标应为实心底");
+                assert_eq!(stroked, 0, "可见对象：图标不应有描边");
+            } else {
+                assert_eq!(filled, 0, "隐藏对象：图标不应填底");
+                assert_eq!(stroked, 1, "隐藏对象：图标应画空心描边");
+            }
+            out.drop_without_applying_deltas();
+        }
+    }
+
     #[test]
     fn widget_smoke_renders_sample_without_panic() {
         // headless egui：对样例全部对象真实跑一遍控件光栅化（含文本测量），
@@ -1333,6 +1412,7 @@ mod tests {
                                     lang: Lang::Zh,
                                     selected: false,
                                     dimmed: false,
+                                    visible: true,
                                 };
                                 let resp = telescope(ui, &spec);
                                 assert!(resp.rect.is_finite(), "控件矩形有限");

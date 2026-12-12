@@ -218,18 +218,17 @@ fn telescope_spec<'a>(
     lang: Lang,
 ) -> telescope::TelescopeSpec<'a> {
     let kind = monkey.kind_of(id).unwrap_or(GeoKind::Dot);
+    let style = monkey.style_of(id);
     telescope::TelescopeSpec {
         name: monkey.name_of(id),
         kind,
         object: monkey.value_of(id),
-        palette: monkey
-            .style_of(id)
-            .map(|style| style.color)
-            .unwrap_or(Palette::Atom),
+        palette: style.map_or(Palette::Atom, |s| s.color),
         dark,
         lang,
         selected: false,
         dimmed: false,
+        visible: style.is_none_or(|s| s.visible),
     }
 }
 
