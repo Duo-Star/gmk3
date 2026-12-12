@@ -1,0 +1,75 @@
+// gmk3 0.0.5
+
+[document]
+active=作图_椭圆
+
+[geometry 中点中点中点]
+d1 : d_xy_f_f 3.529198545438637 6.24558099731803
+d2 : d_xy_f_f 1.3502266135479137 3.727775182574988
+d3 : d_xy_f_f 2.283084963629281 2.7484777878831554
+d4 : d_xy_f_f 6.8734553327141334 4.945148315280677
+d5 : d_mid_d_d d1 d2
+d6 : d_mid_d_d d1 d4
+d7 : d_mid_d_d d3 d4
+d8 : d_mid_d_d d2 d3
+d9 : d_mid_d_d d5 d7 # sun
+d10 : d_mid_d_d d1 d3 # sun
+d11 : d_mid_d_d d2 d4 # sun
+l1 : l_join_d_d d10 d11 # sun
+
+[views 中点中点中点]
+view mode=projective center=5.123353163357959,3.84564141010836 half_height=4.000000234127054 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+
+[geometry 做图_二次曲线中心]
+d1 : d_xy_f_f 4.225845956362974 5.41660153027624 # hidden
+d2 : d_xy_f_f 1.3006674294259908 3.795531577430666 # hidden
+d3 : d_xy_f_f 2.6925543513305494 3.001094928942621 # hidden
+d4 : d_xy_f_f 5.732363477179801 1.8616716777905826 # hidden
+d5 : d_xy_f_f 4.386307903062527 3.356614015065134 # hidden
+c1 : c_conic5d_d_d_d_d_d d1 d2 d3 d4 d5 # sun
+d6 : d_param_c_f c1 1.1459975870529575
+d7 : d_param_c_f c1 -2.8352273584075247
+l1 : l_join_d_d d6 d7 # forest
+d8 : d_xy_f_f 5.250511463040853 -1.4260157305819487
+l2 : l_par_d_l d8 l1 # forest
+dd1 : dd_ins_c_l c1 l2
+d9 : d_center_dd dd1
+d10 : d_mid_d_d d6 d7
+l3 : l_join_d_d d9 d10 # forest // ^一条直径
+d11 : d_param_c_f c1 1.0571380233771406
+d12 : d_param_c_f c1 -0.658141474968299
+l4 : l_join_d_d d11 d12 # red
+d13 : d_xy_f_f 5.768913981509265 6.191720070550219
+l5 : l_par_d_l d13 l4 # red
+dd2 : dd_ins_c_l c1 l5
+d14 : d_center_dd dd2
+d15 : d_mid_d_d d11 d12
+l6 : l_join_d_d d14 d15 # red // ^另一条直径
+// 中心：
+d16 : d_meet_l_l l3 l6 # sun
+
+[views 做图_二次曲线中心]
+view mode=projective center=4.4760978511744876,2.5377849206383427 half_height=4.694043564545843 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+
+[geometry 作图_抛物线]
+d1 : d_xy_f_f 0.47737090507562835 4.654961147811265 # hidden
+d2 : d_xy_f_f 5.323374456281318 5.725689569022507 # hidden
+l1 : l_join_d_d d1 d2
+d3 : d_xy_f_f 2.7683402811227635 3.347802320029587 # hidden
+d4 : d_xy_f_f 4.6125449235363005 1.4095365195535128 # hidden
+l2 : l_join_d_d d3 d4
+d5 : d_onl_l_f l1 19.501990111443412
+
+[views 作图_抛物线]
+view mode=projective center=4.876505497591062,2.8097137599252164 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+
+[geometry 作图_椭圆]
+d1 : d_xy_f_f 2.456228266977303 5.6440116856247196 # hidden
+d2 : d_xy_f_f 5.633870311110025 6.379242846742273 # hidden
+l1 : l_join_d_d d1 d2
+d3 : d_xy_f_f 4.1051670425433295 4.365269308909775
+d4 : d_xy_f_f 6.218572336885585 5.301970908418299
+d5 : d_onl_l_f l1 16.860749750207425
+
+[views 作图_椭圆]
+view mode=projective center=5.521924958224535,4.310026595368981 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0

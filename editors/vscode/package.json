@@ -1,0 +1,37 @@
+{
+  "name": "gmk3",
+  "displayName": "gmk3",
+  "description": "gmk3 (.gmk3) syntax highlighting",
+  "version": "0.1.0",
+  "publisher": "duo-star",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "gmk3",
+        "aliases": [
+          "gmk3",
+          "GMK3"
+        ],
+        "extensions": [
+          ".gmk3"
+        ],
+        "firstLine": "//\\s*gmk3",
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gmk3",
+        "scopeName": "source.gmk3",
+        "path": "./syntaxes/gmk3.tmLanguage.json"
+      }
+    ]
+  }
+}

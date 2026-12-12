@@ -1,7 +1,10 @@
 // gmk3 0.0.5
 // 帕斯卡定理
 
-[geometry]
+[document]
+active=帕斯卡定理
+
+[geometry 帕斯卡定理]
 d1 : d_xy_f_f 1.7648885025646863 4.255581910585457
 d2 : d_xy_f_f 2.9501810639733677 4.98499263765474
 d3 : d_xy_f_f 4.788904144519375 4.772247804568119
@@ -20,6 +23,52 @@ d8 : d_meet_l_l l6 l5 # sun
 d9 : d_meet_l_l l3 l4 # sun
 l7 : l_join_d_d d7 d9 # sun
 
-[views]
-active 0
+[views 帕斯卡定理]
 view mode=projective center=3.3705380477275706,3.6714493177863705 half_height=4.658774771072427 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+
+[geometry 帕普斯定理]
+d1 : d_xy_f_f 1.6056625012764434 2.8079409799538553
+d2 : d_xy_f_f 2.5061524143417784 3.2369518820196395
+d3 : d_xy_f_f 4.868553976096071 1.7357265898026526
+l1 : l_join_d_d d1 d2 # red
+l2 : l_join_d_d d1 d3 # red
+d4 : d_onl_l_f l1 5.551435754188562
+d5 : d_onl_l_f l2 8.588461879361315
+d6 : d_onl_l_f l1 10.581502389745218
+d7 : d_onl_l_f l2 25.499685001221255
+l3 : l_join_d_d d2 d3
+l4 : l_join_d_d d4 d5
+l5 : l_join_d_d d6 d3
+l6 : l_join_d_d d4 d7
+d8 : d_meet_l_l l4 l3 # sun
+d9 : d_meet_l_l l5 l6 # sun
+l7 : l_join_d_d d2 d7
+l8 : l_join_d_d d5 d6
+d10 : d_meet_l_l l7 l8 # sun
+l9 : l_join_d_d d10 d9 # sun
+
+[views 帕普斯定理]
+view mode=projective center=6.532848226119304,3.198472295422107 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+
+[geometry 平行退化]
+d1 : d_xy_f_f 1.7715210058111965 2.3274153913371265
+d2 : d_xy_f_f 5.87603621306694 1.7102820719592273
+l1 : l_join_d_d d1 d2 # red
+d3 : d_xy_f_f 1.8864643861804573 4.775692209135741
+l2 : l_par_d_l d3 l1 # red
+d4 : d_onl_l_f l2 15.70326030454097
+d5 : d_onl_l_f l2 20.31377071567626
+d6 : d_onl_l_f l1 14.32200295951672
+l3 : l_join_d_d d3 d6
+l4 : l_join_d_d d4 d1
+l5 : l_join_d_d d4 d2
+l6 : l_join_d_d d5 d6
+l7 : l_join_d_d d3 d2
+l8 : l_join_d_d d5 d1
+d7 : d_meet_l_l l4 l3 # sun
+d8 : d_meet_l_l l7 l8 # sun
+d9 : d_meet_l_l l5 l6 # sun
+l9 : l_join_d_d d7 d9 # sun
+
+[views 平行退化]
+view mode=projective center=4.86174976276995,3.0982845867983997 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0

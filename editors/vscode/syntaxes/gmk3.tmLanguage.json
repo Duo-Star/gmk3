@@ -1,0 +1,167 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "gmk3",
+  "scopeName": "source.gmk3",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#sections" },
+    { "include": "#attributes" },
+    { "include": "#strings" },
+    { "include": "#properties" },
+    { "include": "#functions" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#numbers" },
+    { "include": "#punctuation" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "^\\s*#.*$",
+          "name": "comment.line.number-sign.gmk3"
+        },
+        {
+          "begin": "/\\*",
+          "end": "\\*/",
+          "name": "comment.block.gmk3"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.gmk3"
+        }
+      ]
+    },
+    "sections": {
+      "patterns": [
+        {
+          "name": "meta.section.gmk3",
+          "begin": "^\\s*(\\[)",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.section.begin.gmk3" }
+          },
+          "end": "(\\])",
+          "endCaptures": {
+            "1": { "name": "punctuation.definition.section.end.gmk3" }
+          },
+          "patterns": [
+            {
+              "match": "\\b(?:document|geometry|views)\\b",
+              "name": "keyword.control.section.gmk3"
+            },
+            {
+              "match": "[^\\s\\]]+",
+              "name": "entity.name.section.gmk3"
+            }
+          ]
+        }
+      ]
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "name": "meta.attributes.gmk3",
+          "begin": "(#)(?!\\s*$)",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.attributes.gmk3" }
+          },
+          "end": "(?=//|$)",
+          "patterns": [
+            {
+              "match": "\\b(?:atom|red|sun|amber|ube|cyan|forest|navy|sky|witch|cherry)\\b",
+              "name": "constant.other.color.gmk3"
+            },
+            {
+              "match": "\\b(?:solid|dashed|dotted|hollow)\\b",
+              "name": "constant.other.linestyle.gmk3"
+            },
+            {
+              "match": "\\b(?:visual|hidden|label_visible|label_hidden|draggable|fixed)\\b",
+              "name": "constant.other.style.gmk3"
+            },
+            { "include": "#numbers" }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "begin": "\"",
+          "end": "\"",
+          "name": "string.quoted.double.gmk3",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.gmk3"
+            }
+          ]
+        }
+      ]
+    },
+    "properties": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(=)",
+          "captures": {
+            "1": { "name": "variable.other.property.gmk3" },
+            "2": { "name": "keyword.operator.assignment.gmk3" }
+          }
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "match": "\\b[a-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\\b",
+          "name": "entity.name.function.gmk3"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(?:view|active)\\b",
+          "name": "keyword.control.gmk3"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "match": "\\b(?:XA|YA|INF|I|J)\\b",
+          "name": "constant.language.gmk3"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "-?(?:\\d+\\.\\d+|\\d+\\.|\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?",
+          "name": "constant.numeric.gmk3"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": ":",
+          "name": "punctuation.separator.gmk3"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.gmk3"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "match": "[\\p{L}_][\\p{L}\\p{N}_]*",
+          "name": "variable.other.gmk3"
+        }
+      ]
+    }
+  }
+}
