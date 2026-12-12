@@ -1,13 +1,12 @@
 // gmk3 0.0.5
 // 九点圆的拓展 -- 九点圆锥曲线定理（Nine-point conic theorem）
-/* 给定三角形ABC和平面上一点P，以下九个点通常落在同一条圆锥曲线上：
-​1. 三角形ABC三边BC、CA、AB的中点（3个）
-​2. 线段PA、PB、PC的中点（3个）
-​3. 直线PA、PB、PC分别与对边BC、CA、AB的交点（3个）
----
-三点形 A B C */
+// 给定三角形ABC和平面上一点P，以下九个点通常落在同一条圆锥曲线上： ​1. 三角形ABC三边BC、CA、AB的中点（3个） ​2. 线段PA、PB、PC的中点（3个） ​3. 直线PA、PB、PC分别与对边BC、CA、AB的交点（3个） --- 三点形 A B C
 
-[geometry]
+[document]
+active=椭圆
+
+[geometry 双曲线]
+// 演示双曲线下的九点圆锥曲线定理
 A : d_xy_f_f 7 3 # navy
 B : d_xy_f_f 2.5 3.5 # navy
 C : d_xy_f_f 6 6 # navy
@@ -36,6 +35,38 @@ p9 : d_mid_d_d A C # sun
 // 那么 p{1~9} 共圆锥曲线
 c : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # sun
 
-[views]
-active 0
-view mode=projective center=5.026912296190017,3.5826539866482747 half_height=5.967298823998879 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+[views 双曲线]
+view mode=projective center=6.0547926223700586,4.3641526492556855 half_height=5.967298823998879 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 椭圆]
+// 演示椭圆下的九点圆锥曲线定理
+A : d_xy_f_f 7 3 # navy
+B : d_xy_f_f 2.5 3.5 # navy
+C : d_xy_f_f 6 6 # navy
+// 三线
+lab : l_join_d_d A B # red
+lbc : l_join_d_d B C # red
+lac : l_join_d_d A C # red
+// 第四个点
+D : d_xy_f_f 5.594455636079069 4.5640600221630985 # forest
+// 联向三点
+lad : l_join_d_d A D
+lbd : l_join_d_d B D
+lcd : l_join_d_d C D
+// D 对三点形中点
+p1 : d_mid_d_d A D # sun
+p2 : d_mid_d_d B D # sun
+p3 : d_mid_d_d C D # sun
+// 交点
+p4 : d_meet_l_l lbc lad # sun
+p5 : d_meet_l_l lab lcd # sun
+p6 : d_meet_l_l lbd lac # sun
+// 三点形边中点
+p7 : d_mid_d_d A B # sun
+p8 : d_mid_d_d B C # sun
+p9 : d_mid_d_d A C # sun
+// 那么 p{1~9} 共圆锥曲线
+c : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # sun
+
+[views 椭圆]
+view mode=projective center=5.7608024459439955,4.531452784571999 half_height=4.0000000014305135 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0

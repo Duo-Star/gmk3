@@ -9,7 +9,7 @@ c1 : c_circle_3d_d_d_d d1 d2 d3 # red
 l1 : l_join_d_d d1 d2 # sky
 l2 : l_join_d_d d1 d3 # sky
 l3 : l_join_d_d d2 d3 # sky
-d4 : d_param_c_f c1 0.04740997181860925
+d4 : d_param_c_f c1 0.056103619906860726
 l4 : l_perp_d_l d4 l2
 l5 : l_perp_d_l d4 l3
 l6 : l_perp_d_l d4 l1
@@ -19,6 +19,5 @@ d7 : d_meet_l_l l5 l3 # sun
 l7 : l_join_d_d d5 d7 # sun
 
 [views]
-active 1
-view mode=projective center=3.5752062108506575,4.361459365382407 half_height=3.9362797181182088 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
-view mode=compact center=3.4382935248963187,4.160992182959253 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1 old_inf=1
+view mode=projective center=3.8605309125143354,4.597171419810687 half_height=2.8583256988532715 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=compact center=3.939294409464461,4.755647340572782 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1

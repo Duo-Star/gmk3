@@ -1,0 +1,55 @@
+// gmk3 0.0.5
+// 关于双曲线
+
+[geometry 切点平分切极线与其渐近线截线段]
+d1 : d_xy_f_f 2.0536262492712507 4.080035449005663
+d2 : d_xy_f_f 4.821757991156195 4.545179606415331
+d3 : d_xy_f_f 4.110381003532306 3.221961502218619
+c1 : c_conic_cdh_d_d_d d1 d2 d3 # red
+x1 : x_asy_c c1 # sky
+d4 : d_param_c_f c1 -3.6299762733045533 # sun
+l1 : l_polar_d_c d4 c1 # sun 0.75
+dd1 : dd_meet_x_l x1 l1 # sun
+
+[views 切点平分切极线与其渐近线截线段]
+view mode=projective center=3.2131236910699466,4.613935345028717 half_height=7.002690137254482 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 共轭双曲线]
+d1 : d_xy_f_f 2.111215301066538 4.172454257495701
+d2 : d_xy_f_f 4.008023804378472 4.876002846373088
+d3 : d_xy_f_f 4.597361257180644 3.7300618245873736
+c1 : c_conic_cdh_d_d_d d1 d2 d3 # red
+c2 : c_conjhyper_c c1 # sun
+x1 : x_asy_c c1 # sky
+l1 : l_join_d_d d1 d2 # cherry 0.75
+l2 : l_join_d_d d1 d3 # cherry 0.75
+l3 : l_polar_d_c d3 c2 # cherry 0.75
+l4 : l_polar_d_c d2 c1 # cherry 0.75
+dd1 : dd_rfoci_c c1 # red
+dd2 : dd_rfoci_c c2 # sun
+
+[views 共轭双曲线]
+view mode=projective center=4.395189194724369,3.971239454591427 half_height=5.967298986899739 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 呐好可爱的圆]
+d1 : d_xy_f_f 0.7505525224238679 1.8265562224698437
+d2 : d_xy_f_f 0.8418843572521005 0.8525210022926331
+d3 : d_xy_f_f 1.3370249444837572 1.8444589640071447
+c1 : c_conic_cdh_d_d_d d1 d2 d3 # sun
+
+[views 呐好可爱的圆]
+view mode=projective center=1.7439936832498275,3.7841090988578956 half_height=3.6924652026533438 proj=1.9921748230827458,1.3910814070083453,-4.1867028875315615,1.4678055374682433,3.0579407426726366,-6.193732736494423,0.7228236521984168,1.0134368658891513,-2.0501155657553625 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=1.1972815073354102,1.6415733354940003 radius=0.6881794621833404 n=-0.02256147675470191,0.9713706462494383,-0.23649534323448287 e1=0.9083634266425957,0.11872169366499791,0.4009751171724204 grid=full axes=1 ticks=1 horizon=1 old_inf=1
+
+[geometry 要素过多]
+d1 : d_xy_f_f 2.9865998321812772 3.8840137296356265
+d2 : d_xy_f_f 1.4895979426062216 1.9829761595465245
+d3 : d_xy_f_f 3.5243755382551285 2.142916718963534
+c1 : c_conic_cdh_d_d_d d1 d2 d3 # red
+dd1 : dd_rfoci_c c1 # sun
+x1 : x_asy_c c1 # sky
+x2 : x_axes_c c1 # ube
+x3 : x_rdirectrix_c c1 # sun
+
+[views 要素过多]
+view mode=projective center=4.3513972548886635,3.4545873012069785 half_height=4.6940434876044685 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

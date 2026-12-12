@@ -713,32 +713,42 @@ fn mobile_page_tab_label(lang: Lang, tab: MobilePageTab) -> &'static str {
     }
 }
 
-/// 底部图表栏 / 全局栏里的胶囊标签（只有选中 / 未选中两种状态）。
-fn chart_pill(ui: &mut egui::Ui, label: &str, selected: bool) -> egui::Response {
+/// 底部图表栏 / 全局栏里的标签页（表格页签风格）。
+///
+/// 选中：顶部主题色条 + 氛围色背景；未选中：透明，悬停时浅色。
+fn chart_tab(ui: &mut egui::Ui, label: &str, selected: bool, min_width: f32) -> egui::Response {
     let font = egui::FontId::proportional(12.5);
     let galley = ui
         .painter()
         .layout_no_wrap(label.to_owned(), font.clone(), ui.visuals().text_color());
-    let width = (galley.size().x + 20.0).max(44.0);
-    let (rect, resp) = ui.allocate_exact_size(vec2(width, 26.0), Sense::click());
+    let width = (galley.size().x + 30.0).max(min_width);
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, 30.0), Sense::click());
     if ui.is_rect_visible(rect) {
         let accent = crate::gmk3_app::components::ACCENT;
-        let bg = if selected {
-            accent.gamma_multiply(0.28)
+        let (bg, color) = if selected {
+            (
+                accent.gamma_multiply(0.16),
+                ui.visuals().strong_text_color(),
+            )
         } else if resp.hovered() {
-            ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.5)
+            (
+                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
+                ui.visuals().text_color(),
+            )
         } else {
-            Color32::TRANSPARENT
+            (Color32::TRANSPARENT, ui.visuals().text_color())
         };
         if bg != Color32::TRANSPARENT {
-            ui.painter()
-                .rect_filled(rect, CornerRadius::same(13), bg);
+            ui.painter().rect_filled(rect, CornerRadius::ZERO, bg);
         }
-        let color = if selected {
-            ui.visuals().strong_text_color()
-        } else {
-            ui.visuals().text_color()
-        };
+        if selected {
+            // 顶部主题色条（表格页签的选中标记）。
+            let bar = egui::Rect::from_min_max(
+                rect.min,
+                egui::pos2(rect.right(), rect.top() + 3.0),
+            );
+            ui.painter().rect_filled(bar, CornerRadius::ZERO, accent);
+        }
         ui.painter()
             .text(rect.center(), egui::Align2::CENTER_CENTER, label, font, color);
     }
@@ -1378,7 +1388,9 @@ impl Gmk3App {
         }
     }
 
-    /// 桌面端单个视图标签控件：名称 + 内嵌关闭键（最后一个视图不显示关闭键）。
+    /// 桌面端单个视图标签控件：名称 + 内嵌关闭键。
+    ///
+    /// 只剩最后一个视图时关闭键仍然显示，但淡化且不可点击。
     fn draw_desktop_tab(&self, ui: &mut egui::Ui, idx: usize) -> Option<PageRowAction> {
         let can_close = self.doc.active_views().views.len() > 1;
         let active = !self.page_mode() && self.doc.active_views().active == Some(idx);
@@ -1387,8 +1399,8 @@ impl Gmk3App {
         let galley =
             ui.painter()
                 .layout_no_wrap(name.clone(), font.clone(), ui.visuals().text_color());
-        let close_w = if can_close { 22.0 } else { 0.0 };
-        let width = (galley.size().x + 14.0 + close_w).max(60.0);
+        // 文字左内边距 12 + 文字与关闭键间距 14 + 关闭键区 22。
+        let width = (galley.size().x + 12.0 + 14.0 + 22.0).max(64.0);
         let (outer, _) = ui.allocate_exact_size(vec2(width, 28.0), Sense::hover());
         if !ui.is_rect_visible(outer) {
             return None;
@@ -1396,27 +1408,24 @@ impl Gmk3App {
         let row = outer.shrink2(vec2(1.0, 1.0));
         let accent = crate::gmk3_app::components::ACCENT;
         let close_rect = egui::Rect::from_center_size(
-            egui::pos2(row.right() - 12.0, row.center().y),
+            egui::pos2(row.right() - 11.0, row.center().y),
             egui::vec2(20.0, 20.0),
         );
-        let main_right = if can_close { close_rect.left() } else { row.right() };
-        let main_rect = egui::Rect::from_min_max(row.min, egui::pos2(main_right, row.bottom()));
+        let main_rect = egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
         let main_resp = ui.interact(
             main_rect,
             ui.scope_id().with(("desktop_tab", idx)),
             Sense::click(),
         );
+        let close_resp = ui.interact(
+            close_rect,
+            ui.scope_id().with(("desktop_tab_close", idx)),
+            if can_close { Sense::click() } else { Sense::hover() },
+        );
         let close_resp = if can_close {
-            Some(
-                ui.interact(
-                    close_rect,
-                    ui.scope_id().with(("desktop_tab_close", idx)),
-                    Sense::click(),
-                )
-                .on_hover_cursor(egui::CursorIcon::PointingHand),
-            )
+            close_resp.on_hover_cursor(egui::CursorIcon::PointingHand)
         } else {
-            None
+            close_resp
         };
 
         let painter = ui.painter();
@@ -1436,7 +1445,7 @@ impl Gmk3App {
         let strong = ui.visuals().strong_text_color();
         let weak = ui.visuals().weak_text_color();
         painter.text(
-            egui::pos2(row.left() + 9.0, row.center().y),
+            egui::pos2(row.left() + 12.0, row.center().y),
             egui::Align2::LEFT_CENTER,
             name,
             font,
@@ -1446,18 +1455,23 @@ impl Gmk3App {
                 ui.visuals().text_color()
             },
         );
-        if let Some(close_resp) = &close_resp {
-            if close_resp.hovered() {
-                painter.circle_filled(close_rect.center(), 9.0, accent.gamma_multiply(0.12));
-            }
-            painter.text(
-                close_rect.center(),
-                egui::Align2::CENTER_CENTER,
-                "×",
-                egui::FontId::proportional(14.0),
-                if close_resp.hovered() { accent } else { weak },
-            );
+        if can_close && close_resp.hovered() {
+            painter.circle_filled(close_rect.center(), 9.0, accent.gamma_multiply(0.12));
         }
+        let x_color = if !can_close {
+            weak.gamma_multiply(0.35)
+        } else if close_resp.hovered() {
+            accent
+        } else {
+            weak
+        };
+        painter.text(
+            close_rect.center(),
+            egui::Align2::CENTER_CENTER,
+            "×",
+            egui::FontId::proportional(14.0),
+            x_color,
+        );
 
         let mut action = main_resp.clicked().then_some(PageRowAction::Switch);
         main_resp.context_menu(|ui| {
@@ -1477,10 +1491,8 @@ impl Gmk3App {
                 ui.close();
             }
         });
-        if let Some(close_resp) = &close_resp {
-            if close_resp.clicked() {
-                action = Some(PageRowAction::Close);
-            }
+        if can_close && close_resp.clicked() {
+            action = Some(PageRowAction::Close);
         }
         action
     }
@@ -1655,25 +1667,22 @@ impl Gmk3App {
             egui::pos2(row.right() - 16.0, row.center().y),
             egui::vec2(28.0, 28.0),
         );
-        let main_right = if can_close { close_rect.left() } else { row.right() };
-        let main_rect = egui::Rect::from_min_max(row.min, egui::pos2(main_right, row.bottom()));
+        let main_rect = egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
 
         let main_resp = ui.interact(
             main_rect,
             ui.scope_id().with(("page_main", geometry_name, idx)),
             Sense::click(),
         );
+        let close_resp = ui.interact(
+            close_rect,
+            ui.scope_id().with(("page_close", geometry_name, idx)),
+            if can_close { Sense::click() } else { Sense::hover() },
+        );
         let close_resp = if can_close {
-            Some(
-                ui.interact(
-                    close_rect,
-                    ui.scope_id().with(("page_close", geometry_name, idx)),
-                    Sense::click(),
-                )
-                .on_hover_cursor(egui::CursorIcon::PointingHand),
-            )
+            close_resp.on_hover_cursor(egui::CursorIcon::PointingHand)
         } else {
-            None
+            close_resp
         };
 
         let painter = ui.painter();
@@ -1705,18 +1714,23 @@ impl Gmk3App {
             weak,
         );
 
-        if let Some(close_resp) = &close_resp {
-            if close_resp.hovered() {
-                painter.circle_filled(close_rect.center(), 12.0, accent.gamma_multiply(0.12));
-            }
-            painter.text(
-                close_rect.center(),
-                egui::Align2::CENTER_CENTER,
-                "×",
-                egui::FontId::proportional(17.0),
-                if close_resp.hovered() { accent } else { weak },
-            );
+        if can_close && close_resp.hovered() {
+            painter.circle_filled(close_rect.center(), 12.0, accent.gamma_multiply(0.12));
         }
+        let x_color = if !can_close {
+            weak.gamma_multiply(0.35)
+        } else if close_resp.hovered() {
+            accent
+        } else {
+            weak
+        };
+        painter.text(
+            close_rect.center(),
+            egui::Align2::CENTER_CENTER,
+            "×",
+            egui::FontId::proportional(17.0),
+            x_color,
+        );
 
         let mut action = main_resp.clicked().then_some(PageRowAction::Switch);
         main_resp.context_menu(|ui| {
@@ -1736,10 +1750,8 @@ impl Gmk3App {
                 ui.close();
             }
         });
-        if let Some(close_resp) = &close_resp {
-            if close_resp.clicked() {
-                action = Some(PageRowAction::Close);
-            }
+        if can_close && close_resp.clicked() {
+            action = Some(PageRowAction::Close);
         }
         action
     }
@@ -1965,7 +1977,17 @@ impl Gmk3App {
         let mut global_pick: Option<GlobalTab> = None;
 
         ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.spacing_mut().item_spacing.x = 0.0;
+
+            // 「+」固定在最左侧，与第一个页签之间留一点间距。
+            if chart_tab(ui, "+", false, 42.0)
+                .on_hover_text(Text::NewGeometry.text(self.lang))
+                .clicked()
+            {
+                new_geom = true;
+            }
+            ui.add_space(8.0);
+
             let names: Vec<String> = self
                 .doc
                 .geometries()
@@ -1976,7 +1998,7 @@ impl Gmk3App {
             let can_pick_geometry = self.global_tab.is_none();
             for (i, name) in names.iter().enumerate() {
                 let selected = can_pick_geometry && active_idx == i;
-                let resp = chart_pill(ui, name, selected);
+                let resp = chart_tab(ui, name, selected, 58.0);
                 resp.context_menu(|ui| {
                     if ui.button(Text::Rename.text(self.lang)).clicked() {
                         geometry_menu = Some((i, false));
@@ -1998,19 +2020,12 @@ impl Gmk3App {
                 }
             }
 
-            if ui
-                .button("+")
-                .on_hover_text(Text::NewGeometry.text(self.lang))
-                .clicked()
-            {
-                new_geom = true;
-            }
-
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 4.0;
-                ui.separator();
+                ui.spacing_mut().item_spacing.x = 0.0;
                 for tab in GlobalTab::ALL.into_iter().rev() {
-                    if chart_pill(ui, tab.label(self.lang), self.global_tab == Some(tab)).clicked() {
+                    if chart_tab(ui, tab.label(self.lang), self.global_tab == Some(tab), 58.0)
+                        .clicked()
+                    {
                         global_pick = Some(tab);
                     }
                 }
@@ -2172,6 +2187,9 @@ impl Gmk3App {
             self.global_tab = None;
         } else if !open {
             self.geometry_delete = None;
+        } else {
+            // 弹窗仍打开：把目标放回去，否则下一帧就自己消失了。
+            self.geometry_delete = Some(name);
         }
     }
 
@@ -4247,8 +4265,13 @@ impl eframe::App for Gmk3App {
                 }
 
                 // 底部图表栏贯穿全宽（先于左右栏创建，视觉与交互连续）。
+                // 零内边距：页签贴边、上下无间距。
                 egui::Panel::bottom("chart_bar")
                     .resizable(false)
+                    .frame(
+                        egui::Frame::side_top_panel(ui.style())
+                            .inner_margin(egui::Margin::ZERO),
+                    )
                     .show(ui, |ui| self.draw_chart_bar(ui));
 
                 if !self.page_mode() {
