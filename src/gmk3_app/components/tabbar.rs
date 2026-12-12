@@ -12,20 +12,20 @@
 use eframe::egui;
 use egui::{Align2, CornerRadius, CursorIcon, FontId, Rect, Sense, Ui, pos2, vec2};
 
-use super::colors::{palette, with_alpha, STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY};
+use super::colors::{STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha};
 
-/// 标签栏高度（M3 primary tabs 48dp）。
-const HEIGHT: f32 = 48.0;
+/// 标签栏高度（比 M3 的 48dp 略矮，压缩顶部留白）。
+const HEIGHT: f32 = 42.0;
 /// 标签文字字号（M3 primary tabs 14sp）。
 const FONT_SIZE: f32 = 14.0;
 /// 单个标签的左右内边距。
-const PAD_X: f32 = 12.0;
+const PAD_X: f32 = 24.0;
 /// 空间不足时的最小左右内边距。
-const MIN_PAD_X: f32 = 6.0;
+const MIN_PAD_X: f32 = 8.0;
 /// 标签之间的间距。
-const GAP: f32 = 8.0;
+const GAP: f32 = 0.0;
 /// 空间不足时的最小标签间距。
-const MIN_GAP: f32 = 2.0;
+const MIN_GAP: f32 = 1.0;
 /// 底部指示条高度（M3 3dp）。
 const INDICATOR_H: f32 = 3.0;
 /// 指示条顶部圆角。
@@ -33,9 +33,9 @@ const INDICATOR_RADIUS: u8 = 2;
 /// 指示条最短长度（短标签也能看清）。
 const INDICATOR_MIN_W: f32 = 24.0;
 /// 指示条比文字每侧多出的长度。
-const INDICATOR_EXTRA: f32 = 4.0;
+const INDICATOR_EXTRA: f32 = 9.0;
 /// 指示条动画时长（秒）。
-const ANIM_TIME: f32 = 0.22;
+const ANIM_TIME: f32 = 0.1;
 
 /// 一排标签的横向度量。
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -102,8 +102,7 @@ pub fn tab_bar(
         .map(|label| text_width(ui, label, &font))
         .collect();
     let m = metrics(&widths, ui.available_width());
-    let total: f32 = widths.iter().sum::<f32>() + n as f32 * 2.0 * m.pad
-        + (n - 1) as f32 * m.gap;
+    let total: f32 = widths.iter().sum::<f32>() + n as f32 * 2.0 * m.pad + (n - 1) as f32 * m.gap;
 
     let (rect, _) = ui.allocate_exact_size(vec2(total, HEIGHT), Sense::hover());
     if !ui.is_rect_visible(rect) {
@@ -215,7 +214,13 @@ mod tests {
     fn keeps_comfortable_spacing_when_there_is_room() {
         let widths = [28.0, 28.0, 28.0, 18.0];
         let m = metrics(&widths, 360.0);
-        assert_eq!(m, Metrics { pad: PAD_X, gap: GAP });
+        assert_eq!(
+            m,
+            Metrics {
+                pad: PAD_X,
+                gap: GAP
+            }
+        );
         assert!(total(&widths, m) < 360.0, "不铺满整行");
     }
 

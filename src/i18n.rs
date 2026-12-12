@@ -81,6 +81,8 @@ texts! {
     ViewSection = ("视图", "View"),
     ViewProjective = ("平面视图", "Plane view"),
     ViewCompact = ("压缩视图", "Compact view"),
+    AddViewProjective = ("新建平面视图", "New plane view"),
+    AddViewCompact = ("新建压缩视图", "New compact view"),
     ViewRadius = ("半径：", "Radius:"),
     ViewNormal = ("半球法向：", "Hemisphere normal:"),
     ViewRoll = ("视图旋转：", "View rotation:"),

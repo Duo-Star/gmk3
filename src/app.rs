@@ -57,6 +57,9 @@ include!(concat!(env!("OUT_DIR"), "/examples.rs"));
 const OBJECT_WIDTH_MIN: f32 = 0.75;
 const OBJECT_WIDTH_MAX: f32 = 2.0;
 
+/// 移动端「页面 · 图表」里图表标题行的高度（也即右侧 `⋯` 按钮的边长）。
+const GEOMETRY_ROW_HEIGHT: f32 = 36.0;
+
 /// gmk3 文本对话框类型。
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum DslDialogKind {
@@ -789,6 +792,37 @@ fn mobile_page_tab_label(lang: Lang, tab: MobilePageTab) -> &'static str {
         MobilePageTab::Code => Text::Code.text(lang),
         MobilePageTab::Ai => Text::Ai.text(lang),
     }
+}
+
+/// 图表标题行右侧的 `⋯` 按钮：透明无边框、同行高的圆角正方形；
+/// 悬停 / 按下才出现 M3 状态层，点击由调用方接 `Popup::menu`。
+fn geometry_more_button(ui: &mut egui::Ui, height: f32) -> egui::Response {
+    use crate::gmk3_app::components::colors::{
+        STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha,
+    };
+
+    let (rect, response) = ui.allocate_exact_size(vec2(height, height), Sense::click());
+    if ui.is_rect_visible(rect) {
+        let pal = palette(ui.visuals().dark_mode);
+        let pressed = response.is_pointer_button_down_on();
+        if response.hovered() || pressed {
+            let opacity = if pressed {
+                STATE_PRESSED_OPACITY
+            } else {
+                STATE_HOVER_OPACITY
+            };
+            ui.painter()
+                .rect_filled(rect, CornerRadius::same(10), with_alpha(pal.on_surface, opacity));
+        }
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            "⋯",
+            egui::FontId::proportional(18.0),
+            pal.on_surface_variant,
+        );
+    }
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// 底部图表栏 / 全局栏里的标签页（表格页签风格）。
@@ -1933,7 +1967,6 @@ impl Gmk3App {
     fn draw_pages_panel(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::components::tabbar;
 
-        ui.add_space(4.0);
         let tabs = [
             MobilePageTab::Charts,
             MobilePageTab::Overview,
@@ -1955,7 +1988,11 @@ impl Gmk3App {
                 self.mobile_page_tab = tab;
             }
         }
-        ui.separator();
+        // 指示条紧贴下方分割线：分隔线前不留行距，线本身只占 1pt。
+        let gap = ui.spacing().item_spacing.y;
+        ui.spacing_mut().item_spacing.y = 0.0;
+        ui.add(egui::Separator::default().spacing(1.0));
+        ui.spacing_mut().item_spacing.y = gap;
 
         match self.mobile_page_tab {
             MobilePageTab::Charts => self.draw_mobile_charts(ui),
@@ -1982,30 +2019,44 @@ impl Gmk3App {
             .collect();
 
         for (gname, count, nviews) in geoms {
-            ui.add_space(4.0);
+            ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(&gname).strong().size(14.0));
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new(&gname).strong().size(16.0));
+                ui.add_space(6.0);
                 ui.label(
                     egui::RichText::new(i18n::objects_count(self.lang, count))
-                        .size(11.0)
+                        .size(12.0)
                         .color(ui.visuals().weak_text_color()),
                 );
-                let menu = ui.small_button("⋯");
-                menu.context_menu(|ui| {
-                    if ui.button(Text::Rename.text(self.lang)).clicked() {
-                        geometry_menu = Some((gname.clone(), false));
-                        ui.close();
-                    }
-                    if ui
-                        .add_enabled(
-                            self.doc.geometries().len() > 1,
-                            egui::Button::new(Text::Delete.text(self.lang)),
-                        )
-                        .clicked()
-                    {
-                        geometry_menu = Some((gname.clone(), true));
-                        ui.close();
-                    }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(2.0);
+                    let menu = geometry_more_button(ui, GEOMETRY_ROW_HEIGHT);
+                    egui::Popup::menu(&menu).show(|ui| {
+                        if ui.button(Text::Rename.text(self.lang)).clicked() {
+                            geometry_menu = Some((gname.clone(), false));
+                            ui.close();
+                        }
+                        if ui.button(Text::AddViewProjective.text(self.lang)).clicked() {
+                            add_view = Some((gname.clone(), ViewKind::Projective));
+                            ui.close();
+                        }
+                        if ui.button(Text::AddViewCompact.text(self.lang)).clicked() {
+                            add_view = Some((gname.clone(), ViewKind::Compact));
+                            ui.close();
+                        }
+                        ui.separator();
+                        if ui
+                            .add_enabled(
+                                self.doc.geometries().len() > 1,
+                                egui::Button::new(Text::Delete.text(self.lang)),
+                            )
+                            .clicked()
+                        {
+                            geometry_menu = Some((gname.clone(), true));
+                            ui.close();
+                        }
+                    });
                 });
             });
             for idx in 0..nviews {
@@ -2016,23 +2067,6 @@ impl Gmk3App {
                     }
                 }
             }
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 4.0;
-                if Chip::new(Text::ViewProjective.text(self.lang))
-                    .style(ChipStyle::Tonal)
-                    .show(ui)
-                    .clicked()
-                {
-                    add_view = Some((gname.clone(), ViewKind::Projective));
-                }
-                if Chip::new(Text::ViewCompact.text(self.lang))
-                    .style(ChipStyle::Tonal)
-                    .show(ui)
-                    .clicked()
-                {
-                    add_view = Some((gname.clone(), ViewKind::Compact));
-                }
-            });
             ui.separator();
         }
 
