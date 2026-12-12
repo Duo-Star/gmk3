@@ -7,6 +7,7 @@ use crate::canvas::projection::{ViewKind, ViewProjection, ViewSet};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::document::Document;
 use crate::gmk3_app::actions::ActionManager;
+use crate::gmk3_app::components::code_editor::HighlightCache;
 use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
 use crate::gmk3_app::components::value_field;
 use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
@@ -112,6 +113,29 @@ enum PageField {
 struct PageEdit {
     field: PageField,
     request_focus: bool,
+}
+
+/// 「代码」全局页的编辑状态：文本、诊断、未应用标记与高亮缓存。
+struct CodePageState {
+    text: String,
+    error: Option<Vec<Diagnostic>>,
+    /// 文本自上次应用后是否又被修改。
+    dirty: bool,
+    /// 上一帧代码页是否可见（用于“每次进入时规范化文本”）。
+    visible: bool,
+    highlight: HighlightCache,
+}
+
+impl Default for CodePageState {
+    fn default() -> Self {
+        Self {
+            text: String::new(),
+            error: None,
+            dirty: false,
+            visible: false,
+            highlight: HighlightCache::default(),
+        }
+    }
 }
 
 /// 对象列表里正在编辑的实数（弹出输入框，不改变几何选中）。
@@ -553,6 +577,8 @@ pub struct Gmk3App {
     doc: Document,
     /// 当前选中的底部全局标签页（`None` = 正在编辑某个图表画布）。
     global_tab: Option<GlobalTab>,
+    /// 「代码」全局页的编辑状态。
+    code_page: CodePageState,
     /// 首页标题 / 副标题 / 内容的原地编辑状态
     page_edit: Option<PageEdit>,
     /// 当前 Plotter 装载的视图下标（相对活动图表）。
@@ -703,6 +729,58 @@ fn draw_placeholder_pane(ui: &mut egui::Ui, title: &str, hint: &str) {
     });
 }
 
+/// 代码页右上角的解析错误覆盖层（不可手动关闭，成功应用后自动消失）。
+fn draw_code_error_overlay(ui: &egui::Ui, diags: &[Diagnostic], lang: Lang) {
+    let dark = ui.ctx().global_style().visuals.dark_mode;
+    let pal = crate::gmk3_app::components::colors::palette(dark);
+    let anchor = ui.max_rect().right_top() + vec2(-12.0, 12.0);
+    let width = (ui.max_rect().width() - 24.0).clamp(200.0, 340.0);
+    egui::Area::new(egui::Id::unique("code_error_overlay"))
+        .order(egui::Order::Foreground)
+        .fixed_pos(anchor)
+        .pivot(egui::Align2::RIGHT_TOP)
+        .show(ui.ctx(), |ui| {
+            egui::Frame::new()
+                .fill(pal.surface)
+                .inner_margin(egui::Margin::symmetric(16, 12))
+                .corner_radius(egui::CornerRadius::same(12))
+                .stroke(egui::Stroke::new(1.0, pal.error))
+                .shadow(egui::epaint::Shadow {
+                    offset: [0, 6],
+                    blur: 18,
+                    spread: 0,
+                    color: egui::Color32::from_black_alpha(70),
+                })
+                .show(ui, |ui| {
+                    ui.set_width(width);
+                    ui.label(
+                        egui::RichText::new(Text::CodeError.text(lang))
+                            .size(14.0)
+                            .strong()
+                            .color(pal.error),
+                    );
+                    ui.add_space(2.0);
+                    ui.label(
+                        egui::RichText::new(Text::CodeErrorHint.text(lang))
+                            .size(10.5)
+                            .color(pal.on_surface_variant),
+                    );
+                    ui.add_space(6.0);
+                    egui::ScrollArea::vertical()
+                        .max_height(200.0)
+                        .show(ui, |ui| {
+                            for diag in diags {
+                                ui.label(
+                                    egui::RichText::new(diag.message(lang))
+                                        .size(11.5)
+                                        .color(pal.on_surface_variant),
+                                );
+                            }
+                        });
+                });
+        });
+}
+
 /// 移动端「页面」sheet 顶部子标签页文案。
 fn mobile_page_tab_label(lang: Lang, tab: MobilePageTab) -> &'static str {
     match tab {
@@ -805,6 +883,7 @@ impl Gmk3App {
             plotter: Plotter::new(),
             doc,
             global_tab: None,
+            code_page: CodePageState::default(),
             page_edit: None,
             loaded_view: None,
             view_rename: None,
@@ -882,6 +961,11 @@ impl Gmk3App {
 
     /// 进入全局标签页，清掉只属于画布的临时 UI 状态。
     fn enter_global_tab(&mut self, tab: GlobalTab) {
+        if self.global_tab == Some(tab) {
+            return;
+        }
+        // 离开代码页前先把未应用的修改落盘。
+        self.apply_code_if_dirty();
         self.flush_comment_edit();
         self.drag = None;
         self.delete_confirm = None;
@@ -893,8 +977,62 @@ impl Gmk3App {
 
     /// 离开全局标签页，返回上一个图表画布。
     fn leave_global_tab(&mut self) {
+        self.apply_code_if_dirty();
         self.global_tab = None;
         self.finish_page_edit();
+    }
+
+    /// 用当前文档重新生成代码页文本（进入代码页时规范化）。
+    fn sync_code_text_from_doc(&mut self) {
+        self.code_page.text = self.doc.export_dsl(true);
+        self.code_page.dirty = false;
+        self.code_page.highlight = HighlightCache::default();
+    }
+
+    /// 代码页当前是否可见（桌面全局页或竖屏 Pages sheet 的代码子页）。
+    fn code_page_visible(&self) -> bool {
+        self.global_tab == Some(GlobalTab::Code)
+            || (self.mobile_active_tab == Some(MobileTab::Pages)
+                && self.mobile_page_tab == MobilePageTab::Code)
+    }
+
+    /// 代码页有未应用修改时立即应用；失败时只记录诊断，保留旧文档。
+    fn apply_code_if_dirty(&mut self) {
+        if self.code_page_visible() && self.code_page.dirty {
+            self.apply_code_page();
+        }
+    }
+
+    /// 解析代码页文本并替换文档；失败时保留旧文档与错误覆盖层。
+    fn apply_code_page(&mut self) {
+        self.code_page.dirty = false;
+        match Document::from_dsl(&self.code_page.text) {
+            Ok(doc) => {
+                self.code_page.error = None;
+                self.doc = doc;
+                self.view_rename = None;
+                self.geometry_rename = None;
+                self.geometry_delete = None;
+                self.load_active_view();
+                self.actions.reset();
+                self.drag = None;
+                self.delete_confirm = None;
+                self.comment_edit = None;
+                self.literal_edit = None;
+                self.page_edit = None;
+                self.construction_details = None;
+            }
+            Err(diags) => {
+                self.code_page.error = Some(diags);
+            }
+        }
+    }
+
+    /// 外部替换文档后，让代码页在下次进入时重新生成。
+    fn reset_code_page(&mut self) {
+        self.code_page.error = None;
+        self.code_page.dirty = false;
+        self.code_page.visible = false;
     }
 
     fn cancel_pending_if_busy(&mut self) {
@@ -920,11 +1058,13 @@ impl Gmk3App {
         self.construction_details = None;
     }
 
-    /// 切换当前图表（底部图表栏）。
-    fn switch_geometry(&mut self, index: usize) {
-        if index >= self.doc.geometries().len() {
+    /// 切换当前图表（底部图表栏，按名字）。
+    fn switch_geometry(&mut self, name: &str) {
+        // 代码页可能刚改过图表列表，先落盘再按名字查找。
+        self.apply_code_if_dirty();
+        let Some(index) = self.doc.geometries().iter().position(|g| g.name == name) else {
             return;
-        }
+        };
         let same = index == self.doc.active_geometry_index();
         self.finish_page_edit();
         if !same {
@@ -970,6 +1110,7 @@ impl Gmk3App {
 
     /// 新建一个空几何图表（含默认平面视图）并切换过去。
     fn new_geometry(&mut self) {
+        self.apply_code_if_dirty();
         self.cancel_pending_if_busy();
         self.reset_geometry_ui();
         self.doc.add_empty_geometry();
@@ -1323,6 +1464,7 @@ impl Gmk3App {
         }
         self.doc = Document::new();
         self.global_tab = None;
+        self.reset_code_page();
         self.geometry_rename = None;
         self.geometry_delete = None;
         self.mobile_page_tab = MobilePageTab::Charts;
@@ -1345,6 +1487,7 @@ impl Gmk3App {
     }
 
     fn open_export_dialog(&mut self) {
+        self.apply_code_if_dirty();
         self.finish_page_edit();
         self.store_active_view();
         let include_views = true;
@@ -1365,6 +1508,7 @@ impl Gmk3App {
             Ok(doc) => {
                 self.doc = doc;
                 self.global_tab = None;
+                self.reset_code_page();
                 self.geometry_rename = None;
                 self.geometry_delete = None;
                 self.mobile_page_tab = MobilePageTab::Charts;
@@ -1620,9 +1764,38 @@ impl Gmk3App {
             .show(ui, |ui| self.draw_overview_content(ui));
     }
 
-    /// 全局页占位：代码编辑器（待实现）。
+    /// 全局页：代码编辑器。失焦自动应用，失败在右上角显示覆盖层。
     fn draw_code_pane(&mut self, ui: &mut egui::Ui) {
-        draw_placeholder_pane(ui, Text::Code.text(self.lang), Text::CodePlaceholder.text(self.lang));
+        // 每次重新进入代码页（且没有历史错误）时用当前文档规范化文本。
+        if !self.code_page.visible {
+            self.code_page.visible = true;
+            if self.code_page.error.is_none() {
+                self.sync_code_text_from_doc();
+            }
+        }
+        egui::Frame::new()
+            .inner_margin(egui::Margin::symmetric(8, 8))
+            .show(ui, |ui| {
+                self.code_page.highlight.sync(&self.code_page.text);
+                let rows = ((ui.available_height() / 18.0).floor() as usize).clamp(10, 80);
+                let response = crate::gmk3_app::components::code_editor::CodeEditor::new(
+                    &mut self.code_page.text,
+                    self.code_page.highlight.colors(),
+                )
+                .id_salt("code_page_editor")
+                .desired_rows(rows)
+                .show(ui);
+                if response.changed() {
+                    self.code_page.dirty = true;
+                }
+                if response.lost_focus() && self.code_page.dirty {
+                    self.apply_code_page();
+                }
+            });
+
+        if let Some(diags) = &self.code_page.error {
+            draw_code_error_overlay(ui, diags, self.lang);
+        }
     }
 
     /// 全局页占位：AI（待实现）。
@@ -1773,7 +1946,10 @@ impl Gmk3App {
                 let selected = self.mobile_page_tab == tab;
                 let style = if selected { ChipStyle::Filled } else { ChipStyle::Tonal };
                 if Chip::new(label).style(style).show(ui).clicked() {
-                    self.mobile_page_tab = tab;
+                    if self.mobile_page_tab != tab {
+                        self.apply_code_if_dirty();
+                        self.mobile_page_tab = tab;
+                    }
                 }
             }
         });
@@ -1971,9 +2147,9 @@ impl Gmk3App {
 
     /// 底部图表栏（贯穿全宽）：几何图表切换 + 全局标签页。
     fn draw_chart_bar(&mut self, ui: &mut egui::Ui) {
-        let mut switch: Option<usize> = None;
+        let mut switch: Option<String> = None;
         let mut new_geom = false;
-        let mut geometry_menu: Option<(usize, bool)> = None; // (下标, 是否删除)
+        let mut geometry_menu: Option<(String, bool)> = None; // (图表名, 是否删除)
         let mut global_pick: Option<GlobalTab> = None;
 
         ui.horizontal(|ui| {
@@ -2001,7 +2177,7 @@ impl Gmk3App {
                 let resp = chart_tab(ui, name, selected, 58.0);
                 resp.context_menu(|ui| {
                     if ui.button(Text::Rename.text(self.lang)).clicked() {
-                        geometry_menu = Some((i, false));
+                        geometry_menu = Some((name.clone(), false));
                         ui.close();
                     }
                     if ui
@@ -2011,12 +2187,12 @@ impl Gmk3App {
                         )
                         .clicked()
                     {
-                        geometry_menu = Some((i, true));
+                        geometry_menu = Some((name.clone(), true));
                         ui.close();
                     }
                 });
                 if resp.clicked() {
-                    switch = Some(i);
+                    switch = Some(name.clone());
                 }
             }
 
@@ -2032,14 +2208,16 @@ impl Gmk3App {
             });
         });
 
-        if let Some(i) = switch {
-            self.switch_geometry(i);
+        if let Some(name) = switch {
+            self.switch_geometry(&name);
         }
         if new_geom {
             self.new_geometry();
         }
-        if let Some((i, delete)) = geometry_menu {
-            if let Some(name) = self.doc.geometries().get(i).map(|g| g.name.clone()) {
+        if let Some((name, delete)) = geometry_menu {
+            // 代码页可能刚改过图表列表；先落盘再按名字确认。
+            self.apply_code_if_dirty();
+            if self.doc.geometry(&name).is_some() {
                 if delete {
                     self.geometry_delete = Some(name);
                 } else {
@@ -2747,6 +2925,7 @@ impl Gmk3App {
                     Ok(doc) => {
                         self.doc = doc;
                         self.global_tab = None;
+                        self.reset_code_page();
                         self.geometry_rename = None;
                         self.geometry_delete = None;
                         self.mobile_page_tab = MobilePageTab::Charts;
@@ -3620,6 +3799,8 @@ impl Gmk3App {
 
                 // 5. 点击展开/再次点击收起逻辑
                 if resp.clicked() {
+                    // 关闭 / 切换 sheet 前，先把代码页的未应用修改落盘。
+                    self.apply_code_if_dirty();
                     if self.mobile_active_tab == Some(tab) {
                         self.mobile_active_tab = None;
                     } else {
@@ -4204,6 +4385,11 @@ impl eframe::App for Gmk3App {
         // 全局快捷键（Esc / Del / Shift+…）
         self.handle_shortcuts(ui.ctx());
 
+        // 代码页离开后清掉“可见”标记：下次进入时重新规范化文本。
+        if !self.code_page_visible() {
+            self.code_page.visible = false;
+        }
+
         // 网页端：把当前主题同步到浏览器状态栏颜色（原生端不适用）
         #[cfg(target_arch = "wasm32")]
         self.sync_web_theme_color(ui.ctx());
@@ -4373,6 +4559,24 @@ mod tests {
             });
             out.drop_without_applying_deltas();
             assert!(!flags.confirm && !flags.close && !flags.copy && !flags.paste);
+        }
+    }
+
+    #[test]
+    fn code_error_overlay_renders_headless() {
+        let diag = Diagnostic {
+            line: 3,
+            col: 2,
+            kind: DiagKind::UnknownMethod("d_zzz".to_owned()),
+        };
+        for lang in Lang::ALL {
+            let ctx = eframe::egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                eframe::egui::CentralPanel::default().show(ui, |ui| {
+                    super::draw_code_error_overlay(ui, std::slice::from_ref(&diag), lang);
+                });
+            });
+            out.drop_without_applying_deltas();
         }
     }
 

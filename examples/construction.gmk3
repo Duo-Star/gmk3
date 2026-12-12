@@ -1,7 +1,8 @@
 // gmk3 0.0.5
 // 圆锥曲线作图问题
+
 [document]
-active=作图_椭圆
+active=geometry1
 
 [geometry 做图_二次曲线中心]
 d1 : d_xy_f_f 4.225845956362974 5.41660153027624 # hidden
@@ -32,7 +33,7 @@ l6 : l_join_d_d d14 d15 # red // ^另一条直径
 d16 : d_meet_l_l l3 l6 # sun
 
 [views 做图_二次曲线中心]
-view mode=projective center=4.4760978511744876,2.5377849206383427 half_height=4.694043564545843 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=4.836681316948072,2.2963144066174097 half_height=4.694043564545843 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 作图_抛物线]
 // 作一抛物线，其轴为 l2，且与 l1 在 d5 处相切
@@ -76,3 +77,22 @@ c1 : c_conic5d_d_d_d_d_d d8 d7 d6 d4 d5 # sun
 
 [views 作图_椭圆]
 view mode=projective center=7.306689350799196,2.2264569423215015 half_height=5.508511102982093 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry geometry1]
+d1 : d_xy_f_f 4.228713967513954 5.137290413491428
+d2 : d_xy_f_f 2.3513527735878106 3.869738216511905
+d3 : d_xy_f_f 5.11697985306663 4.284400115720928
+c1 : c_ellip_f2p_d_d_d d1 d2 d3
+l1 : l_join_d_d d1 d2
+dd1 : dd_ins_c_l c1 l1
+d4 : d_dissocExcl_dd_d dd1 d1
+d5 : d_symm_d_d d2 d4
+c2 : c_circle_cp_d_d d1 d5
+d6 : d_xy_f_f 11.319494717640008 -3.2844174987393844
+d7 : d_xy_f_f 12.262488007145656 -3.4746832136424723
+l2 : l_join_d_d d6 d7
+l3 : l_perp_d_l d2 l2
+dd2 : dd_ins_c_l c2 l3
+
+[views geometry1]
+view mode=projective center=7.077920097285897,3.012116185781266 half_height=7.002689964453839 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
