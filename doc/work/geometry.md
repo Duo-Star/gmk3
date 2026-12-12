@@ -177,7 +177,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **93** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **94** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -189,6 +189,10 @@ view mode=compact ...
 内核用齐次矩阵 `H` 变换：点 `H x`、直线 `H⁻ᵀ l`、曲线 `H⁻ᵀ Q H⁻¹`；
 直线/曲线用伴随矩阵代替真逆，退化输入（中心在无穷远、轴为无穷远/零直线）
 自然传播成零或退化对象，不做回退。
+
+消骈 `d_dissocExcl_dd_d(骈点, 点)`：从骈点中排除离已知点较近的分点，
+输出较远的那个分点（等距时固定排除第一个）；内核实现见
+`pakoo_forest/geo/d_dot/dissoc.rs`。
 `MethodDef` 同时携带：
 
 - 规范名 `name`；

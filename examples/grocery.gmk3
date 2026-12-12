@@ -1,14 +1,11 @@
 // gmk3 0.0.5
 // 杂货铺
 
-[document]
-active=中点中点中点
-
 [geometry 中点中点中点]
-d1 : d_xy_f_f 3.529198545438637 6.24558099731803
-d2 : d_xy_f_f 1.3502266135479137 3.727775182574988
-d3 : d_xy_f_f 2.283084963629281 2.7484777878831554
-d4 : d_xy_f_f 6.8734553327141334 4.945148315280677
+d1 : d_xy_f_f 3.529198545438637 6.24558099731803 # red
+d2 : d_xy_f_f 1.3502266135479137 3.727775182574988 # red
+d3 : d_xy_f_f 2.283084963629281 2.7484777878831554 # red
+d4 : d_xy_f_f 6.8734553327141334 4.945148315280677 # red
 d5 : d_mid_d_d d1 d2
 d6 : d_mid_d_d d1 d4
 d7 : d_mid_d_d d3 d4
@@ -17,6 +14,33 @@ d9 : d_mid_d_d d5 d7 # sun
 d10 : d_mid_d_d d1 d3 # sun
 d11 : d_mid_d_d d2 d4 # sun
 l1 : l_join_d_d d10 d11 # sun
+l2 : l_join_d_d d1 d2
+l3 : l_join_d_d d2 d3
+l4 : l_join_d_d d3 d4
+l5 : l_join_d_d d4 d1
 
 [views 中点中点中点]
-view mode=projective center=5.123353163357959,3.84564141010836 half_height=4.000000234127054 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=4.463589606775964,4.158450842589616 half_height=3.1465116365015873 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+
+[geometry 四圆共线三点]
+d1 : d_xy_f_f 4.845143026118303 6.171880710870028 # red
+d2 : d_xy_f_f 3.28687221165941 4.966710655404657 # red
+d3 : d_xy_f_f 6.001089953500234 5.615166981973628 # red
+c1 : c_circle_3d_d_d_d d1 d2 d3 # red 1.3631489276885986
+d4 : d_param_c_f c1 23.418368988888986 # red
+d5 : d_mid_d_d d1 d2
+d6 : d_mid_d_d d1 d4
+d7 : d_mid_d_d d1 d3
+c2 : c_circle_cp_d_d d5 d1 # sky
+c3 : c_circle_cp_d_d d6 d1 # sky
+c4 : c_circle_cp_d_d d7 d1 # sky
+dd1 : dd_ins_c_c c3 c2 # hidden
+d8 : d_dissocExcl_dd_d dd1 d1 # sun
+dd2 : dd_ins_c_c c4 c2 # hidden
+d9 : d_dissocExcl_dd_d dd2 d1 # sun
+dd3 : dd_ins_c_c c3 c4 # hidden
+d10 : d_dissocExcl_dd_d dd3 d1 # sun
+l1 : l_join_d_d d10 d8 # sun
+
+[views 四圆共线三点]
+view mode=projective center=5.5469145693597515,4.670347065523003 half_height=2.475133598353278 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0

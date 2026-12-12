@@ -340,6 +340,7 @@ pub static DDOT: Layout = Layout {
             title: Text::ActGroupConstruct,
             cells: &[
                 big(m("d_center_dd", &[0]), ActIcon::Center),
+                big(m("d_dissocExcl_dd_d", &[0]), ActIcon::Point),
                 big(m("l_line_dd", &[0]), ActIcon::Line),
                 big(m("c_circle_dia_dd", &[0]), ActIcon::Diameter),
             ],

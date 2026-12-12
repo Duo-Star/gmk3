@@ -1,4 +1,4 @@
-// src/pakoo_forest/geo/d_dot.rs
+// src/pakoo_forest/geo/d_dot/d_dot.rs
 
 use crate::pakoo_forest::Conic;
 use crate::pakoo_forest::calc::Vec3C;

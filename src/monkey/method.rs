@@ -893,6 +893,16 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Ddot(Ddot::new(dot(args, 0), dot(args, 1)))),
     },
     MethodDef {
+        name: "d_dissocExcl_dd_d",
+        outs: &[KD],
+        ins: &[PRef(KDD), PRef(KD)],
+        alias_zh: "消骈",
+        alias_en: "Dissociate",
+        explain_zh: "[out 0] 是骈点 [in 0] 除了 [in 1] 的另外那个点",
+        explain_en: "[out 0] is the other point of DuDot [in 0] besides [in 1]",
+        eval: |args| one(GeoObject::Dot(ddot(args, 0).dissoc_excl(&dot(args, 1)))),
+    },
+    MethodDef {
         name: "dd_ins_c_l",
         outs: &[KDD],
         ins: &[PRef(KC), PRef(KL)],
@@ -1615,6 +1625,31 @@ mod tests {
 
         let meet = eval("dd_meet_x_l", &[ArgValue::Ref(&x), ArgValue::Ref(&lx)]);
         assert!(matches!(meet.as_slice(), [GeoObject::Ddot(_)]));
+    }
+
+    #[test]
+    fn dissoc_method_evals() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = Dot::from_affine_f64(0.0, 0.0);
+        let q = Dot::from_affine_f64(10.0, 0.0);
+        let dd = GeoObject::Ddot(Ddot::new(p, q));
+        let known = GeoObject::Dot(Dot::from_affine_f64(1.0, 0.0));
+        let out = eval(
+            "d_dissocExcl_dd_d",
+            &[ArgValue::Ref(&dd), ArgValue::Ref(&known)],
+        );
+        match &out[..] {
+            [GeoObject::Dot(d)] => {
+                let (x, _) = d.to_affine_f64().unwrap();
+                assert!((x - 10.0).abs() < 1e-9);
+            }
+            other => panic!("{other:?}"),
+        }
     }
 
     #[test]

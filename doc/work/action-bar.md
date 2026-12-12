@@ -120,6 +120,7 @@ struct Pending {
 | 线关于线对称 | `l_symm_l_l(Line, Line)` | `[0]`，再点线 | 不适用 |
 | 曲线关于点对称 | `c_symm_c_d(Conic, Dot)` | 不适用 | `[0]`，再点点 |
 | 曲线关于线对称 | `c_symm_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
+| 消骈 | `d_dissocExcl_dd_d(DuDot, Dot)` | 不适用（骈点上下文） | 不适用 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。
