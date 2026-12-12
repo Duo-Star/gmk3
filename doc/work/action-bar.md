@@ -121,6 +121,11 @@ struct Pending {
 | 曲线关于点对称 | `c_symm_c_d(Conic, Dot)` | 不适用 | `[0]`，再点点 |
 | 曲线关于线对称 | `c_symm_c_l(Conic, Line)` | 不适用 | `[0]`，再点线 |
 | 消骈 | `d_dissocExcl_dd_d(DuDot, Dot)` | 不适用（骈点上下文） | 不适用 |
+| 点与骈点中点对 | `dd_mid_d_dd(Dot, DuDot)` | `[0]`，再点骈点 | 不适用 |
+| 骈点各自垂线 | `x_perp_dd_l(DuDot, Line)` | 不适用 | 不适用（骈点上下文 `[0]`，再点线） |
+| 骈点各自平行线 | `x_par_dd_l(DuDot, Line)` | 不适用 | 不适用（骈点上下文 `[0]`，再点线） |
+| 直线的极点 | `d_polar_l_c(Line, Conic)` | `[0]`，再点曲线 | 不适用 |
+| 交叉直线的极点对 | `dd_polar_x_c(XLine, Conic)` | 不适用 | 不适用（交叉直线上下文 `[0]`，再点曲线） |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。

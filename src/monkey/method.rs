@@ -425,6 +425,16 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Line(conic(args, 1).polar(&dot(args, 0)))),
     },
     MethodDef {
+        name: "d_polar_l_c",
+        outs: &[KD],
+        ins: &[PRef(KL), PRef(KC)],
+        alias_zh: "直线的极点",
+        alias_en: "Pole of line",
+        explain_zh: "[out 0] 是直线 [in 0] 关于曲线 [in 1] 的极点",
+        explain_en: "[out 0] is the pole of line [in 0] with respect to conic [in 1]",
+        eval: |args| one(GeoObject::Dot(conic(args, 1).pole(&line(args, 0)))),
+    },
+    MethodDef {
         name: "l_line_dd",
         outs: &[KL],
         ins: &[PRef(KDD)],
@@ -903,6 +913,16 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Dot(ddot(args, 0).dissoc_excl(&dot(args, 1)))),
     },
     MethodDef {
+        name: "dd_mid_d_dd",
+        outs: &[KDD],
+        ins: &[PRef(KD), PRef(KDD)],
+        alias_zh: "点与骈点的中点对",
+        alias_en: "Midpoints with DuDot",
+        explain_zh: "[out 0] 是点 [in 0] 与骈点 [in 1] 两个分点各自的中点组成的骈点",
+        explain_en: "[out 0] is the DuDot of the midpoints of point [in 0] with each point of DuDot [in 1]",
+        eval: |args| one(GeoObject::Ddot(ddot(args, 1).mid_with(&dot(args, 0)))),
+    },
+    MethodDef {
         name: "dd_ins_c_l",
         outs: &[KDD],
         ins: &[PRef(KC), PRef(KL)],
@@ -1375,6 +1395,48 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the polar pair of DuDot [in 0] with respect to conic [in 1]",
         eval: |args| one(GeoObject::XLine(ddot(args, 0).polar(conic(args, 1)))),
     },
+    MethodDef {
+        name: "x_perp_dd_l",
+        outs: &[KXL],
+        ins: &[PRef(KDD), PRef(KL)],
+        alias_zh: "骈点各自垂线",
+        alias_en: "Perpendiculars through DuDot",
+        explain_zh: "[out 0] 是骈点 [in 0] 的两个分点分别作直线 [in 1] 的垂线组成的交叉直线",
+        explain_en: "[out 0] is the CrossLine of the perpendiculars to line [in 1] through the two points of DuDot [in 0]",
+        eval: |args| {
+            one(GeoObject::XLine(
+                ddot(args, 0).perpendicular_lines(&line(args, 1)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "x_par_dd_l",
+        outs: &[KXL],
+        ins: &[PRef(KDD), PRef(KL)],
+        alias_zh: "骈点各自平行线",
+        alias_en: "Parallels through DuDot",
+        explain_zh: "[out 0] 是骈点 [in 0] 的两个分点分别作直线 [in 1] 的平行线组成的交叉直线",
+        explain_en: "[out 0] is the CrossLine of the parallels to line [in 1] through the two points of DuDot [in 0]",
+        eval: |args| {
+            one(GeoObject::XLine(
+                ddot(args, 0).parallel_lines(&line(args, 1)),
+            ))
+        },
+    },
+    MethodDef {
+        name: "dd_polar_x_c",
+        outs: &[KDD],
+        ins: &[PRef(KXL), PRef(KC)],
+        alias_zh: "交叉直线的极点对",
+        alias_en: "Poles of CrossLine",
+        explain_zh: "[out 0] 是交叉直线 [in 0] 的两条直线分别关于曲线 [in 1] 的极点组成的骈点",
+        explain_en: "[out 0] is the DuDot of the poles of the two lines of CrossLine [in 0] with respect to conic [in 1]",
+        eval: |args| {
+            one(GeoObject::Ddot(
+                xline(args, 0).polar_points(conic(args, 1)),
+            ))
+        },
+    },
 ];
 
 #[cfg(test)]
@@ -1697,5 +1759,46 @@ mod tests {
             let out = eval(name, &[ArgValue::Ref(a), ArgValue::Ref(b)]);
             assert!(matches!(out.as_slice(), [GeoObject::Conic(_)]), "{name}");
         }
+    }
+
+    #[test]
+    fn composite_ddot_xline_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = GeoObject::Dot(Dot::from_affine_f64(0.0, 10.0));
+        let dd = GeoObject::Ddot(Ddot::new(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(10.0, 0.0),
+        ));
+        let axis = GeoObject::Line(Line::X_AXIS);
+        let circle = GeoObject::Conic(Conic::UNIT_CIRCLE);
+        let x = GeoObject::XLine(XLine::new(
+            Line::from_f64s(1.0, 0.0, -1.0),
+            Line::from_f64s(0.0, 1.0, -1.0),
+        ));
+
+        let out = eval("dd_mid_d_dd", &[ArgValue::Ref(&p), ArgValue::Ref(&dd)]);
+        assert!(matches!(out.as_slice(), [GeoObject::Ddot(_)]));
+
+        for name in ["x_perp_dd_l", "x_par_dd_l"] {
+            let out = eval(name, &[ArgValue::Ref(&dd), ArgValue::Ref(&axis)]);
+            assert!(matches!(out.as_slice(), [GeoObject::XLine(_)]), "{name}");
+        }
+
+        let out = eval(
+            "d_polar_l_c",
+            &[ArgValue::Ref(&axis), ArgValue::Ref(&circle)],
+        );
+        assert!(matches!(out.as_slice(), [GeoObject::Dot(_)]));
+
+        let out = eval(
+            "dd_polar_x_c",
+            &[ArgValue::Ref(&x), ArgValue::Ref(&circle)],
+        );
+        assert!(matches!(out.as_slice(), [GeoObject::Ddot(_)]));
     }
 }

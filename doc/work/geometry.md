@@ -177,7 +177,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **94** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **99** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -193,6 +193,13 @@ view mode=compact ...
 消骈 `d_dissocExcl_dd_d(骈点, 点)`：从骈点中排除离已知点较近的分点，
 输出较远的那个分点（等距时固定排除第一个）；内核实现见
 `pakoo_forest/geo/d_dot/dissoc.rs`。
+
+复生量构造：
+`dd_mid_d_dd(点, 骈点)`（点与骈点两分点各自的中点）、
+`x_perp_dd_l` / `x_par_dd_l(骈点, 直线)`（两分点分别作垂线 / 平行线，交于无穷远）、
+`d_polar_l_c(直线, 曲线)`（直线的极点 `Q⁻¹l ∝ adj(Q)l`）、
+`dd_polar_x_c(交叉直线, 曲线)`（两条直线的极点组成骈点）。
+内核实现分别在 `d_dot/d_dot.rs`、`conic/conic.rs`、`x_line.rs`。
 `MethodDef` 同时携带：
 
 - 规范名 `name`；

@@ -207,6 +207,16 @@ impl Conic {
         Line::from_cov3c(self.q.mul_vec(p.p).transpose())
     }
 
+    /// 直线 `l` 关于曲线的极点 `p = Q⁻¹·l ∝ adj(Q)·l`。
+    ///
+    /// 与 [`Conic::polar`] 互为对偶：非退化时 `polar(pole(l))` 与 `l` 射影等价。
+    /// 曲线退化时 `adj(Q)` 自然降秩，极点随之退化（零/不唯一），不做回退。
+    #[inline]
+    #[must_use]
+    pub fn pole(&self, l: &Line) -> Dot {
+        Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
+    }
+
     /// 过任意点 `p` 向二次曲线所作的两条切线 `[l₁, l₂]`（单位范数代表元）。
     ///
     /// 在 `ℂℙ²` 中恒定返回两条直线（无需分支）：

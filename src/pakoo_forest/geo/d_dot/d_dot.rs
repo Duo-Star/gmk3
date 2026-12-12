@@ -61,6 +61,33 @@ impl Ddot {
         self.p.mid(&self.q)
     }
 
+    /// 点 `p` 与本骈点两个分点各自的中点，组成新的骈点。
+    #[inline]
+    #[must_use]
+    pub fn mid_with(&self, p: &Dot) -> Ddot {
+        Ddot::new(p.mid(&self.p), p.mid(&self.q))
+    }
+
+    /// 两个分点分别作直线 `l` 的垂线，组成交叉直线（彼此平行，交于无穷远）。
+    #[inline]
+    #[must_use]
+    pub fn perpendicular_lines(&self, l: &Line) -> XLine {
+        XLine::new(
+            l.perpendicular_through(&self.p),
+            l.perpendicular_through(&self.q),
+        )
+    }
+
+    /// 两个分点分别作直线 `l` 的平行线，组成交叉直线（彼此平行，交于无穷远）。
+    #[inline]
+    #[must_use]
+    pub fn parallel_lines(&self, l: &Line) -> XLine {
+        XLine::new(
+            l.parallel_through(&self.p),
+            l.parallel_through(&self.q),
+        )
+    }
+
     /// 各自对曲线的极线组成交叉直线
     #[inline]
     pub fn polar(&self, c: Conic) -> XLine {
@@ -109,5 +136,51 @@ impl fmt::Display for Ddot {
 impl fmt::Debug for Ddot {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "Ddot:({} ~ {})", self.p, self.q)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dot_eq(a: Dot, b: Dot) -> bool {
+        let an = a.normalize().unwrap_or(a).p;
+        let bn = b.normalize().unwrap_or(b).p;
+        an.approx_eq(bn, 1e-9)
+    }
+
+    #[test]
+    fn mid_with_point_pair() {
+        let dd = Ddot::new(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(10.0, 0.0),
+        );
+        let m = dd.mid_with(&Dot::from_affine_f64(0.0, 10.0));
+        assert!(dot_eq(m.p(), Dot::from_affine_f64(0.0, 5.0)));
+        assert!(dot_eq(m.q(), Dot::from_affine_f64(5.0, 5.0)));
+    }
+
+    #[test]
+    fn perpendiculars_through_pair_meet_at_infinity() {
+        let dd = Ddot::new(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(10.0, 0.0),
+        );
+        let x = dd.perpendicular_lines(&Line::X_AXIS);
+        assert!(x.lm().approx_eq(&Line::from_f64s(1.0, 0.0, 0.0), 1e-9));
+        assert!(x.ln().approx_eq(&Line::from_f64s(1.0, 0.0, -10.0), 1e-9));
+        assert!(x.center().p.v[2].is_zero(), "平行线应相交于无穷远");
+    }
+
+    #[test]
+    fn parallels_through_pair_meet_at_infinity() {
+        let dd = Ddot::new(
+            Dot::from_affine_f64(0.0, 1.0),
+            Dot::from_affine_f64(0.0, 2.0),
+        );
+        let x = dd.parallel_lines(&Line::X_AXIS);
+        assert!(x.lm().approx_eq(&Line::from_f64s(0.0, 1.0, -1.0), 1e-9));
+        assert!(x.ln().approx_eq(&Line::from_f64s(0.0, 1.0, -2.0), 1e-9));
+        assert!(x.center().p.v[2].is_zero(), "平行线应相交于无穷远");
     }
 }

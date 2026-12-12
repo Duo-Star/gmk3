@@ -1,10 +1,7 @@
 // gmk3 0.0.5
 // 圆锥曲线作图问题
 
-[document]
-active=geometry1
-
-[geometry 做图_二次曲线中心]
+[geometry 作图_二次曲线中心]
 d1 : d_xy_f_f 4.225845956362974 5.41660153027624 # hidden
 d2 : d_xy_f_f 1.3006674294259908 3.795531577430666 # hidden
 d3 : d_xy_f_f 2.6925543513305494 3.001094928942621 # hidden
@@ -32,10 +29,10 @@ l6 : l_join_d_d d14 d15 # red // ^另一条直径
 // 中心：
 d16 : d_meet_l_l l3 l6 # sun
 
-[views 做图_二次曲线中心]
+[views 作图_二次曲线中心]
 view mode=projective center=4.836681316948072,2.2963144066174097 half_height=4.694043564545843 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
-[geometry 作图_抛物线]
+[geometry 相切作图_抛物线]
 // 作一抛物线，其轴为 l2，且与 l1 在 d5 处相切
 d1 : d_xy_f_f -1.175583824012838 5.741886289619003 # red
 d2 : d_xy_f_f 9.909846584633023 3.4164403665276124 # red
@@ -56,10 +53,11 @@ d11 : d_symm_d_d d9 d10
 c1 : c_conic5d_d_d_d_d_d d9 d6 d5 d8 d11 # sun
 dd1 : dd_rfoci_c c1 # sun
 
-[views 作图_抛物线]
-view mode=projective center=23.039032401276266,-8.060760446660494 half_height=19.812129859363058 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+[views 相切作图_抛物线]
+view mode=projective center=17.62114481001206,-5.429550689818689 half_height=19.812129859363058 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=9.143466362633301,-1.807910709490948 radius=12.259416797096208 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1 old_inf=1
 
-[geometry 作图_椭圆]
+[geometry 相切作图_椭圆]
 // 作一椭圆，中心为 d3 ，过 d4 ，且与 l1 切于d5
 d1 : d_xy_f_f 2.456228266977303 5.6440116856247196 # hidden
 d2 : d_xy_f_f 5.633870311110025 6.379242846742273 # hidden
@@ -75,24 +73,30 @@ l4 : l_par_d_l d7 l3
 d8 : d_meet_l_l l2 l4
 c1 : c_conic5d_d_d_d_d_d d8 d7 d6 d4 d5 # sun
 
-[views 作图_椭圆]
-view mode=projective center=7.306689350799196,2.2264569423215015 half_height=5.508511102982093 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+[views 相切作图_椭圆]
+view mode=projective center=4.903196083256066,4.140103764696498 half_height=5.508511102982093 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
-[geometry geometry1]
-d1 : d_xy_f_f 4.228713967513954 5.137290413491428
+[geometry 椭圆上对给定方向的近点与远点]
+/* 作图：椭圆上对给定方向的近点与远点
+作 c1 上距离 l2 最近点和最远点 */
+d1 : d_xy_f_f 4.547168315549804 4.472881211672675
 d2 : d_xy_f_f 2.3513527735878106 3.869738216511905
-d3 : d_xy_f_f 5.11697985306663 4.284400115720928
-c1 : c_ellip_f2p_d_d_d d1 d2 d3
+d3 : d_xy_f_f 5.1898435131448295 3.342590774087311
+c1 : c_ellip_f2p_d_d_d d1 d2 d3 # red
 l1 : l_join_d_d d1 d2
 dd1 : dd_ins_c_l c1 l1
 d4 : d_dissocExcl_dd_d dd1 d1
 d5 : d_symm_d_d d2 d4
-c2 : c_circle_cp_d_d d1 d5
-d6 : d_xy_f_f 11.319494717640008 -3.2844174987393844
-d7 : d_xy_f_f 12.262488007145656 -3.4746832136424723
-l2 : l_join_d_d d6 d7
+c2 : c_circle_cp_d_d d1 d5 # sun
+d6 : d_xy_f_f 10.275561191212532 -2.3810799726329486
+d7 : d_xy_f_f 11.12813105543567 -2.5758529125831906
+l2 : l_join_d_d d6 d7 # sky
 l3 : l_perp_d_l d2 l2
 dd2 : dd_ins_c_l c2 l3
+dd3 : dd_mid_d_dd d2 dd2
+x1 : x_perp_dd_l dd3 l3 # cyan
+dd4 : dd_polar_x_c x1 c1 # witch
 
-[views geometry1]
-view mode=projective center=7.077920097285897,3.012116185781266 half_height=7.002689964453839 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+[views 椭圆上对给定方向的近点与远点]
+view mode=projective center=7.2339477163944155,2.395798643338945 half_height=8.217732871474656 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=4.899915827724725,2.8023818200457145 radius=8.217732802655629 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1 old_inf=1

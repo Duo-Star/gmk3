@@ -15,6 +15,12 @@ mod tests {
         Complex::new(re, im)
     }
 
+    /// 射影相等的点（与整体缩放无关）。
+    fn dot_proj_eq(a: Dot, b: Dot) -> bool {
+        let cross = a.p.cross(b.p);
+        cross.norm() <= EPS * (1.0 + a.norm() * b.norm())
+    }
+
     // ---- 构造与访问 ----
 
     #[test]
@@ -707,5 +713,22 @@ mod tests {
         let tiny = Conic::UNIT_CIRCLE.scaled(c(1e-150, 0.0));
         assert!(huge.contains(&huge.point_at_f64(0.5, EPS), EPS));
         assert!(tiny.contains(&tiny.point_at_f64(0.5, EPS), EPS));
+    }
+
+    #[test]
+    fn pole_of_line() {
+        let unit = Conic::UNIT_CIRCLE;
+
+        // 单位圆 x = 1 的极点为切点 (1 : 0 : 1)
+        let p = unit.pole(&Line::from_f64s(1.0, 0.0, -1.0));
+        assert!(dot_proj_eq(p, Dot::from_affine_f64(1.0, 0.0)));
+
+        // 无穷远直线的极点是圆心 (0 : 0 : 1)
+        let c = unit.pole(&Line::INF);
+        assert!(dot_proj_eq(c, Dot::from_affine_f64(0.0, 0.0)));
+
+        // 极点与极线互为对偶
+        let l = unit.polar(&p);
+        assert!(l.approx_eq(&Line::from_f64s(1.0, 0.0, -1.0), EPS));
     }
 }

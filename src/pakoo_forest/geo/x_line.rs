@@ -67,6 +67,13 @@ impl XLine {
         Ddot::new(self.lm.meet(other), self.ln.meet(other))
     }
 
+    /// 两条成员直线分别关于曲线 `c` 的极点，组成骈点。
+    #[inline]
+    #[must_use]
+    pub fn polar_points(&self, c: Conic) -> Ddot {
+        Ddot::new(c.pole(&self.lm), c.pole(&self.ln))
+    }
+
     /// 提升为（至多秩 2 的）二次曲线：`Q = ½(lₘᵀ·lₙ + lₙᵀ·lₘ)`。
     #[inline]
     #[must_use]
@@ -116,5 +123,27 @@ impl fmt::Display for XLine {
 impl fmt::Debug for XLine {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "XLine:({} ~ {})", self.lm, self.ln)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dot_eq(a: Dot, b: Dot) -> bool {
+        let cross = a.p.cross(b.p);
+        cross.norm() <= 1e-9 * (1.0 + a.norm() * b.norm())
+    }
+
+    #[test]
+    fn polar_points_of_two_lines() {
+        // 单位圆：x=1 的极点 (1,0)，y=1 的极点 (0,1)
+        let x = XLine::new(
+            Line::from_f64s(1.0, 0.0, -1.0),
+            Line::from_f64s(0.0, 1.0, -1.0),
+        );
+        let poles = x.polar_points(Conic::UNIT_CIRCLE);
+        assert!(dot_eq(poles.p(), Dot::from_affine_f64(1.0, 0.0)));
+        assert!(dot_eq(poles.q(), Dot::from_affine_f64(0.0, 1.0)));
     }
 }

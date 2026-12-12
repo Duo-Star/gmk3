@@ -158,5 +158,5 @@ cargo check --target wasm32-unknown-unknown
 # Android：cargo build --target aarch64-linux-android（或 android/dev.sh build）
 ```
 
-当前基线（2026-12-12）：**335 个测试通过，0 warning**，桌面 / release /
+当前基线（2026-12-12）：**341 个测试通过，0 warning**，桌面 / release /
 wasm / aarch64-linux-android 均构建通过。

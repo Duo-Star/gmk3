@@ -179,6 +179,7 @@ pub static POINT: Layout = Layout {
             title: Text::ActGroupComposite,
             cells: &[
                 big(m("dd_pair_d_d", &[0]), ActIcon::PointPair1),
+                big(m("dd_mid_d_dd", &[0]), ActIcon::Midpoint),
                 big(m("qd_d4_d_d_d_d", &[0]), ActIcon::QuDotFromPairs),
                 Cell::Stack2([
                     small(m("x_d4_d_d_d_d", &[0]), ActIcon::CrossLinePair),
@@ -252,6 +253,7 @@ pub static LINE: Layout = Layout {
                     small(m("d_d_ins_l_c", &[0]), ActIcon::Intersection),
                     small(m("c_conic5l_l_l_l_l_l", &[0]), ActIcon::Tangent),
                 ]),
+                big(m("d_polar_l_c", &[0]), ActIcon::Polar),
             ],
         },
     ],
@@ -356,6 +358,10 @@ pub static DDOT: Layout = Layout {
                     small(m("qd_dd2_dd_dd", &[0]), ActIcon::QuDotFromPairs),
                     small(m("x_polar_dd_c", &[0]), ActIcon::Polar),
                 ]),
+                Cell::Stack2([
+                    small(m("x_perp_dd_l", &[0]), ActIcon::Perpendicular),
+                    small(m("x_par_dd_l", &[0]), ActIcon::Parallel),
+                ]),
             ],
         },
     ],
@@ -387,6 +393,7 @@ pub static XLINE: Layout = Layout {
         cells: &[
             big(m("d_center_x", &[0]), ActIcon::Center),
             big(m("c_asconic_x", &[0]), ActIcon::Dual),
+            big(m("dd_polar_x_c", &[0]), ActIcon::Polar),
             big(m("c_hyper_ad_x_d", &[0]), ActIcon::HyperFoci),
             Cell::Stack2([
                 small(m("dd_meet_x_l", &[0]), ActIcon::Intersection),
