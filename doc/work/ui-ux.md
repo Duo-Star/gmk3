@@ -104,6 +104,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 | `select` | `M3Select`：outline 触发器 + 自绘箭头 + 轻阴影弹层 |
 | `checkbox` | M3 复选框（自绘动画） |
 | `slider` | M3 滑块（基准点吸附 + 小珠） |
+| `tabbar` | M3 主标签栏（纯文字 + 滑动指示条，按内容宽度排布） |
 | `drag_value` | 紧凑数字拖拽输入 |
 | `code_editor` | DSL 编辑器（高亮缓存 + 等宽） |
 | `top_menu` | 顶栏文件/帮助小菜单 + 弹层样式 |
@@ -275,7 +276,9 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 ## 10.1 竖屏
 
 - 竖屏没有底部图表栏；底栏四栏目：对象 / 操作 / 属性 / 页面；
-- `页面` sheet 顶部子标签页：`图表 · 总览 · 代码 · AI`；
+- `页面` sheet 顶部子标签页：`图表 · 总览 · 代码 · AI`，使用 M3 主标签栏
+  （`components/tabbar`）：纯文字、按内容宽度排布（不铺满整行），
+  选中标签 `on-surface` + 底部 `primary` 指示条，指示条随切换滑动；
 - 图表子页按图表分组列出全部视图（切换 / 克隆 / 重命名 / 关闭 / 每图表
   新建平面/压缩视图 / 新建图表 / 图表右键重命名删除）；点视图切换并关 sheet；
 - 总览 / 代码 / AI 子页就地渲染在 sheet 内（画布仍在后面）；

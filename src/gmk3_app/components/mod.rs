@@ -10,6 +10,7 @@ pub mod colors;
 pub mod checkbox;
 pub mod drag_value;
 pub mod slider;
+pub mod tabbar;
 pub mod top_menu;
 pub mod value_field;
 

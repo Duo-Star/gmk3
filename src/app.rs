@@ -1931,28 +1931,30 @@ impl Gmk3App {
 
     /// 移动端「页面」sheet：顶部子标签页 + 各图表视图管理。
     fn draw_pages_panel(&mut self, ui: &mut egui::Ui) {
-        use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+        use crate::gmk3_app::components::tabbar;
 
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
-            for tab in [
-                MobilePageTab::Charts,
-                MobilePageTab::Overview,
-                MobilePageTab::Code,
-                MobilePageTab::Ai,
-            ] {
-                let label = mobile_page_tab_label(self.lang, tab);
-                let selected = self.mobile_page_tab == tab;
-                let style = if selected { ChipStyle::Filled } else { ChipStyle::Tonal };
-                if Chip::new(label).style(style).show(ui).clicked() {
-                    if self.mobile_page_tab != tab {
-                        self.apply_code_if_dirty();
-                        self.mobile_page_tab = tab;
-                    }
-                }
+        let tabs = [
+            MobilePageTab::Charts,
+            MobilePageTab::Overview,
+            MobilePageTab::Code,
+            MobilePageTab::Ai,
+        ];
+        let labels: Vec<&str> = tabs
+            .iter()
+            .map(|tab| mobile_page_tab_label(self.lang, *tab))
+            .collect();
+        let selected = tabs
+            .iter()
+            .position(|tab| *tab == self.mobile_page_tab)
+            .unwrap_or(0);
+        if let Some(idx) = tabbar::tab_bar(ui, "mobile_page_tabs", &labels, selected) {
+            let tab = tabs[idx];
+            if self.mobile_page_tab != tab {
+                self.apply_code_if_dirty();
+                self.mobile_page_tab = tab;
             }
-        });
+        }
         ui.separator();
 
         match self.mobile_page_tab {
