@@ -8,7 +8,7 @@
 | 直线 | Line | `Line` | 协变 3 维复向量 |
 | 圆锥曲线 | Conic | `Conic` | 3×3 复对称矩阵 |
 | 骈点 | **DuDot** | `Ddot` | 无序点对 `{p,q}` |
-| 四点形 | **QuDot** | `Qdot` | 完全四点形（四个点） |
+| 合点（四点形） | **QuDot** | `Qdot` | 完全四点形（四个点） |
 | 交叉直线 | **CrossLine** | `XLine` | 无序线对 `{l,m}` |
 | 骈叉线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
 

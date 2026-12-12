@@ -367,7 +367,7 @@ pub static DDOT: Layout = Layout {
     ],
 };
 
-/// 选中 QuDot（四点形）。
+/// 选中合点（QuDot）。
 pub static QDOT: Layout = Layout {
     groups: &[Group {
         title: Text::ActGroupConstruct,

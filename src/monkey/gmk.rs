@@ -1157,7 +1157,7 @@ mod tests {
             vec![Arg::Id(ObjectId(8)), Arg::Id(ObjectId(14))]
         );
 
-        // qp 四点形：dp1=14, dp2=15
+        // qp 合点：dp1=14, dp2=15
         assert_eq!(program.stmts()[15].method.def().name, "qd_dd2_dd_dd");
         assert_eq!(
             program.stmts()[15].args,

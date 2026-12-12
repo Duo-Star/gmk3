@@ -131,7 +131,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 - 图标由纯函数 `icon_plan(object)` 生成归一化图元，
   与相机/视角无关，可单测；
-- 支持实点、直线、圆/椭圆/抛物线/双曲线、骈点、四点形、交叉直线、
+- 支持实点、直线、圆/椭圆/抛物线/双曲线、骈点、合点、交叉直线、
   骈叉线；虚/退化对象用虚线占位 + `img` 角标；
 - 选中/构造参数：`ViewState` 的 `Highlighted` 给整条更强强调；
 - 筛选：`Dimmed` 降低 alpha（画布与列表使用不同 `KindMask`）；
@@ -195,7 +195,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 | `Enter` | 删除弹窗确认 |
 | `Esc` | 构造中取消；空闲清空选中；关闭示例/删除弹窗 |
 | `Shift+V` | 显示/隐藏 |
-| `Shift+D` | 可拖动（点/骈点/四点形） |
+| `Shift+D` | 可拖动（点/骈点/合点） |
 | `Shift+L` | 标签显示状态 |
 | `Shift+滚轮`（选中对象） | 调粗细 0.75–2.0 |
 | `Shift+滚轮`（选中画布） | 绕鼠标旋转画布（改 mat33） |

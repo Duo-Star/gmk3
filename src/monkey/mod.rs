@@ -162,7 +162,7 @@ pub(crate) fn clean_note_text(text: &str) -> Option<Box<str>> {
 ///
 /// 类型码（方法名 `输出码..._动词_参数码...` 使用）：
 /// `d` 点、`c` 圆锥曲线、`l` 直线、`x` 交叉直线、
-/// `dd` 骈点、`qd` 四点形、`dx` 一对交叉直线、`f` 实数字面量（参数）、
+/// `dd` 骈点、`qd` 合点、`dx` 一对交叉直线、`f` 实数字面量（参数）、
 /// `b` bool（预留）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum GeoKind {
@@ -1278,10 +1278,10 @@ mod tests {
             m.explain(l, Lang::En).unwrap(),
             "l is the polar of point a with respect to conic c"
         );
-        // 自由点无占位符
+        // 点无占位符
         let a = m.id_of("a").unwrap();
-        assert_eq!(m.explain(a, Lang::Zh).unwrap(), "a 是自由点");
-        assert_eq!(m.explain(a, Lang::En).unwrap(), "a is a free point");
+        assert_eq!(m.explain(a, Lang::Zh).unwrap(), "a 是点");
+        assert_eq!(m.explain(a, Lang::En).unwrap(), "a is a point");
     }
 
     #[test]

@@ -163,7 +163,7 @@ const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 /// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
 ///
 /// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
-/// 一对交叉直线 = 4 条直线、四点形 = 4 个点；
+/// 一对交叉直线 = 4 条直线、合点 = 4 个点；
 /// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
 /// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
@@ -249,7 +249,7 @@ pub(crate) fn draw_into(
                 }
             }
             GeoObject::Qdot(q) => {
-                // 四点形 = 四个点；选中时走选中点样式
+                // 合点 = 四个点；选中时走选中点样式
                 let ds = dot_style(style, dark, label, selected, dim);
                 let d1 = q.ddot_1();
                 let d2 = q.ddot_2();
@@ -321,7 +321,7 @@ pub(crate) fn collect_labels(
 // 命中检测：在投影后的 NDC 空间按像素各向异性计算距离（兼容 Mat33 视角变形）
 // ---------------------------------------------------------------------------
 
-/// 点的命中半径倍率：点/骈点/四点形的判定半径 = 视觉半径 × 该倍率，
+/// 点的命中半径倍率：点/骈点/合点的判定半径 = 视觉半径 × 该倍率，
 /// 保证落在直线/曲线上的点能被优先选中。
 pub(crate) const POINT_PICK_BOOST: f64 = 1.5;
 /// 点的最小可点半径下限（逻辑 pt，触屏友好；与视觉半径取较大者）。
@@ -343,7 +343,7 @@ fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
     }
 }
 
-/// 类型优先级：点类（含骈点/四点形的点）高于线类——点在线上时点优先被选中。
+/// 类型优先级：点类（含骈点/合点的点）高于线类——点在线上时点优先被选中。
 fn pick_priority(kind: crate::monkey::GeoKind) -> u8 {
     match kind {
         crate::monkey::GeoKind::Dot
@@ -964,7 +964,7 @@ mod tests {
         monkey.draw(&mut plotter, false, &view(None));
         assert_eq!(plotter.lines().0.len(), 2, "交叉直线绘制为两条直线");
 
-        // 四点形（椭圆顶点）→ 4 个点
+        // 合点（椭圆顶点）→ 4 个点
         let mut monkey2 = Monkey::from_dsl(
             "o: d_xy_f_f 0 0\np: d_xy_f_f 3 0\nq2: d_xy_f_f 0 1\nc: c_conic_cde_d_d_d o p q2\nqd: qd_vertices_c c\n",
         )
