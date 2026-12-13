@@ -265,8 +265,12 @@ impl StyleSpec {
             visible: true,
             label_visible: true,
             draggable: match kind {
-                GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot => Some(true),
-                GeoKind::Line | GeoKind::Conic | GeoKind::XLine | GeoKind::DXLine => None,
+                GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot | GeoKind::Tdot => Some(true),
+                GeoKind::Line
+                | GeoKind::Conic
+                | GeoKind::XLine
+                | GeoKind::DXLine
+                | GeoKind::TLine => None,
             },
         }
     }

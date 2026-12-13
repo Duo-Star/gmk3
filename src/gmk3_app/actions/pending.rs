@@ -357,6 +357,8 @@ fn select_hint(lang: Lang, kind: GeoKind) -> &'static str {
         GeoKind::Qdot => Text::ActSelectQuDot.text(lang),
         GeoKind::XLine => Text::ActSelectCrossLine.text(lang),
         GeoKind::DXLine => Text::ActSelectDuCrossLine.text(lang),
+        GeoKind::Tdot => Text::ActSelectTDot.text(lang),
+        GeoKind::TLine => Text::ActSelectTLine.text(lang),
     }
 }
 

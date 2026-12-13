@@ -8,8 +8,10 @@
 | 直线 | Line | `Line` | 协变 3 维复向量 |
 | 圆锥曲线 | Conic | `Conic` | 3×3 复对称矩阵 |
 | 骈点 | **DuDot** | `Ddot` | 无序点对 `{p,q}` |
+| 汆点 | **TriDot** | `Tdot` | 无序三点（三角形） |
 | 合点（四点形） | **QuDot** | `Qdot` | 完全四点形（四个点） |
 | 交叉直线 | **CrossLine** | `XLine` | 无序线对 `{l,m}` |
+| 汆线 | **TriLine** | `TLine` | 无序三线（三线形） |
 | 骈叉线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
 
 > 英文类型名是用户指定的固定译名；不要改成 "Pair/Quad" 之类。
@@ -61,6 +63,8 @@
 | `qd` | Qdot |
 | `x` | XLine |
 | `dx` | DXLine |
+| `td` | Tdot |
+| `tl` | TLine |
 | `f` | f64 字面量 |
 | `b` | bool（预留） |
 
@@ -96,6 +100,8 @@
 | Qdot | `q` | `q1` |
 | XLine | `x` | `x1` |
 | DXLine | `dx` | `dx1` |
+| Tdot | `td` | `td1` |
+| TLine | `tl` | `tl1` |
 
 取最小可用编号；删除后可复用；冲突自动跳过。
 

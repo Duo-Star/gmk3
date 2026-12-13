@@ -58,7 +58,7 @@ use crate::monkey::method::MethodId;
 #[cfg(debug_assertions)]
 use crate::monkey::method::ParamKind;
 use crate::monkey::solve::Solved;
-use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tdot, XLine};
 
 // ---------------------------------------------------------------------------
 // 语句与类型系统（语言的核心词汇）
@@ -162,8 +162,8 @@ pub(crate) fn clean_note_text(text: &str) -> Option<Box<str>> {
 ///
 /// 类型码（方法名 `输出码..._动词_参数码...` 使用）：
 /// `d` 点、`c` 圆锥曲线、`l` 直线、`x` 交叉直线、
-/// `dd` 骈点、`qd` 合点、`dx` 一对交叉直线、`f` 实数字面量（参数）、
-/// `b` bool（预留）。
+/// `dd` 骈点、`qd` 合点、`dx` 一对交叉直线、`td` 汆点、`tl` 汆线、
+/// `f` 实数字面量（参数）、`b` bool（预留）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum GeoKind {
     Dot,
@@ -173,10 +173,15 @@ pub enum GeoKind {
     Qdot,
     XLine,
     DXLine,
+    Tdot,
+    TLine,
 }
 
 impl GeoKind {
-    /// 类型在 [`view::KindMask`] 中的位下标（0..7）。
+    /// 类型数量（[`view::KindMask`] 的位宽）。
+    pub const COUNT: usize = 9;
+
+    /// 类型在 [`view::KindMask`] 中的位下标（0..9）。
     #[inline]
     pub const fn index(self) -> u8 {
         match self {
@@ -187,6 +192,8 @@ impl GeoKind {
             GeoKind::Qdot => 4,
             GeoKind::XLine => 5,
             GeoKind::DXLine => 6,
+            GeoKind::Tdot => 7,
+            GeoKind::TLine => 8,
         }
     }
 
@@ -200,6 +207,8 @@ impl GeoKind {
             GeoKind::Qdot => "q",
             GeoKind::XLine => "x",
             GeoKind::DXLine => "dx",
+            GeoKind::Tdot => "td",
+            GeoKind::TLine => "tl",
         }
     }
 
@@ -213,6 +222,8 @@ impl GeoKind {
             GeoKind::Qdot => "qd",
             GeoKind::XLine => "x",
             GeoKind::DXLine => "dx",
+            GeoKind::Tdot => "td",
+            GeoKind::TLine => "tl",
         }
     }
 
@@ -226,6 +237,8 @@ impl GeoKind {
             "qd" => Some(GeoKind::Qdot),
             "x" => Some(GeoKind::XLine),
             "dx" => Some(GeoKind::DXLine),
+            "td" => Some(GeoKind::Tdot),
+            "tl" => Some(GeoKind::TLine),
             _ => None,
         }
     }
@@ -241,6 +254,8 @@ pub enum GeoObject {
     Qdot(Qdot),
     XLine(XLine),
     DXLine(DXLine),
+    Tdot(Tdot),
+    TLine(TLine),
 }
 
 impl GeoObject {
@@ -254,6 +269,8 @@ impl GeoObject {
             GeoObject::Qdot(_) => GeoKind::Qdot,
             GeoObject::XLine(_) => GeoKind::XLine,
             GeoObject::DXLine(_) => GeoKind::DXLine,
+            GeoObject::Tdot(_) => GeoKind::Tdot,
+            GeoObject::TLine(_) => GeoKind::TLine,
         }
     }
 
@@ -271,6 +288,8 @@ impl GeoObject {
             }
             GeoObject::XLine(xl) => xl.is_zero(),
             GeoObject::DXLine(dxl) => dxl.xlm().is_zero() || dxl.xln().is_zero(),
+            GeoObject::Tdot(t) => t.is_zero(),
+            GeoObject::TLine(tl) => tl.is_zero(),
         }
     }
 
@@ -287,6 +306,8 @@ impl GeoObject {
             GeoObject::Qdot(q) => q.is_real(),
             GeoObject::XLine(xl) => xl.is_real(),
             GeoObject::DXLine(dxl) => dxl.is_real(),
+            GeoObject::Tdot(t) => t.is_real(),
+            GeoObject::TLine(tl) => tl.is_real(),
         }
     }
 }
@@ -1041,6 +1062,24 @@ mod tests {
     // ------------------------------------------------------------------
     // 删除
     // ------------------------------------------------------------------
+
+    #[test]
+    fn triangle_types_round_trip() {
+        let text = "a: d_xy_f_f 0 0\nb: d_xy_f_f 4 0\nc: d_xy_f_f 0 3\
+                    \nt: td_d_d_d a b c\
+                    \ns: tl_sides_td t\
+                    \nd1 d2 d3: d_d_d_td t\
+                    \nl1 l2 l3: l_l_l_tl s\n";
+        let m = program(text);
+        assert_eq!(m.len(), 11, "3 点 + 汆点 + 汆线 + 3 顶点 + 3 边");
+        let out = m.export_body();
+        let m2 = program(&out);
+        assert_eq!(m2.len(), m.len());
+        assert!(m2.id_of("t").is_some());
+        assert!(m2.id_of("s").is_some());
+        assert!(m2.id_of("d3").is_some());
+        assert!(m2.id_of("l3").is_some());
+    }
 
     #[test]
     fn remove_cascades_dependents() {

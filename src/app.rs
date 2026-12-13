@@ -2579,7 +2579,10 @@ impl Gmk3App {
             &mut s.label_visible,
             Text::ShowLabel.text(self.lang),
         );
-        if matches!(kind, GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot) {
+        if matches!(
+            kind,
+            GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot | GeoKind::Tdot
+        ) {
             let mut d = s.draggable.unwrap_or(true);
             crate::gmk3_app::components::checkbox::checkbox(
                 ui,
@@ -3721,7 +3724,7 @@ impl Gmk3App {
         if draggable
             && matches!(
                 self.doc.active_monkey().kind_of(id),
-                Some(GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot)
+                Some(GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot | GeoKind::Tdot)
             )
         {
             s.draggable = Some(!s.draggable.unwrap_or(true));

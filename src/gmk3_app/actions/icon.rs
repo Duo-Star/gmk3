@@ -41,6 +41,13 @@ pub enum ActIcon {
     ConjDiam,
     ConjCrossLine,
     QuDotFromPairs,
+    TriDot,
+    TriLine,
+    Centroid,
+    Circumcenter,
+    Orthocenter,
+    Incenter,
+    Circumcircle,
     DerivedLine,
     DerivedPair,
     Parallel,
@@ -239,6 +246,55 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             dot(0.5, -0.5, 0.14);
             dot(-0.5, 0.5, 0.14);
             dot(0.55, 0.45, 0.14);
+        }
+        ActIcon::TriDot => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            dot(-0.6, 0.55, 0.13);
+            dot(0.6, 0.55, 0.13);
+            dot(0.0, -0.62, 0.13);
+        }
+        ActIcon::TriLine => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+        }
+        ActIcon::Centroid => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            dashed(painter, p(-0.6, 0.55), p(0.3, -0.03), s);
+            dashed(painter, p(0.6, 0.55), p(0.0, 0.16), s);
+            dot(0.0, 0.16, 0.15);
+        }
+        ActIcon::Circumcenter => {
+            ring(0.0, 0.05, 0.72);
+            dot(-0.6, 0.55, 0.11);
+            dot(0.6, 0.55, 0.11);
+            dot(0.0, -0.62, 0.11);
+            dot(0.0, 0.05, 0.14);
+        }
+        ActIcon::Orthocenter => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            dashed(painter, p(0.0, -0.62), p(0.0, 0.55), s);
+            dashed(painter, p(-0.6, 0.55), p(0.3, -0.01), s);
+            dot(0.0, 0.17, 0.15);
+        }
+        ActIcon::Incenter => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            ring(0.0, 0.22, 0.31);
+            dot(0.0, 0.22, 0.13);
+        }
+        ActIcon::Circumcircle => {
+            ring(0.0, 0.05, 0.72);
+            dot(-0.6, 0.55, 0.13);
+            dot(0.6, 0.55, 0.13);
+            dot(0.0, -0.62, 0.13);
         }
         ActIcon::DerivedLine => {
             let a = p(-0.6, 0.55);

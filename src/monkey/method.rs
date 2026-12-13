@@ -30,7 +30,7 @@
 use crate::lang::Lang;
 use crate::monkey::{GeoKind, GeoObject};
 use crate::pakoo_forest::geo::symmetry;
-use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tdot, XLine};
 
 /// 求值期实参（已由解算器解析）。
 pub enum ArgValue<'a> {
@@ -181,8 +181,25 @@ fn dxline(args: &[ArgValue<'_>], i: usize) -> DXLine {
     }
 }
 
+#[inline]
+fn tdot(args: &[ArgValue<'_>], i: usize) -> Tdot {
+    match args[i] {
+        ArgValue::Ref(GeoObject::Tdot(x)) => *x,
+        _ => unreachable!("签名校验保证实参类型"),
+    }
+}
+
+#[inline]
+fn tline(args: &[ArgValue<'_>], i: usize) -> TLine {
+    match args[i] {
+        ArgValue::Ref(GeoObject::TLine(x)) => *x,
+        _ => unreachable!("签名校验保证实参类型"),
+    }
+}
+
 use GeoKind::{
-    Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ, XLine as KXL,
+    Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ, TLine as KTL,
+    Tdot as KTD, XLine as KXL,
 };
 use ParamKind::{Lit as PLit, Ref as PRef};
 
@@ -1212,6 +1229,135 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the DuCrossLine of QuDot [in 0]",
         eval: |args| one(GeoObject::DXLine(qdot(args, 0).dxl())),
     },
+    // ---- 汆点 / 汆线 ----
+    MethodDef {
+        name: "td_d_d_d",
+        outs: &[KTD],
+        ins: &[PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "汆点·三点",
+        alias_en: "TriDot from 3 points",
+        explain_zh: "[out 0] 是由点 [in 0]、[in 1]、[in 2] 组成的汆点",
+        explain_en: "[out 0] is the TriDot formed by points [in 0], [in 1] and [in 2]",
+        eval: |args| {
+            one(GeoObject::Tdot(Tdot::new(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+            )))
+        },
+    },
+    MethodDef {
+        name: "tl_l_l_l",
+        outs: &[KTL],
+        ins: &[PRef(KL), PRef(KL), PRef(KL)],
+        alias_zh: "汆线·三线",
+        alias_en: "TriLine from 3 lines",
+        explain_zh: "[out 0] 是由直线 [in 0]、[in 1]、[in 2] 组成的汆线",
+        explain_en: "[out 0] is the TriLine formed by lines [in 0], [in 1] and [in 2]",
+        eval: |args| {
+            one(GeoObject::TLine(TLine::new(
+                line(args, 0),
+                line(args, 1),
+                line(args, 2),
+            )))
+        },
+    },
+    MethodDef {
+        name: "d_d_d_td",
+        outs: &[KD, KD, KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·三顶点",
+        alias_en: "Vertices of TriDot",
+        explain_zh: "[out 0]、[out 1]、[out 2] 是汆点 [in 0] 的三个顶点",
+        explain_en: "[out 0], [out 1] and [out 2] are the vertices of TriDot [in 0]",
+        eval: |args| {
+            let [p, q, r] = tdot(args, 0).dots();
+            vec![GeoObject::Dot(p), GeoObject::Dot(q), GeoObject::Dot(r)]
+        },
+    },
+    MethodDef {
+        name: "l_l_l_tl",
+        outs: &[KL, KL, KL],
+        ins: &[PRef(KTL)],
+        alias_zh: "汆线·三边",
+        alias_en: "Sides of TriLine",
+        explain_zh: "[out 0]、[out 1]、[out 2] 是汆线 [in 0] 的三条边",
+        explain_en: "[out 0], [out 1] and [out 2] are the sides of TriLine [in 0]",
+        eval: |args| {
+            let [l, m, n] = tline(args, 0).lines();
+            vec![GeoObject::Line(l), GeoObject::Line(m), GeoObject::Line(n)]
+        },
+    },
+    MethodDef {
+        name: "tl_sides_td",
+        outs: &[KTL],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆线·三边",
+        alias_en: "Sides of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 三边组成的汆线",
+        explain_en: "[out 0] is the TriLine of sides of TriDot [in 0]",
+        eval: |args| one(GeoObject::TLine(tdot(args, 0).sides())),
+    },
+    MethodDef {
+        name: "td_vertices_tl",
+        outs: &[KTD],
+        ins: &[PRef(KTL)],
+        alias_zh: "汆点·三顶点",
+        alias_en: "Vertices of TriLine",
+        explain_zh: "[out 0] 是汆线 [in 0] 三顶点组成的汆点",
+        explain_en: "[out 0] is the TriDot of vertices of TriLine [in 0]",
+        eval: |args| one(GeoObject::Tdot(tline(args, 0).vertices())),
+    },
+    MethodDef {
+        name: "d_centroid_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·重心",
+        alias_en: "Centroid of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的重心",
+        explain_en: "[out 0] is the centroid of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).centroid())),
+    },
+    MethodDef {
+        name: "d_circumcenter_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·外心",
+        alias_en: "Circumcenter of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的外心",
+        explain_en: "[out 0] is the circumcenter of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).circumcenter())),
+    },
+    MethodDef {
+        name: "d_orthocenter_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·垂心",
+        alias_en: "Orthocenter of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的垂心",
+        explain_en: "[out 0] is the orthocenter of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).orthocenter())),
+    },
+    MethodDef {
+        name: "d_incenter_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·内心",
+        alias_en: "Incenter of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的内心",
+        explain_en: "[out 0] is the incenter of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).incenter())),
+    },
+    MethodDef {
+        name: "c_circumcircle_td",
+        outs: &[KC],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·外接圆",
+        alias_en: "Circumcircle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的外接圆",
+        explain_en: "[out 0] is the circumcircle of TriDot [in 0]",
+        eval: |args| one(GeoObject::Conic(tdot(args, 0).circumcircle())),
+    },
     // ---- 多输出示范：圆锥曲线与直线的两个交点作为两个点 ----
     MethodDef {
         name: "d_d_ins_c_l",
@@ -1687,6 +1833,80 @@ mod tests {
 
         let meet = eval("dd_meet_x_l", &[ArgValue::Ref(&x), ArgValue::Ref(&lx)]);
         assert!(matches!(meet.as_slice(), [GeoObject::Ddot(_)]));
+    }
+
+    #[test]
+    fn triangle_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let q = GeoObject::Dot(Dot::from_affine_f64(4.0, 0.0));
+        let r = GeoObject::Dot(Dot::from_affine_f64(0.0, 3.0));
+        let lx = GeoObject::Line(Line::X_AXIS);
+        let ly = GeoObject::Line(Line::Y_AXIS);
+        let l3 = GeoObject::Line(Line::from_f64s(1.0, 1.0, -1.0));
+
+        let td = eval(
+            "td_d_d_d",
+            &[
+                ArgValue::Ref(&p),
+                ArgValue::Ref(&q),
+                ArgValue::Ref(&r),
+            ],
+        );
+        let GeoObject::Tdot(td) = td[0] else {
+            panic!("期望汆点");
+        };
+
+        let tl = eval("tl_l_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&ly), ArgValue::Ref(&l3)]);
+        assert!(matches!(tl.as_slice(), [GeoObject::TLine(_)]));
+        let GeoObject::TLine(tl) = tl[0] else {
+            panic!("期望汆线");
+        };
+        assert!(tl.vertices().approx_eq(&Tdot::new(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(0.0, 1.0),
+            Dot::from_affine_f64(1.0, 0.0),
+        ), 1e-10));
+
+        let td_obj = GeoObject::Tdot(td);
+        let verts = eval("d_d_d_td", &[ArgValue::Ref(&td_obj)]);
+        assert_eq!(verts.len(), 3);
+        assert!(verts.iter().all(|o| matches!(o, GeoObject::Dot(_))));
+
+        let tl_obj = GeoObject::TLine(tl);
+        let sides = eval("l_l_l_tl", &[ArgValue::Ref(&tl_obj)]);
+        assert_eq!(sides.len(), 3);
+        assert!(sides.iter().all(|o| matches!(o, GeoObject::Line(_))));
+
+        assert!(matches!(
+            eval("tl_sides_td", &[ArgValue::Ref(&td_obj)]).as_slice(),
+            [GeoObject::TLine(_)]
+        ));
+        assert!(matches!(
+            eval("td_vertices_tl", &[ArgValue::Ref(&tl_obj)]).as_slice(),
+            [GeoObject::Tdot(_)]
+        ));
+
+        let center = |name: &str| match eval(name, &[ArgValue::Ref(&td_obj)])[0] {
+            GeoObject::Dot(d) => d.to_affine_f64().expect("有限点"),
+            ref other => panic!("{other:?}"),
+        };
+        let (x, y) = center("d_centroid_td");
+        assert!((x - 4.0 / 3.0).abs() < 1e-9 && (y - 1.0).abs() < 1e-9);
+        let (x, y) = center("d_circumcenter_td");
+        assert!((x - 2.0).abs() < 1e-9 && (y - 1.5).abs() < 1e-9);
+        let (x, y) = center("d_orthocenter_td");
+        assert!(x.abs() < 1e-9 && y.abs() < 1e-9);
+        let (x, y) = center("d_incenter_td");
+        assert!((x - 1.0).abs() < 1e-9 && (y - 1.0).abs() < 1e-9);
+
+        let c = eval("c_circumcircle_td", &[ArgValue::Ref(&td_obj)]);
+        assert!(matches!(c.as_slice(), [GeoObject::Conic(_)]));
     }
 
     #[test]

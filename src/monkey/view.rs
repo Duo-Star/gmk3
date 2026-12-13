@@ -12,19 +12,19 @@
 
 use crate::monkey::{GeoKind, ObjectId};
 
-/// 几何类型位掩码。7 种类型只用一个字节。
+/// 几何类型位掩码。9 种类型用 16 位。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub struct KindMask(u8);
+pub struct KindMask(u16);
 
 impl KindMask {
     /// 空集。
     pub const NONE: Self = Self(0);
     /// 全部类型。
-    pub const ALL: Self = Self(0b0111_1111);
+    pub const ALL: Self = Self((1u16 << GeoKind::COUNT) - 1);
 
     /// 单一类型。
     pub const fn of(kind: GeoKind) -> Self {
-        Self(1 << kind.index())
+        Self(1u16 << kind.index())
     }
 
     /// 并集。
@@ -34,12 +34,12 @@ impl KindMask {
 
     /// 是否包含某类型。
     pub const fn contains(self, kind: GeoKind) -> bool {
-        self.0 & (1 << kind.index()) != 0
+        self.0 & (1u16 << kind.index()) != 0
     }
 
     /// 加入一种类型。
     pub fn insert(&mut self, kind: GeoKind) {
-        self.0 |= 1 << kind.index();
+        self.0 |= 1u16 << kind.index();
     }
 
     /// 是否为空集。
@@ -102,6 +102,8 @@ mod tests {
         assert!(!mask.contains(GeoKind::Conic));
         assert!(!mask.is_empty());
         assert!(KindMask::ALL.contains(GeoKind::DXLine));
+        assert!(KindMask::ALL.contains(GeoKind::Tdot));
+        assert!(KindMask::ALL.contains(GeoKind::TLine));
         assert!(KindMask::NONE.is_empty());
         assert!(!KindMask::NONE.contains(GeoKind::Dot));
     }

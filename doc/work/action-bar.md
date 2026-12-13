@@ -60,7 +60,7 @@ pub enum LiteralFill {
 layout::for_selected(monkey.kind_of(selected)) // None = CANVAS
 ```
 
-上下文：`Canvas` + 7 种 `GeoKind`。手机忽略 `Cell` 差异，按分组拍平。
+上下文：`Canvas` + 9 种 `GeoKind`。手机忽略 `Cell` 差异，按分组拍平。
 
 ## 4. 状态机
 
@@ -126,6 +126,13 @@ struct Pending {
 | 骈点各自平行线 | `x_par_dd_l(DuDot, Line)` | 不适用 | 不适用（骈点上下文 `[0]`，再点线） |
 | 直线的极点 | `d_polar_l_c(Line, Conic)` | `[0]`，再点曲线 | 不适用 |
 | 交叉直线的极点对 | `dd_polar_x_c(XLine, Conic)` | 不适用 | 不适用（交叉直线上下文 `[0]`，再点曲线） |
+| 汆点·三点 | `td_d_d_d(Dot, Dot, Dot)` | `[0]`，再点两个点 | 不适用 |
+| 汆线·三线 | `tl_l_l_l(Line, Line, Line)` | `[0]`，再点两条线 | 不适用 |
+| 汆线的三边 | `tl_sides_td(TriDot)` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 汆点的三顶点 | `td_vertices_tl(TriLine)` | 不适用 | 不适用（汆线上下文 `[0]`） |
+| 汆点三顶点拆出 | `d_d_d_td(TriDot)` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 汆线三边拆出 | `l_l_l_tl(TriLine)` | 不适用 | 不适用（汆线上下文 `[0]`） |
+| 汆点四心/外接圆 | `d_centroid_td` 等 / `c_circumcircle_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。

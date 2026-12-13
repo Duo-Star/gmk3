@@ -163,7 +163,7 @@ const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 /// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
 ///
 /// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
-/// 一对交叉直线 = 4 条直线、合点 = 4 个点；
+/// 一对交叉直线 = 4 条直线、汆点 = 3 个点、汆线 = 3 条直线、合点 = 4 个点；
 /// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
 /// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
@@ -257,6 +257,29 @@ pub(crate) fn draw_into(
                     plotter.draw_dot_with(p, ds.clone());
                 }
             }
+            GeoObject::Tdot(t) => {
+                // 汆点 = 三个顶点
+                let ds = dot_style(style, dark, label, selected, dim);
+                for p in t.dots() {
+                    plotter.draw_dot_with(p, ds.clone());
+                }
+            }
+            GeoObject::TLine(tl) => {
+                // 汆线 = 三条直线；选中时先光晕再本体
+                let lines = tl.lines();
+                if selected {
+                    let mut halo = line_style(style, dark, label.clone(), false, false);
+                    halo.color = style.color.halo(dark);
+                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                    for l in lines {
+                        plotter.draw_line_with(l, halo.clone());
+                    }
+                }
+                let ls = line_style(style, dark, label, selected, dim);
+                for l in lines {
+                    plotter.draw_line_with(l, ls.clone());
+                }
+            }
         }
     }
 }
@@ -321,7 +344,7 @@ pub(crate) fn collect_labels(
 // 命中检测：在投影后的 NDC 空间按像素各向异性计算距离（兼容 Mat33 视角变形）
 // ---------------------------------------------------------------------------
 
-/// 点的命中半径倍率：点/骈点/合点的判定半径 = 视觉半径 × 该倍率，
+/// 点的命中半径倍率：点/骈点/汆点/合点的判定半径 = 视觉半径 × 该倍率，
 /// 保证落在直线/曲线上的点能被优先选中。
 pub(crate) const POINT_PICK_BOOST: f64 = 1.5;
 /// 点的最小可点半径下限（逻辑 pt，触屏友好；与视觉半径取较大者）。
@@ -335,7 +358,8 @@ fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
     match kind {
         crate::monkey::GeoKind::Dot
         | crate::monkey::GeoKind::Ddot
-        | crate::monkey::GeoKind::Qdot => {
+        | crate::monkey::GeoKind::Qdot
+        | crate::monkey::GeoKind::Tdot => {
             let r = f64::from(DOT_BASE_RADIUS_PX * style.width).max(MIN_TAP_RADIUS_PT);
             r * POINT_PICK_BOOST
         }
@@ -343,12 +367,13 @@ fn hit_radius(kind: crate::monkey::GeoKind, style: &StyleSpec) -> f64 {
     }
 }
 
-/// 类型优先级：点类（含骈点/合点的点）高于线类——点在线上时点优先被选中。
+/// 类型优先级：点类（含骈点/汆点/合点的点）高于线类——点在线上时点优先被选中。
 fn pick_priority(kind: crate::monkey::GeoKind) -> u8 {
     match kind {
         crate::monkey::GeoKind::Dot
         | crate::monkey::GeoKind::Ddot
-        | crate::monkey::GeoKind::Qdot => 0,
+        | crate::monkey::GeoKind::Qdot
+        | crate::monkey::GeoKind::Tdot => 0,
         _ => 1,
     }
 }
@@ -520,6 +545,23 @@ fn dist_to_object_compact(
             }
             d
         }
+        GeoObject::Tdot(t) => {
+            let mut d = None;
+            for p in t.dots() {
+                d = min_opt(d, dist_to_dot_compact(&p, cam, aspect, w, h_px, pos));
+            }
+            d
+        }
+        GeoObject::TLine(tl) => {
+            let mut d = None;
+            for l in tl.lines() {
+                d = min_opt(
+                    d,
+                    dist_to_line_compact(l.to_3f64(), cam, aspect, w, h_px, pos),
+                );
+            }
+            d
+        }
     }
 }
 
@@ -613,6 +655,20 @@ fn dist_to_object(
             let mut d = None;
             for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
                 d = min_opt(d, dist_to_dot(&p, h, w, h_px, pos));
+            }
+            d
+        }
+        GeoObject::Tdot(t) => {
+            let mut d = None;
+            for p in t.dots() {
+                d = min_opt(d, dist_to_dot(&p, h, w, h_px, pos));
+            }
+            d
+        }
+        GeoObject::TLine(tl) => {
+            let mut d = None;
+            for l in tl.lines() {
+                d = min_opt(d, dist_to_line(h_inv.mul_cov(l.to_3f64()), w, h_px, pos));
             }
             d
         }
@@ -850,6 +906,8 @@ mod tests {
                 GeoObject::XLine(_) => exp_lines += 2,
                 GeoObject::DXLine(_) => exp_lines += 4,
                 GeoObject::Qdot(_) => exp_dots += 4,
+                GeoObject::Tdot(_) => exp_dots += 3,
+                GeoObject::TLine(_) => exp_lines += 3,
             }
         }
         let mut plotter = Plotter::new();
@@ -1065,6 +1123,40 @@ mod tests {
     fn ndc_of(x: f64, y: f64) -> [f64; 2] {
         let aspect = 800.0 / 600.0;
         [x / (4.0 * aspect), y / 4.0]
+    }
+
+    #[test]
+    fn triangle_types_draw_component_primitives() {
+        let mut m = Monkey::from_dsl(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 4 0\nc: d_xy_f_f 0 3\
+             \nt: td_d_d_d a b c\ns: tl_sides_td t\no: d_centroid_td t\ncc: c_circumcircle_td t\n",
+        )
+        .expect("解析成功");
+        m.solve();
+        let mut plotter = Plotter::new();
+        m.draw(&mut plotter, false, &view(None));
+        // a/b/c + 汆点三顶点 + 重心
+        assert_eq!(plotter.dots().0.len(), 7);
+        // 汆线三边
+        assert_eq!(plotter.lines().0.len(), 3);
+        // 外接圆
+        assert_eq!(plotter.conics().0.len(), 1);
+    }
+
+    #[test]
+    fn pick_hits_triangle_vertex_with_point_priority() {
+        // 三条线的交点 (2,2) 不在任何输入点上；汆点应优先于两条直线被选中。
+        let mut m = Monkey::from_dsl(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 1 1\nc: d_xy_f_f 2 0\nd: d_xy_f_f 2 1\
+             \ne: d_xy_f_f 0 3\nf: d_xy_f_f 1 3\
+             \nl1: l_join_d_d a b\nl2: l_join_d_d c d\nl3: l_join_d_d e f\
+             \ntl: tl_l_l_l l1 l2 l3\ntd: td_vertices_tl tl\n",
+        )
+        .expect("解析成功");
+        m.solve();
+        let plotter = Plotter::new();
+        let id = m.id_of("td").unwrap();
+        assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(2.0, 2.0)), Some(id));
     }
 
     #[test]

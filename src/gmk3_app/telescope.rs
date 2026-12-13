@@ -20,7 +20,7 @@ use crate::i18n::{self, Text};
 use crate::lang::Lang;
 use crate::monkey::theme::Palette;
 use crate::monkey::{GeoKind, GeoObject};
-use crate::pakoo_forest::geo::{Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, XLine};
+use crate::pakoo_forest::geo::{Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, TLine, Tdot, XLine};
 use eframe::egui;
 use egui::{
     Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
@@ -103,6 +103,8 @@ pub fn icon_plan(object: &GeoObject) -> IconPlan {
         GeoObject::Qdot(qd) => qdot_plan(qd),
         GeoObject::XLine(xl) => xline_plan(xl),
         GeoObject::DXLine(dxl) => dxline_plan(dxl),
+        GeoObject::Tdot(t) => tdot_plan(t),
+        GeoObject::TLine(tl) => tline_plan(tl),
     }
 }
 
@@ -587,6 +589,54 @@ fn qdot_plan(qd: &Qdot) -> IconPlan {
     IconPlan { prims, faded: false }
 }
 
+/// 汆点：三个顶点。图标用固定比例三角形，避免退化三角形在 22pt 内不可辨。
+fn tdot_plan(t: &Tdot) -> IconPlan {
+    if t.is_zero() || !t.is_real() {
+        return faded_placeholder();
+    }
+    IconPlan {
+        prims: vec![
+            Prim::Dot {
+                c: [0.0, -0.62],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [-0.62, 0.5],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [0.62, 0.5],
+                r: 0.16,
+            },
+        ],
+        faded: false,
+    }
+}
+
+/// 汆线：三条边。图标用固定比例三角形。
+fn tline_plan(tl: &TLine) -> IconPlan {
+    if tl.is_zero() || !tl.is_real() {
+        return faded_placeholder();
+    }
+    IconPlan {
+        prims: vec![
+            Prim::Seg {
+                a: [0.0, -0.62],
+                b: [-0.62, 0.5],
+            },
+            Prim::Seg {
+                a: [-0.62, 0.5],
+                b: [0.62, 0.5],
+            },
+            Prim::Seg {
+                a: [0.62, 0.5],
+                b: [0.0, -0.62],
+            },
+        ],
+        faded: false,
+    }
+}
+
 /// 无向直线的代表角：方向归入 `[0, π)`。
 fn half_angle(d: [f32; 2]) -> f32 {
     let mut a = d[1].atan2(d[0]);
@@ -1001,6 +1051,22 @@ mod tests {
             (
                 GeoObject::Qdot(Qdot::new(p, q, Dot::from_affine_f64(4.0, 2.0), Dot::from_affine_f64(0.0, 0.0))),
                 GeoKind::Qdot,
+            ),
+            (
+                GeoObject::Tdot(Tdot::new(
+                    Dot::from_affine_f64(0.0, 0.0),
+                    Dot::from_affine_f64(1.0, 0.0),
+                    Dot::from_affine_f64(0.0, 1.0),
+                )),
+                GeoKind::Tdot,
+            ),
+            (
+                GeoObject::TLine(TLine::new(
+                    Line::X_AXIS,
+                    Line::Y_AXIS,
+                    Line::from_f64s(1.0, 1.0, -1.0),
+                )),
+                GeoKind::TLine,
             ),
         ];
         for (obj, kind) in cases {

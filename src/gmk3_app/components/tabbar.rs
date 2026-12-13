@@ -25,7 +25,7 @@ const MIN_PAD_X: f32 = 8.0;
 /// 标签之间的间距。
 const GAP: f32 = 0.0;
 /// 空间不足时的最小标签间距。
-const MIN_GAP: f32 = 1.0;
+const MIN_GAP: f32 = 0.0;
 /// 底部指示条高度（M3 3dp）。
 const INDICATOR_H: f32 = 3.0;
 /// 指示条顶部圆角。

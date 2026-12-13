@@ -38,7 +38,7 @@ src/
 ├── monkey/
 │   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt/StmtNotes、增删改查
 │   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
-│   ├── method.rs           99 个方法注册表 + 双语别名/解释 + eval
+│   ├── method.rs           110 个方法注册表 + 双语别名/解释 + eval
 │   ├── solve.rs            单遍解算、draw_into、pick、labels
 │   ├── theme.rs            Palette、Shape、StyleSpec、属性 token
 │   └── view.rs             KindMask、ViewState、Emphasis（纯表现态）
@@ -58,7 +58,7 @@ src/
 │
 └── pakoo_forest/
     ├── calc/               Vec3C / Mat3C / Cov3C / Complex
-    └── geo/                Dot / Line / Conic / Ddot / Qdot / XLine / DXLine
+    └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / DXLine
 ```
 
 依赖方向（简化）：
@@ -107,7 +107,8 @@ Monkey::draw_into(plotter, dark, &ViewState)
   └─ solve::draw_into
        ├─ 跳过零对象 / 非实对象 / 不可见
        ├─ ViewState::emphasis(id, kind) -> Highlighted / Normal / Dimmed
-       ├─ 复合类型展开为图元（XLine=2 线，DXLine=4 线，Qdot=4 点）
+       ├─ 复合类型展开为图元（Ddot=2 点，XLine=2 线，Tdot=3 点，
+       │  TLine=3 线，Qdot=4 点，DXLine=4 线）
        └─ Plotter 的 Dot/Line/Conic 样式缓冲
             └─ canvas::renderer 上传 wgpu 并 GPU 绘制
 ```
@@ -191,11 +192,11 @@ Monkey::pick / pick_filtered
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
 | `Stmt` | `monkey/mod.rs` | 一条构造语句（方法、实参、样式、输出序号、trivia） |
 | `StmtNotes` | `monkey/mod.rs` | 组首的 above/inline 注释；`Monkey::tail_note` 存文档尾注释 |
-| `GeoKind` | `monkey/mod.rs` | 7 种类型：Dot/Line/Conic/Ddot/Qdot/XLine/DXLine |
+| `GeoKind` | `monkey/mod.rs` | 9 种类型：Dot/Line/Conic/Ddot/Qdot/XLine/DXLine/Tdot/TLine |
 | `GeoObject` | `monkey/mod.rs` | 解算后的实际对象（含复数坐标） |
 | `MethodDef` | `monkey/method.rs` | 规范名、签名、双语别名/解释、`eval` |
 | `StyleSpec` | `monkey/theme.rs` | 可序列化绘图属性（色/粗细/线型/可见/标签/可拖动） |
-| `KindMask` | `monkey/view.rs` | 7 位类型集合，u8 |
+| `KindMask` | `monkey/view.rs` | 9 位类型集合，u16 |
 | `ViewState` | `monkey/view.rs` | 选中 + 构造高亮 + 画布筛选 |
 | `Emphasis` | `monkey/view.rs` | Highlighted / Normal / Dimmed |
 | `Theme` | `gmk3_app/theme.rs` | 四主题唯一事实源 |

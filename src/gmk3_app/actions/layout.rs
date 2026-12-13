@@ -181,6 +181,7 @@ pub static POINT: Layout = Layout {
                 big(m("dd_pair_d_d", &[0]), ActIcon::PointPair1),
                 big(m("dd_mid_d_dd", &[0]), ActIcon::Midpoint),
                 big(m("qd_d4_d_d_d_d", &[0]), ActIcon::QuDotFromPairs),
+                big(m("td_d_d_d", &[0]), ActIcon::TriDot),
                 Cell::Stack2([
                     small(m("x_d4_d_d_d_d", &[0]), ActIcon::CrossLinePair),
                     small(m("x_center_d_dd", &[0]), ActIcon::CrossLinePair),
@@ -236,7 +237,10 @@ pub static LINE: Layout = Layout {
         },
         Group {
             title: Text::ActGroupComposite,
-            cells: &[big(m("x_pair_l_l", &[0]), ActIcon::CrossLinePair)],
+            cells: &[
+                big(m("x_pair_l_l", &[0]), ActIcon::CrossLinePair),
+                big(m("tl_l_l_l", &[0]), ActIcon::TriLine),
+            ],
         },
         Group {
             title: Text::ActGroupCurve,
@@ -414,6 +418,44 @@ pub static DXLINE: Layout = Layout {
     }],
 };
 
+/// 选中 TriDot（汆点）。
+pub static TDOT: Layout = Layout {
+    groups: &[
+        Group {
+            title: Text::ActGroupCenter,
+            cells: &[
+                Cell::Stack2([
+                    small(m("d_centroid_td", &[0]), ActIcon::Centroid),
+                    small(m("d_circumcenter_td", &[0]), ActIcon::Circumcenter),
+                ]),
+                Cell::Stack2([
+                    small(m("d_orthocenter_td", &[0]), ActIcon::Orthocenter),
+                    small(m("d_incenter_td", &[0]), ActIcon::Incenter),
+                ]),
+                big(m("c_circumcircle_td", &[0]), ActIcon::Circumcircle),
+            ],
+        },
+        Group {
+            title: Text::ActGroupComposite,
+            cells: &[
+                big(m("tl_sides_td", &[0]), ActIcon::TriLine),
+                big(m("d_d_d_td", &[0]), ActIcon::TriDot),
+            ],
+        },
+    ],
+};
+
+/// 选中 TriLine（汆线）。
+pub static TLINE: Layout = Layout {
+    groups: &[Group {
+        title: Text::ActGroupComposite,
+        cells: &[
+            big(m("td_vertices_tl", &[0]), ActIcon::TriDot),
+            big(m("l_l_l_tl", &[0]), ActIcon::TriLine),
+        ],
+    }],
+};
+
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (None, &CANVAS),
@@ -424,6 +466,8 @@ pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (Some(GeoKind::Qdot), &QDOT),
     (Some(GeoKind::XLine), &XLINE),
     (Some(GeoKind::DXLine), &DXLINE),
+    (Some(GeoKind::Tdot), &TDOT),
+    (Some(GeoKind::TLine), &TLINE),
 ];
 
 /// 由选中对象类型取布局。
@@ -556,6 +600,8 @@ mod tests {
             GeoKind::Qdot,
             GeoKind::XLine,
             GeoKind::DXLine,
+            GeoKind::Tdot,
+            GeoKind::TLine,
         ] {
             let _ = for_selected(Some(kind));
         }
