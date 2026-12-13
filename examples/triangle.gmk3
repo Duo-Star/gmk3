@@ -1,9 +1,6 @@
 // gmk3 0.0.5
 // 三角形
 
-[document]
-active=九点圆
-
 [geometry 内切圆和旁切圆]
 d1 : d_xy_f_f 5.805142959713835 6.592025243249691
 d2 : d_xy_f_f 5.047194164166447 5.779558605969299
@@ -18,10 +15,10 @@ td3 : td_extouch_td td1 # sun hollow
 td4 : td_intouch_td td1 # sky hollow
 
 [views 内切圆和旁切圆]
-view mode=projective center=7.615191960290115,5.377238350498355 half_height=3.6924654546542035 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=6.647876577015257,6.381288792254312 half_height=3.6924654546542035 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 view mode=compact center=5.395551419167511,6.317045170514147 radius=2.47513361236858 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
 
-[geometry 四心和欧拉线]
+[geometry 六心和欧拉线]
 d1 : d_xy_f_f 2.520386752773494 4.464883488137275
 d2 : d_xy_f_f 5.068021672131298 5.001258718065766
 d3 : d_xy_f_f 5.550602156662829 3.936962288338691
@@ -32,9 +29,11 @@ d6 : d_orthocenter_td td1
 d7 : d_incenter_td td1
 l1 : l_euler_td td1 # sun
 tl1 : tl_sides_td td1 # red
+d8 : d_gergonne_td td1
+d9 : d_nagel_td td1
 
-[views 四心和欧拉线]
-view mode=projective center=6.873145588415982,2.9298920030981623 half_height=3.6924653734417006 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+[views 六心和欧拉线]
+view mode=projective center=6.143003276370658,4.91327082736214 half_height=3.6924653734417006 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 
 [geometry 科斯尼塔点]
 // 科斯尼塔点
@@ -81,4 +80,4 @@ d13 : d_mid_d_d d2 d3 # sun
 c1 : c_circle_3d_d_d_d d6 d5 d7 # sun
 
 [views 九点圆]
-view mode=projective center=5.941181616637851,3.065207140313955 half_height=4.694043457107707 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=4.322501691622985,2.9518339219574465 half_height=4.694043457107707 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

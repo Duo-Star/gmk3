@@ -56,6 +56,8 @@ pub enum ActIcon {
     Excircles,
     Excenters,
     Extouch,
+    Gergonne,
+    Nagel,
     Ninepoint,
     Euler,
     DerivedLine,
@@ -363,6 +365,26 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             dot(0.0, 0.55, 0.13);
             dot(-0.45, -0.08, 0.13);
             dot(0.45, -0.08, 0.13);
+        }
+        ActIcon::Gergonne => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            ring(0.0, 0.2, 0.28);
+            dashed(painter, p(0.0, -0.62), p(0.0, 0.55), s);
+            dashed(painter, p(0.6, 0.55), p(-0.3, -0.06), s);
+            dot(0.0, 0.16, 0.13);
+        }
+        ActIcon::Nagel => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            dot(0.0, 0.55, 0.1);
+            dot(-0.45, -0.08, 0.1);
+            dot(0.45, -0.08, 0.1);
+            dashed(painter, p(0.0, -0.62), p(0.0, 0.55), s);
+            dashed(painter, p(0.6, 0.55), p(-0.3, -0.06), s);
+            dot(0.0, 0.16, 0.13);
         }
         ActIcon::Ninepoint => {
             ring(0.0, 0.05, 0.68);

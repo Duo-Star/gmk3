@@ -1429,6 +1429,26 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::Tdot(tdot(args, 0).extouch())),
     },
     MethodDef {
+        name: "d_gergonne_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·热尔冈点",
+        alias_en: "Gergonne point of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的热尔冈点",
+        explain_en: "[out 0] is the Gergonne point of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).gergonne())),
+    },
+    MethodDef {
+        name: "d_nagel_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·奈格尔点",
+        alias_en: "Nagel point of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的奈格尔点",
+        explain_en: "[out 0] is the Nagel point of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).nagel())),
+    },
+    MethodDef {
         name: "td_medial_td",
         outs: &[KTD],
         ins: &[PRef(KTD)],
@@ -2153,6 +2173,36 @@ mod tests {
                 assert!((x - 1.0).abs() < 1e-9 && (y - 1.0).abs() < 1e-9);
             }
             ref other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn gergonne_and_nagel_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let q = GeoObject::Dot(Dot::from_affine_f64(4.0, 0.0));
+        let r = GeoObject::Dot(Dot::from_affine_f64(0.0, 3.0));
+        let td = eval(
+            "td_d_d_d",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&q), ArgValue::Ref(&r)],
+        );
+        let td_obj = td[0];
+
+        let g = eval("d_gergonne_td", &[ArgValue::Ref(&td_obj)]);
+        let n = eval("d_nagel_td", &[ArgValue::Ref(&td_obj)]);
+        for (out, want) in [(g, (8.0 / 11.0, 9.0 / 11.0)), (n, (2.0, 1.0))] {
+            match out[0] {
+                GeoObject::Dot(d) => {
+                    let (x, y) = d.to_affine_f64().expect("有限点");
+                    assert!((x - want.0).abs() < 1e-9 && (y - want.1).abs() < 1e-9);
+                }
+                ref other => panic!("{other:?}"),
+            }
         }
     }
 

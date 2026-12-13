@@ -183,7 +183,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **124** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **126** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -225,6 +225,7 @@ view mode=compact ...
 - `td_medial_td` 中点汆点 = 三边中点；
 - `td_excenters_td` 旁心汆点 = 三个旁心（带符号边长重心坐标）；
 - `td_extouch_td` 旁切汆点 = 三个旁切圆与对应边的切点；
+- `d_gergonne_td` 热尔冈点、`d_nagel_td` 奈格尔点；
 - `c_incircle_td` 内切圆、`tc_excircles_td` 三旁切圆；
 - `c_ninepoint_td` 九点圆、`d_ninecenter_td` 九点圆心、`l_euler_td` 欧拉线。
 汆圆 `Tcir` 存三个 `Conic`（广义圆），中心 / 半径在需要时由

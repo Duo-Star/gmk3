@@ -449,6 +449,10 @@ pub static TDOT: Layout = Layout {
                     small(m("td_excenters_td", &[0]), ActIcon::Excenters),
                     small(m("td_extouch_td", &[0]), ActIcon::Extouch),
                 ]),
+                Cell::Stack2([
+                    small(m("d_gergonne_td", &[0]), ActIcon::Gergonne),
+                    small(m("d_nagel_td", &[0]), ActIcon::Nagel),
+                ]),
             ],
         },
         Group {

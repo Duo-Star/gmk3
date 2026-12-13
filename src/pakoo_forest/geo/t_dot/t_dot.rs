@@ -246,6 +246,28 @@ impl Tdot {
         )
     }
 
+    /// 热尔冈点（Gergonne point）：顶点与内切点在对应边上的切点连线，
+    /// 三条塞瓦线共点。
+    #[inline]
+    #[must_use]
+    pub fn gergonne(&self) -> Dot {
+        let touch = self.intouch().dots();
+        self.p
+            .join(touch[0])
+            .meet(self.q.join(touch[1]))
+    }
+
+    /// 奈格尔点（Nagel point）：顶点与对应旁切圆在边上的切点连线，
+    /// 三条塞瓦线共点。
+    #[inline]
+    #[must_use]
+    pub fn nagel(&self) -> Dot {
+        let touch = self.extouch().dots();
+        self.p
+            .join(touch[0])
+            .meet(self.q.join(touch[1]))
+    }
+
     /// 中点汆点（medial triangle）：三边中点。
     #[inline]
     #[must_use]
@@ -473,6 +495,25 @@ mod tests {
         let t = t();
         let expected = Tdot::new(d(2.4, 1.2), d(0.0, 2.0), d(3.0, 0.0));
         assert!(t.extouch().approx_eq(&expected, 1e-9));
+    }
+
+    #[test]
+    fn gergonne_and_nagel_of_3_4_5() {
+        let t = t();
+        let (x, y) = affine(t.gergonne());
+        assert!((x - 8.0 / 11.0).abs() < 1e-9);
+        assert!((y - 9.0 / 11.0).abs() < 1e-9);
+
+        let (x, y) = affine(t.nagel());
+        assert!((x - 2.0).abs() < 1e-9);
+        assert!((y - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn gergonne_and_nagel_coincide_for_equilateral() {
+        let t = Tdot::new(d(0.0, 0.0), d(2.0, 0.0), d(1.0, 3.0_f64.sqrt()));
+        assert!(dot_proj_approx_eq(t.gergonne(), t.centroid(), 1e-9));
+        assert!(dot_proj_approx_eq(t.nagel(), t.centroid(), 1e-9));
     }
 
     #[test]

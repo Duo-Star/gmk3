@@ -135,6 +135,7 @@ struct Pending {
 | 汆点四心/外接圆 | `d_centroid_td` 等 / `c_circumcircle_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
 | 垂足/内切/中点汆点 | `td_orthic_td` / `td_intouch_td` / `td_medial_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
 | 旁心/旁切点汆点 | `td_excenters_td` / `td_extouch_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 热尔冈/奈格尔点 | `d_gergonne_td` / `d_nagel_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
 | 内切圆/三旁切圆 | `c_incircle_td` / `tc_excircles_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
 | 九点圆/九点圆心/欧拉线 | `c_ninepoint_td` / `d_ninecenter_td` / `l_euler_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
 | 三圆心 | `td_centers_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
