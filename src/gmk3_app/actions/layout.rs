@@ -98,6 +98,14 @@ pub static CANVAS: Layout = Layout {
                     m("c_conic_center_tangent_d_d_d_d", &[]),
                     ActIcon::CenterTangent,
                 ),
+                big(
+                    m("c_parab_tangent_d_d_d", &[]),
+                    ActIcon::ParabolaTangents,
+                ),
+                big(
+                    m("c_parab_tangents_d_d_d_d", &[]),
+                    ActIcon::ParabolaTangents,
+                ),
                 Cell::Stack2([
                     small(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
                     small(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),

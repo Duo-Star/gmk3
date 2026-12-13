@@ -35,6 +35,7 @@ pub enum ActIcon {
     ConjEllipse,
     ConjHyperbola,
     Parabola,
+    ParabolaTangents,
     EllipseFoci,
     HyperFoci,
     OnLine,
@@ -231,6 +232,12 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
         }
         ActIcon::Parabola => {
             curve(painter, c, r, s, -0.85, 0.85, |x| 0.55 * x * x - 0.35);
+        }
+        ActIcon::ParabolaTangents => {
+            curve(painter, c, r, s, -0.8, 0.8, |x| 0.6 * x * x - 0.25);
+            line(-0.75, -0.55, 0.75, 0.55);
+            line(-0.75, 0.55, 0.75, -0.55);
+            dot(0.0, 0.0, 0.13);
         }
         ActIcon::EllipseFoci => {
             ellipse(0.78, 0.5);

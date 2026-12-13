@@ -183,7 +183,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **127** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **129** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -228,6 +228,15 @@ view mode=compact ...
 - `d_gergonne_td` 热尔冈点、`d_nagel_td` 奈格尔点；
 - `c_incircle_td` 内切圆、`tc_excircles_td` 三旁切圆；
 - `c_ninepoint_td` 九点圆、`d_ninecenter_td` 九点圆心、`l_euler_td` 欧拉线。
+两点+切线定抛物线：
+`c_parab_tangent_d_d_d(A, B, P)` 由两点与切线交点定抛物线，
+`c_parab_tangents_d_d_d_d(A, TA, B, TB)` 由两点与两切线点定抛物线。
+内核 `conic_from_parabola_tangent` 用铅笔 `Q(λ)=T+λU`，其中
+`T=t_A t_Bᵀ+t_B t_Aᵀ`、`U=(A×B)(A×B)ᵀ`；抛物线条件
+`Q₀₀Q₁₁−Q₀₁²=0` 对 λ 线性，得到无除法解
+`Q = D·T − N·U`（`N=det(T₀₀,T₀₁;T₀₁,T₁₁)`、`D` 为对应双线性配对）。
+`A,B,P` 共线时返回零对象；两切线平行时退化为平行线对。
+
 中心+切线定圆锥曲线 `c_conic_center_tangent_d_d_d_d(O, A, T, B)`：
 `O` 为中心，`A` 在曲线上且 `AT` 为切线，`B` 为曲线上另一点。
 用双切圆锥曲线束：`A' = 2(l∞ᵀA)O − (l∞ᵀO)A`，

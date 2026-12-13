@@ -222,6 +222,63 @@ impl Conic {
         out.normalize().unwrap_or(out)
     }
 
+    /// 两点 + 切线交点，唯一确定一条抛物线。
+    ///
+    /// `A`、`B` 在抛物线上，`P` 是两条切线的交点：`A` 处切于 `AP`，
+    /// `B` 处切于 `BP`。设 `t_A = A×P`、`t_B = B×P`、`c = A×B`，则所有
+    /// 过 `A, B` 且分别切于 `t_A, t_B` 的圆锥曲线构成铅笔
+    /// `Q(λ) = T + λU`，其中 `T = t_A t_Bᵀ + t_B t_Aᵀ`、`U = c cᵀ`。
+    /// 抛物线条件（与无穷远直线相切）是 `Q₀₀Q₁₁ − Q₀₁² = 0`；
+    /// 因 `U` 的左上 2×2 块秩 1，该条件对 `λ` 线性，直接得到无除法解：
+    ///
+    /// ```text
+    /// N = T₀₀T₁₁ − T₀₁²
+    /// D = T₀₀U₁₁ + T₁₁U₀₀ − 2T₀₁U₀₁
+    /// Q = D·T − N·U
+    /// ```
+    ///
+    /// 退化：`A, B, P` 共线（控制三角形退化）返回零对象；两条切线平行
+    /// 时返回一对平行切线（退化抛物线）；`A = B` 返回零对象。
+    #[must_use]
+    pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic {
+        let a = a.normalize().unwrap_or(a);
+        let b = b.normalize().unwrap_or(b);
+        let p = p.normalize().unwrap_or(p);
+
+        let t_a = a.join(p);
+        let t_b = b.join(p);
+        let c = a.join(b);
+        let outer = |u: Line, v: Line| {
+            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
+        };
+        let t = outer(t_a, t_b).add(&outer(t_b, t_a));
+        let u = outer(c, c);
+
+        let n = t.get(0, 0) * t.get(1, 1) - t.get(0, 1) * t.get(0, 1);
+        let d = t.get(0, 0) * u.get(1, 1) + t.get(1, 1) * u.get(0, 0)
+            - (t.get(0, 1) * u.get(0, 1)).mul_f64(2.0);
+
+        let q = t.mul_complex(d).sub(&u.mul_complex(n));
+        let out = Conic::from_matrix(q);
+        out.normalize().unwrap_or(out)
+    }
+
+    /// 两点 + 两切线点，唯一确定一条抛物线。
+    ///
+    /// `T_A` 与 `A` 连线是 `A` 处切线，`T_B` 与 `B` 连线是 `B` 处切线；
+    /// 先求两切线交点，再走 [`Conic::conic_from_parabola_tangent`]。
+    #[must_use]
+    pub fn conic_from_parabola_tangents(
+        a: Dot,
+        a_tangent: Dot,
+        b: Dot,
+        b_tangent: Dot,
+    ) -> Conic {
+        let t_a = a.join(a_tangent);
+        let t_b = b.join(b_tangent);
+        Conic::conic_from_parabola_tangent(a, b, t_a.meet(t_b))
+    }
+
     /// 五切线定二次曲线（严格射影对偶：先在对偶平面求过 5 条线的 `Q*`，再取 `adj(Q*)`）。
     #[must_use]
     pub fn conic_from_5_lines(l0: Line, l1: Line, l2: Line, l3: Line, l4: Line) -> Conic {
@@ -653,7 +710,7 @@ impl Conic {
 #[cfg(test)]
 mod tests {
     use crate::pakoo_forest::calc::Complex;
-    use crate::pakoo_forest::geo::conic::Conic;
+    use crate::pakoo_forest::geo::conic::{Conic, ConicClass};
     use crate::pakoo_forest::geo::d_dot::Ddot;
     use crate::pakoo_forest::geo::dot::Dot;
     use crate::pakoo_forest::geo::line::Line;
@@ -783,6 +840,79 @@ mod tests {
 
         // B = A → 零对象
         let c = Conic::conic_from_center_tangent(o, a, t, a);
+        assert!(c.is_zero());
+    }
+
+    #[test]
+    fn parabola_from_two_points_and_tangent_intersection() {
+        // y = x²：A=(0,0), B=(2,4), 两条切线交于 P=(1,0)
+        let a = affine(0.0, 0.0);
+        let b = affine(2.0, 4.0);
+        let p = affine(1.0, 0.0);
+        let c = Conic::conic_from_parabola_tangent(a, b, p);
+        let expected = Conic::from_f64s(1.0, 0.0, 0.0, 0.0, -0.5, 0.0);
+        assert!(c.approx_eq(&expected, EPS));
+        assert!(c.contains(&a, EPS) && c.contains(&b, EPS));
+        assert!(c.polar(&a).approx_eq(&a.join(p), EPS));
+        assert!(c.polar(&b).approx_eq(&b.join(p), EPS));
+        assert_eq!(c.classify_kind(1e-9), ConicClass::RealParabola);
+
+        // 对称取点：A=(1,1), B=(-1,1), P=(0,-1)
+        let a = affine(1.0, 1.0);
+        let b = affine(-1.0, 1.0);
+        let p = affine(0.0, -1.0);
+        let c = Conic::conic_from_parabola_tangent(a, b, p);
+        assert!(c.approx_eq(&expected, EPS));
+        assert_eq!(c.classify_kind(1e-9), ConicClass::RealParabola);
+    }
+
+    #[test]
+    fn parabola_from_two_points_and_two_tangent_points() {
+        // y = x²：A=(0,0) 切线 y=0 上的 TA=(1,0)；
+        // B=(2,4) 切线 y=4x−4 上的 TB=(3,8)
+        let a = affine(0.0, 0.0);
+        let ta = affine(1.0, 0.0);
+        let b = affine(2.0, 4.0);
+        let tb = affine(3.0, 8.0);
+        let c = Conic::conic_from_parabola_tangents(a, ta, b, tb);
+        let expected = Conic::from_f64s(1.0, 0.0, 0.0, 0.0, -0.5, 0.0);
+        assert!(c.approx_eq(&expected, EPS));
+    }
+
+    #[test]
+    fn parabola_is_scale_invariant() {
+        let a = affine(0.0, 0.0);
+        let b = affine(2.0, 4.0);
+        let p = affine(1.0, 0.0);
+        let base = Conic::conic_from_parabola_tangent(a, b, p);
+        let scaled = Conic::conic_from_parabola_tangent(
+            a.scaled(Complex::new(2.0, 1.0)),
+            b.scaled(Complex::new(-1.0, 3.0)),
+            p.scaled(Complex::from_f64(0.5)),
+        );
+        assert!(scaled.approx_eq(&base, EPS));
+    }
+
+    #[test]
+    fn parabola_degenerate_members() {
+        // 两条切线平行：退化为一对平行线
+        let a = affine(0.0, 1.0);
+        let b = affine(0.0, -1.0);
+        let p = Dot::from_f64s(1.0, 0.0, 0.0); // 方向无穷远点
+        let c = Conic::conic_from_parabola_tangent(a, b, p);
+        assert_eq!(c.classify_kind(1e-9), ConicClass::RealParallelLines);
+
+        // A, B, P 共线：零对象
+        let c = Conic::conic_from_parabola_tangent(
+            affine(0.0, 0.0),
+            affine(1.0, 1.0),
+            affine(2.0, 2.0),
+        );
+        assert!(c.is_zero());
+
+        // A = B：零对象
+        let a = affine(1.0, 2.0);
+        let c = Conic::conic_from_parabola_tangent(a, a, affine(3.0, 4.0));
         assert!(c.is_zero());
     }
 

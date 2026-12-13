@@ -722,6 +722,39 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "c_parab_tangent_d_d_d",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "抛物线·两点+切线交点",
+        alias_en: "Parabola by 2 points & tangent intersection",
+        explain_zh: "[out 0] 是过 [in 0]、[in 1]，且在 [in 0] 处切于 [in 0]、[in 2] 连线、在 [in 1] 处切于 [in 1]、[in 2] 连线的抛物线",
+        explain_en: "[out 0] is the parabola through [in 0] and [in 1], tangent at [in 0] to [in 0][in 2] and at [in 1] to [in 1][in 2]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_parabola_tangent(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_parab_tangents_d_d_d_d",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "抛物线·两点+两切线点",
+        alias_en: "Parabola by 2 points & 2 tangents",
+        explain_zh: "[out 0] 是过 [in 0]、[in 2]，且在 [in 0] 处切于 [in 0]、[in 1] 连线、在 [in 2] 处切于 [in 2]、[in 3] 连线的抛物线",
+        explain_en: "[out 0] is the parabola through [in 0] and [in 2], tangent at [in 0] to [in 0][in 1] and at [in 2] to [in 2][in 3]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_parabola_tangents(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+            )))
+        },
+    },
+    MethodDef {
         name: "c_parab_fd_d_l",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KL)],
@@ -2220,6 +2253,42 @@ mod tests {
                 assert!(c.contains(&Dot::from_affine_f64(0.0, 1.0), 1e-9));
             }
             ref other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn parabola_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let a = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let b = GeoObject::Dot(Dot::from_affine_f64(2.0, 4.0));
+        let p = GeoObject::Dot(Dot::from_affine_f64(1.0, 0.0));
+        let ta = GeoObject::Dot(Dot::from_affine_f64(1.0, 0.0));
+        let tb = GeoObject::Dot(Dot::from_affine_f64(3.0, 8.0));
+
+        let c3 = eval(
+            "c_parab_tangent_d_d_d",
+            &[ArgValue::Ref(&a), ArgValue::Ref(&b), ArgValue::Ref(&p)],
+        );
+        let c4 = eval(
+            "c_parab_tangents_d_d_d_d",
+            &[
+                ArgValue::Ref(&a),
+                ArgValue::Ref(&ta),
+                ArgValue::Ref(&b),
+                ArgValue::Ref(&tb),
+            ],
+        );
+        let expected = Conic::from_f64s(1.0, 0.0, 0.0, 0.0, -0.5, 0.0);
+        for out in [c3, c4] {
+            match out[0] {
+                GeoObject::Conic(c) => assert!(c.approx_eq(&expected, 1e-9)),
+                ref other => panic!("{other:?}"),
+            }
         }
     }
 

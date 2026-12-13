@@ -1,0 +1,29 @@
+// gmk3 0.0.5
+// 抛物线相关
+
+[geometry]
+d1 : d_xy_f_f 9.260499940142187 7.315366007643299
+d2 : d_xy_f_f 4.6870566833830996 3.685161698703484
+d3 : d_xy_f_f 8.521281776674225 4.480524307051168
+c1 : c_parab_tangent_d_d_d d1 d2 d3 # red
+l1 : l_polar_d_c d1 c1
+l2 : l_polar_d_c d2 c1
+
+[views]
+active 1
+view mode=projective center=7.779070246872525,6.1405285800422265 half_height=13.280467982246744 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=7.7678036122048795,5.445983410854707 radius=9.643598674782991 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+
+[geometry geometry1]
+d1 : d_xy_f_f 4.3504790072869195 5.355424242094159
+d2 : d_xy_f_f 1.868143057485029 3.7854557801038027
+d3 : d_xy_f_f 4.352314242631225 4.214161949232221
+d4 : d_xy_f_f 3.337286708822514 3.5768929413161943
+c1 : c_parab_tangents_d_d_d_d d1 d3 d2 d4 # red
+l1 : l_polar_d_c d1 c1
+l2 : l_polar_d_c d2 c1
+
+[views geometry1]
+active 1
+view mode=projective center=4.406071377756084,5.658059704117477 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=3.2544693899637207,4.274599487468114 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
