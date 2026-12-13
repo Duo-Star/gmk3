@@ -94,6 +94,10 @@ pub static CANVAS: Layout = Layout {
             cells: &[
                 big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::Conic),
                 big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::Tangent),
+                big(
+                    m("c_conic_center_tangent_d_d_d_d", &[]),
+                    ActIcon::CenterTangent,
+                ),
                 Cell::Stack2([
                     small(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
                     small(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),

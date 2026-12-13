@@ -158,6 +158,70 @@ impl Conic {
         out.normalize().unwrap_or(out)
     }
 
+    /// 中心 + 切点 + 切线点 + 曲线上点，唯一确定一条中心二次曲线。
+    ///
+    /// 输入 `(O, A, T, B)`：`O` 为中心，`A` 在曲线上，直线 `AT` 为 `A` 处切线，
+    /// `B` 为曲线上另一点。构造完全用双切圆锥曲线束的齐次铅笔：
+    ///
+    /// ```text
+    /// A' = 2(l∞ᵀA)·O − (l∞ᵀO)·A       // A 关于 O 的中心对称点
+    /// l  = A × O                      // 直径 AA'
+    /// t  = A × T                      // A 处切线
+    /// t' = A' × (t × l∞)              // A' 处平行切线
+    ///
+    /// Q = sL²·(t t'ᵀ + t' tᵀ) − 2·sA·sA'·(l lᵀ)
+    ///     sA = tᵀB, sA' = t'ᵀB, sL = lᵀB
+    /// ```
+    ///
+    /// 全程只有叉积、外积和点积，无除法、无开根、无分支；最后做 Frobenius
+    /// 归一化控制系数数量级。退化约定：
+    /// - `B` 在直径上（`sL = 0`）：退化为二重直径线 `l·lᵀ`；
+    /// - `B` 在一条切线上（`sA·sA' = 0`）：退化为平行切线对 `t ∪ t'`；
+    /// - `B = A`：零对象。
+    ///
+    /// `B` 在切线与切线之间移动时，曲线会在椭圆 / 双曲线之间连续变化；
+    /// 当 `O` 在无穷远时自然得到抛物线型退化，不做特殊分支。
+    #[must_use]
+    pub fn conic_from_center_tangent(
+        center: Dot,
+        a: Dot,
+        tangent_point: Dot,
+        b: Dot,
+    ) -> Conic {
+        // 输入归一化只改变整体尺度，不改变几何；可避免高阶外积的数量级爆炸。
+        let o = center.normalize().unwrap_or(center);
+        let a = a.normalize().unwrap_or(a);
+        let t = tangent_point.normalize().unwrap_or(tangent_point);
+        let b = b.normalize().unwrap_or(b);
+
+        // A' = 2·(A_z)·O − (O_z)·A，纯齐次、与各自缩放无关。
+        let a_prime = Dot::from_vec3c(
+            o.to_vec3c()
+                .mul_complex(a.z().mul_f64(2.0))
+                .sub(a.to_vec3c().mul_complex(o.z())),
+        );
+        let diameter = a.join(o);
+        let tangent = a.join(t);
+        let dir_inf = tangent.meet(Line::INF);
+        let tangent_prime = a_prime.join(dir_inf);
+
+        let outer = |u: Line, v: Line| {
+            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
+        };
+        let q_tangents = outer(tangent, tangent_prime).add(&outer(tangent_prime, tangent));
+        let q_diameter = outer(diameter, diameter);
+
+        let s_a = tangent.evaluate(&b);
+        let s_ap = tangent_prime.evaluate(&b);
+        let s_l = diameter.evaluate(&b);
+
+        let q = q_tangents
+            .mul_complex(s_l * s_l)
+            .sub(&q_diameter.mul_complex((s_a * s_ap).mul_f64(2.0)));
+        let out = Conic::from_matrix(q);
+        out.normalize().unwrap_or(out)
+    }
+
     /// 五切线定二次曲线（严格射影对偶：先在对偶平面求过 5 条线的 `Q*`，再取 `adj(Q*)`）。
     #[must_use]
     pub fn conic_from_5_lines(l0: Line, l1: Line, l2: Line, l3: Line, l4: Line) -> Conic {
@@ -653,6 +717,73 @@ mod tests {
         for p in &cpts {
             assert!(c_complex.contains(p, EPS));
         }
+    }
+
+    #[test]
+    fn center_tangent_constructs_ellipse_and_hyperbola() {
+        let o = affine(0.0, 0.0);
+        let a = affine(2.0, 0.0);
+        let t = affine(2.0, 1.0);
+        let tangent = Line::from_f64s(1.0, 0.0, -2.0); // x = 2
+
+        // B=(0,1)：x²/4 + y² = 1
+        let b = affine(0.0, 1.0);
+        let ellipse = Conic::conic_from_center_tangent(o, a, t, b);
+        let expected = Conic::from_f64s(1.0, 0.0, 4.0, 0.0, 0.0, -4.0);
+        assert!(ellipse.approx_eq(&expected, EPS));
+        assert!(ellipse.contains(&a, EPS) && ellipse.contains(&b, EPS));
+        assert!(ellipse.conic_center().approx_eq(&o, EPS));
+        assert!(ellipse.polar(&a).approx_eq(&tangent, EPS));
+
+        // B=(2√2,1)：x²/4 − y² = 1
+        let b = affine(2.0 * 2.0_f64.sqrt(), 1.0);
+        let hyperbola = Conic::conic_from_center_tangent(o, a, t, b);
+        let expected = Conic::from_f64s(1.0, 0.0, -4.0, 0.0, 0.0, -4.0);
+        assert!(hyperbola.approx_eq(&expected, EPS));
+        assert!(hyperbola.contains(&a, EPS) && hyperbola.contains(&b, EPS));
+        assert!(hyperbola.conic_center().approx_eq(&o, EPS));
+        assert!(hyperbola.polar(&a).approx_eq(&tangent, EPS));
+    }
+
+    #[test]
+    fn center_tangent_is_scale_invariant() {
+        let o = affine(0.0, 0.0);
+        let a = affine(2.0, 0.0);
+        let t = affine(2.0, 1.0);
+        let b = affine(0.0, 1.0);
+        let base = Conic::conic_from_center_tangent(o, a, t, b);
+
+        let scaled = Conic::conic_from_center_tangent(
+            o.scaled(Complex::new(2.0, 1.0)),
+            a.scaled(Complex::new(-1.0, 3.0)),
+            t.scaled(Complex::from_f64(0.5)),
+            b.scaled(Complex::new(3.0, -2.0)),
+        );
+        assert!(scaled.approx_eq(&base, EPS));
+    }
+
+    #[test]
+    fn center_tangent_degenerate_members() {
+        let o = affine(0.0, 0.0);
+        let a = affine(2.0, 0.0);
+        let t = affine(2.0, 1.0);
+
+        // B 在直径 y=0 上 → 二重直径线 y² = 0
+        let b = affine(1.0, 0.0);
+        let c = Conic::conic_from_center_tangent(o, a, t, b);
+        assert!(!c.is_zero());
+        assert!(c.contains(&a, EPS) && c.contains(&b, EPS));
+
+        // B 在切线 x=2 上 → 平行切线对 x=2 与 x=-2
+        let b = affine(2.0, 0.5);
+        let c = Conic::conic_from_center_tangent(o, a, t, b);
+        assert!(!c.is_zero());
+        assert!(c.contains(&a, EPS) && c.contains(&b, EPS));
+        assert!(c.contains(&affine(-2.0, 0.0), EPS));
+
+        // B = A → 零对象
+        let c = Conic::conic_from_center_tangent(o, a, t, a);
+        assert!(c.is_zero());
     }
 
     #[test]

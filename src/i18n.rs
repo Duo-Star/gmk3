@@ -265,6 +265,7 @@ texts! {
     ActHyper2Foci = ("双曲线·两焦点", "Hyperbola (2 foci)"),
     ActHyperAsymptotes = ("双曲线·渐近线", "Hyperbola (asym.)"),
     ActConicFDE = ("焦点准线离心率", "Focus+directrix+e"),
+    ActCenterTangent = ("中心+切线", "Ctr+tangent"),
     ActConic6 = ("六系数曲线", "6 coefficients"),
     ActCircleRadius = ("圆心+半径", "Center+radius"),
     ActParallel = ("平行线", "Parallel"),
@@ -469,6 +470,7 @@ pub fn action_label(lang: Lang, method: &str) -> Option<&'static str> {
         "c_circle_dia_dd" => Text::ActCircleDia.text(lang),
         "c_conic5d_d_d_d_d_d" => Text::ActConic5.text(lang),
         "c_conic5l_l_l_l_l_l" => Text::ActConic5T.text(lang),
+        "c_conic_center_tangent_d_d_d_d" => Text::ActCenterTangent.text(lang),
         "d_center_c" | "d_center_dd" | "d_center_qd" | "d_center_x" | "dd_center_dx" => {
             Text::ActCenter.text(lang)
         }

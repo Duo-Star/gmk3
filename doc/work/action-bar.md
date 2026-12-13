@@ -142,6 +142,7 @@ struct Pending {
 | 三圆拆出 | `c_c_c_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
 | 三圆根心 | `d_radcenter_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
 | 汆圆·三圆 | `tc_c_c_c(Conic, Conic, Conic)` | 不适用 | 曲线上下文 `[0]`，再点两个曲线 |
+| 中心+切线定曲线 | `c_conic_center_tangent_d_d_d_d(Dot, Dot, Dot, Dot)` | 画布上下文 `[]`，依次点中心、A、T、B | 不适用 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。

@@ -31,6 +31,7 @@
 | 渐近线 | asymptote | 交叉直线 |
 | 热尔冈点 | Gergonne point | 内切点塞瓦线共点 |
 | 奈格尔点 | Nagel point | 旁切点塞瓦线共点 |
+| 双切圆锥曲线束 | bitangent pencil of conics | 中心+切线定曲线用 |
 | 主轴 | axes | 交叉直线 |
 | 反演 | inversion | 点/线/曲线 |
 | 对偶 | dual | 曲线 |

@@ -653,6 +653,23 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "c_conic_center_tangent_d_d_d_d",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "圆锥曲线·中心+切点+切线点+点",
+        alias_en: "Conic by center & tangent",
+        explain_zh: "[out 0] 是以 [in 0] 为中心、过 [in 1] 与 [in 3]，且在 [in 1] 处切于 [in 1]、[in 2] 连线的圆锥曲线",
+        explain_en: "[out 0] is the central conic with center [in 0], through [in 1] and [in 3], tangent at [in 1] to the line through [in 1] and [in 2]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_center_tangent(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+            )))
+        },
+    },
+    MethodDef {
         name: "c_conic_cde_d_d_d",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
@@ -2171,6 +2188,36 @@ mod tests {
             GeoObject::Dot(d) => {
                 let (x, y) = d.to_affine_f64().expect("有限根心");
                 assert!((x - 1.0).abs() < 1e-9 && (y - 1.0).abs() < 1e-9);
+            }
+            ref other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn center_tangent_method_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let o = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let a = GeoObject::Dot(Dot::from_affine_f64(2.0, 0.0));
+        let t = GeoObject::Dot(Dot::from_affine_f64(2.0, 1.0));
+        let b = GeoObject::Dot(Dot::from_affine_f64(0.0, 1.0));
+        let out = eval(
+            "c_conic_center_tangent_d_d_d_d",
+            &[
+                ArgValue::Ref(&o),
+                ArgValue::Ref(&a),
+                ArgValue::Ref(&t),
+                ArgValue::Ref(&b),
+            ],
+        );
+        match out[0] {
+            GeoObject::Conic(c) => {
+                assert!(c.contains(&Dot::from_affine_f64(2.0, 0.0), 1e-9));
+                assert!(c.contains(&Dot::from_affine_f64(0.0, 1.0), 1e-9));
             }
             ref other => panic!("{other:?}"),
         }

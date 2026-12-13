@@ -183,7 +183,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **126** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **127** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -228,6 +228,14 @@ view mode=compact ...
 - `d_gergonne_td` 热尔冈点、`d_nagel_td` 奈格尔点；
 - `c_incircle_td` 内切圆、`tc_excircles_td` 三旁切圆；
 - `c_ninepoint_td` 九点圆、`d_ninecenter_td` 九点圆心、`l_euler_td` 欧拉线。
+中心+切线定圆锥曲线 `c_conic_center_tangent_d_d_d_d(O, A, T, B)`：
+`O` 为中心，`A` 在曲线上且 `AT` 为切线，`B` 为曲线上另一点。
+用双切圆锥曲线束：`A' = 2(l∞ᵀA)O − (l∞ᵀO)A`，
+`Q = (lᵀB)²·(t t'ᵀ + t' tᵀ) − 2(tᵀB)(t'ᵀB)·(l lᵀ)`，
+其中 `l=A×O`、`t=A×T`、`t'=A'×(t×l∞)`；纯叉积/外积/点积，
+无除法无开根，输出做 Frobenius 归一化。`B` 可在椭圆/双曲线间连续拖动；
+`B` 在直径上退化为二重直径线，`B` 在切线上退化为平行切线对。
+
 汆圆 `Tcir` 存三个 `Conic`（广义圆），中心 / 半径在需要时由
 `circle_center()` / `circle_radius()` 现算；`td_centers_tc` 得到圆心汆点，
 `d_radcenter_tc` 得到三圆根心，`tc_c_c_c` / `c_c_c_tc` 构造 / 拆出三圆。

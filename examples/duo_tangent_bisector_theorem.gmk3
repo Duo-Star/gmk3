@@ -3,9 +3,9 @@
 // 若若干条非退化中心型二次曲线都经过同两个点 A B 并且在这些点处具有相同的切线 则它们的中心都在同一条过 AB 中点的直线上
 
 [document]
-active=椭圆拉拉
+active=至死不渝
 
-[geometry 双曲线和椭圆]
+[geometry 双曲线和椭圆贴贴]
 p1 : d_xy_f_f 5 4 # navy
 p2 : d_xy_f_f 3.5 3.5 # navy
 p3 : d_xy_f_f 3 2 # navy
@@ -26,7 +26,7 @@ pd : d_meet_l_l la lb # sun
 pe : d_mid_d_d pa pb # sun
 l : l_join_d_d pd pe # sun
 
-[views 双曲线和椭圆]
+[views 双曲线和椭圆贴贴]
 view mode=projective center=4.629221993575533,4.311032600278144 half_height=5.084996555216024 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 椭圆拉拉]
@@ -51,4 +51,52 @@ pe : d_mid_d_d pa pb # sun
 l : l_join_d_d pd pe # sun
 
 [views 椭圆拉拉]
-view mode=projective center=4.791487028462471,3.1655359819936346 half_height=3.6924653785037242 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=projective center=4.198313291706436,3.107394708849865 half_height=2.2848361984010634 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 椭圆和叉线贴贴]
+p1 : d_xy_f_f 7.5 2 # navy
+p2 : d_xy_f_f 4.5 2.75 # navy
+p3 : d_xy_f_f 4 2.25 # navy
+p4 : d_xy_f_f 6.25 2.5 # navy
+p5 : d_xy_f_f 6.5 4.75 # navy
+c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # ube
+f : dd_rfoci_c c0 # witch
+ctr : d_center_c c0 # sun
+pa : d_param_c_f c0 -1.5492975333260148 # forest
+pb : d_param_c_f c0 -0.4661467430219072 # forest
+la : l_polar_d_c pa c0
+lb : l_polar_d_c pb c0
+lm : l_par_d_l pb la
+ln : l_par_d_l pa lb
+pc : d_meet_l_l lm ln # sun
+pd : d_meet_l_l la lb # sun
+pe : d_mid_d_d pa pb # sun
+l : l_join_d_d pd pe # sun
+c1 : c_conic_center_tangent_d_d_d_d pc pb pd pa # red
+
+[views 椭圆和叉线贴贴]
+view mode=projective center=6.525511932606196,-1.0686470550697136 half_height=7.5859226506623845 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 至死不渝]
+p1 : d_xy_f_f 7.5 2 # navy
+p2 : d_xy_f_f 4.5 2.75 # navy
+p3 : d_xy_f_f 4 2.25 # navy
+p4 : d_xy_f_f 8.75 3.25 # navy
+p5 : d_xy_f_f 6.5 4.75 # navy
+c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # ube
+f : dd_rfoci_c c0 # witch
+ctr : d_center_c c0 # sun
+pa : d_param_c_f c0 -1.5492975333260148 # forest
+pb : d_param_c_f c0 -0.4661467430219072 # forest
+la : l_polar_d_c pa c0
+lb : l_polar_d_c pb c0
+lm : l_par_d_l pb la
+ln : l_par_d_l pa lb
+pc : d_meet_l_l lm ln # sun
+pd : d_meet_l_l la lb # sun
+pe : d_mid_d_d pa pb # sun
+l : l_join_d_d pd pe # sun
+c1 : c_conic_center_tangent_d_d_d_d pc pb pd pa # red
+
+[views 至死不渝]
+view mode=projective center=8.926819458803358,2.6571485507661543 half_height=5.508511196556959 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
