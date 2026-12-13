@@ -1,0 +1,71 @@
+// gmk3 0.0.5
+// 牛顿三大几何定理
+[document]
+active=geometry1
+
+[geometry]
+d1 : d_xy_f_f 3.8413368157827867 5.681578922551125
+d2 : d_xy_f_f 1.8795034088000782 3.4069294962100685
+d3 : d_xy_f_f 5.046665541645044 2.9053131523542106
+d4 : d_xy_f_f 5.489988956499956 4.377652693074197
+l1 : l_join_d_d d1 d2
+l2 : l_join_d_d d4 d3
+l3 : l_join_d_d d1 d4
+l4 : l_join_d_d d2 d3
+d5 : d_meet_l_l l1 l2
+d6 : d_meet_l_l l3 l4
+d7 : d_mid_d_d d5 d6 # sun
+d8 : d_mid_d_d d1 d3 # sun
+d9 : d_mid_d_d d2 d4 # sun
+l5 : l_join_d_d d9 d7 # sun
+
+[views]
+view mode=projective center=6.698643348331718,5.386570948737851 half_height=5.508511023525544 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry geometry1]
+d1 : d_xy_f_f 4.695291687224311 3.8876375174149875 # sun
+d2 : d_xy_f_f 3.8473590135377616 3.4261431759223346 # hidden
+c1 : c_circle_cp_d_d d1 d2 # red
+d3 : d_param_c_f c1 0.6163685807667268
+d4 : d_param_c_f c1 0.12282456161092677
+d5 : d_param_c_f c1 11.821596616918697
+d6 : d_param_c_f c1 -0.7598857828008881
+l1 : l_polar_d_c d3 c1
+l2 : l_polar_d_c d4 c1
+l3 : l_polar_d_c d6 c1
+l4 : l_polar_d_c d5 c1
+d7 : d_meet_l_l l1 l2
+d8 : d_meet_l_l l2 l3
+d9 : d_meet_l_l l1 l4
+d10 : d_meet_l_l l4 l3
+d11 : d_mid_d_d d9 d8 # sun
+d12 : d_mid_d_d d7 d10 # sun
+l5 : l_join_d_d d12 d11 # sun
+
+[views geometry1]
+view mode=projective center=5.708151185107597,3.9790228480335506 half_height=2.904596190884111 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+
+[geometry geometry2]
+d1 : d_xy_f_f 4.695291687224311 3.8876375174149875
+d2 : d_xy_f_f 3.8473590135377616 3.4261431759223346 # hidden
+c1 : c_circle_cp_d_d d1 d2 # red
+d3 : d_param_c_f c1 0.6163685807667268
+d4 : d_param_c_f c1 0.12282456161092677
+d5 : d_param_c_f c1 11.821596616918697
+d6 : d_param_c_f c1 -1.4067939159412446
+l1 : l_polar_d_c d3 c1
+l2 : l_polar_d_c d4 c1
+l3 : l_polar_d_c d6 c1
+l4 : l_polar_d_c d5 c1
+d7 : d_meet_l_l l1 l2
+d8 : d_meet_l_l l2 l3
+d9 : d_meet_l_l l1 l4
+d10 : d_meet_l_l l4 l3
+l5 : l_join_d_d d9 d8 # sun
+l6 : l_join_d_d d7 d10 # sun
+l7 : l_join_d_d d3 d6 # sun
+l8 : l_join_d_d d4 d5 # sun
+d11 : d_meet_l_l l7 l8 # sun
+
+[views geometry2]
+view mode=projective center=5.814236305194551,4.1825632638941395 half_height=2.10916969529218 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

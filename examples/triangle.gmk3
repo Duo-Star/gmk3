@@ -1,0 +1,84 @@
+// gmk3 0.0.5
+// 三角形
+
+[document]
+active=九点圆
+
+[geometry 内切圆和旁切圆]
+d1 : d_xy_f_f 5.805142959713835 6.592025243249691
+d2 : d_xy_f_f 5.047194164166447 5.779558605969299
+d3 : d_xy_f_f 5.648886207172163 5.778173687824011
+td1 : td_d_d_d d1 d2 d3 # witch
+tl1 : tl_sides_td td1 # red
+tc1 : tc_excircles_td td1 # sun
+td2 : td_excenters_td td1 # sun
+c1 : c_incircle_td td1 # sky
+d4 : d_incenter_td td1 # sky
+td3 : td_extouch_td td1 # sun hollow
+td4 : td_intouch_td td1 # sky hollow
+
+[views 内切圆和旁切圆]
+view mode=projective center=7.615191960290115,5.377238350498355 half_height=3.6924654546542035 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=compact center=5.395551419167511,6.317045170514147 radius=2.47513361236858 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+
+[geometry 四心和欧拉线]
+d1 : d_xy_f_f 2.520386752773494 4.464883488137275
+d2 : d_xy_f_f 5.068021672131298 5.001258718065766
+d3 : d_xy_f_f 5.550602156662829 3.936962288338691
+td1 : td_d_d_d d1 d2 d3 # witch
+d4 : d_centroid_td td1
+d5 : d_circumcenter_td td1
+d6 : d_orthocenter_td td1
+d7 : d_incenter_td td1
+l1 : l_euler_td td1 # sun
+tl1 : tl_sides_td td1 # red
+
+[views 四心和欧拉线]
+view mode=projective center=6.873145588415982,2.9298920030981623 half_height=3.6924653734417006 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+
+[geometry 科斯尼塔点]
+// 科斯尼塔点
+d1 : d_xy_f_f 1.0490118975135878 4.129751292988659
+d2 : d_xy_f_f 2.809142190201321 6.6112552117371655
+d3 : d_xy_f_f 4.350589355171301 4.964322596525694
+td1 : td_d_d_d d1 d2 d3 # witch
+tl1 : tl_sides_td td1 # red
+d4 : d_circumcenter_td td1 // 外心
+c1 : c_circle_3d_d_d_d d1 d4 d3
+c2 : c_circle_3d_d_d_d d2 d4 d3
+c3 : c_circle_3d_d_d_d d2 d4 d1
+d5 : d_center_c c3
+d6 : d_center_c c2
+d7 : d_center_c c1
+l1 : l_join_d_d d7 d2 # sun
+l2 : l_join_d_d d6 d1 # sun
+l3 : l_join_d_d d5 d3 # sun
+d8 : d_meet_l_l l1 l2 # sun
+
+[views 科斯尼塔点]
+view mode=projective center=5.1869798738037645,3.736539553482842 half_height=5.084996468532463 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 九点圆]
+d1 : d_xy_f_f 4.214687884417922 5.263334954157472
+d2 : d_xy_f_f 1.5944521038693524 2.8738724533468485
+l1 : l_join_d_d d1 d2
+d3 : d_xy_f_f 6.181187716943582 2.2056676391512156
+l2 : l_join_d_d d1 d3
+l3 : l_join_d_d d2 d3
+l4 : l_perp_d_l d1 l3
+l5 : l_perp_d_l d3 l1
+d4 : d_meet_l_l l4 l5
+l6 : l_perp_d_l d2 l2
+d5 : d_meet_l_l l2 l6 # sun
+d6 : d_meet_l_l l1 l5 # sun
+d7 : d_meet_l_l l4 l3 # sun
+d8 : d_mid_d_d d4 d1 # sun
+d9 : d_mid_d_d d4 d2 # sun
+d10 : d_mid_d_d d4 d3 # sun
+d11 : d_mid_d_d d1 d3 # sun
+d12 : d_mid_d_d d1 d2 # sun
+d13 : d_mid_d_d d2 d3 # sun
+c1 : c_circle_3d_d_d_d d6 d5 d7 # sun
+
+[views 九点圆]
+view mode=projective center=5.941181616637851,3.065207140313955 half_height=4.694043457107707 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

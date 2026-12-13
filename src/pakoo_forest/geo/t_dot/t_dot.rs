@@ -13,7 +13,7 @@
 //! - 外接圆：过 `A, B, C, I, J` 的二次曲线。
 
 use crate::pakoo_forest::calc::Complex;
-use crate::pakoo_forest::geo::{Conic, Dot, TLine};
+use crate::pakoo_forest::geo::{Conic, Dot, Line, TLine, Tcir};
 use std::fmt;
 
 /// 三个点的无序三元组。
@@ -141,6 +141,141 @@ impl Tdot {
     #[must_use]
     pub fn circumcircle(&self) -> Conic {
         Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)
+    }
+
+    /// 三边 `[BC, CA, AB]`。
+    #[inline]
+    fn side_lines(&self) -> [Line; 3] {
+        [
+            self.q.join(self.r),
+            self.r.join(self.p),
+            self.p.join(self.q),
+        ]
+    }
+
+    /// 点 `p` 到直线 `side` 的垂足。
+    #[inline]
+    fn foot(side: Line, p: &Dot) -> Dot {
+        side.meet(side.perpendicular_through(p))
+    }
+
+    /// 任意点 `p` 到三边的垂足三角形。
+    ///
+    /// 全函数：点 `p` 在任一边上、边退化、或点为无穷远/复点时，
+    /// 相应的垂足自然退化为重合点 / 无穷远点 / 零对象。
+    #[inline]
+    #[must_use]
+    pub fn pedal(&self, p: &Dot) -> Tdot {
+        let [bc, ca, ab] = self.side_lines();
+        Tdot::new(Self::foot(bc, p), Self::foot(ca, p), Self::foot(ab, p))
+    }
+
+    /// 垂足汆点（orthic triangle）：三顶点到对边的垂足。
+    #[inline]
+    #[must_use]
+    pub fn orthic(&self) -> Tdot {
+        let [bc, ca, ab] = self.side_lines();
+        Tdot::new(
+            Self::foot(bc, &self.p),
+            Self::foot(ca, &self.q),
+            Self::foot(ab, &self.r),
+        )
+    }
+
+    /// 内切汆点（intouch triangle）：内心到三边的垂足，也即内切圆三切点。
+    #[inline]
+    #[must_use]
+    pub fn intouch(&self) -> Tdot {
+        self.pedal(&self.incenter())
+    }
+
+    /// 内切圆：圆心为内心，过任一垂足。
+    ///
+    /// 用圆心 + 圆上一点构造，不显式取半径；实数三角形得到标准内切圆，
+    /// 复三角形沿用同一代数分支。
+    #[inline]
+    #[must_use]
+    pub fn incircle(&self) -> Conic {
+        let i = self.incenter();
+        let [bc, _, _] = self.side_lines();
+        Conic::circle_from_center_point(i, Self::foot(bc, &i))
+    }
+
+    /// 三个旁心（excenters）组成的汆点。
+    ///
+    /// 带符号边长重心坐标：
+    /// `I_a = (-aP + bQ + cR)/(-a+b+c)`，其余同理。
+    #[inline]
+    #[must_use]
+    pub fn excenters(&self) -> Tdot {
+        let a = self.q.distance_complex(&self.r);
+        let b = self.r.distance_complex(&self.p);
+        let c = self.p.distance_complex(&self.q);
+        Tdot::new(
+            affine_combo([-a, b, c], [self.p, self.q, self.r]),
+            affine_combo([a, -b, c], [self.p, self.q, self.r]),
+            affine_combo([a, b, -c], [self.p, self.q, self.r]),
+        )
+    }
+
+    /// 三个旁切圆，作为一个汆圆。
+    ///
+    /// A-旁切圆取 A-旁心到 `BC` 的垂足作圆上一点；B/C 同理。
+    #[inline]
+    #[must_use]
+    pub fn excircles(&self) -> Tcir {
+        let ex = self.excenters();
+        let [bc, ca, ab] = self.side_lines();
+        Tcir::new(
+            Conic::circle_from_center_point(ex.p(), Self::foot(bc, &ex.p())),
+            Conic::circle_from_center_point(ex.q(), Self::foot(ca, &ex.q())),
+            Conic::circle_from_center_point(ex.r(), Self::foot(ab, &ex.r())),
+        )
+    }
+
+    /// 旁切汆点（extouch triangle）：三个旁切圆与对应边的切点。
+    #[inline]
+    #[must_use]
+    pub fn extouch(&self) -> Tdot {
+        let ex = self.excenters();
+        let [bc, ca, ab] = self.side_lines();
+        Tdot::new(
+            Self::foot(bc, &ex.p()),
+            Self::foot(ca, &ex.q()),
+            Self::foot(ab, &ex.r()),
+        )
+    }
+
+    /// 中点汆点（medial triangle）：三边中点。
+    #[inline]
+    #[must_use]
+    pub fn medial(&self) -> Tdot {
+        Tdot::new(
+            self.q.mid(&self.r),
+            self.r.mid(&self.p),
+            self.p.mid(&self.q),
+        )
+    }
+
+    /// 九点圆：中点汆点的外接圆（也过三个垂足）。
+    #[inline]
+    #[must_use]
+    pub fn ninepoint_circle(&self) -> Conic {
+        self.medial().circumcircle()
+    }
+
+    /// 九点圆心：外心与垂心的中点。
+    #[inline]
+    #[must_use]
+    pub fn ninepoint_center(&self) -> Dot {
+        self.circumcenter().mid(&self.orthocenter())
+    }
+
+    /// 欧拉线：外心与垂心的连线（也过重心与九点圆心）。
+    #[inline]
+    #[must_use]
+    pub fn euler_line(&self) -> Line {
+        self.circumcenter().join(self.orthocenter())
     }
 
     /// 三个顶点都有限。
@@ -293,6 +428,74 @@ mod tests {
         let t = t();
         let permuted = Tdot::new(t.r(), t.p(), t.q());
         assert!(t.approx_eq(&permuted, EPS));
+    }
+
+    #[test]
+    fn orthic_feet_of_an_acute_triangle() {
+        let t = Tdot::new(d(0.0, 0.0), d(4.0, 0.0), d(1.0, 3.0));
+        let orthic = t.orthic();
+        let expected = Tdot::new(d(2.0, 2.0), d(0.4, 1.2), d(1.0, 0.0));
+        assert!(orthic.approx_eq(&expected, 1e-9));
+    }
+
+    #[test]
+    fn incircle_passes_through_intouch_points() {
+        let t = t();
+        let c = t.incircle();
+        for p in t.intouch().dots() {
+            assert!(c.contains(&p, 1e-9), "内切圆应过切点 {p:?}");
+        }
+        let (x, y) = affine(c.circle_center());
+        assert!((x - 1.0).abs() < 1e-9 && (y - 1.0).abs() < 1e-9);
+        assert!((c.circle_radius().re - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn excenters_and_excircles_of_3_4_5() {
+        let t = t();
+        let ex = t.excenters();
+        let expected = Tdot::new(d(6.0, 6.0), d(-2.0, 2.0), d(3.0, -3.0));
+        assert!(ex.approx_eq(&expected, 1e-9));
+
+        let tc = t.excircles();
+        assert!(tc.is_generalized_circles(1e-9));
+        assert!(tc.centers().approx_eq(&ex, 1e-9));
+        let mut radii: Vec<f64> = tc.radii().iter().map(|r| r.re).collect();
+        radii.sort_by(f64::total_cmp);
+        let expected_r = [2.0, 3.0, 6.0];
+        for (got, want) in radii.iter().zip(expected_r) {
+            assert!((got - want).abs() < 1e-9, "r={got}, want={want}");
+        }
+    }
+
+    #[test]
+    fn extouch_triangle_of_3_4_5() {
+        let t = t();
+        let expected = Tdot::new(d(2.4, 1.2), d(0.0, 2.0), d(3.0, 0.0));
+        assert!(t.extouch().approx_eq(&expected, 1e-9));
+    }
+
+    #[test]
+    fn medial_ninepoint_and_euler_line() {
+        let t = t();
+        let medial = t.medial();
+        let expected = Tdot::new(d(2.0, 1.5), d(0.0, 1.5), d(2.0, 0.0));
+        assert!(medial.approx_eq(&expected, 1e-9));
+
+        let c = t.ninepoint_circle();
+        for p in medial.dots() {
+            assert!(c.contains(&p, 1e-9), "九点圆应过中点 {p:?}");
+        }
+        for p in t.orthic().dots() {
+            assert!(c.contains(&p, 1e-9), "九点圆应过垂足 {p:?}");
+        }
+        let (x, y) = affine(t.ninepoint_center());
+        assert!((x - 1.0).abs() < 1e-9 && (y - 0.75).abs() < 1e-9);
+
+        let euler = t.euler_line();
+        for p in [t.circumcenter(), t.centroid(), t.orthocenter(), t.ninepoint_center()] {
+            assert!(euler.contains(&p, 1e-9), "欧拉线应过 {p:?}");
+        }
     }
 
     #[test]

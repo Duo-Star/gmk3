@@ -163,7 +163,8 @@ const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 /// 把解算结果交给 `Plotter`（零对象与不可见对象不绘制；不清空缓冲）。
 ///
 /// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
-/// 一对交叉直线 = 4 条直线、汆点 = 3 个点、汆线 = 3 条直线、合点 = 4 个点；
+/// 一对交叉直线 = 4 条直线、汆点 = 3 个点、汆线 = 3 条直线、
+/// 汆圆 = 3 条圆锥曲线、合点 = 4 个点；
 /// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
 /// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
@@ -278,6 +279,22 @@ pub(crate) fn draw_into(
                 let ls = line_style(style, dark, label, selected, dim);
                 for l in lines {
                     plotter.draw_line_with(l, ls.clone());
+                }
+            }
+            GeoObject::Tcir(tc) => {
+                // 汆圆 = 三条圆锥曲线；选中时先光晕再本体
+                let circles = tc.circles();
+                if selected {
+                    let mut halo = conic_style(style, dark, label.clone(), false, false);
+                    halo.color = style.color.halo(dark);
+                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                    for c in circles {
+                        plotter.draw_conic_with(c, halo.clone());
+                    }
+                }
+                let cs = conic_style(style, dark, label, selected, dim);
+                for c in circles {
+                    plotter.draw_conic_with(c, cs.clone());
                 }
             }
         }
@@ -562,6 +579,13 @@ fn dist_to_object_compact(
             }
             d
         }
+        GeoObject::Tcir(tc) => {
+            let mut d = None;
+            for c in tc.circles() {
+                d = min_opt(d, dist_to_conic_compact(&c, cam, aspect, w, h_px, pos));
+            }
+            d
+        }
     }
 }
 
@@ -669,6 +693,13 @@ fn dist_to_object(
             let mut d = None;
             for l in tl.lines() {
                 d = min_opt(d, dist_to_line(h_inv.mul_cov(l.to_3f64()), w, h_px, pos));
+            }
+            d
+        }
+        GeoObject::Tcir(tc) => {
+            let mut d = None;
+            for c in tc.circles() {
+                d = min_opt(d, dist_to_conic(&c, h_inv, w, h_px, pos));
             }
             d
         }
@@ -908,6 +939,7 @@ mod tests {
                 GeoObject::Qdot(_) => exp_dots += 4,
                 GeoObject::Tdot(_) => exp_dots += 3,
                 GeoObject::TLine(_) => exp_lines += 3,
+                GeoObject::Tcir(_) => exp_conics += 3,
             }
         }
         let mut plotter = Plotter::new();
@@ -1157,6 +1189,20 @@ mod tests {
         let plotter = Plotter::new();
         let id = m.id_of("td").unwrap();
         assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(2.0, 2.0)), Some(id));
+    }
+
+    #[test]
+    fn tcir_draws_three_conics() {
+        let mut m = Monkey::from_dsl(
+            "a: d_xy_f_f 0 0\nb: d_xy_f_f 4 0\nc: d_xy_f_f 0 3\
+             \nt: td_d_d_d a b c\ns: tc_excircles_td t\ni: c_incircle_td t\n",
+        )
+        .expect("解析成功");
+        m.solve();
+        let mut plotter = Plotter::new();
+        m.draw(&mut plotter, false, &view(None));
+        assert_eq!(plotter.dots().0.len(), 6);
+        assert_eq!(plotter.conics().0.len(), 4, "三旁切圆 + 内切圆");
     }
 
     #[test]

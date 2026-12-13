@@ -60,7 +60,7 @@ pub enum LiteralFill {
 layout::for_selected(monkey.kind_of(selected)) // None = CANVAS
 ```
 
-上下文：`Canvas` + 9 种 `GeoKind`。手机忽略 `Cell` 差异，按分组拍平。
+上下文：`Canvas` + 10 种 `GeoKind`。手机忽略 `Cell` 差异，按分组拍平。
 
 ## 4. 状态机
 
@@ -133,6 +133,14 @@ struct Pending {
 | 汆点三顶点拆出 | `d_d_d_td(TriDot)` | 不适用（汆点上下文 `[0]`） | 不适用 |
 | 汆线三边拆出 | `l_l_l_tl(TriLine)` | 不适用 | 不适用（汆线上下文 `[0]`） |
 | 汆点四心/外接圆 | `d_centroid_td` 等 / `c_circumcircle_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 垂足/内切/中点汆点 | `td_orthic_td` / `td_intouch_td` / `td_medial_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 旁心/旁切点汆点 | `td_excenters_td` / `td_extouch_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 内切圆/三旁切圆 | `c_incircle_td` / `tc_excircles_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 九点圆/九点圆心/欧拉线 | `c_ninepoint_td` / `d_ninecenter_td` / `l_euler_td` | 不适用（汆点上下文 `[0]`） | 不适用 |
+| 三圆心 | `td_centers_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
+| 三圆拆出 | `c_c_c_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
+| 三圆根心 | `d_radcenter_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
+| 汆圆·三圆 | `tc_c_c_c(Conic, Conic, Conic)` | 不适用 | 曲线上下文 `[0]`，再点两个曲线 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。

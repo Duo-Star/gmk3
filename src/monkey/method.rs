@@ -30,7 +30,9 @@
 use crate::lang::Lang;
 use crate::monkey::{GeoKind, GeoObject};
 use crate::pakoo_forest::geo::symmetry;
-use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tdot, XLine};
+use crate::pakoo_forest::geo::{
+    Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine,
+};
 
 /// 求值期实参（已由解算器解析）。
 pub enum ArgValue<'a> {
@@ -197,9 +199,17 @@ fn tline(args: &[ArgValue<'_>], i: usize) -> TLine {
     }
 }
 
+#[inline]
+fn tcir(args: &[ArgValue<'_>], i: usize) -> Tcir {
+    match args[i] {
+        ArgValue::Ref(GeoObject::Tcir(x)) => *x,
+        _ => unreachable!("签名校验保证实参类型"),
+    }
+}
+
 use GeoKind::{
     Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ, TLine as KTL,
-    Tdot as KTD, XLine as KXL,
+    Tcir as KTC, Tdot as KTD, XLine as KXL,
 };
 use ParamKind::{Lit as PLit, Ref as PRef};
 
@@ -1358,6 +1368,159 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the circumcircle of TriDot [in 0]",
         eval: |args| one(GeoObject::Conic(tdot(args, 0).circumcircle())),
     },
+    MethodDef {
+        name: "td_orthic_td",
+        outs: &[KTD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·垂足",
+        alias_en: "Orthic triangle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 三个顶点到对边的垂足组成的汆点",
+        explain_en: "[out 0] is the orthic triangle (altitude feet) of TriDot [in 0]",
+        eval: |args| one(GeoObject::Tdot(tdot(args, 0).orthic())),
+    },
+    MethodDef {
+        name: "td_intouch_td",
+        outs: &[KTD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·内切点",
+        alias_en: "Intouch triangle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的内切圆与三边的三个切点组成的汆点",
+        explain_en: "[out 0] is the intouch triangle (incircle contact points) of TriDot [in 0]",
+        eval: |args| one(GeoObject::Tdot(tdot(args, 0).intouch())),
+    },
+    MethodDef {
+        name: "c_incircle_td",
+        outs: &[KC],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·内切圆",
+        alias_en: "Incircle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的内切圆",
+        explain_en: "[out 0] is the incircle of TriDot [in 0]",
+        eval: |args| one(GeoObject::Conic(tdot(args, 0).incircle())),
+    },
+    MethodDef {
+        name: "tc_excircles_td",
+        outs: &[KTC],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·三旁切圆",
+        alias_en: "Excircles of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的三个旁切圆组成的汆圆",
+        explain_en: "[out 0] is the TriCircle of the three excircles of TriDot [in 0]",
+        eval: |args| one(GeoObject::Tcir(tdot(args, 0).excircles())),
+    },
+    MethodDef {
+        name: "td_excenters_td",
+        outs: &[KTD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·旁心",
+        alias_en: "Excenters of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的三个旁心组成的汆点",
+        explain_en: "[out 0] is the excentral triangle (three excenters) of TriDot [in 0]",
+        eval: |args| one(GeoObject::Tdot(tdot(args, 0).excenters())),
+    },
+    MethodDef {
+        name: "td_extouch_td",
+        outs: &[KTD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·旁切点",
+        alias_en: "Extouch triangle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的三个旁切圆与对应边的切点组成的汆点",
+        explain_en: "[out 0] is the extouch triangle (excircle contact points) of TriDot [in 0]",
+        eval: |args| one(GeoObject::Tdot(tdot(args, 0).extouch())),
+    },
+    MethodDef {
+        name: "td_medial_td",
+        outs: &[KTD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·中点",
+        alias_en: "Medial triangle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 三边中点组成的汆点",
+        explain_en: "[out 0] is the medial triangle (side midpoints) of TriDot [in 0]",
+        eval: |args| one(GeoObject::Tdot(tdot(args, 0).medial())),
+    },
+    MethodDef {
+        name: "c_ninepoint_td",
+        outs: &[KC],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·九点圆",
+        alias_en: "Nine-point circle of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的九点圆",
+        explain_en: "[out 0] is the nine-point circle of TriDot [in 0]",
+        eval: |args| one(GeoObject::Conic(tdot(args, 0).ninepoint_circle())),
+    },
+    MethodDef {
+        name: "d_ninecenter_td",
+        outs: &[KD],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·九点圆心",
+        alias_en: "Nine-point center of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的九点圆心",
+        explain_en: "[out 0] is the nine-point center of TriDot [in 0]",
+        eval: |args| one(GeoObject::Dot(tdot(args, 0).ninepoint_center())),
+    },
+    MethodDef {
+        name: "l_euler_td",
+        outs: &[KL],
+        ins: &[PRef(KTD)],
+        alias_zh: "汆点·欧拉线",
+        alias_en: "Euler line of TriDot",
+        explain_zh: "[out 0] 是汆点 [in 0] 的欧拉线",
+        explain_en: "[out 0] is the Euler line of TriDot [in 0]",
+        eval: |args| one(GeoObject::Line(tdot(args, 0).euler_line())),
+    },
+    MethodDef {
+        name: "td_centers_tc",
+        outs: &[KTD],
+        ins: &[PRef(KTC)],
+        alias_zh: "汆圆·三圆心",
+        alias_en: "Centers of TriCircle",
+        explain_zh: "[out 0] 是汆圆 [in 0] 三个圆的圆心组成的汆点",
+        explain_en: "[out 0] is the TriDot of the three circle centers of TriCircle [in 0]",
+        eval: |args| one(GeoObject::Tdot(tcir(args, 0).centers())),
+    },
+    MethodDef {
+        name: "d_radcenter_tc",
+        outs: &[KD],
+        ins: &[PRef(KTC)],
+        alias_zh: "汆圆·根心",
+        alias_en: "Radical center of TriCircle",
+        explain_zh: "[out 0] 是汆圆 [in 0] 三个圆的根心",
+        explain_en: "[out 0] is the radical center of the three circles of TriCircle [in 0]",
+        eval: |args| one(GeoObject::Dot(tcir(args, 0).radical_center())),
+    },
+    MethodDef {
+        name: "tc_c_c_c",
+        outs: &[KTC],
+        ins: &[PRef(KC), PRef(KC), PRef(KC)],
+        alias_zh: "汆圆·三圆",
+        alias_en: "TriCircle from 3 conics",
+        explain_zh: "[out 0] 是由三个圆锥曲线 [in 0]、[in 1]、[in 2] 组成的汆圆（按广义圆使用）",
+        explain_en: "[out 0] is the TriCircle of conics [in 0], [in 1] and [in 2] (treated as generalized circles)",
+        eval: |args| {
+            one(GeoObject::Tcir(Tcir::new(
+                conic(args, 0),
+                conic(args, 1),
+                conic(args, 2),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_c_c_tc",
+        outs: &[KC, KC, KC],
+        ins: &[PRef(KTC)],
+        alias_zh: "汆圆·三圆",
+        alias_en: "Circles of TriCircle",
+        explain_zh: "[out 0]、[out 1]、[out 2] 是汆圆 [in 0] 的三个圆",
+        explain_en: "[out 0], [out 1] and [out 2] are the three circles of TriCircle [in 0]",
+        eval: |args| {
+            let [c1, c2, c3] = tcir(args, 0).circles();
+            vec![
+                GeoObject::Conic(c1),
+                GeoObject::Conic(c2),
+                GeoObject::Conic(c3),
+            ]
+        },
+    },
     // ---- 多输出示范：圆锥曲线与直线的两个交点作为两个点 ----
     MethodDef {
         name: "d_d_ins_c_l",
@@ -1907,6 +2070,90 @@ mod tests {
 
         let c = eval("c_circumcircle_td", &[ArgValue::Ref(&td_obj)]);
         assert!(matches!(c.as_slice(), [GeoObject::Conic(_)]));
+    }
+
+    #[test]
+    fn triangle_circle_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = GeoObject::Dot(Dot::from_affine_f64(0.0, 0.0));
+        let q = GeoObject::Dot(Dot::from_affine_f64(4.0, 0.0));
+        let r = GeoObject::Dot(Dot::from_affine_f64(0.0, 3.0));
+        let td = eval(
+            "td_d_d_d",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&q), ArgValue::Ref(&r)],
+        );
+        let td_obj = td[0];
+
+        for name in [
+            "td_orthic_td",
+            "td_intouch_td",
+            "td_medial_td",
+            "td_excenters_td",
+            "td_extouch_td",
+        ] {
+            assert!(
+                matches!(eval(name, &[ArgValue::Ref(&td_obj)]).as_slice(), [GeoObject::Tdot(_)]),
+                "{name}"
+            );
+        }
+        for name in ["c_incircle_td", "c_ninepoint_td"] {
+            assert!(
+                matches!(eval(name, &[ArgValue::Ref(&td_obj)]).as_slice(), [GeoObject::Conic(_)]),
+                "{name}"
+            );
+        }
+        assert!(matches!(
+            eval("d_ninecenter_td", &[ArgValue::Ref(&td_obj)]).as_slice(),
+            [GeoObject::Dot(_)]
+        ));
+        assert!(matches!(
+            eval("l_euler_td", &[ArgValue::Ref(&td_obj)]).as_slice(),
+            [GeoObject::Line(_)]
+        ));
+
+        let tc = eval("tc_excircles_td", &[ArgValue::Ref(&td_obj)]);
+        assert!(matches!(tc.as_slice(), [GeoObject::Tcir(_)]));
+        let tc_obj = tc[0];
+        let centers = eval("td_centers_tc", &[ArgValue::Ref(&tc_obj)]);
+        assert!(matches!(centers.as_slice(), [GeoObject::Tdot(_)]));
+        assert!(matches!(
+            eval("d_radcenter_tc", &[ArgValue::Ref(&tc_obj)]).as_slice(),
+            [GeoObject::Dot(_)]
+        ));
+        let circles = eval("c_c_c_tc", &[ArgValue::Ref(&tc_obj)]);
+        assert_eq!(circles.len(), 3);
+        assert!(circles.iter().all(|o| matches!(o, GeoObject::Conic(_))));
+
+        let c1 = GeoObject::Conic(Conic::circle_from_center_r_f64(
+            Dot::from_affine_f64(0.0, 0.0),
+            1.0,
+        ));
+        let c2 = GeoObject::Conic(Conic::circle_from_center_r_f64(
+            Dot::from_affine_f64(2.0, 0.0),
+            1.0,
+        ));
+        let c3 = GeoObject::Conic(Conic::circle_from_center_r_f64(
+            Dot::from_affine_f64(0.0, 2.0),
+            1.0,
+        ));
+        let built = eval(
+            "tc_c_c_c",
+            &[ArgValue::Ref(&c1), ArgValue::Ref(&c2), ArgValue::Ref(&c3)],
+        );
+        assert!(matches!(built.as_slice(), [GeoObject::Tcir(_)]));
+        let rad = eval("d_radcenter_tc", &[ArgValue::Ref(&built[0])]);
+        match rad[0] {
+            GeoObject::Dot(d) => {
+                let (x, y) = d.to_affine_f64().expect("有限根心");
+                assert!((x - 1.0).abs() < 1e-9 && (y - 1.0).abs() < 1e-9);
+            }
+            ref other => panic!("{other:?}"),
+        }
     }
 
     #[test]

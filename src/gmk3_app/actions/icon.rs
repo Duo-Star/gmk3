@@ -43,11 +43,21 @@ pub enum ActIcon {
     QuDotFromPairs,
     TriDot,
     TriLine,
+    TriCircles,
+    TriCenters,
     Centroid,
     Circumcenter,
     Orthocenter,
     Incenter,
     Circumcircle,
+    Orthic,
+    Intouch,
+    Incircle,
+    Excircles,
+    Excenters,
+    Extouch,
+    Ninepoint,
+    Euler,
     DerivedLine,
     DerivedPair,
     Parallel,
@@ -295,6 +305,79 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             dot(-0.6, 0.55, 0.13);
             dot(0.6, 0.55, 0.13);
             dot(0.0, -0.62, 0.13);
+        }
+        ActIcon::TriCircles => {
+            ring(0.0, -0.38, 0.3);
+            ring(-0.42, 0.36, 0.3);
+            ring(0.42, 0.36, 0.3);
+        }
+        ActIcon::TriCenters => {
+            dot(0.0, -0.55, 0.13);
+            dot(-0.55, 0.45, 0.13);
+            dot(0.55, 0.45, 0.13);
+        }
+        ActIcon::Orthic => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            dashed(painter, p(0.0, -0.62), p(0.0, 0.55), s);
+            dot(0.0, 0.55, 0.13);
+            dot(-0.3, -0.02, 0.13);
+            dot(0.3, -0.02, 0.13);
+        }
+        ActIcon::Intouch => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            ring(0.0, 0.2, 0.3);
+            dot(0.0, 0.5, 0.11);
+            dot(-0.3, -0.06, 0.11);
+            dot(0.3, -0.06, 0.11);
+        }
+        ActIcon::Incircle => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            ring(0.0, 0.2, 0.3);
+        }
+        ActIcon::Excircles => {
+            line(-0.45, 0.4, 0.45, 0.4);
+            line(0.45, 0.4, 0.0, -0.45);
+            line(0.0, -0.45, -0.45, 0.4);
+            ring(0.0, 0.55, 0.22);
+            ring(-0.62, -0.3, 0.22);
+            ring(0.62, -0.3, 0.22);
+        }
+        ActIcon::Excenters => {
+            line(-0.45, 0.4, 0.45, 0.4);
+            line(0.45, 0.4, 0.0, -0.45);
+            line(0.0, -0.45, -0.45, 0.4);
+            dot(0.0, 0.72, 0.13);
+            dot(-0.78, -0.45, 0.13);
+            dot(0.78, -0.45, 0.13);
+        }
+        ActIcon::Extouch => {
+            line(-0.6, 0.55, 0.6, 0.55);
+            line(0.6, 0.55, 0.0, -0.62);
+            line(0.0, -0.62, -0.6, 0.55);
+            dot(0.0, 0.55, 0.13);
+            dot(-0.45, -0.08, 0.13);
+            dot(0.45, -0.08, 0.13);
+        }
+        ActIcon::Ninepoint => {
+            ring(0.0, 0.05, 0.68);
+            dot(-0.68, 0.05, 0.11);
+            dot(0.68, 0.05, 0.11);
+            dot(0.0, -0.62, 0.11);
+            dot(0.0, 0.55, 0.11);
+        }
+        ActIcon::Euler => {
+            line(-0.6, 0.5, 0.6, 0.5);
+            line(0.6, 0.5, 0.0, -0.55);
+            line(0.0, -0.55, -0.6, 0.5);
+            dashed(painter, p(-0.72, 0.72), p(0.72, -0.72), s);
+            dot(0.0, 0.15, 0.13);
+            dot(0.0, -0.18, 0.13);
         }
         ActIcon::DerivedLine => {
             let a = p(-0.6, 0.55);

@@ -336,6 +336,10 @@ pub static CONIC: Layout = Layout {
                 ]),
             ],
         },
+        Group {
+            title: Text::ActGroupComposite,
+            cells: &[big(m("tc_c_c_c", &[0]), ActIcon::TriCircles)],
+        },
     ],
 };
 
@@ -436,6 +440,30 @@ pub static TDOT: Layout = Layout {
             ],
         },
         Group {
+            title: Text::ActGroupConstruct,
+            cells: &[
+                big(m("td_orthic_td", &[0]), ActIcon::Orthic),
+                big(m("td_intouch_td", &[0]), ActIcon::Intouch),
+                big(m("td_medial_td", &[0]), ActIcon::Midpoint),
+                Cell::Stack2([
+                    small(m("td_excenters_td", &[0]), ActIcon::Excenters),
+                    small(m("td_extouch_td", &[0]), ActIcon::Extouch),
+                ]),
+            ],
+        },
+        Group {
+            title: Text::ActGroupCurve,
+            cells: &[
+                big(m("c_incircle_td", &[0]), ActIcon::Incircle),
+                big(m("tc_excircles_td", &[0]), ActIcon::Excircles),
+                Cell::Stack2([
+                    small(m("c_ninepoint_td", &[0]), ActIcon::Ninepoint),
+                    small(m("d_ninecenter_td", &[0]), ActIcon::TriCenters),
+                ]),
+                big(m("l_euler_td", &[0]), ActIcon::Euler),
+            ],
+        },
+        Group {
             title: Text::ActGroupComposite,
             cells: &[
                 big(m("tl_sides_td", &[0]), ActIcon::TriLine),
@@ -456,6 +484,18 @@ pub static TLINE: Layout = Layout {
     }],
 };
 
+/// 选中 TriCircle（汆圆）。
+pub static TCIR: Layout = Layout {
+    groups: &[Group {
+        title: Text::ActGroupConstruct,
+        cells: &[
+            big(m("td_centers_tc", &[0]), ActIcon::TriCenters),
+            big(m("c_c_c_tc", &[0]), ActIcon::TriCircles),
+            big(m("d_radcenter_tc", &[0]), ActIcon::Radical),
+        ],
+    }],
+};
+
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (None, &CANVAS),
@@ -468,6 +508,7 @@ pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (Some(GeoKind::DXLine), &DXLINE),
     (Some(GeoKind::Tdot), &TDOT),
     (Some(GeoKind::TLine), &TLINE),
+    (Some(GeoKind::Tcir), &TCIR),
 ];
 
 /// 由选中对象类型取布局。
@@ -602,6 +643,7 @@ mod tests {
             GeoKind::DXLine,
             GeoKind::Tdot,
             GeoKind::TLine,
+            GeoKind::Tcir,
         ] {
             let _ = for_selected(Some(kind));
         }

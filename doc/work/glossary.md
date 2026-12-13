@@ -12,6 +12,7 @@
 | 合点（四点形） | **QuDot** | `Qdot` | 完全四点形（四个点） |
 | 交叉直线 | **CrossLine** | `XLine` | 无序线对 `{l,m}` |
 | 汆线 | **TriLine** | `TLine` | 无序三线（三线形） |
+| 汆圆 | **TriCircle** | `Tcir` | 三个圆（三个 Conic） |
 | 骈叉线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
 
 > 英文类型名是用户指定的固定译名；不要改成 "Pair/Quad" 之类。
@@ -65,6 +66,7 @@
 | `dx` | DXLine |
 | `td` | Tdot |
 | `tl` | TLine |
+| `tc` | Tcir |
 | `f` | f64 字面量 |
 | `b` | bool（预留） |
 
@@ -102,6 +104,7 @@
 | DXLine | `dx` | `dx1` |
 | Tdot | `td` | `td1` |
 | TLine | `tl` | `tl1` |
+| Tcir | `tc` | `tc1` |
 
 取最小可用编号；删除后可复用；冲突自动跳过。
 

@@ -20,7 +20,9 @@ use crate::i18n::{self, Text};
 use crate::lang::Lang;
 use crate::monkey::theme::Palette;
 use crate::monkey::{GeoKind, GeoObject};
-use crate::pakoo_forest::geo::{Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, TLine, Tdot, XLine};
+use crate::pakoo_forest::geo::{
+    Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, TLine, Tcir, Tdot, XLine,
+};
 use eframe::egui;
 use egui::{
     Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
@@ -105,6 +107,7 @@ pub fn icon_plan(object: &GeoObject) -> IconPlan {
         GeoObject::DXLine(dxl) => dxline_plan(dxl),
         GeoObject::Tdot(t) => tdot_plan(t),
         GeoObject::TLine(tl) => tline_plan(tl),
+        GeoObject::Tcir(tc) => tcir_plan(tc),
     }
 }
 
@@ -637,6 +640,30 @@ fn tline_plan(tl: &TLine) -> IconPlan {
     }
 }
 
+/// 汆圆：三个圆。图标用固定比例的三圆排布。
+fn tcir_plan(tc: &Tcir) -> IconPlan {
+    if tc.is_zero() || !tc.is_real() {
+        return faded_placeholder();
+    }
+    IconPlan {
+        prims: vec![
+            Prim::Circle {
+                c: [0.0, -0.38],
+                r: 0.3,
+            },
+            Prim::Circle {
+                c: [-0.42, 0.36],
+                r: 0.3,
+            },
+            Prim::Circle {
+                c: [0.42, 0.36],
+                r: 0.3,
+            },
+        ],
+        faded: false,
+    }
+}
+
 /// 无向直线的代表角：方向归入 `[0, π)`。
 fn half_angle(d: [f32; 2]) -> f32 {
     let mut a = d[1].atan2(d[0]);
@@ -1067,6 +1094,14 @@ mod tests {
                     Line::from_f64s(1.0, 1.0, -1.0),
                 )),
                 GeoKind::TLine,
+            ),
+            (
+                GeoObject::Tcir(Tcir::new(
+                    Conic::circle_from_center_r_f64(Dot::from_affine_f64(0.0, 0.0), 1.0),
+                    Conic::circle_from_center_r_f64(Dot::from_affine_f64(2.0, 0.0), 1.0),
+                    Conic::circle_from_center_r_f64(Dot::from_affine_f64(0.0, 2.0), 1.0),
+                )),
+                GeoKind::Tcir,
             ),
         ];
         for (obj, kind) in cases {

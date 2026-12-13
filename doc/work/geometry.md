@@ -35,6 +35,7 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 | 合点 `Qdot` | 四个点（完全四点形） | 由两对骈点按约定配对 |
 | 交叉直线 `XLine` | `{l, m}` 无序对 | 骈点的连线、圆锥曲线的切线对等 |
 | 汆线 `TLine` | 三条直线（三线形） | 汆点的三边、任意三线结构 |
+| 汆圆 `Tcir` | 三个圆（三个 Conic） | 三旁切圆、任意三圆整体；圆心现算 |
 | 骈叉线 `DXLine` | `{XLine, XLine}` | 准线、渐近线等四线结构 |
 
 - 所有坐标是 `f64` 复数（`Vec3C` / `Mat3C` / `Cov3C`）。
@@ -62,9 +63,10 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 | `dx` | DXLine | 骈叉线 | **DuCrossLine** |
 | `td` | Tdot | 汆点 | **TriDot** |
 | `tl` | TLine | 汆线 | **TriLine** |
+| `tc` | Tcir | 汆圆 | **TriCircle** |
 
 操作栏自动命名前缀：`d1` / `l1` / `c1` / `dd1` / `q1` / `x1` / `dx1` /
-`td1` / `tl1`（取最小可用编号，删除后可复用）。
+`td1` / `tl1` / `tc1`（取最小可用编号，删除后可复用）。
 
 ## 4. DSL
 
@@ -181,7 +183,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **110** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **124** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -216,6 +218,19 @@ view mode=compact ...
 - 内心：`(aA+bB+cC)/(a+b+c)`，`a=|BC|` 等（复三角形取主值分支）；
 - 外接圆：过 `A,B,C,I,J` 的二次曲线，共线时退化为“直线 ∪ 无穷远直线”。
 内核实现见 `pakoo_forest/geo/t_dot/t_dot.rs`、`t_line/t_line.rs`。
+
+汆圆的古典构造（`t_cir/`）：
+- `td_orthic_td` 垂足汆点 = 三顶点到对边的垂足；
+- `td_intouch_td` 内切汆点 = 内心到三边的垂足（内切圆三切点）；
+- `td_medial_td` 中点汆点 = 三边中点；
+- `td_excenters_td` 旁心汆点 = 三个旁心（带符号边长重心坐标）；
+- `td_extouch_td` 旁切汆点 = 三个旁切圆与对应边的切点；
+- `c_incircle_td` 内切圆、`tc_excircles_td` 三旁切圆；
+- `c_ninepoint_td` 九点圆、`d_ninecenter_td` 九点圆心、`l_euler_td` 欧拉线。
+汆圆 `Tcir` 存三个 `Conic`（广义圆），中心 / 半径在需要时由
+`circle_center()` / `circle_radius()` 现算；`td_centers_tc` 得到圆心汆点，
+`d_radcenter_tc` 得到三圆根心，`tc_c_c_c` / `c_c_c_tc` 构造 / 拆出三圆。
+`tc_c_c_c` 不校验成员是否为圆，按广义圆使用。
 
 `MethodDef` 同时携带：
 

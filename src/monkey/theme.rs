@@ -270,7 +270,8 @@ impl StyleSpec {
                 | GeoKind::Conic
                 | GeoKind::XLine
                 | GeoKind::DXLine
-                | GeoKind::TLine => None,
+                | GeoKind::TLine
+                | GeoKind::Tcir => None,
             },
         }
     }
