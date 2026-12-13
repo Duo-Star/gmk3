@@ -670,6 +670,77 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "c_conic_4pt_tangent_d_d_d_d_d",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "圆锥曲线·四点+切线点",
+        alias_en: "Conic by 4 points & tangent point",
+        explain_zh: "[out 0] 是过 [in 0]–[in 3]，且在 [in 0] 处切于 [in 0]、[in 4] 连线的圆锥曲线",
+        explain_en: "[out 0] is the conic through [in 0]–[in 3], tangent at [in 0] to the line through [in 0] and [in 4]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_4dots_tangent_point(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+                dot(args, 4),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_conic_3pt_2tangent_d_d_d_d_d",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "圆锥曲线·三点+两切线点",
+        alias_en: "Conic by 3 points & 2 tangent points",
+        explain_zh: "[out 0] 是过 [in 0]–[in 2]，且在 [in 0] 处切于 [in 0]、[in 3] 连线、在 [in 1] 处切于 [in 1]、[in 4] 连线的圆锥曲线",
+        explain_en: "[out 0] is the conic through [in 0]–[in 2], tangent at [in 0] to [in 0][in 3] and at [in 1] to [in 1][in 4]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_3dots_2tangent_points(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+                dot(args, 4),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_conic_center3_d_d_d_d",
+        outs: &[KC],
+        ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "圆锥曲线·中心+三点",
+        alias_en: "Conic by center & 3 points",
+        explain_zh: "[out 0] 是以 [in 0] 为中心、过 [in 1]、[in 2]、[in 3] 的圆锥曲线",
+        explain_en: "[out 0] is the central conic with center [in 0] through [in 1], [in 2] and [in 3]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_center_3dots(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+                dot(args, 3),
+            )))
+        },
+    },
+    MethodDef {
+        name: "c_conic_4l_contact_l_l_l_l_d",
+        outs: &[KC],
+        ins: &[PRef(KL), PRef(KL), PRef(KL), PRef(KL), PRef(KD)],
+        alias_zh: "圆锥曲线·四切线+切点",
+        alias_en: "Conic by 4 tangents & contact point",
+        explain_zh: "[out 0] 是与 [in 0]–[in 3] 相切、且在 [in 4] 处与 [in 0] 相切的圆锥曲线",
+        explain_en: "[out 0] is the conic tangent to [in 0]–[in 3], with contact point [in 4] on [in 0]",
+        eval: |args| {
+            one(GeoObject::Conic(Conic::conic_from_4lines_contact(
+                line(args, 0),
+                line(args, 1),
+                line(args, 2),
+                line(args, 3),
+                dot(args, 4),
+            )))
+        },
+    },
+    MethodDef {
         name: "c_conic_cde_d_d_d",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
@@ -2252,6 +2323,96 @@ mod tests {
                 assert!(c.contains(&Dot::from_affine_f64(2.0, 0.0), 1e-9));
                 assert!(c.contains(&Dot::from_affine_f64(0.0, 1.0), 1e-9));
             }
+            ref other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn advanced_conic_methods_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let p = |x, y| GeoObject::Dot(Dot::from_affine_f64(x, y));
+        let unit = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, -1.0);
+
+        let a = p(1.0, 0.0);
+        let b = p(0.0, 1.0);
+        let c = p(-1.0, 0.0);
+        let d = p(0.0, -1.0);
+        let t = p(1.0, 1.0);
+
+        let q4 = eval(
+            "c_conic_4pt_tangent_d_d_d_d_d",
+            &[
+                ArgValue::Ref(&a),
+                ArgValue::Ref(&b),
+                ArgValue::Ref(&c),
+                ArgValue::Ref(&d),
+                ArgValue::Ref(&t),
+            ],
+        );
+        match q4[0] {
+            GeoObject::Conic(q) => assert!(q.approx_eq(&unit, 1e-9)),
+            ref other => panic!("{other:?}"),
+        }
+
+        let q3 = eval(
+            "c_conic_3pt_2tangent_d_d_d_d_d",
+            &[
+                ArgValue::Ref(&a),
+                ArgValue::Ref(&b),
+                ArgValue::Ref(&c),
+                ArgValue::Ref(&t),
+                ArgValue::Ref(&t),
+            ],
+        );
+        match q3[0] {
+            GeoObject::Conic(q) => assert!(q.approx_eq(&unit, 1e-9)),
+            ref other => panic!("{other:?}"),
+        }
+
+        let o = p(0.0, 0.0);
+        let ea = p(2.0, 0.0);
+        let eb = p(0.0, 1.0);
+        let ec = p(1.0, 3.0_f64.sqrt() / 2.0);
+        let qc = eval(
+            "c_conic_center3_d_d_d_d",
+            &[
+                ArgValue::Ref(&o),
+                ArgValue::Ref(&ea),
+                ArgValue::Ref(&eb),
+                ArgValue::Ref(&ec),
+            ],
+        );
+        match qc[0] {
+            GeoObject::Conic(q) => assert!(q.approx_eq(
+                &Conic::from_f64s(1.0, 0.0, 4.0, 0.0, 0.0, -4.0),
+                1e-9
+            )),
+            ref other => panic!("{other:?}"),
+        }
+
+        let l = |x, y, z| GeoObject::Line(Line::from_f64s(x, y, z));
+        let l1 = l(1.0, 0.0, -1.0);
+        let l2 = l(0.0, 1.0, -1.0);
+        let l3 = l(1.0, 0.0, 1.0);
+        let l4 = l(0.0, 1.0, 1.0);
+        let contact = p(1.0, 0.0);
+        let qt = eval(
+            "c_conic_4l_contact_l_l_l_l_d",
+            &[
+                ArgValue::Ref(&l1),
+                ArgValue::Ref(&l2),
+                ArgValue::Ref(&l3),
+                ArgValue::Ref(&l4),
+                ArgValue::Ref(&contact),
+            ],
+        );
+        match qt[0] {
+            GeoObject::Conic(q) => assert!(q.approx_eq(&unit, 1e-9)),
             ref other => panic!("{other:?}"),
         }
     }

@@ -87,6 +87,18 @@ fn line_to_dot_coords(l: &Line) -> Dot {
     Dot::new(l.x(), l.y(), l.z())
 }
 
+/// 点 `p` 关于中心 `o` 的调和对称点：`p' = 2(l∞·p)o − (l∞·o)p`。
+///
+/// 纯齐次、与各自缩放无关；`o` 或 `p` 在无穷远时自然退化。
+#[inline]
+fn reflect_point(o: Dot, p: Dot) -> Dot {
+    Dot::from_vec3c(
+        o.to_vec3c()
+            .mul_complex(p.z().mul_f64(2.0))
+            .sub(p.to_vec3c().mul_complex(o.z())),
+    )
+}
+
 /// 求解二次方程 `c2·λ² + c1·λ + c0 = 0` 的两个齐次根 `(λ_num, λ_den)`，
 /// 满足 `λ_den·M − λ_num·C∞*` 对 `c2 → 0`（抛物线）平滑无除零。
 #[inline]
@@ -194,12 +206,7 @@ impl Conic {
         let t = tangent_point.normalize().unwrap_or(tangent_point);
         let b = b.normalize().unwrap_or(b);
 
-        // A' = 2·(A_z)·O − (O_z)·A，纯齐次、与各自缩放无关。
-        let a_prime = Dot::from_vec3c(
-            o.to_vec3c()
-                .mul_complex(a.z().mul_f64(2.0))
-                .sub(a.to_vec3c().mul_complex(o.z())),
-        );
+        let a_prime = reflect_point(o, a);
         let diameter = a.join(o);
         let tangent = a.join(t);
         let dir_inf = tangent.meet(Line::INF);
@@ -277,6 +284,172 @@ impl Conic {
         let t_a = a.join(a_tangent);
         let t_b = b.join(b_tangent);
         Conic::conic_from_parabola_tangent(a, b, t_a.meet(t_b))
+    }
+
+    /// 四点 + 一点切线，唯一确定一条圆锥曲线。
+    ///
+    /// `A,B,C,D` 在曲线上，`tangent` 是 `A` 处切线。所有过 `A,B,C`
+    /// 且在 `A` 处切于 `t_A` 的圆锥曲线构成铅笔
+    /// `Q(λ) = q₁ + λq₂`，其中
+    /// `q₁ = t_A l_BCᵀ + l_BC t_Aᵀ`、`q₂ = l_AB l_ACᵀ + l_AC l_ABᵀ`。
+    /// 代入 `D` 后取无分母组合：
+    ///
+    /// ```text
+    /// s₁ = (l_AB·D)(l_AC·D)
+    /// s₂ = (t_A·D)(l_BC·D)
+    /// Q  = s₁·q₁ − s₂·q₂
+    /// ```
+    #[must_use]
+    pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic {
+        let a = a.normalize().unwrap_or(a);
+        let b = b.normalize().unwrap_or(b);
+        let c = c.normalize().unwrap_or(c);
+        let d = d.normalize().unwrap_or(d);
+        let t = tangent.normalize().unwrap_or(tangent);
+
+        let l_ab = a.join(b);
+        let l_ac = a.join(c);
+        let l_bc = b.join(c);
+        let outer = |u: Line, v: Line| {
+            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
+        };
+        let q1 = outer(t, l_bc).add(&outer(l_bc, t));
+        let q2 = outer(l_ab, l_ac).add(&outer(l_ac, l_ab));
+
+        let s1 = l_ab.evaluate(&d) * l_ac.evaluate(&d);
+        let s2 = t.evaluate(&d) * l_bc.evaluate(&d);
+
+        let q = q1.mul_complex(s1).sub(&q2.mul_complex(s2));
+        let out = Conic::from_matrix(q);
+        out.normalize().unwrap_or(out)
+    }
+
+    /// 四点 + 切线点：`A–T` 为 `A` 处切线。
+    #[must_use]
+    pub fn conic_from_4dots_tangent_point(
+        a: Dot,
+        b: Dot,
+        c: Dot,
+        d: Dot,
+        tangent_point: Dot,
+    ) -> Conic {
+        Conic::conic_from_4dots_tangent(a, b, c, d, a.join(tangent_point))
+    }
+
+    /// 三点 + 两点切线，唯一确定一条圆锥曲线。
+    ///
+    /// `A,B,C` 在曲线上，`t_a/t_b` 分别是 `A/B` 处切线。双切铅笔为
+    /// `Q(λ) = q₁ + λq₂`，`q₁ = t_A t_Bᵀ + t_B t_Aᵀ`、`q₂ = l_AB l_ABᵀ`；
+    /// 代入 `C`：
+    ///
+    /// ```text
+    /// s₁ = l_AB·C
+    /// s₂ = (t_A·C)(t_B·C)
+    /// Q  = s₁²·q₁ − 2s₂·q₂
+    /// ```
+    #[must_use]
+    pub fn conic_from_3dots_2tangents(
+        a: Dot,
+        b: Dot,
+        c: Dot,
+        t_a: Line,
+        t_b: Line,
+    ) -> Conic {
+        let a = a.normalize().unwrap_or(a);
+        let b = b.normalize().unwrap_or(b);
+        let c = c.normalize().unwrap_or(c);
+        let t_a = t_a.normalize().unwrap_or(t_a);
+        let t_b = t_b.normalize().unwrap_or(t_b);
+
+        let l_ab = a.join(b);
+        let outer = |u: Line, v: Line| {
+            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
+        };
+        let q1 = outer(t_a, t_b).add(&outer(t_b, t_a));
+        let q2 = outer(l_ab, l_ab);
+
+        let s1 = l_ab.evaluate(&c);
+        let s2 = t_a.evaluate(&c) * t_b.evaluate(&c);
+
+        let q = q1
+            .mul_complex(s1 * s1)
+            .sub(&q2.mul_complex(s2.mul_f64(2.0)));
+        let out = Conic::from_matrix(q);
+        out.normalize().unwrap_or(out)
+    }
+
+    /// 三点 + 两切线点：`A–T_A`、`B–T_B` 分别为两点处切线。
+    #[must_use]
+    pub fn conic_from_3dots_2tangent_points(
+        a: Dot,
+        b: Dot,
+        c: Dot,
+        t_a_point: Dot,
+        t_b_point: Dot,
+    ) -> Conic {
+        Conic::conic_from_3dots_2tangents(a, b, c, a.join(t_a_point), b.join(t_b_point))
+    }
+
+    /// 中心 + 曲线上三点，唯一确定一条有心圆锥曲线。
+    ///
+    /// 由中心对称得到 `A'`、`B'`；`ABA'B'` 是内接平行四边形，两对对边给出
+    /// 退化圆锥曲线 `q₁/q₂`。代入 `C`：
+    ///
+    /// ```text
+    /// s₁ = (l_AB·C)(l_A'B'·C)
+    /// s₂ = (l_AB'·C)(l_A'B·C)
+    /// Q  = s₂·q₁ − s₁·q₂
+    /// ```
+    #[must_use]
+    pub fn conic_from_center_3dots(o: Dot, a: Dot, b: Dot, c: Dot) -> Conic {
+        let o = o.normalize().unwrap_or(o);
+        let a = a.normalize().unwrap_or(a);
+        let b = b.normalize().unwrap_or(b);
+        let c = c.normalize().unwrap_or(c);
+
+        let a_prime = reflect_point(o, a);
+        let b_prime = reflect_point(o, b);
+        let l_ab = a.join(b);
+        let l_apbp = a_prime.join(b_prime);
+        let l_abp = a.join(b_prime);
+        let l_apb = a_prime.join(b);
+
+        let outer = |u: Line, v: Line| {
+            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
+        };
+        let q1 = outer(l_ab, l_apbp).add(&outer(l_apbp, l_ab));
+        let q2 = outer(l_abp, l_apb).add(&outer(l_apb, l_abp));
+
+        let s1 = l_ab.evaluate(&c) * l_apbp.evaluate(&c);
+        let s2 = l_abp.evaluate(&c) * l_apb.evaluate(&c);
+
+        let q = q1.mul_complex(s2).sub(&q2.mul_complex(s1));
+        let out = Conic::from_matrix(q);
+        out.normalize().unwrap_or(out)
+    }
+
+    /// 四切线 + 一个切点，唯一确定一条内切圆锥曲线。
+    ///
+    /// 与“四点 + 一点切线”严格对偶：把四条切线当作对偶平面的四个点，
+    /// 把切点当作对偶平面上 `t₁*` 处的切线；求出对偶圆锥曲线 `Q*` 后
+    /// 取 `adj(Q*)`。`contact` 应位于 `l1` 上，不作校验。
+    #[must_use]
+    pub fn conic_from_4lines_contact(
+        l1: Line,
+        l2: Line,
+        l3: Line,
+        l4: Line,
+        contact: Dot,
+    ) -> Conic {
+        let dual = Conic::conic_from_4dots_tangent(
+            line_to_dot_coords(&l1),
+            line_to_dot_coords(&l2),
+            line_to_dot_coords(&l3),
+            line_to_dot_coords(&l4),
+            dot_to_line_coords(&contact),
+        );
+        let out = Conic { q: dual.q.adjugate() };
+        out.normalize().unwrap_or(out)
     }
 
     /// 五切线定二次曲线（严格射影对偶：先在对偶平面求过 5 条线的 `Q*`，再取 `adj(Q*)`）。
@@ -914,6 +1087,96 @@ mod tests {
         let a = affine(1.0, 2.0);
         let c = Conic::conic_from_parabola_tangent(a, a, affine(3.0, 4.0));
         assert!(c.is_zero());
+    }
+
+    #[test]
+    fn four_points_and_one_tangent() {
+        let a = affine(1.0, 0.0);
+        let b = affine(0.0, 1.0);
+        let c = affine(-1.0, 0.0);
+        let d = affine(0.0, -1.0);
+        let tangent = Line::from_f64s(1.0, 0.0, -1.0); // x = 1
+        let q = Conic::conic_from_4dots_tangent(a, b, c, d, tangent);
+        let unit = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, -1.0);
+        assert!(q.approx_eq(&unit, EPS));
+        for p in [a, b, c, d] {
+            assert!(q.contains(&p, EPS));
+        }
+        assert!(q.polar(&a).approx_eq(&tangent, EPS));
+
+        // 点定义切线：T_A=(1,1)
+        let q2 = Conic::conic_from_4dots_tangent_point(a, b, c, d, affine(1.0, 1.0));
+        assert!(q2.approx_eq(&unit, EPS));
+    }
+
+    #[test]
+    fn three_points_and_two_tangents() {
+        let a = affine(1.0, 0.0);
+        let b = affine(0.0, 1.0);
+        let c = affine(-1.0, 0.0);
+        let ta = Line::from_f64s(1.0, 0.0, -1.0); // x = 1
+        let tb = Line::from_f64s(0.0, 1.0, -1.0); // y = 1
+        let q = Conic::conic_from_3dots_2tangents(a, b, c, ta, tb);
+        let unit = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, -1.0);
+        assert!(q.approx_eq(&unit, EPS));
+        assert!(q.polar(&a).approx_eq(&ta, EPS));
+        assert!(q.polar(&b).approx_eq(&tb, EPS));
+
+        let q2 = Conic::conic_from_3dots_2tangent_points(
+            a,
+            b,
+            c,
+            affine(1.0, 1.0),
+            affine(1.0, 1.0),
+        );
+        assert!(q2.approx_eq(&unit, EPS));
+    }
+
+    #[test]
+    fn center_and_three_points() {
+        let o = affine(0.0, 0.0);
+        let a = affine(2.0, 0.0);
+        let b = affine(0.0, 1.0);
+        let c = affine(1.0, 3.0_f64.sqrt() / 2.0);
+        let q = Conic::conic_from_center_3dots(o, a, b, c);
+        let ellipse = Conic::from_f64s(1.0, 0.0, 4.0, 0.0, 0.0, -4.0);
+        assert!(q.approx_eq(&ellipse, EPS));
+        for p in [a, b, c] {
+            assert!(q.contains(&p, EPS));
+        }
+        assert!(q.conic_center().approx_eq(&o, EPS));
+    }
+
+    #[test]
+    fn four_tangents_and_contact_point() {
+        let l1 = Line::from_f64s(1.0, 0.0, -1.0); // x = 1
+        let l2 = Line::from_f64s(0.0, 1.0, -1.0); // y = 1
+        let l3 = Line::from_f64s(1.0, 0.0, 1.0); // x = -1
+        let l4 = Line::from_f64s(0.0, 1.0, 1.0); // y = -1
+        let contact = affine(1.0, 0.0);
+        let q = Conic::conic_from_4lines_contact(l1, l2, l3, l4, contact);
+        let unit = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, -1.0);
+        assert!(q.approx_eq(&unit, EPS));
+        assert!(q.contains(&affine(0.0, 1.0), EPS));
+        assert!(q.polar(&contact).approx_eq(&l1, EPS));
+    }
+
+    #[test]
+    fn four_point_tangent_is_scale_invariant() {
+        let a = affine(1.0, 0.0);
+        let b = affine(0.0, 1.0);
+        let c = affine(-1.0, 0.0);
+        let d = affine(0.0, -1.0);
+        let tangent = Line::from_f64s(1.0, 0.0, -1.0);
+        let base = Conic::conic_from_4dots_tangent(a, b, c, d, tangent);
+        let scaled = Conic::conic_from_4dots_tangent(
+            a.scaled(Complex::new(2.0, 1.0)),
+            b.scaled(Complex::from_f64(0.5)),
+            c.scaled(Complex::new(-1.0, 2.0)),
+            d.scaled(Complex::new(3.0, -1.0)),
+            tangent.scaled(Complex::new(1.0, 1.0)),
+        );
+        assert!(scaled.approx_eq(&base, EPS));
     }
 
     #[test]

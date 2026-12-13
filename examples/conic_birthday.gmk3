@@ -1,0 +1,86 @@
+// gmk3 0.0.5
+// 圆锥曲线构造相关
+
+[document]
+active=三点和两点处切方向
+
+[geometry 两点和切方向构造抛物线]
+d1 : d_xy_f_f 9.260499940142187 7.315366007643299
+d2 : d_xy_f_f 4.6870566833830996 3.685161698703484
+d3 : d_xy_f_f 8.521281776674225 4.480524307051168
+c1 : c_parab_tangent_d_d_d d1 d2 d3 # red
+l1 : l_polar_d_c d1 c1
+l2 : l_polar_d_c d2 c1
+
+[views 两点和切方向构造抛物线]
+active 1
+view mode=projective center=7.779070246872525,6.1405285800422265 half_height=13.280467982246744 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=7.7678036122048795,5.445983410854707 radius=9.643598674782991 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+
+[geometry 两点和切方向构造抛物线2]
+d1 : d_xy_f_f 4.3504790072869195 5.355424242094159
+d2 : d_xy_f_f 1.868143057485029 3.7854557801038027
+d3 : d_xy_f_f 4.352314242631225 4.214161949232221
+d4 : d_xy_f_f 3.337286708822514 3.5768929413161943
+c1 : c_parab_tangents_d_d_d_d d1 d3 d2 d4 # red
+l1 : l_polar_d_c d1 c1
+l2 : l_polar_d_c d2 c1
+
+[views 两点和切方向构造抛物线2]
+active 1
+view mode=projective center=4.406071377756084,5.658059704117477 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=compact center=3.2544693899637207,4.274599487468114 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+
+[geometry 四点和一点处切方向]
+d1 : d_xy_f_f 2.599027849151574 5.258880701847374
+d2 : d_xy_f_f 4.510718277164978 4.572691765613854
+d3 : d_xy_f_f 4.339993994402514 3.040499140508473
+d4 : d_xy_f_f 2.8618130746011152 2.48093703109771
+d5 : d_xy_f_f 1.409317304351414 3.059447237290442
+c1 : c_conic_4pt_tangent_d_d_d_d_d d1 d2 d3 d4 d5
+l1 : l_polar_d_c d1 c1
+
+[views 四点和一点处切方向]
+view mode=projective center=3.883364119067277,3.6692696241661906 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 三点和两点处切方向]
+d1 : d_xy_f_f 1.951998094927569 0.6759684681892395
+d2 : d_xy_f_f 2.39220647228894 -1.8833256959915161
+d3 : d_xy_f_f 0.6748584124234764 -2.143048517405987
+d4 : d_xy_f_f 4.240813194977289 1.3910580184310675
+d5 : d_xy_f_f 3.8029781869581107 -2.4428877038881183
+c1 : c_conic_3pt_2tangent_d_d_d_d_d d1 d2 d3 d4 d5
+l1 : l_polar_d_c d1 c1
+l2 : l_polar_d_c d2 c1
+
+[views 三点和两点处切方向]
+view mode=projective center=2.994794179219291,-0.2635507518425584 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 中心和三点]
+d1 : d_xy_f_f 5.5306999855667325 4.265158470720053
+d2 : d_xy_f_f 8.308604804630287 6.816997635314241
+d3 : d_xy_f_f 8.818289866195288 4.6716046296060085
+d4 : d_xy_f_f 2.7500767093562866 1.2636655531823635
+c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4
+
+[views 中心和三点]
+view mode=projective center=5.309879447822613,2.8300613185667025 half_height=5.967298958623284 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+
+[geometry 四切线和其一切点]
+d1 : d_xy_f_f 2.906178492949571 5.769254377111793 # hidden
+d2 : d_xy_f_f 7.506316225798449 5.849333932623267 # hidden
+l1 : l_join_d_d d1 d2
+d3 : d_xy_f_f 2.355879921590664 5.666015885770321 # hidden
+d4 : d_xy_f_f 2.105305579903707 3.848951168358326 # hidden
+l2 : l_join_d_d d3 d4
+d5 : d_xy_f_f 3.4918085336875455 2.474276565015316 # hidden
+d6 : d_xy_f_f 5.259991022811295 2.133172534406185 # hidden
+l3 : l_join_d_d d5 d6
+d7 : d_xy_f_f 8.385201585182388 4.192811230197549 # hidden
+d8 : d_xy_f_f 7.014814240912066 3.20058187097311 # hidden
+l4 : l_join_d_d d7 d8
+d9 : d_onl_l_f l1 23.17681068021565
+c1 : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 d9
+
+[views 四切线和其一切点]
+view mode=projective center=5.876061117767048,3.564448386483622 half_height=7.002689754505233 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0

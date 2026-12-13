@@ -12,6 +12,10 @@ pub enum ActIcon {
     PointCircle,
     Conic,
     CenterTangent,
+    Conic4PtTangent,
+    Conic3Pt2Tangent,
+    ConicCenter3,
+    Conic4LineTouch,
     Midpoint,
     Polar,
     Invert,
@@ -108,6 +112,37 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             dot(0.0, 0.0, 0.1);
             line(-0.72, -0.38, 0.72, -0.38);
             dot(0.0, -0.38, 0.12);
+        }
+        ActIcon::Conic4PtTangent => {
+            ellipse(0.55, 0.38);
+            dot(-0.55, 0.0, 0.1);
+            dot(0.55, 0.0, 0.1);
+            dot(0.0, -0.38, 0.1);
+            dot(0.0, 0.38, 0.1);
+            line(-0.72, 0.38, 0.72, 0.38);
+        }
+        ActIcon::Conic3Pt2Tangent => {
+            ellipse(0.55, 0.38);
+            dot(-0.55, 0.0, 0.1);
+            dot(0.0, -0.38, 0.1);
+            dot(0.55, 0.0, 0.1);
+            line(-0.75, -0.45, 0.2, -0.8);
+            line(0.75, 0.45, -0.2, 0.8);
+        }
+        ActIcon::ConicCenter3 => {
+            ellipse(0.55, 0.4);
+            dot(0.0, 0.0, 0.09);
+            dot(-0.55, 0.0, 0.1);
+            dot(0.0, -0.4, 0.1);
+            dot(0.55, 0.0, 0.1);
+        }
+        ActIcon::Conic4LineTouch => {
+            line(-0.65, 0.0, 0.0, -0.6);
+            line(0.0, -0.6, 0.65, 0.0);
+            line(0.65, 0.0, 0.0, 0.6);
+            line(0.0, 0.6, -0.65, 0.0);
+            ellipse(0.32, 0.32);
+            dot(0.32, 0.0, 0.12);
         }
         ActIcon::Midpoint => {
             line(-0.72, 0.55, 0.72, -0.55);

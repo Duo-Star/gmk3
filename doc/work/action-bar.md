@@ -145,6 +145,10 @@ struct Pending {
 | 中心+切线定曲线 | `c_conic_center_tangent_d_d_d_d(Dot, Dot, Dot, Dot)` | 画布上下文 `[]`，依次点中心、A、T、B | 不适用 |
 | 两点+切线交点定抛物线 | `c_parab_tangent_d_d_d(Dot, Dot, Dot)` | 画布上下文 `[]`，依次点 A、B、P | 不适用 |
 | 两点+两切线点定抛物线 | `c_parab_tangents_d_d_d_d(Dot, Dot, Dot, Dot)` | 画布上下文 `[]`，依次点 A、TA、B、TB | 不适用 |
+| 四点+切线点定曲线 | `c_conic_4pt_tangent_d_d_d_d_d(Dot×5)` | 画布上下文 `[]`，依次点 A、B、C、D、TA | 不适用 |
+| 三点+两切线点定曲线 | `c_conic_3pt_2tangent_d_d_d_d_d(Dot×5)` | 画布上下文 `[]`，依次点 A、B、C、TA、TB | 不适用 |
+| 中心+三点定曲线 | `c_conic_center3_d_d_d_d(Dot×4)` | 画布上下文 `[]`，依次点 O、A、B、C | 不适用 |
+| 四切线+切点定曲线 | `c_conic_4l_contact_l_l_l_l_d(Line×4, Dot)` | 画布上下文 `[]`，依次点四条切线、切点 | 不适用 |
 
 **同一个方法可以在不同上下文出现，bind 不同**；布局校验会检查
 `bind` 槽类型必须等于上下文类型。

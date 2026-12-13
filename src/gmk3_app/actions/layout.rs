@@ -120,6 +120,27 @@ pub static CANVAS: Layout = Layout {
             ],
         },
         Group {
+            title: Text::ActGroupConicAdvanced,
+            cells: &[
+                big(
+                    m("c_conic_4pt_tangent_d_d_d_d_d", &[]),
+                    ActIcon::Conic4PtTangent,
+                ),
+                big(
+                    m("c_conic_3pt_2tangent_d_d_d_d_d", &[]),
+                    ActIcon::Conic3Pt2Tangent,
+                ),
+                big(
+                    m("c_conic_center3_d_d_d_d", &[]),
+                    ActIcon::ConicCenter3,
+                ),
+                big(
+                    m("c_conic_4l_contact_l_l_l_l_d", &[]),
+                    ActIcon::Conic4LineTouch,
+                ),
+            ],
+        },
+        Group {
             title: Text::ActGroupFoci,
             cells: &[
                 Cell::Stack2([
