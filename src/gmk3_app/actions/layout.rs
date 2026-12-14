@@ -98,13 +98,10 @@ pub static CANVAS: Layout = Layout {
                 ),
                 big(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
                 big(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),
-                Cell::Stack2([
-                    small(
-                        num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
-                        ActIcon::Dual,
-                    ),
-                    small(num("c_conic_fde_d_l_f", &[], &[0.8]), ActIcon::Directrix),
-                ]),
+                big(
+                    num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
+                    ActIcon::Dual,
+                ),
             ],
         },
         Group {
@@ -137,18 +134,20 @@ pub static CANVAS: Layout = Layout {
         Group {
             title: Text::ActGroupFoci,
             cells: &[
+                big(
+                    num("c_conic_fde_d_l_f", &[], &[0.8]),
+                    ActIcon::Directrix,
+                ),
+                big(m("c_parab_fd_d_l", &[]), ActIcon::Parabola),
                 Cell::Stack2([
-                    small(m("c_parab_fd_d_l", &[]), ActIcon::Parabola),
                     small(m("c_ellip_fp_dd_d", &[]), ActIcon::EllipseFoci),
-                ]),
-                Cell::Stack2([
-                    small(m("c_hyper_fp_dd_d", &[]), ActIcon::HyperFoci),
                     small(m("c_ellip_f2p_d_d_d", &[]), ActIcon::EllipseFoci),
                 ]),
                 Cell::Stack2([
+                    small(m("c_hyper_fp_dd_d", &[]), ActIcon::HyperFoci),
                     small(m("c_hyper_f2p_d_d_d", &[]), ActIcon::HyperFoci),
-                    small(m("c_hyper_ad_x_d", &[]), ActIcon::Conic),
                 ]),
+                big(m("c_hyper_ad_x_d", &[]), ActIcon::Conic),
             ],
         },
     ],
@@ -177,29 +176,6 @@ pub static POINT: Layout = Layout {
                 big(m("c_circle_cp_d_d", &[0]), ActIcon::Circle),
                 big(m("c_circle_3d_d_d_d", &[0]), ActIcon::Circle),
                 big(num("c_circle_cr_d_f", &[0], &[1.0]), ActIcon::Circle),
-            ],
-        },
-        Group {
-            title: Text::ActGroupConic,
-            cells: &[
-                big(m("c_conic5d_d_d_d_d_d", &[0]), ActIcon::Conic),
-                Cell::Stack2([
-                    small(m("c_conic_cde_d_d_d", &[0]), ActIcon::ConjEllipse),
-                    small(m("c_conic_cdh_d_d_d", &[0]), ActIcon::ConjHyperbola),
-                ]),
-                Cell::Stack2([
-                    small(m("c_parab_fd_d_l", &[0]), ActIcon::Parabola),
-                    small(num("c_conic_fde_d_l_f", &[0], &[0.8]), ActIcon::Directrix),
-                ]),
-                Cell::Stack2([
-                    small(m("c_ellip_f2p_d_d_d", &[0]), ActIcon::EllipseFoci),
-                    small(m("c_hyper_f2p_d_d_d", &[0]), ActIcon::HyperFoci),
-                ]),
-                Cell::Stack2([
-                    small(m("c_ellip_fp_d_dd", &[0]), ActIcon::EllipseFoci),
-                    small(m("c_hyper_fp_d_dd", &[0]), ActIcon::HyperFoci),
-                ]),
-                big(m("c_hyper_ad_d_x", &[0]), ActIcon::HyperFoci),
             ],
         },
         Group {
@@ -650,8 +626,16 @@ mod tests {
         }
         for m in crate::monkey::method::METHODS {
             // 自由点由 CreatePoint 覆盖（点击画布自动选自由/参数点）。
-            // `c_parab_tangents_d_d_d_d` 保留在方法表，但按需求隐藏操作栏按钮。
-            if m.name == "d_xy_f_f" || m.name == "c_parab_tangents_d_d_d_d" {
+            // 以下方法保留在方法表，但按需求隐藏操作栏按钮：
+            // - c_parab_tangents_d_d_d_d：抛物线按钮已删；
+            // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
+            //   参数顺序变体，操作栏只显示 canonical 版本。
+            if m.name == "d_xy_f_f"
+                || m.name == "c_parab_tangents_d_d_d_d"
+                || m.name == "c_ellip_fp_d_dd"
+                || m.name == "c_hyper_fp_d_dd"
+                || m.name == "c_hyper_ad_d_x"
+            {
                 continue;
             }
             assert!(
