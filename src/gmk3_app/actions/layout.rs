@@ -92,24 +92,12 @@ pub static CANVAS: Layout = Layout {
         Group {
             title: Text::ActGroupConic,
             cells: &[
-                big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::Conic),
-                big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::Tangent),
-                big(
-                    m("c_conic_center_tangent_d_d_d_d", &[]),
-                    ActIcon::CenterTangent,
-                ),
                 big(
                     m("c_parab_tangent_d_d_d", &[]),
                     ActIcon::ParabolaTangents,
                 ),
-                big(
-                    m("c_parab_tangents_d_d_d_d", &[]),
-                    ActIcon::ParabolaTangents,
-                ),
-                Cell::Stack2([
-                    small(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
-                    small(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),
-                ]),
+                big(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
+                big(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),
                 Cell::Stack2([
                     small(
                         num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
@@ -122,6 +110,8 @@ pub static CANVAS: Layout = Layout {
         Group {
             title: Text::ActGroupConicAdvanced,
             cells: &[
+                big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::Conic),
+                big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::Tangent),
                 big(
                     m("c_conic_4pt_tangent_d_d_d_d_d", &[]),
                     ActIcon::Conic4PtTangent,
@@ -133,6 +123,10 @@ pub static CANVAS: Layout = Layout {
                 big(
                     m("c_conic_center3_d_d_d_d", &[]),
                     ActIcon::ConicCenter3,
+                ),
+                big(
+                    m("c_conic_center_tangent_d_d_d_d", &[]),
+                    ActIcon::CenterTangent,
                 ),
                 big(
                     m("c_conic_4l_contact_l_l_l_l_d", &[]),
@@ -656,7 +650,8 @@ mod tests {
         }
         for m in crate::monkey::method::METHODS {
             // 自由点由 CreatePoint 覆盖（点击画布自动选自由/参数点）。
-            if m.name == "d_xy_f_f" {
+            // `c_parab_tangents_d_d_d_d` 保留在方法表，但按需求隐藏操作栏按钮。
+            if m.name == "d_xy_f_f" || m.name == "c_parab_tangents_d_d_d_d" {
                 continue;
             }
             assert!(

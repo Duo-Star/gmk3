@@ -144,7 +144,8 @@ struct Pending {
 | 汆圆·三圆 | `tc_c_c_c(Conic, Conic, Conic)` | 不适用 | 曲线上下文 `[0]`，再点两个曲线 |
 | 中心+切线定曲线 | `c_conic_center_tangent_d_d_d_d(Dot, Dot, Dot, Dot)` | 画布上下文 `[]`，依次点中心、A、T、B | 不适用 |
 | 两点+切线交点定抛物线 | `c_parab_tangent_d_d_d(Dot, Dot, Dot)` | 画布上下文 `[]`，依次点 A、B、P | 不适用 |
-| 两点+两切线点定抛物线 | `c_parab_tangents_d_d_d_d(Dot, Dot, Dot, Dot)` | 画布上下文 `[]`，依次点 A、TA、B、TB | 不适用 |
+
+`c_parab_tangents_d_d_d_d` 保留在方法表，但画布操作栏不显示按钮。
 | 四点+切线点定曲线 | `c_conic_4pt_tangent_d_d_d_d_d(Dot×5)` | 画布上下文 `[]`，依次点 A、B、C、D、TA | 不适用 |
 | 三点+两切线点定曲线 | `c_conic_3pt_2tangent_d_d_d_d_d(Dot×5)` | 画布上下文 `[]`，依次点 A、B、C、TA、TB | 不适用 |
 | 中心+三点定曲线 | `c_conic_center3_d_d_d_d(Dot×4)` | 画布上下文 `[]`，依次点 O、A、B、C | 不适用 |
