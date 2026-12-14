@@ -902,10 +902,8 @@ impl Gmk3App {
         cc.egui_ctx
             .all_styles_mut(|s| s.interaction.resize_grab_radius_side = 10.0);
 
-        // 主题：默认取系统亮暗偏好 → Gruvbox 家族
-        let theme = crate::gmk3_app::theme::Theme::from_system(
-            cc.egui_ctx.global_style().visuals.dark_mode,
-        );
+        // 主题：默认 Gruvbox 日间；用户可在菜单切换。
+        let theme = crate::gmk3_app::theme::Theme::GruvboxDay;
         theme.apply(&cc.egui_ctx);
         #[cfg(target_os = "android")]
         crate::android::sync_system_bars(&cc.egui_ctx);

@@ -592,6 +592,20 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "c_circle_3l_l_l_l",
+        outs: &[KC],
+        ins: &[PRef(KL), PRef(KL), PRef(KL)],
+        alias_zh: "三线内切圆",
+        alias_en: "Incircle of 3 lines",
+        explain_zh: "[out 0] 是与直线 [in 0]、[in 1]、[in 2] 都相切的内切圆",
+        explain_en: "[out 0] is the incircle tangent to lines [in 0], [in 1] and [in 2]",
+        eval: |args| {
+            one(GeoObject::Conic(
+                TLine::new(line(args, 0), line(args, 1), line(args, 2)).incircle(),
+            ))
+        },
+    },
+    MethodDef {
         name: "c_circle_dia_dd",
         outs: &[KC],
         ins: &[PRef(KDD)],
@@ -2322,6 +2336,34 @@ mod tests {
             GeoObject::Conic(c) => {
                 assert!(c.contains(&Dot::from_affine_f64(2.0, 0.0), 1e-9));
                 assert!(c.contains(&Dot::from_affine_f64(0.0, 1.0), 1e-9));
+            }
+            ref other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn circle_3lines_method_eval() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            (def.eval)(args)
+        };
+        let l1 = GeoObject::Line(Line::from_f64s(0.0, 1.0, 0.0)); // y = 0
+        let l2 = GeoObject::Line(Line::from_f64s(1.0, 0.0, 0.0)); // x = 0
+        let l3 = GeoObject::Line(Line::from_f64s(3.0, 4.0, -12.0));
+        let out = eval(
+            "c_circle_3l_l_l_l",
+            &[
+                ArgValue::Ref(&l1),
+                ArgValue::Ref(&l2),
+                ArgValue::Ref(&l3),
+            ],
+        );
+        match out[0] {
+            GeoObject::Conic(c) => {
+                assert!(c.circle_center().approx_eq(&Dot::from_affine_f64(1.0, 1.0), 1e-9));
+                assert!((c.circle_radius().re - 1.0).abs() < 1e-9);
             }
             ref other => panic!("{other:?}"),
         }

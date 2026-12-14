@@ -83,6 +83,7 @@ pub static CANVAS: Layout = Layout {
             cells: &[
                 big(m("c_circle_cp_d_d", &[]), ActIcon::Circle),
                 big(m("c_circle_3d_d_d_d", &[]), ActIcon::Circle),
+                big(m("c_circle_3l_l_l_l", &[]), ActIcon::Incircle),
                 Cell::Stack2([
                     small(m("c_circle_dia_dd", &[]), ActIcon::Diameter),
                     small(num("c_circle_cr_d_f", &[], &[1.0]), ActIcon::Circle),

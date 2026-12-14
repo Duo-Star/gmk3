@@ -142,6 +142,7 @@ struct Pending {
 | 三圆拆出 | `c_c_c_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
 | 三圆根心 | `d_radcenter_tc(TriCircle)` | 不适用（汆圆上下文 `[0]`） | 不适用 |
 | 汆圆·三圆 | `tc_c_c_c(Conic, Conic, Conic)` | 不适用 | 曲线上下文 `[0]`，再点两个曲线 |
+| 三线内切圆 | `c_circle_3l_l_l_l(Line, Line, Line)` | 画布上下文 `[]`，依次点三条直线 | 不适用 |
 | 中心+切线定曲线 | `c_conic_center_tangent_d_d_d_d(Dot, Dot, Dot, Dot)` | 画布上下文 `[]`，依次点中心、A、T、B | 不适用 |
 | 两点+切线交点定抛物线 | `c_parab_tangent_d_d_d(Dot, Dot, Dot)` | 画布上下文 `[]`，依次点 A、B、P | 不适用 |
 

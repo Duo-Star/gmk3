@@ -183,7 +183,7 @@ view mode=compact ...
 - `x_polar_c_dd`：骈点极线（输出交叉直线）；
 - `d_d_ins_c_l`：圆锥曲线与直线的两个交点（多输出两个点）。
 
-实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **133** 个。
+实际方法以 `monkey/method.rs` 的 `METHODS` 为准，共 **134** 个。
 其中 13 个是 UI 操作顺序变体（如 `l_polar_c_d` 与 `l_polar_d_c`），
 与原命令语义相同，只改变实参顺序，使操作顺序与命令顺序一致。
 三个反演方法统一为“对象在前、圆在后”：
@@ -228,6 +228,9 @@ view mode=compact ...
 - `d_gergonne_td` 热尔冈点、`d_nagel_td` 奈格尔点；
 - `c_incircle_td` 内切圆、`tc_excircles_td` 三旁切圆；
 - `c_ninepoint_td` 九点圆、`d_ninecenter_td` 九点圆心、`l_euler_td` 欧拉线。
+三线内切圆 `c_circle_3l_l_l_l(l1,l2,l3)`：由三线两两交点构成三角形，
+再用内心 + 垂足构造唯一内切圆；共线/平行等退化自然传播。
+
 四种混合约束圆锥曲线（全部纯齐次铅笔）：
 - `c_conic_4pt_tangent_d_d_d_d_d(A,B,C,D,T_A)`：四点 + A 处切线；
 - `c_conic_3pt_2tangent_d_d_d_d_d(A,B,C,T_A,T_B)`：三点 + 两切线；

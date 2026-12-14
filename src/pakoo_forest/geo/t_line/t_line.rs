@@ -4,7 +4,7 @@
 //! 与汆点 [`Tdot`] 构成射影对偶：三点两两连线得到三线，三线两两交点
 //! 得到三点。存储上保留 `l, m, n` 的顺序，几何语义与顺序无关。
 
-use crate::pakoo_forest::geo::{Line, Tdot};
+use crate::pakoo_forest::geo::{Conic, Line, Tdot};
 use std::fmt;
 
 /// 三条直线的无序三元组。
@@ -63,6 +63,16 @@ impl TLine {
             self.m.meet(self.n),
             self.n.meet(self.l),
         )
+    }
+
+    /// 三线所围三角形的内切圆（唯一内切解）。
+    ///
+    /// 直接复用 [`Tdot::incircle`] 的内心 + 垂足构造，不做内/旁切分支。
+    /// 三线共点、两线平行等退化情形自然传播为非有限/零对象。
+    #[inline]
+    #[must_use]
+    pub fn incircle(&self) -> Conic {
+        self.vertices().incircle()
     }
 
     /// 三条直线都有限。
@@ -170,6 +180,19 @@ mod tests {
         let v = t.vertices();
         assert!(!v.is_zero());
         assert!(v.approx_eq(&Tdot::new(d(0.0, 0.0), d(0.0, 0.0), d(0.0, 0.0)), EPS));
+    }
+
+    #[test]
+    fn incircle_of_three_lines() {
+        // 3-4-5 三角形：AB: y=0，AC: x=0，BC: 3x+4y−12=0
+        let t = TLine::new(l(0.0, 1.0, 0.0), l(1.0, 0.0, 0.0), l(3.0, 4.0, -12.0));
+        let c = t.incircle();
+        let center = c.circle_center();
+        assert!(center.approx_eq(&d(1.0, 1.0), EPS));
+        assert!((c.circle_radius().re - 1.0).abs() < EPS);
+        for line in t.lines() {
+            assert!((line.distance_f64(center) - 1.0).abs() < EPS);
+        }
     }
 
     #[test]

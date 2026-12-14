@@ -25,7 +25,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 | 画布 `CanvasColors` | `GRUVBOX_DARK` / `GRUVBOX_LIGHT` | `DARK` / `LIGHT` |
 | 几何对象色板 | 不区分家族，按 `dark` 解析 | 同左 |
 
-- 默认：系统亮暗 → Gruvbox 对应变体；系统主题变化不自动改用户选择，
+- 默认：**Gruvbox 日间**（不再跟随系统亮暗）；系统主题变化不自动改用户选择，
   但每帧 `theme.apply()` 会兜底重套（只比较 `panel_fill` / `dark_mode`）。
 - 切换入口：**只在画布属性栏**（未选中任何对象时），主题下拉在「信息」之后；
   选中对象时属性栏不出现主题/语言。
