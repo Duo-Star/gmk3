@@ -2,16 +2,13 @@
 // 朵·相切平分定理
 // 若若干条非退化中心型二次曲线都经过同两个点 A B 并且在这些点处具有相同的切线 则它们的中心都在同一条过 AB 中点的直线上
 
-[document]
-active=至死不渝
-
 [geometry 双曲线和椭圆贴贴]
 p1 : d_xy_f_f 5 4 # navy
 p2 : d_xy_f_f 3.5 3.5 # navy
 p3 : d_xy_f_f 3 2 # navy
 p4 : d_xy_f_f 3.2 4.5 # navy
 p5 : d_xy_f_f 6 3 # navy
-c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # ube
+c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # red
 f : dd_rfoci_c c0 # witch
 ctr : d_center_c c0 # sun
 pa : d_param_c_f c0 3 # forest
@@ -21,25 +18,25 @@ lb : l_polar_d_c pb c0
 lm : l_par_d_l pb la
 ln : l_par_d_l pa lb
 pc : d_meet_l_l lm ln # sun
-c1 : c_conic_cde_d_d_d pc pa pb # red
+c1 : c_conic_cde_d_d_d pc pa pb # ube
 pd : d_meet_l_l la lb # sun
 pe : d_mid_d_d pa pb # sun
 l : l_join_d_d pd pe # sun
 
 [views 双曲线和椭圆贴贴]
-view mode=projective center=4.629221993575533,4.311032600278144 half_height=5.084996555216024 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=projective center=4.533998873071786,3.2274581593666447 half_height=4.694043339877047 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 椭圆拉拉]
-p1 : d_xy_f_f 5 4 # navy
-p2 : d_xy_f_f 4.4862868411131105 1.976276152767241 # navy
-p3 : d_xy_f_f 3.515068301374874 1.9765107575803995 # navy
-p4 : d_xy_f_f 3.8282233366490823 4.538349265232682 # navy
-p5 : d_xy_f_f 5.368293169687272 3.2977736517786984 # navy
+p1 : d_xy_f_f 4.986194000559114 3.975898153891624 # navy
+p2 : d_xy_f_f 4.8120492017024725 2.053436149781702 # navy
+p3 : d_xy_f_f 3.5419396335775994 2.1802484571809173 # navy
+p4 : d_xy_f_f 3.9071840377272404 4.327650802202852 # navy
+p5 : d_xy_f_f 5.328782840334694 2.9416688969942126 # navy
 c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # ube
 f : dd_rfoci_c c0 # witch
 ctr : d_center_c c0 # sun
-pa : d_param_c_f c0 3 # forest
-pb : d_param_c_f c0 0.594756696057077 # forest
+pa : d_param_c_f c0 -1.0710046522494094 # forest
+pb : d_param_c_f c0 -0.43163239199803305 # forest
 la : l_polar_d_c pa c0
 lb : l_polar_d_c pb c0
 lm : l_par_d_l pb la
@@ -49,9 +46,10 @@ c1 : c_conic_cde_d_d_d pc pa pb # red
 pd : d_meet_l_l la lb # sun
 pe : d_mid_d_d pa pb # sun
 l : l_join_d_d pd pe # sun
+dd1 : dd_rfoci_c c1 # red
 
 [views 椭圆拉拉]
-view mode=projective center=4.198313291706436,3.107394708849865 half_height=2.2848361984010634 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=projective center=4.594286104883666,2.6536679835317702 half_height=2.475133497221838 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 椭圆和叉线贴贴]
 p1 : d_xy_f_f 7.5 2 # navy
