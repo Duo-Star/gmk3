@@ -6,8 +6,17 @@
 
 ---
 
+## 图片
+
 ![想象一张应用截图](doc/res/Screenshot_0.png)
-![想象一张应用截图](doc/res/Screenshot_1.png)
+
+
+<p align="center">
+  <img src="doc/res/Screenshot_1.png" width="48%"/>
+  <img src="doc/res/Screenshot_2.png" width="45.5%" />
+</p>
+
+更多图片：**[前往画廊](doc/gallery.md)**
 
 ## 命令式数值计算几何
 
@@ -38,13 +47,20 @@
 
 `.gmk3` 源码支持 `//`、`/* */` 与整行 `#` 注释，注释随文档保存/导出，并可在对象列表就地编辑。
 
-## ai 合作
+
+## GeoMKY 从这里走来！
+
+- **[GMK1 -- Duo-Star/gmk1](https://github.com/Duo-Star/gmk1)**  初代版本，创作于刚开始学圆锥曲线的时光，回忆满满！
+- **[GMK2 -- Duo-Star/gmk2](https://github.com/Duo-Star/gmk2)**  一年后用 Flutter 重写，但半途而废了
+
+
+## 人工智能合作
 
 本项目不是纯古法编程：
 代码库含有 ai 生成代码，但这不影响代码质量
 事实上，我（Duo）将会持续努力保证工程严谨，架构清晰可持续，性能和运行时开销，完全掌握程序行为
 
-开发文档：**[doc/work/README.md](doc/work/README.md)**（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
+开发文档：[doc/work/README.md](doc/work/README.md)（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
 
 
 ## 开始
@@ -54,3 +70,7 @@
 | web 调试             | `trunk serve --open`    |
 | web 打包             | `trunk build --release` |
 | 本地平台发布模式运行 | `cargo run --release`   |
+
+## 协议
+
+**[LICENSE](LICENSE)**
