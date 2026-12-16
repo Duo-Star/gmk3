@@ -48,6 +48,8 @@ texts! {
     MenuFile = ("文件", "File"),
     MenuHelp = ("帮助", "Help"),
     MenuNew = ("新建", "New"),
+    Undo = ("撤销", "Undo"),
+    Redo = ("重做", "Redo"),
     MenuImport = ("导入", "Import"),
     MenuExport = ("导出", "Export"),
     MenuGitHub = ("GitHub", "GitHub"),
