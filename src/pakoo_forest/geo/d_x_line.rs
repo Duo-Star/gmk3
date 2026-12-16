@@ -40,6 +40,18 @@ impl DXLine {
         Qdot::from_ddot2(self.xlm.meet_line(other), self.xln.meet_line(other))
     }
 
+    /// 从两个骈点连线构造骈叉线：
+    /// `dx[1] = (dda[1] join ddb[1]) and (dda[2] join ddb[2])`
+    /// `dx[2] = (dda[1] join ddb[2]) and (dda[2] join ddb[1])`
+    #[inline]
+    pub fn from_ddot2_join(dda: Ddot, ddb: Ddot) -> DXLine {
+        let l11 = dda.p().join(ddb.p());
+        let l22 = dda.q().join(ddb.q());
+        let l12 = dda.p().join(ddb.q());
+        let l21 = dda.q().join(ddb.p());
+        DXLine::new(XLine::new(l11, l22), XLine::new(l12, l21))
+    }
+
     #[inline]
     pub fn is_finite(&self) -> bool {
         self.xlm.is_finite() && self.xln.is_finite()

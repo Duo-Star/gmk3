@@ -74,6 +74,12 @@ impl XLine {
         Ddot::new(c.pole(&self.lm), c.pole(&self.ln))
     }
 
+    /// 解构为两条直线 `(lm, ln)`。
+    #[inline]
+    pub const fn dissoc(&self) -> (Line, Line) {
+        (self.lm, self.ln)
+    }
+
     /// 提升为（至多秩 2 的）二次曲线：`Q = ½(lₘᵀ·lₙ + lₙᵀ·lₘ)`。
     #[inline]
     #[must_use]

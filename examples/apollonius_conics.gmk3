@@ -77,6 +77,10 @@ dd_end2 : dd_ins_c_l c_e l_diam2 # sun
 // 两对共轭端点处的切线（两对交叉直线，构成外切平行四边形四边）
 x_tan1 : x_polar_c_dd c_e dd_end1 # forest
 x_tan2 : x_polar_c_dd c_e dd_end2 # forest
+// 外切平行四边形的四个顶点（由两对切线相交直接生成合点 QuDot）
+qd_box : qd_ins_x_x x_tan1 x_tan2 # amber
+// 四个端点两两连线构成的对角线骈叉线
+dx_diags : dx_join_dd_dd dd_end1 dd_end2 # atom dashed
 
 [views 共轭直径与外切平行四边形]
 view mode=projective center=4.0,3.5 half_height=3.8 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0

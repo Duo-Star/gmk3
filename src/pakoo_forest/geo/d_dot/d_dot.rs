@@ -94,6 +94,12 @@ impl Ddot {
         XLine::new(c.polar(&self.p), c.polar(&self.q))
     }
 
+    /// 解构为两个点 `(p, q)`。
+    #[inline]
+    pub const fn dissoc(&self) -> (Dot, Dot) {
+        (self.p, self.q)
+    }
+
     /// 两分量均有限且非零。
     #[inline]
     pub fn is_finite(&self) -> bool {

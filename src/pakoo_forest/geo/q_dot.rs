@@ -112,6 +112,27 @@ impl Qdot {
         )
     }
 
+    /// 从两个交叉直线的交点构造合点：
+    /// 设 `xa = {m, n}`, `xb = {a, b}`，相交四点满足：
+    /// - `p1` 和 `p4` 在 `b` 上
+    /// - `p2` 和 `p3` 在 `a` 上
+    /// - `p1` 和 `p2` 在 `n` 上
+    /// - `p3` 和 `p4` 在 `m` 上
+    /// 即 `p1 = n ∩ b`, `p2 = n ∩ a`, `p3 = m ∩ a`, `p4 = m ∩ b`
+    /// 构成的两个骈点为 `{p1, p3}` 与 `{p2, p4}`，由 `Qdot::from_ddot2` 组合。
+    #[inline]
+    pub fn from_x_x_intersect(xa: XLine, xb: XLine) -> Qdot {
+        let m = xa.lm();
+        let n = xa.ln();
+        let a = xb.lm();
+        let b = xb.ln();
+        let p1 = n.meet(b);
+        let p2 = n.meet(a);
+        let p3 = m.meet(a);
+        let p4 = m.meet(b);
+        Qdot::from_ddot2(Ddot::new(p1, p3), Ddot::new(p2, p4))
+    }
+
     /// 作为“一对骈点” `{dD1, dD2}` 的无序射影近似相等。
     #[inline]
     pub fn approx_eq(&self, other: &Qdot, eps: f64) -> bool {
