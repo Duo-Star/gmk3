@@ -20,7 +20,7 @@
 src/
 ├── main.rs                 桌面 / wasm 入口；启动示例
 ├── lib.rs                  库入口；导出 app/canvas/monkey/pakoo_forest/i18n/lang
-├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线、标签页
+├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线、标签页、文档历史
 ├── document.rs             Document/Geometry：多几何图表 + 标题/副标题/注解 + 每图表视图
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
@@ -148,7 +148,29 @@ Geometry { name, monkey, views: ViewSet }
   （总览 / 代码 / AI）与图表切换互斥单选，激活时隐藏画布与左右栏。
   对象列表/属性栏/操作栏显示空状态。
 
-### 3.4 命中检测
+### 3.4 文档历史（撤销 / 重做）
+
+```
+用户编辑（构造 / 删除 / 属性 / 注释 / 文档头 / 图表 / 视图 / 代码页）
+  └─ 修改前克隆 Document → 修改 → DocumentHistory::commit
+       ├─ same_history_content：忽略纯导航，无内容变化不入栈
+       ├─ merge_key 仅用于连续手势（滑块/滚轮），手势结束 end_gesture
+       ├─ meta 记录 label + undo_geometry / redo_geometry
+       └─ 清空 redo 栈
+撤销 / 重做
+  └─ DocumentHistory::undo/redo（每栈只存一个边界快照，当前 doc 为另一端）
+       ├─ preserve_navigation_from：保留当前相机/活动视图等导航状态
+       ├─ 按 meta 聚焦目标图表，并退出全局页 / 移动 sheet
+       └─ 清理选择、构造待定态、代码页缓存等临时 UI 状态
+```
+
+- 历史范围是整份 `Document`，但只覆盖持久化内容的用户编辑；
+  不记录选中、构造待定、图表/视图切换、相机平移旋转缩放。
+- **历史不写入 `.gmk3`**；新建、导入、加载示例会清空历史。
+- 连续手势必须用显式 `merge_key`；普通操作即使标签相同也不会合并。
+- 删除图表时撤销聚焦被恢复图表、重做聚焦幸存活动图表；图表改名分别聚焦旧名/新名。
+
+### 3.5 命中检测
 
 ```
 Monkey::pick / pick_filtered
@@ -159,7 +181,7 @@ Monkey::pick / pick_filtered
        └─ 跳过零 / 非实 / 不可见 / 不在 KindMask 的类型
 ```
 
-### 3.5 操作栏 → 构造
+### 3.6 操作栏 → 构造
 
 ```
 用户点操作按钮
@@ -187,6 +209,7 @@ Monkey::pick / pick_filtered
 | 类型 | 位置 | 作用 |
 |---|---|---|
 | `Document` | `document.rs` | 标题/副标题/注解 + `Vec<Geometry>` + 当前图表下标；唯一事实源 |
+| `DocumentHistory` | `app.rs` | 仅内存撤销/重做栈、显式手势合并与目标图表元数据 |
 | `Geometry` | `document.rs` | 一个具名几何图表：`name` + 独立 `Monkey` + 独立 `ViewSet` |
 | `ViewData` | `canvas/projection.rs` | 一个视图实例：相机/显示状态（不再含 `geometry`） |
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
@@ -222,6 +245,8 @@ Monkey::pick / pick_filtered
 10. **布局合法性**：`bind` 槽类型必须等于上下文类型；字面量槽必须有填充方式
    （`layouts_are_valid` 测试）。
 11. **示例**：`examples/*.gmk3` 必须都能解析（`bundled_examples_parse`）。
+12. **历史边界**：历史仅在内存、不写入 `.gmk3`；事务提交必须指定目标图表；
+    连续手势才允许合并；撤销/重做保留当前导航状态并回到目标图表画布。
 
 ## 6. 性能模型
 
@@ -248,6 +273,7 @@ Monkey::pick / pick_filtered
 | 新语言 | `lang.rs` + `Text::text` 分支 | 文案表是全量穷尽匹配 |
 | 新示例 | 往 `examples/` 丢 `.gmk3` | 重新编译即自动进菜单；必须能解析 |
 | 改注释设计 | `doc/comments.md`、`monkey/mod.rs`、`monkey/gmk.rs`、`app.rs` | 保持组首 trivia，不新增注释锚点 |
+| 新增可编辑入口 | `app.rs` 中修改前快照并调用 `record_document_edit*` | 明确图表聚焦目标；连续手势用显式 merge_key |
 
 ## 8. 测试地图
 

@@ -393,6 +393,13 @@ impl Monkey {
         gmk::parse(text)
     }
 
+    /// 是否与另一程序具有相同的构造内容（忽略解算缓存）。
+    pub fn same_program(&self, other: &Self) -> bool {
+        self.stmts == other.stmts
+            && self.tail_note == other.tail_note
+            && self.next_id == other.next_id
+    }
+
     /// 用 `.gmk` 文本整体替换当前程序。
     pub fn import_dsl(&mut self, text: &str) -> Result<(), Vec<gmk::Diagnostic>> {
         let parsed = gmk::parse(text)?;

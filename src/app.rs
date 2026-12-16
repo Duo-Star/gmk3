@@ -587,6 +587,8 @@ pub struct Gmk3App {
     code_page: CodePageState,
     /// 首页标题 / 副标题 / 内容的原地编辑状态
     page_edit: Option<PageEdit>,
+    /// 文档头编辑开始前的快照（提交一次历史步骤）
+    header_edit_before: Option<Document>,
     /// 当前 Plotter 装载的视图下标（相对活动图表）。
     loaded_view: Option<usize>,
     /// 标签页重命名弹窗：(图表名, 视图下标, 输入缓冲)。
@@ -641,68 +643,102 @@ pub struct Gmk3App {
 }
 
 /// 可撤销/重做的持久文档状态。历史不写入 `.gmk3`。
+///
+/// 撤销/重做栈各自只保存一个文档边界状态；当前 `Gmk3App::doc` 是另一端，
+/// 避免相邻步骤重复保存快照。纯导航/相机状态在恢复时保留，不进入历史。
 #[derive(Default)]
 struct DocumentHistory {
-    undo: Vec<HistoryEntry>,
-    redo: Vec<HistoryEntry>,
+    undo: Vec<UndoEntry>,
+    redo: Vec<RedoEntry>,
+    /// 当前连续手势的合并键；只有在同一手势内才允许合并提交。
+    open_merge: Option<u64>,
 }
 
-struct HistoryEntry {
-    before: Document,
-    after: Document,
-    geometry: String,
+struct HistoryMeta {
     label: &'static str,
+    /// 撤销后聚焦的图表名。
+    undo_geometry: String,
+    /// 重做后聚焦的图表名。
+    redo_geometry: String,
+    /// 连续手势合并键；普通离散操作恒为 `None`。
+    merge_key: Option<u64>,
+}
+
+struct UndoEntry {
+    before: Document,
+    meta: HistoryMeta,
+}
+
+struct RedoEntry {
+    after: Document,
+    meta: HistoryMeta,
 }
 
 impl DocumentHistory {
-    fn commit(&mut self, before: Document, after: &Document, label: &'static str) {
-        if before.export_dsl(true) == after.export_dsl(true) {
+    /// 提交一次编辑。`before` 是修改前文档，当前 `after` 是修改后文档。
+    ///
+    /// 只有 `merge_key` 相同且前一步仍处于同一手势时才合并，例如滑块拖动；
+    /// 普通连续操作不会因为标签相同而合并。
+    fn commit(
+        &mut self,
+        before: Document,
+        after: &Document,
+        label: &'static str,
+        undo_geometry: String,
+        redo_geometry: String,
+        merge_key: Option<u64>,
+    ) {
+        if before.same_history_content(after) {
             return;
         }
-        let geometry = after.active_geometry_name().to_owned();
-        // egui 的拖动控件每帧提交一次；连续同类编辑合并成一个可撤销步骤。
-        if let Some(last) = self.undo.last_mut()
-            && last.label == label
-            && last.geometry == geometry
+        if let (Some(key), Some(last)) = (merge_key, self.undo.last_mut())
+            && self.open_merge == Some(key)
+            && last.meta.merge_key == Some(key)
+            && last.meta.label == label
+            && last.meta.undo_geometry == undo_geometry
+            && last.meta.redo_geometry == redo_geometry
         {
-            last.after = after.clone();
             self.redo.clear();
             return;
         }
-        self.undo.push(HistoryEntry {
+        self.undo.push(UndoEntry {
             before,
-            after: after.clone(),
-            geometry,
-            label,
+            meta: HistoryMeta {
+                label,
+                undo_geometry,
+                redo_geometry,
+                merge_key,
+            },
         });
         self.redo.clear();
+        self.open_merge = merge_key;
     }
 
-    fn undo(&mut self) -> Option<(Document, String)> {
-        let entry = self.undo.pop()?;
-        let target = entry.before.clone();
-        let geometry = if target.geometry(&entry.geometry).is_some() {
-            entry.geometry.clone()
-        } else {
-            target.active_geometry_name().to_owned()
-        };
-        self.redo.push(entry);
-        let mut target = target;
-        target.set_active_geometry_by_name(&geometry);
-        Some((target, geometry))
+    /// 结束当前连续手势；下一次提交即使键相同也会成为新步骤。
+    fn end_gesture(&mut self) {
+        self.open_merge = None;
     }
 
-    fn redo(&mut self) -> Option<(Document, String)> {
-        let entry = self.redo.pop()?;
-        let mut target = entry.after.clone();
-        let geometry = if target.geometry(&entry.geometry).is_some() {
-            entry.geometry.clone()
-        } else {
-            target.active_geometry_name().to_owned()
-        };
-        target.set_active_geometry_by_name(&geometry);
-        self.undo.push(entry);
-        Some((target, geometry))
+    fn undo(&mut self, current: &Document) -> Option<(Document, String)> {
+        let UndoEntry { before, meta } = self.undo.pop()?;
+        let geometry = meta.undo_geometry.clone();
+        self.redo.push(RedoEntry {
+            after: current.clone(),
+            meta,
+        });
+        self.open_merge = None;
+        Some((before, geometry))
+    }
+
+    fn redo(&mut self, current: &Document) -> Option<(Document, String)> {
+        let RedoEntry { after, meta } = self.redo.pop()?;
+        let geometry = meta.redo_geometry.clone();
+        self.undo.push(UndoEntry {
+            before: current.clone(),
+            meta,
+        });
+        self.open_merge = None;
+        Some((after, geometry))
     }
 }
 
@@ -987,6 +1023,7 @@ impl Gmk3App {
             global_tab: None,
             code_page: CodePageState::default(),
             page_edit: None,
+            header_edit_before: None,
             loaded_view: None,
             view_rename: None,
             geometry_rename: None,
@@ -1072,7 +1109,7 @@ impl Gmk3App {
         self.drag = None;
         self.delete_confirm = None;
         self.literal_edit = None;
-        self.page_edit = None;
+        self.finish_page_edit();
         self.construction_details = None;
         self.global_tab = Some(tab);
     }
@@ -1111,9 +1148,16 @@ impl Gmk3App {
         match Document::from_dsl(&self.code_page.text) {
             Ok(doc) => {
                 let before = self.doc.clone();
+                let undo_geometry = before.active_geometry_name().to_owned();
+                let redo_geometry = doc.active_geometry_name().to_owned();
                 self.code_page.error = None;
                 self.doc = doc;
-                self.record_document_edit(before, "编辑代码");
+                self.record_document_edit_to(
+                    before,
+                    "编辑代码",
+                    undo_geometry,
+                    redo_geometry,
+                );
                 self.view_rename = None;
                 self.geometry_rename = None;
                 self.geometry_delete = None;
@@ -1124,6 +1168,7 @@ impl Gmk3App {
                 self.comment_edit = None;
                 self.literal_edit = None;
                 self.page_edit = None;
+                self.header_edit_before = None;
                 self.construction_details = None;
             }
             Err(diags) => {
@@ -1145,10 +1190,13 @@ impl Gmk3App {
         }
     }
 
-    /// 结束首页原地编辑并强制文件头前缀约束。
+    /// 结束首页原地编辑并强制文件头前缀约束；若有改动则记为一步。
     fn finish_page_edit(&mut self) {
         self.page_edit = None;
         self.doc.normalize_header();
+        if let Some(before) = self.header_edit_before.take() {
+            self.record_document_edit(before, "编辑文档");
+        }
     }
 
     /// 切换几何图表时清掉只属于旧几何的 UI 状态。
@@ -1201,15 +1249,22 @@ impl Gmk3App {
 
     /// 在当前图表新增一个视图并激活。
     fn add_view(&mut self, kind: ViewKind) {
-        let name = self.doc.active_geometry_name().to_owned();
+        let geometry = self.doc.active_geometry_name().to_owned();
         self.store_active_view();
         self.flush_comment_edit();
+        self.finish_page_edit();
         self.drag = None;
-        if self.doc.add_view(&name, kind).is_ok() {
+        let before = self.doc.clone();
+        if self.doc.add_view(&geometry, kind).is_ok() {
+            self.record_document_edit_to(
+                before,
+                "新建视图",
+                geometry.clone(),
+                geometry,
+            );
             self.load_active_view();
         }
         self.global_tab = None;
-        self.finish_page_edit();
     }
 
     /// 新建一个空几何图表（含默认平面视图）并切换过去。
@@ -1218,8 +1273,9 @@ impl Gmk3App {
         self.cancel_pending_if_busy();
         self.reset_geometry_ui();
         let before = self.doc.clone();
-        self.doc.add_empty_geometry();
-        self.record_document_edit(before, "新建图表");
+        let undo_geometry = before.active_geometry_name().to_owned();
+        let new_name = self.doc.add_empty_geometry();
+        self.record_document_edit_to(before, "新建图表", undo_geometry, new_name);
         self.load_active_view();
         self.global_tab = None;
         self.mobile_active_tab = None;
@@ -1265,11 +1321,18 @@ impl Gmk3App {
             self.cancel_pending_if_busy();
             self.reset_geometry_ui();
         }
+        self.finish_page_edit();
+        let before = self.doc.clone();
         if self.doc.add_view(geometry, kind).is_ok() {
+            self.record_document_edit_to(
+                before,
+                "新建视图",
+                geometry.to_owned(),
+                geometry.to_owned(),
+            );
             self.load_active_view();
         }
         self.global_tab = None;
-        self.finish_page_edit();
     }
 
     /// 克隆指定图表的视图；仅在目标是活动图表时刷新画布。
@@ -1278,18 +1341,27 @@ impl Gmk3App {
         if is_active {
             self.store_active_view();
             self.flush_comment_edit();
+            self.finish_page_edit();
             self.drag = None;
         }
+        let before = self.doc.clone();
         let mut reload = false;
         if let Some(g) = self.doc.geometry_mut(geometry) {
             reload = g.views.clone_at(idx).is_some();
+        }
+        if reload {
+            self.record_document_edit_to(
+                before,
+                "克隆视图",
+                geometry.to_owned(),
+                geometry.to_owned(),
+            );
         }
         if is_active {
             if reload {
                 self.load_active_view();
             }
             self.global_tab = None;
-            self.finish_page_edit();
         }
     }
 
@@ -1302,19 +1374,28 @@ impl Gmk3App {
             }
             self.store_active_view();
             self.flush_comment_edit();
+            self.finish_page_edit();
             self.drag = None;
         }
+        let before = self.doc.clone();
         let mut reload = false;
         if let Some(g) = self.doc.geometry_mut(geometry) {
             if g.views.views.len() > 1 {
                 reload = g.views.close_at(idx);
             }
         }
+        if reload {
+            self.record_document_edit_to(
+                before,
+                "关闭视图",
+                geometry.to_owned(),
+                geometry.to_owned(),
+            );
+        }
         if is_active {
             if reload {
                 self.load_active_view();
             }
-            self.finish_page_edit();
         }
     }
 
@@ -1518,7 +1599,7 @@ impl Gmk3App {
             ui.add_enabled_ui(!self.history.undo.is_empty(), |ui| {
                 let undo_hint = self.history.undo.last().map_or_else(
                     || Text::Undo.text(self.lang).to_owned(),
-                    |entry| format!("{} · {}", Text::Undo.text(self.lang), entry.label),
+                    |entry| format!("{} · {}", Text::Undo.text(self.lang), entry.meta.label),
                 );
                 if ui.small_button("↶").on_hover_text(undo_hint).clicked() {
                     self.undo_document();
@@ -1527,7 +1608,7 @@ impl Gmk3App {
             ui.add_enabled_ui(!self.history.redo.is_empty(), |ui| {
                 let redo_hint = self.history.redo.last().map_or_else(
                     || Text::Redo.text(self.lang).to_owned(),
-                    |entry| format!("{} · {}", Text::Redo.text(self.lang), entry.label),
+                    |entry| format!("{} · {}", Text::Redo.text(self.lang), entry.meta.label),
                 );
                 if ui.small_button("↷").on_hover_text(redo_hint).clicked() {
                     self.redo_document();
@@ -1566,30 +1647,103 @@ impl Gmk3App {
         });
     }
 
+    /// 记录当前活动图表上的离散编辑。
     fn record_document_edit(&mut self, before: Document, label: &'static str) {
-        self.history.commit(before, &self.doc, label);
+        let geometry = self.doc.active_geometry_name().to_owned();
+        self.history.commit(
+            before,
+            &self.doc,
+            label,
+            geometry.clone(),
+            geometry,
+            None,
+        );
+    }
+
+    /// 记录连续手势编辑；仅相同 merge_key 且手势未结束时合并。
+    fn record_document_gesture(
+        &mut self,
+        before: Document,
+        label: &'static str,
+        merge_key: u64,
+    ) {
+        let geometry = self.doc.active_geometry_name().to_owned();
+        self.history.commit(
+            before,
+            &self.doc,
+            label,
+            geometry.clone(),
+            geometry,
+            Some(merge_key),
+        );
+    }
+
+    /// 记录指定图表上的编辑，并分别指定撤销/重做后的聚焦图表。
+    fn record_document_edit_to(
+        &mut self,
+        before: Document,
+        label: &'static str,
+        undo_geometry: String,
+        redo_geometry: String,
+    ) {
+        self.history
+            .commit(before, &self.doc, label, undo_geometry, redo_geometry, None);
     }
 
     fn restore_history_document(&mut self, restored: Document, geometry: &str) {
-        self.doc = restored;
-        self.doc.set_active_geometry_by_name(geometry);
-        self.reset_code_page();
-        self.reset_geometry_ui();
+        let current = std::mem::replace(&mut self.doc, restored);
+        self.doc.preserve_navigation_from(&current);
+        if self.doc.geometry(geometry).is_some() {
+            self.doc.set_active_geometry_by_name(geometry);
+        }
+        // 撤销/重做必须回到发生变化的图表画布。
+        self.global_tab = None;
+        self.mobile_active_tab = None;
+        self.mobile_page_tab = MobilePageTab::Charts;
+        self.code_page.error = None;
+        self.code_page.dirty = false;
+        self.code_page.visible = false;
+        self.page_edit = None;
+        self.header_edit_before = None;
+        self.view_rename = None;
+        self.geometry_rename = None;
+        self.geometry_delete = None;
+        self.actions.reset();
+        self.drag = None;
+        self.delete_confirm = None;
+        self.comment_edit = None;
+        self.literal_edit = None;
+        self.construction_details = None;
         self.load_active_view();
     }
 
-    fn undo_document(&mut self) {
+    fn prepare_for_history_navigation(&mut self) -> bool {
+        if self.code_page_visible() && self.code_page.dirty {
+            self.apply_code_page();
+            if self.code_page.error.is_some() {
+                return false;
+            }
+        }
         self.flush_comment_edit();
+        self.finish_page_edit();
         self.store_active_view();
-        if let Some((restored, geometry)) = self.history.undo() {
+        true
+    }
+
+    fn undo_document(&mut self) {
+        if !self.prepare_for_history_navigation() {
+            return;
+        }
+        if let Some((restored, geometry)) = self.history.undo(&self.doc) {
             self.restore_history_document(restored, &geometry);
         }
     }
 
     fn redo_document(&mut self) {
-        self.flush_comment_edit();
-        self.store_active_view();
-        if let Some((restored, geometry)) = self.history.redo() {
+        if !self.prepare_for_history_navigation() {
+            return;
+        }
+        if let Some((restored, geometry)) = self.history.redo(&self.doc) {
             self.restore_history_document(restored, &geometry);
         }
     }
@@ -1620,6 +1774,7 @@ impl Gmk3App {
         }
         self.doc = Document::new();
         self.history = DocumentHistory::default();
+        self.header_edit_before = None;
         self.global_tab = None;
         self.reset_code_page();
         self.geometry_rename = None;
@@ -1665,6 +1820,7 @@ impl Gmk3App {
             Ok(doc) => {
                 self.doc = doc;
                 self.history = DocumentHistory::default();
+                self.header_edit_before = None;
                 self.global_tab = None;
                 self.reset_code_page();
                 self.geometry_rename = None;
@@ -1870,6 +2026,7 @@ impl Gmk3App {
                 let subtitle_size = if narrow { 16.0 } else { 18.0 };
                 let can_subtitle = !self.doc.title.trim().is_empty();
                 let can_content = !self.doc.subtitle.trim().is_empty();
+                let was_editing = self.page_edit.is_some();
 
                 page_text_field(
                     ui,
@@ -1907,8 +2064,15 @@ impl Gmk3App {
                     can_content,
                 );
 
+                if !was_editing && self.page_edit.is_some() {
+                    // 文本编辑尚未发生；这里记录进入编辑前的文档快照。
+                    self.header_edit_before = Some(self.doc.clone());
+                }
                 if self.page_edit.is_none() {
                     self.doc.normalize_header();
+                    if let Some(before) = self.header_edit_before.take() {
+                        self.record_document_edit(before, "编辑文档");
+                    }
                 }
             });
         });
@@ -2301,7 +2465,12 @@ impl Gmk3App {
         if confirm {
             let before = self.doc.clone();
             self.rename_view_in(&geometry, idx, &name);
-            self.record_document_edit(before, "重命名视图");
+            self.record_document_edit_to(
+                before,
+                "重命名视图",
+                geometry.clone(),
+                geometry,
+            );
         } else if open {
             self.view_rename = Some((geometry, idx, name));
         }
@@ -2449,10 +2618,16 @@ impl Gmk3App {
         }
         if confirm {
             let before = self.doc.clone();
+            let new_name = name.trim().to_owned();
             match self.doc.rename_geometry(&old_name, &name) {
                 Ok(()) => {
                     self.reset_code_page();
-                    self.record_document_edit(before, "重命名图表");
+                    self.record_document_edit_to(
+                        before,
+                        "重命名图表",
+                        old_name,
+                        new_name,
+                    );
                 }
                 Err(_) => {
                     self.geometry_rename = Some((old_name, name));
@@ -2523,7 +2698,13 @@ impl Gmk3App {
             self.store_active_view();
             let before = self.doc.clone();
             let _ = self.doc.remove_geometry(&name);
-            self.record_document_edit(before, "删除图表");
+            let redo_geometry = self.doc.active_geometry_name().to_owned();
+            self.record_document_edit_to(
+                before,
+                "删除图表",
+                name.clone(),
+                redo_geometry,
+            );
             self.load_active_view();
             self.actions.reset();
             self.delete_confirm = None;
@@ -2635,12 +2816,15 @@ impl Gmk3App {
             Some(Text::NoteAddInlineHint.text(self.lang)),
         );
         if let Some((target, text)) = note_commit {
+            let before = self.doc.clone();
             self.apply_note(target, &text);
+            self.record_document_edit(before, "编辑注释");
         }
         ui.separator();
 
         let mut s = style;
         let style_before = self.doc.clone();
+        let style_merge_key = ui.input(|i| i.pointer.any_down()).then_some(id.0);
         // 颜色（Material 色板）
         {
             use crate::gmk3_app::components::color_palette::ColorPalette;
@@ -2727,7 +2911,11 @@ impl Gmk3App {
 
         if s != style {
             let _ = self.doc.active_monkey_mut().set_style(id, s);
-            self.record_document_edit(style_before, "修改样式");
+            if let Some(key) = style_merge_key {
+                self.record_document_gesture(style_before, "修改样式", key);
+            } else {
+                self.record_document_edit(style_before, "修改样式");
+            }
         }
 
         ui.separator();
@@ -3098,6 +3286,7 @@ impl Gmk3App {
                     Ok(doc) => {
                         self.doc = doc;
                         self.history = DocumentHistory::default();
+                        self.header_edit_before = None;
                         self.global_tab = None;
                         self.reset_code_page();
                         self.geometry_rename = None;
@@ -3635,9 +3824,7 @@ impl Gmk3App {
 
         if let Some(action) = menu_action {
             // 右键菜单操作前，先提交可能仍在编辑的注释。
-            if let Some(old) = self.comment_edit.take() {
-                self.apply_note(old.target, &old.buffer);
-            }
+            self.flush_comment_edit();
             match action {
                 NoteMenuAction::AddAbove(head) => {
                     self.comment_edit = Some(CommentEdit {
@@ -3907,7 +4094,7 @@ impl Gmk3App {
         s.width = (s.width + delta * 0.002).clamp(OBJECT_WIDTH_MIN, OBJECT_WIDTH_MAX);
         if (s.width - style.width).abs() > f32::EPSILON {
             let _ = self.doc.active_monkey_mut().set_style(id, s);
-            self.record_document_edit(before, "调整粗细");
+            self.record_document_gesture(before, "调整粗细", id.0);
         }
     }
 
@@ -4593,6 +4780,13 @@ impl eframe::App for Gmk3App {
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.time_sec
         self.advance_time();
 
+        // 指针/滚轮手势结束后封口，下一次同类编辑成为独立历史步骤。
+        let pointer_down = ui.input(|i| i.pointer.any_down());
+        let scrolling = ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO);
+        if !pointer_down && !scrolling {
+            self.history.end_gesture();
+        }
+
         // 全局快捷键（Esc / Del / Shift+…）
         self.handle_shortcuts(ui.ctx());
 
@@ -4743,7 +4937,10 @@ impl eframe::App for Gmk3App {
 
 #[cfg(test)]
 mod tests {
-    use super::{DeleteShortcut, DialogFlags, DslDialogKind, DslDialogState, delete_shortcut};
+    use super::{
+        DeleteShortcut, DialogFlags, DocumentHistory, DslDialogKind, DslDialogState, delete_shortcut,
+    };
+    use crate::document::Document;
     use crate::lang::Lang;
     use crate::monkey::ObjectId;
     use crate::monkey::gmk::{DiagKind, Diagnostic};
@@ -4839,6 +5036,101 @@ mod tests {
             delete_shortcut(false, Some(id), true, false, true),
             DeleteShortcut::None
         );
+    }
+
+    #[test]
+    fn history_commits_independent_edits_separately() {
+        let mut history = DocumentHistory::default();
+        let initial = Document::new();
+        let mut first = initial.clone();
+        first.title = "一".to_owned();
+        let mut second = first.clone();
+        second.title = "二".to_owned();
+        let main = || "main".to_owned();
+
+        history.commit(
+            initial,
+            &first,
+            "编辑文档",
+            main(),
+            main(),
+            None,
+        );
+        history.commit(
+            first.clone(),
+            &second,
+            "编辑文档",
+            main(),
+            main(),
+            None,
+        );
+        assert_eq!(history.undo.len(), 2);
+
+        let (undo1, _) = history.undo(&second).expect("第一次撤销");
+        assert_eq!(undo1.title, "一");
+        let (undo2, _) = history.undo(&undo1).expect("第二次撤销");
+        assert_eq!(undo2.title, "");
+        let (redo1, _) = history.redo(&undo2).expect("第一次重做");
+        assert_eq!(redo1.title, "一");
+    }
+
+    #[test]
+    fn history_merges_only_within_open_gesture() {
+        let mut history = DocumentHistory::default();
+        let initial = Document::new();
+        let mut one = initial.clone();
+        one.title = "1".to_owned();
+        let mut two = one.clone();
+        two.title = "12".to_owned();
+        let main = || "main".to_owned();
+
+        history.commit(initial.clone(), &one, "修改样式", main(), main(), Some(7));
+        history.commit(one.clone(), &two, "修改样式", main(), main(), Some(7));
+        assert_eq!(history.undo.len(), 1);
+        let (restored, _) = history.undo(&two).expect("撤销手势");
+        assert_eq!(restored.title, "");
+        let (redone, _) = history.redo(&restored).expect("重做手势");
+        assert_eq!(redone.title, "12");
+
+        let mut reopened = DocumentHistory::default();
+        reopened.commit(initial, &one, "修改样式", main(), main(), Some(7));
+        reopened.end_gesture();
+        reopened.commit(one, &two, "修改样式", main(), main(), Some(7));
+        assert_eq!(reopened.undo.len(), 2);
+
+        history.end_gesture();
+        let mut three = redone.clone();
+        three.title = "123".to_owned();
+        history.commit(redone, &three, "修改样式", main(), main(), Some(7));
+        assert_eq!(history.undo.len(), 2);
+    }
+
+    #[test]
+    fn history_restores_explicit_focus_targets_and_clears_redo() {
+        let mut history = DocumentHistory::default();
+        let initial = Document::new();
+        let mut renamed = initial.clone();
+        renamed.rename_geometry("main", "g2").expect("重命名");
+        history.commit(
+            initial,
+            &renamed,
+            "重命名图表",
+            "main".to_owned(),
+            "g2".to_owned(),
+            None,
+        );
+
+        let (undo_doc, undo_geometry) = history.undo(&renamed).expect("撤销重命名");
+        assert_eq!(undo_geometry, "main");
+        assert_eq!(undo_doc.active_geometry_name(), "main");
+        let (redo_doc, redo_geometry) = history.redo(&undo_doc).expect("重做重命名");
+        assert_eq!(redo_geometry, "g2");
+        assert_eq!(redo_doc.active_geometry_name(), "g2");
+
+        let mut other = redo_doc.clone();
+        other.title = "新分支".to_owned();
+        history.commit(redo_doc, &other, "编辑文档", "g2".to_owned(), "g2".to_owned(), None);
+        assert!(history.redo.is_empty());
     }
 
     #[test]

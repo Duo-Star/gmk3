@@ -274,6 +274,57 @@ impl Document {
         Ok(())
     }
 
+    /// 判断两份文档的历史内容是否相同。
+    ///
+    /// 忽略活动图表 / 活动视图和相机导航状态，只比较标题、构造与视图结构
+    /// （数量 / 类型 / 名称），避免纯导航操作产生无意义历史步骤。
+    pub fn same_history_content(&self, other: &Self) -> bool {
+        self.title == other.title
+            && self.subtitle == other.subtitle
+            && self.content == other.content
+            && self.geometries.len() == other.geometries.len()
+            && self.geometries.iter().zip(&other.geometries).all(|(a, b)| {
+                a.name == b.name
+                    && a.monkey.same_program(&b.monkey)
+                    && same_view_structure(&a.views, &b.views)
+            })
+    }
+
+    /// 保留当前文档的导航 / 显示状态，仅从历史快照恢复结构内容。
+    ///
+    /// 按几何名与视图下标对应；改名且图表数量未变时按下标回退匹配；
+    /// 类型不一致的视图不混用相机数据。
+    pub fn preserve_navigation_from(&mut self, current: &Self) {
+        let same_count = self.geometries.len() == current.geometries.len();
+        for (index, geometry) in self.geometries.iter_mut().enumerate() {
+            let cur = current.geometry(&geometry.name).or_else(|| {
+                same_count
+                    .then(|| current.geometries.get(index))
+                    .flatten()
+            });
+            let Some(cur) = cur else {
+                continue;
+            };
+            if let Some(cur_active) = cur.views.active
+                && let (Some(rv), Some(cv)) = (
+                    geometry.views.views.get(cur_active),
+                    cur.views.views.get(cur_active),
+                )
+                && rv.kind == cv.kind
+            {
+                geometry.views.active = Some(cur_active);
+            }
+            for (restored_view, current_view) in
+                geometry.views.views.iter_mut().zip(&cur.views.views)
+            {
+                if restored_view.kind == current_view.kind {
+                    restored_view.copy_navigation_from(current_view);
+                }
+            }
+            geometry.views.normalize();
+        }
+    }
+
     /// 导出为 `.gmk3` 文本。
     pub fn export_dsl(&self, include_views: bool) -> String {
         let mut out = String::with_capacity(256);
@@ -352,6 +403,14 @@ impl Document {
         }
         out
     }
+}
+
+/// 视图结构是否相同（忽略活动视图与相机导航状态）。
+fn same_view_structure(a: &ViewSet, b: &ViewSet) -> bool {
+    a.views.len() == b.views.len()
+        && a.views.iter().zip(&b.views).all(|(av, bv)| {
+            av.kind == bv.kind && av.name == bv.name
+        })
 }
 
 /// 唯一且为默认平面视图时省略 `[views]` 分区。
@@ -1075,6 +1134,40 @@ mod tests {
                 .any(|d| matches!(d.kind, DiagKind::InvalidActiveView(ref v) if v == "3")),
             "{err:?}"
         );
+    }
+
+    #[test]
+    fn history_content_ignores_navigation_but_detects_structure() {
+        let a = Document::new();
+        let mut b = a.clone();
+        b.active_views_mut().views[0].center = [9.0, 8.0];
+        b.active_views_mut().views[0].scale = 12.0;
+        assert!(a.same_history_content(&b), "纯导航差异不算编辑");
+
+        b.active_views_mut().views[0].name = Some("主视图".to_owned());
+        assert!(!a.same_history_content(&b), "视图改名应算编辑");
+
+        let mut c = a.clone();
+        c.add_view("main", ViewKind::Projective).expect("新增视图");
+        assert!(!a.same_history_content(&c), "视图增删应算编辑");
+    }
+
+    #[test]
+    fn preserve_navigation_keeps_structure_from_history() {
+        let mut restored = Document::new();
+        restored.active_views_mut().views[0].name = Some("旧名".to_owned());
+        restored.active_views_mut().views[0].center = [1.0, 2.0];
+
+        let mut current = Document::new();
+        current.active_views_mut().views[0].name = Some("新名".to_owned());
+        current.active_views_mut().views[0].center = [9.0, 8.0];
+        current.active_views_mut().views[0].scale = 10.0;
+
+        restored.preserve_navigation_from(&current);
+        let view = restored.active_views().active_view().expect("视图");
+        assert_eq!(view.name.as_deref(), Some("旧名"));
+        assert_eq!(view.center, [9.0, 8.0]);
+        assert_eq!(view.scale, 10.0);
     }
 
     #[test]

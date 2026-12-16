@@ -449,6 +449,20 @@ impl ViewData {
         }
     }
 
+    /// 复制纯导航/显示状态，保留本视图的结构字段（`kind` / `name`）。
+    pub fn copy_navigation_from(&mut self, other: &Self) {
+        self.center = other.center;
+        self.scale = other.scale;
+        self.proj_matrix = other.proj_matrix;
+        self.normal = other.normal;
+        self.e1 = other.e1;
+        self.grid_mode = other.grid_mode;
+        self.show_axes = other.show_axes;
+        self.show_tick_labels = other.show_tick_labels;
+        self.show_horizon = other.show_horizon;
+        self.show_old_infinity = other.show_old_infinity;
+    }
+
     /// 把运行时投影写回纯数据视图。
     pub fn apply_projection(&mut self, proj: &ViewProjection) {
         match proj {
