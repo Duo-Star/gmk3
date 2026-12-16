@@ -1,5 +1,5 @@
 // src/gmk3_app/components/top_menu.rs
-//! 顶栏小菜单：文件 / 帮助（macOS 风格的小号文字菜单）。
+//! 顶栏小菜单：文件 / 编辑 / 设置 / 帮助（macOS 风格的小号文字菜单）。
 
 use eframe::egui::{self, Align2, Color32, FontId, Response, Sense, Ui, pos2, vec2};
 
@@ -19,7 +19,10 @@ pub enum TopMenuAction {
     Import,
     Export,
     Examples,
+    Undo,
+    Redo,
     Github,
+    Version,
     SetTheme(Theme),
     SetLanguage(Lang),
 }
@@ -29,6 +32,8 @@ pub fn top_menu(
     ui: &mut Ui,
     lang: Lang,
     theme: Theme,
+    can_undo: bool,
+    can_redo: bool,
 ) -> Option<TopMenuAction> {
     let mut action = None;
     ui.horizontal(|ui| {
@@ -51,9 +56,13 @@ pub fn top_menu(
                 close_all(ui);
             }
         });
-        trigger(ui, Text::MenuHelp.text(lang), &mut action, |ui, action| {
-            if row(ui, Text::MenuGitHub.text(lang)).clicked() {
-                *action = Some(TopMenuAction::Github);
+        trigger(ui, Text::MenuEdit.text(lang), &mut action, |ui, action| {
+            if row_enabled(ui, Text::Undo.text(lang), can_undo).clicked() {
+                *action = Some(TopMenuAction::Undo);
+                close_all(ui);
+            }
+            if row_enabled(ui, Text::Redo.text(lang), can_redo).clicked() {
+                *action = Some(TopMenuAction::Redo);
                 close_all(ui);
             }
         });
@@ -74,6 +83,17 @@ pub fn top_menu(
                 }
             }
             let _ = theme;
+        });
+        trigger(ui, Text::MenuHelp.text(lang), &mut action, |ui, action| {
+            if row(ui, Text::MenuGitHub.text(lang)).clicked() {
+                *action = Some(TopMenuAction::Github);
+                close_all(ui);
+            }
+            ui.separator();
+            if row(ui, Text::MenuVersion.text(lang)).clicked() {
+                *action = Some(TopMenuAction::Version);
+                close_all(ui);
+            }
         });
     });
     action
@@ -116,25 +136,44 @@ fn trigger_button(ui: &mut Ui, label: &str) -> Response {
 
 /// 菜单项。
 fn row(ui: &mut Ui, label: &str) -> Response {
+    row_enabled(ui, label, true)
+}
+
+/// 可禁用菜单项。
+fn row_enabled(ui: &mut Ui, label: &str, enabled: bool) -> Response {
     let width = MENU_W;
-    let (rect, resp) = ui.allocate_exact_size(vec2(width, ITEM_H), Sense::click());
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, ITEM_H), sense);
     if ui.is_rect_visible(rect) {
-        if resp.hovered() {
+        if enabled && resp.hovered() {
             ui.painter().rect_filled(
                 rect.shrink2(vec2(1.0, 0.0)),
                 egui::CornerRadius::same(5),
                 ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
             );
         }
+        let text_color = if enabled {
+            ui.visuals().text_color()
+        } else {
+            ui.visuals().weak_text_color().gamma_multiply(0.55)
+        };
         ui.painter().text(
             pos2(rect.left() + 8.0, rect.center().y),
             Align2::LEFT_CENTER,
             label,
             FontId::proportional(FONT_SIZE),
-            ui.visuals().text_color(),
+            text_color,
         );
     }
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+    if enabled {
+        resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        resp
+    }
 }
 
 /// 弹层：与整体面板同底、轻阴影。
@@ -166,8 +205,8 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let _ = top_menu(ui, Lang::Zh, Theme::GruvboxNight);
-                let _ = top_menu(ui, Lang::En, Theme::AtomNight);
+                let _ = top_menu(ui, Lang::Zh, Theme::GruvboxNight, true, false);
+                let _ = top_menu(ui, Lang::En, Theme::AtomNight, false, true);
             });
         });
         out.drop_without_applying_deltas();

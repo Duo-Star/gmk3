@@ -603,6 +603,8 @@ pub struct Gmk3App {
     actions: ActionManager,
     /// 「加载示例」选择弹窗
     examples_picker: bool,
+    /// 「帮助 → 版本」弹窗
+    version_dialog: bool,
     start_time: Instant,
     paused: bool,
     paused_t: f64,
@@ -954,8 +956,11 @@ fn geometry_more_button(ui: &mut egui::Ui, height: f32) -> egui::Response {
             } else {
                 STATE_HOVER_OPACITY
             };
-            ui.painter()
-                .rect_filled(rect, CornerRadius::same(10), with_alpha(pal.on_surface, opacity));
+            ui.painter().rect_filled(
+                rect,
+                CornerRadius::same(10),
+                with_alpha(pal.on_surface, opacity),
+            );
         }
         ui.painter().text(
             rect.center(),
@@ -973,9 +978,9 @@ fn geometry_more_button(ui: &mut egui::Ui, height: f32) -> egui::Response {
 /// 选中：顶部主题色条 + 氛围色背景；未选中：透明，悬停时浅色。
 fn chart_tab(ui: &mut egui::Ui, label: &str, selected: bool, min_width: f32) -> egui::Response {
     let font = egui::FontId::proportional(12.5);
-    let galley = ui
-        .painter()
-        .layout_no_wrap(label.to_owned(), font.clone(), ui.visuals().text_color());
+    let galley =
+        ui.painter()
+            .layout_no_wrap(label.to_owned(), font.clone(), ui.visuals().text_color());
     let width = (galley.size().x + 30.0).max(min_width);
     let (rect, resp) = ui.allocate_exact_size(vec2(width, 30.0), Sense::click());
     if ui.is_rect_visible(rect) {
@@ -998,14 +1003,17 @@ fn chart_tab(ui: &mut egui::Ui, label: &str, selected: bool, min_width: f32) -> 
         }
         if selected {
             // 顶部主题色条（表格页签的选中标记）。
-            let bar = egui::Rect::from_min_max(
-                rect.min,
-                egui::pos2(rect.right(), rect.top() + 3.0),
-            );
+            let bar =
+                egui::Rect::from_min_max(rect.min, egui::pos2(rect.right(), rect.top() + 3.0));
             ui.painter().rect_filled(bar, CornerRadius::ZERO, accent);
         }
-        ui.painter()
-            .text(rect.center(), egui::Align2::CENTER_CENTER, label, font, color);
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            font,
+            color,
+        );
     }
     resp
 }
@@ -1069,6 +1077,7 @@ impl Gmk3App {
             geometry_delete: None,
             actions: ActionManager::new(),
             examples_picker: false,
+            version_dialog: false,
             start_time: Instant::now(),
             paused: false,
             paused_t: 0.0,
@@ -1191,12 +1200,7 @@ impl Gmk3App {
                 let redo_geometry = doc.active_geometry_name().to_owned();
                 self.code_page.error = None;
                 self.doc = doc;
-                self.record_document_edit_to(
-                    before,
-                    "编辑代码",
-                    undo_geometry,
-                    redo_geometry,
-                );
+                self.record_document_edit_to(before, "编辑代码", undo_geometry, redo_geometry);
                 self.view_rename = None;
                 self.geometry_rename = None;
                 self.geometry_delete = None;
@@ -1329,12 +1333,7 @@ impl Gmk3App {
         self.drag = None;
         let before = self.doc.clone();
         if self.doc.add_view(&geometry, kind).is_ok() {
-            self.record_document_edit_to(
-                before,
-                "新建视图",
-                geometry.clone(),
-                geometry,
-            );
+            self.record_document_edit_to(before, "新建视图", geometry.clone(), geometry);
             self.load_active_view();
         }
         self.global_tab = None;
@@ -1556,13 +1555,19 @@ impl Gmk3App {
     /// 尝试在 `ndc` 处开始拖拽对象；命中可拖点则进入拖拽模式并返回 `true`。
     /// `viewport_pt` 为画布逻辑尺寸（pt，命中检测统一单位）。
     fn try_start_drag(&mut self, ndc: [f64; 2], viewport_pt: [f32; 2]) -> bool {
-        let Some(id) = self.doc.active_monkey().pick(&self.plotter, viewport_pt, ndc) else {
+        let Some(id) = self
+            .doc
+            .active_monkey()
+            .pick(&self.plotter, viewport_pt, ndc)
+        else {
             return false;
         };
         let Some(stmt) = self.doc.active_monkey().stmt_of(id) else {
             return false;
         };
-        if stmt.style.draggable != Some(true) || self.doc.active_monkey().kind_of(id) != Some(GeoKind::Dot) {
+        if stmt.style.draggable != Some(true)
+            || self.doc.active_monkey().kind_of(id) != Some(GeoKind::Dot)
+        {
             return false;
         }
         let lit_slots: Vec<usize> = stmt
@@ -1633,7 +1638,10 @@ impl Gmk3App {
 
         match drag.mode {
             DragMode::Free => {
-                let _ = self.doc.active_monkey_mut().set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
+                let _ = self
+                    .doc
+                    .active_monkey_mut()
+                    .set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
             }
             DragMode::Param { lit_slot, ref_id } => {
                 // 参数 = 曲线上离鼠标位置最近的点的参数（全局最近点，跨分支可直接切换）
@@ -1663,83 +1671,27 @@ impl Gmk3App {
     /// 1. 上方栏
     fn draw_top_bar(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label(
-                egui::RichText::new("gmk3 2026.11.27 duo")
-                    .size(12.0)
-                    .color(ui.visuals().weak_text_color()),
-            );
-            ui.add_space(8.0);
-            ui.add_enabled_ui(!self.history.undo.is_empty(), |ui| {
-                let undo_hint = self.history.undo.last().map_or_else(
-                    || Text::Undo.text(self.lang).to_owned(),
-                    |entry| format!("{} · {}", Text::Undo.text(self.lang), entry.meta.label),
-                );
-                if ui.small_button("↶").on_hover_text(undo_hint).clicked() {
-                    self.undo_document();
-                }
-            });
-            ui.add_enabled_ui(!self.history.redo.is_empty(), |ui| {
-                let redo_hint = self.history.redo.last().map_or_else(
-                    || Text::Redo.text(self.lang).to_owned(),
-                    |entry| format!("{} · {}", Text::Redo.text(self.lang), entry.meta.label),
-                );
-                if ui.small_button("↷").on_hover_text(redo_hint).clicked() {
-                    self.redo_document();
-                }
-            });
-            if let Some(action) = top_menu::top_menu(ui, self.lang, self.theme) {
+            if let Some(action) = top_menu::top_menu(
+                ui,
+                self.lang,
+                self.theme,
+                !self.history.undo.is_empty(),
+                !self.history.redo.is_empty(),
+            ) {
                 self.handle_top_menu(ui.ctx(), action);
             }
-            // 右侧：当前图表 · 视图 / 全局页名。
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let indicator = match self.global_tab {
-                    Some(tab) => tab.label(self.lang).to_owned(),
-                    None => {
-                        let geometry = self.doc.active_geometry_name().to_owned();
-                        let view = self
-                            .doc
-                            .active_views()
-                            .active
-                            .and_then(|i| self.doc.active_views().views.get(i))
-                            .map(|v| match v.kind {
-                                ViewKind::Projective => {
-                                    Text::ViewProjective.text(self.lang)
-                                }
-                                ViewKind::Compact => Text::ViewCompact.text(self.lang),
-                            })
-                            .unwrap_or_default();
-                        format!("{geometry} · {view}")
-                    }
-                };
-                ui.label(
-                    egui::RichText::new(indicator)
-                        .size(12.0)
-                        .color(ui.visuals().weak_text_color()),
-                );
-            });
         });
     }
 
     /// 记录当前活动图表上的离散编辑。
     fn record_document_edit(&mut self, before: Document, label: &'static str) {
         let geometry = self.doc.active_geometry_name().to_owned();
-        self.history.commit(
-            before,
-            &self.doc,
-            label,
-            geometry.clone(),
-            geometry,
-            None,
-        );
+        self.history
+            .commit(before, &self.doc, label, geometry.clone(), geometry, None);
     }
 
     /// 记录连续手势编辑；仅相同 merge_key 且手势未结束时合并。
-    fn record_document_gesture(
-        &mut self,
-        before: Document,
-        label: &'static str,
-        merge_key: u64,
-    ) {
+    fn record_document_gesture(&mut self, before: Document, label: &'static str, merge_key: u64) {
         let geometry = self.doc.active_geometry_name().to_owned();
         self.history.commit(
             before,
@@ -1828,6 +1780,9 @@ impl Gmk3App {
             TopMenuAction::Import => self.open_import_dialog(),
             TopMenuAction::Export => self.open_export_dialog(),
             TopMenuAction::Examples => self.examples_picker = true,
+            TopMenuAction::Undo => self.undo_document(),
+            TopMenuAction::Redo => self.redo_document(),
+            TopMenuAction::Version => self.version_dialog = true,
             TopMenuAction::Github => {
                 const URL: &str = "https://github.com/Duo-Star/gmk3";
                 if let Err(e) = webbrowser::open(URL) {
@@ -1939,7 +1894,8 @@ impl Gmk3App {
             egui::pos2(row.right() - 11.0, row.center().y),
             egui::vec2(20.0, 20.0),
         );
-        let main_rect = egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
+        let main_rect =
+            egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
         let main_resp = ui.interact(
             main_rect,
             ui.scope_id().with(("desktop_tab", idx)),
@@ -1948,7 +1904,11 @@ impl Gmk3App {
         let close_resp = ui.interact(
             close_rect,
             ui.scope_id().with(("desktop_tab_close", idx)),
-            if can_close { Sense::click() } else { Sense::hover() },
+            if can_close {
+                Sense::click()
+            } else {
+                Sense::hover()
+            },
         );
         let close_resp = if can_close {
             close_resp.on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -2056,7 +2016,8 @@ impl Gmk3App {
                     ui.close();
                 }
             });
-            plus.response.on_hover_text(Text::NewViewHint.text(self.lang));
+            plus.response
+                .on_hover_text(Text::NewViewHint.text(self.lang));
         });
 
         if let Some(kind) = add_kind {
@@ -2192,7 +2153,11 @@ impl Gmk3App {
 
     /// 全局页占位：AI（待实现）。
     fn draw_ai_pane(&mut self, ui: &mut egui::Ui) {
-        draw_placeholder_pane(ui, Text::Ai.text(self.lang), Text::AiPlaceholder.text(self.lang));
+        draw_placeholder_pane(
+            ui,
+            Text::Ai.text(self.lang),
+            Text::AiPlaceholder.text(self.lang),
+        );
     }
 
     /// 移动端「页面」sheet 中的单行视图控件。
@@ -2232,7 +2197,8 @@ impl Gmk3App {
             egui::pos2(row.right() - 16.0, row.center().y),
             egui::vec2(28.0, 28.0),
         );
-        let main_rect = egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
+        let main_rect =
+            egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
 
         let main_resp = ui.interact(
             main_rect,
@@ -2242,7 +2208,11 @@ impl Gmk3App {
         let close_resp = ui.interact(
             close_rect,
             ui.scope_id().with(("page_close", geometry_name, idx)),
-            if can_close { Sense::click() } else { Sense::hover() },
+            if can_close {
+                Sense::click()
+            } else {
+                Sense::hover()
+            },
         );
         let close_resp = if can_close {
             close_resp.on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -2252,7 +2222,11 @@ impl Gmk3App {
 
         let painter = ui.painter();
         if active {
-            painter.rect_filled(row, egui::CornerRadius::same(8), accent.gamma_multiply(0.25));
+            painter.rect_filled(
+                row,
+                egui::CornerRadius::same(8),
+                accent.gamma_multiply(0.25),
+            );
         } else if main_resp.hovered() {
             painter.rect_filled(
                 row,
@@ -2535,12 +2509,7 @@ impl Gmk3App {
         if confirm {
             let before = self.doc.clone();
             self.rename_view_in(&geometry, idx, &name);
-            self.record_document_edit_to(
-                before,
-                "重命名视图",
-                geometry.clone(),
-                geometry,
-            );
+            self.record_document_edit_to(before, "重命名视图", geometry.clone(), geometry);
         } else if open {
             self.view_rename = Some((geometry, idx, name));
         }
@@ -2692,12 +2661,7 @@ impl Gmk3App {
             match self.doc.rename_geometry(&old_name, &name) {
                 Ok(()) => {
                     self.reset_code_page();
-                    self.record_document_edit_to(
-                        before,
-                        "重命名图表",
-                        old_name,
-                        new_name,
-                    );
+                    self.record_document_edit_to(before, "重命名图表", old_name, new_name);
                 }
                 Err(_) => {
                     self.geometry_rename = Some((old_name, name));
@@ -2769,12 +2733,7 @@ impl Gmk3App {
             let before = self.doc.clone();
             let _ = self.doc.remove_geometry(&name);
             let redo_geometry = self.doc.active_geometry_name().to_owned();
-            self.record_document_edit_to(
-                before,
-                "删除图表",
-                name.clone(),
-                redo_geometry,
-            );
+            self.record_document_edit_to(before, "删除图表", name.clone(), redo_geometry);
             self.load_active_view();
             self.reset_action_manager();
             self.delete_confirm = None;
@@ -2792,9 +2751,12 @@ impl Gmk3App {
 
     fn draw_act_bar(&mut self, ui: &mut egui::Ui) {
         ui.add_space(2.0);
-        if let Some(action) =
-            crate::gmk3_app::actions::render::ribbon(ui, &self.actions, self.doc.active_monkey(), self.lang)
-        {
+        if let Some(action) = crate::gmk3_app::actions::render::ribbon(
+            ui,
+            &self.actions,
+            self.doc.active_monkey(),
+            self.lang,
+        ) {
             if self.actions.is_busy() {
                 self.cancel_construction();
             } else {
@@ -2857,8 +2819,16 @@ impl Gmk3App {
         }
 
         // 注释：与对象列表共用同一套 comment block / 编辑器状态。
-        let above = self.doc.active_monkey().note(id, NoteSlot::Above).map(str::to_owned);
-        let inline = self.doc.active_monkey().note(id, NoteSlot::Inline).map(str::to_owned);
+        let above = self
+            .doc
+            .active_monkey()
+            .note(id, NoteSlot::Above)
+            .map(str::to_owned);
+        let inline = self
+            .doc
+            .active_monkey()
+            .note(id, NoteSlot::Inline)
+            .map(str::to_owned);
         let mut note_commit: Option<(NoteTarget, String)> = None;
         ui.label(egui::RichText::new(Text::Notes.text(self.lang)).strong());
         ui.label(Text::NoteAbove.text(self.lang));
@@ -3155,13 +3125,70 @@ impl Gmk3App {
         }
     }
 
+    /// 「帮助 → 版本」弹窗。
+    #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
+    fn draw_version_dialog(&mut self, ctx: &egui::Context) {
+        if !self.version_dialog {
+            return;
+        }
+        let mut open = true;
+        let dark = ctx.global_style().visuals.dark_mode;
+        let pal = crate::gmk3_app::components::colors::palette(dark);
+        let frame = egui::Frame::new()
+            .fill(pal.surface)
+            .inner_margin(egui::Margin::symmetric(20, 18))
+            .corner_radius(egui::CornerRadius::same(16))
+            .stroke(egui::Stroke::new(
+                1.0,
+                crate::gmk3_app::components::colors::with_alpha(pal.outline_variant, 0.6),
+            ))
+            .shadow(egui::epaint::Shadow {
+                offset: [0, 10],
+                blur: 30,
+                spread: 0,
+                color: egui::Color32::from_black_alpha(80),
+            });
+        let modal = egui::Modal::new(egui::Id::new("version_modal"))
+            .frame(frame)
+            .show(ctx, |ui| {
+                ui.set_width(300.0);
+                ui.label(
+                    egui::RichText::new(Text::MenuVersion.text(self.lang))
+                        .size(20.0)
+                        .strong()
+                        .color(pal.on_surface),
+                );
+                ui.add_space(8.0);
+                ui.label(
+                    egui::RichText::new("gmk3 2026.11.27 duo")
+                        .size(14.0)
+                        .color(pal.on_surface_variant),
+                );
+                ui.add_space(16.0);
+                use crate::gmk3_app::components::chips::Chip;
+                if Chip::new(Text::Close.text(self.lang)).show(ui).clicked() {
+                    open = false;
+                }
+            });
+        if modal.should_close() {
+            open = false;
+        }
+        if !open {
+            self.version_dialog = false;
+        }
+    }
+
     /// 删除确认弹窗（Material 风格）：圆角表面、破坏性配色标签、Chips 按钮。
     #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
     fn draw_delete_confirm(&mut self, ctx: &egui::Context) {
         let Some(id) = self.delete_confirm else {
             return;
         };
-        let preview = self.doc.active_monkey().remove_preview(id).unwrap_or_default();
+        let preview = self
+            .doc
+            .active_monkey()
+            .remove_preview(id)
+            .unwrap_or_default();
         let mut open = true;
         let mut confirmed = false;
 
@@ -3930,8 +3957,16 @@ impl Gmk3App {
 
     fn apply_note(&mut self, target: NoteTarget, text: &str) {
         match target {
-            NoteTarget::Above(id) => self.doc.active_monkey_mut().set_note(id, NoteSlot::Above, text),
-            NoteTarget::Inline(id) => self.doc.active_monkey_mut().set_note(id, NoteSlot::Inline, text),
+            NoteTarget::Above(id) => {
+                self.doc
+                    .active_monkey_mut()
+                    .set_note(id, NoteSlot::Above, text)
+            }
+            NoteTarget::Inline(id) => {
+                self.doc
+                    .active_monkey_mut()
+                    .set_note(id, NoteSlot::Inline, text)
+            }
             NoteTarget::Tail => self.doc.active_monkey_mut().set_tail_note(text),
         }
     }
@@ -4607,7 +4642,11 @@ impl Gmk3App {
                     if self.actions.is_busy() {
                         self.handle_construction_click(ndc, viewport_pt, viewport_px);
                     } else {
-                        match self.doc.active_monkey().pick(&self.plotter, viewport_pt, ndc) {
+                        match self
+                            .doc
+                            .active_monkey()
+                            .pick(&self.plotter, viewport_pt, ndc)
+                        {
                             Some(id) => self.actions.select(id),
                             None => self.actions.select_none(),
                         }
@@ -4931,16 +4970,12 @@ impl eframe::App for Gmk3App {
                 // 零内边距：页签贴边、上下无间距。
                 egui::Panel::bottom("chart_bar")
                     .resizable(false)
-                    .frame(
-                        egui::Frame::side_top_panel(ui.style())
-                            .inner_margin(egui::Margin::ZERO),
-                    )
+                    .frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::ZERO))
                     .show(ui, |ui| self.draw_chart_bar(ui));
 
                 if !self.page_mode() {
                     egui::Panel::right("properties_panel")
                         .resizable(true)
-                        .min_size(180.0)
                         .show(ui, |ui| self.draw_properties_panel(ui));
 
                     egui::Panel::left("object_list")
@@ -4978,6 +5013,8 @@ impl eframe::App for Gmk3App {
         self.draw_examples_picker(ui.ctx());
         // 构造详情弹窗
         self.draw_construction_details(ui.ctx());
+        // 帮助 → 版本弹窗
+        self.draw_version_dialog(ui.ctx());
         // 标签页重命名
         self.draw_view_rename(ui.ctx());
         // 图表重命名 / 删除确认
@@ -5122,22 +5159,8 @@ mod tests {
         second.title = "二".to_owned();
         let main = || "main".to_owned();
 
-        history.commit(
-            initial,
-            &first,
-            "编辑文档",
-            main(),
-            main(),
-            None,
-        );
-        history.commit(
-            first.clone(),
-            &second,
-            "编辑文档",
-            main(),
-            main(),
-            None,
-        );
+        history.commit(initial, &first, "编辑文档", main(), main(), None);
+        history.commit(first.clone(), &second, "编辑文档", main(), main(), None);
         assert_eq!(history.undo.len(), 2);
 
         let (undo1, _) = history.undo(&second).expect("第一次撤销");
@@ -5203,7 +5226,14 @@ mod tests {
 
         let mut other = redo_doc.clone();
         other.title = "新分支".to_owned();
-        history.commit(redo_doc, &other, "编辑文档", "g2".to_owned(), "g2".to_owned(), None);
+        history.commit(
+            redo_doc,
+            &other,
+            "编辑文档",
+            "g2".to_owned(),
+            "g2".to_owned(),
+            None,
+        );
         assert!(history.redo.is_empty());
     }
 
@@ -5299,10 +5329,7 @@ mod tests {
         for (name, text) in super::EXAMPLES {
             let doc = crate::document::Document::from_dsl(text)
                 .unwrap_or_else(|err| panic!("内置示例 {name} 解析失败：{err:?}"));
-            assert!(
-                !doc.geometries().is_empty(),
-                "内置示例 {name} 没有几何图表"
-            );
+            assert!(!doc.geometries().is_empty(), "内置示例 {name} 没有几何图表");
         }
     }
 
