@@ -1889,7 +1889,8 @@ impl Gmk3App {
             return None;
         }
         let row = outer.shrink2(vec2(1.0, 1.0));
-        let accent = crate::gmk3_app::components::ACCENT;
+        let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
+        let accent = pal.primary;
         let close_rect = egui::Rect::from_center_size(
             egui::pos2(row.right() - 11.0, row.center().y),
             egui::vec2(20.0, 20.0),
@@ -1921,7 +1922,7 @@ impl Gmk3App {
             painter.rect_filled(
                 row,
                 egui::CornerRadius::same(7),
-                accent.gamma_multiply(0.25),
+                crate::gmk3_app::components::colors::with_alpha(accent, 0.18),
             );
         } else if main_resp.hovered() {
             painter.rect_filled(
@@ -1930,18 +1931,18 @@ impl Gmk3App {
                 ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
             );
         }
-        let strong = ui.visuals().strong_text_color();
         let weak = ui.visuals().weak_text_color();
+        let active_text = crate::gmk3_app::components::colors::mix(
+            accent,
+            pal.on_primary_container,
+            0.45,
+        );
         painter.text(
             egui::pos2(row.left() + 12.0, row.center().y),
             egui::Align2::LEFT_CENTER,
             name,
             font,
-            if active {
-                strong
-            } else {
-                ui.visuals().text_color()
-            },
+            if active { active_text } else { weak },
         );
         if can_close && close_resp.hovered() {
             painter.circle_filled(close_rect.center(), 9.0, accent.gamma_multiply(0.12));
@@ -2006,7 +2007,28 @@ impl Gmk3App {
                 }
             }
 
-            let plus = ui.menu_button("+", |ui| {
+            // 新建视图按钮：无边框，仅显示 +，悬停时改用主题色。
+            let plus = {
+                let (rect, resp) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
+                if ui.is_rect_visible(rect) {
+                    let pal =
+                        crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
+                    let color = if resp.hovered() {
+                        pal.primary
+                    } else {
+                        ui.visuals().weak_text_color()
+                    };
+                    ui.painter().text(
+                        rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        "+",
+                        egui::FontId::proportional(17.0),
+                        color,
+                    );
+                }
+                resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+            };
+            egui::Popup::menu(&plus).show(|ui| {
                 if ui.button(Text::ViewProjective.text(self.lang)).clicked() {
                     add_kind = Some(ViewKind::Projective);
                     ui.close();
@@ -2016,8 +2038,7 @@ impl Gmk3App {
                     ui.close();
                 }
             });
-            plus.response
-                .on_hover_text(Text::NewViewHint.text(self.lang));
+            plus.on_hover_text(Text::NewViewHint.text(self.lang));
         });
 
         if let Some(kind) = add_kind {
@@ -3160,7 +3181,7 @@ impl Gmk3App {
                 );
                 ui.add_space(8.0);
                 ui.label(
-                    egui::RichText::new("gmk3 2026.11.27 duo")
+                    egui::RichText::new("gmk3 2026.12.16 duo")
                         .size(14.0)
                         .color(pal.on_surface_variant),
                 );
@@ -4983,11 +5004,36 @@ impl eframe::App for Gmk3App {
                         .show(ui, |ui| self.draw_object_list(ui));
                 }
 
-                egui::CentralPanel::default().show(ui, |ui| {
+                let central_frame = if self.page_mode() {
+                    egui::Frame::central_panel(ui.style())
+                } else {
+                    // 画布态取消中央面板顶部 8px 边距，让视图标签栏贴紧操作栏。
+                    egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin {
+                        left: 8,
+                        right: 8,
+                        top: 0,
+                        bottom: 8,
+                    })
+                };
+                egui::CentralPanel::default()
+                    .frame(central_frame)
+                    .show(ui, |ui| {
                     if !self.page_mode() {
-                        egui::Panel::top("view_tabs").show(ui, |ui| {
-                            self.draw_view_tabs(ui);
-                        });
+                        // 上下留白与初始下边距相近（约 4px）：
+                        // 顶部 3 + 行内 1 vs 底部 1 + 行内 1 + 分隔线 1。
+                        let frame = egui::Frame::side_top_panel(ui.style()).inner_margin(
+                            egui::Margin {
+                                left: 8,
+                                right: 8,
+                                top: 3,
+                                bottom: 2,
+                            },
+                        );
+                        egui::Panel::top("view_tabs")
+                            .frame(frame)
+                            .show(ui, |ui| {
+                                self.draw_view_tabs(ui);
+                            });
                     }
                     match self.global_tab {
                         Some(GlobalTab::Overview) => self.draw_overview_pane(ui),
