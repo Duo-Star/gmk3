@@ -71,6 +71,15 @@
 | web 打包             | `trunk build --release` |
 | 本地平台发布模式运行 | `cargo run --release`   |
 
+
+## TODO
+- [ ] gmk3 _2svg _2png _2pdf
+- [ ] ai
+- [ ] gmk3 in md, web
+- [ ] pazzle
+- [ ] api 1.0
+
+
 ## 协议
 
 **[LICENSE](LICENSE)**
