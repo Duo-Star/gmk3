@@ -76,7 +76,7 @@
 - [ ] gmk3 _2svg _2png _2pdf
 - [ ] ai
 - [ ] gmk3 in md, web
-- [ ] pazzle
+- [ ] puzzle
 - [ ] api 1.0
 
 
