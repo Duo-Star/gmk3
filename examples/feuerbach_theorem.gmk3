@@ -23,7 +23,7 @@ N : d_ninecenter_td td_abc # atom
 // 费尔巴哈点：内切圆与九点圆的公切点（内心与九点圆心连线与九点圆的交点）
 l_feuer : l_join_d_d incenter N # sky dashed
 dd_feuer : dd_ins_c_l c_np l_feuer
-F_in : d_dissocExcl_dd_d dd_feuer N # cherry 1.5
+
 
 [views]
 view mode=projective center=4.35,4.2 half_height=4.8 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0

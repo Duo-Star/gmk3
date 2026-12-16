@@ -6,7 +6,7 @@ use crate::canvas::plotter::{GridMode, Plotter};
 use crate::canvas::projection::{ViewKind, ViewProjection, ViewSet};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::document::Document;
-use crate::gmk3_app::actions::ActionManager;
+use crate::gmk3_app::actions::{Action, ActionManager, Outcome};
 use crate::gmk3_app::components::code_editor::HighlightCache;
 use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
 use crate::gmk3_app::components::value_field;
@@ -581,6 +581,8 @@ pub struct Gmk3App {
     doc: Document,
     /// 仅内存的线性文档历史；每步保存操作前后的完整文档快照。
     history: DocumentHistory,
+    /// 当前未完成构造的原子历史事务（自动点 + 最终输出算一步）。
+    construction_history: ConstructionHistory,
     /// 当前选中的底部全局标签页（`None` = 正在编辑某个图表画布）。
     global_tab: Option<GlobalTab>,
     /// 「代码」全局页的编辑状态。
@@ -672,6 +674,42 @@ struct UndoEntry {
 struct RedoEntry {
     after: Document,
     meta: HistoryMeta,
+}
+
+/// 一次多步构造的历史事务：从工具 armed 到提交/取消为一个步骤。
+#[derive(Default)]
+struct ConstructionHistory {
+    pending: Option<ConstructionEdit>,
+}
+
+struct ConstructionEdit {
+    before: Document,
+    geometry: String,
+}
+
+impl ConstructionHistory {
+    fn begin(&mut self, before: Document, geometry: String) {
+        self.pending = Some(ConstructionEdit { before, geometry });
+    }
+
+    fn finish(&mut self, history: &mut DocumentHistory, after: &Document) -> bool {
+        let Some(edit) = self.pending.take() else {
+            return false;
+        };
+        history.commit(
+            edit.before,
+            after,
+            "构造对象",
+            edit.geometry.clone(),
+            edit.geometry,
+            None,
+        );
+        true
+    }
+
+    fn discard(&mut self) {
+        self.pending = None;
+    }
 }
 
 impl DocumentHistory {
@@ -1020,6 +1058,7 @@ impl Gmk3App {
             plotter: Plotter::new(),
             doc,
             history: DocumentHistory::default(),
+            construction_history: ConstructionHistory::default(),
             global_tab: None,
             code_page: CodePageState::default(),
             page_edit: None,
@@ -1162,7 +1201,7 @@ impl Gmk3App {
                 self.geometry_rename = None;
                 self.geometry_delete = None;
                 self.load_active_view();
-                self.actions.reset();
+                self.reset_action_manager();
                 self.drag = None;
                 self.delete_confirm = None;
                 self.comment_edit = None;
@@ -1184,9 +1223,43 @@ impl Gmk3App {
         self.code_page.visible = false;
     }
 
+    fn cancel_construction(&mut self) {
+        self.actions.cancel(self.doc.active_monkey_mut());
+        self.construction_history.discard();
+    }
+
     fn cancel_pending_if_busy(&mut self) {
         if self.actions.is_busy() {
-            self.actions.cancel(self.doc.active_monkey_mut());
+            self.cancel_construction();
+        }
+    }
+
+    fn reset_action_manager(&mut self) {
+        self.actions.reset();
+        self.construction_history.discard();
+    }
+
+    fn arm_construction(&mut self, action: &'static Action) {
+        let before = self.doc.clone();
+        let geometry = self.doc.active_geometry_name().to_owned();
+        let outcome = self.actions.arm(self.doc.active_monkey_mut(), action);
+        match outcome {
+            Outcome::Armed => {
+                self.construction_history.begin(before, geometry);
+            }
+            Outcome::Committed(_) => {
+                // 参数在 armed 时已齐，会立即提交；同样作为一个完整历史步骤。
+                self.construction_history.begin(before, geometry);
+                self.finish_construction_if_done();
+            }
+            _ => {}
+        }
+    }
+
+    fn finish_construction_if_done(&mut self) {
+        if !self.actions.is_busy() {
+            self.construction_history
+                .finish(&mut self.history, &self.doc);
         }
     }
 
@@ -1201,7 +1274,7 @@ impl Gmk3App {
 
     /// 切换几何图表时清掉只属于旧几何的 UI 状态。
     fn reset_geometry_ui(&mut self) {
-        self.actions.reset();
+        self.reset_action_manager();
         self.drag = None;
         self.comment_edit = None;
         self.literal_edit = None;
@@ -1708,7 +1781,7 @@ impl Gmk3App {
         self.view_rename = None;
         self.geometry_rename = None;
         self.geometry_delete = None;
-        self.actions.reset();
+        self.reset_action_manager();
         self.drag = None;
         self.delete_confirm = None;
         self.comment_edit = None;
@@ -1718,6 +1791,7 @@ impl Gmk3App {
     }
 
     fn prepare_for_history_navigation(&mut self) -> bool {
+        self.cancel_pending_if_busy();
         if self.code_page_visible() && self.code_page.dirty {
             self.apply_code_page();
             if self.code_page.error.is_some() {
@@ -1769,9 +1843,7 @@ impl Gmk3App {
     }
 
     fn new_document(&mut self) {
-        if self.actions.is_busy() {
-            self.actions.cancel(self.doc.active_monkey_mut());
-        }
+        self.cancel_pending_if_busy();
         self.doc = Document::new();
         self.history = DocumentHistory::default();
         self.header_edit_before = None;
@@ -1781,7 +1853,7 @@ impl Gmk3App {
         self.geometry_delete = None;
         self.mobile_page_tab = MobilePageTab::Charts;
         self.load_active_view();
-        self.actions.reset();
+        self.reset_action_manager();
         self.drag = None;
         self.delete_confirm = None;
         self.comment_edit = None;
@@ -1813,9 +1885,7 @@ impl Gmk3App {
         let Some((_, text)) = EXAMPLES.get(index) else {
             return;
         };
-        if self.actions.is_busy() {
-            self.actions.cancel(self.doc.active_monkey_mut());
-        }
+        self.cancel_pending_if_busy();
         match Document::from_dsl(text) {
             Ok(doc) => {
                 self.doc = doc;
@@ -1827,7 +1897,7 @@ impl Gmk3App {
                 self.geometry_delete = None;
                 self.mobile_page_tab = MobilePageTab::Charts;
                 self.load_active_view();
-                self.actions.reset();
+                self.reset_action_manager();
                 self.drag = None;
                 self.delete_confirm = None;
                 self.comment_edit = None;
@@ -2706,7 +2776,7 @@ impl Gmk3App {
                 redo_geometry,
             );
             self.load_active_view();
-            self.actions.reset();
+            self.reset_action_manager();
             self.delete_confirm = None;
             self.comment_edit = None;
             self.literal_edit = None;
@@ -2726,9 +2796,9 @@ impl Gmk3App {
             crate::gmk3_app::actions::render::ribbon(ui, &self.actions, self.doc.active_monkey(), self.lang)
         {
             if self.actions.is_busy() {
-                self.actions.cancel(self.doc.active_monkey_mut());
+                self.cancel_construction();
             } else {
-                let _ = self.actions.arm(self.doc.active_monkey_mut(), action);
+                self.arm_construction(action);
             }
         }
     }
@@ -3293,7 +3363,7 @@ impl Gmk3App {
                         self.geometry_delete = None;
                         self.mobile_page_tab = MobilePageTab::Charts;
                         self.load_active_view();
-                        self.actions.reset();
+                        self.reset_action_manager();
                         self.drag = None;
                         self.delete_confirm = None;
                         self.comment_edit = None;
@@ -3851,6 +3921,7 @@ impl Gmk3App {
         if let Some(id) = clicked {
             if self.actions.is_busy() {
                 let _ = self.actions.pick_object(self.doc.active_monkey_mut(), id);
+                self.finish_construction_if_done();
             } else {
                 self.actions.select(id);
             }
@@ -3996,7 +4067,7 @@ impl Gmk3App {
         if busy {
             // 构造中：Esc 取消，Backspace 退回最后一个已填对象槽。
             if esc {
-                self.actions.cancel(self.doc.active_monkey_mut());
+                self.cancel_construction();
             } else if back {
                 self.actions.step_back(self.doc.active_monkey_mut());
             }
@@ -4106,7 +4177,7 @@ impl Gmk3App {
         let before = self.doc.clone();
         let _ = self.doc.active_monkey_mut().remove(id);
         self.record_document_edit(before, "删除对象");
-        self.actions.reset();
+        self.reset_action_manager();
         self.literal_edit = None;
         self.drag = None;
     }
@@ -4123,7 +4194,6 @@ impl Gmk3App {
         viewport_px: [f32; 2],
     ) {
         let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
-        let before = self.doc.clone();
         let _ = crate::gmk3_app::actions::point::handle_click(
             &mut self.actions,
             self.doc.active_monkey_mut(),
@@ -4134,9 +4204,7 @@ impl Gmk3App {
             viewport_px,
             self.snap_to_grid,
         );
-        if !self.actions.is_busy() {
-            self.record_document_edit(before, "构造对象");
-        }
+        self.finish_construction_if_done();
     }
 
     // ------------------------------------------------------------------
@@ -4323,7 +4391,9 @@ impl Gmk3App {
                             self.lang,
                         );
                         if cancel {
-                            self.actions.cancel(self.doc.active_monkey_mut());
+                            self.cancel_construction();
+                        } else {
+                            self.finish_construction_if_done();
                         }
                         ui.separator();
                     }
@@ -4357,9 +4427,9 @@ impl Gmk3App {
                                             )
                                         {
                                             if self.actions.is_busy() {
-                                                self.actions.cancel(self.doc.active_monkey_mut());
+                                                self.cancel_construction();
                                             } else {
-                                                let _ = self.actions.arm(self.doc.active_monkey_mut(), action);
+                                                self.arm_construction(action);
                                             }
                                         }
                                     }
@@ -4750,7 +4820,9 @@ impl Gmk3App {
                                 )
                             });
                         if cancel.inner {
-                            self.actions.cancel(self.doc.active_monkey_mut());
+                            self.cancel_construction();
+                        } else {
+                            self.finish_construction_if_done();
                         }
                     });
             }
@@ -4938,9 +5010,11 @@ impl eframe::App for Gmk3App {
 #[cfg(test)]
 mod tests {
     use super::{
-        DeleteShortcut, DialogFlags, DocumentHistory, DslDialogKind, DslDialogState, delete_shortcut,
+        ConstructionHistory, DeleteShortcut, DialogFlags, DocumentHistory, DslDialogKind,
+        DslDialogState, delete_shortcut,
     };
     use crate::document::Document;
+    use crate::gmk3_app::actions::{ActionManager, Outcome, PointChoice, layout};
     use crate::lang::Lang;
     use crate::monkey::ObjectId;
     use crate::monkey::gmk::{DiagKind, Diagnostic};
@@ -5131,6 +5205,93 @@ mod tests {
         other.title = "新分支".to_owned();
         history.commit(redo_doc, &other, "编辑文档", "g2".to_owned(), "g2".to_owned(), None);
         assert!(history.redo.is_empty());
+    }
+
+    #[test]
+    fn three_point_circle_is_one_history_step() {
+        let action = layout::for_selected(None)
+            .groups
+            .iter()
+            .flat_map(|g| g.actions())
+            .find(|a| a.method_name() == "c_circle_3d_d_d_d")
+            .expect("画布布局应有三点圆");
+        let mut doc = Document::new();
+        let mut history = DocumentHistory::default();
+        let mut tx = ConstructionHistory::default();
+        let mut mgr = ActionManager::new();
+
+        let before = doc.clone();
+        let geometry = doc.active_geometry_name().to_owned();
+        assert_eq!(
+            mgr.arm(&mut doc.active_monkey_mut(), action),
+            Outcome::Armed
+        );
+        tx.begin(before, geometry);
+
+        let choices = [
+            PointChoice::Free { x: 0.0, y: 0.0 },
+            PointChoice::Free { x: 2.0, y: 0.0 },
+            PointChoice::Free { x: 0.0, y: 2.0 },
+        ];
+        for (i, choice) in choices.into_iter().enumerate() {
+            let outcome = mgr.apply_point(&mut doc.active_monkey_mut(), choice);
+            if i < 2 {
+                assert!(matches!(outcome, Outcome::Filled));
+                assert!(mgr.is_busy());
+            } else {
+                assert!(matches!(outcome, Outcome::Committed(_)));
+                assert!(!mgr.is_busy());
+            }
+            if !mgr.is_busy() {
+                tx.finish(&mut history, &doc);
+            }
+        }
+
+        assert_eq!(doc.active_monkey().stmts().len(), 4, "三个自动点 + 一个圆");
+        assert_eq!(history.undo.len(), 1, "整次构造只占一个撤销步骤");
+        let (restored, focus) = history.undo(&doc).expect("撤销三点圆");
+        assert_eq!(focus, "main");
+        assert_eq!(
+            restored.active_monkey().stmts().len(),
+            0,
+            "一次撤销应同时移除三个自动点和圆"
+        );
+        let (redone, _) = history.redo(&restored).expect("重做三点圆");
+        assert_eq!(redone.active_monkey().stmts().len(), 4);
+    }
+
+    #[test]
+    fn cancelled_construction_leaves_no_history() {
+        let action = layout::for_selected(None)
+            .groups
+            .iter()
+            .flat_map(|g| g.actions())
+            .find(|a| a.method_name() == "c_circle_3d_d_d_d")
+            .expect("画布布局应有三点圆");
+        let mut doc = Document::new();
+        let history = DocumentHistory::default();
+        let mut tx = ConstructionHistory::default();
+        let mut mgr = ActionManager::new();
+
+        let before = doc.clone();
+        let geometry = doc.active_geometry_name().to_owned();
+        assert_eq!(
+            mgr.arm(&mut doc.active_monkey_mut(), action),
+            Outcome::Armed
+        );
+        tx.begin(before, geometry);
+        assert!(matches!(
+            mgr.apply_point(
+                &mut doc.active_monkey_mut(),
+                PointChoice::Free { x: 0.0, y: 0.0 }
+            ),
+            Outcome::Filled
+        ));
+        assert_eq!(doc.active_monkey().stmts().len(), 1);
+        mgr.cancel(&mut doc.active_monkey_mut());
+        tx.discard();
+        assert_eq!(doc.active_monkey().stmts().len(), 0);
+        assert!(history.undo.is_empty());
     }
 
     #[test]
