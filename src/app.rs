@@ -2077,8 +2077,6 @@ impl Gmk3App {
 
                 let title_size = if narrow { 27.0 } else { 31.0 };
                 let subtitle_size = if narrow { 16.0 } else { 18.0 };
-                let can_subtitle = !self.doc.title.trim().is_empty();
-                let can_content = !self.doc.subtitle.trim().is_empty();
                 let was_editing = self.page_edit.is_some();
 
                 page_text_field(
@@ -2102,7 +2100,7 @@ impl Gmk3App {
                     false,
                     false,
                     Text::NoSubtitle.text(self.lang),
-                    can_subtitle,
+                    true,
                 );
                 ui.add_space(6.0);
                 page_text_field(
@@ -2114,7 +2112,7 @@ impl Gmk3App {
                     false,
                     true,
                     Text::NoNotes.text(self.lang),
-                    can_content,
+                    true,
                 );
 
                 if !was_editing && self.page_edit.is_some() {

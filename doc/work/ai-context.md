@@ -22,7 +22,8 @@
 9. **注释是语句 trivia**：只有组首 `Stmt.notes` 持有 above/inline；文档尾在
    `Monkey::tail_note`。不要重新引入独立注释 ID / 注释锚点 / 多注释列表。
    文件头（版本行之后、第一个分区头之前）的注释属于
-   `Document.title` / `subtitle` / `content`，不挂语句；三者是前缀槽位。
+   `Document.title` / `subtitle` / `content`，不挂语句；三者是有序独立槽位，
+   导出时前面空槽用空 `//` 占位。
 10. **Document 单一事实源**：`.gmk3` 文档必须至少有一个 `[geometry ...]`；
     每个图表可有 `[views 名字]` 分区（在其 `[geometry ...]` 之后、每图表最多一次）；
     视图行不再写 `geometry=`；`[document] active=<名>` 记录文件级当前图表；
@@ -33,7 +34,7 @@
 
 ## 当前状态（2026-12-16）
 
-- 413 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 414 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（145 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、

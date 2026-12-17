@@ -878,14 +878,14 @@ fn push_comment(
     end_line: usize,
     trailing: bool,
 ) {
-    if let Some(text) = clean_note_text(text) {
-        comments.push(RawComment {
-            text: text.to_string(),
-            start_line,
-            end_line,
-            trailing,
-        });
-    }
+    // 保留空独立注释：文件头导出会用空 `//` 作为槽位占位，
+    // 解析 preamble 时需要据此恢复 title/subtitle/content 的位置。
+    comments.push(RawComment {
+        text: clean_note_text(text).unwrap_or_default().to_string(),
+        start_line,
+        end_line,
+        trailing,
+    });
 }
 
 /// 把原始注释挂到语句组：行末 → inline，独立 → 下一条语句的 above。
@@ -901,6 +901,10 @@ fn attach_comments(
     let mut group_i = 0;
 
     for comment in comments {
+        // 空注释不参与语句注释 / 文末注释合并。
+        if comment.text.is_empty() {
+            continue;
+        }
         // 首行 `// gmk3 <版本>` 是文件头，不属于任何构造。
         if comment.start_line == 1 && is_version_header(&comment.text) {
             continue;

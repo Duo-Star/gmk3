@@ -212,20 +212,14 @@ impl Document {
         name
     }
 
-    /// 标题 / 副标题单行化，并保持“标题 → 副标题 → 内容”的前缀约束。
+    /// 标题 / 副标题单行化，注解去首尾空白；三个槽位可独立存在。
     ///
-    /// 不允许“有副标题但没有标题”或“有内容但没有副标题”：没有占位注释时
-    /// 这种状态无法在 `.gmk3` 中无歧义地表达。
+    /// 若只有后面槽位非空，导出时会在前面写入空 `//` 占位注释，
+    /// 以保留槽位位置并保证 `.gmk3` 往返解析一致。
     pub fn normalize_header(&mut self) {
         self.title = gmk::single_line(&self.title);
         self.subtitle = gmk::single_line(&self.subtitle);
         self.content = self.content.trim().to_owned();
-        if self.title.is_empty() {
-            self.subtitle.clear();
-            self.content.clear();
-        } else if self.subtitle.is_empty() {
-            self.content.clear();
-        }
     }
 
     /// 为指定几何图表新建一个视图，激活它并切换到该图表。
@@ -333,26 +327,26 @@ impl Document {
         out.push(' ');
         out.push_str(gmk::GMK_VERSION);
         out.push('\n');
-        // 无占位注释：只写非空槽；同时保证导出前缀合法（标题 → 副标题 → 内容）。
+        // 文件头三槽可独立存在；只写到最后一个非空槽，前面空槽写 `//` 占位。
         let title = self.title.trim();
-        let subtitle = if title.is_empty() {
-            ""
-        } else {
-            self.subtitle.trim()
-        };
-        let content = if subtitle.is_empty() {
-            ""
-        } else {
-            self.content.trim()
-        };
-        if !title.is_empty() {
-            gmk::write_standalone_note(&mut out, title);
-        }
-        if !subtitle.is_empty() {
-            gmk::write_standalone_note(&mut out, subtitle);
-        }
-        if !content.is_empty() {
-            gmk::write_standalone_note(&mut out, content);
+        let subtitle = self.subtitle.trim();
+        let content = self.content.trim();
+        if !title.is_empty() || !subtitle.is_empty() || !content.is_empty() {
+            if title.is_empty() {
+                out.push_str("//\n");
+            } else {
+                gmk::write_standalone_note(&mut out, title);
+            }
+            if !subtitle.is_empty() || !content.is_empty() {
+                if subtitle.is_empty() {
+                    out.push_str("//\n");
+                } else {
+                    gmk::write_standalone_note(&mut out, subtitle);
+                }
+            }
+            if !content.is_empty() {
+                gmk::write_standalone_note(&mut out, content);
+            }
         }
         out.push('\n');
 
@@ -988,7 +982,7 @@ mod tests {
     }
 
     #[test]
-    fn normalize_header_enforces_prefix() {
+    fn normalize_header_trims_without_clearing_slots() {
         let mut doc = Document::new();
         doc.title = "  标题  ".to_owned();
         doc.subtitle = "\n副标题\n".to_owned();
@@ -1000,14 +994,44 @@ mod tests {
 
         doc.title.clear();
         doc.normalize_header();
-        assert!(doc.subtitle.is_empty());
-        assert!(doc.content.is_empty());
+        assert_eq!(doc.subtitle, "副标题");
+        assert_eq!(doc.content, "注解");
 
         doc.title = "标题".to_owned();
         doc.subtitle.clear();
-        doc.content = "注解".to_owned();
         doc.normalize_header();
-        assert!(doc.content.is_empty());
+        assert_eq!(doc.content, "注解");
+    }
+
+    #[test]
+    fn sparse_header_slots_export_placeholders_and_round_trip() {
+        let cases = [
+            ("", "", "注解"),
+            ("", "副标题", ""),
+            ("", "副标题", "注解"),
+            ("标题", "", "注解"),
+            ("标题", "副标题", "注解一\n注解二"),
+        ];
+        for (title, subtitle, content) in cases {
+            let mut doc = Document::new();
+            doc.title = title.to_owned();
+            doc.subtitle = subtitle.to_owned();
+            doc.content = content.to_owned();
+            let dsl = doc.export_dsl(true);
+            if !title.is_empty() && subtitle.is_empty() && !content.is_empty() {
+                assert!(dsl.contains("// 标题\n//\n"), "{dsl}");
+            }
+            if title.is_empty() && subtitle.is_empty() && !content.is_empty() {
+                assert!(dsl.contains("//\n//\n"), "{dsl}");
+            }
+            if title.is_empty() && !subtitle.is_empty() {
+                assert!(dsl.contains("//\n// "), "{dsl}");
+            }
+            let parsed = Document::from_dsl(&dsl).expect("稀疏文件头应可往返解析");
+            assert_eq!(parsed.title, title, "{dsl}");
+            assert_eq!(parsed.subtitle, subtitle, "{dsl}");
+            assert_eq!(parsed.content, content, "{dsl}");
+        }
     }
 
     #[test]
