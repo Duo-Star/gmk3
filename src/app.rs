@@ -389,6 +389,7 @@ fn dsl_dialog_content(
             )
             .id_salt("dsl_dialog_editor")
             .desired_rows(10)
+            .line_numbers(true)
             .show(ui);
         });
     if let Some(diags) = &dialog.error {
@@ -2165,6 +2166,7 @@ impl Gmk3App {
                         .id_salt("code_page_editor")
                         .desired_rows(1)
                         .min_height(height)
+                        .line_numbers(true)
                         .show(ui)
                     })
                     .inner;

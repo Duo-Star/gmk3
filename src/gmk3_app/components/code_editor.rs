@@ -18,6 +18,7 @@ use std::hash::{Hash, Hasher};
 
 use eframe::egui;
 use egui::text::LayoutJob;
+use egui::text_edit::TextEditOutput;
 use egui::{Color32, FontId, Response, TextBuffer, TextFormat, Ui};
 
 use super::colors::{method_name_color, palette_color};
@@ -35,6 +36,18 @@ const COMMENT_GREEN: Color32 = Color32::from_rgb(0x6A, 0x99, 0x55);
 const TEXT_DARK: Color32 = Color32::from_rgb(0xEB, 0xDB, 0xB2);
 /// 实数（近白）。
 const NUMBER_DARK: Color32 = Color32::from_rgb(0xF2, 0xEF, 0xE5);
+/// 行号文字（弱化暖灰，固定夜间编辑器配色）。
+const LINE_NO_COLOR: Color32 = Color32::from_rgb(0x7C, 0x6F, 0x64);
+/// 行号槽分隔线。
+const LINE_NO_SEPARATOR: Color32 = Color32::from_rgb(0x3C, 0x38, 0x36);
+/// 行号字号。
+const LINE_NO_FONT_SIZE: f32 = 12.0;
+/// 正文与编辑器边缘/行号槽的水平间距。
+const TEXT_PAD_X: f32 = 10.0;
+/// 正文上下间距。
+const TEXT_PAD_Y: f32 = 8.0;
+/// 行号槽左右内边距。
+const GUTTER_PAD_X: f32 = 8.0;
 
 fn text_color() -> Color32 {
     TEXT_DARK
@@ -90,6 +103,7 @@ pub struct CodeEditor<'a> {
     id_salt: &'a str,
     desired_rows: usize,
     min_height: Option<f32>,
+    line_numbers: bool,
 }
 
 impl<'a> CodeEditor<'a> {
@@ -100,6 +114,7 @@ impl<'a> CodeEditor<'a> {
             id_salt: "gmk_code_editor",
             desired_rows: 10,
             min_height: None,
+            line_numbers: false,
         }
     }
 
@@ -119,6 +134,12 @@ impl<'a> CodeEditor<'a> {
         self
     }
 
+    /// 在左侧显示逻辑行号（软换行续行不重复显示行号）。
+    pub fn line_numbers(mut self, show: bool) -> Self {
+        self.line_numbers = show;
+        self
+    }
+
     pub fn show(self, ui: &mut Ui) -> Response {
         let Self {
             text,
@@ -126,6 +147,7 @@ impl<'a> CodeEditor<'a> {
             id_salt,
             desired_rows,
             min_height,
+            line_numbers,
         } = self;
         let bg = BG_DARK;
         let accent = crate::gmk3_app::components::ACCENT;
@@ -135,6 +157,31 @@ impl<'a> CodeEditor<'a> {
             ui.visuals_mut().selection.bg_fill =
                 crate::gmk3_app::components::colors::with_alpha(accent, 0.30);
             ui.visuals_mut().selection.stroke = egui::Stroke::new(1.0, accent);
+
+            let line_font = FontId::monospace(LINE_NO_FONT_SIZE);
+            let gutter_width = if line_numbers {
+                let lines = source_line_count(text);
+                let digits = lines.to_string().len().max(2);
+                let sample = "0".repeat(digits);
+                let digits_width = ui
+                    .painter()
+                    .layout_no_wrap(sample, line_font.clone(), LINE_NO_COLOR)
+                    .size()
+                    .x;
+                (GUTTER_PAD_X * 2.0 + digits_width).ceil()
+            } else {
+                0.0
+            };
+            let margin = if line_numbers {
+                egui::Margin {
+                    left: (gutter_width + TEXT_PAD_X).round() as i8,
+                    right: TEXT_PAD_X as i8,
+                    top: TEXT_PAD_Y as i8,
+                    bottom: TEXT_PAD_Y as i8,
+                }
+            } else {
+                egui::Margin::symmetric(TEXT_PAD_X as i8, TEXT_PAD_Y as i8)
+            };
 
             let mut layouter = |ui: &Ui, buf: &dyn TextBuffer, wrap_width: f32| {
                 let mut job = highlight_job(buf.as_str(), name_colors);
@@ -147,14 +194,69 @@ impl<'a> CodeEditor<'a> {
                 .desired_rows(desired_rows)
                 .desired_width(f32::INFINITY)
                 .background_color(bg)
-                .margin(egui::Margin::symmetric(10, 8))
+                .margin(margin)
                 .layouter(&mut layouter);
             if let Some(height) = min_height {
                 text_edit = text_edit.min_size(egui::vec2(0.0, height));
             }
-            ui.add(text_edit)
+            let output = text_edit.show(ui);
+            if line_numbers && gutter_width > 0.0 {
+                paint_line_numbers(ui, &output, gutter_width, &line_font);
+            }
+            output.response.response
         })
         .inner
+    }
+}
+
+/// 源码逻辑行数（包含末尾换行后的空行）。
+fn source_line_count(text: &str) -> usize {
+    text.split('\n').count().max(1)
+}
+
+/// 在 editors 的左侧留白槽内绘制逻辑行号与分隔线。
+fn paint_line_numbers(
+    ui: &Ui,
+    output: &TextEditOutput,
+    gutter_width: f32,
+    font: &FontId,
+) {
+    let rect = output.response.response.rect;
+    let clip = rect.intersect(ui.clip_rect());
+    if clip.width() <= 0.0 || clip.height() <= 0.0 {
+        return;
+    }
+    let gutter_right = rect.left() + gutter_width;
+    let painter = ui.painter().with_clip_rect(clip);
+    painter.line_segment(
+        [
+            egui::pos2(gutter_right, clip.top()),
+            egui::pos2(gutter_right, clip.bottom()),
+        ],
+        egui::Stroke::new(1.0, LINE_NO_SEPARATOR),
+    );
+
+    let mut line_no = 1usize;
+    let mut starts_line = true;
+    for row in &output.galley.rows {
+        if starts_line {
+            let row_rect = row.rect().translate(output.galley_pos.to_vec2());
+            if row_rect.intersects(clip) {
+                painter.text(
+                    egui::pos2(gutter_right - GUTTER_PAD_X, row_rect.center().y),
+                    egui::Align2::RIGHT_CENTER,
+                    line_no.to_string(),
+                    font.clone(),
+                    LINE_NO_COLOR,
+                );
+            }
+        }
+        if row.ends_with_newline {
+            line_no += 1;
+            starts_line = true;
+        } else {
+            starts_line = false;
+        }
     }
 }
 
@@ -409,6 +511,39 @@ mod tests {
             .collect();
         assert!(a_sections.len() >= 2);
         assert!(a_sections.iter().all(|s| s.format.color == ube));
+    }
+
+    #[test]
+    fn source_line_count_includes_trailing_empty_line() {
+        assert_eq!(source_line_count(""), 1);
+        assert_eq!(source_line_count("a"), 1);
+        assert_eq!(source_line_count("a\n"), 2);
+        assert_eq!(source_line_count("a\n\nb"), 3);
+    }
+
+    #[test]
+    fn line_number_editor_renders_headless() {
+        let mut text = "a: d_xy_f_f 0 0\n".to_owned();
+        for i in 0..40 {
+            text.push_str(&format!("# comment {i}\n"));
+        }
+        let mut cache = HighlightCache::default();
+        cache.sync(&text);
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .max_height(240.0)
+                    .show(ui, |ui| {
+                        CodeEditor::new(&mut text, cache.colors())
+                            .line_numbers(true)
+                            .desired_rows(1)
+                            .min_height(200.0)
+                            .show(ui);
+                    });
+            });
+        });
+        out.drop_without_applying_deltas();
     }
 
     #[test]
