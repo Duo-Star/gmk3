@@ -15,6 +15,8 @@
 //! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA YA INF I J`）；
 //! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环。
 
+use std::collections::HashMap;
+
 use crate::monkey::method::{ParamKind, method_by_name};
 use crate::monkey::theme::{StyleSpec, is_reserved_token};
 use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey, NoteSlot, ObjectId, clean_note_text};
@@ -482,9 +484,69 @@ pub fn parse(text: &str) -> Result<Monkey, Vec<Diagnostic>> {
     }
 }
 
+/// 解析期的对象符号：有效对象或失败定义的错误占位。
+///
+/// `Poisoned(Some(kind))` 的方法签名已知，后续类型检查仍可判断真实类型错误；
+/// `Poisoned(None)` 的方法名未知，无法推断类型，只阻断名字引用的连锁报错。
+/// 占位只存在于解析期，绝不写入 `Monkey`。
+#[derive(Clone, Copy, Debug)]
+enum ParseSymbol {
+    Bound { id: ObjectId, kind: GeoKind },
+    Poisoned { kind: Option<GeoKind> },
+}
+
+/// 解析期符号表（含内置常量 + 已解析输出 + 错误占位）。
+struct ParseSymbols {
+    entries: HashMap<String, ParseSymbol>,
+}
+
+impl ParseSymbols {
+    fn new() -> Self {
+        let mut entries = HashMap::with_capacity(32);
+        for (i, (name, obj)) in CONSTANTS.iter().enumerate() {
+            entries.insert(
+                (*name).to_owned(),
+                ParseSymbol::Bound {
+                    id: ObjectId(i as u64),
+                    kind: obj.kind(),
+                },
+            );
+        }
+        Self { entries }
+    }
+
+    fn get(&self, name: &str) -> Option<ParseSymbol> {
+        self.entries.get(name).copied()
+    }
+
+    fn contains(&self, name: &str) -> bool {
+        self.entries.contains_key(name)
+    }
+
+    fn bind(&mut self, name: String, id: ObjectId, kind: GeoKind) {
+        self.entries.insert(name, ParseSymbol::Bound { id, kind });
+    }
+
+    /// 为失败定义的输出登记错误占位；非法 / 保留 / 已占用名字不覆盖。
+    fn poison_outputs(&mut self, outputs: &[Tok], kinds: &[Option<GeoKind>]) {
+        for (i, tok) in outputs.iter().enumerate() {
+            if !valid_ident(&tok.text)
+                || is_reserved_name(&tok.text)
+                || self.entries.contains_key(&tok.text)
+            {
+                continue;
+            }
+            let kind = kinds.get(i).copied().flatten();
+            self.entries
+                .insert(tok.text.clone(), ParseSymbol::Poisoned { kind });
+        }
+    }
+}
+
 /// 解析单个几何分区的文本（不含分区头）。
 fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
     let mut program = Monkey::new();
+    let mut symbols = ParseSymbols::new();
     let mut diags: Vec<Diagnostic> = Vec::new();
     let scanned = scan_source(geometry_text);
     diags.extend(scanned.diags);
@@ -520,6 +582,8 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                 method_tok.col,
                 DiagKind::UnknownMethod(method_tok.text.clone()),
             ));
+            // 方法未知时输出类型也未知，但仍登记名字占位，阻断后续引用连锁。
+            symbols.poison_outputs(&outputs, &[]);
             continue;
         };
         let def = mid.def();
@@ -535,6 +599,10 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                     got: outputs.len(),
                 },
             ));
+            let kinds: Vec<Option<GeoKind>> = (0..outputs.len())
+                .map(|i| def.outs.get(i).copied())
+                .collect();
+            symbols.poison_outputs(&outputs, &kinds);
             continue;
         }
 
@@ -555,7 +623,7 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                     DiagKind::ReservedName(name_tok.text.clone()),
                 ));
                 ok = false;
-            } else if program.contains_name(&name_tok.text) {
+            } else if symbols.contains(&name_tok.text) {
                 diags.push(diag(
                     line_no,
                     name_tok.col,
@@ -589,11 +657,14 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                     got: arg_toks.len(),
                 },
             ));
+            let kinds: Vec<Option<GeoKind>> = def.outs.iter().copied().map(Some).collect();
+            symbols.poison_outputs(&outputs, &kinds);
             continue;
         }
 
         // 5. 实参解析与类型校验
         let mut args: Vec<Arg> = Vec::with_capacity(def.ins.len());
+        let mut tainted = false;
         for (slot, tok) in arg_toks.iter().enumerate() {
             match def.ins[slot] {
                 ParamKind::Lit => match tok.text.parse::<f64>() {
@@ -603,9 +674,8 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                         ok = false;
                     }
                 },
-                ParamKind::Ref(kind) => match program.id_of(&tok.text) {
-                    Some(id) => {
-                        let got = program.kind_of(id).expect("名字在表内必可查类型");
+                ParamKind::Ref(kind) => match symbols.get(&tok.text) {
+                    Some(ParseSymbol::Bound { id, kind: got }) => {
                         if got == kind {
                             args.push(Arg::Id(id));
                         } else {
@@ -622,6 +692,25 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                             ok = false;
                         }
                     }
+                    Some(ParseSymbol::Poisoned { kind: Some(got) }) => {
+                        tainted = true;
+                        // 已知类型的占位仍可发现真实的独立类型错误。
+                        if got != kind {
+                            diags.push(diag(
+                                line_no,
+                                tok.col,
+                                DiagKind::TypeMismatch {
+                                    method: def.name.to_owned(),
+                                    need: kind,
+                                    arg: tok.text.clone(),
+                                    got,
+                                },
+                            ));
+                        }
+                    }
+                    Some(ParseSymbol::Poisoned { kind: None }) => {
+                        tainted = true;
+                    }
                     None => {
                         diags.push(diag(
                             line_no,
@@ -633,7 +722,9 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                 },
             }
         }
-        if !ok {
+        if !ok || tainted {
+            let kinds: Vec<Option<GeoKind>> = def.outs.iter().copied().map(Some).collect();
+            symbols.poison_outputs(&outputs, &kinds);
             continue;
         }
 
@@ -649,6 +740,7 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
             let id = program
                 .push_output(name_tok.text.clone(), mid, args.clone(), style, oi as u16)
                 .expect("解析器已校验名字唯一");
+            symbols.bind(name_tok.text.clone(), id, def.outs[oi]);
             head.get_or_insert(id);
         }
         if let Some(head) = head {
@@ -1347,6 +1439,84 @@ q1 q2: d_d_ins_c_l c f // pair
             matches!(err[0].kind, DiagKind::UnknownMethod(ref m) if m == "d_zzz_ff"),
             "{err:?}"
         );
+    }
+
+    #[test]
+    fn unknown_method_error_does_not_cascade() {
+        let err = parse(
+            "\
+d1: d_xjy_f_f 0 0
+d2: d_xy_f_f 1 0
+l1: l_join_d_d d1 d2
+d3: d_xy_f_f 0 1
+c1: c_circle_3d_d_d_d d1 d2 d3
+l2: l_perp_d_l d3 l1
+c2: c_circle_cp_d_d d1 d3
+",
+        )
+        .unwrap_err();
+        assert_eq!(err.len(), 1, "只应保留最初的未知方法：{err:?}");
+        assert_eq!(err[0].line, 1);
+        assert!(matches!(err[0].kind, DiagKind::UnknownMethod(ref m) if m == "d_xjy_f_f"));
+    }
+
+    #[test]
+    fn failed_known_method_poisons_outputs_without_cascading() {
+        let err = parse(
+            "\
+a: d_xy_f_f 0 0
+bad: l_join_d_d a
+p: d_meet_l_l bad XA
+q: d_xy_f_f 1 0
+r: d_meet_l_l bad q
+",
+        )
+        .unwrap_err();
+        assert_eq!(err.len(), 2, "应保留 ArgCount 与独立的 TypeMismatch：{err:?}");
+        assert_eq!(err[0].line, 2);
+        assert!(matches!(
+            err[0].kind,
+            DiagKind::ArgCount { need: 2, got: 1, .. }
+        ));
+        assert_eq!(err[1].line, 5);
+        assert!(matches!(
+            err[1].kind,
+            DiagKind::TypeMismatch {
+                need: GeoKind::Line,
+                got: GeoKind::Dot,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn failed_multi_output_poisons_all_outputs() {
+        let err = parse(
+            "\
+p: d_xy_f_f 0 0
+a b: d_d_ins_c_l XA XA
+c: c_circle_3d_d_d_d a b p
+",
+        )
+        .unwrap_err();
+        assert_eq!(err.len(), 1, "{err:?}");
+        assert_eq!(err[0].line, 2);
+        assert!(matches!(err[0].kind, DiagKind::TypeMismatch { .. }));
+    }
+
+    #[test]
+    fn failed_definition_reserves_name_for_duplicate() {
+        let err = parse(
+            "\
+a: d_typo_f_f 0 0
+a: d_xy_f_f 1 1
+",
+        )
+        .unwrap_err();
+        assert_eq!(err.len(), 2, "{err:?}");
+        assert!(matches!(err[0].kind, DiagKind::UnknownMethod(_)));
+        assert_eq!(err[1].line, 2);
+        assert!(matches!(err[1].kind, DiagKind::DuplicateDef(ref n) if n == "a"));
     }
 
     #[test]

@@ -84,8 +84,9 @@ app ──> gmk3_app ──> canvas ──> monkey ──> pakoo_forest
        ├─ scan_source         剥离 // / /* */ / 整行 #，记录注释与源行
        ├─ tokenize_line       名字 : 方法 实参 # 属性（注释已净化）
        ├─ 方法签名校验        个数 / 类型 / 前向引用
+       ├─ 解析期符号表        有效对象 + Poisoned 错误占位（不写入 Monkey）
        ├─ 名字校验            合法 / 保留字 / 重复
-       ├─ Monkey::push_output  Stmt { id, name, method, args, style, out_index, notes }
+       ├─ Monkey::push_output  仅完全合法的行写入 Stmt { id, name, method, args, style, out_index, notes }
        └─ attach_comments     行末 → inline；独立 → 下一条 above；末尾 → tail_note
 ```
 

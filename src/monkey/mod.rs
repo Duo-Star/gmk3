@@ -986,10 +986,6 @@ impl Monkey {
     // crate 内部（gmk / solve 使用）
     // ------------------------------------------------------------------
 
-    pub(crate) fn contains_name(&self, name: &str) -> bool {
-        self.names.contains_key(name)
-    }
-
     /// 与 `id` 同组（同一多输出方法）的语句下标集合；
     /// 单输出方法恒为 `[idx]`。
     fn group_indices(&self, id: ObjectId) -> Vec<usize> {
