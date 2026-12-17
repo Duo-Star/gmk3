@@ -798,14 +798,17 @@ fn page_text_field(
     let editing = edit.as_ref().is_some_and(|state| state.field == field);
     if editing {
         let font = egui::FontId::proportional(size);
+        let hint = egui::RichText::new(fallback)
+            .font(font.clone())
+            .size(size);
         let response = if multiline {
             ui.add(
                 egui::TextEdit::multiline(text)
                     .desired_width(ui.available_width())
-                    .desired_rows(3)
+                    .desired_rows(1)
                     .font(font)
                     .frame(egui::Frame::NONE)
-                    .hint_text(fallback),
+                    .hint_text(hint),
             )
         } else {
             ui.add(
@@ -813,7 +816,7 @@ fn page_text_field(
                     .desired_width(ui.available_width())
                     .font(font)
                     .frame(egui::Frame::NONE)
-                    .hint_text(fallback),
+                    .hint_text(hint),
             )
         };
         if edit.as_ref().is_some_and(|state| state.request_focus) {
