@@ -1221,6 +1221,22 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "x_d3_d_d_d",
+        outs: &[KXL],
+        ins: &[PRef(KD), PRef(KD), PRef(KD)],
+        alias_zh: "叉线·三点",
+        alias_en: "CrossLine from center and two points",
+        explain_zh: "[out 0] 是以点 [in 0] 为中心、分别过点 [in 1] 与 [in 2] 的两条直线构成的叉线",
+        explain_en: "[out 0] is the CrossLine centered at [in 0], with its two lines through [in 1] and [in 2]",
+        eval: |args| {
+            one(GeoObject::XLine(XLine::from_d_d_d(
+                dot(args, 0),
+                dot(args, 1),
+                dot(args, 2),
+            )))
+        },
+    },
+    MethodDef {
         name: "x_join_d_dd",
         outs: &[KXL],
         ins: &[PRef(KD), PRef(KDD)],
@@ -1361,6 +1377,20 @@ pub static METHODS: &[MethodDef] = &[
                 xline(args, 0),
                 xline(args, 1),
             )))
+        },
+    },
+    MethodDef {
+        name: "qd_ins_x_c",
+        outs: &[KQ],
+        ins: &[PRef(KXL), PRef(KC)],
+        alias_zh: "合点·叉线与曲线交点",
+        alias_en: "QuDot of CrossLine-conic intersections",
+        explain_zh: "[out 0] 是叉线 [in 0] 的两条直线分别与曲线 [in 1] 的交点构成的合点，每个骈点的两个单点位于叉线同一支上",
+        explain_en: "[out 0] is the QuDot of intersections of the two lines of CrossLine [in 0] with conic [in 1]; the two points of each DuDot lie on one line of the CrossLine",
+        eval: |args| {
+            one(GeoObject::Qdot(
+                xline(args, 0).meet_conic(&conic(args, 1)),
+            ))
         },
     },
     MethodDef {
@@ -2280,6 +2310,12 @@ mod tests {
         );
         assert!(matches!(x4.as_slice(), [GeoObject::XLine(_)]));
 
+        let x3 = eval(
+            "x_d3_d_d_d",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&q), ArgValue::Ref(&r)],
+        );
+        assert!(matches!(x3.as_slice(), [GeoObject::XLine(_)]));
+
         let xc = eval("x_join_d_dd", &[ArgValue::Ref(&p), ArgValue::Ref(&dd[0])]);
         assert!(matches!(xc.as_slice(), [GeoObject::XLine(_)]));
 
@@ -2305,6 +2341,11 @@ mod tests {
         assert!(matches!(qd_i.as_slice(), [GeoObject::Qdot(_)]));
 
         let unit_conic = GeoObject::Conic(Conic::UNIT_CIRCLE);
+        let qd_xc = eval(
+            "qd_ins_x_c",
+            &[ArgValue::Ref(&x), ArgValue::Ref(&unit_conic)],
+        );
+        assert!(matches!(qd_xc.as_slice(), [GeoObject::Qdot(_)]));
         let dx_pol = eval("dx_polar_c_qd", &[ArgValue::Ref(&unit_conic), ArgValue::Ref(&qd[0])]);
         assert!(matches!(dx_pol.as_slice(), [GeoObject::DXLine(_)]));
 

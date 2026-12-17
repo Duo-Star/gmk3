@@ -2,7 +2,7 @@
 // 交叉直线
 
 use crate::pakoo_forest::calc::{Mat3C, Vec3C};
-use crate::pakoo_forest::geo::{Conic, Ddot, Dot, Line};
+use crate::pakoo_forest::geo::{Conic, Ddot, Dot, Line, Qdot};
 use std::fmt;
 
 /// 交叉直线 `{lm, ln}`，成员直线彼此不区分。
@@ -74,6 +74,17 @@ impl XLine {
         Ddot::new(c.pole(&self.lm), c.pole(&self.ln))
     }
 
+    /// 与圆锥曲线 `c` 相交：两条成员直线各自与曲线交于一个骈点，
+    /// 两个骈点组成合点。每个骈点的两个单点位于交叉直线的同一支上。
+    #[inline]
+    #[must_use]
+    pub fn meet_conic(&self, c: &Conic) -> Qdot {
+        Qdot::from_ddot2(
+            c.intersect_line(&self.lm),
+            c.intersect_line(&self.ln),
+        )
+    }
+
     /// 解构为两条直线 `(lm, ln)`。
     #[inline]
     pub const fn dissoc(&self) -> (Line, Line) {
@@ -139,6 +150,56 @@ mod tests {
     fn dot_eq(a: Dot, b: Dot) -> bool {
         let cross = a.p.cross(b.p);
         cross.norm() <= 1e-9 * (1.0 + a.norm() * b.norm())
+    }
+
+    #[test]
+    fn from_center_and_two_branch_points() {
+        let center = Dot::from_affine_f64(0.0, 0.0);
+        let p = Dot::from_affine_f64(1.0, 0.0);
+        let q = Dot::from_affine_f64(0.0, 1.0);
+        let x = XLine::from_d_d_d(center, p, q);
+        assert!(x.lm().contains(&center, 1e-9));
+        assert!(x.lm().contains(&p, 1e-9));
+        assert!(x.ln().contains(&center, 1e-9));
+        assert!(x.ln().contains(&q, 1e-9));
+        let c = x.center();
+        assert!(x.lm().contains(&c, 1e-9));
+        assert!(x.ln().contains(&c, 1e-9));
+    }
+
+    #[test]
+    fn meet_conic_gives_qdot_split_by_branch() {
+        let circle = Conic::UNIT_CIRCLE;
+        // 交叉直线 x=0 与 y=0：分别交单位圆于 (0,±1) 与 (±1,0)。
+        let lm = Line::from_f64s(1.0, 0.0, 0.0);
+        let ln = Line::from_f64s(0.0, 1.0, 0.0);
+        let x = XLine::new(lm, ln);
+        let q = x.meet_conic(&circle);
+        let d1 = q.ddot_1();
+        let d2 = q.ddot_2();
+
+        assert!(d1.approx_eq(
+            &Ddot::new(
+                Dot::from_affine_f64(0.0, 1.0),
+                Dot::from_affine_f64(0.0, -1.0),
+            ),
+            1e-9
+        ));
+        assert!(d2.approx_eq(
+            &Ddot::new(
+                Dot::from_affine_f64(1.0, 0.0),
+                Dot::from_affine_f64(-1.0, 0.0),
+            ),
+            1e-9
+        ));
+        for d in [d1, d2] {
+            assert!(circle.contains(&d.p(), 1e-9));
+            assert!(circle.contains(&d.q(), 1e-9));
+        }
+        assert!(lm.contains(&d1.p(), 1e-9));
+        assert!(lm.contains(&d1.q(), 1e-9));
+        assert!(ln.contains(&d2.p(), 1e-9));
+        assert!(ln.contains(&d2.q(), 1e-9));
     }
 
     #[test]

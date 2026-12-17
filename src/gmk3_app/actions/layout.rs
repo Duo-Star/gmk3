@@ -186,6 +186,7 @@ pub static POINT: Layout = Layout {
                 big(m("dd_mid_d_dd", &[0]), ActIcon::Midpoint),
                 big(m("qd_d4_d_d_d_d", &[0]), ActIcon::QuDotFromPairs),
                 big(m("td_d_d_d", &[0]), ActIcon::TriDot),
+                big(m("x_d3_d_d_d", &[0]), ActIcon::CrossLinePair),
                 Cell::Stack2([
                     small(m("x_d4_d_d_d_d", &[0]), ActIcon::CrossLinePair),
                     small(m("x_join_d_dd", &[0]), ActIcon::CrossLinePair),
@@ -414,6 +415,7 @@ pub static XLINE: Layout = Layout {
             big(m("l_l_dissoc_x", &[0]), ActIcon::Line),
             big(m("c_asconic_x", &[0]), ActIcon::Dual),
             big(m("dd_polar_x_c", &[0]), ActIcon::Polar),
+            big(m("qd_ins_x_c", &[0]), ActIcon::QuDotFromPairs),
             big(m("c_hyper_ad_x_d", &[0]), ActIcon::HyperFoci),
             Cell::Stack2([
                 small(m("dd_meet_x_l", &[0]), ActIcon::Intersection),

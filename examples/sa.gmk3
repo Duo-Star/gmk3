@@ -1,0 +1,19 @@
+// gmk3 0.0.5
+
+[geometry]
+d1 : d_xy_f_f 3.4723873489594066 2.682878813754986
+d2 : d_xy_f_f 4.4308351178845875 1.8300823833007815
+d3 : d_xy_f_f 4.248937622633327 2.4152216999002976
+x1 : x_d3_d_d_d d1 d2 d3 # forest
+d4 : d_xy_f_f 2.4427051678938523 5.364776896000829
+d5 : d_xy_f_f 3.5713306806837406 7.685696529936303
+d6 : d_xy_f_f 4.62964775642033 5.947695651396016
+d7 : d_xy_f_f 4.538457052723221 6.974571855058441
+c1 : c_conic_center3_d_d_d_d d4 d5 d6 d7 # red
+q1 : qd_ins_x_c x1 c1
+l1 : l_deriv_qd q1 # sun
+dx1 : dx_cross_qd q1 # navy
+dd1 : dd_center_dx dx1 # navy
+
+[views]
+view mode=projective center=2.3511021697120986,3.570232626627351 half_height=5.9672990555457295 proj=1,0,0,0,1,0,0,0,1 grid=major axes=0 ticks=0 horizon=0
