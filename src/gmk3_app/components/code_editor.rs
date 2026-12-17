@@ -89,6 +89,7 @@ pub struct CodeEditor<'a> {
     name_colors: &'a HashMap<String, Color32>,
     id_salt: &'a str,
     desired_rows: usize,
+    min_height: Option<f32>,
 }
 
 impl<'a> CodeEditor<'a> {
@@ -98,6 +99,7 @@ impl<'a> CodeEditor<'a> {
             name_colors,
             id_salt: "gmk_code_editor",
             desired_rows: 10,
+            min_height: None,
         }
     }
 
@@ -111,12 +113,19 @@ impl<'a> CodeEditor<'a> {
         self
     }
 
+    /// 固定编辑器视口的最小高度；配合外层滚动区可实现固定高度 + 垂直滚动。
+    pub fn min_height(mut self, height: f32) -> Self {
+        self.min_height = Some(height);
+        self
+    }
+
     pub fn show(self, ui: &mut Ui) -> Response {
         let Self {
             text,
             name_colors,
             id_salt,
             desired_rows,
+            min_height,
         } = self;
         let bg = BG_DARK;
         let accent = crate::gmk3_app::components::ACCENT;
@@ -132,16 +141,18 @@ impl<'a> CodeEditor<'a> {
                 job.wrap.max_width = wrap_width;
                 ui.fonts_mut(|f| f.layout_job(job))
             };
-            ui.add(
-                egui::TextEdit::multiline(text)
-                    .id_salt(id_salt)
-                    .code_editor()
-                    .desired_rows(desired_rows)
-                    .desired_width(f32::INFINITY)
-                    .background_color(bg)
-                    .margin(egui::Margin::symmetric(10, 8))
-                    .layouter(&mut layouter),
-            )
+            let mut text_edit = egui::TextEdit::multiline(text)
+                .id_salt(id_salt)
+                .code_editor()
+                .desired_rows(desired_rows)
+                .desired_width(f32::INFINITY)
+                .background_color(bg)
+                .margin(egui::Margin::symmetric(10, 8))
+                .layouter(&mut layouter);
+            if let Some(height) = min_height {
+                text_edit = text_edit.min_size(egui::vec2(0.0, height));
+            }
+            ui.add(text_edit)
         })
         .inner
     }

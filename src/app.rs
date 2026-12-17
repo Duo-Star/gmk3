@@ -2151,14 +2151,23 @@ impl Gmk3App {
             .inner_margin(egui::Margin::symmetric(8, 8))
             .show(ui, |ui| {
                 self.code_page.highlight.sync(&self.code_page.text);
-                let rows = ((ui.available_height() / 18.0).floor() as usize).clamp(10, 80);
-                let response = crate::gmk3_app::components::code_editor::CodeEditor::new(
-                    &mut self.code_page.text,
-                    self.code_page.highlight.colors(),
-                )
-                .id_salt("code_page_editor")
-                .desired_rows(rows)
-                .show(ui);
+                let height = ui.available_height().max(1.0);
+                let response = egui::ScrollArea::vertical()
+                    .id_salt("code_page_scroll")
+                    .max_height(height)
+                    .min_scrolled_height(height)
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        crate::gmk3_app::components::code_editor::CodeEditor::new(
+                            &mut self.code_page.text,
+                            self.code_page.highlight.colors(),
+                        )
+                        .id_salt("code_page_editor")
+                        .desired_rows(1)
+                        .min_height(height)
+                        .show(ui)
+                    })
+                    .inner;
                 if response.changed() {
                     self.code_page.dirty = true;
                 }
