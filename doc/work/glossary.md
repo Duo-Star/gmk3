@@ -119,6 +119,7 @@
 | 应用入口 / 面板 / 快捷键 | `src/gmk3_app/app/`（`mod.rs` + `gui/` + `shortcuts.rs`） |
 | 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
 | 操作栏 / 布局 / 待定条 | `src/gmk3_app/actions/` |
+| 图片导出 / 总览预览 | `doc/work/export.md`、`src/export/`、`src/gmk3_app/export.rs` |
 | 组件 / 菜单 | `src/gmk3_app/components/` |
 | DSL 解析 / 诊断 | `src/monkey/gmk.rs` |
 | 方法注册表 | `src/monkey/method.rs` |

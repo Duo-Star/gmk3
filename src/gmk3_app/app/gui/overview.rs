@@ -1,11 +1,16 @@
-//! 总览页：标题 / 副标题 / 注解的原地编辑。
+//! 总览页：标题 / 副标题 / 注解原地编辑 + 几何图表预览矩阵。
+
+use crate::canvas::export::CanvasSpec;
 
 use super::super::*;
 use super::widgets::page_text_field;
 
 impl Gmk3App {
-    /// 总览内容（不含滚动容器）：标题 / 副标题 / 注解三行原地编辑。
+    /// 总览内容（不含滚动容器）：标题 / 副标题 / 注解三行原地编辑 + 预览矩阵。
     pub(crate) fn draw_overview_content(&mut self, ui: &mut egui::Ui) {
+        // 每次进入总览（或移动端切回总览）时丢弃旧缓存并刷新。
+        self.export.begin_overview_refresh();
+
         let width = ui.available_width();
         let narrow = width < 700.0;
         let margin = if narrow { 16.0 } else { 48.0 };
@@ -68,6 +73,179 @@ impl Gmk3App {
                 }
             });
         });
+
+        if !self.session.doc.geometries().is_empty() {
+            ui.horizontal(|ui| {
+                ui.add_space(margin);
+                ui.vertical(|ui| {
+                    let matrix_w = (width - margin * 2.0).clamp(120.0, 1120.0);
+                    ui.set_max_width(matrix_w);
+                    ui.add_space(if narrow { 18.0 } else { 28.0 });
+                    self.draw_overview_preview_matrix(ui, matrix_w, narrow);
+                    ui.add_space(24.0);
+                });
+            });
+        }
+    }
+
+    /// 几何图表预览矩阵：统一 4:3，标题画在下方，点击打开该图表。
+    fn draw_overview_preview_matrix(
+        &mut self,
+        ui: &mut egui::Ui,
+        matrix_w: f32,
+        narrow: bool,
+    ) {
+        let geoms: Vec<(usize, String, Option<usize>)> = self
+            .session
+            .doc
+            .geometries()
+            .iter()
+            .enumerate()
+            .map(|(i, g)| {
+                let active = g
+                    .views
+                    .active
+                    .filter(|&a| a < g.views.views.len());
+                (i, g.name.clone(), active)
+            })
+            .collect();
+        let count = geoms.len();
+        if count == 0 {
+            return;
+        }
+        self.export.overview_ensure_len(count);
+
+        let gap = if narrow { 12.0 } else { 16.0 };
+        let min_cell = if narrow { 136.0 } else { 200.0 };
+        let max_cols = if narrow { 2 } else { 4 };
+        let cols = (((matrix_w + gap) / (min_cell + gap)).floor() as usize)
+            .clamp(1, max_cols)
+            .min(count);
+        let cell_w = ((matrix_w - gap * (cols.saturating_sub(1)) as f32) / cols as f32).max(80.0);
+        let image_h = cell_w * 0.75;
+        let title_h = 22.0;
+        let card_h = image_h + title_h;
+
+        let screen_ppp = ui.ctx().pixels_per_point();
+        // 按 32px 量化并限制上限，避免拖动窗口时每个像素变化都重新导出。
+        let raw_w = (cell_w * screen_ppp).round().max(1.0) as u32;
+        let width_px = (((raw_w.clamp(128, 1024) + 31) / 32) * 32).min(1024);
+        let height_px = (width_px * 3 / 4).max(1);
+        // 逻辑画布固定为单元格尺寸（pt）；量化后的像素宽决定实际密度，
+        // 保证标签/线宽在缩略图中与交互画布相对比例一致。
+        let spec = CanvasSpec {
+            width_px,
+            height_px,
+            pixels_per_point: width_px as f32 / cell_w,
+        };
+        let theme = self.runtime.theme.id();
+        let keys: Vec<_> = geoms
+            .iter()
+            .map(|(idx, name, active)| {
+                self.export
+                    .desired_preview_key(*idx, name, *active, theme, spec)
+            })
+            .collect();
+
+        // 单任务串行：只启动第一个缺失/过期的单元格。
+        if !self.export.is_busy()
+            && let Some(i) = keys
+                .iter()
+                .enumerate()
+                .find(|(i, key)| !self.export.preview_matches(*i, key))
+                .map(|(i, _)| i)
+        {
+            self.export
+                .start_overview_preview(ui.ctx(), &self.session.doc, i, keys[i].clone());
+        }
+
+        let mut clicked: Option<String> = None;
+        for (row_idx, row) in geoms.chunks(cols).enumerate() {
+            if row_idx > 0 {
+                ui.add_space(gap);
+            }
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                for (idx, name, active) in row {
+                    let (rect, resp) = ui.allocate_exact_size(
+                        vec2(cell_w, card_h),
+                        Sense::click(),
+                    );
+                    let resp = resp
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                        .on_hover_text(name);
+                    let image_rect = egui::Rect::from_min_size(rect.min, vec2(cell_w, image_h));
+                    let key = keys.get(*idx);
+                    let entry = self.export.overview_preview(*idx);
+                    let matches = entry.is_some_and(|e| e.key.as_ref() == key);
+                    let failed = entry.is_some_and(|e| e.failed && matches);
+                    let texture = entry.and_then(|e| e.texture.as_ref());
+
+                    let painter = ui.painter();
+                    if let Some(texture) = texture {
+                        let uv = egui::Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+                        painter.image(texture.id(), image_rect, uv, Color32::WHITE);
+                    } else {
+                        let fill = ui.visuals().widgets.noninteractive.bg_fill;
+                        painter.rect_filled(image_rect, CornerRadius::same(4), fill);
+                        let hint = if active.is_none() {
+                            Text::PreviewNoView
+                        } else if failed {
+                            Text::PreviewUnavailable
+                        } else {
+                            Text::PreviewLoading
+                        };
+                        painter.text(
+                            image_rect.center(),
+                            egui::Align2::CENTER_CENTER,
+                            hint.text(self.runtime.lang),
+                            egui::FontId::proportional(12.0),
+                            ui.visuals().weak_text_color(),
+                        );
+                    }
+
+                    let border_color = if resp.hovered() {
+                        crate::gmk3_app::components::ACCENT
+                    } else {
+                        ui.visuals().widgets.noninteractive.bg_stroke.color
+                    };
+                    let border_w = if resp.hovered() { 1.5 } else { 1.0 };
+                    painter.rect_stroke(
+                        image_rect,
+                        CornerRadius::same(4),
+                        Stroke::new(border_w, border_color),
+                        egui::StrokeKind::Inside,
+                    );
+
+                    let caption_rect = egui::Rect::from_min_max(
+                        pos2(rect.left(), image_rect.bottom()),
+                        rect.max,
+                    );
+                    let caption = if resp.hovered() {
+                        ui.visuals().strong_text_color()
+                    } else {
+                        ui.visuals().text_color()
+                    };
+                    let cap_painter = painter.with_clip_rect(caption_rect);
+                    cap_painter.text(
+                        pos2(rect.center().x, image_rect.bottom() + title_h * 0.5),
+                        egui::Align2::CENTER_CENTER,
+                        name,
+                        egui::FontId::proportional(12.5),
+                        caption,
+                    );
+
+                    if resp.clicked() {
+                        clicked = Some(name.clone());
+                    }
+                }
+            });
+        }
+
+        if let Some(name) = clicked {
+            self.switch_geometry(&name);
+            self.ui.mobile_active_tab = None;
+        }
     }
 
     /// 全局页：总览（桌面端滚动容器）。
@@ -76,5 +254,60 @@ impl Gmk3App {
             .id_salt("overview_pane")
             .auto_shrink([false, false])
             .show(ui, |ui| self.draw_overview_content(ui));
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn overview_preview_matrix_produces_textures_incrementally() {
+        let Some((device, queue)) = crate::gmk3_app::export::create_headless_device() else {
+            eprintln!("跳过总览预览测试：无可用 wgpu 适配器");
+            return;
+        };
+        let ctx = egui::Context::default();
+        crate::gmk3_app::fonts::install(&ctx);
+        let doc = crate::document::Document::from_dsl(
+            "// gmk3 0.0.5\n// 总览\n[geometry 甲]\na: d_xy_f_f 1 2\nb: d_xy_f_f 3 4\nc: l_join_d_d a b\n\n[geometry 乙]\nd: d_xy_f_f -1 1\n\n[views 乙]\nview mode=compact\n",
+        )
+        .unwrap();
+        let mut app = Gmk3App {
+            plotter: Plotter::new(),
+            session: DocumentSession::new(doc),
+            actions: ActionManager::new(),
+            ui: UiState::default(),
+            runtime: RuntimeState::new(crate::gmk3_app::theme::Theme::GruvboxDay, Lang::Zh),
+            export: ExportState::new(Some(device), Some(queue)),
+        };
+        app.load_active_view();
+        app.enter_global_tab(GlobalTab::Overview);
+        let n = app.session.doc.geometries().len();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let mut ready = false;
+        while !ready {
+            let mut raw = egui::RawInput::default();
+            raw.screen_rect = Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(900.0, 700.0),
+            ));
+            let out = ctx.run_ui(raw, |ui| {
+                app.export.poll(ui.ctx(), true);
+                app.draw_overview_content(ui);
+            });
+            out.drop_without_applying_deltas();
+            ready = (0..n).all(|i| {
+                app.export
+                    .overview_preview(i)
+                    .is_some_and(|e| e.texture.is_some() || e.failed)
+            });
+            assert!(std::time::Instant::now() < deadline, "总览预览超时");
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        for i in 0..n {
+            let e = app.export.overview_preview(i).unwrap();
+            assert!(e.texture.is_some(), "几何 {i} 应生成纹理");
+        }
     }
 }

@@ -131,7 +131,10 @@ view mode=compact ...
   - 不再写 `geometry=`：视图归属由所在 `[views 名字]` 分区决定。
   - `name=` 是标签页标题，不是几何名。
   - `mode` / `center` / `half_height` / `radius` / `proj` / `n` / `e1` /
-    `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 与旧版一致。
+    `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 与旧版一致；
+    可选导出预设 `image=WxH@scale`（最终像素尺寸 @ pixels_per_point）与
+    `export_theme=gruvbox-night|gruvbox-day|atom-night|atom-day` 只影响导出图，
+    非法值报 `InvalidExportSetting`；详见 [export.md](export.md)。
   - `active <下标>` 是该图表内视图列表的当前下标。
 - **不变量：每个几何图表至少一个视图。** 缺失 `[views ...]` 或空块时自动补
   默认平面视图；`active none` 不再合法。

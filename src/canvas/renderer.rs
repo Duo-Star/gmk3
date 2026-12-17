@@ -429,6 +429,103 @@ pub struct CanvasCallback {
     pub data: PreparedDrawData,
 }
 
+impl CanvasGpuResources {
+    /// 上传一帧几何数据（供 egui 回调与离屏导出共用）。
+    pub(crate) fn upload(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &PreparedDrawData,
+    ) {
+        queue.write_buffer(
+            &self.uniform_buffer,
+            0,
+            bytemuck::bytes_of(&data.uniforms),
+        );
+
+        self.is_compact = data.uniforms.view_kind == 1;
+        self.show_grid = data.uniforms.grid_mode != 0;
+        self.show_horizon = data.uniforms.show_horizon != 0;
+        self.line_vertex_count = data.line_vertices.len() as u32;
+        self.axis_vertex_count = data.axis_vertex_count as u32;
+        self.line_vbo
+            .write(device, queue, bytemuck::cast_slice(&data.line_vertices));
+
+        self.conic_instance_count = data.conic_instances.len() as u32;
+        self.conic_ibo
+            .write(device, queue, bytemuck::cast_slice(&data.conic_instances));
+
+        self.compact_axis_count = data.compact_axis_count as u32;
+        self.compact_curve_instance_count = data.compact_curve_instances.len() as u32;
+        self.compact_curve_ibo.write(
+            device,
+            queue,
+            bytemuck::cast_slice(&data.compact_curve_instances),
+        );
+
+        self.point_instance_count = data.point_instances.len() as u32;
+        self.point_ibo
+            .write(device, queue, bytemuck::cast_slice(&data.point_instances));
+    }
+
+    /// 在当前 render pass 中绘制已上传的一帧几何。
+    pub(crate) fn draw(&self, render_pass: &mut wgpu::RenderPass<'_>) {
+        if self.is_compact {
+            // 0. 压缩视图圆盘底图（外部遮罩 + 逆映射网格 + 旧无穷远线 + 圆盘边界）
+            render_pass.set_pipeline(&self.compact_bg_pipeline);
+            render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+            render_pass.draw(0..6, 0..1);
+
+            // 1. 坐标轴 + 圆锥曲线 + 用户直线（同管线实例化，按提交顺序绘制）
+            if self.compact_curve_instance_count > 0 {
+                render_pass.set_pipeline(&self.compact_curve_pipeline);
+                render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, self.compact_curve_ibo.buffer.slice(..));
+                render_pass.draw(0..6, 0..self.compact_curve_instance_count);
+            }
+        } else {
+            // 0. 底图层：无限射影网格 + 灭线光晕（O(1) 全屏着色器）
+            if self.show_grid || self.show_horizon {
+                render_pass.set_pipeline(&self.grid_pipeline);
+                render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+                render_pass.draw(0..6, 0..1);
+            }
+
+            // 1. 世界坐标轴
+            if self.axis_vertex_count > 0 {
+                render_pass.set_pipeline(&self.line_pipeline);
+                render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, self.line_vbo.buffer.slice(..));
+                render_pass.draw(0..self.axis_vertex_count, 0..1);
+            }
+
+            // 2. 圆锥曲线
+            if self.conic_instance_count > 0 {
+                render_pass.set_pipeline(&self.conic_pipeline);
+                render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, self.conic_ibo.buffer.slice(..));
+                render_pass.draw(0..6, 0..self.conic_instance_count);
+            }
+
+            // 3. 用户直线
+            if self.line_vertex_count > self.axis_vertex_count {
+                render_pass.set_pipeline(&self.line_pipeline);
+                render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, self.line_vbo.buffer.slice(..));
+                render_pass.draw(self.axis_vertex_count..self.line_vertex_count, 0..1);
+            }
+        }
+
+        // 4. 点与骈点（两种视图共用）
+        if self.point_instance_count > 0 {
+            render_pass.set_pipeline(&self.point_pipeline);
+            render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+            render_pass.set_vertex_buffer(0, self.point_ibo.buffer.slice(..));
+            render_pass.draw(0..6, 0..self.point_instance_count);
+        }
+    }
+}
+
 impl CallbackTrait for CanvasCallback {
     fn prepare(
         &self,
@@ -438,49 +535,9 @@ impl CallbackTrait for CanvasCallback {
         _egui_encoder: &mut wgpu::CommandEncoder,
         callback_resources: &mut CallbackResources,
     ) -> Vec<wgpu::CommandBuffer> {
-        let Some(res) = callback_resources.get_mut::<CanvasGpuResources>() else {
-            return Vec::new();
-        };
-
-        queue.write_buffer(
-            &res.uniform_buffer,
-            0,
-            bytemuck::bytes_of(&self.data.uniforms),
-        );
-
-        res.is_compact = self.data.uniforms.view_kind == 1;
-        res.show_grid = self.data.uniforms.grid_mode != 0;
-        res.show_horizon = self.data.uniforms.show_horizon != 0;
-        res.line_vertex_count = self.data.line_vertices.len() as u32;
-        res.axis_vertex_count = self.data.axis_vertex_count as u32;
-        res.line_vbo.write(
-            device,
-            queue,
-            bytemuck::cast_slice(&self.data.line_vertices),
-        );
-
-        res.conic_instance_count = self.data.conic_instances.len() as u32;
-        res.conic_ibo.write(
-            device,
-            queue,
-            bytemuck::cast_slice(&self.data.conic_instances),
-        );
-
-        res.compact_axis_count = self.data.compact_axis_count as u32;
-        res.compact_curve_instance_count = self.data.compact_curve_instances.len() as u32;
-        res.compact_curve_ibo.write(
-            device,
-            queue,
-            bytemuck::cast_slice(&self.data.compact_curve_instances),
-        );
-
-        res.point_instance_count = self.data.point_instances.len() as u32;
-        res.point_ibo.write(
-            device,
-            queue,
-            bytemuck::cast_slice(&self.data.point_instances),
-        );
-
+        if let Some(res) = callback_resources.get_mut::<CanvasGpuResources>() {
+            res.upload(device, queue, &self.data);
+        }
         Vec::new()
     }
 
@@ -490,62 +547,8 @@ impl CallbackTrait for CanvasCallback {
         render_pass: &mut wgpu::RenderPass<'static>,
         callback_resources: &CallbackResources,
     ) {
-        let Some(res) = callback_resources.get::<CanvasGpuResources>() else {
-            return;
-        };
-
-        if res.is_compact {
-            // 0. 压缩视图圆盘底图（外部遮罩 + 逆映射网格 + 旧无穷远线 + 圆盘边界）
-            render_pass.set_pipeline(&res.compact_bg_pipeline);
-            render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-            render_pass.draw(0..6, 0..1);
-
-            // 1. 坐标轴 + 圆锥曲线 + 用户直线（同管线实例化，按提交顺序绘制）
-            if res.compact_curve_instance_count > 0 {
-                render_pass.set_pipeline(&res.compact_curve_pipeline);
-                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-                render_pass.set_vertex_buffer(0, res.compact_curve_ibo.buffer.slice(..));
-                render_pass.draw(0..6, 0..res.compact_curve_instance_count);
-            }
-        } else {
-            // 0. 底图层：无限射影网格 + 灭线光晕（O(1) 全屏着色器）
-            if res.show_grid || res.show_horizon {
-                render_pass.set_pipeline(&res.grid_pipeline);
-                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-                render_pass.draw(0..6, 0..1);
-            }
-
-            // 1. 世界坐标轴
-            if res.axis_vertex_count > 0 {
-                render_pass.set_pipeline(&res.line_pipeline);
-                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-                render_pass.set_vertex_buffer(0, res.line_vbo.buffer.slice(..));
-                render_pass.draw(0..res.axis_vertex_count, 0..1);
-            }
-
-            // 2. 圆锥曲线
-            if res.conic_instance_count > 0 {
-                render_pass.set_pipeline(&res.conic_pipeline);
-                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-                render_pass.set_vertex_buffer(0, res.conic_ibo.buffer.slice(..));
-                render_pass.draw(0..6, 0..res.conic_instance_count);
-            }
-
-            // 3. 用户直线
-            if res.line_vertex_count > res.axis_vertex_count {
-                render_pass.set_pipeline(&res.line_pipeline);
-                render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-                render_pass.set_vertex_buffer(0, res.line_vbo.buffer.slice(..));
-                render_pass.draw(res.axis_vertex_count..res.line_vertex_count, 0..1);
-            }
-        }
-
-        // 4. 点与骈点（两种视图共用）
-        if res.point_instance_count > 0 {
-            render_pass.set_pipeline(&res.point_pipeline);
-            render_pass.set_bind_group(0, &res.uniform_bind_group, &[]);
-            render_pass.set_vertex_buffer(0, res.point_ibo.buffer.slice(..));
-            render_pass.draw(0..6, 0..res.point_instance_count);
+        if let Some(res) = callback_resources.get::<CanvasGpuResources>() {
+            res.draw(render_pass);
         }
     }
 }

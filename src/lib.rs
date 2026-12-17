@@ -6,6 +6,7 @@
 
 pub mod canvas;
 pub mod document;
+pub mod export;
 pub mod i18n;
 pub mod lang;
 pub mod monkey;

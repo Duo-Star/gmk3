@@ -399,6 +399,8 @@ pub struct ViewData {
     pub show_tick_labels: bool,
     pub show_horizon: bool,
     pub show_old_infinity: bool,
+    /// 仅影响导出图片的预设（不改变交互画布）。
+    pub export: crate::canvas::export::ViewExportSettings,
 }
 
 impl Default for ViewData {
@@ -422,6 +424,7 @@ impl ViewData {
             show_tick_labels: true,
             show_horizon: kind == ViewKind::Compact,
             show_old_infinity: true,
+            export: Default::default(),
         }
     }
 

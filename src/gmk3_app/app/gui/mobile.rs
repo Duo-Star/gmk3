@@ -161,6 +161,9 @@ impl Gmk3App {
             let tab = tabs[idx];
             if self.ui.mobile_page_tab != tab {
                 self.apply_code_if_dirty();
+                if tab == MobilePageTab::Overview {
+                    self.export.request_overview_refresh();
+                }
                 self.ui.mobile_page_tab = tab;
             }
         }
@@ -350,6 +353,11 @@ impl Gmk3App {
                     } else {
                         if self.ui.mobile_active_tab.is_some() {
                             self.ui.mobile_switch_anim = 0.0;
+                        }
+                        if tab == MobileTab::Pages
+                            && self.ui.mobile_page_tab == MobilePageTab::Overview
+                        {
+                            self.export.request_overview_refresh();
                         }
                         self.ui.mobile_active_tab = Some(tab);
                         self.ui.mobile_last_tab = Some(tab);

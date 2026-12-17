@@ -4,6 +4,8 @@
 //! `[document]` / `[geometry 名字]` / `[views 名字]` 分区解析与序列化。
 
 use crate::canvas::camera::Mat3F64;
+use crate::canvas::export::CanvasSpec;
+use crate::canvas::theme::ThemeId;
 use crate::canvas::plotter::GridMode;
 use crate::canvas::projection::{CompactCamera, ViewData, ViewKind, ViewSet};
 use crate::monkey::Monkey;
@@ -403,7 +405,7 @@ impl Document {
 fn same_view_structure(a: &ViewSet, b: &ViewSet) -> bool {
     a.views.len() == b.views.len()
         && a.views.iter().zip(&b.views).all(|(av, bv)| {
-            av.kind == bv.kind && av.name == bv.name
+            av.kind == bv.kind && av.name == bv.name && av.export == bv.export
         })
 }
 
@@ -473,10 +475,15 @@ fn parse_views_section(lines: &[(usize, String)]) -> (ViewSet, Vec<Diagnostic>) 
             }
             "view" => match parse_view_tokens(&tokens[1..]) {
                 Ok(view) => views.push(view),
-                Err(mode) => diags.push(Diagnostic {
+                Err(ViewParseError::Mode(mode)) => diags.push(Diagnostic {
                     line: *line_no,
                     col: 1,
                     kind: DiagKind::InvalidViewMode(mode),
+                }),
+                Err(ViewParseError::Export(token)) => diags.push(Diagnostic {
+                    line: *line_no,
+                    col: 1,
+                    kind: DiagKind::InvalidExportSetting(token),
                 }),
             },
             _ => {}
@@ -580,14 +587,19 @@ fn tokenize_view_line(line: &str) -> Vec<String> {
     tokens
 }
 
-fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, String> {
+enum ViewParseError {
+    Mode(String),
+    Export(String),
+}
+
+fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
     let mut kind = ViewKind::Projective;
     for tok in tokens {
         if let Some(val) = tok.strip_prefix("mode=") {
             kind = match val {
                 "projective" => ViewKind::Projective,
                 "compact" | "compact_fixed" | "compact_rotating" => ViewKind::Compact,
-                _ => return Err(val.to_owned()),
+                _ => return Err(ViewParseError::Mode(val.to_owned())),
             };
         }
     }
@@ -680,6 +692,14 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, String> {
                     view.show_old_infinity = b;
                 }
             }
+            "image" => match CanvasSpec::parse_token(val) {
+                Some(spec) => view.export.canvas = Some(spec),
+                None => return Err(ViewParseError::Export(tok.clone())),
+            },
+            "export_theme" => match ThemeId::from_dsl_name(val) {
+                Some(theme) => view.export.theme = Some(theme),
+                None => return Err(ViewParseError::Export(tok.clone())),
+            },
             // 未知字段（含历史 `geometry=`）静默忽略。
             _ => {}
         }
@@ -735,7 +755,7 @@ fn parse_bool01(s: &str) -> Option<bool> {
 }
 
 fn format_view_line(view: &ViewData) -> String {
-    let mut parts: Vec<String> = Vec::with_capacity(10);
+    let mut parts: Vec<String> = Vec::with_capacity(12);
     parts.push("view".to_owned());
     parts.push(match view.kind {
         ViewKind::Projective => "mode=projective".to_owned(),
@@ -779,6 +799,12 @@ fn format_view_line(view: &ViewData) -> String {
     parts.push(format!("horizon={}", u8::from(view.show_horizon)));
     if view.kind == ViewKind::Compact {
         parts.push(format!("old_inf={}", u8::from(view.show_old_infinity)));
+    }
+    if let Some(canvas) = view.export.canvas {
+        parts.push(format!("image={}", canvas.format_token()));
+    }
+    if let Some(theme) = view.export.theme {
+        parts.push(format!("export_theme={}", theme.dsl_name()));
     }
     parts.join(" ")
 }
@@ -1203,5 +1229,60 @@ mod tests {
                 .any(|d| matches!(d.kind, DiagKind::InvalidActiveView(ref v) if v == "none")),
             "{err:?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod export_setting_tests {
+    use super::*;
+
+    #[test]
+    fn view_export_settings_round_trip_and_emit_views_section() {
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 1 2\n\n[views]\nview mode=projective image=1280x720@2 export_theme=gruvbox-night\n";
+        let doc = Document::from_dsl(src).unwrap();
+        let export = doc.active_views().views[0].export;
+        assert_eq!(
+            export.canvas,
+            Some(CanvasSpec {
+                width_px: 1280,
+                height_px: 720,
+                pixels_per_point: 2.0,
+            })
+        );
+        assert_eq!(export.theme, Some(ThemeId::GruvboxNight));
+        let dsl = doc.export_dsl(true);
+        assert!(dsl.contains("image=1280x720@2"), "{dsl}");
+        assert!(dsl.contains("export_theme=gruvbox-night"), "{dsl}");
+        assert!(dsl.contains("[views]"), "有导出设置时不能省略视图分区：{dsl}");
+        let back = Document::from_dsl(&dsl).unwrap();
+        assert_eq!(back.active_views().views[0].export, export);
+    }
+
+    #[test]
+    fn invalid_view_export_settings_are_diagnosed() {
+        for (src, needle) in [
+            (
+                "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n\n[views]\nview mode=projective image=0x10\n",
+                "image=0x10",
+            ),
+            (
+                "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n\n[views]\nview mode=projective export_theme=neon\n",
+                "export_theme=neon",
+            ),
+        ] {
+            let diags = Document::from_dsl(src).unwrap_err();
+            assert!(matches!(
+                &diags[0].kind,
+                DiagKind::InvalidExportSetting(v) if v == needle
+            ));
+        }
+    }
+
+    #[test]
+    fn export_theme_does_not_change_view_equality_ignored_fields() {
+        let mut doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n").unwrap();
+        let before = doc.clone();
+        doc.active_views_mut().views[0].export.theme = Some(ThemeId::AtomNight);
+        assert!(!doc.same_history_content(&before));
     }
 }

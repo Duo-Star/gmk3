@@ -70,7 +70,8 @@
 | 改 DSL 分区/文件头/诊断 | `src/monkey/gmk.rs`、`src/document.rs`、`src/i18n.rs` |
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
-| 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
+| 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs`、`canvas/theme.rs` |
+| 改图片导出/总览预览/导出 DSL | `doc/work/export.md`、`src/export/mod.rs`、`src/canvas/export.rs`、`src/gmk3_app/export.rs`、`src/gmk3_app/app/export_state.rs`、`src/gmk3_app/app/gui/overview.rs` |
 | 改组件/菜单 | `gmk3_app/components/` |
 | 改快捷键/面板/对话框 | `src/gmk3_app/app/shortcuts.rs`、`src/gmk3_app/app/gui/` |
 | 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
@@ -111,7 +112,10 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 
 - `src/gmk3_app/app/mod.rs`：`Gmk3App::ui`（面板组合）；
   `gui/`：面板与弹窗；`session.rs` / `history.rs`：无 egui 的会话与历史；
-  `shortcuts.rs`：快捷键。
+  `shortcuts.rs`：快捷键；`export_state.rs`：总览预览缓存/异步导出。
+- `src/export/mod.rs`：纯导出帧入口 `export_geometry_view` /
+  `export_geometry_active_view`；`src/gmk3_app/export.rs`：离屏 wgpu + 无头 egui
+  标签 + 读回；`src/gmk3_app/app/gui/overview.rs`：4:3 预览矩阵。
 - `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`。
 - `src/gmk3_app/actions/mod.rs`：`ActionManager::arm` / `pick_object` /
   `apply_point` / `cancel` / `commit_numbers`。

@@ -28,5 +28,8 @@ pub mod widgets;
 
 //
 
+// 离屏导出后端（wgpu + 离屏 egui 标签）
+pub mod export;
+
 // egui 应用壳与界面实现
 pub mod app;

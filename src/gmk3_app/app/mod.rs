@@ -34,9 +34,11 @@ use std::time::Instant;
 mod state;
 mod history;
 mod session;
+mod export_state;
 
 use state::*;
 use session::*;
+use export_state::*;
 
 // 内嵌示例文件：由 build.rs 扫描 `examples/*.gmk3` 生成（编译期，运行时零开销）。
 include!(concat!(env!("OUT_DIR"), "/examples.rs"));
@@ -65,6 +67,8 @@ pub struct Gmk3App {
     ui: UiState,
     /// 设备/平台/时间等运行态
     runtime: RuntimeState,
+    /// 离屏导出（总览预览；PNG 后端）运行时状态
+    export: ExportState,
 }
 
 impl Gmk3App {
@@ -111,12 +115,17 @@ impl Gmk3App {
         // 界面语言：系统语言 `zh*` → 中文，其余 → English
         let lang = Lang::from_system();
 
+        let (gpu_device, gpu_queue) = match cc.wgpu_render_state.as_ref() {
+            Some(rs) => (Some(rs.device.clone()), Some(rs.queue.clone())),
+            None => (None, None),
+        };
         let mut app = Self {
             plotter: Plotter::new(),
             session: DocumentSession::new(doc),
             actions: ActionManager::new(),
             ui: UiState::default(),
             runtime: RuntimeState::new(theme, lang),
+            export: ExportState::new(gpu_device, gpu_queue),
         };
         app.load_active_view();
         app
@@ -187,6 +196,12 @@ impl eframe::App for Gmk3App {
 
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.runtime.time_sec
         self.advance_time();
+
+        // 离屏导出（总览预览）异步读回：在总览可见时轮询并上传纹理。
+        let overview_visible = self.ui.global_tab == Some(GlobalTab::Overview)
+            || (self.ui.mobile_active_tab == Some(MobileTab::Pages)
+                && self.ui.mobile_page_tab == MobilePageTab::Overview);
+        self.export.poll(ui.ctx(), overview_visible);
 
         // 指针/滚轮手势结束后封口，下一次同类编辑成为独立历史步骤。
         let pointer_down = ui.input(|i| i.pointer.any_down());
@@ -323,7 +338,7 @@ impl eframe::App for Gmk3App {
 
         self.store_active_view();
 
-        if !self.runtime.paused {
+        if !self.runtime.paused || self.export.is_busy() {
             ui.ctx().request_repaint();
         }
 

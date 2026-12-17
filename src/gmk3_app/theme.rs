@@ -11,6 +11,7 @@ use eframe::egui::{self, Visuals};
 
 use super::gruvbox;
 use crate::canvas::styles::CanvasColors;
+use crate::canvas::theme::ThemeId;
 use crate::i18n::Text;
 use crate::lang::Lang;
 
@@ -42,9 +43,29 @@ impl Theme {
         }
     }
 
+    /// 纯主题标识（可进入文档/导出配置）。
+    pub const fn id(self) -> ThemeId {
+        match self {
+            Theme::GruvboxNight => ThemeId::GruvboxNight,
+            Theme::GruvboxDay => ThemeId::GruvboxDay,
+            Theme::AtomNight => ThemeId::AtomNight,
+            Theme::AtomDay => ThemeId::AtomDay,
+        }
+    }
+
+    /// 从纯主题标识构造界面主题。
+    pub const fn from_id(id: ThemeId) -> Self {
+        match id {
+            ThemeId::GruvboxNight => Theme::GruvboxNight,
+            ThemeId::GruvboxDay => Theme::GruvboxDay,
+            ThemeId::AtomNight => Theme::AtomNight,
+            ThemeId::AtomDay => Theme::AtomDay,
+        }
+    }
+
     /// 是否暗色。
     pub const fn dark(self) -> bool {
-        matches!(self, Theme::GruvboxNight | Theme::AtomNight)
+        self.id().dark()
     }
 
     /// 对应的 egui 视觉。
@@ -59,12 +80,7 @@ impl Theme {
 
     /// 对应的画布底图配色（家族 × 亮暗）。
     pub const fn canvas_colors(self) -> CanvasColors {
-        match self {
-            Theme::GruvboxNight => CanvasColors::GRUVBOX_DARK,
-            Theme::GruvboxDay => CanvasColors::GRUVBOX_LIGHT,
-            Theme::AtomNight => CanvasColors::DARK,
-            Theme::AtomDay => CanvasColors::LIGHT,
-        }
+        self.id().canvas_colors()
     }
 
     /// 由系统亮暗偏好选默认主题（Gruvbox 家族）。

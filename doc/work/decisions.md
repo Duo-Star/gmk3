@@ -209,3 +209,20 @@
 - **代价**：跨模块方法需要 `pub(crate)` 可见性；`Gmk3App` 字段已收拢为
   `plotter / session / actions / ui / runtime`，GUI 文件仍通过 `impl Gmk3App`
   访问这些状态，但不直接接触会话内部事务实现。
+
+## D25. 图片导出：导出侧 CanvasFrame + 视图预设 + 离屏 PNG
+
+- **决策**：交互画布不经过 `CanvasFrame`，保持原内联热路径；导出侧从文档快照
+  构建 `ExportFrame`，复用 `Monkey::solve` / `Plotter` / `PreparedDrawData` /
+  `CanvasLabel` 等底层函数。`.gmk3` 每个视图行新增可选 `image=WxH@scale`
+  与 `export_theme=<主题id>`；导出 API 的 `ExportOverrides` 可显式覆写并忽略
+  文档预设。入口分 `export_geometry_view`（指定视图）与
+  `export_geometry_active_view`（该几何自己的 active 视图）。
+- **理由**：屏幕渲染对每帧性能敏感，不能为统一抽象引入 clone/额外分配；
+  导出是低频路径，负担得起独立 `Plotter`、离屏纹理与读回。把导出预设写进
+  视图行让 DSL 可复现图片尺寸与主题；主题 ID 保持纯 Rust，避免 Document 依赖 egui。
+  PNG 后端用独立离屏 wgpu 管线 + 无头 egui 标签（共享字体配置和
+  `draw_canvas_labels`），不引入新字体栈；共享层仍无 egui。
+- **代价**：PNG 后端内部依赖 egui 做字形光栅化；只支持不透明背景、单任务串行；
+  读回与编码需在三端真机验证。总览预览按单元格缓存，只在进入总览/主题或尺寸
+  跨档位时刷新，标题由 egui 另画，不烘进图片。

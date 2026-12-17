@@ -107,6 +107,8 @@ pub enum DiagKind {
     InvalidViewMode(String),
     /// `active` 视图下标无效。
     InvalidActiveView(String),
+    /// 视图的导出设置无效（尺寸 / 主题等）。
+    InvalidExportSetting(String),
 }
 
 /// 带位置的解析诊断。

@@ -97,6 +97,9 @@ texts! {
     Untitled = ("未命名", "Untitled"),
     NoSubtitle = ("无副标题", "No subtitle"),
     NoNotes = ("无注解", "No notes"),
+    PreviewLoading = ("生成预览…", "Rendering preview…"),
+    PreviewNoView = ("无视图", "No view"),
+    PreviewUnavailable = ("预览不可用", "Preview unavailable"),
     NewGeometry = ("新建图表", "New chart"),
     NewViewHint = ("新建视图", "New view"),
     Rename = ("重命名", "Rename"),
@@ -789,6 +792,10 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
         DiagKind::InvalidActiveView(value) => match lang {
             Lang::Zh => format!("active 视图下标无效：「{value}」"),
             Lang::En => format!("invalid active view index: \"{value}\""),
+        },
+        DiagKind::InvalidExportSetting(value) => match lang {
+            Lang::Zh => format!("视图导出设置无效：「{value}」"),
+            Lang::En => format!("invalid view export setting: \"{value}\""),
         },
     };
     diag_location(lang, d.line, d.col, &message)

@@ -43,6 +43,9 @@ impl Gmk3App {
         self.ui.literal_edit = None;
         self.finish_page_edit();
         self.ui.construction_details = None;
+        if tab == GlobalTab::Overview {
+            self.export.request_overview_refresh();
+        }
         self.ui.global_tab = Some(tab);
     }
 

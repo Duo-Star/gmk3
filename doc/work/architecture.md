@@ -21,6 +21,7 @@ src/
 ├── main.rs                 桌面 / wasm 入口；启动示例
 ├── lib.rs                  库入口；导出 gmk3_app/canvas/document/monkey/pakoo_forest/i18n/lang
 ├── document.rs             Document/Geometry：多几何图表 + 标题/副标题/注解 + 每图表视图
+├── export/                 纯导出帧：ExportFrame / Overrides / 两个导出入口 / PNG 编码
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
 ├── i18n.rs                 Text 文案宏表、动态文案、诊断渲染、方法短标签
@@ -51,10 +52,12 @@ src/
 │   │   ├── document.rs     图表/视图切换与增删、新建/导入/导出、菜单路由
 │   │   ├── code_page.rs    代码页文本同步、应用、诊断状态
 │   │   ├── editing.rs      编辑事务、注释/样式/删除、构造点击
+│   │   ├── export_state.rs 导出运行时：总览预览缓存、generation、异步任务接线
 │   │   ├── shortcuts.rs    键盘快捷键与删除状态机
 │   │   └── gui/            egui 表现层：top/view/chart/act/properties/object_list/
 │   │                       overview/code/mobile/canvas/widgets + dialogs/
-│   ├── theme.rs            Theme 四主题、canvas_colors、apply
+│   ├── export.rs           离屏 PNG 后端：wgpu 画布 + 无头 egui 标签 + 异步读回
+│   ├── theme.rs            Theme 四主题（映射 ThemeId）、canvas_colors、apply
 │   ├── gruvbox.rs          Gruvbox 明暗 Visuals
 │   ├── fonts.rs            内嵌 Jost
 │   ├── widgets.rs          MobileTab、画布标签绘制、底栏图标
@@ -84,15 +87,18 @@ i18n / lang 被各层按需引用（几何内核不依赖 i18n）
 
 **应用模块边界**：
 
-- `Gmk3App` 只保留 `plotter` / `session` / `actions` / `ui` / `runtime` 五个顶层字段：
+- `Gmk3App` 顶层字段：`plotter` / `session` / `actions` / `ui` / `runtime` / `export`：
   - `session`（`DocumentSession`）持有 `doc` / `history` / `construction_history`，
     不依赖 `eframe` / `egui` / `wgpu`；`history.rs` 同样纯 Rust；
   - `ui`（`UiState`）收拢对话框、拖拽、编辑缓冲、移动端等临时界面状态；
   - `runtime`（`RuntimeState`）收拢时间、主题、语言、平台运行配置；
+  - `export`（`ExportState`）懒持有离屏 GPU 任务与总览预览缓存；交互画布不经过它；
 - 所有 `eframe` / `egui` / wgpu 回调局限在 `app/mod.rs` 与 `app/gui/*`；
-- 未来增加 SVG/PNG 单帧导出或 TUI 前端时，复用 `DocumentSession`、
-  `Document`、`Monkey::solve` 与 `ViewProjection`，不要复用 egui 面板/`Plotter`；
-- 本轮不引入多渲染器 trait；先稳定会话与 GUI 的边界。
+- 图片导出：`export`（纯 CPU）构建 `ExportFrame`，`gmk3_app/export.rs` 做离屏 PNG；
+  `CanvasLabel` / 主题 / 绘制缓冲共享底层函数，GUI 热路径不物化 `CanvasFrame`；
+- 未来增加 SVG/TUI 前端时，复用 `DocumentSession`、`Document`、`Monkey::solve`、
+  `ViewProjection` 与 `ViewExportSettings`，不要复用 egui 面板；
+- 不引入多渲染器 trait；PNG 后端内部使用无头 egui 仅作文字光栅化适配。
 
 - `lang` 是叶子（只有语言枚举与系统检测）；
 - `i18n` 依赖 `monkey`/`canvas` 的类型做词表/诊断渲染；
@@ -239,6 +245,10 @@ Monkey::pick / pick_filtered
 | `Document` | `document.rs` | 标题/副标题/注解 + `Vec<Geometry>` + 当前图表下标；唯一事实源 |
 | `DocumentHistory` | `gmk3_app/app/history.rs` | 仅内存撤销/重做栈、显式手势合并与目标图表元数据 |
 | `DocumentSession` | `gmk3_app/app/session.rs` | 文档 + 撤销重做 + 构造事务，无 egui 依赖 |
+| `ViewExportSettings` | `canvas/export.rs` | 视图行导出预设（尺寸/密度/主题），随 `.gmk3` 往返 |
+| `ThemeId` | `canvas/theme.rs` | 纯主题标识，Document/导出与 UI 共用 |
+| `ExportFrame` / `ExportOverrides` | `export/mod.rs` | 导出快照、覆写与两个导出入口 |
+| `ExportGpu` / `ExportState` | `gmk3_app/export.rs`、`app/export_state.rs` | 离屏渲染任务与总览预览缓存 |
 | `Geometry` | `document.rs` | 一个具名几何图表：`name` + 独立 `Monkey` + 独立 `ViewSet` |
 | `ViewData` | `canvas/projection.rs` | 一个视图实例：相机/显示状态（不再含 `geometry`） |
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
