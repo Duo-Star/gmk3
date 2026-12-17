@@ -1,0 +1,574 @@
+//! 画布绘制、输入与拖拽。
+
+use super::super::*;
+
+pub(crate) fn dot_to_canvas_pos(
+    plotter: &Plotter,
+    canvas_rect: egui::Rect,
+    aspect: f64,
+    dot: &Dot,
+) -> Option<egui::Pos2> {
+    let [x, y] = plotter.view().world_dot_to_ndc(dot, aspect)?;
+    if !x.is_finite() || !y.is_finite() {
+        return None;
+    }
+    Some(egui::pos2(
+        canvas_rect.center().x + (x as f32) * 0.5 * canvas_rect.width(),
+        canvas_rect.center().y - (y as f32) * 0.5 * canvas_rect.height(),
+    ))
+}
+
+impl Gmk3App {
+    /// NDC → 世界仿射坐标（`h_inv` 变换）。
+    pub(crate) fn world_of(&self, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
+        self.plotter.ndc_to_world_affine(ndc, aspect)
+    }
+
+    /// 尝试在 `ndc` 处开始拖拽对象；命中可拖点则进入拖拽模式并返回 `true`。
+    /// `viewport_pt` 为画布逻辑尺寸（pt，命中检测统一单位）。
+    pub(crate) fn try_start_drag(&mut self, ndc: [f64; 2], viewport_pt: [f32; 2]) -> bool {
+        let Some(id) = self
+            .session.doc
+            .active_monkey()
+            .pick(&self.plotter, viewport_pt, ndc)
+        else {
+            return false;
+        };
+        let Some(stmt) = self.session.doc.active_monkey().stmt_of(id) else {
+            return false;
+        };
+        if stmt.style.draggable != Some(true)
+            || self.session.doc.active_monkey().kind_of(id) != Some(GeoKind::Dot)
+        {
+            return false;
+        }
+        let lit_slots: Vec<usize> = stmt
+            .args
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| matches!(a, Arg::Lit(_)))
+            .map(|(i, _)| i)
+            .collect();
+        let ref_slots: Vec<(usize, ObjectId)> = stmt
+            .args
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| match a {
+                Arg::Id(rid) => Some((i, *rid)),
+                _ => None,
+            })
+            .collect();
+
+        let mode = if lit_slots.len() == stmt.args.len() {
+            // 全字面量实参：自由点
+            DragMode::Free
+        } else if lit_slots.len() == 1 && ref_slots.len() == 1 {
+            // 1 字面量 + 1 引用（直线/曲线）：参数点（沿对象滑动）
+            let (_, rid) = ref_slots[0];
+            match self.session.doc.active_monkey().value_of(rid) {
+                Some(GeoObject::Line(_)) | Some(GeoObject::Conic(_)) => DragMode::Param {
+                    lit_slot: lit_slots[0],
+                    ref_id: rid,
+                },
+                _ => return false,
+            }
+        } else {
+            return false;
+        };
+        self.ui.drag = Some(DragState {
+            id,
+            mode,
+            before: self.session.doc.clone(),
+        });
+        true
+    }
+
+    /// 拖拽进行中：按语义改中间表示里的字面量实参（下帧解算自动反映）。
+    pub(crate) fn update_drag(&mut self, ndc: [f64; 2], viewport_px: [f32; 2]) {
+        let Some(drag) = self.ui.drag.as_ref() else {
+            return;
+        };
+        let id = drag.id;
+        let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
+        let Some((mut wx, mut wy)) = self.world_of(ndc, aspect) else {
+            return;
+        };
+        // 只有自由点吸附主网格；直线/曲线上的参数点必须落在对象上。
+        if self.runtime.snap_to_grid && matches!(drag.mode, DragMode::Free) {
+            let step = self.plotter.major_grid_step(aspect, viewport_px);
+            let sx = (wx / step).round() * step;
+            let sy = (wy / step).round() * step;
+            // 靠近网格交点时才吸附，其余平滑拖动
+            let near = step * 0.2;
+            if (wx - sx).abs() <= near {
+                wx = sx;
+            }
+            if (wy - sy).abs() <= near {
+                wy = sy;
+            }
+        }
+
+        match drag.mode {
+            DragMode::Free => {
+                let _ = self
+                    .session.doc
+                    .active_monkey_mut()
+                    .set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
+            }
+            DragMode::Param { lit_slot, ref_id } => {
+                // 参数 = 曲线上离鼠标位置最近的点的参数（全局最近点，跨分支可直接切换）
+                let target = Dot::from_affine_f64(wx, wy);
+                let t = match self.session.doc.active_monkey().value_of(ref_id) {
+                    Some(GeoObject::Line(l)) => l.param_of(&target),
+                    Some(GeoObject::Conic(c)) => match c.nearest_param(&target, 1e-12) {
+                        Some(t) => t,
+                        None => return,
+                    },
+                    _ => return,
+                };
+                if !t.is_finite() {
+                    return;
+                }
+                let mut args = self.session.doc.active_monkey().stmt_of(id).unwrap().args.clone();
+                args[lit_slot] = Arg::Lit(t);
+                let _ = self.session.doc.active_monkey_mut().set_args(id, args);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 各面板：单一职责；`ui()` 只做组合
+    // ------------------------------------------------------------------
+
+    /// 构造等待点时，在鼠标位置画点预览虚影。
+    ///
+    /// 与点击解析共用 `point::preview`，因此“看到的”就是“点下去会得到的”。
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn draw_point_preview(
+        &self,
+        ui: &mut egui::Ui,
+        canvas_rect: egui::Rect,
+        aspect: f64,
+        viewport_pt: [f32; 2],
+        viewport_px: [f32; 2],
+        pointer_blocked: bool,
+    ) {
+        let awaiting = self.actions.awaiting();
+        if !matches!(
+            awaiting,
+            crate::gmk3_app::actions::Awaiting::Point
+                | crate::gmk3_app::actions::Awaiting::Ref(GeoKind::Dot)
+        ) {
+            return;
+        }
+        if pointer_blocked {
+            return;
+        }
+        let Some(pos) = ui.input(|i| i.pointer.hover_pos()) else {
+            return;
+        };
+        if !canvas_rect.contains(pos) {
+            return;
+        }
+        let ndc = [
+            ((pos.x - canvas_rect.center().x) / (0.5 * canvas_rect.width())) as f64,
+            (-(pos.y - canvas_rect.center().y) / (0.5 * canvas_rect.height())) as f64,
+        ];
+        let Some(preview) = crate::gmk3_app::actions::point::preview(
+            self.session.doc.active_monkey(),
+            &self.plotter,
+            ndc,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            self.runtime.snap_to_grid,
+        ) else {
+            return;
+        };
+        let Some(screen) = dot_to_canvas_pos(&self.plotter, canvas_rect, aspect, &preview.dot)
+        else {
+            return;
+        };
+
+        let accent = crate::gmk3_app::components::ACCENT;
+        let weak = ui.visuals().weak_text_color();
+        let painter = ui.painter_at(canvas_rect);
+
+        // 吸附到对象 / 网格时，从鼠标到实际落点画一条很淡的引导线。
+        if preview.kind != crate::gmk3_app::actions::point::PointPreviewKind::Free {
+            let delta = screen - pos;
+            if delta.length() > 3.0 {
+                painter.line_segment([pos, screen], Stroke::new(0.8, accent.gamma_multiply(0.30)));
+            }
+        }
+
+        use crate::gmk3_app::actions::point::PointPreviewKind;
+        match preview.kind {
+            PointPreviewKind::Existing => {
+                painter.circle_stroke(screen, 10.0, Stroke::new(1.6, accent));
+            }
+            PointPreviewKind::OnLine | PointPreviewKind::OnConic => {
+                painter.circle_filled(screen, 4.0, accent);
+                painter.circle_stroke(screen, 8.0, Stroke::new(1.2, accent.gamma_multiply(0.55)));
+            }
+            PointPreviewKind::FreeGrid => {
+                let rect = egui::Rect::from_center_size(screen, vec2(9.0, 9.0));
+                painter.rect_stroke(
+                    rect,
+                    CornerRadius::same(1),
+                    Stroke::new(1.4, accent),
+                    egui::StrokeKind::Inside,
+                );
+                painter.line_segment(
+                    [screen + vec2(-7.0, 0.0), screen + vec2(7.0, 0.0)],
+                    Stroke::new(1.0, accent.gamma_multiply(0.65)),
+                );
+                painter.line_segment(
+                    [screen + vec2(0.0, -7.0), screen + vec2(0.0, 7.0)],
+                    Stroke::new(1.0, accent.gamma_multiply(0.65)),
+                );
+            }
+            PointPreviewKind::Free => {
+                painter.circle_stroke(screen, 4.5, Stroke::new(1.2, weak));
+            }
+        }
+    }
+
+    /// 5. 中间画布区域（桌面端保留 16px 边距；竖屏无空隙贴合边缘）
+    pub(crate) fn draw_canvas(
+        &mut self,
+        ui: &mut egui::Ui,
+        is_portrait: bool,
+        blocking_rect: Option<egui::Rect>,
+    ) {
+        let canvas_rect = if is_portrait {
+            ui.max_rect()
+        } else {
+            ui.available_rect_before_wrap().shrink(16.0)
+        };
+        if canvas_rect.width() <= 2.0 || canvas_rect.height() <= 2.0 {
+            return;
+        }
+
+        let response = ui.allocate_rect(canvas_rect, egui::Sense::click_and_drag());
+
+        let aspect = (canvas_rect.width() / canvas_rect.height()) as f64;
+        let pos_to_ndc = |pos: egui::Pos2| -> [f64; 2] {
+            let fx = ((pos.x - canvas_rect.center().x) / (0.5 * canvas_rect.width())) as f64;
+            let fy = (-(pos.y - canvas_rect.center().y) / (0.5 * canvas_rect.height())) as f64;
+            [fx, fy]
+        };
+
+        let pointer_blocked = blocking_rect
+            .is_some_and(|r| ui.input(|i| i.pointer.latest_pos().is_some_and(|p| r.contains(p))));
+
+        let ppp = ui.ctx().pixels_per_point();
+        let viewport_px = [canvas_rect.width() * ppp, canvas_rect.height() * ppp];
+        // 命中检测用逻辑尺寸（pt），与屏幕像素密度无关
+        let viewport_pt = [canvas_rect.width(), canvas_rect.height()];
+
+        // 1. 移动端多指手势（双指捏合缩放 + 双指拖动平移）
+        let multi_touch = ui.input(|i| i.multi_touch());
+        let multi_touch_active = match multi_touch {
+            Some(mt)
+                if mt.num_touches >= 2
+                    && !blocking_rect
+                        .is_some_and(|r| r.contains(mt.start_pos) || r.contains(mt.center_pos))
+                    && (canvas_rect.contains(mt.start_pos)
+                        || canvas_rect.contains(mt.center_pos)
+                        || response.dragged()) =>
+            {
+                let dx_ndc = (mt.translation_delta.x / (0.5 * canvas_rect.width())) as f64;
+                let dy_ndc = (-mt.translation_delta.y / (0.5 * canvas_rect.height())) as f64;
+                if dx_ndc.abs() > 0.0 || dy_ndc.abs() > 0.0 {
+                    self.plotter
+                        .view_mut()
+                        .pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
+                }
+
+                let zoom = mt.zoom_delta as f64;
+                if zoom.is_finite() && zoom > 0.0 && (zoom - 1.0).abs() > 1e-5 {
+                    let focus_ndc = pos_to_ndc(mt.center_pos);
+                    self.plotter
+                        .view_mut()
+                        .zoom_by_at_ndc(zoom, focus_ndc, aspect);
+                }
+                true
+            }
+            _ => false,
+        };
+
+        // 2. 点击选中 / 拖拽对象（在视角操作之前处理；拖拽点时屏蔽平移/倾斜）
+        if !multi_touch_active && !pointer_blocked {
+            if response.clicked_by(egui::PointerButton::Primary) {
+                if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
+                    if self.actions.is_busy() {
+                        self.handle_construction_click(ndc, viewport_pt, viewport_px);
+                    } else {
+                        match self
+                            .session.doc
+                            .active_monkey()
+                            .pick(&self.plotter, viewport_pt, ndc)
+                        {
+                            Some(id) => self.actions.select(id),
+                            None => self.actions.select_none(),
+                        }
+                    }
+                }
+            }
+            if response.drag_started_by(egui::PointerButton::Primary) && !self.actions.is_busy() {
+                if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
+                    let _ = self.try_start_drag(ndc, viewport_pt);
+                }
+            }
+            if self.ui.drag.is_some() && response.dragged_by(egui::PointerButton::Primary) {
+                if let Some(pos) = response.interact_pointer_pos() {
+                    let ndc = pos_to_ndc(pos);
+                    self.update_drag(ndc, viewport_px);
+                }
+            }
+            if response.drag_stopped_by(egui::PointerButton::Primary) {
+                if let Some(drag) = self.ui.drag.take() {
+                    self.record_document_edit(drag.before, "移动点");
+                }
+            }
+        }
+
+        // 3. 双击倾斜键：视角矩阵插值动画复位（回到仿射视角）
+        //    交换左右键后为左键双击；触屏时 egui 把触摸映射为主键，
+        //    因此交换后触屏双击（双点）即复位。
+        let (pan_btn, tilt_btn) = if self.runtime.swap_buttons {
+            (egui::PointerButton::Secondary, egui::PointerButton::Primary)
+        } else {
+            (egui::PointerButton::Primary, egui::PointerButton::Secondary)
+        };
+        if !multi_touch_active && !pointer_blocked && response.double_clicked_by(tilt_btn) {
+            match self.plotter.view() {
+                ViewProjection::Projective(_) => {
+                    self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+                }
+                ViewProjection::Compact(_) => self.plotter.animate_compact_reset(),
+            }
+        }
+        // 4. 拖动倾斜键：转动射影视角（直接更新 proj_matrix，并取消进行中的动画）
+        else if !multi_touch_active
+            && !pointer_blocked
+            && self.ui.drag.is_none()
+            && response.dragged_by(tilt_btn)
+        {
+            self.plotter.cancel_proj_anim();
+            let delta = response.drag_delta();
+            let dx_ndc = (2.6 * delta.x / (0.5 * canvas_rect.width())) as f64;
+            let dy_ndc = (2.6 * (-delta.y) / (0.5 * canvas_rect.height())) as f64;
+            match self.plotter.view_mut() {
+                ViewProjection::Projective(cam) => cam.tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect),
+                ViewProjection::Compact(cam) => {
+                    // 屏幕拖动方向与半球法向的轨道旋转方向相反，视觉上才“跟着手走”。
+                    cam.rotate_trackball_by_ndc_delta(-dx_ndc * 0.2, -dy_ndc * 0.2, aspect)
+                }
+            }
+        }
+        // 5. 拖动平移键 / 中键：平移画布（屏蔽双指期间及刚抬起一指的过渡帧）
+        else if !multi_touch_active
+            && !self.ui.was_multi_touch
+            && !pointer_blocked
+            && self.ui.drag.is_none()
+            && (response.dragged_by(pan_btn) || response.dragged_by(egui::PointerButton::Middle))
+        {
+            let delta = response.drag_delta();
+            let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
+            let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
+            self.plotter
+                .view_mut()
+                .pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
+        }
+
+        self.ui.was_multi_touch = multi_touch_active;
+
+        // 6. 桌面端滚轮 / 笔记本触控板缩放（以光标为中心）
+        if !multi_touch_active && !pointer_blocked && response.hovered() {
+            let (scroll, pinch_zoom, hover_pos, shift) = ui.input(|i| {
+                (
+                    i.smooth_scroll_delta,
+                    i.zoom_delta(),
+                    i.pointer.hover_pos(),
+                    i.modifiers.shift,
+                )
+            });
+            let scroll_y = scroll.y;
+            // 部分平台 Shift+滚轮会把纵向增量换成横向，取绝对值大的分量。
+            let shift_scroll = if scroll.x.abs() > scroll.y.abs() {
+                scroll.x
+            } else {
+                scroll.y
+            };
+            let focus_ndc = hover_pos.map(pos_to_ndc).unwrap_or([0.0, 0.0]);
+            let shortcuts_enabled = !self.actions.is_busy()
+                && self.ui.dsl_dialog.is_none()
+                && self.ui.delete_confirm.is_none();
+
+            if shift && shortcuts_enabled && shift_scroll.abs() > 0.0 {
+                // Shift+滚轮：选中对象调粗细；选中画布绕鼠标旋转。
+                if let Some(id) = self.actions.selected() {
+                    self.adjust_width_scroll(id, shift_scroll);
+                } else {
+                    self.plotter.cancel_proj_anim();
+                    match self.plotter.view_mut() {
+                        ViewProjection::Projective(cam) => {
+                            cam.rotate_by_ndc(shift_scroll as f64 * 0.002, focus_ndc, aspect)
+                        }
+                        ViewProjection::Compact(cam) => {
+                            cam.rotate_disk(shift_scroll as f64 * 0.002)
+                        }
+                    }
+                }
+            } else if scroll_y.abs() > 0.0 {
+                self.plotter.view_mut().zoom_by_at_ndc(
+                    (scroll_y as f64 * 0.002).exp(),
+                    focus_ndc,
+                    aspect,
+                );
+            } else if pinch_zoom > 0.0 && (pinch_zoom - 1.0).abs() > 1e-5 {
+                self.plotter
+                    .view_mut()
+                    .zoom_by_at_ndc(pinch_zoom as f64, focus_ndc, aspect);
+            }
+        }
+
+        // 每帧全量解算已提前到 `ui()` 开头；但拖动 / 编辑会在本帧内清空解算缓存
+        // （`set_args` 使缓存失效），故绘制前必须再解算一次，否则拖动帧会整屏消失。
+        let dark = ui.visuals().dark_mode;
+        // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题家族与亮暗
+        self.plotter.set_colors(self.runtime.theme.canvas_colors());
+        let t = self.runtime.time_sec;
+        let view = self.actions.view_state();
+        let monkey = self.session.doc.active_monkey_mut();
+        #[cfg(target_os = "android")]
+        let solve_start = Instant::now();
+        self.plotter.update(t, |p| {
+            monkey.solve();
+            monkey.draw_into(p, dark, &view);
+        });
+        #[cfg(target_os = "android")]
+        {
+            self.runtime.perf.solve_ms += solve_start.elapsed().as_secs_f64() * 1e3;
+        }
+
+        // 黑底 + wgpu 绘制回调 + 坐标文字 + 细框线
+        let colors = self.plotter.colors;
+        let painter = ui.painter_at(canvas_rect);
+        painter.rect_filled(
+            canvas_rect,
+            0.0,
+            egui::Color32::from_rgb(
+                (colors.background[0].clamp(0.0, 1.0) * 255.0).round() as u8,
+                (colors.background[1].clamp(0.0, 1.0) * 255.0).round() as u8,
+                (colors.background[2].clamp(0.0, 1.0) * 255.0).round() as u8,
+            ),
+        );
+
+        let draw_data = self.plotter.prepare_draw_data(viewport_px, ppp);
+        self.plotter
+            .prepare_labels_into(viewport_px, ppp, &mut self.ui.canvas_labels);
+        // 对象名标签（本轮仅点），与刻度标签合并绘制
+        self.session.doc.active_monkey().collect_labels(
+            &self.plotter,
+            viewport_px,
+            dark,
+            &view,
+            &mut self.ui.canvas_labels,
+        );
+
+        painter.add(egui_wgpu::Callback::new_paint_callback(
+            canvas_rect,
+            CanvasCallback { data: draw_data },
+        ));
+
+        draw_canvas_labels(&painter, canvas_rect, &self.ui.canvas_labels);
+
+        // 构造等待点时：鼠标位置的预览虚影（吸附对象 / 网格的视觉反馈）。
+        self.draw_point_preview(
+            ui,
+            canvas_rect,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            pointer_blocked,
+        );
+
+        if !is_portrait {
+            painter.rect_stroke(
+                canvas_rect,
+                0.0,
+                Stroke::new(1.0, egui::Color32::from_gray(colors.border_gray)),
+                egui::StrokeKind::Inside,
+            );
+
+            // 桌面待定条：画布右上角浮动卡片。
+            if self.actions.is_busy() {
+                let ctx = ui.ctx().clone();
+                egui::Area::new(egui::Id::unique("desktop_pending_bar"))
+                    .order(egui::Order::Foreground)
+                    .fixed_pos(canvas_rect.right_top() + vec2(-12.0, 12.0))
+                    .pivot(egui::Align2::RIGHT_TOP)
+                    .show(&ctx, |ui| {
+                        let cancel =
+                            crate::gmk3_app::actions::render::pending_frame(ui).show(ui, |ui| {
+                                crate::gmk3_app::actions::render::pending_bar(
+                                    ui,
+                                    &mut self.actions,
+                                    self.session.doc.active_monkey_mut(),
+                                    self.runtime.lang,
+                                )
+                            });
+                        if cancel.inner {
+                            self.cancel_construction();
+                        } else {
+                            self.finish_construction_if_done();
+                        }
+                    });
+            }
+        }
+    }
+
+    /// 构造中处理一次画布点击。
+    pub(crate) fn handle_construction_click(
+        &mut self,
+        ndc: [f64; 2],
+        viewport_pt: [f32; 2],
+        viewport_px: [f32; 2],
+    ) {
+        let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
+        let _ = crate::gmk3_app::actions::point::handle_click(
+            &mut self.actions,
+            self.session.doc.active_monkey_mut(),
+            &self.plotter,
+            ndc,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            self.runtime.snap_to_grid,
+        );
+        self.finish_construction_if_done();
+    }
+
+    // ------------------------------------------------------------------
+    // 竖屏专属：下方窄条选择栏 + 向上展开的动画覆盖面板
+    // ------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod tests {
+
+    #[test]
+    fn dot_projects_to_canvas_center() {
+        let plotter = crate::canvas::plotter::Plotter::new();
+        let rect = eframe::egui::Rect::from_min_size(
+            eframe::egui::pos2(0.0, 0.0),
+            eframe::egui::vec2(800.0, 600.0),
+        );
+        let dot = crate::pakoo_forest::geo::Dot::from_affine_f64(0.0, 0.0);
+        let pos = super::dot_to_canvas_pos(&plotter, rect, 4.0 / 3.0, &dot).expect("原点可投影");
+        assert!((pos - rect.center()).length() < 1e-3);
+    }
+}

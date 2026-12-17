@@ -1,6 +1,6 @@
 // src/main.rs
 use eframe::AppCreator;
-use gmk3::app::Gmk3App;
+use gmk3::gmk3_app::app::Gmk3App;
 use gmk3::document::Document;
 
 /// 启动一个空文档（`main` 几何图表 + 默认平面视图）。

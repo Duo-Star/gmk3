@@ -94,7 +94,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 
 ```bash
 date
-stat -c '%y %n' src/app.rs target/debug/gmk3-web
+stat -c '%y %n' src/gmk3_app/app/mod.rs target/debug/gmk3-web
 ```
 
 处理：

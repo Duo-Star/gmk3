@@ -116,7 +116,7 @@
 
 | 想知道… | 看 |
 |---|---|
-| 应用入口 / 面板 / 快捷键 | `src/app.rs` |
+| 应用入口 / 面板 / 快捷键 | `src/gmk3_app/app/`（`mod.rs` + `gui/` + `shortcuts.rs`） |
 | 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
 | 操作栏 / 布局 / 待定条 | `src/gmk3_app/actions/` |
 | 组件 / 菜单 | `src/gmk3_app/components/` |

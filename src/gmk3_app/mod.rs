@@ -27,3 +27,6 @@ pub mod actions;
 pub mod widgets;
 
 //
+
+// egui 应用壳与界面实现
+pub mod app;

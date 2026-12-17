@@ -65,14 +65,14 @@
 | 加新几何方法 | `src/monkey/method.rs`（+ 别名/解释 + 布局） |
 | 改 DSL 语法/诊断 | `src/monkey/gmk.rs`、`i18n.rs` |
 | 改注释 IR / 解析 / 导出 | `doc/comments.md`、`src/monkey/mod.rs`、`src/monkey/gmk.rs` |
-| 改注释显示/编辑/右键菜单 | `src/app.rs`、`gmk3_app/components/comment.rs` |
-| 改多视图/多几何/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/app.rs` |
+| 改注释显示/编辑/右键菜单 | `src/gmk3_app/app/gui/object_list.rs`、`src/gmk3_app/app/gui/widgets.rs`、`gmk3_app/components/comment.rs` |
+| 改多视图/多几何/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/gmk3_app/app/{document,gui/view_tabs,gui/chart_bar}.rs` |
 | 改 DSL 分区/文件头/诊断 | `src/monkey/gmk.rs`、`src/document.rs`、`src/i18n.rs` |
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
 | 改组件/菜单 | `gmk3_app/components/` |
-| 改快捷键/面板/对话框 | `src/app.rs` |
+| 改快捷键/面板/对话框 | `src/gmk3_app/app/shortcuts.rs`、`src/gmk3_app/app/gui/` |
 | 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
 | 加文案 | `src/i18n.rs` |
 | 改 Android | `src/android.rs`、`android/` |
@@ -109,15 +109,16 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 
 ## 关键入口
 
-- `src/app.rs`：`Gmk3App::ui`（面板组合）、`handle_shortcuts`、
-  `draw_examples_picker`、`draw_top_bar`。
+- `src/gmk3_app/app/mod.rs`：`Gmk3App::ui`（面板组合）；
+  `gui/`：面板与弹窗；`session.rs` / `history.rs`：无 egui 的会话与历史；
+  `shortcuts.rs`：快捷键。
 - `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`。
 - `src/gmk3_app/actions/mod.rs`：`ActionManager::arm` / `pick_object` /
   `apply_point` / `cancel` / `commit_numbers`。
 - `src/gmk3_app/actions/point.rs`：`resolve` / `handle_click`。
 - `src/gmk3_app/actions/layout.rs`：手排布局表。
-- `src/app.rs::draw_object_list`：注释显示 / 就地编辑 / 右键菜单；
-  `draw_construction_details`：构造详情占位弹窗。
+- `src/gmk3_app/app/gui/object_list.rs`：注释显示 / 就地编辑 / 右键菜单；
+  `src/gmk3_app/app/gui/dialogs/details.rs`：构造详情占位弹窗。
 - `src/canvas/camera.rs`：`rotate_by_ndc`（改 `proj_matrix`）、视角预设。
 
 ## 下一步候选

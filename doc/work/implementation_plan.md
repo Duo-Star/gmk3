@@ -83,11 +83,11 @@
 
 ---
 
-### 4. UI 重组、标签页与空状态（`src/gmk3_app/` & `src/app.rs` & `src/i18n.rs`）
+### 4. UI 重组、标签页与空状态（`src/gmk3_app/app/` & `src/i18n.rs`）
 
 - **顶栏**（[top_menu.rs](file:///home/duo/data_disk/Project/Rust/gmk3/src/gmk3_app/components/top_menu.rs)）：增加「设置」菜单，承载 4 套主题与中/英文切换。
 - **移动端**（[widgets.rs](file:///home/duo/data_disk/Project/Rust/gmk3/src/gmk3_app/widgets.rs)）：`MobileTab::Docs` → `MobileTab::Pages`（「页面」/「Pages」），更新页面图标；在「页面」sheet 中提供视图列表、切换、新建下拉（平面 / 压缩）、长按/更多菜单（克隆、重命名、关闭）。
-- **桌面端**（[app.rs](file:///home/duo/data_disk/Project/Rust/gmk3/src/app.rs)）：
+- **桌面端**（[app/mod.rs](file:///home/duo/data_disk/Project/Rust/gmk3/src/gmk3_app/app/mod.rs)）：
   - 移除最右侧 `docs_panel`；
   - 在 `CentralPanel` 顶部（操作栏之下、画布之上）绘制标签页切换条：标签切换、× 关闭、右键菜单（克隆标签页 / 重命名）、最右侧 `+` 下拉菜单选择新建「平面视图」或「压缩视图」；
   - 支持内联或弹窗重命名标签页。

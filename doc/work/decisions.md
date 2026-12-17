@@ -195,3 +195,17 @@
   后续如需可改按图表/对象增量或设置上限。历史不跨会话恢复。
 - **补充**：多步构造从 armed 到提交是一个 `ConstructionHistory` 原子事务；
   自动生成的辅助点与最终输出同属一步，取消则丢弃事务并回滚辅助点。
+
+## D24. 应用壳拆分：`gmk3_app::app` 与无 egui 的 `DocumentSession`
+
+- **决策**：不再保留单体 `src/app.rs`；入口迁到 `src/gmk3_app/app/mod.rs`，
+  按职责拆为 `state` / `history` / `session` / `document` / `code_page` / `editing` /
+  `shortcuts` 与 `gui/*`（面板、画布、弹窗、移动端）。`Gmk3App` 持有
+  `session: DocumentSession`（doc + history + construction_history），
+  历史与会话层不依赖 egui/wgpu；`gui/*` 才是当前 egui 前端。
+- **理由**：避免 5400 行单体继续膨胀；为未来 SVG/PNG 单帧导出或 TUI 前端保留
+  可复用边界——它们消费 `Document`、`DocumentSession`、`Monkey::solve` 与
+  `ViewProjection`，而不必经过 egui 面板或 `Plotter`。本轮不提前抽象渲染器 trait。
+- **代价**：跨模块方法需要 `pub(crate)` 可见性；`Gmk3App` 字段已收拢为
+  `plotter / session / actions / ui / runtime`，GUI 文件仍通过 `impl Gmk3App`
+  访问这些状态，但不直接接触会话内部事务实现。

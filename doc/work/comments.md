@@ -134,7 +134,7 @@ tail_note
 
 ### 对象列表
 
-`src/app.rs::draw_object_list` 按组渲染：
+`src/gmk3_app/app/gui/object_list.rs::draw_object_list` 按组渲染：
 
 - `above`：构造行之前，独立一行，占满对象列表宽度；与构造行之间用横虚线分隔。
 - 构造行：保持原有 telescope / 方法名 / 实参布局。

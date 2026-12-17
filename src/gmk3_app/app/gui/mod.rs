@@ -1,0 +1,12 @@
+pub(crate) mod act_bar;
+pub(crate) mod canvas;
+pub(crate) mod chart_bar;
+pub(crate) mod code;
+pub(crate) mod dialogs;
+pub(crate) mod mobile;
+pub(crate) mod object_list;
+pub(crate) mod overview;
+pub(crate) mod properties;
+pub(crate) mod top_bar;
+pub(crate) mod view_tabs;
+pub(crate) mod widgets;

@@ -19,8 +19,7 @@
 ```
 src/
 ├── main.rs                 桌面 / wasm 入口；启动示例
-├── lib.rs                  库入口；导出 app/canvas/monkey/pakoo_forest/i18n/lang
-├── app.rs                  Gmk3App：面板组合、快捷键、对话框、操作栏接线、标签页、文档历史
+├── lib.rs                  库入口；导出 gmk3_app/canvas/document/monkey/pakoo_forest/i18n/lang
 ├── document.rs             Document/Geometry：多几何图表 + 标题/副标题/注解 + 每图表视图
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
@@ -44,6 +43,17 @@ src/
 │   └── view.rs             KindMask、ViewState、Emphasis（纯表现态）
 │
 ├── gmk3_app/
+│   ├── app/                egui 应用壳与界面实现
+│   │   ├── mod.rs          Gmk3App、new、eframe::App::ui、顶层组合
+│   │   ├── state.rs        UI 临时状态（对话框/拖拽/编辑缓冲/移动端）
+│   │   ├── session.rs      DocumentSession：文档、撤销重做、构造事务（无 egui）
+│   │   ├── history.rs      DocumentHistory / ConstructionHistory
+│   │   ├── document.rs     图表/视图切换与增删、新建/导入/导出、菜单路由
+│   │   ├── code_page.rs    代码页文本同步、应用、诊断状态
+│   │   ├── editing.rs      编辑事务、注释/样式/删除、构造点击
+│   │   ├── shortcuts.rs    键盘快捷键与删除状态机
+│   │   └── gui/            egui 表现层：top/view/chart/act/properties/object_list/
+│   │                       overview/code/mobile/canvas/widgets + dialogs/
 │   ├── theme.rs            Theme 四主题、canvas_colors、apply
 │   ├── gruvbox.rs          Gruvbox 明暗 Visuals
 │   ├── fonts.rs            内嵌 Jost
@@ -64,10 +74,25 @@ src/
 依赖方向（简化）：
 
 ```
-app ──> gmk3_app ──> canvas ──> monkey ──> pakoo_forest
- │           │                     │
- └───────────┴──> i18n / lang <────┘
+main / android ──> gmk3_app::app（egui 应用壳）
+                      ├── gui/* ──> canvas（投影/Plotter/wgpu 绘制）
+                      └── document / editing / code_page
+                              └── session / history ──> document ──> monkey ──> pakoo_forest
+                                      └── 未来 SVG/PNG/TUI 前端可复用（不依赖 egui）
+i18n / lang 被各层按需引用（几何内核不依赖 i18n）
 ```
+
+**应用模块边界**：
+
+- `Gmk3App` 只保留 `plotter` / `session` / `actions` / `ui` / `runtime` 五个顶层字段：
+  - `session`（`DocumentSession`）持有 `doc` / `history` / `construction_history`，
+    不依赖 `eframe` / `egui` / `wgpu`；`history.rs` 同样纯 Rust；
+  - `ui`（`UiState`）收拢对话框、拖拽、编辑缓冲、移动端等临时界面状态；
+  - `runtime`（`RuntimeState`）收拢时间、主题、语言、平台运行配置；
+- 所有 `eframe` / `egui` / wgpu 回调局限在 `app/mod.rs` 与 `app/gui/*`；
+- 未来增加 SVG/PNG 单帧导出或 TUI 前端时，复用 `DocumentSession`、
+  `Document`、`Monkey::solve` 与 `ViewProjection`，不要复用 egui 面板/`Plotter`；
+- 本轮不引入多渲染器 trait；先稳定会话与 GUI 的边界。
 
 - `lang` 是叶子（只有语言枚举与系统检测）；
 - `i18n` 依赖 `monkey`/`canvas` 的类型做词表/诊断渲染；
@@ -212,7 +237,8 @@ Monkey::pick / pick_filtered
 | 类型 | 位置 | 作用 |
 |---|---|---|
 | `Document` | `document.rs` | 标题/副标题/注解 + `Vec<Geometry>` + 当前图表下标；唯一事实源 |
-| `DocumentHistory` | `app.rs` | 仅内存撤销/重做栈、显式手势合并与目标图表元数据 |
+| `DocumentHistory` | `gmk3_app/app/history.rs` | 仅内存撤销/重做栈、显式手势合并与目标图表元数据 |
+| `DocumentSession` | `gmk3_app/app/session.rs` | 文档 + 撤销重做 + 构造事务，无 egui 依赖 |
 | `Geometry` | `document.rs` | 一个具名几何图表：`name` + 独立 `Monkey` + 独立 `ViewSet` |
 | `ViewData` | `canvas/projection.rs` | 一个视图实例：相机/显示状态（不再含 `geometry`） |
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
@@ -270,14 +296,14 @@ Monkey::pick / pick_filtered
 | 新几何方法 | `monkey/method.rs` 追加 `MethodDef` + `eval` | 中英别名/解释、签名测试、布局覆盖测试 |
 | 新操作栏按钮/分组/顺序 | `gmk3_app/actions/layout.rs` | 跑 `layouts_are_valid` / `every_method_is_reachable` |
 | 新对象类型 | `GeoKind`/`GeoObject`、`pakoo_forest`、`solve`、telescope 图标 | 类型码、KindMask 位、名称/解释、测试 |
-| 新视图类型 | `canvas/projection.rs`、`document.rs`、`app.rs` | 序列化、标签栏、拾取/标签、投影测试 |
+| 新视图类型 | `canvas/projection.rs`、`document.rs`、`gmk3_app/app/gui/view_tabs.rs` 等 | 序列化、标签栏、拾取/标签、投影测试 |
 | 新主题 | `gmk3_app/theme.rs` + `gruvbox.rs`/`CanvasColors` | 几何色板不动；入口在顶栏设置 |
 | 新组件 | `gmk3_app/components/` | 主题色走 palette；无图片资源 |
 | 新文案 | `i18n.rs` 的 `texts!` 表 | 中英都要；EN 不得含汉字 |
 | 新语言 | `lang.rs` + `Text::text` 分支 | 文案表是全量穷尽匹配 |
 | 新示例 | 往 `examples/` 丢 `.gmk3` | 重新编译即自动进菜单；必须能解析 |
-| 改注释设计 | `doc/comments.md`、`monkey/mod.rs`、`monkey/gmk.rs`、`app.rs` | 保持组首 trivia，不新增注释锚点 |
-| 新增可编辑入口 | `app.rs` 中修改前快照并调用 `record_document_edit*` | 明确图表聚焦目标；连续手势用显式 merge_key |
+| 改注释设计 | `doc/comments.md`、`monkey/mod.rs`、`monkey/gmk.rs`、`gmk3_app/app/gui/object_list.rs` | 保持组首 trivia，不新增注释锚点 |
+| 新增可编辑入口 | `gmk3_app/app/{editing,document}.rs` 中修改前快照并调用 `record_document_edit*` / `DocumentSession::record_*` | 明确图表聚焦目标；连续手势用显式 merge_key |
 
 ## 8. 测试地图
 
@@ -289,7 +315,7 @@ Monkey::pick / pick_filtered
 - `canvas/plotter.rs`：网格步长；
 - `gmk3_app/actions/`：状态机、点获取、布局合法性、覆盖、数值槽、渲染 smoke；
 - `gmk3_app/components/`：组件 headless smoke（含注释块/编辑器）；
-- `app.rs`：对话框渲染、删除快捷键状态机、示例解析；
+- `gmk3_app/app/`：历史/构造事务、对话框渲染、快捷键状态机、示例解析、画布坐标 smoke；
 - `i18n.rs`：文案完整性、英文无汉字、诊断双语；
 - `pakoo_forest/*`：几何内核与分类、度量。
 

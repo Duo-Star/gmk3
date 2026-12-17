@@ -8,7 +8,7 @@
 #![cfg(target_os = "android")]
 
 use android_activity::AndroidApp;
-use crate::app::Gmk3App;
+use crate::gmk3_app::app::Gmk3App;
 use crate::document::Document;
 use crate::lang::Lang;
 use eframe::egui;
