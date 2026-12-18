@@ -621,8 +621,8 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KD), PLit],
         alias_zh: "圆·圆心+半径",
         alias_en: "Circle by center & radius",
-        explain_zh: "[out 0] 是以 [in 0] 为圆心的圆",
-        explain_en: "[out 0] is the circle centered at [in 0]",
+        explain_zh: "[out 0] 是以 [in 0] 为圆心、半径为 [in 1] 的圆",
+        explain_en: "[out 0] is the circle centered at [in 0] with radius [in 1]",
         eval: |args| {
             one(GeoObject::Conic(Conic::circle_from_center_r_f64(
                 dot(args, 0),
@@ -778,8 +778,8 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KD), PRef(KD), PRef(KD)],
         alias_zh: "双曲线·中心+共轭定点",
         alias_en: "Hyperbola by center & conjugate points",
-        explain_zh: "[out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭直径端点的双曲线",
-        explain_en: "[out 0] is the hyperbola determined by center [in 0] and conjugate diameter endpoints [in 1] and [in 2]",
+        explain_zh: "[out 0] 是以 [in 0] 为中心、过 [in 1]、以 [in 2] 为共轭半直径端点的双曲线（[in 2] 落在共轭双曲线上）",
+        explain_en: "[out 0] is the hyperbola centered at [in 0], through [in 1], with [in 2] the endpoint of a conjugate semi-diameter (so [in 2] lies on the conjugate hyperbola)",
         eval: |args| {
             one(GeoObject::Conic(
                 Conic::conic_from_center_conjugate_hyperbola(
@@ -796,8 +796,8 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KD), PRef(KL), PLit],
         alias_zh: "圆锥曲线·焦点+准线+离心率",
         alias_en: "Conic by focus, directrix & eccentricity",
-        explain_zh: "[out 0] 是以 [in 0] 为焦点、[in 1] 为准线的圆锥曲线",
-        explain_en: "[out 0] is the conic with focus [in 0] and directrix [in 1]",
+        explain_zh: "[out 0] 是以 [in 0] 为焦点、[in 1] 为准线、[in 2] 为离心率的圆锥曲线",
+        explain_en: "[out 0] is the conic with focus [in 0], directrix [in 1] and eccentricity [in 2]",
         eval: |args| {
             one(GeoObject::Conic(Conic::conic_from_focus_directrix_ecc_f64(
                 dot(args, 0),

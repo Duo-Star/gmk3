@@ -98,7 +98,10 @@ gmk3 在线版支持被允许来源的父页面嵌入，通过 `window.postMessa
   - `{ type: "gmk3:error", requestId?, message?, diagnostics? }`，
     `diagnostics` 为 `[{line, col, message}]`；
 - 允许父页面来源：`https://geomky.cloud`、`https://www.geomky.cloud`、
-  `https://duo-star.github.io`，以及 `http(s)://localhost[:port]`、`127.0.0.1`、`[::1]` 本地开发地址；
+  `https://duo-star.github.io`，以及本地开发地址：`localhost` / `127.0.0.1` /
+  `[::1]` / `0.0.0.0`（含任意端口与 `.localhost` / `.local` / 单标签主机名）、
+  私有局域网 IPv4（`10.*`、`172.16–31.*`、`192.168.*`），以及 `file://`
+  页面或 sandboxed iframe 的 opaque origin `"null"`；
 - 子页只接受 `event.source === window.parent` 的消息；
 - 顶层普通网页不安装 message 监听、不发送握手；每帧仅一次关闭状态的原子布尔检查，
   不影响普通访问与发布版首屏/交互性能；
@@ -110,6 +113,10 @@ gmk3 在线版支持被允许来源的父页面嵌入，通过 `window.postMessa
 `wiki-src/entries/*.html` 可用 `<gmk3-embed geometry="..." view="..." display="canvas|overview" height="480" title="...">DSL</gmk3-embed>`，
 `scripts/build_wiki.py` 展开为 `<template>` + iframe + 错误占位，并加载本地
 `assets/gmk3-embed.js` 完成握手、postMessage 与错误显示；详见其 `wiki-src/README.md`。
+GMK3 的构造方法条目由该仓库的 `scripts/gen_method_wiki.py` 从
+`scripts/wiki_methods/` 生成（131 个独立语义 + 总览页；含数学原理、DSL、
+iframe 交互图与 Rust 源码片段），`scripts/validate_wiki_dsl.py` 做嵌入 DSL
+的静态语法/类型校验；构建时可用 `GMK3_EMBED_URL` 指向本地 GMK3 联调。
 
 ## 4. 代码约定
 

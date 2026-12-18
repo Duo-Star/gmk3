@@ -41,7 +41,7 @@ pub(crate) struct DragState {
 
 /// 通过 iframe postMessage 加载 DSL 后显示哪个页面。
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum EmbedDisplay {
     Canvas,
     Overview,

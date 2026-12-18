@@ -61,6 +61,7 @@ pub(crate) fn install_listener(ctx: &egui::Context) {
         closure.as_ref().unchecked_ref(),
     );
     closure.forget();
+    log::debug!("gmk3 embed: message listener installed");
     send_ready("*");
 }
 
@@ -71,6 +72,7 @@ pub(crate) fn is_enabled() -> bool {
 fn handle_message(event: &MessageEvent, ctx: &egui::Context) {
     let origin = event.origin();
     if !origin_allowed(&origin) {
+        log::warn!("gmk3 embed: ignored message from disallowed origin {origin:?}");
         return;
     }
     let Some(parent) = parent_window() else {
@@ -82,6 +84,7 @@ fn handle_message(event: &MessageEvent, ctx: &egui::Context) {
     };
     let source_js: JsValue = source.into();
     if !js_sys::Object::is(&source_js, &parent_js) {
+        log::warn!("gmk3 embed: ignored message not sent by window.parent");
         return;
     }
     let data = event.data();
@@ -175,6 +178,9 @@ fn handle_message(event: &MessageEvent, ctx: &egui::Context) {
                     return;
                 }
             };
+            log::debug!(
+                "gmk3 embed: queued load-dsl request (display={display:?}, geometry={geometry:?}, view={view:?})"
+            );
             push(Incoming {
                 origin,
                 kind: IncomingKind::LoadDsl {
@@ -299,9 +305,44 @@ fn origin_allowed(origin: &str) -> bool {
     ) {
         return true;
     }
-    ["http://localhost", "http://127.0.0.1", "http://[::1]", "https://localhost", "https://127.0.0.1"]
-        .iter()
-        .any(|base| origin == *base || origin.starts_with(&format!("{base}:")))
+    // 本地调试：
+    // - `file://` 页面或 sandboxed iframe 的 opaque origin 是字符串 "null"；
+    // - localhost / loopback / 0.0.0.0 与私有局域网 IPv4 的 http(s) 开发服务器
+    //   （含任意端口）。
+    if origin == "null" {
+        return true;
+    }
+    let Some((scheme, rest)) = origin.split_once("://") else {
+        return false;
+    };
+    if !matches!(scheme, "http" | "https") {
+        return false;
+    }
+    let authority = rest.split('/').next().unwrap_or("");
+    let host = if let Some(v6) = authority.strip_prefix('[') {
+        v6.split(']').next().unwrap_or("")
+    } else {
+        authority.split(':').next().unwrap_or("")
+    };
+    if matches!(host, "localhost" | "127.0.0.1" | "::1" | "0.0.0.0")
+        || host.ends_with(".localhost")
+        || host.ends_with(".local")
+        || (!host.is_empty() && !host.contains('.') && !host.contains(':'))
+    {
+        // loopback、单标签主机名（如局域网机器名）与 mDNS .local
+        return true;
+    }
+    let octets: Vec<u8> = host
+        .split('.')
+        .map(|part| part.parse::<u8>())
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap_or_default();
+    if octets.len() == 4 {
+        return matches!(octets[0], 10 | 127)
+            || (octets[0] == 192 && octets[1] == 168)
+            || (octets[0] == 172 && (16..=31).contains(&octets[1]));
+    }
+    false
 }
 
 impl Gmk3App {
