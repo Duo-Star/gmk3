@@ -1419,31 +1419,74 @@ mod tests {
         assert!(text.contains("l_par_d_l") && text.contains("l_perp_d_l"));
     }
 
+    fn replace_in_geometry(src: &str, name: &str, old: &str, new: &str) -> String {
+        let header = format!("[geometry {name}]\n");
+        let start = src.find(&header).expect("几何小节存在") + header.len();
+        let end = src[start..]
+            .find("\n[geometry ")
+            .map(|i| start + i)
+            .unwrap_or(src.len());
+        let mut out = src.to_owned();
+        let idx = out[start..end].find(old).expect("小节内找到输入行") + start;
+        out.replace_range(idx..idx + old.len(), new);
+        out
+    }
+
+    fn out_x(src: &str, geometry: &str) -> f64 {
+        let mut doc = crate::document::Document::from_dsl(src).expect("计算器示例解析成功");
+        let g = doc.geometry_mut(geometry).expect("几何小节存在");
+        g.monkey.solve();
+        let out = g.monkey.value_of(g.monkey.id_of("out").unwrap()).unwrap();
+        let GeoObject::Dot(d) = out else {
+            panic!("{geometry} 的 out 应为点：{out:?}");
+        };
+        let (x, y) = d.to_affine_f64().expect("out 应为有限点");
+        assert!(y.abs() < 1e-7, "{geometry} 的输出应在数轴上，实际 y={y}");
+        x
+    }
+
     #[test]
-    fn example_nand_gate_truth_table() {
-        let src = include_str!("../../examples/nand_gate.gmk3");
+    fn example_calculate_initial_outputs() {
+        let src = include_str!("../../examples/calculate.gmk3");
+        for (name, expect) in [
+            ("与非", 0.7),
+            ("加法", 1.1),
+            ("取负", -0.6),
+            ("减法", 0.1),
+            ("乘法", 0.3),
+            ("倒数", 2.0),
+            ("除法", 1.2),
+        ] {
+            let x = out_x(src, name);
+            assert!(
+                (x - expect).abs() < 1e-7,
+                "{name} 初始输出应为 {expect}，实际 {x}"
+            );
+        }
+    }
+
+    #[test]
+    fn example_calculate_nand_truth_table() {
+        let src = include_str!("../../examples/calculate.gmk3");
         for a in [0.0, 1.0] {
             for b in [0.0, 1.0] {
-                let text = src
-                    .replace(
-                        "a : d_onl_l_f lx 0.6 # sky",
-                        &format!("a : d_onl_l_f lx {a} # sky"),
-                    )
-                    .replace(
-                        "b : d_onl_l_f lx 0.5 # sun",
-                        &format!("b : d_onl_l_f lx {b} # sun"),
-                    );
-                let mut m = Monkey::from_dsl(&text).expect("与非门示例解析成功");
-                m.solve();
-                let out = m.value_of(m.id_of("out").unwrap()).unwrap();
-                let GeoObject::Dot(d) = out else {
-                    panic!("out 应为点：{out:?}");
-                };
-                let (x, y) = d.to_affine_f64().expect("out 应为有限点");
+                let text = replace_in_geometry(
+                    src,
+                    "与非",
+                    "a : d_onl_l_f lx 0.6 # sky",
+                    &format!("a : d_onl_l_f lx {a} # sky"),
+                );
+                let text = replace_in_geometry(
+                    &text,
+                    "与非",
+                    "b : d_onl_l_f lx 0.5 # sun",
+                    &format!("b : d_onl_l_f lx {b} # sun"),
+                );
+                let x = out_x(&text, "与非");
                 let expect = 1.0 - a * b;
                 assert!(
-                    (x - expect).abs() < 1e-7 && y.abs() < 1e-7,
-                    "NAND({a},{b}) 应为 {expect}，实际 ({x}, {y})"
+                    (x - expect).abs() < 1e-7,
+                    "NAND({a},{b}) 应为 {expect}，实际 {x}"
                 );
             }
         }
