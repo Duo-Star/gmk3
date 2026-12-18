@@ -1,5 +1,6 @@
 // gmk3 0.0.5
-// 投掷代数计算器：与非，加法，取负，减法，乘法，倒数，除法
+// 投掷代数计算器
+// 与非，加法，取负，减法，乘法，倒数，除法
 
 [geometry 与非]
 // 基准数轴：o=0，e=1
@@ -12,8 +13,8 @@ ix : d_inf_l lx # hidden
 iy : d_inf_l ly # hidden
 linf : l_join_d_d ix iy # hidden
 // 输入（初始 0.6、0.5，输出 0.7）
-a : d_onl_l_f lx 0.6033543526812899 # sky
-b : d_onl_l_f lx 0.43151057227278944 # sun
+a : d_onl_l_f lx 0.6 # sky
+b : d_onl_l_f lx 0.5 # sun
 // 把 b 从 x 轴射影到 y 轴，得到 B_y = (0, b)
 u : d_xy_f_f -2 1 # hidden fixed
 v : d_xy_f_f 2 -1 # hidden fixed
@@ -52,7 +53,7 @@ wn3 : l_join_d_d w n3 # hidden
 out : d_meet_l_l wn3 lx # red
 
 [views 与非]
-view mode=projective center=0.6232476842780804,0.011983340457174597 half_height=0.783104972629711 proj=1,0,0,0,1,0,0,0,1 grid=major axes=1 ticks=1 horizon=0
+view mode=projective center=0.4101887377521436,0.02256071219765967 half_height=0.783104972629711 proj=1,0,0,0,1,0,0,0,1 grid=major axes=1 ticks=1 horizon=0
 
 [geometry 加法]
 // 基准数轴：o=0，e=1
@@ -63,7 +64,7 @@ lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
 // 输入（初始 0.6、0.5，输出 1.1）
-a : d_onl_l_f lx 0.571958376612952 # sky
+a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 射影加法器：out = a + b
 w : d_xy_f_f 2 1 # hidden fixed
@@ -86,7 +87,7 @@ ey : d_xy_f_f 0 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ix : d_inf_l lx # hidden
 // 输入（初始 0.6，输出 -0.6）
-a : d_onl_l_f lx 0.3937367202025551 # sky
+a : d_onl_l_f lx 0.6 # sky
 // 调和共轭求负：out = -a
 q : d_xy_f_f 0 2 # hidden fixed
 h : l_join_d_d ey ix # hidden
@@ -110,7 +111,7 @@ lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
 // 输入（初始 0.6、0.5，输出 0.1）
-a : d_onl_l_f lx 0.6961023414928232 # sky
+a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 先取负：negb = -b
 q : d_xy_f_f 0 2 # hidden fixed
@@ -147,7 +148,7 @@ iy : d_inf_l ly # hidden
 linf : l_join_d_d ix iy # hidden
 // 输入（初始 0.6、0.5，输出 0.3）
 a : d_onl_l_f lx 0.6 # sky
-b : d_onl_l_f lx 0.45883504852820367 # sun
+b : d_onl_l_f lx 0.5 # sun
 // 把 b 从 x 轴射影到 y 轴，得到 B_y = (0, b)
 u : d_xy_f_f -2 1 # hidden fixed
 v : d_xy_f_f 2 -1 # hidden fixed
@@ -176,7 +177,7 @@ o : d_xy_f_f 0 0 # label_hidden fixed
 e : d_xy_f_f 1 0 # label_hidden fixed
 lx : l_join_d_d o e # hidden
 // 输入（初始 0.5，输出 2）
-a : d_onl_l_f lx 0.656646887572988 # sky
+a : d_onl_l_f lx 0.5 # sky
 // 射影变换 x ↦ 1/x（a=0 时落到无穷远点 ix）
 p : d_xy_f_f 1 1 # hidden fixed
 u : d_xy_f_f -1 -3 # hidden fixed
@@ -201,7 +202,7 @@ ix : d_inf_l lx # hidden
 iy : d_inf_l ly # hidden
 linf : l_join_d_d ix iy # hidden
 // 输入（初始 0.6、0.5，输出 1.2）
-a : d_onl_l_f lx 0.6619297854021674 # sky
+a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 先取倒数：invb = 1/b
 p : d_xy_f_f 1 1 # hidden fixed

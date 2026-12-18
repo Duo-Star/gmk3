@@ -298,7 +298,11 @@ fn ellipse_icon_params(c: &Conic) -> Option<([f32; 2], f64)> {
         return None;
     }
     let u = icon_unit(v[0], v[1])?;
-    Some((u, real_eccentricity(c)?))
+    let e = real_eccentricity(c)?;
+    if !(0.0..1.0).contains(&e) {
+        return None;
+    }
+    Some((u, e))
 }
 
 /// 双曲线图标参数：真实横轴方向（图标空间）+ 真实离心率。
@@ -497,9 +501,12 @@ fn conic_plan(c: &Conic) -> IconPlan {
             }],
             faded: false,
         },
-        ConicClass::RealEllipse | ConicClass::CriticalEllipse => {
-            ellipse_plan(c).unwrap_or_else(faded_placeholder)
-        }
+        // 极扁椭圆在 1e-12 分类容差下可能被归入 ImaginaryEllipse/CriticalEllipse
+        // （归一化后的 Schur 补符号被抵消误差翻转）；图标层再用真实离心率与实顶点兜底，
+        // 只有确实能取到实顶点且 0 <= e < 1 才按椭圆画，否则仍走淡化占位。
+        ConicClass::RealEllipse
+        | ConicClass::CriticalEllipse
+        | ConicClass::ImaginaryEllipse => ellipse_plan(c).unwrap_or_else(faded_placeholder),
         ConicClass::RealHyperbola | ConicClass::EquilateralHyperbola => {
             hyperbola_plan(c).unwrap_or_else(faded_placeholder)
         }
