@@ -5,20 +5,34 @@
 ## 1. 目标
 
 - 普通 push 不构建、不发布发行版，只做快速检查。
-- 正式发布由日期版本 tag 驱动，一次发布同时产出 Android、Linux、Windows。
-- 网页版与桌面/Android 正式版同步更新。
+- 正式发布由提交信息里的 `[release]` 标记驱动（在编辑器 GUI 里正常提交即可），
+  一次发布同时产出 Android、Linux、Windows 并更新网页版。
+- 同时保留 tag 推送和手动 `workflow_dispatch` 作为兜底。
 - 每次发布资产固定对应一个 tag，可追溯、可重下，不再删除重建滚动 `latest`。
 
 ## 2. 触发矩阵
 
-| 事件 | 运行的工作流 | 产物 |
+| 事件 | `release.yml` 行为 | 产物 |
 |---|---|---|
-| push 到 `master` | `ci.yml` | 只跑 `cargo check` |
-| push tag `v*`（如 `v2026.12.18`） | `release.yml`、`deploy.yml` | GitHub Release（Android/Linux/Windows）+ Vercel 网页 |
-| 手动 `workflow_dispatch` | 对应工作流 | 发布工作流需填 `tag`；网页部署直接部署所选 ref |
+| 普通 push 到 `master` | 跑 `ci.yml` 的 `cargo check`；`release.yml` 的 `gate` 判断无标记后跳过全部构建 | 无 |
+| push 到 `master` 且提交信息第一行带发布标记 | `gate` 解析 tag，构建并发布 Release，随后调用网页部署 | GitHub Release（Android/Linux/Windows）+ Vercel 网页 |
+| push tag `v*`（如 `v2026.12.18`） | `gate` 直接取 tag，构建并发布 Release，随后调用网页部署 | GitHub Release + Vercel 网页 |
+| 手动 `workflow_dispatch` | 发布工作流需填 `tag`；`deploy.yml` 可手动单独部署网页 | Release 或网页 |
 
-tag 命名统一用**日期版本**：`vYYYY.MM.DD`，例如 `v2026.12.18`。
-正式发版命令：
+### 2.1 提交信息发布标记
+
+只看 `push` 的最后一个提交（`head_commit`）的**第一行**，支持两种写法：
+
+```text
+修复导出问题 [release]
+```
+
+- `[release]`：按该提交时间（东八区 `Asia/Shanghai`）自动生成日期 tag `vYYYY.MM.DD`。
+- `[release v2026.12.18]`：显式指定 tag，适合同一天第二次发布或需要自定义后缀，
+  例如 `[release v2026.12.18-2]`。
+
+多提交一起 push 时，标记要写在最后一个提交上。tag 命名统一用**日期版本**：
+`vYYYY.MM.DD`，例如 `v2026.12.18`。用命令行发版仍可用：
 
 ```bash
 git tag v2026.12.18
@@ -44,15 +58,21 @@ git push origin v2026.12.18
 
 ### 3.2 `deploy.yml`
 
-- 触发：push tag `v*`、手动触发。
+- 触发：`workflow_call`（由 `release.yml` 的 `web` job 调用）、`workflow_dispatch`（手动单独部署）。
+- 不再监听 `push`：工作流用 `GITHUB_TOKEN` 创建的 tag 不会触发新的工作流，
+  所以网页部署由 `release.yml` 直接调用同一份可复用工作流，保证同步且不重复部署。
 - 构建 `trunk build --release`，用 `VERCEL_TOKEN` + `VERCEL_ORG_ID` + `VERCEL_PROJECT_ID`
-  部署 `dist/` 到 Vercel production。
+  部署 `dist/` 到 Vercel production；secrets 来自仓库（调用方 `secrets: inherit`）。
 - `concurrency` 不取消进行中的部署，避免线上站点被中途打断。
 
 ### 3.3 `release.yml`
 
-- 触发：push tag `v*`；手动触发时输入 `tag`。
-- 顶层 `env.RELEASE_TAG`：tag 推送取 `github.ref_name`，手动触发取 `inputs.tag`。
+- 触发：push 到 `master`（由 `gate` 判断提交信息标记）、push tag `v*`、
+  手动触发（输入 `tag`）。
+- `gate` job：解析发布触发并输出 `release` / `tag`；无标记时快速退出，
+  后续构建和发布 job 全部 `if` 跳过。提交信息通过 `env` 传入脚本，避免表达式注入。
+- `android`、`linux`、`windows`、`publish` 均 `needs: gate` 且仅当 `release == 'true'` 运行；
+  `web` 在 `publish` 成功后调用 `deploy.yml`（`uses: ./.github/workflows/deploy.yml`）。
 - `concurrency: release` 且不取消进行中任务，避免两个发布会同时操作 Release。
 - `permissions: contents: write`，发布用 `GITHUB_TOKEN`。
 

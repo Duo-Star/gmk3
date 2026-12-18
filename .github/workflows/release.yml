@@ -1,8 +1,10 @@
 name: Release Desktop and Android
 
-# tag 推送（v2026.12.18 这类日期版本）或手动触发时，构建 Android / Linux / Windows 并发布同一个 Release
+# 推送到 master 且提交信息带 [release] 标记、推送 tag，或手动触发时，
+# 构建 Android / Linux / Windows 并发布同一个 Release
 on:
   push:
+    branches: [master]
     tags:
       - 'v*'
   workflow_dispatch:
@@ -19,11 +21,66 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.detect.outputs.release }}
+      tag: ${{ steps.detect.outputs.tag }}
+    steps:
+      - name: 解析发布触发与版本 tag
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          COMMIT_TIMESTAMP: ${{ github.event.head_commit.timestamp }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+            [[ "$TAG" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}[0-9A-Za-z._-]*$ ]] || {
+              echo "tag 格式不符合日期版本：$TAG（示例 v2026.12.18）" >&2; exit 1;
+            }
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "手动触发发布：$TAG"
+            exit 0
+          fi
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "tag 推送发布：$TAG"
+            exit 0
+          fi
+
+          # push 到 master：只看提交信息第一行
+          FIRST_LINE="${COMMIT_MESSAGE%%$'\n'*}"
+          FIRST_LINE="${FIRST_LINE%$'\r'}"
+          if [[ "$FIRST_LINE" =~ \[release[[:space:]]+(v[0-9]{4}\.[0-9]{2}\.[0-9]{2}[0-9A-Za-z._-]*)\] ]]; then
+            TAG="${BASH_REMATCH[1]}"
+          elif [[ "$FIRST_LINE" =~ \[release\] ]]; then
+            [ -n "$COMMIT_TIMESTAMP" ] || { echo "缺少提交时间，无法生成日期版本" >&2; exit 1; }
+            TAG=$(TZ=Asia/Shanghai date -d "$COMMIT_TIMESTAMP" +'v%Y.%m.%d')
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            echo "提交信息无 [release] 标记，跳过发布"
+            exit 0
+          fi
+
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "提交信息触发发布：$TAG"
+
   android:
+    needs: gate
+    if: needs.gate.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -147,6 +204,8 @@ jobs:
           if-no-files-found: error
 
   linux:
+    needs: gate
+    if: needs.gate.outputs.release == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
@@ -185,6 +244,8 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: gate
+    if: needs.gate.outputs.release == 'true'
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -216,7 +277,8 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [android, linux, windows]
+    needs: [gate, android, linux, windows]
+    if: needs.gate.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -284,6 +346,7 @@ jobs:
       - name: 发布 GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.gate.outputs.tag }}
         run: |
           TAG="$RELEASE_TAG"
           if [[ ! "$TAG" =~ ^v ]]; then
@@ -314,3 +377,9 @@ jobs:
               --notes-file release-notes.md \
               --latest
           fi
+
+  web:
+    needs: [gate, publish]
+    if: needs.gate.outputs.release == 'true'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

@@ -1,10 +1,15 @@
 name: Build Wasm and Deploy to Vercel
 
-# 只在正式发布 tag 或手动触发时更新线上网页版
+# 由 release.yml 在正式发布时调用；也可手动触发单独更新线上网页版
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_call:
+    secrets:
+      VERCEL_TOKEN:
+        required: true
+      VERCEL_ORG_ID:
+        required: true
+      VERCEL_PROJECT_ID:
+        required: true
   workflow_dispatch: {}
 
 permissions:

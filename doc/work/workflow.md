@@ -147,8 +147,8 @@ wasm 的 CJK 覆盖取决于浏览器/字体 provider，若中文显示方框，
 - Android：`android/dev.sh coooool`（`profile.dist`：无调试信息、strip、LTO、
   codegen-units=1、panic=abort）。
 - `profile.release` 保留 line-tables，便于 Android 崩溃栈还原。
-- GitHub 自动化（普通 push 只跑 `cargo check`；日期 tag `vYYYY.MM.DD` 触发
-  Android/Linux/Windows Release 与 Vercel 部署）见
+- GitHub 自动化（普通 push 只跑 `cargo check`；提交信息带 `[release]` 或日期 tag
+  `vYYYY.MM.DD` 触发 Android/Linux/Windows Release 与 Vercel 部署）见
   [github_push_and_release.md](github_push_and_release.md)。
 
 ## 8. 验证清单（提交前）
