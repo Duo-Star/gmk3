@@ -72,7 +72,9 @@ git push origin v2026.12.18
 - `gate` job：解析发布触发并输出 `release` / `tag`；无标记时快速退出，
   后续构建和发布 job 全部 `if` 跳过。提交信息通过 `env` 传入脚本，避免表达式注入。
 - `android`、`linux`、`windows`、`publish` 均 `needs: gate` 且仅当 `release == 'true'` 运行；
-  `web` 在 `publish` 成功后调用 `deploy.yml`（`uses: ./.github/workflows/deploy.yml`）。
+  `web` 同样 `needs: gate`，`gate` 通过后立即与三个平台并行调用
+  `deploy.yml`（`uses: ./.github/workflows/deploy.yml`），不等待 `publish`。
+  因此平台构建失败时网页可能已先更新。
 - `concurrency: release` 且不取消进行中任务，避免两个发布会同时操作 Release。
 - `permissions: contents: write`，发布用 `GITHUB_TOKEN`。
 

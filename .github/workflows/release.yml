@@ -379,7 +379,7 @@ jobs:
           fi
 
   web:
-    needs: [gate, publish]
+    needs: gate
     if: needs.gate.outputs.release == 'true'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
