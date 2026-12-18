@@ -30,28 +30,28 @@ Q=(l\cdot B)^2\left(t\,t'^{\mathsf T}+t'\,t^{\mathsf T}\right)
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # red
-A : d_xy_f_f 2 0 # sky
-T : d_xy_f_f 2 1 # hidden
-B : d_xy_f_f 0 1.5 # forest
-l : l_join_d_d A T # navy dashed
+O : d_xy_f_f -0.1796 0.1084
+A : d_xy_f_f 1.7227 0.7258
+T : d_xy_f_f 1.414 1.6769 # hidden
+B : d_xy_f_f -0.6427 1.5351
+l : l_join_d_d A T # dashed
 C : c_conic_center_tangent_d_d_d_d O A T B # sun
 [views]
 active 0
-view mode=projective center=0.4,0.5 half_height=2.6 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </code></pre>
 <gmk3-embed title="圆锥曲线·中心+切点+切线点+点 c_conic_center_tangent_d_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # red
-A : d_xy_f_f 2 0 # sky
-T : d_xy_f_f 2 1 # hidden
-B : d_xy_f_f 0 1.5 # forest
-l : l_join_d_d A T # navy dashed
+O : d_xy_f_f -0.1796 0.1084
+A : d_xy_f_f 1.7227 0.7258
+T : d_xy_f_f 1.414 1.6769 # hidden
+B : d_xy_f_f -0.6427 1.5351
+l : l_join_d_d A T # dashed
 C : c_conic_center_tangent_d_d_d_d O A T B # sun
 [views]
 active 0
-view mode=projective center=0.4,0.5 half_height=2.6 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

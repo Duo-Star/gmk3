@@ -52,28 +52,28 @@ related: du-dot, cross-line, qu-dot, du-cross-line, tri-dot, tri-line, tri-circl
 <p>椭圆与直线相交产生骈点，再把骈点两个分点的极线组成叉线：</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0.5 # hidden
-L2 : d_xy_f_f 2 0.5 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f 0.1688 0.1288 # hidden
+U : d_xy_f_f 2.0351 -0.5903 # hidden
+V : d_xy_f_f 0.7082 1.5285 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -1.5176 1.3145 # hidden
+L2 : d_xy_f_f 2.2148 -0.1238 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # sun
-X : x_polar_c_dd C DD # sky
+X : x_polar_c_dd C DD
 </code></pre>
 <gmk3-embed title="复生量：骈点与极线叉线">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0.5 # hidden
-L2 : d_xy_f_f 2 0.5 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f 0.1688 0.1288 # hidden
+U : d_xy_f_f 2.0351 -0.5903 # hidden
+V : d_xy_f_f 0.7082 1.5285 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -1.5176 1.3145 # hidden
+L2 : d_xy_f_f 2.2148 -0.1238 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # sun
-X : x_polar_c_dd C DD # sky
+X : x_polar_c_dd C DD
 </gmk3-embed>
 
 <p class="wiki-note">延伸阅读：<a href="../du-dot/">骈点</a>、<a href="../cross-line/">叉线</a>、<a href="../qu-dot/">合点</a>、<a href="../du-cross-line/">骈叉线</a>、<a href="../tri-dot/">汆点</a>、<a href="../tri-line/">汆线</a>、<a href="../tri-circle/">汆圆</a>、<a href="../construction-methods/">构造方法总览</a>。</p>

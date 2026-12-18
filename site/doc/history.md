@@ -2,6 +2,11 @@
 
 > 记录站点工程、文档与结构的演进；页面文本与上站内容直接维护在 HTML 中，不在本文件保存草稿。
 
+## 2026-12-19
+
+- **并入 gmk3**：原独立 `geomky` 仓库并入 `gmk3/site/`；根仓库新增 `.github/workflows/deploy-site.yml`，在 release gate 通过后构建维基并部署 geomky.cloud（Vercel 项目使用 `VERCEL_GMK_SITE_PROJECT_ID`），现有 gmk3 网页部署（`VERCEL_PROJECT_ID`）保持不变；旧 `geomky` 仓库的 GitHub Pages/Vercel 独立工作流不再作为主发布路径。
+- **方法维基与交互嵌入**：中文维基扩充到 144 个条目（4 基础概念 + 7 复生量概念 + 复生量总览 + 131 个构造方法 + 方法总览），每个方法条目包含数学原理、DSL、iframe 交互图、Rust 源码片段与退化注意；`<gmk3-embed>` 支持本地内联 DSL 注入；演示 DSL 收敛为默认色 + `sun` 高亮并使用非特殊坐标。
+
 ## 2026-12-18
 
 - **规划阶段**：完成项目目标、受众、信息架构（首页 / GMK3 深页 / 历史页）、需求与内容规划，确定以 GMK3 为唯一宣发焦点、GMK1/GMK2 作为已归档历史原型。

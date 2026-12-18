@@ -33,19 +33,19 @@ m=P\times(a:b:0).
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 0 # hidden
-B : d_xy_f_f 2 0 # hidden
-l : l_join_d_d A B # navy
-P : d_xy_f_f 0.5 1.5 # red
+A : d_xy_f_f -1.6929 -0.8001 # hidden
+B : d_xy_f_f 2.0539 0.6003 # hidden
+l : l_join_d_d A B
+P : d_xy_f_f 0.1237 1.4802
 m : l_perp_d_l P l # sun
 </code></pre>
 <gmk3-embed title="过点垂线 l_perp_d_l 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 0 # hidden
-B : d_xy_f_f 2 0 # hidden
-l : l_join_d_d A B # navy
-P : d_xy_f_f 0.5 1.5 # red
+A : d_xy_f_f -1.6929 -0.8001 # hidden
+B : d_xy_f_f 2.0539 0.6003 # hidden
+l : l_join_d_d A B
+P : d_xy_f_f 0.1237 1.4802
 m : l_perp_d_l P l # sun
 </gmk3-embed>
 

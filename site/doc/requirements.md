@@ -41,7 +41,7 @@ GeoMKY 系列已经历三代：
 
 ## 3. 信息架构与导航
 
-站点共 52 个页面（中文 23 页 + 英文镜像 23 页 + 维基 6 页：首页、搜索页与 4 个条目），已全部实现；任意页面可通过主导航、面包屑或正文在两次点击内到达。中文位于根路径，英文位于 `/en/` 下对应路径，维基目前仅中文位于 `/wiki/`；语言切换由右上角“中文 / EN”链接完成（维基页 EN 暂链到英文首页），不按浏览器语言自动跳转：
+站点目前包含中英文主站 46 页（中文 23 + 英文镜像 23）+ 中文维基中心（首页、搜索页与 144 个条目页），已全部实现；任意页面可通过主导航、面包屑或正文在两次点击内到达。中文位于根路径，英文位于 `/en/` 下对应路径，维基目前仅中文位于 `/wiki/`；语言切换由右上角“中文 / EN”链接完成（维基页 EN 暂链到英文首页），不按浏览器语言自动跳转：
 
 ```
 /                       首页：定位、速览、示例橱窗、核心能力、进展与边界、历史入口、分发入口、作者卡片、FAQ、English Quick Facts
@@ -149,7 +149,7 @@ GeoMKY 系列已经历三代：
 ### 6.3 站点级要求（已实现）
 
 - `robots.txt`：允许所有搜索与 AI 抓取器访问公开内容（显式允许常见 AI 抓取器并保留通配允许），不使用 `noai`；声明 sitemap 地址。
-- `sitemap.xml`：覆盖 51 个可索引页面（46 个中英文页面带 `xhtml:link` 中英文 `hreflang` alternate + 维基首页与 4 个条目），带 `lastmod`；维基搜索页 `noindex` 不收录。
+- `sitemap.xml`：当前覆盖 51 个可索引页面（46 个中英文页面带 `xhtml:link` 中英文 `hreflang` alternate + 原有维基首页与 4 个条目），带 `lastmod`；维基搜索页 `noindex` 不收录。新增 140 个方法/概念条目的 sitemap 同步列为待办。
 - JSON-LD：
   - `WebSite`：站点名、URL、描述；
   - `SoftwareApplication`（GMK3）：名称、类别、操作系统、URL、`applicationUrl`、GitHub `sameAs`、MIT 许可证、版本；
@@ -169,7 +169,7 @@ GeoMKY 系列已经历三代：
 
 ## 7. 技术与呈现约束
 
-- 纯静态站点，规范域名为 `https://geomky.cloud/`；支持 GitHub Pages 与 Vercel 两种静态托管，两者均只发布公开站点文件；不依赖数据库、服务端或运行时框架。
+- 纯静态站点，规范域名为 `https://geomky.cloud/`；并入 `gmk3/site/` 后由 `.github/workflows/deploy-site.yml` 在 release gate 通过后部署到 Vercel（`VERCEL_GMK_SITE_PROJECT_ID`）；只发布公开站点文件，不依赖数据库、服务端或运行时框架。
 - 语义化 HTML + 极少 CSS；非维基页面无 JavaScript，维基页面仅使用本地原生 JS（搜索 + KaTeX）并提供 `<noscript>` 搜索提示；关闭 CSS / JS 后内容仍可读、可导航、链接可用；语法高亮依赖静态 `<span>`，关闭 CSS 后仍显示完整原始 `.gmk3` 文本；亮 / 暗主题采用 Gruvbox 风格，配色参考 GMK3 内部 Gruvbox 主题与代码编辑器。
 - 英文非代码字体使用本地 Jost 可变字体（`assets/fonts/Jost-Variable.ttf`，`font-display: swap`，附 `OFL-Jost.txt` 许可证）；中文回退系统字体，代码保持系统等宽字体；除首页示例橱窗的本地压缩截图外无其他图片资源请求；响应式流式排版，宽表格可横向滚动，320–400px 宽度可读。
 - 基本可访问性：颜色对比、可见焦点、跳到正文链接、语义标签、`lang`、标题层级；可横向滚动代码块支持键盘聚焦。
@@ -201,7 +201,7 @@ GeoMKY 系列已经历三代：
 
 - [x] 非维基页面无 JavaScript；维基仅本地原生 JS（搜索 + KaTeX）并提供 noscript 提示；禁用 CSS / JS 后核心内容完整可读。
 - [x] 每页 title / description / canonical / OG / Twitter 字段完成。
-- [x] `robots.txt`、`sitemap.xml`（51 URL）、JSON-LD 本地校验通过，FAQ 文本与 JSON-LD 一致；`llms.txt` 覆盖全部页面、示例与维基条目。
+- [x] `robots.txt`、`sitemap.xml`（当前 51 URL，尚未包含新增方法条目）、JSON-LD 本地校验通过，FAQ 文本与 JSON-LD 一致；`llms.txt` 覆盖中英文主站、示例与基础维基条目，方法条目索引待扩充。
 - [x] 初始 HTML（纯静态）包含全部核心事实与 19 个示例完整源码。
 - [x] 响应式排版，宽表格与代码块可横向滚动。
 - [ ] 部署后运行 Lighthouse（移动端）复测 SEO / 无障碍 / 最佳实践 / 性能。
@@ -228,4 +228,4 @@ GeoMKY 系列已经历三代：
 
 ## 10. 当前范围
 
-静态站点已实现：52 个 HTML 页面（中英文主站 + 维基中心）、`assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`，并通过本地一致性校验。仍不引入前端框架、数据库或服务端运行时；维基由 `scripts/build_wiki.py` 离线生成静态页面与搜索索引。
+静态站点已实现：中英文主站 46 页与中文维基中心（144 个条目页 + 首页/搜索页）、`assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`，并通过本地一致性校验。仍不引入前端框架、数据库或服务端运行时；维基由 `site/scripts/build_wiki.py` 离线生成静态页面与搜索索引。

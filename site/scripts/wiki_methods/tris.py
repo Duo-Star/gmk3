@@ -1,12 +1,12 @@
 from .common import spec
 
 TRI = [
-    "A : d_xy_f_f 0 0 # red",
-    "B : d_xy_f_f 1.6 0 # sky",
-    "C1 : d_xy_f_f 0.4 1.2 # forest",
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
 ]
-TRI_VIEW = (0.9, 0.7, 1.9)
-BIG_VIEW = (0.9, 0.7, 2.6)
+TRI_VIEW = (0.7524, 1.0936, 1.9)
+BIG_VIEW = (0.7524, 1.0936, 2.6)
 
 SPECS = [
     spec(
@@ -99,7 +99,7 @@ H_c=\operatorname{foot}(C,c),
         TRI
         + [
             "T : td_d_d_d A B C1 # hidden",
-            "Sides : tl_sides_td T # navy dashed",
+            "Sides : tl_sides_td T # dashed",
             "Oth : td_orthic_td T # sun",
         ],
         notes=["共线三角形时垂足可能退化到边/无穷远，仍由垂线求交自然定义。"],
@@ -118,7 +118,7 @@ T_{\text{intouch}}=\operatorname{pedal}_T(I).
         TRI
         + [
             "T : td_d_d_d A B C1 # hidden",
-            "CI : c_incircle_td T # navy",
+            "CI : c_incircle_td T",
             "IT : td_intouch_td T # sun",
         ],
         notes=["复三角形分支改变时，内切点集合可能对应内切或旁切圆之一。"],
@@ -180,7 +180,7 @@ M(T)=\left\{\frac{Q+R}{2},\ \frac{R+P}{2},\ \frac{P+Q}{2}\right\}.
         TRI
         + [
             "T : td_d_d_d A B C1 # hidden",
-            "Sides : tl_sides_td T # sky dashed",
+            "Sides : tl_sides_td T # dashed",
             "Med : td_medial_td T # sun",
         ],
         notes=["重复顶点或无穷远顶点按齐次中点公式退化。"],
@@ -197,12 +197,12 @@ T_{\text{centers}}=\{\operatorname{center}(C_1),\operatorname{center}(C_2),\oper
 \]
 <p>其中 <code>Conic::circle_center()</code> 直接从广义圆系数读出 \((-D:-E:A)\)。接口不检查每个成员一定是圆；对任意圆锥曲线只给出同一系数公式的代数值。</p>""",
         [
-            "O1 : d_xy_f_f -1 0 # hidden",
-            "O2 : d_xy_f_f 1.1 0.4 # hidden",
-            "O3 : d_xy_f_f 0.1 -1 # hidden",
-            "C1 : c_circle_cr_d_f O1 0.9 # navy",
-            "C2 : c_circle_cr_d_f O2 1 # forest",
-            "C3 : c_circle_cr_d_f O3 1.1 # ube",
+            "O1 : d_xy_f_f -1.0981 0.1679 # hidden",
+            "O2 : d_xy_f_f 1.0285 -0.0498 # hidden",
+            "O3 : d_xy_f_f -0.3303 -1.105 # hidden",
+            "C1 : c_circle_cr_d_f O1 0.9",
+            "C2 : c_circle_cr_d_f O2 1",
+            "C3 : c_circle_cr_d_f O3 1.1",
             "TC : tc_c_c_c C1 C2 C3 # hidden",
             "T : td_centers_tc TC # sun",
         ],
@@ -211,7 +211,7 @@ T_{\text{centers}}=\{\operatorname{center}(C_1),\operatorname{center}(C_2),\oper
             "圆心在无穷远或成员退化时，输出对应为无穷远/零点。",
         ],
         related=["tri-circle", "tri-dot", "tc_c_c_c", "d_radcenter_tc"],
-        view=(0, 0, 2.2),
+        view=(-0.1399, -0.1182, 2.2),
     ),
     spec(
         "tc_excircles_td",
@@ -241,9 +241,9 @@ T_{\text{centers}}=\{\operatorname{center}(C_1),\operatorname{center}(C_2),\oper
         r"""<p>汆圆 \(TC=\{C_1,C_2,C_3\}\) 是三个（广义）圆的复合对象。成员仍用 <code>Conic</code> 表示，因此绘制、求交、根轴、反演都复用圆锥曲线接口；圆心与半径在需要时由圆系数现算，不另存副本。</p>
 <p>构造器不强制校验成员真的是圆，允许任意圆锥曲线按广义圆参与后续圆系数公式。</p>""",
         [
-            "O1 : d_xy_f_f -1 0 # red",
-            "O2 : d_xy_f_f 1.1 0.4 # red",
-            "O3 : d_xy_f_f 0.1 -1 # red",
+            "O1 : d_xy_f_f -1.115 0.4533",
+            "O2 : d_xy_f_f 0.9903 0.0821",
+            "O3 : d_xy_f_f -0.4414 -0.8719",
             "C1 : c_circle_cr_d_f O1 0.9 # hidden",
             "C2 : c_circle_cr_d_f O2 1 # hidden",
             "C3 : c_circle_cr_d_f O3 1.1 # hidden",
@@ -254,6 +254,6 @@ T_{\text{centers}}=\{\operatorname{center}(C_1),\operatorname{center}(C_2),\oper
             "不校验圆性：非圆圆锥曲线只是按圆系数公式做代数延拓。",
         ],
         related=["tri-circle", "c_c_c_tc", "td_centers_tc", "d_radcenter_tc"],
-        view=(0, 0, 2.2),
+        view=(-0.18, 0.0985, 2.2),
     ),
 ]

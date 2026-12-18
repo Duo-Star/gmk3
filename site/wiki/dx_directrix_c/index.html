@@ -117,21 +117,21 @@ DX=\{X_{\text{real}},X_{\text{imag}}\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 1.8 0 # hidden
-V : d_xy_f_f 0 1.4 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-DX : dx_directrix_c C # red
+O : d_xy_f_f -0.136 -0.1066 # hidden
+U : d_xy_f_f 1.5834 -0.6391 # hidden
+V : d_xy_f_f 0.2782 1.2307 # hidden
+C : c_conic_cde_d_d_d O U V
+DX : dx_directrix_c C # sun
 RD : x_rdirectrix_c C # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 1.8 0 # hidden
-V : d_xy_f_f 0 1.4 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-DX : dx_directrix_c C # red
+O : d_xy_f_f -0.136 -0.1066 # hidden
+U : d_xy_f_f 1.5834 -0.6391 # hidden
+V : d_xy_f_f 0.2782 1.2307 # hidden
+C : c_conic_cde_d_d_d O U V
+DX : dx_directrix_c C # sun
 RD : x_rdirectrix_c C # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="骈叉线·全部准线 dx_directrix_c 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

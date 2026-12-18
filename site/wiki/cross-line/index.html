@@ -138,23 +138,23 @@ X=\{l,m\},\qquad \{l,m\}=\{m,l\}.
 <h2 id="example">交互示例</h2>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # hidden
-B : d_xy_f_f 2 1 # hidden
-l : l_join_d_d A B # navy
-C1 : d_xy_f_f -2 1 # hidden
-D : d_xy_f_f 2 -1 # hidden
-m : l_join_d_d C1 D # forest
+A : d_xy_f_f -2.0861 -0.1558 # hidden
+B : d_xy_f_f 2.3858 -0.1118 # hidden
+l : l_join_d_d A B
+C1 : d_xy_f_f -1.2093 1.6418 # hidden
+D : d_xy_f_f 1.509 -1.9093 # hidden
+m : l_join_d_d C1 D
 X : x_pair_l_l l m # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # hidden
-B : d_xy_f_f 2 1 # hidden
-l : l_join_d_d A B # navy
-C1 : d_xy_f_f -2 1 # hidden
-D : d_xy_f_f 2 -1 # hidden
-m : l_join_d_d C1 D # forest
+A : d_xy_f_f -2.0861 -0.1558 # hidden
+B : d_xy_f_f 2.3858 -0.1118 # hidden
+l : l_join_d_d A B
+C1 : d_xy_f_f -1.2093 1.6418 # hidden
+D : d_xy_f_f 1.509 -1.9093 # hidden
+m : l_join_d_d C1 D
 X : x_pair_l_l l m # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="叉线：两条直线的无序对" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

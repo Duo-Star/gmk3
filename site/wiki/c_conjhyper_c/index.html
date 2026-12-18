@@ -116,19 +116,19 @@ Q_{\text{conj}}=O_z^2\,Q-2\,(O^{\mathsf T}QO)\,L_\infty^2.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 1.5 0 # hidden
-V : d_xy_f_f 0 0.8 # hidden
-C : c_conic_cdh_d_d_d O U V # navy
+O : d_xy_f_f -0.1714 -0.114 # hidden
+U : d_xy_f_f 1.2227 0.4395 # hidden
+V : d_xy_f_f -0.4666 0.6295 # hidden
+C : c_conic_cdh_d_d_d O U V
 Cc : c_conjhyper_c C # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 1.5 0 # hidden
-V : d_xy_f_f 0 0.8 # hidden
-C : c_conic_cdh_d_d_d O U V # navy
+O : d_xy_f_f -0.1714 -0.114 # hidden
+U : d_xy_f_f 1.2227 0.4395 # hidden
+V : d_xy_f_f -0.4666 0.6295 # hidden
+C : c_conic_cdh_d_d_d O U V
 Cc : c_conjhyper_c C # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="共轭双曲线 c_conjhyper_c 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

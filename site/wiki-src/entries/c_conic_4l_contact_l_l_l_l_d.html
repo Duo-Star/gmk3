@@ -29,37 +29,37 @@ Q^*=\operatorname{conic}_{4pt+tangent}(\mathbf l_1,\mathbf l_2,\mathbf l_3,\math
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f 2 -2 # hidden
-A2 : d_xy_f_f 2 2 # hidden
-l1 : l_join_d_d A1 A2 # navy
-B1 : d_xy_f_f -2 -2 # hidden
-B2 : d_xy_f_f -2 2 # hidden
-l2 : l_join_d_d B1 B2 # navy
-C1 : d_xy_f_f -2 1.5 # hidden
-C2 : d_xy_f_f 2 1.5 # hidden
-l3 : l_join_d_d C1 C2 # navy
-D1 : d_xy_f_f -2 -1.5 # hidden
-D2 : d_xy_f_f 2 -1.5 # hidden
-l4 : l_join_d_d D1 D2 # navy
-T : d_xy_f_f 2 0 # red
+A1 : d_xy_f_f 2.6562 -1.3854 # hidden
+A2 : d_xy_f_f 1.4085 2.415 # hidden
+l1 : l_join_d_d A1 A2
+B1 : d_xy_f_f -1.1442 -2.6331 # hidden
+B2 : d_xy_f_f -2.3919 1.1673 # hidden
+l2 : l_join_d_d B1 B2
+C1 : d_xy_f_f -2.2359 0.6923 # hidden
+C2 : d_xy_f_f 1.5645 1.9399 # hidden
+l3 : l_join_d_d C1 C2
+D1 : d_xy_f_f -1.3002 -2.1581 # hidden
+D2 : d_xy_f_f 2.5003 -0.9104 # hidden
+l4 : l_join_d_d D1 D2
+T : d_xy_f_f 2.0324 0.5148
 C : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 T # sun
 </code></pre>
 <gmk3-embed title="圆锥曲线·四切线+切点 c_conic_4l_contact_l_l_l_l_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f 2 -2 # hidden
-A2 : d_xy_f_f 2 2 # hidden
-l1 : l_join_d_d A1 A2 # navy
-B1 : d_xy_f_f -2 -2 # hidden
-B2 : d_xy_f_f -2 2 # hidden
-l2 : l_join_d_d B1 B2 # navy
-C1 : d_xy_f_f -2 1.5 # hidden
-C2 : d_xy_f_f 2 1.5 # hidden
-l3 : l_join_d_d C1 C2 # navy
-D1 : d_xy_f_f -2 -1.5 # hidden
-D2 : d_xy_f_f 2 -1.5 # hidden
-l4 : l_join_d_d D1 D2 # navy
-T : d_xy_f_f 2 0 # red
+A1 : d_xy_f_f 2.6562 -1.3854 # hidden
+A2 : d_xy_f_f 1.4085 2.415 # hidden
+l1 : l_join_d_d A1 A2
+B1 : d_xy_f_f -1.1442 -2.6331 # hidden
+B2 : d_xy_f_f -2.3919 1.1673 # hidden
+l2 : l_join_d_d B1 B2
+C1 : d_xy_f_f -2.2359 0.6923 # hidden
+C2 : d_xy_f_f 1.5645 1.9399 # hidden
+l3 : l_join_d_d C1 C2
+D1 : d_xy_f_f -1.3002 -2.1581 # hidden
+D2 : d_xy_f_f 2.5003 -0.9104 # hidden
+l4 : l_join_d_d D1 D2
+T : d_xy_f_f 2.0324 0.5148
 C : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 T # sun
 </gmk3-embed>
 

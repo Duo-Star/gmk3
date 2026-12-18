@@ -226,3 +226,16 @@
 - **代价**：PNG 后端内部依赖 egui 做字形光栅化；只支持不透明背景、单任务串行；
   读回与编码需在三端真机验证。总览预览按单元格缓存，只在进入总览/主题或尺寸
   跨档位时刷新，标题由 egui 另画，不烘进图片。
+
+## D26. 官网仓库并入 `gmk3/site/`；双 Vercel 项目由 release gate 分支部署
+
+- **决策**：原独立 `geomky` 仓库（geomky.cloud 静态官网 + 中文维基）并入本仓库 `site/`
+  子目录；原 geomky 的 GitHub Actions 由根仓库 `.github/workflows/deploy-site.yml`
+  取代，作为可复用工作流由 `release.yml` 的 `site` job 在 `gate` 通过后与现有
+  `web` / 桌面 / Android 构建并行调用。
+- **理由**：方法维基、`<gmk3-embed>` 协议、示例库与用户可见事实强关联；同仓库可
+  原子提交并共享脚本/校验，减少双仓库漂移。Vercel 仍分别维护 `gmk3.mduo.cloud`
+  与 `geomky.cloud` 两个项目，通过不同 secret（`VERCEL_PROJECT_ID` 与
+  `VERCEL_GMK_SITE_PROJECT_ID`）隔离部署。
+- **代价**：发布工作流多一个并行 job；站点构建（Python 生成/校验维基）纳入 CI；
+  路径文档、部署根目录与忽略规则需要同步；旧独立仓库若保留需明确归档或停止推送。

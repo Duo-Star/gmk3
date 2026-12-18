@@ -121,22 +121,22 @@ Q=s_1^2q_1-2s_2q_2.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 2 0 # red
-B : d_xy_f_f -2 0 # sky
-C1 : d_xy_f_f 0 1.5 # red
-TA : d_xy_f_f 2 1 # forest
-TB : d_xy_f_f -2 1 # ube
-C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # navy
+A : d_xy_f_f 1.9977 0.6439
+B : d_xy_f_f -1.71 -0.8571
+C1 : d_xy_f_f -0.4191 1.2838
+TA : d_xy_f_f 1.6224 1.5708
+TB : d_xy_f_f -2.0853 0.0698
+C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 2 0 # red
-B : d_xy_f_f -2 0 # sky
-C1 : d_xy_f_f 0 1.5 # red
-TA : d_xy_f_f 2 1 # forest
-TB : d_xy_f_f -2 1 # ube
-C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # navy</template>
+A : d_xy_f_f 1.9977 0.6439
+B : d_xy_f_f -1.71 -0.8571
+C1 : d_xy_f_f -0.4191 1.2838
+TA : d_xy_f_f 1.6224 1.5708
+TB : d_xy_f_f -2.0853 0.0698
+C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="圆锥曲线·三点+两切线点 c_conic_3pt_2tangent_d_d_d_d_d 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>
 </figure>

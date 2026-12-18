@@ -17,9 +17,10 @@ related: 相关条目-slug, ...
 <article HTML 正文，支持 LaTeX 公式 \( ... \) / \[ ... \]>
 ```
 
-新增或修改条目后，在仓库根目录运行：
+新增或修改条目后，在 `site/` 目录运行（或在 `gmk3` 仓库根目录运行 `python3 site/scripts/build_wiki.py`）：
 
 ```bash
+cd site
 python3 scripts/build_wiki.py
 ```
 
@@ -30,7 +31,9 @@ python3 scripts/build_wiki.py
 131 个独立语义的构造方法条目（以及 `construction-methods.html` 总览页）由脚本生成：
 
 ```bash
+cd site
 python3 scripts/gen_method_wiki.py   # 生成 wiki-src/entries/<方法名>.html 与总览
+python3 scripts/validate_wiki_dsl.py # 校验所有嵌入 DSL
 python3 scripts/build_wiki.py
 ```
 
@@ -38,6 +41,7 @@ python3 scripts/build_wiki.py
 - 每个方法条目包含：数学原理、规范签名与等价变体、完整可运行 `.gmk3` 示例、iframe 交互图、`method.rs` 接口与 `pakoo_forest` 核心计算源码片段、退化与数值注意。
 - 修改 gmk3 方法注册表或源码后，需要同步更新 `scripts/wiki_methods/meta.json` 与对应数据文件，再重新生成。不要直接手改生成出来的方法条目；概念条目（`composite-objects`、`du-dot`、`cross-line`、`qu-dot`、`du-cross-line`、`tri-dot`、`tri-line`、`tri-circle`）仍直接维护在 `wiki-src/entries/` 中。
 - 所有嵌入的 DSL 示例可运行 `python3 scripts/validate_wiki_dsl.py` 做静态语法/类型校验。
+- 交互示例风格约定：辅助对象尽量 `hidden` 或保持默认色，只有方法输出/关键结果使用 `sun` 等少数强调色，避免五颜六色；自由点使用自然非整数、非原点对称/非轴对齐的坐标，避免特殊位置。
 
 正文中的数学公式在浏览器端由本地 KaTeX 渲染；搜索由 `assets/wiki.js` 读取 `wiki/search-index.json` 完成，不依赖外部服务。
 
@@ -62,7 +66,7 @@ python3 scripts/build_wiki.py
 本地联调时，可在构建前设置 `GMK3_EMBED_URL` 指向本地 GMK3 开发服务器（允许的来源包含 localhost / 127.0.0.1 / `[::1]` / 0.0.0.0、私有局域网地址、单标签/`.local` 主机名，以及 `file://` 页面的 opaque origin）：
 
 ```bash
-GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py
+cd site && GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py
 ```
 
 注意：带本地地址生成出的 `wiki/` 仅用于本地调试，不要提交；提交前请使用默认线上地址重新构建。

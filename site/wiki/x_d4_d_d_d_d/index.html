@@ -116,19 +116,19 @@ l=P_0\times P_1,\qquad m=P_2\times P_3,
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # red
-B : d_xy_f_f 2 1 # red
-C1 : d_xy_f_f -2 1 # sky
-D : d_xy_f_f 2 -1 # sky
+A : d_xy_f_f -1.3989 -1.5273
+B : d_xy_f_f 1.6753 1.7207
+C1 : d_xy_f_f -2.0833 0.3519
+D : d_xy_f_f 2.3596 -0.1585
 X : x_d4_d_d_d_d A B C1 D # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # red
-B : d_xy_f_f 2 1 # red
-C1 : d_xy_f_f -2 1 # sky
-D : d_xy_f_f 2 -1 # sky
+A : d_xy_f_f -1.3989 -1.5273
+B : d_xy_f_f 1.6753 1.7207
+C1 : d_xy_f_f -2.0833 0.3519
+D : d_xy_f_f 2.3596 -0.1585
 X : x_d4_d_d_d_d A B C1 D # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="叉线·四点 x_d4_d_d_d_d 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

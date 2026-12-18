@@ -29,22 +29,22 @@ D_\infty(Q)=\{Q\cap l_\infty\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 1.8 0 # hidden
-V : d_xy_f_f 0 1 # hidden
-C : c_conic_cdh_d_d_d O U V # navy
+O : d_xy_f_f 0.1658 -0.1274 # hidden
+U : d_xy_f_f 1.813 -0.8532 # hidden
+V : d_xy_f_f 0.569 0.7877 # hidden
+C : c_conic_cdh_d_d_d O U V
 DD : dd_inf_c C # sun
-ASY : x_asy_c C # sky dashed
+ASY : x_asy_c C # dashed
 </code></pre>
 <gmk3-embed title="曲线与无穷远线交骈点 dd_inf_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 1.8 0 # hidden
-V : d_xy_f_f 0 1 # hidden
-C : c_conic_cdh_d_d_d O U V # navy
+O : d_xy_f_f 0.1658 -0.1274 # hidden
+U : d_xy_f_f 1.813 -0.8532 # hidden
+V : d_xy_f_f 0.569 0.7877 # hidden
+C : c_conic_cdh_d_d_d O U V
 DD : dd_inf_c C # sun
-ASY : x_asy_c C # sky dashed
+ASY : x_asy_c C # dashed
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

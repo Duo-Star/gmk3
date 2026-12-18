@@ -29,23 +29,23 @@ X=\{l_{\perp}(P),\ l_{\perp}(Q)\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1.5 -0.5 # red
-B : d_xy_f_f 1.5 0.5 # sky
+A : d_xy_f_f -1.0006 -1.1807
+B : d_xy_f_f 1.3451 0.94
 DD : dd_pair_d_d A B # hidden
-L1 : d_xy_f_f -2 1 # hidden
-L2 : d_xy_f_f 2 1 # hidden
-l : l_join_d_d L1 L2 # forest dashed
+L1 : d_xy_f_f -2.061 -0.0079 # hidden
+L2 : d_xy_f_f 1.6022 1.5988 # hidden
+l : l_join_d_d L1 L2 # dashed
 X : x_perp_dd_l DD l # sun
 </code></pre>
 <gmk3-embed title="过骈点两分点的垂线对 x_perp_dd_l 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1.5 -0.5 # red
-B : d_xy_f_f 1.5 0.5 # sky
+A : d_xy_f_f -1.0006 -1.1807
+B : d_xy_f_f 1.3451 0.94
 DD : dd_pair_d_d A B # hidden
-L1 : d_xy_f_f -2 1 # hidden
-L2 : d_xy_f_f 2 1 # hidden
-l : l_join_d_d L1 L2 # forest dashed
+L1 : d_xy_f_f -2.061 -0.0079 # hidden
+L2 : d_xy_f_f 1.6022 1.5988 # hidden
+l : l_join_d_d L1 L2 # dashed
 X : x_perp_dd_l DD l # sun
 </gmk3-embed>
 

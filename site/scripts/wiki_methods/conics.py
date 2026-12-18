@@ -14,9 +14,9 @@ F=2(x_0x_1+y_0y_1)z_1-z_0(x_1^2+y_1^2),
 \]
 <p>对应方程 \(A(x^2+y^2)+2Dxz+2Eyz+Fz^2=0\)。取仿射代表元 \(z_0=z_1=1\) 时就是通常的 \((x-x_0)^2+(y-y_0)^2=(x_1-x_0)^2+(y_1-y_0)^2\)。圆心在无穷远（\(z_0=0\)）时平滑退化为广义直线。</p>""",
         [
-            "O : d_xy_f_f 0 0 # red",
-            "P : d_xy_f_f 1.8 0.5 # sky",
-            "C : c_circle_cp_d_d O P # navy",
+            "O : d_xy_f_f 0.168 0.1009",
+            "P : d_xy_f_f 2.0125 -0.1953",
+            "C : c_circle_cp_d_d O P # sun",
         ],
         notes=[
             r"圆心在无穷远（\(z_0=0\)）时退化为过 P 且法向为 \((x_0,y_0)\) 的广义直线。",
@@ -36,10 +36,10 @@ x_i^2+y_i^2 & x_i z_i & y_i z_i & z_i^2
 \]
 <p>展开即得圆系数 \((A,D,E,F)\)。三点共线时二次项系数 \(A=0\)，退化直线与 \(l_\infty\) 的并；存在重合点时行列式全零，返回零曲线。</p>""",
         [
-            "A : d_xy_f_f -1.5 -0.5 # red",
-            "B : d_xy_f_f 1.5 -0.5 # sky",
-            "C : d_xy_f_f 0.5 1.5 # forest",
-            "Circ : c_circle_3d_d_d_d A B C # navy",
+            "A : d_xy_f_f -1.699 0.3437",
+            "B : d_xy_f_f 0.9586 -1.0482",
+            "C : d_xy_f_f 1.0007 1.1875",
+            "Circ : c_circle_3d_d_d_d A B C # sun",
         ],
         notes=[
             r"三点共线时输出广义直线（\(A=0\)，即直线 ∪ 无穷远直线），不会失败。",
@@ -57,15 +57,15 @@ I=\frac{aV_1+bV_2+cV_3}{a+b+c},\qquad C=\text{circle}(I,\ \operatorname{foot}(I,
 \]
 <p>对实数非退化三角形，这给出唯一的内切圆；复三角形沿用同一主值长度分支。三线共点、两线平行等退化情形自然传播为零/退化对象。</p>""",
         [
-            "A : d_xy_f_f -2 0 # hidden",
-            "B : d_xy_f_f 2 0 # hidden",
-            "l1 : l_join_d_d A B # navy",
-            "C1 : d_xy_f_f 0 -2 # hidden",
-            "D1 : d_xy_f_f 0 2 # hidden",
-            "l2 : l_join_d_d C1 D1 # forest",
-            "E1 : d_xy_f_f 2 0 # hidden",
-            "F1 : d_xy_f_f 0 2 # hidden",
-            "l3 : l_join_d_d E1 F1 # ube",
+            "A : d_xy_f_f -1.7522 -0.7857 # hidden",
+            "B : d_xy_f_f 2.02 0.545 # hidden",
+            "l1 : l_join_d_d A B",
+            "C1 : d_xy_f_f 0.7992 -2.0064 # hidden",
+            "D1 : d_xy_f_f -0.5315 1.7657 # hidden",
+            "l2 : l_join_d_d C1 D1",
+            "E1 : d_xy_f_f 2.02 0.545 # hidden",
+            "F1 : d_xy_f_f -0.5315 1.7657 # hidden",
+            "l3 : l_join_d_d E1 F1",
             "C : c_circle_3l_l_l_l l1 l2 l3 # sun",
         ],
         notes=[
@@ -74,7 +74,7 @@ I=\frac{aV_1+bV_2+cV_3}{a+b+c},\qquad C=\text{circle}(I,\ \operatorname{foot}(I,
             "三线共点或两线平行时顶点出现重复/无穷远，圆可能退化或为零对象。",
         ],
         related=["tri-dot", "c_incircle_td", "d_incenter_td"],
-        view=(0.7, 0.7, 1.7),
+        view=(0.5611, 0.7726, 1.7),
     ),
     spec(
         "c_circle_dia_dd",
@@ -86,10 +86,10 @@ z_1z_2(x^2+y^2)-(x_1z_2+x_2z_1)xz-(y_1z_2+y_2z_1)yz+(x_1x_2+y_1y_2)z^2=0.
 \]
 <p>在仿射代表元下等价于 \((X-P_1)\cdot(X-P_2)=0\)；圆心是两端点中点、半径是 \(\|P_1-P_2\|/2\)。表达式对两端点严格对称，端点重合时得到点圆。</p>""",
         [
-            "A : d_xy_f_f -1.5 0 # red",
-            "B : d_xy_f_f 1.5 1 # sky",
+            "A : d_xy_f_f -1.2485 -0.6716",
+            "B : d_xy_f_f 1.1673 1.3689",
             "DD : dd_pair_d_d A B # hidden",
-            "C : c_circle_dia_dd DD # navy",
+            "C : c_circle_dia_dd DD # sun",
         ],
         notes=["两个端点重合时得到点圆；端点含无穷远/复点时按圆系数公式代数延拓。"],
         related=["du-dot", "c_circle_cp_d_d", "c_circle_cr_d_f"],
@@ -108,8 +108,8 @@ z_0^2(x^2+y^2)-2x_0z_0xz-2y_0z_0yz+(x_0^2+y_0^2-r^2z_0^2)z^2=0.
 \]
 <p>内核用 \(r^2\) 进入系数，因此 \(r\) 与 \(-r\) 给出同一个圆；\(z_0=0\) 时退化为 \((x_0^2+y_0^2)z^2=0\)。</p>""",
         [
-            "O : d_xy_f_f 0.5 -0.2 # red",
-            "C : c_circle_cr_d_f O 1.5 # navy",
+            "O : d_xy_f_f 0.7056 0.153",
+            "C : c_circle_cr_d_f O 1.5 # sun",
         ],
         notes=[
             r"半径以字面量给出且只通过 \(r^2\) 进入，负半径与正半径等价；r=0 为点圆。",
@@ -131,12 +131,12 @@ Q=(P_4^{\mathsf T}Q_2P_4)\,Q_1-(P_4^{\mathsf T}Q_1P_4)\,Q_2.
 \]
 <p>最后做 Frobenius 归一化。全程仅叉积、外积与求值，不需解 6×6 线性方程组。</p>""",
         [
-            "A : d_xy_f_f 2 0 # red",
-            "B : d_xy_f_f 0 1.5 # red",
-            "C1 : d_xy_f_f -2 0 # sky",
-            "D : d_xy_f_f 0 -1.5 # sky",
-            "E : d_xy_f_f 1.2 1.2 # forest",
-            "C : c_conic5d_d_d_d_d_d A B C1 D E # navy",
+            "A : d_xy_f_f 1.9635 -1.0333",
+            "B : d_xy_f_f 0.8536 1.2068",
+            "C1 : d_xy_f_f -1.6077 0.7686",
+            "D : d_xy_f_f -0.4978 -1.4715",
+            "E : d_xy_f_f 1.7898 0.3984",
+            "C : c_conic5d_d_d_d_d_d A B C1 D E # sun",
         ],
         notes=[
             "若四点共线或存在重合点，铅笔退化或行列式为零，结果为退化圆锥曲线或零对象。",
@@ -154,21 +154,21 @@ Q^* = \operatorname{conic5p}(\mathbf l_0,\dots,\mathbf l_4),\qquad Q=\operatorna
 \]
 <p>这样 \(\mathbf l_i^{\mathsf T}Q^{-1}\mathbf l_i=0\) 等价于对偶点在对偶曲线上，即原曲线与五条直线相切。与五点构造严格射影对偶，无需解线性方程组。</p>""",
         [
-            "A1 : d_xy_f_f 2 -2 # hidden",
-            "A2 : d_xy_f_f 2 2 # hidden",
-            "l1 : l_join_d_d A1 A2 # navy",
-            "B1 : d_xy_f_f -2 -2 # hidden",
-            "B2 : d_xy_f_f -2 2 # hidden",
-            "l2 : l_join_d_d B1 B2 # navy",
-            "C1 : d_xy_f_f -2 1.5 # hidden",
-            "C2 : d_xy_f_f 2 1.5 # hidden",
-            "l3 : l_join_d_d C1 C2 # navy",
-            "D1 : d_xy_f_f -2 -1.5 # hidden",
-            "D2 : d_xy_f_f 2 -1.5 # hidden",
-            "l4 : l_join_d_d D1 D2 # navy",
-            "E1 : d_xy_f_f 0 1.875 # hidden",
-            "E2 : d_xy_f_f 2 0.75 # hidden",
-            "l5 : l_join_d_d E1 E2 # navy",
+            "A1 : d_xy_f_f 2.863 -0.9559 # hidden",
+            "A2 : d_xy_f_f 1.0191 2.5937 # hidden",
+            "l1 : l_join_d_d A1 A2",
+            "B1 : d_xy_f_f -0.6866 -2.7998 # hidden",
+            "B2 : d_xy_f_f -2.5305 0.7498 # hidden",
+            "l2 : l_join_d_d B1 B2",
+            "C1 : d_xy_f_f -2.3001 0.3061 # hidden",
+            "C2 : d_xy_f_f 1.2496 2.15 # hidden",
+            "l3 : l_join_d_d C1 C2",
+            "D1 : d_xy_f_f -0.9171 -2.3561 # hidden",
+            "D2 : d_xy_f_f 2.6325 -0.5122 # hidden",
+            "l4 : l_join_d_d D1 D2",
+            "E1 : d_xy_f_f -0.6981 1.5608 # hidden",
+            "E2 : d_xy_f_f 1.5953 1.4845 # hidden",
+            "l5 : l_join_d_d E1 E2",
             "C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun",
         ],
         notes=[
@@ -188,11 +188,11 @@ Q=(l\cdot B)^2\left(t\,t'^{\mathsf T}+t'\,t^{\mathsf T}\right)
 \]
 <p>最后做 Frobenius 归一化。当 B 从曲线内部扫过时结果可在椭圆与双曲线之间连续过渡。</p>""",
         [
-            "O : d_xy_f_f 0 0 # red",
-            "A : d_xy_f_f 2 0 # sky",
-            "T : d_xy_f_f 2 1 # hidden",
-            "B : d_xy_f_f 0 1.5 # forest",
-            "l : l_join_d_d A T # navy dashed",
+            "O : d_xy_f_f -0.1796 0.1084",
+            "A : d_xy_f_f 1.7227 0.7258",
+            "T : d_xy_f_f 1.414 1.6769 # hidden",
+            "B : d_xy_f_f -0.6427 1.5351",
+            "l : l_join_d_d A T # dashed",
             "C : c_conic_center_tangent_d_d_d_d O A T B # sun",
         ],
         notes=[
@@ -200,7 +200,7 @@ Q=(l\cdot B)^2\left(t\,t'^{\mathsf T}+t'\,t^{\mathsf T}\right)
             "中心 O 在无穷远时自然得到抛物线型退化，不额外分支。",
         ],
         related=["conic-sections", "c_conic_center3_d_d_d_d"],
-        view=(0.4, 0.5, 2.6),
+        view=(0.0465, 0.7074, 2.6),
     ),
     spec(
         "c_conic_4pt_tangent_d_d_d_d_d",
@@ -220,12 +220,12 @@ Q=s_1q_1-s_2q_2.
 \]
 <p>输出归一化；对偶形式是四切线+切点。</p>""",
         [
-            "A : d_xy_f_f 2 0 # red",
-            "B : d_xy_f_f 0 1.5 # red",
-            "C1 : d_xy_f_f -2 0 # sky",
-            "D : d_xy_f_f 0 -1.5 # sky",
-            "T : d_xy_f_f 2 1 # forest",
-            "C : c_conic_4pt_tangent_d_d_d_d_d A B C1 D T # navy",
+            "A : d_xy_f_f 2.0541 0.7137",
+            "B : d_xy_f_f -0.2973 1.5628",
+            "C1 : d_xy_f_f -1.7708 -0.4568",
+            "D : d_xy_f_f 0.5806 -1.3059",
+            "T : d_xy_f_f 1.7615 1.67",
+            "C : c_conic_4pt_tangent_d_d_d_d_d A B C1 D T # sun",
         ],
         notes=[
             "点的顺序很重要：<code>in4</code> 是与 A 连成切线的点；四点中如有重合/三点共线可能退化或为零。",
@@ -248,12 +248,12 @@ Q=s_1^2q_1-2s_2q_2.
 \]
 <p>与四点+切线方法共享退化处理：切线与点配置退化时输出退化曲线或零对象。</p>""",
         [
-            "A : d_xy_f_f 2 0 # red",
-            "B : d_xy_f_f -2 0 # sky",
-            "C1 : d_xy_f_f 0 1.5 # red",
-            "TA : d_xy_f_f 2 1 # forest",
-            "TB : d_xy_f_f -2 1 # ube",
-            "C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # navy",
+            "A : d_xy_f_f 1.9977 0.6439",
+            "B : d_xy_f_f -1.71 -0.8571",
+            "C1 : d_xy_f_f -0.4191 1.2838",
+            "TA : d_xy_f_f 1.6224 1.5708",
+            "TB : d_xy_f_f -2.0853 0.0698",
+            "C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun",
         ],
         notes=[r"\(A=T_A\) 或 \(B=T_B\) 会使对应切线为零直线，结果退化或为零对象。"],
         related=["conic-sections", "c_conic_4pt_tangent_d_d_d_d_d"],
@@ -274,11 +274,11 @@ Q=s_2q_1-s_1q_2.
 \]
 <p>其中 \(Q\) 的二次项满足中心条件，输出归一化。</p>""",
         [
-            "O : d_xy_f_f 0 0 # red",
-            "A : d_xy_f_f 2 0 # sky",
-            "B : d_xy_f_f 0 1.5 # sky",
-            "C1 : d_xy_f_f 1.2 1.2 # forest",
-            "C : c_conic_center3_d_d_d_d O A B C1 # navy",
+            "O : d_xy_f_f 0.1736 -0.1313",
+            "A : d_xy_f_f 2.0909 -0.7004",
+            "B : d_xy_f_f 0.6004 1.3067",
+            "C1 : d_xy_f_f 1.6654 0.6776",
+            "C : c_conic_center3_d_d_d_d O A B C1 # sun",
         ],
         notes=[
             "如果 A、B、O 共线或 C 落在退化直线上，矩阵可能退化或为零。",
@@ -296,19 +296,19 @@ Q^*=\operatorname{conic}_{4pt+tangent}(\mathbf l_1,\mathbf l_2,\mathbf l_3,\math
 \]
 <p>再取伴随矩阵 \(Q=\operatorname{adj}(Q^*)\) 回到原平面。</p>""",
         [
-            "A1 : d_xy_f_f 2 -2 # hidden",
-            "A2 : d_xy_f_f 2 2 # hidden",
-            "l1 : l_join_d_d A1 A2 # navy",
-            "B1 : d_xy_f_f -2 -2 # hidden",
-            "B2 : d_xy_f_f -2 2 # hidden",
-            "l2 : l_join_d_d B1 B2 # navy",
-            "C1 : d_xy_f_f -2 1.5 # hidden",
-            "C2 : d_xy_f_f 2 1.5 # hidden",
-            "l3 : l_join_d_d C1 C2 # navy",
-            "D1 : d_xy_f_f -2 -1.5 # hidden",
-            "D2 : d_xy_f_f 2 -1.5 # hidden",
-            "l4 : l_join_d_d D1 D2 # navy",
-            "T : d_xy_f_f 2 0 # red",
+            "A1 : d_xy_f_f 2.6562 -1.3854 # hidden",
+            "A2 : d_xy_f_f 1.4085 2.415 # hidden",
+            "l1 : l_join_d_d A1 A2",
+            "B1 : d_xy_f_f -1.1442 -2.6331 # hidden",
+            "B2 : d_xy_f_f -2.3919 1.1673 # hidden",
+            "l2 : l_join_d_d B1 B2",
+            "C1 : d_xy_f_f -2.2359 0.6923 # hidden",
+            "C2 : d_xy_f_f 1.5645 1.9399 # hidden",
+            "l3 : l_join_d_d C1 C2",
+            "D1 : d_xy_f_f -1.3002 -2.1581 # hidden",
+            "D2 : d_xy_f_f 2.5003 -0.9104 # hidden",
+            "l4 : l_join_d_d D1 D2",
+            "T : d_xy_f_f 2.0324 0.5148",
             "C : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 T # sun",
         ],
         notes=[
@@ -331,10 +331,10 @@ Q=\operatorname{adj}(M)^{\mathsf T}\operatorname{diag}(1,1,-1)\operatorname{adj}
 \]
 <p>\(P_1,P_2\) 都在结果椭圆上，且 \(OP_1,OP_2\) 是一对共轭半直径方向。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "P1 : d_xy_f_f 1.8 0 # red",
-            "P2 : d_xy_f_f 0 1.2 # sky",
-            "C : c_conic_cde_d_d_d O P1 P2 # navy",
+            "O : d_xy_f_f -0.1632 -0.1165 # hidden",
+            "P1 : d_xy_f_f 1.4586 0.6644",
+            "P2 : d_xy_f_f -0.6838 0.9647",
+            "C : c_conic_cde_d_d_d O P1 P2 # sun",
         ],
         notes=[
             "若 O、P1、P2 共线或重合，变换矩阵奇异，结果退化为两条直线/二重线或零曲线。",
@@ -353,10 +353,10 @@ Q=\operatorname{adj}(M)^{\mathsf T}\operatorname{diag}(1,-1,-1)\operatorname{adj
 \]
 <p>因此在基坐标中 \(P_1\) 对应 \((1,0)\)，位于主双曲线上；\(P_2\) 对应 \((0,1)\)，代入得 \(-1\)，所以它落在共轭双曲线 \(\xi^2-\eta^2=-1\) 上。等价地，\(O+i(P_2-O)\) 位于原复双曲线上。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "P1 : d_xy_f_f 1.5 0 # red",
-            "P2 : d_xy_f_f 0 1 # sky",
-            "C : c_conic_cdh_d_d_d O P1 P2 # navy",
+            "O : d_xy_f_f -0.1636 -0.1062 # hidden",
+            "P1 : d_xy_f_f 1.2779 -0.5209",
+            "P2 : d_xy_f_f 0.1128 0.8548",
+            "C : c_conic_cdh_d_d_d O P1 P2 # sun",
         ],
         notes=[
             "重要：P2 不是结果双曲线上的点，而是共轭半直径端点（位于共轭双曲线上）；别把它当成普通曲线上一点。",
@@ -378,11 +378,11 @@ Q=(a^2+b^2)\,Q_{\text{focus-point}}-e^2 z_F^2\,(l\,l^{\mathsf T}),
 \]
 <p>其中 \(l=(a:b:c)\)。整个构造无须开方或除零，\(e\) 仅通过 \(e^2\) 进入。</p>""",
         [
-            "F : d_xy_f_f 0 0.5 # red",
-            "L1 : d_xy_f_f -2 -1 # hidden",
-            "L2 : d_xy_f_f 2 -1 # hidden",
-            "l : l_join_d_d L1 L2 # sky dashed",
-            "C : c_conic_fde_d_l_f F l 0.5 # navy",
+            "F : d_xy_f_f -0.0237 0.3531",
+            "L1 : d_xy_f_f -1.2307 -1.8362 # hidden",
+            "L2 : d_xy_f_f 2.416 -0.1926 # hidden",
+            "l : l_join_d_d L1 L2 # dashed",
+            "C : c_conic_fde_d_l_f F l 0.5 # sun",
         ],
         notes=[
             "e 以实数字面量传入，只依赖 e²；负 e 与正 e 给出同一曲线。",
@@ -406,10 +406,10 @@ Q=DT-NU.
 \]
 <p>输出归一化。</p>""",
         [
-            "A : d_xy_f_f 2 1 # red",
-            "B : d_xy_f_f -2 1 # red",
-            "P : d_xy_f_f 0 -1 # sky",
-            "C : c_parab_tangent_d_d_d A B P # navy",
+            "A : d_xy_f_f 2.0895 -0.0822",
+            "B : d_xy_f_f -1.5086 1.6653",
+            "P : d_xy_f_f -0.5833 -1.0075",
+            "C : c_parab_tangent_d_d_d A B P # sun",
         ],
         notes=[
             "A、B、P 共线（控制三角形退化）或 A=B 时返回零对象。",
@@ -427,11 +427,11 @@ P=t_A\cap t_B,
 \]
 <p>再调用两点 + 切线交点构造：过 A、B、分别切于 \(AP,BP\) 的抛物线。因此它是 <code>c_parab_tangent_d_d_d</code> 的便捷包装，完全共享退化结果。</p>""",
         [
-            "A : d_xy_f_f 2 1 # red",
-            "TA : d_xy_f_f 3 2 # forest",
-            "B : d_xy_f_f -2 1 # red",
-            "TB : d_xy_f_f -3 2 # ube",
-            "C : c_parab_tangents_d_d_d_d A TA B TB # navy",
+            "A : d_xy_f_f 1.5974 1.8208",
+            "TA : d_xy_f_f 2.1381 3.1276",
+            "B : d_xy_f_f -2.0975 0.2886",
+            "TB : d_xy_f_f -3.4043 0.8292",
+            "C : c_parab_tangents_d_d_d_d A TA B TB # sun",
         ],
         notes=["两切线平行时 P 为无穷远点，构造进入“平行切线对/退化”分支；控制点共线时零对象。"],
         related=["conic-sections", "c_parab_tangent_d_d_d"],
@@ -446,11 +446,11 @@ Q=(a^2+b^2)\,Q_{\text{focus-point}}-z_F^2\,l\,l^{\mathsf T}.
 \]
 <p>顶点位于焦点到准线垂线段中点，轴过焦点且垂直于准线；这些性质可由二次曲线度量提取自动得到。</p>""",
         [
-            "F : d_xy_f_f 0 1 # red",
-            "L1 : d_xy_f_f -2 -1 # hidden",
-            "L2 : d_xy_f_f 2 -1 # hidden",
-            "l : l_join_d_d L1 L2 # sky dashed",
-            "C : c_parab_fd_d_l F l # navy",
+            "F : d_xy_f_f -0.4442 0.8404",
+            "L1 : d_xy_f_f -1.805 -1.6391 # hidden",
+            "L2 : d_xy_f_f 2.0354 -0.5203 # hidden",
+            "l : l_join_d_d L1 L2 # dashed",
+            "C : c_parab_fd_d_l F l # sun",
         ],
         notes=["F 落在 l 上时二次型退化为退化对象；这是全函数传播而不是报错。"],
         related=["conic-sections", "c_conic_fde_d_l_f", "c_parab_tangent_d_d_d"],
@@ -470,11 +470,11 @@ Q^*(\lambda)=-\tfrac12(F_1F_2^{\mathsf T}+F_2F_1^{\mathsf T})+\lambda z_1z_2 C_\
 \]
 <p>其中 \(C_\infty^*=\operatorname{diag}(1,1,0)\)，最后取 \(Q=\operatorname{adj}(Q^*)\)。对复焦点与复点同样成立。</p>""",
         [
-            "F1 : d_xy_f_f -1.5 0 # red",
-            "F2 : d_xy_f_f 1.5 0 # red",
+            "F1 : d_xy_f_f -1.5533 0.4428",
+            "F2 : d_xy_f_f 1.2312 -0.6736",
             "FF : dd_pair_d_d F1 F2 # hidden",
-            "P : d_xy_f_f 0 2 # sky",
-            "C : c_ellip_fp_dd_d FF P # navy",
+            "P : d_xy_f_f 0.5832 1.741",
+            "C : c_ellip_fp_dd_d FF P # sun",
         ],
         notes=[
             "P 落在两焦点连线上且不在允许位置时，椭圆退化为线段/退化二次曲线或零对象。",
@@ -498,11 +498,11 @@ Q=\operatorname{adj}(Q^*).
 \]
 <p>复距离用主值平方根；构造对两焦点对称，支持复焦点与复点。</p>""",
         [
-            "F1 : d_xy_f_f -1.5 0 # red",
-            "F2 : d_xy_f_f 1.5 0 # red",
+            "F1 : d_xy_f_f -1.4871 0.7383",
+            "F2 : d_xy_f_f 1.2246 -0.5449",
             "FF : dd_pair_d_d F1 F2 # hidden",
-            "P : d_xy_f_f 1.5 1.25 # sky",
-            "C : c_hyper_fp_dd_d FF P # navy",
+            "P : d_xy_f_f 1.7592 0.585",
+            "C : c_hyper_fp_dd_d FF P # sun",
         ],
         notes=[
             "P 到两焦点距离之差必须非零（P 不落在线段中垂线上）才能得到非退化双曲线；退化时由公式自然产生退化对象。",
@@ -520,10 +520,10 @@ Q=\operatorname{adj}(Q^*).
 \]
 <p>由共焦对偶铅笔取伴随得到椭圆。</p>""",
         [
-            "F1 : d_xy_f_f -1.5 0 # red",
-            "F2 : d_xy_f_f 1.5 0 # red",
-            "P : d_xy_f_f 0 2 # sky",
-            "C : c_ellip_f2p_d_d_d F1 F2 P # navy",
+            "F1 : d_xy_f_f -1.5502 0.4265",
+            "F2 : d_xy_f_f 1.2635 -0.6143",
+            "P : d_xy_f_f 0.5505 1.7819",
+            "C : c_ellip_f2p_d_d_d F1 F2 P # sun",
         ],
         notes=["焦点顺序无关；两焦点重合时退化为圆。P 在两焦点连线上的退化位置可能导致退化曲线。"],
         related=["conic-sections", "c_ellip_fp_dd_d", "c_hyper_f2p_d_d_d"],
@@ -538,10 +538,10 @@ Q=\operatorname{adj}(Q^*).
 \]
 <p>用同一共焦对偶铅笔 \(Q^*\) 的伴随矩阵 \(Q=\operatorname{adj}(Q^*)\) 得到双曲线。</p>""",
         [
-            "F1 : d_xy_f_f -1.5 0 # red",
-            "F2 : d_xy_f_f 1.5 0 # red",
-            "P : d_xy_f_f 1.5 1.25 # sky",
-            "C : c_hyper_f2p_d_d_d F1 F2 P # navy",
+            "F1 : d_xy_f_f -1.2254 0.4547",
+            "F2 : d_xy_f_f 1.538 -0.7131",
+            "P : d_xy_f_f 2.0246 0.4383",
+            "C : c_hyper_f2p_d_d_d F1 F2 P # sun",
         ],
         notes=["焦点顺序无关；P 在两焦点中垂线上会退化为退化对象。"],
         related=["conic-sections", "c_hyper_fp_dd_d", "c_ellip_f2p_d_d_d"],
@@ -556,14 +556,14 @@ Q=P_z^2\,Q_{\text{asy}}-(P^{\mathsf T}Q_{\text{asy}}P)\,L_\infty^2.
 \]
 <p>实数交叉直线给出双曲线；共轭复交叉直线给出椭圆；一般复交叉直线给出复圆锥曲线。</p>""",
         [
-            "A1 : d_xy_f_f -2 -2 # hidden",
-            "A2 : d_xy_f_f 2 2 # hidden",
-            "l1 : l_join_d_d A1 A2 # navy",
-            "B1 : d_xy_f_f -2 2 # hidden",
-            "B2 : d_xy_f_f 2 -2 # hidden",
-            "l2 : l_join_d_d B1 B2 # forest",
+            "A1 : d_xy_f_f -1.0327 -2.7864 # hidden",
+            "A2 : d_xy_f_f 0.6821 2.6043 # hidden",
+            "l1 : l_join_d_d A1 A2",
+            "B1 : d_xy_f_f -2.8706 0.7664 # hidden",
+            "B2 : d_xy_f_f 2.52 -0.9485 # hidden",
+            "l2 : l_join_d_d B1 B2",
             "X : x_pair_l_l l1 l2 # hidden",
-            "P : d_xy_f_f 2 1 # red",
+            "P : d_xy_f_f 1.1416 1.7161",
             "C : c_hyper_ad_x_d X P # sun",
         ],
         notes=[
@@ -582,10 +582,10 @@ Q^*=\operatorname{adj}(Q)
 \]
 <p>（非退化时等价于 \(Q^{-1}\) 乘行列式）。直线 \(\mathbf l\) 是原曲线切线的条件为 \(\mathbf l^{\mathsf T}Q^*\mathbf l=0\)。点—线对偶把“过点的曲线”变成“切于线的包络”；退化时伴随矩阵可能降秩。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "U : d_xy_f_f 2 0 # hidden",
-            "V : d_xy_f_f 0 1.5 # hidden",
-            "C : c_conic_cde_d_d_d O U V # navy",
+            "O : d_xy_f_f 0.1494 -0.1038 # hidden",
+            "U : d_xy_f_f 2.0263 0.587 # hidden",
+            "V : d_xy_f_f -0.3686 1.3039 # hidden",
+            "C : c_conic_cde_d_d_d O U V",
             "Cd : c_dual_c C # sun",
         ],
         notes=[
@@ -603,10 +603,10 @@ Q^*=\operatorname{adj}(Q)
 \]
 <p>曲线 \(Q\) 的复共轭曲线 \(\overline Q\) 与点共轭、线共轭相容；实系数圆锥曲线在射影意义下固定。它把虚圆点、共轭虚焦点对、共轭虚交点等结构成对对应。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "U : d_xy_f_f 2 0 # hidden",
-            "V : d_xy_f_f 0 1.5 # hidden",
-            "C : c_conic_cde_d_d_d O U V # navy",
+            "O : d_xy_f_f -0.1542 -0.0907 # hidden",
+            "U : d_xy_f_f 1.7543 0.5074 # hidden",
+            "V : d_xy_f_f -0.6028 1.3406 # hidden",
+            "C : c_conic_cde_d_d_d O U V",
             "Cc : c_conj_c C # sun",
         ],
         notes=["实圆锥曲线作为射影曲线固定；演示中两条曲线重合，用于说明实几何在共轭下不变。"],
@@ -622,11 +622,11 @@ Q' = H_C^{-\mathsf T}QH_C^{-1}\propto \operatorname{adj}(H_C)^{\mathsf T}Q\opera
 \]
 <p>用伴随矩阵避免真逆；中心在无穷远或矩阵奇异时自然得到零/退化曲线，不做回退。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "U : d_xy_f_f 1.6 0 # hidden",
-            "V : d_xy_f_f 0 1.2 # hidden",
-            "C : c_conic_cde_d_d_d O U V # navy",
-            "S : d_xy_f_f 1 0.5 # red",
+            "O : d_xy_f_f -0.1805 0.1331 # hidden",
+            "U : d_xy_f_f 1.3511 0.5961 # hidden",
+            "V : d_xy_f_f -0.5278 1.2817 # hidden",
+            "C : c_conic_cde_d_d_d O U V",
+            "S : d_xy_f_f 0.632 0.9011",
             "C2 : c_symm_c_d C S # sun",
         ],
         notes=["对称中心在无穷远时结果为像为零/退化对象。"],
@@ -642,13 +642,13 @@ Q' \propto \operatorname{adj}(H_l)^{\mathsf T}Q\operatorname{adj}(H_l).
 \]
 <p>与点/直线反射共享同一矩阵，保持复系数代数全函数；轴为无穷远直线时伴随矩阵为零，曲线变为零对象。</p>""",
         [
-            "O : d_xy_f_f -1.2 0 # hidden",
-            "U : d_xy_f_f -0.2 0 # hidden",
-            "V : d_xy_f_f -1.2 0.8 # hidden",
-            "C : c_conic_cde_d_d_d O U V # navy",
-            "S1 : d_xy_f_f 0 -2 # hidden",
-            "S2 : d_xy_f_f 0 2 # hidden",
-            "axis : l_join_d_d S1 S2 # sky dashed",
+            "O : d_xy_f_f -1.3067 -0.3263 # hidden",
+            "U : d_xy_f_f -0.3718 0.0286 # hidden",
+            "V : d_xy_f_f -1.5906 0.4217 # hidden",
+            "C : c_conic_cde_d_d_d O U V",
+            "S1 : d_xy_f_f 0.5249 -1.7703 # hidden",
+            "S2 : d_xy_f_f -0.8945 1.9694 # hidden",
+            "axis : l_join_d_d S1 S2 # dashed",
             "C2 : c_symm_c_l C axis # sun",
         ],
         notes=["反射轴退化（无穷远/零直线）时输出零曲线；原曲线为退化曲线时同样按矩阵传播。"],
@@ -664,10 +664,10 @@ Q_{\text{conj}}=O_z^2\,Q-2\,(O^{\mathsf T}QO)\,L_\infty^2.
 \]
 <p>对标准双曲线 \(x^2/a^2-y^2/b^2=1\)，结果变为 \(y^2/b^2-x^2/a^2=1\)，两支沿虚轴方向；若原曲线是椭圆，结果变成虚椭圆（无实轨迹）。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "U : d_xy_f_f 1.5 0 # hidden",
-            "V : d_xy_f_f 0 0.8 # hidden",
-            "C : c_conic_cdh_d_d_d O U V # navy",
+            "O : d_xy_f_f -0.1714 -0.114 # hidden",
+            "U : d_xy_f_f 1.2227 0.4395 # hidden",
+            "V : d_xy_f_f -0.4666 0.6295 # hidden",
+            "C : c_conic_cdh_d_d_d O U V",
             "Cc : c_conjhyper_c C # sun",
         ],
         notes=[
@@ -692,7 +692,7 @@ A x^2+2Bxy+C y^2+2Dxz+2Eyz+F z^2=0 .
 \]
 <p>注意交叉项 \(xy,xz,yz\) 的系数在方程中分别是 \(2B,2D,2E\)；若想用传统系数 \(B'xy\) 请传 \(B=B'/2\)。</p>""",
         [
-            "C : c_quad_f_f_f_f_f_f 1 0 1 0 0 -1 # navy",
+            "C : c_quad_f_f_f_f_f_f 1 0 1 0 0 -1 # sun",
         ],
         notes=[
             "六系数全为零时为零曲线；任意实系数都合法输入，可表示椭圆、双曲线、抛物线、退化线对、点圆或空集（如 x²+y²+1=0 无实点）。",
@@ -710,7 +710,7 @@ A x^2+2Bxy+C y^2+2Dxz+2Eyz+F z^2=0 .
 \]
 <p>矩阵秩为 2，其唯一实轨迹是点 \(O\)；它对应两条过 \(O\) 的迷向复直线 \(x-x_0=\pm i(y-y_0)\)，全部经过 \(I,J\)。</p>""",
         [
-            "P : d_xy_f_f 1 0.5 # red",
+            "P : d_xy_f_f 1.2785 -0.0935",
             "C : c_asconic_d P # sun",
         ],
         notes=[
@@ -729,9 +729,9 @@ Q=\mathbf l\,\mathbf l^{\mathsf T},\qquad \text{方程 }(ax+by+cz)^2=0.
 \]
 <p>这是秩 1 退化圆锥曲线，几何上可视为二重直线；<code>l_asline_c</code> 可从矩阵提取原直线。</p>""",
         [
-            "A : d_xy_f_f -2 -1 # hidden",
-            "B : d_xy_f_f 2 1 # hidden",
-            "l : l_join_d_d A B # navy",
+            "A : d_xy_f_f -2.3547 -0.2748 # hidden",
+            "B : d_xy_f_f 2.049 0.5042 # hidden",
+            "l : l_join_d_d A B",
             "C : c_asconic_l l # sun",
         ],
         notes=[
@@ -750,12 +750,12 @@ Q=\tfrac12(\mathbf l\,\mathbf m^{\mathsf T}+\mathbf m\,\mathbf l^{\mathsf T}),
 \]
 <p>其二次方程为 \(l(\mathbf x)\,m(\mathbf x)=0\)，恰好是两条成员直线的并。两直线不重合时矩阵秩为 2；公共交点是唯一奇异点。</p>""",
         [
-            "A1 : d_xy_f_f -2 -2 # hidden",
-            "A2 : d_xy_f_f 2 2 # hidden",
-            "l1 : l_join_d_d A1 A2 # navy",
-            "B1 : d_xy_f_f -2 2 # hidden",
-            "B2 : d_xy_f_f 2 -2 # hidden",
-            "l2 : l_join_d_d B1 B2 # forest",
+            "A1 : d_xy_f_f -1.0627 -2.6851 # hidden",
+            "A2 : d_xy_f_f 1.3702 2.4218 # hidden",
+            "l1 : l_join_d_d A1 A2",
+            "B1 : d_xy_f_f -2.3998 1.0848 # hidden",
+            "B2 : d_xy_f_f 2.7072 -1.3481 # hidden",
+            "l2 : l_join_d_d B1 B2",
             "X : x_pair_l_l l1 l2 # hidden",
             "C : c_asconic_x X # sun",
         ],
@@ -780,11 +780,11 @@ F'&=F_0^2A-2F_0t+s_0F .
 \]
 <p>全程齐次多项式、零除法、零分支。典型情形：过反演中心的圆变为广义直线；不过中心的圆仍为圆；反演基退化为直线时变为关于该直线的镜像。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "Inv : c_circle_cr_d_f O 1.5 # sky",
-            "C0 : d_xy_f_f 1 0 # hidden",
-            "P0 : d_xy_f_f 1.4 0 # hidden",
-            "C : c_circle_cp_d_d C0 P0 # navy",
+            "O : d_xy_f_f 0.1848 -0.0928 # hidden",
+            "Inv : c_circle_cr_d_f O 1.5",
+            "C0 : d_xy_f_f 1.1052 0.298 # hidden",
+            "P0 : d_xy_f_f 1.4734 0.4543 # hidden",
+            "C : c_circle_cp_d_d C0 P0",
             "C2 : c_invert_c_c C Inv # sun",
         ],
         notes=[
@@ -803,18 +803,18 @@ Q=\operatorname{conic5p}(A,B,C,I,J).
 \]
 <p>任何过 \(I,J\) 的圆锥曲线都是圆（或广义直线）；因此无需先求圆心再定半径，也无需区分坐标轴旋转。三点共线时五点构造退化为「直线 \(ABC\) ∪ 无穷远直线」。</p>""",
         [
-            "A : d_xy_f_f 0 0 # red",
-            "B : d_xy_f_f 2 0 # sky",
-            "C1 : d_xy_f_f 0.5 1.5 # forest",
+            "A : d_xy_f_f 0.1822 0.1066",
+            "B : d_xy_f_f 2.0335 -0.6502",
+            "C1 : d_xy_f_f 1.2126 1.3059",
             "T : td_d_d_d A B C1 # hidden",
-            "Circ : c_circumcircle_td T # navy",
+            "Circ : c_circumcircle_td T # sun",
         ],
         notes=[
             r"三点共线时得到广义直线 \(ABC\cup l_\infty\)，仍过 I,J；存在重合点时为零曲线。",
             "复三角形沿用同一构造，圆可能为虚圆/点圆。",
         ],
         related=["tri-dot", "circular-points", "c_circle_3d_d_d_d", "d_circumcenter_td"],
-        view=(0.8, 0.6, 2.0),
+        view=(1.1497, 0.3593, 2.0),
     ),
     spec(
         "c_incircle_td",
@@ -826,9 +826,9 @@ I=\frac{aP+bQ+cR}{a+b+c},
 \]
 <p>再取 \(I\) 到边 \(QR\) 的垂足 \(F\)，构造圆 <code>circle_from_center_point(I,F)</code>。由于 \(I\) 是内心，\(F\) 到三边距离相等，因此该圆与三边都相切；不显式取半径避免了额外的开方。</p>""",
         [
-            "A : d_xy_f_f 0 0 # red",
-            "B : d_xy_f_f 2 0 # sky",
-            "C1 : d_xy_f_f 0.5 1.5 # forest",
+            "A : d_xy_f_f -0.1813 -0.1281",
+            "B : d_xy_f_f 1.6378 -0.9591",
+            "C1 : d_xy_f_f 0.8967 1.0285",
             "T : td_d_d_d A B C1 # hidden",
             "CI : c_incircle_td T # sun",
         ],
@@ -837,7 +837,7 @@ I=\frac{aP+bQ+cR}{a+b+c},
             "退化三角形（共线/重合点）时内心或垂足退化，圆可能退化为广义直线/零对象。",
         ],
         related=["tri-dot", "d_incenter_td", "td_intouch_td", "c_circle_3l_l_l_l"],
-        view=(0.8, 0.6, 2.0),
+        view=(0.7956, 0.0852, 2.0),
     ),
     spec(
         "c_ninepoint_td",
@@ -849,9 +849,9 @@ N_{\text{circle}}=\operatorname{circumcircle}(T_{\text{med}}).
 \]
 <p>它也经过三个垂足，以及顶点与垂心连线的三个中点，共九点；圆心是外心与垂心中点，半径是外接圆半径的一半。</p>""",
         [
-            "A : d_xy_f_f 0 0 # red",
-            "B : d_xy_f_f 2 0 # sky",
-            "C1 : d_xy_f_f 0.5 1.5 # forest",
+            "A : d_xy_f_f 0.1818 -0.1059",
+            "B : d_xy_f_f 2.0745 -0.7521",
+            "C1 : d_xy_f_f 1.1396 1.1521",
             "T : td_d_d_d A B C1 # hidden",
             "NP : c_ninepoint_td T # sun",
         ],
@@ -859,7 +859,7 @@ N_{\text{circle}}=\operatorname{circumcircle}(T_{\text{med}}).
             "三角形退化（共线）时中点三角形仍共线，得到广义直线而非普通圆；重合点导致零曲线。",
         ],
         related=["tri-dot", "td_medial_td", "d_ninecenter_td", "l_euler_td"],
-        view=(0.8, 0.6, 2.0),
+        view=(1.1327, 0.2034, 2.0),
     ),
     spec(
         "c_c_c_tc",
@@ -867,9 +867,9 @@ N_{\text{circle}}=\operatorname{circumcircle}(T_{\text{med}}).
         "按存储顺序拆出汆圆的三个成员圆锥曲线。",
         r"""<p>汆圆 \(TC=\{C_1,C_2,C_3\}\) 几何上无序，内部按构造输入顺序存储。本方法返回三个成员圆锥曲线 \((C_1,C_2,C_3)\)，与三个输出名依次对应。</p>""",
         [
-            "O1 : d_xy_f_f -1 0 # hidden",
-            "O2 : d_xy_f_f 1.1 0.4 # hidden",
-            "O3 : d_xy_f_f 0.1 -1 # hidden",
+            "O1 : d_xy_f_f -1.1213 -0.411 # hidden",
+            "O2 : d_xy_f_f 0.7629 0.5988 # hidden",
+            "O3 : d_xy_f_f 0.2274 -1.0362 # hidden",
             "C1 : c_circle_cr_d_f O1 1.2 # hidden",
             "C2 : c_circle_cr_d_f O2 1.3 # hidden",
             "C3 : c_circle_cr_d_f O3 1.4 # hidden",
@@ -888,11 +888,11 @@ N_{\text{circle}}=\operatorname{circumcircle}(T_{\text{med}}).
         "直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。",
         r"""<p>先把直线 \(l\) 嵌入广义圆空间（\(A=0\)，表示 \(l\cup l_\infty\)），再调用广义圆反演公式。若直线到反演圆心距离为 \(d\ne0\)，反演像是过反演圆心、圆心在垂线上、半径 \(R^2/(2d)\) 的圆；若直线过反演圆心（\(d=0\)），像退化为它自身所在的广义直线类（\(A'=0\)）。</p>""",
         [
-            "O : d_xy_f_f 0 0 # hidden",
-            "Inv : c_circle_cr_d_f O 1.5 # sky",
-            "L1 : d_xy_f_f 1 -2 # hidden",
-            "L2 : d_xy_f_f 1 2 # hidden",
-            "l : l_join_d_d L1 L2 # red",
+            "O : d_xy_f_f -0.1736 0.0985 # hidden",
+            "Inv : c_circle_cr_d_f O 1.5",
+            "L1 : d_xy_f_f 1.3404 -1.5471 # hidden",
+            "L2 : d_xy_f_f 0.2345 2.297 # hidden",
+            "l : l_join_d_d L1 L2",
             "C : c_invert_l_c l Inv # sun",
         ],
         notes=[

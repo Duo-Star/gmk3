@@ -29,18 +29,18 @@ related: conic-sections, construction-methods
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-F1 : d_xy_f_f -1.5 0 # red
-F2 : d_xy_f_f 1.5 0 # red
-P : d_xy_f_f 0 2 # sky
-C : c_ellip_f2p_d_d_d F1 F2 P # navy
+F1 : d_xy_f_f -1.5502 0.4265
+F2 : d_xy_f_f 1.2635 -0.6143
+P : d_xy_f_f 0.5505 1.7819
+C : c_ellip_f2p_d_d_d F1 F2 P # sun
 </code></pre>
 <gmk3-embed title="椭圆·两焦点+点 c_ellip_f2p_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-F1 : d_xy_f_f -1.5 0 # red
-F2 : d_xy_f_f 1.5 0 # red
-P : d_xy_f_f 0 2 # sky
-C : c_ellip_f2p_d_d_d F1 F2 P # navy
+F1 : d_xy_f_f -1.5502 0.4265
+F2 : d_xy_f_f 1.2635 -0.6143
+P : d_xy_f_f 0.5505 1.7819
+C : c_ellip_f2p_d_d_d F1 F2 P # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

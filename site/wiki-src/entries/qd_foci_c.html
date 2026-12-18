@@ -29,21 +29,21 @@ Q_{\text{foci}}=\{D_1,D_2\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-F1 : d_xy_f_f -1.5 0 # hidden
-F2 : d_xy_f_f 1.5 0 # hidden
-P : d_xy_f_f 0 2 # sky
-C : c_ellip_f2p_d_d_d F1 F2 P # navy
-Q : qd_foci_c C # red
+F1 : d_xy_f_f -1.1646 0.5603 # hidden
+F2 : d_xy_f_f 1.4953 -0.8271 # hidden
+P : d_xy_f_f 1.0903 1.6399
+C : c_ellip_f2p_d_d_d F1 F2 P
+Q : qd_foci_c C # sun
 RF : dd_pair1_qd Q # sun
 </code></pre>
 <gmk3-embed title="合点·虚实焦点 qd_foci_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-F1 : d_xy_f_f -1.5 0 # hidden
-F2 : d_xy_f_f 1.5 0 # hidden
-P : d_xy_f_f 0 2 # sky
-C : c_ellip_f2p_d_d_d F1 F2 P # navy
-Q : qd_foci_c C # red
+F1 : d_xy_f_f -1.1646 0.5603 # hidden
+F2 : d_xy_f_f 1.4953 -0.8271 # hidden
+P : d_xy_f_f 1.0903 1.6399
+C : c_ellip_f2p_d_d_d F1 F2 P
+Q : qd_foci_c C # sun
 RF : dd_pair1_qd Q # sun
 </gmk3-embed>
 

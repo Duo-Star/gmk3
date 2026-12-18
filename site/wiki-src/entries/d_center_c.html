@@ -29,23 +29,23 @@ O\propto Q^{-1}\mathbf l_\infty\propto \operatorname{adj}(Q)\mathbf l_\infty .
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1.5 -1 # red
-B : d_xy_f_f 0 1.5 # red
-C1 : d_xy_f_f 1.5 -1 # red
-D : d_xy_f_f 2 1 # sky
-E : d_xy_f_f -1 2 # sky
-C : c_conic5d_d_d_d_d_d A B C1 D E # navy
+A : d_xy_f_f -1.9653 -0.3395
+B : d_xy_f_f 0.4815 1.2458
+C1 : d_xy_f_f 0.7289 -1.6592
+D : d_xy_f_f 2.0577 -0.0831
+E : d_xy_f_f -0.1966 2.1347
+C : c_conic5d_d_d_d_d_d A B C1 D E
 O : d_center_c C # sun
 </code></pre>
 <gmk3-embed title="曲线中心 d_center_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1.5 -1 # red
-B : d_xy_f_f 0 1.5 # red
-C1 : d_xy_f_f 1.5 -1 # red
-D : d_xy_f_f 2 1 # sky
-E : d_xy_f_f -1 2 # sky
-C : c_conic5d_d_d_d_d_d A B C1 D E # navy
+A : d_xy_f_f -1.9653 -0.3395
+B : d_xy_f_f 0.4815 1.2458
+C1 : d_xy_f_f 0.7289 -1.6592
+D : d_xy_f_f 2.0577 -0.0831
+E : d_xy_f_f -0.1966 2.1347
+C : c_conic5d_d_d_d_d_d A B C1 D E
 O : d_center_c C # sun
 </gmk3-embed>
 

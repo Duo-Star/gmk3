@@ -119,16 +119,16 @@ F=2(x_0x_1+y_0y_1)z_1-z_0(x_1^2+y_1^2),
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # red
-P : d_xy_f_f 1.8 0.5 # sky
-C : c_circle_cp_d_d O P # navy
+O : d_xy_f_f 0.168 0.1009
+P : d_xy_f_f 2.0125 -0.1953
+C : c_circle_cp_d_d O P # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # red
-P : d_xy_f_f 1.8 0.5 # sky
-C : c_circle_cp_d_d O P # navy</template>
+O : d_xy_f_f 0.168 0.1009
+P : d_xy_f_f 2.0125 -0.1953
+C : c_circle_cp_d_d O P # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="圆·圆心+圆上一点 c_circle_cp_d_d 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>
 </figure>

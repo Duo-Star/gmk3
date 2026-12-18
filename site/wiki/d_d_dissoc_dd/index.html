@@ -112,28 +112,28 @@
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0.4 # hidden
-L2 : d_xy_f_f 2 0.4 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f 0.174 -0.1052 # hidden
+U : d_xy_f_f 2.0932 0.4575 # hidden
+V : d_xy_f_f -0.248 1.3342 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -1.8578 -0.284 # hidden
+L2 : d_xy_f_f 1.9807 0.8413 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # hidden
-P Q : d_d_dissoc_dd DD # sun sky
+P Q : d_d_dissoc_dd DD # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0.4 # hidden
-L2 : d_xy_f_f 2 0.4 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f 0.174 -0.1052 # hidden
+U : d_xy_f_f 2.0932 0.4575 # hidden
+V : d_xy_f_f -0.248 1.3342 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -1.8578 -0.284 # hidden
+L2 : d_xy_f_f 1.9807 0.8413 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # hidden
-P Q : d_d_dissoc_dd DD # sun sky</template>
+P Q : d_d_dissoc_dd DD # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="骈点解构 d_d_dissoc_dd 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>
 </figure>

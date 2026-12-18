@@ -29,26 +29,26 @@ I=\frac{aP+bQ+cR}{a+b+c},
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 0 0 # red
-B : d_xy_f_f 2 0 # sky
-C1 : d_xy_f_f 0.5 1.5 # forest
+A : d_xy_f_f -0.1813 -0.1281
+B : d_xy_f_f 1.6378 -0.9591
+C1 : d_xy_f_f 0.8967 1.0285
 T : td_d_d_d A B C1 # hidden
 CI : c_incircle_td T # sun
 [views]
 active 0
-view mode=projective center=0.8,0.6 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.7956,0.0852 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </code></pre>
 <gmk3-embed title="汆点内切圆 c_incircle_td 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 0 0 # red
-B : d_xy_f_f 2 0 # sky
-C1 : d_xy_f_f 0.5 1.5 # forest
+A : d_xy_f_f -0.1813 -0.1281
+B : d_xy_f_f 1.6378 -0.9591
+C1 : d_xy_f_f 0.8967 1.0285
 T : td_d_d_d A B C1 # hidden
 CI : c_incircle_td T # sun
 [views]
 active 0
-view mode=projective center=0.8,0.6 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.7956,0.0852 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

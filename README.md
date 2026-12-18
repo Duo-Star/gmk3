@@ -71,6 +71,8 @@
 |----------------------|-------------------------|
 | web 调试             | `trunk serve --open`    |
 | web 打包             | `trunk build --release` |
+| 官网/维基预览        | `cd site && npx serve .` |
+| 官网/维基构建        | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py` |
 | 本地平台发布模式运行 | `cargo run --release`   |
 
 

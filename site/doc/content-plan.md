@@ -1,7 +1,7 @@
 # geomky.cloud 页面与内容规划
 
 > 本文件只记录页面结构、信息架构、示例库计划与维护流程；不保存页面文本草稿，页面文本直接由站点 HTML 维护。
-> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-18；全部页面（共 52 页：中英文各 23 页 + 中文维基 6 页）已实现并通过本地校验。
+> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-19；中英文主站各 23 页与中文维基（144 个条目页 + 首页/搜索页）已实现并通过本地校验。
 
 ## 1. 页面地图
 
@@ -140,7 +140,7 @@
 
 ### 4.4 语法高亮方案
 
-- 作用域参考 `E:\Project\Rust\gmk3\editors\vscode\syntaxes\gmk3.tmLanguage.json`：注释（`//`、`/* */`、整行 `#`）、分区头（`[document]`、`[geometry 名字]`、`[views 名字]`）、方法名、属性 `#`、颜色/线型/样式 token、属性键与 `=`、`view`/`active` 关键字、内置常量（XA/YA/INF/I/J）、数字、标点、Unicode 标识符、字符串与转义字符。
+- 作用域参考 `editors/vscode/syntaxes/gmk3.tmLanguage.json`：注释（`//`、`/* */`、整行 `#`）、分区头（`[document]`、`[geometry 名字]`、`[views 名字]`）、方法名、属性 `#`、颜色/线型/样式 token、属性键与 `=`、`view`/`active` 关键字、内置常量（XA/YA/INF/I/J）、数字、标点、Unicode 标识符、字符串与转义字符。
 - 生成方式：离线将每个示例转换为静态 `<span class="c-*">`；CSS 位于 `assets/style.css`，配色参考 GMK3 固定的 Gruvbox Night 编辑器与暗色对象色板；无 JavaScript。
 - 校验要求：每个详情页去除标签后的源码文本必须与 `examples/<slug>.gmk3` 原文件逐字一致。
 
@@ -150,11 +150,11 @@
 - 所有英文页使用 `lang="en"`，右上角语言切换回到同一页面的中文版本；中文页对应切到 `/en/...`。
 - 每个中英文页配对 `hreflang="zh-CN"`、`hreflang="en"`、`hreflang="x-default"`（指向中文页），canonical 指向当前语言自身 URL，`og:locale` 对应 `zh_CN` / `en_US` 并带 alternate。
 - 英文页的 title、description、OG / Twitter、JSON-LD（BreadcrumbList 名称、FAQ 文本、SoftwareSourceCode 描述等）、正文、导航与 alt 全部为英文；示例页保留相同 `.gmk3` 源码与静态高亮 DOM；中文页保留原 English Quick Facts。
-- `sitemap.xml` 同时收录中英文 46 个 URL，并为每条 URL 提供 `xhtml:link` alternate；另收录维基首页与 4 个条目（共 51 个可索引 URL）。
+- `sitemap.xml` 同时收录中英文 46 个 URL，并为每条 URL 提供 `xhtml:link` alternate；当前另收录维基首页与原有 4 个条目（共 51 个可索引 URL）；144 个维基条目的完整收录待同步。
 
 ## 4.6 维基中心 `/wiki/`
 
-- 当前仅中文，入口位于 `/wiki/`，可搜索资料库；已收录 4 个条目：射影几何、扩展欧几里得平面、虚圆点、圆锥曲线。
+- 当前仅中文，入口位于 `/wiki/`，可搜索资料库；已收录 144 个条目：射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础概念，复生量总览与 7 个复生量概念，131 个构造方法条目及 `construction-methods` 总览页。
 - 页面结构：`/wiki/` 首页（搜索框、分类卡片、标签与条目列表）、`/wiki/search/` 搜索页（实时搜索、关键词高亮、`?q=` 同步）、`/wiki/<slug>/` 条目页（摘要、正文、公式、标签、相关条目、面包屑与 JSON-LD）。
 - 内容源：`wiki-src/entries/*.html`（front matter + HTML 正文）；生成命令 `python3 scripts/build_wiki.py`；生成产物为 `wiki/` 与 `wiki/search-index.json`。
 - 公式：本地 KaTeX（`assets/katex/`，CSS / JS / WOFF2 字体 / LICENSE）在浏览器端渲染 `\(...\)` 与 `\[...\]`。
@@ -228,15 +228,16 @@
    - 更新页脚日期与事实核对日期；
    - 更新 `sitemap.xml`（含示例详情 URL）与 `lastmod`；
    - 更新 `llms.txt`（含 19 个示例索引与摘要）；
-   - 维基条目变化时修改 `wiki-src/entries/` 后运行 `python3 scripts/build_wiki.py`，并同步 `sitemap.xml`、`llms.txt` 与文档；
+   - 维基条目变化时在 `site/` 下修改 `wiki-src/entries/` 或 `scripts/wiki_methods/`，运行 `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`，并同步 `sitemap.xml`、`llms.txt` 与文档；
    - 同步 `doc/README.md`、`doc/requirements.md`、`doc/content-plan.md`、`doc/history.md` 中受影响的记录。
 4. 每季度检查一次外链与“当前进展”口径；GMK3 有重大版本时立即检查。
 
 ## 9. 待办与待确认
 
-- [x] 添加 GitHub Pages 自动部署工作流 `.github/workflows/pages.yml` 与 `CNAME`；推送到 `main` 自动发布公开站点文件（排除 `doc/` 等内部目录）。
-- [ ] 首次部署前在 GitHub 仓库 Settings → Pages 将 Build and deployment → Source 手动设为 GitHub Actions（工作流无法用默认令牌自动创建 Pages 站点）；之后确认自定义域名 `geomky.cloud`、HTTPS 与 DNS 生效。
+- [x] 官网并入 `gmk3/site/`，由根仓库 `.github/workflows/deploy-site.yml` 在 release gate 通过后构建并部署 `geomky.cloud` 到 Vercel（`VERCEL_GMK_SITE_PROJECT_ID`）。
+- [ ] 首次 Vercel 部署后确认自定义域名 `geomky.cloud` / `www`、HTTPS 与 DNS 生效。
 - [ ] 部署后执行 Lighthouse、抓取测试、`site:` 查询与 AI 检索验证。
+- [ ] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 144 个条目（当前仍为 4 个基础条目 + 首页/搜索）。
 - [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 19 个）。
 - [ ] 决定 JSON-LD 中 GMK3 版本是否继续使用 `0.1.0` 或改为日期式版本；页面正文当前不展示版本号。
 - [x] 增加完整英文镜像站点（`/en/` 下 23 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。

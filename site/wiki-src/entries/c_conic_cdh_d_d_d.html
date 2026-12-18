@@ -30,18 +30,18 @@ Q=\operatorname{adj}(M)^{\mathsf T}\operatorname{diag}(1,-1,-1)\operatorname{adj
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-P1 : d_xy_f_f 1.5 0 # red
-P2 : d_xy_f_f 0 1 # sky
-C : c_conic_cdh_d_d_d O P1 P2 # navy
+O : d_xy_f_f -0.1636 -0.1062 # hidden
+P1 : d_xy_f_f 1.2779 -0.5209
+P2 : d_xy_f_f 0.1128 0.8548
+C : c_conic_cdh_d_d_d O P1 P2 # sun
 </code></pre>
 <gmk3-embed title="双曲线·中心+共轭定点 c_conic_cdh_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-P1 : d_xy_f_f 1.5 0 # red
-P2 : d_xy_f_f 0 1 # sky
-C : c_conic_cdh_d_d_d O P1 P2 # navy
+O : d_xy_f_f -0.1636 -0.1062 # hidden
+P1 : d_xy_f_f 1.2779 -0.5209
+P2 : d_xy_f_f 0.1128 0.8548
+C : c_conic_cdh_d_d_d O P1 P2 # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

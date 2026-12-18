@@ -29,33 +29,33 @@ D_1=Q\cap l_1,\qquad D_2=Q\cap l_2,\qquad Q_{\text{int}}=\{D_1,D_2\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-H1 : d_xy_f_f 0 -2 # hidden
-H2 : d_xy_f_f 0 2 # hidden
+H1 : d_xy_f_f -0.8075 -1.7754 # hidden
+H2 : d_xy_f_f 0.5104 2.0013 # hidden
 lx : l_join_d_d H1 H2 # hidden
-H3 : d_xy_f_f -2 0 # hidden
-H4 : d_xy_f_f 2 0 # hidden
+H3 : d_xy_f_f -2.0369 0.7719 # hidden
+H4 : d_xy_f_f 1.7398 -0.546 # hidden
 ly : l_join_d_d H3 H4 # hidden
 X : x_pair_l_l lx ly # hidden
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
+O : d_xy_f_f -0.1485 0.1129 # hidden
+U : d_xy_f_f 1.7398 -0.546 # hidden
+V : d_xy_f_f 0.3457 1.5292 # hidden
+C : c_conic_cde_d_d_d O U V
 Q : qd_ins_x_c X C # sun
 </code></pre>
 <gmk3-embed title="合点·叉线与曲线交点 qd_ins_x_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-H1 : d_xy_f_f 0 -2 # hidden
-H2 : d_xy_f_f 0 2 # hidden
+H1 : d_xy_f_f -0.8075 -1.7754 # hidden
+H2 : d_xy_f_f 0.5104 2.0013 # hidden
 lx : l_join_d_d H1 H2 # hidden
-H3 : d_xy_f_f -2 0 # hidden
-H4 : d_xy_f_f 2 0 # hidden
+H3 : d_xy_f_f -2.0369 0.7719 # hidden
+H4 : d_xy_f_f 1.7398 -0.546 # hidden
 ly : l_join_d_d H3 H4 # hidden
 X : x_pair_l_l lx ly # hidden
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
+O : d_xy_f_f -0.1485 0.1129 # hidden
+U : d_xy_f_f 1.7398 -0.546 # hidden
+V : d_xy_f_f 0.3457 1.5292 # hidden
+C : c_conic_cde_d_d_d O U V
 Q : qd_ins_x_c X C # sun
 </gmk3-embed>
 

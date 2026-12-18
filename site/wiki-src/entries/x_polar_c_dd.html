@@ -33,27 +33,27 @@ X=\{Q P_1,\ Q P_2\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-A : d_xy_f_f -2 0.5 # hidden
-B : d_xy_f_f 2 0.5 # hidden
-l : l_join_d_d A B # forest
-DD : dd_ins_c_l C l # red
+O : d_xy_f_f -0.1352 0.1348 # hidden
+U : d_xy_f_f 1.6579 1.0207 # hidden
+V : d_xy_f_f -0.7996 1.4797 # hidden
+C : c_conic_cde_d_d_d O U V
+A : d_xy_f_f -2.1498 -0.3028 # hidden
+B : d_xy_f_f 1.4365 1.469 # hidden
+l : l_join_d_d A B
+DD : dd_ins_c_l C l
 X : x_polar_c_dd C DD # sun
 </code></pre>
 <gmk3-embed title="骈点的极线叉线 x_polar_c_dd 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-A : d_xy_f_f -2 0.5 # hidden
-B : d_xy_f_f 2 0.5 # hidden
-l : l_join_d_d A B # forest
-DD : dd_ins_c_l C l # red
+O : d_xy_f_f -0.1352 0.1348 # hidden
+U : d_xy_f_f 1.6579 1.0207 # hidden
+V : d_xy_f_f -0.7996 1.4797 # hidden
+C : c_conic_cde_d_d_d O U V
+A : d_xy_f_f -2.1498 -0.3028 # hidden
+B : d_xy_f_f 1.4365 1.469 # hidden
+l : l_join_d_d A B
+DD : dd_ins_c_l C l
 X : x_polar_c_dd C DD # sun
 </gmk3-embed>
 

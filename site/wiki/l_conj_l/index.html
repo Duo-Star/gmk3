@@ -116,17 +116,17 @@
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1 1 # red
-B : d_xy_f_f 1.5 0.5 # sky
-l : l_join_d_d A B # navy
+A : d_xy_f_f -1.1313 0.7339
+B : d_xy_f_f 1.3932 1.0898
+l : l_join_d_d A B
 m : l_conj_l l # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1 1 # red
-B : d_xy_f_f 1.5 0.5 # sky
-l : l_join_d_d A B # navy
+A : d_xy_f_f -1.1313 0.7339
+B : d_xy_f_f 1.3932 1.0898
+l : l_join_d_d A B
 m : l_conj_l l # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="直线复共轭 l_conj_l 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

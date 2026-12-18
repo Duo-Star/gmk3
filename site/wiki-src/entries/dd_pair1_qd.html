@@ -25,18 +25,18 @@ related: du-dot, construction-methods, qu-dot
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-L1 : d_xy_f_f 0 -2 # hidden
-L2 : d_xy_f_f 0 2 # hidden
+L1 : d_xy_f_f 1.0123 -1.7263 # hidden
+L2 : d_xy_f_f -0.6436 1.9148 # hidden
 ym : l_join_d_d L1 L2 # hidden
-L3 : d_xy_f_f -2 0 # hidden
-L4 : d_xy_f_f 2 0 # hidden
+L3 : d_xy_f_f -1.6362 -0.7337 # hidden
+L4 : d_xy_f_f 2.0049 0.9222 # hidden
 xm : l_join_d_d L3 L4 # hidden
 xa : x_pair_l_l ym xm # hidden
-M1 : d_xy_f_f 0 1 # hidden
-M2 : d_xy_f_f 1 0 # hidden
+M1 : d_xy_f_f -0.2296 1.0045 # hidden
+M2 : d_xy_f_f 1.0946 0.5082 # hidden
 la : l_join_d_d M1 M2 # hidden
-M3 : d_xy_f_f 1 -1 # hidden
-M4 : d_xy_f_f 3 1 # hidden
+M3 : d_xy_f_f 1.5086 -0.4021 # hidden
+M4 : d_xy_f_f 2.5012 2.2465 # hidden
 lb : l_join_d_d M3 M4 # hidden
 xb : x_pair_l_l la lb # hidden
 Q : qd_ins_x_x xa xb # hidden
@@ -45,18 +45,18 @@ D1 : dd_pair1_qd Q # sun
 <gmk3-embed title="合点第一骈点 dd_pair1_qd 交互示例">
 // gmk3 0.0.5
 [geometry]
-L1 : d_xy_f_f 0 -2 # hidden
-L2 : d_xy_f_f 0 2 # hidden
+L1 : d_xy_f_f 1.0123 -1.7263 # hidden
+L2 : d_xy_f_f -0.6436 1.9148 # hidden
 ym : l_join_d_d L1 L2 # hidden
-L3 : d_xy_f_f -2 0 # hidden
-L4 : d_xy_f_f 2 0 # hidden
+L3 : d_xy_f_f -1.6362 -0.7337 # hidden
+L4 : d_xy_f_f 2.0049 0.9222 # hidden
 xm : l_join_d_d L3 L4 # hidden
 xa : x_pair_l_l ym xm # hidden
-M1 : d_xy_f_f 0 1 # hidden
-M2 : d_xy_f_f 1 0 # hidden
+M1 : d_xy_f_f -0.2296 1.0045 # hidden
+M2 : d_xy_f_f 1.0946 0.5082 # hidden
 la : l_join_d_d M1 M2 # hidden
-M3 : d_xy_f_f 1 -1 # hidden
-M4 : d_xy_f_f 3 1 # hidden
+M3 : d_xy_f_f 1.5086 -0.4021 # hidden
+M4 : d_xy_f_f 2.5012 2.2465 # hidden
 lb : l_join_d_d M3 M4 # hidden
 xb : x_pair_l_l la lb # hidden
 Q : qd_ins_x_x xa xb # hidden

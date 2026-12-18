@@ -69,9 +69,15 @@ src/
 │   ├── components/         Material 3 风格组件 + top_menu
 │   └── actions/            操作栏：状态机、布局、点获取、渲染、图标
 │
-└── pakoo_forest/
-    ├── calc/               Vec3C / Mat3C / Cov3C / Complex
-    └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine
+├── pakoo_forest/
+│   ├── calc/               Vec3C / Mat3C / Cov3C / Complex
+│   └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine
+│
+└── ../site/                官网 geomky.cloud 与中文维基源码（独立静态站点，见 site/doc/）
+    ├── scripts/            build_wiki.py / gen_method_wiki.py / validate_wiki_dsl.py / wiki_methods/
+    ├── wiki-src/entries/   维基条目内容源（front matter + HTML）
+    ├── wiki/               生成的维基静态页与 search-index.json
+    └── assets/             站点样式、KaTeX、gmk3-embed.js 等
 ```
 
 依赖方向（简化）：

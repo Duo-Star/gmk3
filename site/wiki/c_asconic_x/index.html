@@ -116,24 +116,24 @@ Q=\tfrac12(\mathbf l\,\mathbf m^{\mathsf T}+\mathbf m\,\mathbf l^{\mathsf T}),
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f -2 -2 # hidden
-A2 : d_xy_f_f 2 2 # hidden
-l1 : l_join_d_d A1 A2 # navy
-B1 : d_xy_f_f -2 2 # hidden
-B2 : d_xy_f_f 2 -2 # hidden
-l2 : l_join_d_d B1 B2 # forest
+A1 : d_xy_f_f -1.0627 -2.6851 # hidden
+A2 : d_xy_f_f 1.3702 2.4218 # hidden
+l1 : l_join_d_d A1 A2
+B1 : d_xy_f_f -2.3998 1.0848 # hidden
+B2 : d_xy_f_f 2.7072 -1.3481 # hidden
+l2 : l_join_d_d B1 B2
 X : x_pair_l_l l1 l2 # hidden
 C : c_asconic_x X # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f -2 -2 # hidden
-A2 : d_xy_f_f 2 2 # hidden
-l1 : l_join_d_d A1 A2 # navy
-B1 : d_xy_f_f -2 2 # hidden
-B2 : d_xy_f_f 2 -2 # hidden
-l2 : l_join_d_d B1 B2 # forest
+A1 : d_xy_f_f -1.0627 -2.6851 # hidden
+A2 : d_xy_f_f 1.3702 2.4218 # hidden
+l1 : l_join_d_d A1 A2
+B1 : d_xy_f_f -2.3998 1.0848 # hidden
+B2 : d_xy_f_f 2.7072 -1.3481 # hidden
+l2 : l_join_d_d B1 B2
 X : x_pair_l_l l1 l2 # hidden
 C : c_asconic_x X # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="叉线退化二次曲线 c_asconic_x 交互示例" loading="lazy"></iframe>

@@ -29,25 +29,25 @@ Q' \propto \operatorname{adj}(H_l)^{\mathsf T}Q\operatorname{adj}(H_l).
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f -1.2 0 # hidden
-U : d_xy_f_f -0.2 0 # hidden
-V : d_xy_f_f -1.2 0.8 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-S1 : d_xy_f_f 0 -2 # hidden
-S2 : d_xy_f_f 0 2 # hidden
-axis : l_join_d_d S1 S2 # sky dashed
+O : d_xy_f_f -1.3067 -0.3263 # hidden
+U : d_xy_f_f -0.3718 0.0286 # hidden
+V : d_xy_f_f -1.5906 0.4217 # hidden
+C : c_conic_cde_d_d_d O U V
+S1 : d_xy_f_f 0.5249 -1.7703 # hidden
+S2 : d_xy_f_f -0.8945 1.9694 # hidden
+axis : l_join_d_d S1 S2 # dashed
 C2 : c_symm_c_l C axis # sun
 </code></pre>
 <gmk3-embed title="曲线关于直线对称 c_symm_c_l 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f -1.2 0 # hidden
-U : d_xy_f_f -0.2 0 # hidden
-V : d_xy_f_f -1.2 0.8 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-S1 : d_xy_f_f 0 -2 # hidden
-S2 : d_xy_f_f 0 2 # hidden
-axis : l_join_d_d S1 S2 # sky dashed
+O : d_xy_f_f -1.3067 -0.3263 # hidden
+U : d_xy_f_f -0.3718 0.0286 # hidden
+V : d_xy_f_f -1.5906 0.4217 # hidden
+C : c_conic_cde_d_d_d O U V
+S1 : d_xy_f_f 0.5249 -1.7703 # hidden
+S2 : d_xy_f_f -0.8945 1.9694 # hidden
+axis : l_join_d_d S1 S2 # dashed
 C2 : c_symm_c_l C axis # sun
 </gmk3-embed>
 

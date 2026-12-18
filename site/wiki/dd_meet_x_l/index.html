@@ -120,31 +120,31 @@ D=\{\,l\cap s,\; m\cap s\,\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # hidden
-B : d_xy_f_f 2 1 # hidden
-l1 : l_join_d_d A B # navy
-C : d_xy_f_f -2 1 # hidden
-D : d_xy_f_f 2 -1 # hidden
-l2 : l_join_d_d C D # forest
+A : d_xy_f_f -2.4115 -0.0241 # hidden
+B : d_xy_f_f 2.0506 0.2761 # hidden
+l1 : l_join_d_d A B
+C : d_xy_f_f -1.6392 1.8208 # hidden
+D : d_xy_f_f 1.2782 -1.5688 # hidden
+l2 : l_join_d_d C D
 X : x_pair_l_l l1 l2 # hidden
-E : d_xy_f_f -2 0.8 # hidden
-F : d_xy_f_f 2 0.8 # hidden
-s : l_join_d_d E F # sky dashed
+E : d_xy_f_f -1.7164 1.6363 # hidden
+F : d_xy_f_f 1.9733 0.0916 # hidden
+s : l_join_d_d E F # dashed
 DD : dd_meet_x_l X s # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # hidden
-B : d_xy_f_f 2 1 # hidden
-l1 : l_join_d_d A B # navy
-C : d_xy_f_f -2 1 # hidden
-D : d_xy_f_f 2 -1 # hidden
-l2 : l_join_d_d C D # forest
+A : d_xy_f_f -2.4115 -0.0241 # hidden
+B : d_xy_f_f 2.0506 0.2761 # hidden
+l1 : l_join_d_d A B
+C : d_xy_f_f -1.6392 1.8208 # hidden
+D : d_xy_f_f 1.2782 -1.5688 # hidden
+l2 : l_join_d_d C D
 X : x_pair_l_l l1 l2 # hidden
-E : d_xy_f_f -2 0.8 # hidden
-F : d_xy_f_f 2 0.8 # hidden
-s : l_join_d_d E F # sky dashed
+E : d_xy_f_f -1.7164 1.6363 # hidden
+F : d_xy_f_f 1.9733 0.0916 # hidden
+s : l_join_d_d E F # dashed
 DD : dd_meet_x_l X s # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="叉线与直线交骈点 dd_meet_x_l 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

@@ -29,41 +29,41 @@ Q^* = \operatorname{conic5p}(\mathbf l_0,\dots,\mathbf l_4),\qquad Q=\operatorna
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f 2 -2 # hidden
-A2 : d_xy_f_f 2 2 # hidden
-l1 : l_join_d_d A1 A2 # navy
-B1 : d_xy_f_f -2 -2 # hidden
-B2 : d_xy_f_f -2 2 # hidden
-l2 : l_join_d_d B1 B2 # navy
-C1 : d_xy_f_f -2 1.5 # hidden
-C2 : d_xy_f_f 2 1.5 # hidden
-l3 : l_join_d_d C1 C2 # navy
-D1 : d_xy_f_f -2 -1.5 # hidden
-D2 : d_xy_f_f 2 -1.5 # hidden
-l4 : l_join_d_d D1 D2 # navy
-E1 : d_xy_f_f 0 1.875 # hidden
-E2 : d_xy_f_f 2 0.75 # hidden
-l5 : l_join_d_d E1 E2 # navy
+A1 : d_xy_f_f 2.863 -0.9559 # hidden
+A2 : d_xy_f_f 1.0191 2.5937 # hidden
+l1 : l_join_d_d A1 A2
+B1 : d_xy_f_f -0.6866 -2.7998 # hidden
+B2 : d_xy_f_f -2.5305 0.7498 # hidden
+l2 : l_join_d_d B1 B2
+C1 : d_xy_f_f -2.3001 0.3061 # hidden
+C2 : d_xy_f_f 1.2496 2.15 # hidden
+l3 : l_join_d_d C1 C2
+D1 : d_xy_f_f -0.9171 -2.3561 # hidden
+D2 : d_xy_f_f 2.6325 -0.5122 # hidden
+l4 : l_join_d_d D1 D2
+E1 : d_xy_f_f -0.6981 1.5608 # hidden
+E2 : d_xy_f_f 1.5953 1.4845 # hidden
+l5 : l_join_d_d E1 E2
 C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun
 </code></pre>
 <gmk3-embed title="圆锥曲线·五切线 c_conic5l_l_l_l_l_l 交互示例">
 // gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f 2 -2 # hidden
-A2 : d_xy_f_f 2 2 # hidden
-l1 : l_join_d_d A1 A2 # navy
-B1 : d_xy_f_f -2 -2 # hidden
-B2 : d_xy_f_f -2 2 # hidden
-l2 : l_join_d_d B1 B2 # navy
-C1 : d_xy_f_f -2 1.5 # hidden
-C2 : d_xy_f_f 2 1.5 # hidden
-l3 : l_join_d_d C1 C2 # navy
-D1 : d_xy_f_f -2 -1.5 # hidden
-D2 : d_xy_f_f 2 -1.5 # hidden
-l4 : l_join_d_d D1 D2 # navy
-E1 : d_xy_f_f 0 1.875 # hidden
-E2 : d_xy_f_f 2 0.75 # hidden
-l5 : l_join_d_d E1 E2 # navy
+A1 : d_xy_f_f 2.863 -0.9559 # hidden
+A2 : d_xy_f_f 1.0191 2.5937 # hidden
+l1 : l_join_d_d A1 A2
+B1 : d_xy_f_f -0.6866 -2.7998 # hidden
+B2 : d_xy_f_f -2.5305 0.7498 # hidden
+l2 : l_join_d_d B1 B2
+C1 : d_xy_f_f -2.3001 0.3061 # hidden
+C2 : d_xy_f_f 1.2496 2.15 # hidden
+l3 : l_join_d_d C1 C2
+D1 : d_xy_f_f -0.9171 -2.3561 # hidden
+D2 : d_xy_f_f 2.6325 -0.5122 # hidden
+l4 : l_join_d_d D1 D2
+E1 : d_xy_f_f -0.6981 1.5608 # hidden
+E2 : d_xy_f_f 1.5953 1.4845 # hidden
+l5 : l_join_d_d E1 E2
 C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun
 </gmk3-embed>
 

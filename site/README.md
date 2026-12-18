@@ -5,7 +5,9 @@
 
 - **[geomky.cloud](https://www.geomky.cloud)**
 
-- **[duo-star.github.io/geomky](https://duo-star.github.io/geomky/)**
+- **[duo-star.github.io/geomky](https://duo-star.github.io/geomky/)**（历史 GitHub Pages 镜像）
+
+开发与维护说明见 [doc/README.md](doc/README.md)，维基条目的写法见 [wiki-src/README.md](wiki-src/README.md)。
 
 ## gmk3
 

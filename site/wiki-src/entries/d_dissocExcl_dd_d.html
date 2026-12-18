@@ -29,29 +29,29 @@ d_P=\|P-R\|,\qquad d_Q=\|Q-R\|,
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0 # hidden
-L2 : d_xy_f_f 2 0 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f -0.1511 -0.1129 # hidden
+U : d_xy_f_f 1.7642 -0.6885 # hidden
+V : d_xy_f_f 0.2806 1.3236 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -2.0665 0.4626 # hidden
+L2 : d_xy_f_f 1.7642 -0.6885 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # hidden
-R : d_xy_f_f 1.5 0 # red
+R : d_xy_f_f 1.2854 -0.5446
 P : d_dissocExcl_dd_d DD R # sun
 </code></pre>
 <gmk3-embed title="消骈·排除已知点 d_dissocExcl_dd_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0 # hidden
-L2 : d_xy_f_f 2 0 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f -0.1511 -0.1129 # hidden
+U : d_xy_f_f 1.7642 -0.6885 # hidden
+V : d_xy_f_f 0.2806 1.3236 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -2.0665 0.4626 # hidden
+L2 : d_xy_f_f 1.7642 -0.6885 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # hidden
-R : d_xy_f_f 1.5 0 # red
+R : d_xy_f_f 1.2854 -0.5446
 P : d_dissocExcl_dd_d DD R # sun
 </gmk3-embed>
 

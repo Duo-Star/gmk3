@@ -34,21 +34,21 @@ F'&=F_0^2A-2F_0t+s_0F .
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-Inv : c_circle_cr_d_f O 1.5 # sky
-C0 : d_xy_f_f 1 0 # hidden
-P0 : d_xy_f_f 1.4 0 # hidden
-C : c_circle_cp_d_d C0 P0 # navy
+O : d_xy_f_f 0.1848 -0.0928 # hidden
+Inv : c_circle_cr_d_f O 1.5
+C0 : d_xy_f_f 1.1052 0.298 # hidden
+P0 : d_xy_f_f 1.4734 0.4543 # hidden
+C : c_circle_cp_d_d C0 P0
 C2 : c_invert_c_c C Inv # sun
 </code></pre>
 <gmk3-embed title="反演曲线 c_invert_c_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-Inv : c_circle_cr_d_f O 1.5 # sky
-C0 : d_xy_f_f 1 0 # hidden
-P0 : d_xy_f_f 1.4 0 # hidden
-C : c_circle_cp_d_d C0 P0 # navy
+O : d_xy_f_f 0.1848 -0.0928 # hidden
+Inv : c_circle_cr_d_f O 1.5
+C0 : d_xy_f_f 1.1052 0.298 # hidden
+P0 : d_xy_f_f 1.4734 0.4543 # hidden
+C : c_circle_cp_d_d C0 P0
 C2 : c_invert_c_c C Inv # sun
 </gmk3-embed>
 

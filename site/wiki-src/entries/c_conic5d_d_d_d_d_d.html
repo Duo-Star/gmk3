@@ -33,22 +33,22 @@ Q=(P_4^{\mathsf T}Q_2P_4)\,Q_1-(P_4^{\mathsf T}Q_1P_4)\,Q_2.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 2 0 # red
-B : d_xy_f_f 0 1.5 # red
-C1 : d_xy_f_f -2 0 # sky
-D : d_xy_f_f 0 -1.5 # sky
-E : d_xy_f_f 1.2 1.2 # forest
-C : c_conic5d_d_d_d_d_d A B C1 D E # navy
+A : d_xy_f_f 1.9635 -1.0333
+B : d_xy_f_f 0.8536 1.2068
+C1 : d_xy_f_f -1.6077 0.7686
+D : d_xy_f_f -0.4978 -1.4715
+E : d_xy_f_f 1.7898 0.3984
+C : c_conic5d_d_d_d_d_d A B C1 D E # sun
 </code></pre>
 <gmk3-embed title="圆锥曲线·五点 c_conic5d_d_d_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 2 0 # red
-B : d_xy_f_f 0 1.5 # red
-C1 : d_xy_f_f -2 0 # sky
-D : d_xy_f_f 0 -1.5 # sky
-E : d_xy_f_f 1.2 1.2 # forest
-C : c_conic5d_d_d_d_d_d A B C1 D E # navy
+A : d_xy_f_f 1.9635 -1.0333
+B : d_xy_f_f 0.8536 1.2068
+C1 : d_xy_f_f -1.6077 0.7686
+D : d_xy_f_f -0.4978 -1.4715
+E : d_xy_f_f 1.7898 0.3984
+C : c_conic5d_d_d_d_d_d A B C1 D E # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

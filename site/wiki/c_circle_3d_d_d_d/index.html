@@ -118,18 +118,18 @@ x_i^2+y_i^2 & x_i z_i & y_i z_i & z_i^2
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1.5 -0.5 # red
-B : d_xy_f_f 1.5 -0.5 # sky
-C : d_xy_f_f 0.5 1.5 # forest
-Circ : c_circle_3d_d_d_d A B C # navy
+A : d_xy_f_f -1.699 0.3437
+B : d_xy_f_f 0.9586 -1.0482
+C : d_xy_f_f 1.0007 1.1875
+Circ : c_circle_3d_d_d_d A B C # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -1.5 -0.5 # red
-B : d_xy_f_f 1.5 -0.5 # sky
-C : d_xy_f_f 0.5 1.5 # forest
-Circ : c_circle_3d_d_d_d A B C # navy</template>
+A : d_xy_f_f -1.699 0.3437
+B : d_xy_f_f 0.9586 -1.0482
+C : d_xy_f_f 1.0007 1.1875
+Circ : c_circle_3d_d_d_d A B C # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="三点定圆 c_circle_3d_d_d_d 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>
 </figure>

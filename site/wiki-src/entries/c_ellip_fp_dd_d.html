@@ -38,20 +38,20 @@ Q^*(\lambda)=-\tfrac12(F_1F_2^{\mathsf T}+F_2F_1^{\mathsf T})+\lambda z_1z_2 C_\
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-F1 : d_xy_f_f -1.5 0 # red
-F2 : d_xy_f_f 1.5 0 # red
+F1 : d_xy_f_f -1.5533 0.4428
+F2 : d_xy_f_f 1.2312 -0.6736
 FF : dd_pair_d_d F1 F2 # hidden
-P : d_xy_f_f 0 2 # sky
-C : c_ellip_fp_dd_d FF P # navy
+P : d_xy_f_f 0.5832 1.741
+C : c_ellip_fp_dd_d FF P # sun
 </code></pre>
 <gmk3-embed title="椭圆·骈焦点+点 c_ellip_fp_dd_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-F1 : d_xy_f_f -1.5 0 # red
-F2 : d_xy_f_f 1.5 0 # red
+F1 : d_xy_f_f -1.5533 0.4428
+F2 : d_xy_f_f 1.2312 -0.6736
 FF : dd_pair_d_d F1 F2 # hidden
-P : d_xy_f_f 0 2 # sky
-C : c_ellip_fp_dd_d FF P # navy
+P : d_xy_f_f 0.5832 1.741
+C : c_ellip_fp_dd_d FF P # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

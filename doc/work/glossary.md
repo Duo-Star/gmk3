@@ -131,6 +131,7 @@
 | 示例内嵌 | `build.rs`、`examples/` |
 | Android 壳 | `src/android.rs`、`android/` |
 | 注释设计 | `doc/comments.md`、`src/monkey/gmk.rs`、`src/monkey/mod.rs` |
+| 官网 / 中文维基 / 嵌入示例 | `site/`、`site/doc/`、`site/scripts/wiki_methods/` |
 | 设计决策 | `doc/decisions.md` |
 
 ## 8. 设备 / 布局术语

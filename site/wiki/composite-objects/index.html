@@ -139,28 +139,28 @@
 <p>椭圆与直线相交产生骈点，再把骈点两个分点的极线组成叉线：</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0.5 # hidden
-L2 : d_xy_f_f 2 0.5 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f 0.1688 0.1288 # hidden
+U : d_xy_f_f 2.0351 -0.5903 # hidden
+V : d_xy_f_f 0.7082 1.5285 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -1.5176 1.3145 # hidden
+L2 : d_xy_f_f 2.2148 -0.1238 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # sun
-X : x_polar_c_dd C DD # sky
+X : x_polar_c_dd C DD
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f -2 0.5 # hidden
-L2 : d_xy_f_f 2 0.5 # hidden
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f 0.1688 0.1288 # hidden
+U : d_xy_f_f 2.0351 -0.5903 # hidden
+V : d_xy_f_f 0.7082 1.5285 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f -1.5176 1.3145 # hidden
+L2 : d_xy_f_f 2.2148 -0.1238 # hidden
+l : l_join_d_d L1 L2
 DD : dd_ins_c_l C l # sun
-X : x_polar_c_dd C DD # sky</template>
+X : x_polar_c_dd C DD</template>
   <iframe src="https://gmk3.mduo.cloud/" title="复生量：骈点与极线叉线" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>
 </figure>

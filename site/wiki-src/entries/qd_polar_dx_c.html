@@ -29,45 +29,45 @@ D_i=\{Q^{-1}l_{i,1},\ Q^{-1}l_{i,2}\},
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-C : c_circle_cr_d_f O 1.5 # navy
-A1 : d_xy_f_f 1.5 -2 # hidden
-A2 : d_xy_f_f 1.5 2 # hidden
+O : d_xy_f_f 0.1779 -0.1045 # hidden
+C : c_circle_cr_d_f O 1.5
+A1 : d_xy_f_f 0.8259 -2.519 # hidden
+A2 : d_xy_f_f 2.3144 1.1937 # hidden
 lx1 : l_join_d_d A1 A2 # hidden
-B1 : d_xy_f_f -1.5 -2 # hidden
-B2 : d_xy_f_f -1.5 2 # hidden
+B1 : d_xy_f_f -1.9586 -1.4027 # hidden
+B2 : d_xy_f_f -0.4701 2.3101 # hidden
 lx2 : l_join_d_d B1 B2 # hidden
 X1 : x_pair_l_l lx1 lx2 # hidden
-C1 : d_xy_f_f -2 1.5 # hidden
-C2 : d_xy_f_f 2 1.5 # hidden
+C1 : d_xy_f_f -1.1203 2.032 # hidden
+C2 : d_xy_f_f 2.5924 0.5436 # hidden
 ly1 : l_join_d_d C1 C2 # hidden
-D1 : d_xy_f_f -2 -1.5 # hidden
-D2 : d_xy_f_f 2 -1.5 # hidden
+D1 : d_xy_f_f -2.2367 -0.7525 # hidden
+D2 : d_xy_f_f 1.4761 -2.241 # hidden
 ly2 : l_join_d_d D1 D2 # hidden
 X2 : x_pair_l_l ly1 ly2 # hidden
-DX : dx_pair_x_x X1 X2 # sky dashed
+DX : dx_pair_x_x X1 X2 # dashed
 Q : qd_polar_dx_c DX C # sun
 </code></pre>
 <gmk3-embed title="骈叉线的极点合点 qd_polar_dx_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-C : c_circle_cr_d_f O 1.5 # navy
-A1 : d_xy_f_f 1.5 -2 # hidden
-A2 : d_xy_f_f 1.5 2 # hidden
+O : d_xy_f_f 0.1779 -0.1045 # hidden
+C : c_circle_cr_d_f O 1.5
+A1 : d_xy_f_f 0.8259 -2.519 # hidden
+A2 : d_xy_f_f 2.3144 1.1937 # hidden
 lx1 : l_join_d_d A1 A2 # hidden
-B1 : d_xy_f_f -1.5 -2 # hidden
-B2 : d_xy_f_f -1.5 2 # hidden
+B1 : d_xy_f_f -1.9586 -1.4027 # hidden
+B2 : d_xy_f_f -0.4701 2.3101 # hidden
 lx2 : l_join_d_d B1 B2 # hidden
 X1 : x_pair_l_l lx1 lx2 # hidden
-C1 : d_xy_f_f -2 1.5 # hidden
-C2 : d_xy_f_f 2 1.5 # hidden
+C1 : d_xy_f_f -1.1203 2.032 # hidden
+C2 : d_xy_f_f 2.5924 0.5436 # hidden
 ly1 : l_join_d_d C1 C2 # hidden
-D1 : d_xy_f_f -2 -1.5 # hidden
-D2 : d_xy_f_f 2 -1.5 # hidden
+D1 : d_xy_f_f -2.2367 -0.7525 # hidden
+D2 : d_xy_f_f 1.4761 -2.241 # hidden
 ly2 : l_join_d_d D1 D2 # hidden
 X2 : x_pair_l_l ly1 ly2 # hidden
-DX : dx_pair_x_x X1 X2 # sky dashed
+DX : dx_pair_x_x X1 X2 # dashed
 Q : qd_polar_dx_c DX C # sun
 </gmk3-embed>
 

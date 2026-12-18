@@ -29,36 +29,36 @@ I=\frac{aV_1+bV_2+cV_3}{a+b+c},\qquad C=\text{circle}(I,\ \operatorname{foot}(I,
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 0 # hidden
-B : d_xy_f_f 2 0 # hidden
-l1 : l_join_d_d A B # navy
-C1 : d_xy_f_f 0 -2 # hidden
-D1 : d_xy_f_f 0 2 # hidden
-l2 : l_join_d_d C1 D1 # forest
-E1 : d_xy_f_f 2 0 # hidden
-F1 : d_xy_f_f 0 2 # hidden
-l3 : l_join_d_d E1 F1 # ube
+A : d_xy_f_f -1.7522 -0.7857 # hidden
+B : d_xy_f_f 2.02 0.545 # hidden
+l1 : l_join_d_d A B
+C1 : d_xy_f_f 0.7992 -2.0064 # hidden
+D1 : d_xy_f_f -0.5315 1.7657 # hidden
+l2 : l_join_d_d C1 D1
+E1 : d_xy_f_f 2.02 0.545 # hidden
+F1 : d_xy_f_f -0.5315 1.7657 # hidden
+l3 : l_join_d_d E1 F1
 C : c_circle_3l_l_l_l l1 l2 l3 # sun
 [views]
 active 0
-view mode=projective center=0.7,0.7 half_height=1.7 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.5611,0.7726 half_height=1.7 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </code></pre>
 <gmk3-embed title="三线内切圆 c_circle_3l_l_l_l 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 0 # hidden
-B : d_xy_f_f 2 0 # hidden
-l1 : l_join_d_d A B # navy
-C1 : d_xy_f_f 0 -2 # hidden
-D1 : d_xy_f_f 0 2 # hidden
-l2 : l_join_d_d C1 D1 # forest
-E1 : d_xy_f_f 2 0 # hidden
-F1 : d_xy_f_f 0 2 # hidden
-l3 : l_join_d_d E1 F1 # ube
+A : d_xy_f_f -1.7522 -0.7857 # hidden
+B : d_xy_f_f 2.02 0.545 # hidden
+l1 : l_join_d_d A B
+C1 : d_xy_f_f 0.7992 -2.0064 # hidden
+D1 : d_xy_f_f -0.5315 1.7657 # hidden
+l2 : l_join_d_d C1 D1
+E1 : d_xy_f_f 2.02 0.545 # hidden
+F1 : d_xy_f_f -0.5315 1.7657 # hidden
+l3 : l_join_d_d E1 F1
 C : c_circle_3l_l_l_l l1 l2 l3 # sun
 [views]
 active 0
-view mode=projective center=0.7,0.7 half_height=1.7 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.5611,0.7726 half_height=1.7 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

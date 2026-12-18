@@ -21,6 +21,8 @@
 | Android 一键 | `android/dev.sh` |
 | Android 只构建 | `android/dev.sh build` |
 | Android 发布版 | `android/dev.sh coooool` |
+| 官网/维基本地预览 | `cd site && npx serve .` |
+| 开发生成/校验/构建维基 | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py` |
 
 wasm 检查（不启动浏览器）：
 
@@ -79,7 +81,9 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 用户可见能力、对象类型/方法数量、平台或导出边界、路线图状态；
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
-- 网站本地示例条目由 `site/scripts/gen_method_wiki.py` 生成，`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL；部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行。
+- 网站本地方法条目由 `site/scripts/gen_method_wiki.py` 从 `site/scripts/wiki_methods/` 生成；`site/scripts/validate_wiki_dsl.py` 校验全部嵌入 DSL；`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。
+- 本地预览：`cd site && npx serve .`（VS Code launch 配置 `Site: npx serve .`，winc 配置 `site`）；嵌入 iframe 联调可用 `GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py`。
+- 部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行（`VERCEL_GMK_SITE_PROJECT_ID`，与 gmk3 网页的 `VERCEL_PROJECT_ID` 区分）；完整说明见 `site/doc/README.md`。
 - 官网文档中可能还残留旧的 Windows 路径；以本仓库 `site/` 为准。
 
 ### 网页 iframe / postMessage 嵌入
@@ -201,8 +205,8 @@ wasm 的 CJK 覆盖取决于浏览器/字体 provider，若中文显示方框，
   codegen-units=1、panic=abort）。
 - `profile.release` 保留 line-tables，便于 Android 崩溃栈还原。
 - GitHub 自动化（普通 push 只跑 `cargo check`；提交信息带 `[release]` 或日期 tag
-  `vYYYY.MM.DD` 触发 Android/Linux/Windows Release 与 Vercel 部署）见
-  [github_push_and_release.md](github_push_and_release.md)。
+  `vYYYY.MM.DD` 触发 Android/Linux/Windows Release，并并行部署 gmk3.mduo.cloud 与
+  geomky.cloud 两个 Vercel 项目）见 [github_push_and_release.md](github_push_and_release.md)。
 
 ## 8. 验证清单（提交前）
 
@@ -212,7 +216,9 @@ cargo build
 cargo build --release
 cargo check --target wasm32-unknown-unknown
 # Android：cargo build --target aarch64-linux-android（或 android/dev.sh build）
+# 官网/维基（若修改 site/ 或方法元数据）
+cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
 ```
 
-当前基线（2026-12-17）：**414 个测试通过，0 warning**，桌面 / release /
-wasm / aarch64-linux-android 均构建通过。
+当前基线（2026-12-19）：**434 个测试通过，0 warning**，桌面 / release /
+wasm / aarch64-linux-android 均构建通过；`site/` 139 个嵌入 DSL 静态校验通过。

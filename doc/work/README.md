@@ -47,19 +47,21 @@
 - `k.md`：与 GeoGebra 的对比、项目动机；
 - `c.md`：Cinderella / 射影度量等调研。
 
-## 技术栈
+## 仓库结构与技术栈
 
+- 顶层：`src/`（Rust 应用/几何内核）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
 - Rust 2024，`egui` / `eframe` / `egui-wgpu` **0.38**，`wgpu` 30；
 - 自定义 Material 3 风格组件 + 自绘 wgpu 画布；
 - 桌面（Linux/Windows/macOS）、网页（wasm/Trunk）、Android（NativeActivity + Gradle）；
 - 内嵌 Jost 字体；中文兜底在 Android 解析系统 `fonts.xml`，桌面靠系统字体；
-- 无第三方 i18n / UI 框架：文案表、组件、菜单都是手写的。
+- 无第三方 i18n / UI 框架：文案表、组件、菜单都是手写的；
+- `site/`：纯静态 HTML/CSS + Python 构建脚本（维基生成、嵌入 DSL 校验），无前端框架/后端；网站开发与需求文档见 `site/doc/README.md`。
 
 ## 当前能力（已完成）
 
 - 射影画布：平移/缩放/倾斜、前视/俯视/侧视/镜像侧视、绕鼠标旋转、主网格吸附；
 - DSL ⇄ 图形双向：解析、诊断、序列化、导入/导出、语法高亮编辑器；
-- 145 个几何方法；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线；
+- 145 个注册几何方法（131 个独立语义 + 14 组同义/参数顺序变体）；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线；
 - 操作栏：按选中类型手排布局，支持多步构造、自动建点、取消回滚；
 - 构造待定条：输出命名、参数槽 telescope、点击退回、数值拖动；
 - 对象列表实数：只读 chip，点击弹框编辑，不改变几何选中；
@@ -88,6 +90,13 @@ cargo test                    # 单元测试
 trunk serve --open            # 网页调试
 trunk build --release         # 网页打包
 cargo build --release         # 桌面发布
+
+# 官网 / 维基（在 site/ 目录下；或 VS Code "Site: npx serve ." / winc "site"）
+cd site
+python3 scripts/gen_method_wiki.py   # 从结构化数据生成 131 个方法条目
+python3 scripts/validate_wiki_dsl.py # 校验所有嵌入 DSL
+python3 scripts/build_wiki.py        # 生成 wiki/ 静态页面与搜索索引
+npx serve .                          # 本地预览 geomky.cloud 站点
 ```
 
 Android 见 [workflow.md](workflow.md) 或 `android/README.md`。

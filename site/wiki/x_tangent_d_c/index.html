@@ -120,21 +120,21 @@ D_Q(P)=(P^{\mathsf T}QP)\,Q-(QP)(QP)^{\mathsf T},
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-P : d_xy_f_f 2 2 # red
+O : d_xy_f_f 0.1386 -0.1189 # hidden
+U : d_xy_f_f 2.0132 0.5781 # hidden
+V : d_xy_f_f -0.3842 1.287 # hidden
+C : c_conic_cde_d_d_d O U V
+P : d_xy_f_f 1.3162 2.4527
 X : x_tangent_d_c P C # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-P : d_xy_f_f 2 2 # red
+O : d_xy_f_f 0.1386 -0.1189 # hidden
+U : d_xy_f_f 2.0132 0.5781 # hidden
+V : d_xy_f_f -0.3842 1.287 # hidden
+C : c_conic_cde_d_d_d O U V
+P : d_xy_f_f 1.3162 2.4527
 X : x_tangent_d_c P C # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="过点作曲线切线对 x_tangent_d_c 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>

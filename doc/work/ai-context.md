@@ -38,9 +38,9 @@
     `record_document_edit*`；连续手势用显式 merge_key，普通操作不合并；
     恢复时保留当前导航状态、退出全局页并聚焦目标图表。
 
-## 当前状态（2026-12-16）
+## 当前状态（2026-12-19）
 
-- 414 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
+- 434 测试通过，0 warning；桌面/release/wasm/aarch64-linux-android 构建通过。
 - 已完成：四主题、中英切换、Jost + CJK 兜底、操作栏（145 方法全覆盖）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
@@ -83,6 +83,7 @@
 | 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
 | 加文案 | `src/i18n.rs` |
 | 改 Android | `src/android.rs`、`android/` |
+| 改官网/维基/嵌入 demo | `site/`（`site/scripts/wiki_methods/` 方法数据、`site/wiki-src/entries/` 条目、`site/doc/` 维护文档） |
 
 ## 命令
 
@@ -91,6 +92,9 @@ cargo run
 cargo test
 cargo build --release
 cargo check --target wasm32-unknown-unknown
+# 官网/维基
+cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
+cd site && npx serve .
 # Android
 android/dev.sh build
 # 或

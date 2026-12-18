@@ -30,47 +30,47 @@ Q=\{D_1,D_2\}.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f -1.5 -2 # hidden
-A2 : d_xy_f_f -1.5 2 # hidden
+A1 : d_xy_f_f -0.3257 -2.5696 # hidden
+A2 : d_xy_f_f -2.0428 1.0431 # hidden
 lx1 : l_join_d_d A1 A2 # hidden
-B1 : d_xy_f_f 1.5 -2 # hidden
-B2 : d_xy_f_f 1.5 2 # hidden
+B1 : d_xy_f_f 2.3839 -1.2817 # hidden
+B2 : d_xy_f_f 0.6668 2.331 # hidden
 lx2 : l_join_d_d B1 B2 # hidden
 S1 : x_pair_l_l lx1 lx2 # hidden
-C1 : d_xy_f_f -2 -1 # hidden
-C2 : d_xy_f_f 2 -1 # hidden
+C1 : d_xy_f_f -1.2065 -1.881 # hidden
+C2 : d_xy_f_f 2.4062 -0.1639 # hidden
 ly1 : l_join_d_d C1 C2 # hidden
-D1 : d_xy_f_f -2 1 # hidden
-D2 : d_xy_f_f 2 1 # hidden
+D1 : d_xy_f_f -2.0651 -0.0747 # hidden
+D2 : d_xy_f_f 1.5476 1.6424 # hidden
 ly2 : l_join_d_d D1 D2 # hidden
 S2 : x_pair_l_l ly1 ly2 # hidden
 DX : dx_pair_x_x S1 S2 # hidden
-P1 : d_xy_f_f -2 -1 # hidden
-P2 : d_xy_f_f 2 1 # hidden
-l : l_join_d_d P1 P2 # forest
+P1 : d_xy_f_f -1.2065 -1.881 # hidden
+P2 : d_xy_f_f 1.5476 1.6424 # hidden
+l : l_join_d_d P1 P2
 Q : qd_meet_dx_l DX l # sun
 </code></pre>
 <gmk3-embed title="合点·骈叉线与直线交点 qd_meet_dx_l 交互示例">
 // gmk3 0.0.5
 [geometry]
-A1 : d_xy_f_f -1.5 -2 # hidden
-A2 : d_xy_f_f -1.5 2 # hidden
+A1 : d_xy_f_f -0.3257 -2.5696 # hidden
+A2 : d_xy_f_f -2.0428 1.0431 # hidden
 lx1 : l_join_d_d A1 A2 # hidden
-B1 : d_xy_f_f 1.5 -2 # hidden
-B2 : d_xy_f_f 1.5 2 # hidden
+B1 : d_xy_f_f 2.3839 -1.2817 # hidden
+B2 : d_xy_f_f 0.6668 2.331 # hidden
 lx2 : l_join_d_d B1 B2 # hidden
 S1 : x_pair_l_l lx1 lx2 # hidden
-C1 : d_xy_f_f -2 -1 # hidden
-C2 : d_xy_f_f 2 -1 # hidden
+C1 : d_xy_f_f -1.2065 -1.881 # hidden
+C2 : d_xy_f_f 2.4062 -0.1639 # hidden
 ly1 : l_join_d_d C1 C2 # hidden
-D1 : d_xy_f_f -2 1 # hidden
-D2 : d_xy_f_f 2 1 # hidden
+D1 : d_xy_f_f -2.0651 -0.0747 # hidden
+D2 : d_xy_f_f 1.5476 1.6424 # hidden
 ly2 : l_join_d_d D1 D2 # hidden
 S2 : x_pair_l_l ly1 ly2 # hidden
 DX : dx_pair_x_x S1 S2 # hidden
-P1 : d_xy_f_f -2 -1 # hidden
-P2 : d_xy_f_f 2 1 # hidden
-l : l_join_d_d P1 P2 # forest
+P1 : d_xy_f_f -1.2065 -1.881 # hidden
+P2 : d_xy_f_f 1.5476 1.6424 # hidden
+l : l_join_d_d P1 P2
 Q : qd_meet_dx_l DX l # sun
 </gmk3-embed>
 

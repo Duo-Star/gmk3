@@ -35,20 +35,20 @@ Q=s_2q_1-s_1q_2.
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # red
-A : d_xy_f_f 2 0 # sky
-B : d_xy_f_f 0 1.5 # sky
-C1 : d_xy_f_f 1.2 1.2 # forest
-C : c_conic_center3_d_d_d_d O A B C1 # navy
+O : d_xy_f_f 0.1736 -0.1313
+A : d_xy_f_f 2.0909 -0.7004
+B : d_xy_f_f 0.6004 1.3067
+C1 : d_xy_f_f 1.6654 0.6776
+C : c_conic_center3_d_d_d_d O A B C1 # sun
 </code></pre>
 <gmk3-embed title="圆锥曲线·中心+三点 c_conic_center3_d_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # red
-A : d_xy_f_f 2 0 # sky
-B : d_xy_f_f 0 1.5 # sky
-C1 : d_xy_f_f 1.2 1.2 # forest
-C : c_conic_center3_d_d_d_d O A B C1 # navy
+O : d_xy_f_f 0.1736 -0.1313
+A : d_xy_f_f 2.0909 -0.7004
+B : d_xy_f_f 0.6004 1.3067
+C1 : d_xy_f_f 1.6654 0.6776
+C : c_conic_center3_d_d_d_d O A B C1 # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

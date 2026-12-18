@@ -18,23 +18,23 @@
 
 ## 3. 当前状态（2026-12-19）
 
-- **静态站点已实现**：共 52 个 HTML 页面，中文位于根路径（首页 `/`、文档 `/gmk3_doc/`、示例库 `/examples/`、19 个示例详情页 `/examples/<slug>/`、历史页 `/history/`、维基 `/wiki/`（首页、搜索页与 4 个条目）），英文位于 `/en/` 下的对应镜像路径（`/en/`、`/en/gmk3_doc/`、`/en/examples/`、`/en/examples/<slug>/`、`/en/history/`）；配套 `assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`。
+- **静态站点已实现**：中英文主站 46 页（中文首页 `/`、文档 `/gmk3_doc/`、示例库 `/examples/`、19 个示例详情页、历史页 `/history/`，以及 `/en/` 对应镜像），中文维基 `/wiki/` 含首页、搜索页与 144 个条目页（4 个基础概念、复生量概念、总览与 131 个构造方法条目）；配套 `assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`。
 - **维基中心**：当前仅中文，位于 `/wiki/`；内容源在 `wiki-src/entries/`（front matter + HTML 正文），由 `scripts/build_wiki.py` 生成静态页面与 `wiki/search-index.json`，支持客户端全文搜索（标题、摘要、标签、小标题、正文）与本地 KaTeX 数学公式渲染；点击标签可跳转搜索。已收录射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础条目，7 个复生量概念条目（骈点、合点、叉线、骈叉线、汆点、汆线、汆圆）与复生量总览，以及由 `scripts/gen_method_wiki.py` 从 `scripts/wiki_methods/` 结构化数据生成的 131 个 GMK3 构造方法条目（含 `construction-methods` 总览页）：每个方法条目都有数学原理、DSL 写法、完整可运行的 `.gmk3` 示例、iframe 交互图、Rust 源码片段与退化注意。条目可通过 `<gmk3-embed>` 嵌入 GMK3 交互图：构建时展开为 `<template>` + 延迟加载 iframe，本地 `assets/gmk3-embed.js` 用 `postMessage` 将 DSL 传给 GMK3 并支持指定几何图表/视图与画布/总览显示；构建时可用 `GMK3_EMBED_URL` 覆盖 iframe 的 GMK3 基址（默认线上地址）以便本地联调。全站顶栏与页脚已加入「维基」/「Wiki」入口。
 - **双语机制**：右上角提供无 JavaScript 的“中文 / EN”链接切换，跳转到当前页面的对应语言版本；每页设置 `lang`、成对 `hreflang`（`zh-CN` / `en` / `x-default`）、自引用 `canonical` 与 `og:locale:alternate`；英文页的 metadata、正文、FAQ、JSON-LD 与无障碍文本均为英文，`.gmk3` 源码与代码标识保持不变。
 - **技术形态**：纯静态 HTML + 极少 CSS，无前端框架、无数据库、无后端；非维基页面无 JavaScript，维基页面仅使用本地原生 JS（搜索与 KaTeX 公式渲染），无外部 CDN 依赖；英文非代码字体使用本地 Jost 可变字体（`assets/fonts/`，SIL OFL 1.1，含许可证），代码保持系统等宽字体；仅首页示例橱窗使用 6 张本地压缩截图（`assets/examples/`）；支持系统亮暗色与移动端流式排版；站内使用相对路径，外链使用 HTTPS。
 - **功能内容**：GMK3 定位、能力、架构、边界与路线图；GMK1 → GMK2 → GMK3 历史与归档；GMK3 仓库 `examples/` 现有全部 19 个 `.gmk3` 示例的完整源码与静态语法高亮；每个示例详情页内嵌 GMK3 在线版预览窗口（`?ex=<slug>.gmk3`）；首页首屏设示例图书馆主按钮与 CSS 流水线截图橱窗；中英文站点内容对应。
 - **视觉主题**：站点亮 / 暗色采用 Gruvbox 风格，底色、面板、边框、正文、弱化文字与强调色参考 GMK3 的 `src/gmk3_app/gruvbox.rs`、`components/colors.rs` 与 `monkey/theme.rs`。
 - **语法高亮**：作用域参考 GMK3 仓库 `editors/vscode/syntaxes/gmk3.tmLanguage.json`（VS Code TextMate 语法），使用预生成静态 `<span>` + CSS（GMK3 固定 Gruvbox Night 编辑器配色），无运行时高亮库。
-- **检索支持**：每页均有唯一 `title`、`description`、`canonical`、OG / Twitter 字段与 JSON-LD；包含 `WebSite`（维基含 `SearchAction`）、`SoftwareApplication`、`FAQPage`、`CollectionPage` + `ItemList`、`SoftwareSourceCode`、`Article`、`BreadcrumbList`；`sitemap.xml` 覆盖 51 个可索引 URL（中英文 46 页 + 维基首页与 4 个条目，搜索页 `noindex` 不收录），`llms.txt` 含中英文站点事实、19 个示例索引与维基条目索引。
+- **检索支持**：每页均有唯一 `title`、`description`、`canonical`、OG / Twitter 字段与 JSON-LD；包含 `WebSite`（维基含 `SearchAction`）、`SoftwareApplication`、`FAQPage`、`CollectionPage` + `ItemList`、`SoftwareSourceCode`、`Article`、`BreadcrumbList`；`sitemap.xml` 当前覆盖 51 个可索引 URL（中英文 46 页 + 原有维基首页与 4 个基础条目，搜索页 `noindex` 不收录），`llms.txt` 含中英文站点事实、19 个示例索引与基础维基条目索引；新增的 140 个方法/概念维基条目尚未同步进两者（见待办）。
 - **已核对关键事实**：
   - GMK3：复射影平面 CP²、10 类对象、145 个注册几何构造方法（其中 13 个为操作顺序变体）、4 主题、中英双语、AI 页占位、非定理证明器、无用户级动画时间轴、未继承 GPL；
   - 图片导出边界：PNG 离屏渲染与编码用于总览缩略图；PNG / SVG / PDF 文件导出与保存下载入口尚未接入；
   - GMK2：Flutter/Dart、60 个注册方法、13 个内置 demo、12 套已实现主题（不是 13 套）、18 种命名色、C1 不完整、已归档；
   - GMK1：2024、Android + AndroLua/Lua + 原生 Canvas、JSON 构造表、参数索引、GPL 随机模型验证（非形式化证明）、Lua 画布、MathForest、已归档；
   - 许可证：GMK1 Apache-2.0；GMK2、GMK3 MIT。
-- **本地校验**：52 页的 metadata 长度、canonical、成对 hreflang 与语言切换、站内链接与锚点、CSS / 字体 / KaTeX 引用、JSON-LD 解析、FAQ 可见文本一致性、sitemap / llms 同步、搜索索引与条目对应、中英文 19 个示例源码一致且与仓库原文逐字一致，均通过（0 错误）。
+- **本地校验**：主站 46 页的 metadata 长度、canonical、成对 hreflang 与语言切换、站内链接与锚点、CSS / 字体 / KaTeX 引用、JSON-LD 解析、FAQ 可见文本一致性、中英文 19 个示例源码一致且与仓库原文逐字一致均通过；维基 144 个条目的嵌入 DSL 静态校验与 139 个 iframe 嵌入可通过。`sitemap.xml` / `llms.txt` 当前仍为原有 51 个 URL / 4 个维基条目的索引，扩充到全部方法条目是待办。
 - **部署配置（并入 gmk3 后）**：站点位于 `gmk3` 仓库的 `site/`，部署工作流为仓库根目录 `.github/workflows/deploy-site.yml`（`release.yml` 的 `site` job 在 gate 通过后调用，也支持 `workflow_dispatch` 手动单独部署）。部署时在 `site/` 下自动生成/校验维基、把公开站点文件复制到 `site/dist/`（不包含 `doc/`、`wiki-src/`、`scripts/` 等内部目录），用 Vercel CLI 部署到 production；使用共享的 `VERCEL_TOKEN` / `VERCEL_ORG_ID` 和 geomky.cloud 专用的 `VERCEL_GMK_SITE_PROJECT_ID`。`site/.vercel/` 与 `site/dist/` 已被忽略。
-- **待办**：首次使用需在 GitHub 仓库 Settings → Pages 将 Build and deployment → Source 手动设为 GitHub Actions（`GITHUB_TOKEN` 无权限自动创建 Pages 站点）；之后确认自定义域名 `geomky.cloud`、HTTPS 与 DNS 生效；部署后执行 Lighthouse、抓取测试与搜索引擎 / AI 检索收录验证；后续按维护流程同步内容。
+- **待办**：Vercel 的 `geomky.cloud` 生产部署已接到 `release.yml` 的 `site` job（首次部署前确认 `VERCEL_GMK_SITE_PROJECT_ID` 已配置）；确认自定义域名 `geomky.cloud` / `www` 重定向与 HTTPS；部署后执行 Lighthouse、抓取测试与搜索引擎 / AI 检索收录验证；后续按维护流程同步 `sitemap.xml` / `llms.txt` 的维基索引。历史 GitHub Pages 镜像（`duo-star.github.io/geomky`）不再由本仓库自动部署。
 
 ## 4. 本地工作路径
 
@@ -42,10 +42,10 @@
 
 | 项目 | 本地路径 | 技术栈 |
 |---|---|---|
-| 官网项目 | 仓库内 `site/`（原 `geomky` 仓库） | 纯静态 HTML / CSS；维基含本地原生 JS 搜索与 KaTeX |
-| GMK1（历史原型） | `E:\Project\Dart\gmk1` | Android + AndroLua/Lua（不是 Dart 项目） |
-| GMK2（历史原型） | `E:\Project\Dart\gmk2` | Flutter / Dart |
-| GMK3（当前主线） | `E:\Project\Rust\gmk3` | Rust + egui / wgpu |
+| 官网项目 | 本仓库 `site/`（原 `geomky` 仓库） | 纯静态 HTML / CSS + Python 构建脚本；维基含本地原生 JS 搜索与 KaTeX |
+| GMK1（历史原型） | 归档仓库 `Duo-Star/gmk1` | Android + AndroLua/Lua（不是 Dart 项目） |
+| GMK2（历史原型） | 归档仓库 `Duo-Star/gmk2` | Flutter / Dart |
+| GMK3（当前主线） | 本仓库根目录（`src/`、`examples/`、`site/`） | Rust + egui / wgpu |
 
 ## 5. 关联仓库与线上入口
 
@@ -76,6 +76,8 @@ GMK3 仓库内事实来源：`README.md`、`doc/work/README.md`、`doc/work/geom
 ├── robots.txt                 抓取规则 + sitemap 声明
 ├── sitemap.xml                51 个可索引 URL（中英文 + 维基） + lastmod
 ├── llms.txt                   面向 AI 检索的站点索引
-├── CNAME                      GitHub Pages 自定义域名（geomky.cloud）
+├── CNAME                      自定义域名（geomky.cloud，历史 GitHub Pages 用）
+├── scripts/gen_method_wiki.py 方法条目生成器 + wiki_methods/ 数据源
+├── scripts/validate_wiki_dsl.py 嵌入 DSL 静态校验
 └── doc/                       开发历史、需求、计划、现状（本目录，不发布到站点）
 ```

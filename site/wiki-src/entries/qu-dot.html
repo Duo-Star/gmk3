@@ -61,44 +61,44 @@ Q=\{D_1,D_2\}=\bigl\{\{p,q\},\{m,n\}\bigr\}.
 <p>用两条叉线的规范配对构造合点，并显示心点与衍骈点：</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-L1 : d_xy_f_f 0 -2 # hidden
-L2 : d_xy_f_f 0 2 # hidden
+L1 : d_xy_f_f 0.8993 -1.7344 # hidden
+L2 : d_xy_f_f -0.5453 1.9956 # hidden
 ym : l_join_d_d L1 L2 # hidden
-L3 : d_xy_f_f -2 0 # hidden
-L4 : d_xy_f_f 2 0 # hidden
+L3 : d_xy_f_f -1.688 -0.5917 # hidden
+L4 : d_xy_f_f 2.042 0.8529 # hidden
 xm : l_join_d_d L3 L4 # hidden
 xa : x_pair_l_l ym xm # hidden
-M1 : d_xy_f_f 0 1 # hidden
-M2 : d_xy_f_f 1 0 # hidden
+M1 : d_xy_f_f -0.1841 1.0631 # hidden
+M2 : d_xy_f_f 1.1095 0.4917 # hidden
 la : l_join_d_d M1 M2 # hidden
-M3 : d_xy_f_f 1 -1 # hidden
-M4 : d_xy_f_f 3 1 # hidden
+M3 : d_xy_f_f 1.4707 -0.4408 # hidden
+M4 : d_xy_f_f 2.6134 2.1465 # hidden
 lb : l_join_d_d M3 M4 # hidden
 xb : x_pair_l_l la lb # hidden
-Q : qd_ins_x_x xa xb # red
+Q : qd_ins_x_x xa xb
 O : d_center_qd Q # sun
-X : dd_deriv_qd Q # ube
+X : dd_deriv_qd Q
 </code></pre>
 <gmk3-embed title="合点：心点与衍骈点">
 // gmk3 0.0.5
 [geometry]
-L1 : d_xy_f_f 0 -2 # hidden
-L2 : d_xy_f_f 0 2 # hidden
+L1 : d_xy_f_f 0.8993 -1.7344 # hidden
+L2 : d_xy_f_f -0.5453 1.9956 # hidden
 ym : l_join_d_d L1 L2 # hidden
-L3 : d_xy_f_f -2 0 # hidden
-L4 : d_xy_f_f 2 0 # hidden
+L3 : d_xy_f_f -1.688 -0.5917 # hidden
+L4 : d_xy_f_f 2.042 0.8529 # hidden
 xm : l_join_d_d L3 L4 # hidden
 xa : x_pair_l_l ym xm # hidden
-M1 : d_xy_f_f 0 1 # hidden
-M2 : d_xy_f_f 1 0 # hidden
+M1 : d_xy_f_f -0.1841 1.0631 # hidden
+M2 : d_xy_f_f 1.1095 0.4917 # hidden
 la : l_join_d_d M1 M2 # hidden
-M3 : d_xy_f_f 1 -1 # hidden
-M4 : d_xy_f_f 3 1 # hidden
+M3 : d_xy_f_f 1.4707 -0.4408 # hidden
+M4 : d_xy_f_f 2.6134 2.1465 # hidden
 lb : l_join_d_d M3 M4 # hidden
 xb : x_pair_l_l la lb # hidden
-Q : qd_ins_x_x xa xb # red
+Q : qd_ins_x_x xa xb
 O : d_center_qd Q # sun
-X : dd_deriv_qd Q # ube
+X : dd_deriv_qd Q
 </gmk3-embed>
 
 <h2 id="caveats">退化与注意</h2>

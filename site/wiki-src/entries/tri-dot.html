@@ -38,30 +38,30 @@ T=\{P,Q,R\},\qquad \{P,Q,R\}\text{ 与任意排列表示同一汆点。}
 <p>拖动三个红色顶点，可观察内心、内切圆与重心的连续变化：</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 0 0 # red
-B : d_xy_f_f 1.6 0 # red
-C1 : d_xy_f_f 0.4 1.2 # red
+A : d_xy_f_f 0.1796 -0.1052
+B : d_xy_f_f 1.6383 0.5523
+C1 : d_xy_f_f 0.0512 1.1532
 T : td_d_d_d A B C1 # hidden
 In : d_incenter_td T # sun
-G : d_centroid_td T # forest
-CI : c_incircle_td T # navy
+G : d_centroid_td T
+CI : c_incircle_td T
 [views]
 active 0
-view mode=projective center=0.9,0.7 half_height=1.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.7125,0.9028 half_height=1.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </code></pre>
 <gmk3-embed title="汆点：三角形内心、重心与内切圆">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 0 0 # red
-B : d_xy_f_f 1.6 0 # red
-C1 : d_xy_f_f 0.4 1.2 # red
+A : d_xy_f_f 0.1796 -0.1052
+B : d_xy_f_f 1.6383 0.5523
+C1 : d_xy_f_f 0.0512 1.1532
 T : td_d_d_d A B C1 # hidden
 In : d_incenter_td T # sun
-G : d_centroid_td T # forest
-CI : c_incircle_td T # navy
+G : d_centroid_td T
+CI : c_incircle_td T
 [views]
 active 0
-view mode=projective center=0.9,0.7 half_height=1.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=0.7125,0.9028 half_height=1.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </gmk3-embed>
 
 <h2 id="caveats">退化与注意</h2>

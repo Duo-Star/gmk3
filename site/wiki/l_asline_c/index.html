@@ -116,18 +116,18 @@ Q=\mathbf l\,\mathbf l^{\mathsf T},\qquad \mathbf l(\mathbf x)=0,
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # hidden
-B : d_xy_f_f 2 1 # hidden
-l : l_join_d_d A B # navy
+A : d_xy_f_f -1.4818 -1.615 # hidden
+B : d_xy_f_f 1.8246 1.3962 # hidden
+l : l_join_d_d A B
 C : c_asconic_l l # hidden
 m : l_asline_c C # sun
 </code></pre>
 <figure class="gmk3-embed" data-display="canvas">
   <template class="gmk3-source">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f -2 -1 # hidden
-B : d_xy_f_f 2 1 # hidden
-l : l_join_d_d A B # navy
+A : d_xy_f_f -1.4818 -1.615 # hidden
+B : d_xy_f_f 1.8246 1.3962 # hidden
+l : l_join_d_d A B
 C : c_asconic_l l # hidden
 m : l_asline_c C # sun</template>
   <iframe src="https://gmk3.mduo.cloud/" title="退化曲线提取直线 l_asline_c 交互示例" loading="lazy"></iframe>

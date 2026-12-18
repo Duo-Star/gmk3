@@ -29,26 +29,26 @@ Q=\operatorname{conic5p}(A,B,C,I,J).
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 0 0 # red
-B : d_xy_f_f 2 0 # sky
-C1 : d_xy_f_f 0.5 1.5 # forest
+A : d_xy_f_f 0.1822 0.1066
+B : d_xy_f_f 2.0335 -0.6502
+C1 : d_xy_f_f 1.2126 1.3059
 T : td_d_d_d A B C1 # hidden
-Circ : c_circumcircle_td T # navy
+Circ : c_circumcircle_td T # sun
 [views]
 active 0
-view mode=projective center=0.8,0.6 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=1.1497,0.3593 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </code></pre>
 <gmk3-embed title="汆点外接圆 c_circumcircle_td 交互示例">
 // gmk3 0.0.5
 [geometry]
-A : d_xy_f_f 0 0 # red
-B : d_xy_f_f 2 0 # sky
-C1 : d_xy_f_f 0.5 1.5 # forest
+A : d_xy_f_f 0.1822 0.1066
+B : d_xy_f_f 2.0335 -0.6502
+C1 : d_xy_f_f 1.2126 1.3059
 T : td_d_d_d A B C1 # hidden
-Circ : c_circumcircle_td T # navy
+Circ : c_circumcircle_td T # sun
 [views]
 active 0
-view mode=projective center=0.8,0.6 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=1.1497,0.3593 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

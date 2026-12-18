@@ -28,6 +28,13 @@
       "args": [],
       "cwd": ".",
       "env": {}
+    },
+    {
+      "name": "site",
+      "command": "npx",
+      "args": ["serve", "."],
+      "cwd": "site",
+      "env": {}
     }
   ]
 }

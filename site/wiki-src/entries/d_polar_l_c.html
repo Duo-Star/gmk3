@@ -29,25 +29,25 @@ related: construction-methods, conic-sections
 <p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
 <pre><code class="language-gmk3">// gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f 2 -2 # red
-L2 : d_xy_f_f 2 2 # sky
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f -0.1839 0.1211 # hidden
+U : d_xy_f_f 1.7418 0.661 # hidden
+V : d_xy_f_f -0.5889 1.5654 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f 2.2818 -1.2647
+L2 : d_xy_f_f 1.2018 2.5868
+l : l_join_d_d L1 L2
 P : d_polar_l_c l C # sun
 </code></pre>
 <gmk3-embed title="直线的极点 d_polar_l_c 交互示例">
 // gmk3 0.0.5
 [geometry]
-O : d_xy_f_f 0 0 # hidden
-U : d_xy_f_f 2 0 # hidden
-V : d_xy_f_f 0 1.5 # hidden
-C : c_conic_cde_d_d_d O U V # navy
-L1 : d_xy_f_f 2 -2 # red
-L2 : d_xy_f_f 2 2 # sky
-l : l_join_d_d L1 L2 # forest
+O : d_xy_f_f -0.1839 0.1211 # hidden
+U : d_xy_f_f 1.7418 0.661 # hidden
+V : d_xy_f_f -0.5889 1.5654 # hidden
+C : c_conic_cde_d_d_d O U V
+L1 : d_xy_f_f 2.2818 -1.2647
+L2 : d_xy_f_f 1.2018 2.5868
+l : l_join_d_d L1 L2
 P : d_polar_l_c l C # sun
 </gmk3-embed>
 
