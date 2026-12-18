@@ -6,9 +6,9 @@ use eframe::AppCreator;
 use gmk3::document::Document;
 use gmk3::gmk3_app::app::Gmk3App;
 
-/// 启动一个空文档（`main` 几何图表 + 默认平面视图）。
-fn se() -> AppCreator<'static> {
-    Box::new(|cc| Ok(Box::new(Gmk3App::new(cc, Document::new()))))
+/// 以给定初始文档启动应用。
+fn se(initial_doc: Document) -> AppCreator<'static> {
+    Box::new(move |cc| Ok(Box::new(Gmk3App::new(cc, initial_doc))))
 }
 
 // 桌面端原生入口
@@ -22,7 +22,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
 
-    eframe::run_native("gmk3", options, se())
+    eframe::run_native("gmk3", options, se(Document::new()))
 }
 
 // Android 端入口在 lib 的 android_main（见 src/android.rs），此 bin 仅占位保证可编译
@@ -52,8 +52,14 @@ fn main() {
             .dyn_into::<web_sys::HtmlCanvasElement>()
             .expect("the_canvas_id 不是一个 HtmlCanvasElement");
 
+        // 网页地址 query：`?ex=calculate.gmk3` 启动时直接加载对应内置示例。
+        let initial_doc = web_sys::window()
+            .and_then(|w| w.location().search().ok())
+            .and_then(|search| gmk3::gmk3_app::app::example_from_query(&search))
+            .unwrap_or_else(Document::new);
+
         let start_result = eframe::WebRunner::new()
-            .start(canvas, web_options, se())
+            .start(canvas, web_options, se(initial_doc))
             .await;
 
         let loading_text = document.get_element_by_id("loading_text");

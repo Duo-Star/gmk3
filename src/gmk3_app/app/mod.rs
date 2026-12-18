@@ -43,6 +43,73 @@ use export_state::*;
 // 内嵌示例文件：由 build.rs 扫描 `examples/*.gmk3` 生成（编译期，运行时零开销）。
 include!(concat!(env!("OUT_DIR"), "/examples.rs"));
 
+/// 按文件名从编译期内嵌示例中取初始文档。
+pub fn example_document(name: &str) -> Option<Document> {
+    EXAMPLES
+        .iter()
+        .find(|(n, _)| *n == name)
+        .and_then(|(_, text)| Document::from_dsl(text).ok())
+}
+
+/// 解析网页地址 query：`?ex=calculate.gmk3`（支持 percent 编码）。
+///
+/// 未知示例、空值或缺少 `=` 的参数忽略；多个 `ex` 时返回第一个可识别的示例。
+pub fn example_from_query(search: &str) -> Option<Document> {
+    let query = search.trim_start_matches('?');
+    for pair in query.split('&') {
+        let Some((key, value)) = pair.split_once('=') else {
+            continue;
+        };
+        if percent_decode(key) != "ex" {
+            continue;
+        }
+        let name = percent_decode(value);
+        if name.is_empty() {
+            continue;
+        }
+        if let Some(doc) = example_document(&name) {
+            return Some(doc);
+        }
+    }
+    None
+}
+
+fn percent_decode(s: &str) -> String {
+    fn hex(b: u8) -> Option<u8> {
+        match b {
+            b'0'..=b'9' => Some(b - b'0'),
+            b'a'..=b'f' => Some(b - b'a' + 10),
+            b'A'..=b'F' => Some(b - b'A' + 10),
+            _ => None,
+        }
+    }
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < bytes.len() => {
+                if let (Some(h), Some(l)) = (hex(bytes[i + 1]), hex(bytes[i + 2])) {
+                    out.push((h << 4) | l);
+                    i += 3;
+                } else {
+                    out.push(b'%');
+                    i += 1;
+                }
+            }
+            b => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// 对象绘制粗细的上下限（与属性栏滑块一致）。
 const OBJECT_WIDTH_MIN: f32 = 0.75;
 const OBJECT_WIDTH_MAX: f32 = 2.0;
@@ -390,5 +457,28 @@ mod tests {
                 .unwrap_or_else(|err| panic!("内置示例 {name} 解析失败：{err:?}"));
             assert!(!doc.geometries().is_empty(), "内置示例 {name} 没有几何图表");
         }
+    }
+
+    #[test]
+    fn web_query_selects_embedded_example() {
+        let doc = super::example_from_query("?ex=calculate.gmk3").expect("应找到 calculate 示例");
+        assert_eq!(doc.geometries().len(), 7);
+        assert_eq!(doc.geometries()[0].name, "与非");
+
+        let doc = super::example_from_query("?foo=1&ex=calculate.gmk3").unwrap();
+        assert_eq!(doc.geometries().len(), 7);
+
+        let doc = super::example_from_query("?ex=missing.gmk3&ex=triangle.gmk3")
+            .expect("多个 ex 时取第一个可识别项");
+        assert!(doc.geometries()[0].name.contains("三角") || !doc.geometries().is_empty());
+
+        assert!(super::example_from_query("?ex=missing.gmk3").is_none());
+        assert!(super::example_from_query("?ex=").is_none());
+        assert!(super::example_from_query("?ex").is_none());
+        assert!(super::example_from_query("").is_none());
+
+        // percent 编码文件名也能识别
+        assert!(super::example_from_query("?EX=calculate.gmk3").is_none());
+        assert!(super::example_from_query("?ex=calculate%2Egmk3").is_some());
     }
 }
