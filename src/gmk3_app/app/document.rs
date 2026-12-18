@@ -345,22 +345,7 @@ impl Gmk3App {
         self.cancel_pending_if_busy();
         match Document::from_dsl(text) {
             Ok(doc) => {
-                self.session.reset(doc);
-                self.ui.header_edit_before = None;
-                self.ui.global_tab = None;
-                self.reset_code_page();
-                self.ui.geometry_rename = None;
-                self.ui.geometry_delete = None;
-                self.ui.mobile_page_tab = MobilePageTab::Charts;
-                self.load_active_view();
-                self.reset_action_manager();
-                self.ui.drag = None;
-                self.ui.delete_confirm = None;
-                self.ui.comment_edit = None;
-                self.ui.literal_edit = None;
-                self.ui.page_edit = None;
-                self.ui.construction_details = None;
-                self.enter_overview_for_layout(is_portrait);
+                self.replace_document(doc, EmbedDisplay::Overview, is_portrait);
             }
             // 示例损坏：把文本与错误一起交给导入对话框
             Err(diags) => {
@@ -371,5 +356,63 @@ impl Gmk3App {
                 ));
             }
         }
+    }
+
+    /// 替换当前文档并清理所有依赖旧文档的临时 UI 状态；随后按 `display` 决定画布/总览。
+    pub(crate) fn replace_document(
+        &mut self,
+        doc: Document,
+        display: EmbedDisplay,
+        is_portrait: bool,
+    ) {
+        self.session.reset(doc);
+        self.ui.header_edit_before = None;
+        self.ui.global_tab = None;
+        self.reset_code_page();
+        self.ui.geometry_rename = None;
+        self.ui.geometry_delete = None;
+        self.ui.mobile_page_tab = MobilePageTab::Charts;
+        self.ui.mobile_active_tab = None;
+        self.ui.mobile_last_tab = None;
+        self.load_active_view();
+        self.reset_action_manager();
+        self.ui.drag = None;
+        self.ui.delete_confirm = None;
+        self.ui.comment_edit = None;
+        self.ui.literal_edit = None;
+        self.ui.page_edit = None;
+        self.ui.construction_details = None;
+        if display == EmbedDisplay::Overview {
+            self.enter_overview_for_layout(is_portrait);
+        }
+    }
+
+    /// iframe postMessage 加载 DSL：校验几何/视图选择后再原子替换文档。
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub(crate) fn load_embed_dsl(
+        &mut self,
+        dsl: &str,
+        display: EmbedDisplay,
+        geometry: Option<&str>,
+        view: Option<usize>,
+        is_portrait: bool,
+    ) -> Result<(), EmbedLoadError> {
+        let mut doc = Document::from_dsl(dsl).map_err(EmbedLoadError::Parse)?;
+        if let Some(name) = geometry {
+            let Some(index) = doc.geometries().iter().position(|g| g.name == name) else {
+                return Err(EmbedLoadError::UnknownGeometry(name.to_owned()));
+            };
+            doc.set_active_geometry(index);
+        }
+        if let Some(view_index) = view {
+            let views = doc.active_views_mut();
+            if view_index >= views.views.len() {
+                return Err(EmbedLoadError::ViewOutOfRange(view_index));
+            }
+            views.active = Some(view_index);
+        }
+        self.cancel_pending_if_busy();
+        self.replace_document(doc, display, is_portrait);
+        Ok(())
     }
 }

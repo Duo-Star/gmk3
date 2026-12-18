@@ -61,7 +61,8 @@ jni = "0.22"
 web-time = "1.1"
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Document", "Window", "Location", "Element", "HtmlCanvasElement", "Navigator", "Clipboard"] }
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Document", "Window", "Location", "EventTarget", "MessageEvent", "Element", "HtmlCanvasElement", "Navigator", "Clipboard"] }
 log = "0.4"                    # 新增，WebLogger::init 需要
 
 # 桌面端剪贴板读取（“粘贴”按钮）：网页端走 navigator.clipboard，Android 暂不接入

@@ -1,0 +1,357 @@
+//! 网页 iframe 嵌入协议：通过 `postMessage` 接收 gmk3 DSL。
+//!
+//! 普通顶层网页不会安装监听器（`ENABLED=false`），每帧只做一次原子读；
+//! 仅在确实被嵌入 iframe 时启用监听、握手并处理消息。
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+
+use wasm_bindgen::closure::Closure;
+use wasm_bindgen::{JsCast, JsValue};
+use web_sys::{MessageEvent, Window};
+
+use super::*;
+
+struct Incoming {
+    origin: String,
+    kind: IncomingKind,
+}
+
+enum IncomingKind {
+    LoadDsl {
+        dsl: String,
+        display: EmbedDisplay,
+        geometry: Option<String>,
+        view: Option<usize>,
+        request_id: Option<String>,
+    },
+    ProtocolError {
+        message: String,
+        request_id: Option<String>,
+    },
+}
+
+static INBOX: Mutex<Vec<Incoming>> = Mutex::new(Vec::new());
+static HAS_INBOX: AtomicBool = AtomicBool::new(false);
+static ENABLED: AtomicBool = AtomicBool::new(false);
+
+/// 普通网页（非 iframe）调用时直接返回；仅嵌入时安装监听器。
+pub(crate) fn install_listener(ctx: &egui::Context) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Ok(Some(parent)) = window.parent() else {
+        return;
+    };
+    let win_js: JsValue = window.clone().into();
+    let parent_js: JsValue = parent.into();
+    if js_sys::Object::is(&win_js, &parent_js) {
+        // 顶层网页：不启用嵌入监听，保持普通访问零额外工作。
+        return;
+    }
+    if ENABLED.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let ctx_for_msg = ctx.clone();
+    let closure = Closure::<dyn FnMut(MessageEvent)>::new(move |event: MessageEvent| {
+        handle_message(&event, &ctx_for_msg);
+    });
+    let _ = window.add_event_listener_with_callback(
+        "message",
+        closure.as_ref().unchecked_ref(),
+    );
+    closure.forget();
+    send_ready("*");
+}
+
+pub(crate) fn is_enabled() -> bool {
+    ENABLED.load(Ordering::Relaxed)
+}
+
+fn handle_message(event: &MessageEvent, ctx: &egui::Context) {
+    let origin = event.origin();
+    if !origin_allowed(&origin) {
+        return;
+    }
+    let Some(parent) = parent_window() else {
+        return;
+    };
+    let parent_js: JsValue = parent.into();
+    let Some(source) = event.source() else {
+        return;
+    };
+    let source_js: JsValue = source.into();
+    if !js_sys::Object::is(&source_js, &parent_js) {
+        return;
+    }
+    let data = event.data();
+    if !data.is_object() {
+        return;
+    }
+    let type_val = js_sys::Reflect::get(&data, &JsValue::from_str("type"))
+        .ok()
+        .and_then(|v| v.as_string())
+        .unwrap_or_default();
+    match type_val.as_str() {
+        "gmk3:ping" => {
+            send_ready(&origin);
+        }
+        "gmk3:load-dsl" => {
+            let request_id = request_id_from(&data);
+            let Ok(dsl_val) = js_sys::Reflect::get(&data, &JsValue::from_str("dsl")) else {
+                push(Incoming {
+                    origin,
+                    kind: IncomingKind::ProtocolError {
+                        message: "missing dsl".to_owned(),
+                        request_id,
+                    },
+                });
+                ctx.request_repaint();
+                return;
+            };
+            let Some(dsl) = dsl_val.as_string() else {
+                push(Incoming {
+                    origin,
+                    kind: IncomingKind::ProtocolError {
+                        message: "dsl must be a string".to_owned(),
+                        request_id,
+                    },
+                });
+                ctx.request_repaint();
+                return;
+            };
+            let display = match optional_string(&data, "display") {
+                Ok(None) => EmbedDisplay::Canvas,
+                Ok(Some(s)) if s == "canvas" => EmbedDisplay::Canvas,
+                Ok(Some(s)) if s == "overview" => EmbedDisplay::Overview,
+                Ok(Some(s)) => {
+                    push(Incoming {
+                        origin,
+                        kind: IncomingKind::ProtocolError {
+                            message: format!("unknown display: {s}"),
+                            request_id,
+                        },
+                    });
+                    ctx.request_repaint();
+                    return;
+                }
+                Err(message) => {
+                    push(Incoming {
+                        origin,
+                        kind: IncomingKind::ProtocolError {
+                            message,
+                            request_id,
+                        },
+                    });
+                    ctx.request_repaint();
+                    return;
+                }
+            };
+            let geometry = match optional_string(&data, "geometry") {
+                Ok(v) => v,
+                Err(message) => {
+                    push(Incoming {
+                        origin,
+                        kind: IncomingKind::ProtocolError {
+                            message,
+                            request_id,
+                        },
+                    });
+                    ctx.request_repaint();
+                    return;
+                }
+            };
+            let view = match optional_usize(&data, "view") {
+                Ok(v) => v,
+                Err(message) => {
+                    push(Incoming {
+                        origin,
+                        kind: IncomingKind::ProtocolError {
+                            message,
+                            request_id,
+                        },
+                    });
+                    ctx.request_repaint();
+                    return;
+                }
+            };
+            push(Incoming {
+                origin,
+                kind: IncomingKind::LoadDsl {
+                    dsl,
+                    display,
+                    geometry,
+                    view,
+                    request_id,
+                },
+            });
+            ctx.request_repaint();
+        }
+        _ => {}
+    }
+}
+
+fn push(msg: Incoming) {
+    if let Ok(mut inbox) = INBOX.lock() {
+        inbox.push(msg);
+        HAS_INBOX.store(true, Ordering::Release);
+    }
+}
+
+fn take_inbox() -> Vec<Incoming> {
+    if !HAS_INBOX.swap(false, Ordering::AcqRel) {
+        return Vec::new();
+    }
+    match INBOX.lock() {
+        Ok(mut inbox) => std::mem::take(&mut *inbox),
+        Err(_) => Vec::new(),
+    }
+}
+
+fn optional_string(data: &JsValue, key: &str) -> Result<Option<String>, String> {
+    let v = js_sys::Reflect::get(data, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED);
+    if v.is_undefined() || v.is_null() {
+        return Ok(None);
+    }
+    v.as_string()
+        .map(Some)
+        .ok_or_else(|| format!("{key} must be a string"))
+}
+
+fn optional_usize(data: &JsValue, key: &str) -> Result<Option<usize>, String> {
+    let v = js_sys::Reflect::get(data, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED);
+    if v.is_undefined() || v.is_null() {
+        return Ok(None);
+    }
+    let n = v
+        .as_f64()
+        .ok_or_else(|| format!("{key} must be a non-negative integer"))?;
+    if !n.is_finite() || n < 0.0 || n.fract() != 0.0 {
+        return Err(format!("{key} must be a non-negative integer"));
+    }
+    Ok(Some(n as usize))
+}
+
+fn request_id_from(data: &JsValue) -> Option<String> {
+    let v = js_sys::Reflect::get(data, &JsValue::from_str("requestId")).ok()?;
+    v.as_string()
+        .or_else(|| v.as_f64().map(|n| n.to_string()))
+}
+
+fn parent_window() -> Option<Window> {
+    web_sys::window()?.parent().ok().flatten()
+}
+
+fn send_parent(target_origin: &str, msg: &JsValue) {
+    if let Some(parent) = parent_window() {
+        let _ = parent.post_message(msg, target_origin);
+    }
+}
+
+fn send_ready(target_origin: &str) {
+    let obj = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("type"), &JsValue::from_str("gmk3:ready"));
+    send_parent(target_origin, &obj.into());
+}
+
+fn send_loaded(target_origin: &str, request_id: Option<&str>) {
+    let obj = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("type"), &JsValue::from_str("gmk3:loaded"));
+    if let Some(id) = request_id {
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("requestId"), &JsValue::from_str(id));
+    }
+    send_parent(target_origin, &obj.into());
+}
+
+fn send_error(
+    target_origin: &str,
+    request_id: Option<&str>,
+    message: Option<&str>,
+    diagnostics: Option<&[crate::monkey::gmk::Diagnostic]>,
+) {
+    let obj = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("type"), &JsValue::from_str("gmk3:error"));
+    if let Some(id) = request_id {
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("requestId"), &JsValue::from_str(id));
+    }
+    if let Some(message) = message {
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("message"), &JsValue::from_str(message));
+    }
+    if let Some(diags) = diagnostics {
+        let arr = js_sys::Array::new();
+        for d in diags {
+            let item = js_sys::Object::new();
+            let _ = js_sys::Reflect::set(&item, &JsValue::from_str("line"), &JsValue::from_f64(d.line as f64));
+            let _ = js_sys::Reflect::set(&item, &JsValue::from_str("col"), &JsValue::from_f64(d.col as f64));
+            let text = crate::i18n::diagnostic(Lang::En, d);
+            let _ = js_sys::Reflect::set(&item, &JsValue::from_str("message"), &JsValue::from_str(&text));
+            arr.push(&item.into());
+        }
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("diagnostics"), &arr.into());
+    }
+    send_parent(target_origin, &obj.into());
+}
+
+fn origin_allowed(origin: &str) -> bool {
+    if matches!(
+        origin,
+        "https://geomky.cloud" | "https://www.geomky.cloud" | "https://duo-star.github.io"
+    ) {
+        return true;
+    }
+    ["http://localhost", "http://127.0.0.1", "http://[::1]", "https://localhost", "https://127.0.0.1"]
+        .iter()
+        .any(|base| origin == *base || origin.starts_with(&format!("{base}:")))
+}
+
+impl Gmk3App {
+    /// 每帧在收件箱非空时处理 iframe 消息；普通网页只做一次原子判断。
+    pub(crate) fn poll_web_messages(&mut self, is_portrait: bool) {
+        if !is_enabled() {
+            return;
+        }
+        for msg in take_inbox() {
+            match msg.kind {
+                IncomingKind::ProtocolError {
+                    message,
+                    request_id,
+                } => send_error(&msg.origin, request_id.as_deref(), Some(&message), None),
+                IncomingKind::LoadDsl {
+                    dsl,
+                    display,
+                    geometry,
+                    view,
+                    request_id,
+                } => {
+                    match self.load_embed_dsl(
+                        &dsl,
+                        display,
+                        geometry.as_deref(),
+                        view,
+                        is_portrait,
+                    ) {
+                        Ok(()) => send_loaded(&msg.origin, request_id.as_deref()),
+                        Err(EmbedLoadError::Parse(diags)) => send_error(
+                            &msg.origin,
+                            request_id.as_deref(),
+                            Some("DSL parse failed"),
+                            Some(&diags),
+                        ),
+                        Err(EmbedLoadError::UnknownGeometry(name)) => send_error(
+                            &msg.origin,
+                            request_id.as_deref(),
+                            Some(&format!("unknown geometry: {name}")),
+                            None,
+                        ),
+                        Err(EmbedLoadError::ViewOutOfRange(v)) => send_error(
+                            &msg.origin,
+                            request_id.as_deref(),
+                            Some(&format!("view index out of range: {v}")),
+                            None,
+                        ),
+                    }
+                }
+            }
+        }
+    }
+}

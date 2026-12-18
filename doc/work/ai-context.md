@@ -7,6 +7,12 @@
 
 在线：<https://gmk3.mduo.cloud/>。仓库：<https://github.com/Duo-Star/gmk3>。
 
+**关联官网/示例库**：本地 `/home/duo/data_disk/Project/Web/geomky`，线上 <https://geomky.cloud/>。
+它是用户/搜索引擎/AI 的官方信息源：静态 HTML 中英镜像、示例库（收录全部
+`examples/*.gmk3` 的完整源码与 `?ex=` 在线预览）、中文维基、`llms.txt`、`sitemap.xml`。
+修改示例清单、用户可见需求/能力/方法数/边界/导出状态/URL 约定时，记得检查官网同步；
+官网自己的开发文档在其 `doc/`，不要未经确认直接改官网仓库。
+
 ## 最高优先级不变量（不要破坏）
 
 1. **几何全函数**：`MethodDef::eval` 没有 `Result`；零/退化/虚对象是合法结果。

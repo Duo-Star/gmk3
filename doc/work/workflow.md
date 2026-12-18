@@ -67,6 +67,50 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 - Android 启动示例在 `src/android.rs`：`sample.gmk3`。
 - 示例选择弹窗会显示文件名 + 文件内第一条非版本头 `//` 注释作为简介。
 
+## 3.1 关联官网 / 示例库（geomky.cloud）
+
+- 本地路径：`/home/duo/data_disk/Project/Web/geomky`
+- 线上：<https://geomky.cloud/>
+- 官网是独立的纯静态项目：中英文静态页面、中文维基（本地 JS + KaTeX）、
+  全部示例库页面（完整 `.gmk3` 源码 + 静态高亮 + `?ex=<文件名>` iframe 预览）、
+  `sitemap.xml`、`llms.txt`；自己的需求/计划/维护说明在其 `doc/`。
+- 需要留意同步的变更：
+  - `examples/` 新增/删除/改名/内容修改（示例数量、源码、预览链接、分类）；
+  - 用户可见能力、对象类型/方法数量、平台或导出边界、路线图状态；
+  - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
+  - 在线入口地址、版本/发布信息等公开事实。
+- 官网文档中本地路径可能还写着旧的 Windows 路径；本机以
+  `/home/duo/data_disk/Project/Web/geomky` 为准。
+- **不要自动修改官网仓库**；先确认哪些事实/页面需要同步。
+
+### 网页 iframe / postMessage 嵌入
+
+gmk3 在线版支持被允许来源的父页面嵌入，通过 `window.postMessage` 接收任意 `.gmk3` 文本（协议实现位于 `src/gmk3_app/app/web_messages.rs`，仅 wasm 启用）：
+
+- 父 → 子：
+  - `{ type: "gmk3:ping" }`：请求子页回 `gmk3:ready`；
+  - `{ type: "gmk3:load-dsl", dsl, display?, geometry?, view?, requestId? }`；
+    `display` 默认 `"canvas"`，可选 `"overview"`；`geometry` 为几何图表名；
+    `view` 为 0 基视图下标；`requestId` 可为字符串/数字并原样回传；
+- 子 → 父：
+  - `{ type: "gmk3:ready" }`：子页监听就绪（也会回应 `ping`）；
+  - `{ type: "gmk3:loaded", requestId? }`；
+  - `{ type: "gmk3:error", requestId?, message?, diagnostics? }`，
+    `diagnostics` 为 `[{line, col, message}]`；
+- 允许父页面来源：`https://geomky.cloud`、`https://www.geomky.cloud`、
+  `https://duo-star.github.io`，以及 `http(s)://localhost[:port]`、`127.0.0.1`、`[::1]` 本地开发地址；
+- 子页只接受 `event.source === window.parent` 的消息；
+- 顶层普通网页不安装 message 监听、不发送握手；每帧仅一次关闭状态的原子布尔检查，
+  不影响普通访问与发布版首屏/交互性能；
+- 应用侧走 `Gmk3App::load_embed_dsl`：DSL 解析 → 校验几何/视图 → 原子替换文档
+  并清理旧 UI 状态（失败不替换当前文档）；`display=canvas` 直接显示画布，
+  `display=overview` 按横竖屏进入总览。
+
+维基/官网侧（本地 `/home/duo/data_disk/Project/Web/geomky`）：
+`wiki-src/entries/*.html` 可用 `<gmk3-embed geometry="..." view="..." display="canvas|overview" height="480" title="...">DSL</gmk3-embed>`，
+`scripts/build_wiki.py` 展开为 `<template>` + iframe + 错误占位，并加载本地
+`assets/gmk3-embed.js` 完成握手、postMessage 与错误显示；详见其 `wiki-src/README.md`。
+
 ## 4. 代码约定
 
 - **Rust 2024**；注释、文档、UI 文案以中文为主，英文只用于 i18n 的 EN 列。

@@ -35,6 +35,8 @@ mod state;
 mod history;
 mod session;
 mod export_state;
+#[cfg(target_arch = "wasm32")]
+mod web_messages;
 
 use state::*;
 use session::*;
@@ -195,6 +197,8 @@ impl Gmk3App {
             export: ExportState::new(gpu_device, gpu_queue),
         };
         app.load_active_view();
+        #[cfg(target_arch = "wasm32")]
+        web_messages::install_listener(&cc.egui_ctx);
         app
     }
 
@@ -286,13 +290,19 @@ impl eframe::App for Gmk3App {
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.runtime.time_sec
         self.advance_time();
 
+        let root_rect = ui.max_rect();
+        let is_portrait = root_rect.height() > root_rect.width();
+
         // 启动时加载了示例：首帧按实际横竖屏直接进入总览，避免闪现画布。
         if self.ui.start_overview {
             self.ui.start_overview = false;
-            let r = ui.max_rect();
-            let is_portrait = r.height() > r.width();
             self.enter_overview_for_layout(is_portrait);
         }
+
+        // 网页 iframe 嵌入：仅当本页确实被嵌入且收到 DSL 消息时才有工作；
+        // 普通网页/发布页在开头直接返回，不产生每帧锁或分配。
+        #[cfg(target_arch = "wasm32")]
+        self.poll_web_messages(is_portrait);
 
         // 离屏导出（总览预览）异步读回：在总览可见时轮询并上传纹理。
         let overview_visible = self.ui.global_tab == Some(GlobalTab::Overview)

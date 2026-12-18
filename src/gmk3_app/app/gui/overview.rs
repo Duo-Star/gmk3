@@ -275,6 +275,42 @@ mod tests {
     }
 
     #[test]
+    fn embed_dsl_loads_canvas_or_overview_and_validates_selection() {
+        let mut app = empty_app();
+        let dsl = include_str!("../../../../examples/calculate.gmk3");
+
+        app.load_embed_dsl(dsl, EmbedDisplay::Canvas, Some("乘法"), Some(0), false)
+            .unwrap();
+        assert!(app.ui.global_tab.is_none());
+        assert!(app.ui.mobile_active_tab.is_none());
+        assert_eq!(app.session.doc.active_geometry_name(), "乘法");
+        assert_eq!(app.session.doc.active_views().active, Some(0));
+
+        // 竖屏 + overview 显示模式：打开 Pages sheet 的总览子页
+        app.load_embed_dsl(dsl, EmbedDisplay::Overview, Some("加法"), None, true)
+            .unwrap();
+        assert!(app.ui.global_tab.is_none());
+        assert!(app.ui.mobile_page_tab == MobilePageTab::Overview);
+        assert!(
+            app.ui.mobile_active_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages)
+        );
+        assert_eq!(app.session.doc.active_geometry_name(), "加法");
+
+        // 错误选择不替换当前文档（原子性）
+        let before = app.session.doc.active_geometry_name().to_owned();
+        assert!(matches!(
+            app.load_embed_dsl(dsl, EmbedDisplay::Canvas, Some("不存在"), None, false),
+            Err(EmbedLoadError::UnknownGeometry(_))
+        ));
+        assert_eq!(app.session.doc.active_geometry_name(), before);
+        assert!(matches!(
+            app.load_embed_dsl(dsl, EmbedDisplay::Canvas, Some("乘法"), Some(99), false),
+            Err(EmbedLoadError::ViewOutOfRange(99))
+        ));
+        assert_eq!(app.session.doc.active_geometry_name(), before);
+    }
+
+    #[test]
     fn opening_example_enters_overview_for_desktop_and_portrait() {
         let idx = crate::gmk3_app::app::EXAMPLES
             .iter()

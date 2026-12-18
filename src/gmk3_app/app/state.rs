@@ -39,6 +39,33 @@ pub(crate) struct DragState {
     pub(crate) before: Document,
 }
 
+/// 通过 iframe postMessage 加载 DSL 后显示哪个页面。
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EmbedDisplay {
+    Canvas,
+    Overview,
+}
+
+/// iframe 嵌入加载 DSL 的校验错误。
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[derive(Debug)]
+pub(crate) enum EmbedLoadError {
+    Parse(Vec<Diagnostic>),
+    UnknownGeometry(String),
+    ViewOutOfRange(usize),
+}
+
+impl std::fmt::Display for EmbedLoadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            EmbedLoadError::Parse(_) => write!(f, "DSL 解析失败"),
+            EmbedLoadError::UnknownGeometry(name) => write!(f, "几何图表不存在：{name}"),
+            EmbedLoadError::ViewOutOfRange(index) => write!(f, "视图下标越界：{index}"),
+        }
+    }
+}
+
 /// gmk3 文本对话框类型。
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DslDialogKind {
