@@ -383,3 +383,9 @@ jobs:
     if: needs.gate.outputs.release == 'true'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
+
+  site:
+    needs: gate
+    if: needs.gate.outputs.release == 'true'
+    uses: ./.github/workflows/deploy-site.yml
+    secrets: inherit

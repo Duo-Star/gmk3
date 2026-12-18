@@ -69,9 +69,9 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 
 ## 3.1 关联官网 / 示例库（geomky.cloud）
 
-- 本地路径：`/home/duo/data_disk/Project/Web/geomky`
+- 本地路径：仓库内 `site/`（原 geomky 仓库已并入）
 - 线上：<https://geomky.cloud/>
-- 官网是独立的纯静态项目：中英文静态页面、中文维基（本地 JS + KaTeX）、
+- 官网位于 `site/`：纯静态项目，中英文静态页面、中文维基（本地 JS + KaTeX）、
   全部示例库页面（完整 `.gmk3` 源码 + 静态高亮 + `?ex=<文件名>` iframe 预览）、
   `sitemap.xml`、`llms.txt`；自己的需求/计划/维护说明在其 `doc/`。
 - 需要留意同步的变更：
@@ -79,9 +79,8 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 用户可见能力、对象类型/方法数量、平台或导出边界、路线图状态；
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
-- 官网文档中本地路径可能还写着旧的 Windows 路径；本机以
-  `/home/duo/data_disk/Project/Web/geomky` 为准。
-- **不要自动修改官网仓库**；先确认哪些事实/页面需要同步。
+- 网站本地示例条目由 `site/scripts/gen_method_wiki.py` 生成，`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL；部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行。
+- 官网文档中可能还残留旧的 Windows 路径；以本仓库 `site/` 为准。
 
 ### 网页 iframe / postMessage 嵌入
 
@@ -109,7 +108,7 @@ gmk3 在线版支持被允许来源的父页面嵌入，通过 `window.postMessa
   并清理旧 UI 状态（失败不替换当前文档）；`display=canvas` 直接显示画布，
   `display=overview` 按横竖屏进入总览。
 
-维基/官网侧（本地 `/home/duo/data_disk/Project/Web/geomky`）：
+维基/官网侧（本仓库 `site/`）：
 `wiki-src/entries/*.html` 可用 `<gmk3-embed geometry="..." view="..." display="canvas|overview" height="480" title="...">DSL</gmk3-embed>`，
 `scripts/build_wiki.py` 展开为 `<template>` + iframe + 错误占位，并加载本地
 `assets/gmk3-embed.js` 完成握手、postMessage 与错误显示；详见其 `wiki-src/README.md`。

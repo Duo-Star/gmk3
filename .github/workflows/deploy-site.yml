@@ -1,0 +1,77 @@
+name: Build Site and Deploy to Vercel
+
+# 由 release.yml 在 gate 通过后调用；也可手动触发单独更新 geomky.cloud
+on:
+  workflow_call:
+    secrets:
+      VERCEL_TOKEN:
+        required: true
+      VERCEL_ORG_ID:
+        required: true
+      VERCEL_GMK_SITE_PROJECT_ID:
+        required: true
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build wiki and validate embedded DSL
+        working-directory: site
+        run: |
+          set -euo pipefail
+          python3 scripts/gen_method_wiki.py
+          python3 scripts/validate_wiki_dsl.py
+          python3 scripts/build_wiki.py
+
+      - name: Prepare public site files
+        working-directory: site
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+          cp index.html robots.txt sitemap.xml llms.txt vercel.json dist/
+          cp -R assets gmk3_doc examples history en wiki dist/
+          test -f dist/index.html
+          test -f dist/gmk3_doc/index.html
+          test -f dist/en/index.html
+          test -f dist/wiki/index.html
+          test -f dist/examples/index.html
+          test -f dist/history/index.html
+          test -f dist/assets/style.css
+          test ! -e dist/doc
+          test ! -e dist/.github
+          ls -lh dist/
+
+      - name: Install Vercel CLI
+        run: npm i -g vercel@latest
+
+      - name: Pull Vercel project settings
+        working-directory: site
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_GMK_SITE_PROJECT_ID }}
+
+      - name: Deploy dist to Vercel production
+        working-directory: site
+        run: vercel deploy ./dist --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_GMK_SITE_PROJECT_ID }}

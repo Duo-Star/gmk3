@@ -15,9 +15,9 @@
 | 事件 | `release.yml` 行为 | 产物 |
 |---|---|---|
 | 普通 push 到 `master` | 跑 `ci.yml` 的 `cargo check`；`release.yml` 的 `gate` 判断无标记后跳过全部构建 | 无 |
-| push 到 `master` 且提交信息第一行带发布标记 | `gate` 解析 tag，构建并发布 Release，随后调用网页部署 | GitHub Release（Android/Linux/Windows）+ Vercel 网页 |
-| push tag `v*`（如 `v2026.12.18`） | `gate` 直接取 tag，构建并发布 Release，随后调用网页部署 | GitHub Release + Vercel 网页 |
-| 手动 `workflow_dispatch` | 发布工作流需填 `tag`；`deploy.yml` 可手动单独部署网页 | Release 或网页 |
+| push 到 `master` 且提交信息第一行带发布标记 | `gate` 解析 tag，构建并发布 Release，同时调用 gmk3 网页部署与 geomky.cloud 站点部署 | GitHub Release（Android/Linux/Windows）+ gmk3.mduo.cloud + geomky.cloud |
+| push tag `v*`（如 `v2026.12.18`） | `gate` 直接取 tag，构建并发布 Release，同时调用两个网页部署 | GitHub Release + gmk3.mduo.cloud + geomky.cloud |
+| 手动 `workflow_dispatch` | 发布工作流需填 `tag`；`deploy.yml` 可手动部署 gmk3 网页；`deploy-site.yml` 可手动部署 geomky.cloud | Release 或相应网站 |
 
 ### 2.1 提交信息发布标记
 
@@ -41,13 +41,14 @@ git push origin v2026.12.18
 
 ## 3. 工作流文件
 
-`.github/workflows/` 下只有三个文件：
+`.github/workflows/` 下现在有四个文件：
 
 | 文件 | 职责 |
 |---|---|
 | `ci.yml` | 普通 push 的 `cargo check` |
-| `deploy.yml` | wasm 构建 + Vercel 生产部署（网页一个文件） |
-| `release.yml` | Android、Linux、Windows 统一矩阵 + 汇总发布 |
+| `deploy.yml` | wasm 构建 + Vercel 生产部署（gmk3.mduo.cloud，`VERCEL_PROJECT_ID`） |
+| `deploy-site.yml` | geomky.cloud 静态站点构建（含维基生成/校验）+ Vercel 生产部署（`VERCEL_GMK_SITE_PROJECT_ID`） |
+| `release.yml` | Android、Linux、Windows 统一矩阵 + 汇总发布 + 调用两个 Vercel 部署 |
 
 ### 3.1 `ci.yml`
 
@@ -62,8 +63,19 @@ git push origin v2026.12.18
 - 不再监听 `push`：工作流用 `GITHUB_TOKEN` 创建的 tag 不会触发新的工作流，
   所以网页部署由 `release.yml` 直接调用同一份可复用工作流，保证同步且不重复部署。
 - 构建 `trunk build --release`，用 `VERCEL_TOKEN` + `VERCEL_ORG_ID` + `VERCEL_PROJECT_ID`
-  部署 `dist/` 到 Vercel production；secrets 来自仓库（调用方 `secrets: inherit`）。
+  部署 `dist/` 到 Vercel production（gmk3.mduo.cloud）；secrets 来自仓库（调用方 `secrets: inherit`）。
 - `concurrency` 不取消进行中的部署，避免线上站点被中途打断。
+
+### 3.2.1 `deploy-site.yml`
+
+- 触发：`workflow_call`（由 `release.yml` 的 `site` job 在 gate 通过后调用）、`workflow_dispatch`（可单独更新 geomky.cloud）。
+- 步骤：`actions/setup-python@v5` → 在 `site/` 下运行
+  `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、
+  `python3 scripts/build_wiki.py` → 把公开站点文件复制到 `site/dist/`（不包含
+  `doc/`、`wiki-src/`、`scripts/`、`.github/`）→ Vercel CLI `vercel pull` / `vercel deploy ./dist --prod`。
+- 使用与 gmk3 网页部署不同的 Vercel 项目 secret：`VERCEL_GMK_SITE_PROJECT_ID`
+  （`VERCEL_TOKEN`、`VERCEL_ORG_ID` 共用）。
+- `concurrency: site-deploy`，不取消进行中的部署。
 
 ### 3.3 `release.yml`
 
@@ -72,8 +84,8 @@ git push origin v2026.12.18
 - `gate` job：解析发布触发并输出 `release` / `tag`；无标记时快速退出，
   后续构建和发布 job 全部 `if` 跳过。提交信息通过 `env` 传入脚本，避免表达式注入。
 - `android`、`linux`、`windows`、`publish` 均 `needs: gate` 且仅当 `release == 'true'` 运行；
-  `web` 同样 `needs: gate`，`gate` 通过后立即与三个平台并行调用
-  `deploy.yml`（`uses: ./.github/workflows/deploy.yml`），不等待 `publish`。
+  `web` 与 `site` 同样 `needs: gate`，`gate` 通过后立即与三个平台并行调用
+  `deploy.yml` / `deploy-site.yml`（`uses:` reusable workflow，`secrets: inherit`），不等待 `publish`。
   因此平台构建失败时网页可能已先更新。
 - `concurrency: release` 且不取消进行中任务，避免两个发布会同时操作 Release。
 - `permissions: contents: write`，发布用 `GITHUB_TOKEN`。
@@ -117,4 +129,4 @@ git push origin v2026.12.18
 
 - 仓库 Settings → Actions → General 的 `GITHUB_TOKEN` 权限允许 `contents: write`
   （工作流内已声明 `permissions: contents: write`）。
-- Vercel 相关 secrets 保持现有：`VERCEL_TOKEN`、`VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`。
+- Vercel 相关 secrets：`VERCEL_TOKEN`、`VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`（gmk3.mduo.cloud 项目）与 `VERCEL_GMK_SITE_PROJECT_ID`（geomky.cloud 项目）；后两者共用同一 token / org。
