@@ -73,11 +73,15 @@
 
 
 ## TODO
-- [ ] gmk3 _2svg _2png _2pdf
+- [ ] gmk3 _2img
+  - [ ] _2svg 
+  - [ ] _2png 
+  - [ ] _2pdf
 - [ ] ai
 - [ ] gmk3 in md, web
 - [ ] puzzle
 - [ ] api 1.0
+- [x] 投掷代数示例
 
 
 ## 协议
