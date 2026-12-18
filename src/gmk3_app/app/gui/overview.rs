@@ -261,6 +261,50 @@ impl Gmk3App {
 mod tests {
     use super::*;
 
+    fn empty_app() -> Gmk3App {
+        let mut app = Gmk3App {
+            plotter: Plotter::new(),
+            session: DocumentSession::new(crate::document::Document::new()),
+            actions: ActionManager::new(),
+            ui: UiState::default(),
+            runtime: RuntimeState::new(crate::gmk3_app::theme::Theme::GruvboxDay, Lang::Zh),
+            export: ExportState::new(None, None),
+        };
+        app.load_active_view();
+        app
+    }
+
+    #[test]
+    fn opening_example_enters_overview_for_desktop_and_portrait() {
+        let idx = crate::gmk3_app::app::EXAMPLES
+            .iter()
+            .position(|(name, _)| *name == "calculate.gmk3")
+            .expect("calculate 示例存在");
+
+        let mut desktop = empty_app();
+        desktop.load_example(idx, false);
+        assert!(desktop.ui.global_tab == Some(GlobalTab::Overview));
+        assert_eq!(desktop.session.doc.geometries().len(), 7);
+        assert!(desktop.ui.mobile_active_tab.is_none());
+
+        let mut portrait = empty_app();
+        portrait.load_example(idx, true);
+        assert!(portrait.ui.global_tab.is_none());
+        assert!(portrait.ui.mobile_page_tab == MobilePageTab::Overview);
+        assert!(
+            portrait.ui.mobile_active_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages)
+        );
+        assert!(
+            portrait.ui.mobile_last_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages)
+        );
+
+        let mut startup = empty_app();
+        startup.open_overview_on_start();
+        assert!(startup.ui.start_overview);
+        startup.enter_overview_for_layout(false);
+        assert!(startup.ui.global_tab == Some(GlobalTab::Overview));
+    }
+
     #[test]
     fn overview_preview_matrix_produces_textures_incrementally() {
         let Some((device, queue)) = crate::gmk3_app::export::create_headless_device() else {

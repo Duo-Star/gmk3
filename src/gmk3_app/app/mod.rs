@@ -198,6 +198,28 @@ impl Gmk3App {
         app
     }
 
+    /// 标记启动后第一帧进入总览。
+    ///
+    /// 启动时横竖屏尚未知，因此只记录标记，由 `ui()` 首帧按实际布局应用。
+    pub fn open_overview_on_start(&mut self) {
+        self.ui.start_overview = true;
+    }
+
+    /// 打开示例成功后按当前布局进入总览（桌面/横屏全局页，竖屏 Pages sheet）。
+    pub(crate) fn enter_overview_for_layout(&mut self, is_portrait: bool) {
+        if is_portrait {
+            self.ui.global_tab = None;
+            self.ui.mobile_page_tab = MobilePageTab::Overview;
+            self.ui.mobile_active_tab = Some(MobileTab::Pages);
+            self.ui.mobile_last_tab = Some(MobileTab::Pages);
+        } else {
+            self.ui.mobile_active_tab = None;
+            self.ui.mobile_last_tab = None;
+            self.enter_global_tab(GlobalTab::Overview);
+        }
+        self.export.request_overview_refresh();
+    }
+
     // ------------------------------------------------------------------
     // 多视图 / 多图表导航
     // ------------------------------------------------------------------
@@ -263,6 +285,14 @@ impl eframe::App for Gmk3App {
 
         // 每帧推进一次时间（暂停则冻结），帧内各处共用 self.runtime.time_sec
         self.advance_time();
+
+        // 启动时加载了示例：首帧按实际横竖屏直接进入总览，避免闪现画布。
+        if self.ui.start_overview {
+            self.ui.start_overview = false;
+            let r = ui.max_rect();
+            let is_portrait = r.height() > r.width();
+            self.enter_overview_for_layout(is_portrait);
+        }
 
         // 离屏导出（总览预览）异步读回：在总览可见时轮询并上传纹理。
         let overview_visible = self.ui.global_tab == Some(GlobalTab::Overview)
@@ -470,7 +500,7 @@ mod tests {
 
         let doc = super::example_from_query("?ex=missing.gmk3&ex=triangle.gmk3")
             .expect("多个 ex 时取第一个可识别项");
-        assert!(doc.geometries()[0].name.contains("三角") || !doc.geometries().is_empty());
+        assert_eq!(doc.geometries()[0].name, "内切圆和旁切圆");
 
         assert!(super::example_from_query("?ex=missing.gmk3").is_none());
         assert!(super::example_from_query("?ex=").is_none());

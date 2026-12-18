@@ -48,6 +48,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   「文件 → 加载示例」弹窗里。
 - 网页端可通过地址栏参数直接打开示例：`https://.../?ex=calculate.gmk3`；
   参数值为完整示例文件名（内置示例表按 `EXAMPLES` 查找），未知文件名忽略并打开空文档。
+  成功后与从菜单打开示例一样，默认直接进入总览（竖屏进入「页面 → 总览」sheet）。
 - `cargo:rerun-if-changed=examples` 会让新增/删除/修改触发重建。
 - **所有示例必须能解析**：`bundled_examples_parse` 会遍历全部。
 - 当前示例命名（snake_case）：

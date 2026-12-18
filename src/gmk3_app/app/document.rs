@@ -338,7 +338,7 @@ impl Gmk3App {
         self.ui.dsl_dialog = Some(dialog);
     }
 
-    pub(crate) fn load_example(&mut self, index: usize) {
+    pub(crate) fn load_example(&mut self, index: usize, is_portrait: bool) {
         let Some((_, text)) = EXAMPLES.get(index) else {
             return;
         };
@@ -360,6 +360,7 @@ impl Gmk3App {
                 self.ui.literal_edit = None;
                 self.ui.page_edit = None;
                 self.ui.construction_details = None;
+                self.enter_overview_for_layout(is_portrait);
             }
             // 示例损坏：把文本与错误一起交给导入对话框
             Err(diags) => {

@@ -191,6 +191,8 @@ impl DslDialogState {
 /// egui 侧全部临时界面状态（不进入 .gmk3）。
 pub(crate) struct UiState {
     pub(crate) global_tab: Option<GlobalTab>,
+    /// 启动首帧进入总览（方向未知，等第一帧按横竖屏应用）。
+    pub(crate) start_overview: bool,
     pub(crate) code_page: CodePageState,
     pub(crate) page_edit: Option<PageEdit>,
     pub(crate) header_edit_before: Option<Document>,
@@ -219,6 +221,7 @@ impl Default for UiState {
     fn default() -> Self {
         Self {
             global_tab: None,
+            start_overview: false,
             code_page: CodePageState::default(),
             page_edit: None,
             header_edit_before: None,

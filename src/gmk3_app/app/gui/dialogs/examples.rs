@@ -131,7 +131,9 @@ impl Gmk3App {
         }
 
         if let Some(i) = chosen {
-            self.load_example(i);
+            let rect = ctx.content_rect();
+            let is_portrait = rect.height() > rect.width();
+            self.load_example(i, is_portrait);
             open = false;
         }
         if !open {

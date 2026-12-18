@@ -346,7 +346,11 @@ pub fn android_main(app: AndroidApp) {
     if let Err(e) = eframe::run_native(
         "gmk3",
         options,
-        Box::new(move |cc| Ok(Box::new(Gmk3App::new(cc, doc)))),
+        Box::new(move |cc| {
+            let mut app = Gmk3App::new(cc, doc);
+            app.open_overview_on_start();
+            Ok(Box::new(app))
+        }),
     ) {
         log::error!("eframe 启动失败: {e:?}");
     }
