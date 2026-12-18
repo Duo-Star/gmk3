@@ -28,6 +28,7 @@
 | [comments.md](comments.md) | 注释语法、trivia IR、解析/导出、对象列表编辑、右键菜单 | 想改注释/编辑器的人 |
 | [action-bar.md](action-bar.md) | 操作栏架构、手排布局表、构造状态机、点获取、待定条 | 想加/调操作的人 |
 | [workflow.md](workflow.md) | 构建、测试、三端、示例、发布、常见坑 | 每天开发的人 |
+| [github_push_and_release.md](github_push_and_release.md) | GitHub Actions：push 检查、tag 发布、Android/Linux/Windows 资产 | 发版 / 调 CI 的人 |
 | [decisions.md](decisions.md) | 关键设计决策与理由（ADR 风格） | 想理解"为什么"的人 |
 | [glossary.md](glossary.md) | 中英术语、DSL 类型码、文件地图 | 查词的人 |
 | [ai-context.md](ai-context.md) | 上下文压缩后的高密度交接单 | AI / 新接手者 |

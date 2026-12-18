@@ -1,3 +1,6 @@
+// Windows 发布版不弹出额外的控制台窗口
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 // src/main.rs
 use eframe::AppCreator;
 use gmk3::gmk3_app::app::Gmk3App;

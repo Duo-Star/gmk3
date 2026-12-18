@@ -1,0 +1,316 @@
+name: Release Desktop and Android
+
+# tag 推送（v2026.12.18 这类日期版本）或手动触发时，构建 Android / Linux / Windows 并发布同一个 Release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '版本 tag（例如 v2026.12.18）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust 工具链（含 Android 目标）
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Cargo 依赖缓存
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin
+            # cargo install 的安装记录：没有它的话，缓存的二进制会被当成"已存在"而报错
+            ~/.cargo/.crates2.json
+          key: cargo-deps-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-deps-
+
+      - name: Rust 构建产物缓存（Android 目标）
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/aarch64-linux-android
+            target/x86_64-linux-android
+          key: cargo-target-android-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-target-android-
+
+      - name: Android SDK 组件（NDK / platform / build-tools）
+        run: |
+          # runner 镜像自带 SDK（在 /usr/local/lib/android/sdk），
+          # 但环境变量不一定注入，这里自己定位并持久化
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "找不到 sdkmanager（SDK_ROOT=$SDK_ROOT）"; ls -la "$SDK_ROOT" 2>/dev/null || true; exit 1
+          fi
+          echo "SDK_ROOT=$SDK_ROOT"
+          echo "sdkmanager=$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          yes | "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" || true
+          # 优先用与本地一致的 NDK r30；仓库里没有就取最新
+          if "$SDKMANAGER" --list 2>/dev/null | grep -q "ndk;30.0.16248370"; then
+            NDK_PKG="ndk;30.0.16248370"
+          else
+            NDK_PKG=$("$SDKMANAGER" --list 2>/dev/null | grep -oE "ndk;[0-9.]+" | sort -uV | tail -1)
+          fi
+          if [ -z "$NDK_PKG" ]; then echo "未找到可用的 NDK 包"; exit 1; fi
+          echo "安装 NDK: $NDK_PKG"
+          yes | "$SDKMANAGER" --install "$NDK_PKG"
+          NDK_VER="${NDK_PKG#ndk;}"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/$NDK_VER" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/$NDK_VER" >> "$GITHUB_ENV"
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle 缓存
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: 安装 cargo-ndk
+        run: |
+          # 缓存命中时二进制已在 ~/.cargo/bin，直接跳过（不依赖 cargo 的安装记录）
+          if command -v cargo-ndk >/dev/null 2>&1; then
+            echo "cargo-ndk 已存在（缓存命中），跳过安装"
+          else
+            cargo install cargo-ndk --locked
+          fi
+
+      - name: 编译 Rust → libgmk3.so（dist 发布配置）
+        run: |
+          [ -n "$ANDROID_NDK_HOME" ] || export ANDROID_NDK_HOME="${ANDROID_NDK_ROOT:-}"
+          [ -n "$ANDROID_NDK_HOME" ] || export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/$(ls "$ANDROID_SDK_ROOT/ndk" | sort -V | tail -1)"
+          echo "NDK: $ANDROID_NDK_HOME"
+          cargo ndk -t arm64-v8a -t x86_64 -P 24 \
+            -o android/app/src/main/jniLibs \
+            build --locked --profile dist --lib
+
+      - name: 打包 APK（release，debug 签名，按 ABI 拆三个）
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -PenableAbiSplits --no-daemon
+
+      - name: 校验 APK 签名
+        run: |
+          A="$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner"
+          for f in app-arm64-v8a-release.apk app-x86_64-release.apk app-universal-release.apk; do
+            echo "== $f"
+            "$A" verify --print-certs "android/app/build/outputs/apk/release/$f"
+          done
+
+      - name: 整理 Android 产物
+        run: |
+          mkdir -p release-assets
+          R=android/app/build/outputs/apk/release
+          cp "$R/app-arm64-v8a-release.apk" release-assets/gmk3-android-arm64-v8a.apk
+          cp "$R/app-x86_64-release.apk" release-assets/gmk3-android-x86_64.apk
+          cp "$R/app-universal-release.apk" release-assets/gmk3-android-universal.apk
+
+      - name: 上传 Android 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: release-assets/*.apk
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo 缓存
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: release-linux
+
+      - name: 安装 Linux 桌面构建依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxkbcommon-dev libwayland-dev libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev
+
+      - name: 编译 Linux 桌面版（dist）
+        run: cargo build --locked --profile dist --bin gmk3-web
+
+      - name: 打包 tar.gz
+        run: |
+          mkdir -p package/gmk3-linux-x86_64
+          cp target/dist/gmk3-web package/gmk3-linux-x86_64/gmk3
+          chmod +x package/gmk3-linux-x86_64/gmk3
+          tar -C package -czf gmk3-linux-x86_64.tar.gz gmk3-linux-x86_64
+
+      - name: 上传 Linux 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: gmk3-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo 缓存
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: release-windows
+
+      - name: 编译 Windows 桌面版（dist）
+        run: cargo build --locked --profile dist --bin gmk3-web
+
+      - name: 打包 zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package/gmk3-windows-x86_64 | Out-Null
+          Copy-Item target/dist/gmk3-web.exe package/gmk3-windows-x86_64/gmk3.exe
+          Compress-Archive -Path package/gmk3-windows-x86_64 -DestinationPath gmk3-windows-x86_64.zip -Force
+
+      - name: 上传 Windows 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: gmk3-windows-x86_64.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [android, linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载全部平台产物
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: 校验产物齐全
+        run: |
+          cd release-assets
+          for f in \
+            gmk3-android-arm64-v8a.apk \
+            gmk3-android-x86_64.apk \
+            gmk3-android-universal.apk \
+            gmk3-linux-x86_64.tar.gz \
+            gmk3-windows-x86_64.zip; do
+            test -f "$f" || { echo "缺少产物：$f"; exit 1; }
+          done
+          ls -lh
+
+      - name: 生成 Release 说明与校验值
+        run: |
+          cat > release-notes.md <<'EOF'
+          **果谷树下，阳光微甜** 很高兴发布 gmk3 的最新更新！
+          
+          # GeoMKY 3 
+          
+          基于复齐次坐标的扩展欧氏几何可视化和探索软件，以自由射影视角显示，专为圆锥曲线设计
+
+          也可以使用 gmk3 在线版：**[gmk3 online](https://gmk3.mduo.cloud/)** 或在 **[mDuo](https://www.mduo.cloud/)** 找到我 😊
+
+          ## Android
+
+          - gmk3-android-arm64-v8a.apk  ← 如果你不知道选哪个，就选这个
+          - gmk3-android-x86_64.apk
+          - gmk3-android-universal.apk
+
+          ## Linux (x86_64)
+
+          - gmk3-linux-x86_64.tar.gz
+          
+          > 解压后运行 `./gmk3`
+          > 需要系统提供 Vulkan/OpenGL 与 X11/Wayland 图形库
+
+          ## Windows (x86_64)
+
+          - gmk3-windows-x86_64.zip
+          
+          > 解压后运行 `gmk3.exe`
+          
+          EOF
+          printf '\n提交: %s\n\n## SHA-256 校验\n\n```\n' "$GITHUB_SHA" >> release-notes.md
+          (cd release-assets && sha256sum \
+            gmk3-android-arm64-v8a.apk \
+            gmk3-android-x86_64.apk \
+            gmk3-android-universal.apk \
+            gmk3-linux-x86_64.tar.gz \
+            gmk3-windows-x86_64.zip | awk '{print $1 "  " $2}') >> release-notes.md
+          printf '```\n' >> release-notes.md
+
+      - name: 发布 GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="$RELEASE_TAG"
+          if [[ ! "$TAG" =~ ^v ]]; then
+            echo "tag 必须以 v 开头：$TAG"
+            exit 1
+          fi
+          ASSETS=(
+            release-assets/gmk3-android-arm64-v8a.apk
+            release-assets/gmk3-android-x86_64.apk
+            release-assets/gmk3-android-universal.apk
+            release-assets/gmk3-linux-x86_64.tar.gz
+            release-assets/gmk3-windows-x86_64.zip
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$TAG" \
+              --title "gmk3 $TAG" \
+              --notes-file release-notes.md \
+              --latest
+          else
+            TARGET_ARGS=()
+            if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+              TARGET_ARGS=(--target "$GITHUB_SHA")
+            fi
+            gh release create "$TAG" "${ASSETS[@]}" \
+              "${TARGET_ARGS[@]}" \
+              --title "gmk3 $TAG" \
+              --notes-file release-notes.md \
+              --latest
+          fi
