@@ -1420,6 +1420,36 @@ mod tests {
     }
 
     #[test]
+    fn example_nand_gate_truth_table() {
+        let src = include_str!("../../examples/nand_gate.gmk3");
+        for a in [0.0, 1.0] {
+            for b in [0.0, 1.0] {
+                let text = src
+                    .replace(
+                        "a : d_onl_l_f lx 0.6 # sky",
+                        &format!("a : d_onl_l_f lx {a} # sky"),
+                    )
+                    .replace(
+                        "b : d_onl_l_f lx 0.5 # sun",
+                        &format!("b : d_onl_l_f lx {b} # sun"),
+                    );
+                let mut m = Monkey::from_dsl(&text).expect("与非门示例解析成功");
+                m.solve();
+                let out = m.value_of(m.id_of("out").unwrap()).unwrap();
+                let GeoObject::Dot(d) = out else {
+                    panic!("out 应为点：{out:?}");
+                };
+                let (x, y) = d.to_affine_f64().expect("out 应为有限点");
+                let expect = 1.0 - a * b;
+                assert!(
+                    (x - expect).abs() < 1e-7 && y.abs() < 1e-7,
+                    "NAND({a},{b}) 应为 {expect}，实际 ({x}, {y})"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn atom_resolves_against_theme() {
         let light = crate::monkey::theme::Palette::Atom.resolve(false);
         let dark = crate::monkey::theme::Palette::Atom.resolve(true);
