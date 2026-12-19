@@ -1,0 +1,29 @@
+{
+  "name": "c_hyper_ad_x_d",
+  "title": "双曲线·渐近线+点",
+  "summary": "以叉线两条成员直线为渐近线、过给定点的圆锥曲线（实交叉线给双曲线）。",
+  "math": "<p>设渐近线为叉线 \\(X=\\{l,m\\}\\)，其退化二次型 \\(Q_{\\text{asy}}=\\tfrac12(lm^{\\mathsf T}+ml^{\\mathsf T})\\)。所有以 \\(l\\cup m\\) 为渐近线的圆锥曲线在由 \\(Q_{\\text{asy}}\\) 与二重无穷远直线 \\(L_\\infty^2\\) 张成的铅笔中，代入点 \\(P\\)：</p>\n\\[\nQ=P_z^2\\,Q_{\\text{asy}}-(P^{\\mathsf T}Q_{\\text{asy}}P)\\,L_\\infty^2.\n\\]\n<p>实数交叉直线给出双曲线；共轭复交叉直线给出椭圆；一般复交叉直线给出复圆锥曲线。</p>",
+  "demo": [
+    "A1 : d_xy_f_f -1.0327 -2.7864 # hidden",
+    "A2 : d_xy_f_f 0.6821 2.6043 # hidden",
+    "l1 : l_join_d_d A1 A2",
+    "B1 : d_xy_f_f -2.8706 0.7664 # hidden",
+    "B2 : d_xy_f_f 2.52 -0.9485 # hidden",
+    "l2 : l_join_d_d B1 B2",
+    "X : x_pair_l_l l1 l2 # hidden",
+    "P : d_xy_f_f 1.1416 1.7161",
+    "C : c_hyper_ad_x_d X P # sun"
+  ],
+  "notes": [
+    "点 P 落在渐近线上（\\(P^{\\mathsf T}Q_{\\text{asy}}P=0\\)）时退化；两条渐近线重合时也退化。",
+    "等价变体 <code>c_hyper_ad_d_x</code> 实参顺序为“点、叉线”。"
+  ],
+  "related": [
+    "conic-sections",
+    "cross-line",
+    "c_hyper_fp_dd_d"
+  ],
+  "variants": [
+    "c_hyper_ad_d_x"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "td_medial_td",
+  "title": "汆点中点汆点",
+  "summary": "三边中点组成的三角形（中点三角形）。",
+  "math": "<p>对三角形 \\(T=\\{P,Q,R\\}\\)，中点三角形为</p>\n\\[\nM(T)=\\left\\{\\frac{Q+R}{2},\\ \\frac{R+P}{2},\\ \\frac{P+Q}{2}\\right\\}.\n\\]\n<p>它是九点圆的基础：九点圆即中点三角形的外接圆；中线三角形与原三角形位似，相似比 \\(1/2\\)，重心相同。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "T : td_d_d_d A B C1 # hidden",
+    "Sides : tl_sides_td T # dashed",
+    "Med : td_medial_td T # sun"
+  ],
+  "notes": [
+    "重复顶点或无穷远顶点按齐次中点公式退化。"
+  ],
+  "related": [
+    "tri-dot",
+    "c_ninepoint_td",
+    "d_centroid_td"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    1.9
+  ]
+}

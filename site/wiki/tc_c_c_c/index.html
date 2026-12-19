@@ -150,15 +150,6 @@ view mode=projective center=-0.18,0.0985 half_height=2.2 proj=1,0,0,0,1,0,0,0,1 
         conic(args, 2),
     )))
 }</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L26" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:26</code></a></p>
-<pre><code class="language-rust">pub const fn new(c1_: Conic, c2_: Conic, c3_: Conic) -&gt; Tcir {
-    Tcir {
-        c1: c1_,
-        c2: c2_,
-        c3: c3_,
-    }
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -176,6 +167,9 @@ view mode=projective center=-0.18,0.0985 half_height=2.2 proj=1,0,0,0,1,0,0,0,1 
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../tri-circle/"><strong>汆圆</strong><span>汆圆是三个（广义）圆的复合整体，成员仍用圆锥曲线表示，圆心与半径按需现算，并可整体求根心与拆出三圆。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_c_c_tc/"><strong>汆圆解构三圆 · c_c_c_tc</strong><span>按存储顺序拆出汆圆的三个成员圆锥曲线。</span></a>
+        <a class="wiki-related-card" href="../td_centers_tc/"><strong>汆圆三圆心汆点 · td_centers_tc</strong><span>汆圆三个成员圆的圆心组成的汆点。</span></a>
+        <a class="wiki-related-card" href="../d_radcenter_tc/"><strong>汆圆根心 · d_radcenter_tc</strong><span>汆圆三个圆的根心（两两根轴交点）。</span></a>
       </div>
     </section>
   </main>

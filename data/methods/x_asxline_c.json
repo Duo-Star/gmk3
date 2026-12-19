@@ -1,0 +1,28 @@
+{
+  "name": "x_asxline_c",
+  "title": "退化曲线分解为叉线",
+  "summary": "把秩 2 退化圆锥曲线分解为两条直线的叉线，秩 1 时返回二重线。",
+  "math": "<p>对退化圆锥曲线 \\(Q\\) 做对称合同对角化并清除交叉项，将二次型写成两线性因子乘积。秩 2 时得到两条相异直线 \\(\\{l,m\\}\\)；秩 1 时退化返回两条相同的二重直线 \\(\\{l,l\\}\\)。这是四点/四点形等退化曲线求组成线的核心步骤。</p>",
+  "demo": [
+    "A1 : d_xy_f_f -2.7612 -0.9906 # hidden",
+    "A2 : d_xy_f_f 2.4659 1.1721 # hidden",
+    "l1 : l_join_d_d A1 A2 # hidden",
+    "B1 : d_xy_f_f -1.229 2.7043 # hidden",
+    "B2 : d_xy_f_f 0.9337 -2.5229 # hidden",
+    "l2 : l_join_d_d B1 B2 # hidden",
+    "X : x_pair_l_l l1 l2 # hidden",
+    "C : c_asconic_x X # hidden",
+    "Y : x_asxline_c C # sun"
+  ],
+  "notes": [
+    "数学前提是曲线退化（秩 ≤2）；对非退化曲线，分解过程可能失败并返回零叉线或代数值，不具几何分解意义。",
+    "秩 1 二重直线返回两条相同成员；复共轭线对同样可被分解为复直线。"
+  ],
+  "related": [
+    "conic-sections",
+    "cross-line",
+    "c_asconic_x",
+    "l_asline_c"
+  ],
+  "variants": []
+}

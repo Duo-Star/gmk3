@@ -2,6 +2,7 @@
 name = "gmk3"
 version = "0.1.0"
 edition = "2024"
+default-run = "gmk3-web"
 
 # cdylib：Android 端导出 libgmk3.so（NativeActivity 加载的入口库）
 [lib]
@@ -12,6 +13,22 @@ crate-type = ["cdylib", "rlib"]
 [[bin]]
 name = "gmk3-web"
 path = "src/main.rs"
+
+# 用户命令行入口（桌面专用；保留 gmk3-web 作为 GUI / wasm / Android 入口）
+[[bin]]
+name = "gmk3"
+path = "src/bin/gmk3/main.rs"
+
+# 开发时生成方法目录的源码/注册表导出工具（不进入默认/发布构建）
+[[bin]]
+name = "gmk3-method-export"
+path = "tools/method_export.rs"
+required-features = ["dev-tools"]
+
+[features]
+default = []
+# 仅生成方法目录时启用；不会进入 wasm/Android/发布二进制
+dev-tools = ["dep:syn", "dep:proc-macro2", "dep:quote"]
 
 [dependencies]
 egui = "0.38"
@@ -25,9 +42,15 @@ webbrowser = "1.2"
 # 系统语言检测（Linux / Windows / macOS / Android / wasm）
 sys-locale = { version = "0.3", features = ["js"] }
 
+# 仅 dev-tools feature：解析 Rust 源码生成方法目录源码片段
+syn = { version = "2", features = ["full", "visit", "extra-traits"], optional = true }
+proc-macro2 = { version = "1", features = ["span-locations"], optional = true }
+quote = { version = "1", optional = true }
+
 # 桌面 / 网页端：eframe 默认特性（含 wgpu 渲染器、内置字体、系统字体回退）
 [target.'cfg(not(target_os = "android"))'.dependencies]
 eframe = "0.38"
+
 
 # Android（NativeActivity）专用依赖：
 # - eframe 的 android-native-activity 特性让 winit 事件循环接上 Android Activity
@@ -68,6 +91,8 @@ log = "0.4"                    # 新增，WebLogger::init 需要
 # 桌面端剪贴板读取（“粘贴”按钮）：网页端走 navigator.clipboard，Android 暂不接入
 [target.'cfg(not(any(target_os = "android", target_arch = "wasm32")))'.dependencies]
 arboard = "3"
+# 桌面 CLI 无头标签：系统/CJK 字体按需发现（不进入 wasm/Android）
+egui_system_font_provider = "0.38"
 
 # release 保留行号表：Android 崩溃栈可用 llvm-addr2line 还原到源码行（体积代价很小）
 [profile.release]

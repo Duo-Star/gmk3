@@ -228,7 +228,7 @@
    - 更新页脚日期与事实核对日期；
    - 更新 `sitemap.xml`（含示例详情 URL）与 `lastmod`；
    - 更新 `llms.txt`（含 19 个示例索引与摘要）；
-   - 维基条目变化时在 `site/` 下修改 `wiki-src/entries/` 或 `scripts/wiki_methods/`，运行 `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`，并同步 `sitemap.xml`、`llms.txt` 与文档；
+   - 概念条目变化时修改 `site/wiki-src/entries/`；方法内容变化时修改仓库根 `data/methods/*.json`，在仓库根运行 `python3 tools/gen_method_catalog.py` 更新共享目录；随后在 `site/` 运行 `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`，并同步 `sitemap.xml`、`llms.txt` 与文档；
    - 同步 `doc/README.md`、`doc/requirements.md`、`doc/content-plan.md`、`doc/history.md` 中受影响的记录。
 4. 每季度检查一次外链与“当前进展”口径；GMK3 有重大版本时立即检查。
 

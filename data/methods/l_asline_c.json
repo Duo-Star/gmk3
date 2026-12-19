@@ -1,0 +1,23 @@
+{
+  "name": "l_asline_c",
+  "title": "退化曲线提取直线",
+  "summary": "从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。",
+  "math": "<p>二重直线圆锥曲线的矩阵为秩 1 对称矩阵</p>\n\\[\nQ=\\mathbf l\\,\\mathbf l^{\\mathsf T},\\qquad \\mathbf l(\\mathbf x)=0,\n\\]\n<p>其方程等价于 \\(l(x)^2=0\\)。实现直接取矩阵模长最大的一行并归一化，恢复直线 \\(l\\)（与整体符号无关）。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.4818 -1.615 # hidden",
+    "B : d_xy_f_f 1.8246 1.3962 # hidden",
+    "l : l_join_d_d A B",
+    "C : c_asconic_l l # hidden",
+    "m : l_asline_c C # sun"
+  ],
+  "notes": [
+    "数学前提是矩阵秩为 1；接口不校验，对秩 2/3 矩阵只按最大行系数返回，并不代表退化直线。",
+    "注意 <code>c_asconic_l</code> 构造的是 \\(l^2\\) 二次型，而不是广义圆空间中的 \\(l\\cup l_\\infty\\)。"
+  ],
+  "related": [
+    "c_asconic_l",
+    "d_asdot_c",
+    "x_asxline_c"
+  ],
+  "variants": []
+}

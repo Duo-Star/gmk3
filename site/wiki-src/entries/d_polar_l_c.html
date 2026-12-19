@@ -7,7 +7,7 @@ tags: 构造方法, 点, 极点
 summary: 直线关于圆锥曲线的极点 p ∝ adj(Q) l。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, conic-sections
+related: construction-methods, l_polar_d_c, conic-sections, d_center_c
 ---
 <p><strong>直线的极点</strong>（<code>d_polar_l_c</code>）：直线关于圆锥曲线的极点 p ∝ adj(Q) l。</p>
 
@@ -58,6 +58,10 @@ P : d_polar_l_c l C # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L216" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:216</code></a></p>
 <pre><code class="language-rust">pub fn pole(&amp;self, l: &amp;Line) -&gt; Dot {
     Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L91" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:91</code></a></p>
+<pre><code class="language-rust">pub const fn to_cov3c(self) -&gt; Cov3C {
+    self.p
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

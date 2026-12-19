@@ -150,6 +150,18 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">pub fn intouch(&amp;self) -&gt; Tdot {
     self.pedal(&amp;self.incenter())
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L168" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:168</code></a></p>
+<pre><code class="language-rust">pub fn pedal(&amp;self, p: &amp;Dot) -&gt; Tdot {
+    let [bc, ca, ab] = self.side_lines();
+    Tdot::new(Self::foot(bc, p), Self::foot(ca, p), Self::foot(ab, p))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L130" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:130</code></a></p>
+<pre><code class="language-rust">pub fn incenter(&amp;self) -&gt; Dot {
+    let a = self.q.distance_complex(&amp;self.r);
+    let b = self.r.distance_complex(&amp;self.p);
+    let c = self.p.distance_complex(&amp;self.q);
+    affine_combo([a, b, c], [self.p, self.q, self.r])
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -166,6 +178,9 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../tri-dot/"><strong>汆点</strong><span>汆点是三个射影点的无序整体，即三角形的直接抽象，承载四心、内外切圆、旁心、九点圆与欧拉线等经典构造。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_incircle_td/"><strong>汆点内切圆 · c_incircle_td</strong><span>三角形内心为圆心、到任一边的垂足为圆上点的内切圆。</span></a>
+        <a class="wiki-related-card" href="../td_orthic_td/"><strong>汆点垂足三角形 · td_orthic_td</strong><span>三顶点到对边的垂足组成的三角形（垂足三角形）。</span></a>
+        <a class="wiki-related-card" href="../d_gergonne_td/"><strong>汆点热尔冈点 · d_gergonne_td</strong><span>顶点与内切圆对边切点连线的交点（塞瓦共点）。</span></a>
       </div>
     </section>
   </main>

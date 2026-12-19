@@ -7,7 +7,7 @@ tags: 构造方法, 骈点, 消合·合点第一骈点, 复生量
 summary: 按合点存储约定取第一个骈点 {p,q}。
 updated: 2026-12-19
 order: 2300
-related: du-dot, construction-methods, qu-dot
+related: du-dot, construction-methods, qu-dot, dd_pair2_qd, qd_dd2_dd_dd
 ---
 <p><strong>合点第一骈点</strong>（<code>dd_pair1_qd</code>）：按合点存储约定取第一个骈点 {p,q}。</p>
 
@@ -66,11 +66,6 @@ D1 : dd_pair1_qd Q # sun
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Ddot(qdot(args, 0).ddot_1()))</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L53" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:53</code></a></p>
-<pre><code class="language-rust">pub fn ddot_1(&amp;self) -&gt; Ddot {
-    Ddot::new(self.p, self.q)
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

@@ -4,6 +4,7 @@
 
 ## 2026-12-19
 
+- **无头 CLI 与共享方法目录**：新增桌面 `gmk3` CLI（`check` / `solve` / `render` / `search`）。`render` 复用下沉到 `src/export/png.rs` 的共享无头 wgpu + 无头 egui 标签后端；`search` 与官网方法维基同源：方法编辑内容迁至根目录 `data/methods/*.json`，`tools/method_export.rs`（`syn` AST）机械提取 `method.rs` eval 与 `pakoo_forest` 核心源码片段，`tools/gen_method_catalog.py` 合并生成 `data/methods.catalog.json` 与 CLI 编译期数据；官网 `gen_method_wiki.py` 改为读取共享目录，旧 `scripts/wiki_methods/` 与 `meta.json` 快照删除。
 - **并入 gmk3**：原独立 `geomky` 仓库并入 `gmk3/site/`；根仓库新增 `.github/workflows/deploy-site.yml`，在 release gate 通过后构建维基并部署 geomky.cloud（Vercel 项目使用 `VERCEL_GMK_SITE_PROJECT_ID`），现有 gmk3 网页部署（`VERCEL_PROJECT_ID`）保持不变；旧 `geomky` 仓库的 GitHub Pages/Vercel 独立工作流不再作为主发布路径。
 - **历史画廊展品档案整合**：将 GMK1 `media/` 的界面、GPL 验证、电视机运行、纪念碑谷灵感与手稿照片，以及 GMK2 海报与演示截图转为 WebP 整合进 `/history/` 与 `/en/history/`，配展签引文、画廊网格、GMK 语言速写和 13 个内置示例标签。
 - **画廊整合进历史页**：将 GMK3 画廊（`doc/gallery.md` 的手绘、Gruvbox 主题、配色系统、DSL 与几何定理）与 GMK1/GMK2 展品档案统一整合进 `/history/` 与 `/en/history/`；页面路径统一为 `/gallery/` 与 `/en/gallery/`；原 `/history/`、`/en/history/` 保留为跳转到 `/gallery/` 的 noindex 重定向页；全站顶栏与页脚仅保留“画廊 / Gallery”入口（链接到 `/gallery/`），图片使用本地 WebP 并懒加载。

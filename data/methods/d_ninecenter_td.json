@@ -1,0 +1,28 @@
+{
+  "name": "d_ninecenter_td",
+  "title": "汆点九点圆心",
+  "summary": "外心与垂心的中点，九点圆圆心。",
+  "math": "<p>九点圆心是外心 \\(O\\) 与垂心 \\(H\\) 的中点：</p>\n\\[\nN=\\frac{O+H}{2}.\n\\]\n<p>它同时也是外接圆与九点圆位似中心关系的体现。实现直接取 <code>circumcenter().mid(&orthocenter())</code>，无需先构造九点圆。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.158 -0.126",
+    "B : d_xy_f_f 1.7058 0.5994",
+    "C : d_xy_f_f -0.2362 1.4532",
+    "T : td_d_d_d A B C # hidden",
+    "N : d_ninecenter_td T # sun"
+  ],
+  "notes": [
+    "对直角三角形，外心与垂心/重心等共点关系由齐次中点公式自然处理。",
+    "共线三角形时外心与垂心都在法向无穷远方向，中点落在无穷远或零对象。"
+  ],
+  "related": [
+    "tri-dot",
+    "c_ninepoint_td",
+    "l_euler_td"
+  ],
+  "variants": [],
+  "view": [
+    0.3699,
+    0.7233,
+    2.0
+  ]
+}

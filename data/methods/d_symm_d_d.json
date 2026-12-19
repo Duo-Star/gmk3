@@ -1,0 +1,20 @@
+{
+  "name": "d_symm_d_d",
+  "title": "点关于点对称",
+  "summary": "以另一为中心的仿射中心对称 x' = 2C − x。",
+  "math": "<p>关于中心 \\(C=(c_x:c_y:c_z)\\) 的中心对称为齐次线性变换</p>\n\\[\nH_C=\\begin{pmatrix}-c_z&0&2c_x\\\\0&-c_z&2c_y\\\\0&0&c_z\\end{pmatrix},\n\\qquad \\mathbf p' = H_C\\mathbf p .\n\\]\n<p>在仿射坐标 \\(c_z=1\\) 下即 \\(\\mathbf p'=2C-\\mathbf p\\)。矩阵形式与各点代表性缩放无关，可直接作用于点、线和圆锥曲线。</p>",
+  "demo": [
+    "A : d_xy_f_f 1.9315 0.8845",
+    "O : d_xy_f_f -0.3161 0.2615",
+    "B : d_symm_d_d A O # sun"
+  ],
+  "notes": [
+    "中心在无穷远（\\(c_z=0\\)）时矩阵奇异，点被自然压到无穷远/零对象，不做回退。"
+  ],
+  "related": [
+    "l_symm_l_d",
+    "c_symm_c_d",
+    "d_mid_d_d"
+  ],
+  "variants": []
+}

@@ -1,0 +1,22 @@
+{
+  "name": "c_asconic_l",
+  "title": "直线二次型",
+  "summary": "直线的二重线二次型 Q = l lᵀ（方程 l(x)²=0）。",
+  "math": "<p>把直线 \\(\\mathbf l=(a:b:c)\\) 嵌入对称矩阵：</p>\n\\[\nQ=\\mathbf l\\,\\mathbf l^{\\mathsf T},\\qquad \\text{方程 }(ax+by+cz)^2=0.\n\\]\n<p>这是秩 1 退化圆锥曲线，几何上可视为二重直线；<code>l_asline_c</code> 可从矩阵提取原直线。</p>",
+  "demo": [
+    "A : d_xy_f_f -2.3547 -0.2748 # hidden",
+    "B : d_xy_f_f 2.049 0.5042 # hidden",
+    "l : l_join_d_d A B",
+    "C : c_asconic_l l # sun"
+  ],
+  "notes": [
+    "它与广义圆空间中的直线 <code>line_as_generalized_circle</code>（\\(l\\cup l_\\infty\\)）不同：这里没有无穷远直线因子。",
+    "零直线给出零矩阵。"
+  ],
+  "related": [
+    "conic-sections",
+    "l_asline_c",
+    "c_asconic_x"
+  ],
+  "variants": []
+}

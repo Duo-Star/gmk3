@@ -7,7 +7,7 @@ tags: 构造方法, 骈点, 曲线与灭线交骈点, 复生量
 summary: 圆锥曲线与无穷远直线的两个交点，用于射影分类与渐近方向。
 updated: 2026-12-19
 order: 2300
-related: du-dot, construction-methods, conic-sections
+related: du-dot, construction-methods, x_asy_c, conic-sections
 ---
 <p><strong>曲线与无穷远线交骈点</strong>（<code>dd_inf_c</code>）：圆锥曲线与无穷远直线的两个交点，用于射影分类与渐近方向。</p>
 
@@ -54,6 +54,66 @@ ASY : x_asy_c C # dashed
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L627" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:627</code></a></p>
 <pre><code class="language-rust">pub fn conic_inf_dots(&amp;self) -&gt; Ddot {
     self.intersect_line(&amp;Line::INF)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L361" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:361</code></a></p>
+<pre><code class="language-rust">pub fn intersect_line(&amp;self, l: &amp;Line) -&gt; Ddot {
+    let zero = Ddot::from_vec3cs(Vec3C::ZERO, Vec3C::ZERO);
+    let qn = match self.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return zero,
+    };
+    let ln = match l.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return zero,
+    };
+
+    let lv = Vec3C::from_array(ln.to_array());
+    let lx = Mat3C::from_cross(lv);
+    // [l]×ᵀ = -[l]×，故 B = [l]×ᵀ · Q · [l]× 对称且满足 B·l = 0
+    let b = lx.transpose().mul(&amp;qn.q).mul(&amp;lx);
+
+    // 选取模长最大的分量 k，避免除零（包括迷向直线 a²+b²+c²=0 情形）
+    let mut k = 0usize;
+    let mut max_l = lv.v[0].abs();
+    for i in 1..3 {
+        let a = lv.v[i].abs();
+        if a &gt; max_l {
+            max_l = a;
+            k = i;
+        }
+    }
+    if max_l == 0.0 || !max_l.is_finite() {
+        return zero;
+    }
+
+    let alpha = (-b.cofactor(k, k)).sqrt() / lv.v[k];
+    let m = b.add(&amp;lx.mul_complex(alpha));
+
+    // 从秩-1 矩阵 M = x1·x2ᵀ 中选取最大模长元，其对应列/行必非零
+    let mut r_max = 0usize;
+    let mut c_max = 0usize;
+    let mut max_m = 0.0f64;
+    for r in 0..3 {
+        for c in 0..3 {
+            let a = m.m[r][c].abs();
+            if a &gt; max_m {
+                max_m = a;
+                r_max = r;
+                c_max = c;
+            }
+        }
+    }
+    if max_m == 0.0 || !max_m.is_finite() {
+        return zero;
+    }
+
+    let x1 = m.col_vec(c_max).normalize().unwrap_or(Vec3C::ZERO);
+    let x2 = m
+        .row_cov(r_max)
+        .transpose()
+        .normalize()
+        .unwrap_or(Vec3C::ZERO);
+    Ddot::from_vec3cs(x1, x2)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

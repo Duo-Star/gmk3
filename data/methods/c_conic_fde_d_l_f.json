@@ -1,0 +1,23 @@
+{
+  "name": "c_conic_fde_d_l_f",
+  "title": "圆锥曲线·焦点+准线+离心率",
+  "summary": "由焦点 F、准线 l 与离心率 e 确定的圆锥曲线（e<1 椭圆，=1 抛物线，>1 双曲线）。",
+  "math": "<p>焦点—准线定义是“到焦点距离等于离心率乘以到准线距离”：</p>\n\\[\n\\|X-F\\|=|e|\\cdot d(X,l).\n\\]\n<p>平方并把焦点嵌入点圆、准线嵌入二重直线二次型（<code>focus.as_conic()</code> 与 <code>directrix.as_conic()</code>）得到齐次闭式：</p>\n\\[\nQ=(a^2+b^2)\\,Q_{\\text{focus-point}}-e^2 z_F^2\\,(l\\,l^{\\mathsf T}),\n\\]\n<p>其中 \\(l=(a:b:c)\\)。整个构造无须开方或除零，\\(e\\) 仅通过 \\(e^2\\) 进入。</p>",
+  "demo": [
+    "F : d_xy_f_f -0.0237 0.3531",
+    "L1 : d_xy_f_f -1.2307 -1.8362 # hidden",
+    "L2 : d_xy_f_f 2.416 -0.1926 # hidden",
+    "l : l_join_d_d L1 L2 # dashed",
+    "C : c_conic_fde_d_l_f F l 0.5 # sun"
+  ],
+  "notes": [
+    "e 以实数字面量传入，只依赖 e²；负 e 与正 e 给出同一曲线。",
+    "e=0 时退化为焦点处的点圆；e=1 为抛物线；e>1 为双曲线；焦点落在准线上时二次型退化。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_parab_fd_d_l",
+    "circular-points"
+  ],
+  "variants": []
+}

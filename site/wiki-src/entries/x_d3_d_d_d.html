@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·三点, 复生量
 summary: 以第一点为中心、分别过第二与第三点的两条直线组成叉线。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods
+related: cross-line, construction-methods, x_d4_d_d_d_d, x_join_d_dd
 ---
 <p><strong>叉线·三点</strong>（<code>x_d3_d_d_d</code>）：以第一点为中心、分别过第二与第三点的两条直线组成叉线。</p>
 
@@ -56,6 +56,13 @@ X : x_d3_d_d_d O P Q # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L39" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:39</code></a></p>
 <pre><code class="language-rust">pub fn from_d_d_d(dot: Dot, d1: Dot, d2: Dot) -&gt; XLine {
     XLine::from_d4(dot, d1, dot, d2)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L24" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:24</code></a></p>
+<pre><code class="language-rust">pub fn from_d4(lm_p1: Dot, lm_p2: Dot, ln_p1: Dot, ln_p2: Dot) -&gt; XLine {
+    XLine {
+        lm: lm_p1.join(lm_p2),
+        ln: ln_p1.join(ln_p2),
+    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

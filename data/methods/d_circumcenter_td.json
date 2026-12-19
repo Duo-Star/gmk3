@@ -1,0 +1,27 @@
+{
+  "name": "d_circumcenter_td",
+  "title": "汆点外心",
+  "summary": "两条边中垂线的交点（欧氏外接圆圆心）。",
+  "math": "<p>外心是到三个顶点距离相等的点。内核不通过坐标公式，而是作两条边的中垂线并求交：</p>\n\\[\nO = \\operatorname{perp\\_bisector}(P,Q)\\cap \\operatorname{perp\\_bisector}(Q,R).\n\\]\n<p>中垂线由边中点与垂直方向构造；三点共线时两条中垂线平行，交点自然落在法向无穷远点。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1684 0.1066",
+    "B : d_xy_f_f 2.0334 -0.6157",
+    "C : d_xy_f_f 1.1764 1.3248",
+    "T : td_d_d_d A B C # hidden",
+    "O : d_circumcenter_td T # sun"
+  ],
+  "notes": [
+    "三点共线时输出法向无穷远点而不是失败；三点中有复点时中垂线使用复度量公式。"
+  ],
+  "related": [
+    "tri-dot",
+    "c_circumcircle_td",
+    "d_orthocenter_td"
+  ],
+  "variants": [],
+  "view": [
+    1.1311,
+    0.3772,
+    2.0
+  ]
+}

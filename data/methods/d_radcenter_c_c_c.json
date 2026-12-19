@@ -1,0 +1,25 @@
+{
+  "name": "d_radcenter_c_c_c",
+  "title": "三圆根心",
+  "summary": "三个圆的等幂点：两两根轴的交点。",
+  "math": "<p>圆 \\(Q_i\\) 的圆幂正比于 \\(\\mathbf p^{\\mathsf T}Q_i\\mathbf p\\)。令两两等幂条件相减，得到线性根轴；三圆根心是两条根轴的交点：</p>\n\\[\nR = \\operatorname{axis}(C_1,C_2)\\times \\operatorname{axis}(C_1,C_3).\n\\]\n<p>实现对圆矩阵先归一化，再用齐次线性组合消去 \\(x^2+y^2\\) 项得到根轴；一般实圆给出唯一有限根心。若三圆同心，根轴都退化为无穷远直线，交点为无穷远/零对象。</p>",
+  "demo": [
+    "O1 : d_xy_f_f -0.7437 -0.5899 # hidden",
+    "O2 : d_xy_f_f 0.9332 0.736 # hidden",
+    "O3 : d_xy_f_f 0.6941 -0.9678 # hidden",
+    "C1 : c_circle_cr_d_f O1 1.2",
+    "C2 : c_circle_cr_d_f O2 1.3",
+    "C3 : c_circle_cr_d_f O3 1.4",
+    "R : d_radcenter_c_c_c C1 C2 C3 # sun"
+  ],
+  "notes": [
+    "公式按圆的系数空间（\\(A=C,\\ B=0\\) 的广义圆）推导，接口不检查成员是否为圆；非圆一般曲线只是代数延拓，不具备根心几何意义。",
+    "三圆两两同心或退化时根轴可能为无穷远直线或零直线，交点随之退化。"
+  ],
+  "related": [
+    "l_radaxis_c_c",
+    "tri-circle",
+    "d_radcenter_tc"
+  ],
+  "variants": []
+}

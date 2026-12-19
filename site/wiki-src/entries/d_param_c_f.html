@@ -7,7 +7,7 @@ tags: 构造方法, 点, 曲线上点
 summary: 按圆锥曲线自身的典范参数化取曲线上的点。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, conic-sections
+related: construction-methods, d_onl_l_f, conic-sections
 ---
 <p><strong>曲线上参数点</strong>（<code>d_param_c_f</code>）：按圆锥曲线自身的典范参数化取曲线上的点。</p>
 
@@ -57,6 +57,94 @@ P : d_param_c_f C 0.7 # sun
 <pre><code class="language-rust">pub fn point_at_f64(&amp;self, t: f64, eps: f64) -&gt; Dot {
     self.parametrization(eps).point_at_f64(t)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_index.rs#L138" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_index.rs:138</code></a></p>
+<pre><code class="language-rust">pub fn point_at_f64(&amp;self, t: f64) -&gt; Dot {
+    if t.is_nan() || matches!(self.repr, ParamRepr::Invalid) {
+        return Dot::from_vec3c(Vec3C::ZERO);
+    }
+    if t.is_infinite() {
+        return self.point_at_uv(Complex::ZERO, Complex::ONE);
+    }
+    if t.abs() &lt;= 1.0 {
+        self.point_at_uv(Complex::ONE, Complex::from_f64(t))
+    } else {
+        self.point_at_uv(Complex::from_f64(1.0 / t), Complex::ONE)
+    }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_index.rs#L423" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_index.rs:423</code></a></p>
+<pre><code class="language-rust">pub fn parametrization(&amp;self, eps: f64) -&gt; ConicParam {
+    const INVALID: ConicParam = ConicParam {
+        kind: ConicParamKind::Invalid,
+        repr: ParamRepr::Invalid,
+    };
+    if !self.is_finite() {
+        return INVALID;
+    }
+    let qn = match self.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return INVALID,
+    };
+    let rank = self.rank(eps);
+    if rank == 0 {
+        return INVALID;
+    }
+
+    // 防御性对称化（若外部直接修改过 pub q）
+    let mut a = qn.q.add(&amp;qn.q.transpose()).mul_f64(0.5).m;
+    let mut m = Mat3C::IDENTITY.m;
+    let mut m_inv = Mat3C::IDENTITY.m;
+
+    // ---- 第 1 步合同消除 ----
+    let mut pd = 0;
+    let mut md = a[0][0].abs();
+    for i in 1..3 {
+        let v = a[i][i].abs();
+        if v &gt; md {
+            md = v;
+            pd = i;
+        }
+    }
+    let off_pairs = [(0usize, 1usize), (0, 2), (1, 2)];
+    let (mut pi, mut pj) = (0, 1);
+    let mut mo = a[0][1].abs();
+    for &amp;(i, j) in &amp;off_pairs[1..] {
+        let v = a[i][j].abs();
+        if v &gt; mo {
+            mo = v;
+            pi = i;
+            pj = j;
+        }
+    }
+    if md == 0.0 &amp;&amp; mo == 0.0 {
+        return INVALID;
+    }
+    if md &gt;= 0.5 * mo {
+        diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 0, pd);
+    } else {
+        match (pi, pj) {
+            (0, 1) =&gt; {}
+            (0, 2) =&gt; diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 1, 2),
+            _ =&gt; {
+                diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 0, 1);
+                diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 1, 2);
+            }
+        }
+        diag_rot45(&amp;mut a, &amp;mut m, &amp;mut m_inv, 0, 1);
+    }
+
+    let d0 = a[0][0];
+    if d0.is_zero() || !d0.is_finite() {
+        return INVALID;
+    }
+    let l1 = -a[0][1] / d0;
+    let l2 = -a[0][2] / d0;
+    a[1][1] += l1 * a[0][1];
+    a[1][2] += l1 * a[0][2];
+    a[2][1] = a[1][2];
+    a[2][2] += l2 * a[0][2];
+    for r in 0..3 {
+        m[r][1] += l1 * m[r][0];
+// …（完整实现见上方源码链接）</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

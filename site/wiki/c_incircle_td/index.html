@@ -150,6 +150,24 @@ view mode=projective center=0.7956,0.0852 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
     let [bc, _, _] = self.side_lines();
     Conic::circle_from_center_point(i, Self::foot(bc, &amp;i))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L130" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:130</code></a></p>
+<pre><code class="language-rust">pub fn incenter(&amp;self) -&gt; Dot {
+    let a = self.q.distance_complex(&amp;self.r);
+    let b = self.r.distance_complex(&amp;self.p);
+    let c = self.p.distance_complex(&amp;self.q);
+    affine_combo([a, b, c], [self.p, self.q, self.r])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L132" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:132</code></a></p>
+<pre><code class="language-rust">pub fn circle_from_center_point(center: Dot, on_circle: Dot) -&gt; Conic {
+    let (x0, y0, z0) = (center.x(), center.y(), center.z());
+    let (x1, y1, z1) = (on_circle.x(), on_circle.y(), on_circle.z());
+    let z1_2 = z1 * z1;
+    let a = z0 * z1_2;
+    let d = -x0 * z1_2;
+    let e = -y0 * z1_2;
+    let f = (x0 * x1 + y0 * y1) * z1.mul_f64(2.0) - z0 * (x1 * x1 + y1 * y1);
+    Conic::new(a, Complex::ZERO, a, d, e, f)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -168,6 +186,9 @@ view mode=projective center=0.7956,0.0852 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../tri-dot/"><strong>汆点</strong><span>汆点是三个射影点的无序整体，即三角形的直接抽象，承载四心、内外切圆、旁心、九点圆与欧拉线等经典构造。</span></a>
+        <a class="wiki-related-card" href="../d_incenter_td/"><strong>汆点内心 · d_incenter_td</strong><span>用带正实边长重心坐标求内心 (aP+bQ+cR)/(a+b+c)。</span></a>
+        <a class="wiki-related-card" href="../td_intouch_td/"><strong>汆点内切点汆点 · td_intouch_td</strong><span>内心到三边的垂足，也就是内切圆与三边的三个切点。</span></a>
+        <a class="wiki-related-card" href="../c_circle_3l_l_l_l/"><strong>三线内切圆 · c_circle_3l_l_l_l</strong><span>由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。</span></a>
       </div>
     </section>
   </main>

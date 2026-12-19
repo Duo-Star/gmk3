@@ -1,0 +1,28 @@
+{
+  "name": "d_d_ins_c_l",
+  "title": "曲线与直线两交点解构",
+  "summary": "把直线∩圆锥曲线的骈点按存储顺序拆成两个点。",
+  "math": "<p>先求曲线 \\(C\\) 与直线 \\(l\\) 的交点骈点 \\(\\{P,Q\\}\\)，再按存储顺序输出两个点。底层用对称矩阵与反对称叉乘矩阵 \\(([l]_\\times^{\\mathsf T}Q[l]_\\times)\\) 的秩 1 分解得到两条直线、读出两点，完全在复数域上工作。</p>\n<p>由于两个交点作为骈点在几何上无序，拆开后“第一个/第二个”只是当前代数分解的存储顺序；跨过相切或进入复域再返回时，两个输出名可能交换。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1529 0.1129 # hidden",
+    "U : d_xy_f_f 1.6312 -0.791 # hidden",
+    "V : d_xy_f_f 0.5251 1.451 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "L1 : d_xy_f_f -1.7561 1.3737 # hidden",
+    "L2 : d_xy_f_f 1.812 -0.4342 # hidden",
+    "l : l_join_d_d L1 L2",
+    "P Q : d_d_ins_c_l C l # sun"
+  ],
+  "notes": [
+    "两输出顺序不保证随拖动连续：若需要无序整体用 <code>dd_ins_c_l</code>；若已知其中一点，用 <code>d_dissocExcl_dd_d</code>。",
+    "相切时两点重合；相离时两点为共轭复点（不绘制）；零曲线/零直线输出两个零点。"
+  ],
+  "related": [
+    "dd_ins_c_l",
+    "du-dot",
+    "d_dissocExcl_dd_d"
+  ],
+  "variants": [
+    "d_d_ins_l_c"
+  ]
+}

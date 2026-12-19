@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·渐近线, 复生量
 summary: 曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods, conic-sections
+related: cross-line, construction-methods, conic-sections, dd_inf_c
 ---
 <p><strong>圆锥曲线渐近线</strong>（<code>x_asy_c</code>）：曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。</p>
 
@@ -53,6 +53,14 @@ X : x_asy_c C # sun
 <pre><code class="language-rust">pub fn conic_asymptotes(&amp;self) -&gt; XLine {
     let d_inf = self.conic_inf_dots();
     XLine::new(self.polar(&amp;d_inf.p()), self.polar(&amp;d_inf.q()))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L627" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:627</code></a></p>
+<pre><code class="language-rust">pub fn conic_inf_dots(&amp;self) -&gt; Ddot {
+    self.intersect_line(&amp;Line::INF)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

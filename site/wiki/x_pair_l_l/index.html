@@ -141,11 +141,6 @@ X : x_pair_l_l l m # sun</template>
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1))))</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L18" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:18</code></a></p>
-<pre><code class="language-rust">pub const fn new(lm_: Line, ln_: Line) -&gt; XLine {
-    XLine { lm: lm_, ln: ln_ }
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -163,6 +158,8 @@ X : x_pair_l_l l m # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../cross-line/"><strong>叉线</strong><span>叉线是两条无序射影直线 {l,m} 的整体，与骈点对偶，可表示切线对、渐近线、主轴、极线对等结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../x_d4_d_d_d_d/"><strong>叉线·四点 · x_d4_d_d_d_d</strong><span>由两组点各自连线得到叉线：{P0P1, P2P3}。</span></a>
+        <a class="wiki-related-card" href="../l_l_dissoc_x/"><strong>叉线解构 · l_l_dissoc_x</strong><span>按存储顺序把叉线拆成两条直线。</span></a>
       </div>
     </section>
   </main>

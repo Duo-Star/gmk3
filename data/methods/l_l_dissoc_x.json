@@ -1,0 +1,25 @@
+{
+  "name": "l_l_dissoc_x",
+  "title": "叉线解构",
+  "summary": "按存储顺序把叉线拆成两条直线。",
+  "math": "<p>叉线 \\(X=\\{l,m\\}\\) 几何上无序，解构返回存储顺序下的两个成员直线 \\((l,m)\\)。输出顺序来自构造/分解过程，交换成员不改变叉线本身。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.4224 -1.6924 # hidden",
+    "B : d_xy_f_f 1.7489 1.4609 # hidden",
+    "C : d_xy_f_f -2.0495 0.2068 # hidden",
+    "D : d_xy_f_f 2.3759 -0.4383 # hidden",
+    "l : l_join_d_d A B # hidden",
+    "m : l_join_d_d C D # hidden",
+    "X : x_pair_l_l l m # hidden",
+    "l1 l2 : l_l_dissoc_x X # sun"
+  ],
+  "notes": [
+    "若需要无序整体请保留叉线；拆开后不要依赖 l1/l2 与某个几何分支的固定对应。"
+  ],
+  "related": [
+    "cross-line",
+    "x_pair_l_l",
+    "c_asconic_x"
+  ],
+  "variants": []
+}

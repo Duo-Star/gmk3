@@ -1,0 +1,24 @@
+{
+  "name": "x_perp_dd_l",
+  "title": "过骈点两分点的垂线对",
+  "summary": "骈点两个分点分别作给定直线的垂线，组成叉线。",
+  "math": "<p>对骈点 \\(D=\\{P,Q\\}\\) 与直线 \\(l\\)，构造</p>\n\\[\nX=\\{l_{\\perp}(P),\\ l_{\\perp}(Q)\\}.\n\\]\n<p>其中 \\(l_{\\perp}(P)\\) 是过 \\(P\\) 且垂直于 \\(l\\) 的直线。两条结果直线彼此平行（共享 \\(l\\) 的法向），因此叉线中心落在 \\(l\\) 的法向无穷远点。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.0006 -1.1807",
+    "B : d_xy_f_f 1.3451 0.94",
+    "DD : dd_pair_d_d A B # hidden",
+    "L1 : d_xy_f_f -2.061 -0.0079 # hidden",
+    "L2 : d_xy_f_f 1.6022 1.5988 # hidden",
+    "l : l_join_d_d L1 L2 # dashed",
+    "X : x_perp_dd_l DD l # sun"
+  ],
+  "notes": [
+    "若 l 为无穷远直线或骈点分点在无穷远，按垂线构造自然得到零/退化直线。"
+  ],
+  "related": [
+    "cross-line",
+    "du-dot",
+    "x_par_dd_l"
+  ],
+  "variants": []
+}

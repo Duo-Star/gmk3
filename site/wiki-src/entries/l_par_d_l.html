@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 过点平行线
 summary: 过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。
 updated: 2026-12-19
 order: 2100
-related: construction-methods
+related: construction-methods, l_perp_d_l, d_inf_l
 ---
 <p><strong>过点平行线</strong>（<code>l_par_d_l</code>）：过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。</p>
 
@@ -60,6 +60,15 @@ m : l_par_d_l P l # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L228" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:228</code></a></p>
 <pre><code class="language-rust">pub fn parallel_through(&amp;self, p: &amp;Dot) -&gt; Line {
     p.join(self.inf_point())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L217" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:217</code></a></p>
+<pre><code class="language-rust">pub fn inf_point(&amp;self) -&gt; Dot {
+    Dot::new(self.y(), -self.x(), Complex::ZERO)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

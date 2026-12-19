@@ -1,0 +1,21 @@
+{
+  "name": "c_hyper_f2p_d_d_d",
+  "title": "双曲线·两焦点+点",
+  "summary": "两个独立点作焦点、过给定点的双曲线。",
+  "math": "<p>先组成焦点骈点 \\(\\{F_1,F_2\\}\\)，再取距离差构造：</p>\n\\[\n\\lambda=\\tfrac14\\bigl((\\|P-F_1\\|-\\|P-F_2\\|)^2-\\|F_1-F_2\\|^2\\bigr),\n\\]\n<p>用同一共焦对偶铅笔 \\(Q^*\\) 的伴随矩阵 \\(Q=\\operatorname{adj}(Q^*)\\) 得到双曲线。</p>",
+  "demo": [
+    "F1 : d_xy_f_f -1.2254 0.4547",
+    "F2 : d_xy_f_f 1.538 -0.7131",
+    "P : d_xy_f_f 2.0246 0.4383",
+    "C : c_hyper_f2p_d_d_d F1 F2 P # sun"
+  ],
+  "notes": [
+    "焦点顺序无关；P 在两焦点中垂线上会退化为退化对象。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_hyper_fp_dd_d",
+    "c_ellip_f2p_d_d_d"
+  ],
+  "variants": []
+}

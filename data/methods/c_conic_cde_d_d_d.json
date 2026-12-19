@@ -1,0 +1,22 @@
+{
+  "name": "c_conic_cde_d_d_d",
+  "title": "椭圆·中心+共轭定点",
+  "summary": "以中心 O 和两条共轭半直径端点 P1、P2 确定的中心椭圆。",
+  "math": "<p>取仿射基 \\(M=[u\\ v\\ o]\\)，其中 \\(u=P_1-O,\\ v=P_2-O,\\ o=O\\)（按齐次归一化构造）。在以 \\(O\\) 为原点、\\(u,v\\) 为基的仿射坐标 \\((\\xi,\\eta)\\) 下，过两个基向量端点的中心椭圆方程为</p>\n\\[\n\\xi^2+\\eta^2=1.\n\\]\n<p>换回齐次坐标：</p>\n\\[\nQ=\\operatorname{adj}(M)^{\\mathsf T}\\operatorname{diag}(1,1,-1)\\operatorname{adj}(M).\n\\]\n<p>\\(P_1,P_2\\) 都在结果椭圆上，且 \\(OP_1,OP_2\\) 是一对共轭半直径方向。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1632 -0.1165 # hidden",
+    "P1 : d_xy_f_f 1.4586 0.6644",
+    "P2 : d_xy_f_f -0.6838 0.9647",
+    "C : c_conic_cde_d_d_d O P1 P2 # sun"
+  ],
+  "notes": [
+    "若 O、P1、P2 共线或重合，变换矩阵奇异，结果退化为两条直线/二重线或零曲线。",
+    "P1、P2 是共轭半直径端点而非任意两点：它们不要求正交或等长。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic_cdh_d_d_d",
+    "l_conjdiam_c_l"
+  ],
+  "variants": []
+}

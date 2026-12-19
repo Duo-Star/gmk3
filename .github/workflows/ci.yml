@@ -37,3 +37,18 @@ jobs:
 
       - name: cargo check
         run: cargo check --locked
+
+      - name: Verify shared method catalog and site wiki
+        run: |
+          set -euo pipefail
+          python3 tools/gen_method_catalog.py --check
+          cd site
+          python3 scripts/gen_method_wiki.py
+          python3 scripts/validate_wiki_dsl.py
+          python3 scripts/build_wiki.py
+          cd ..
+          git diff --exit-code -- \
+            data/methods.catalog.json \
+            src/bin/gmk3/generated_method_catalog.rs \
+            site/wiki-src/entries \
+            site/wiki

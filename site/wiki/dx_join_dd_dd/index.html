@@ -159,6 +159,11 @@ DX : dx_join_dd_dd DD1 DD2 # sun</template>
     let l21 = dda.q().join(ddb.p());
     DXLine::new(XLine::new(l11, l22), XLine::new(l12, l21))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -176,6 +181,8 @@ DX : dx_join_dd_dd DD1 DD2 # sun</template>
         <a class="wiki-related-card" href="../du-cross-line/"><strong>骈叉线</strong><span>骈叉线是一对叉线的无序组合（共四条成员直线），与合点对偶，用于全准线、合点交叉线与极点群等构造。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
+        <a class="wiki-related-card" href="../dx_pair_x_x/"><strong>骈叉线·两叉线 · dx_pair_x_x</strong><span>把两条叉线组成无序骈叉线整体（共四条成员直线）。</span></a>
+        <a class="wiki-related-card" href="../dx_cross_qd/"><strong>合点的骈叉线 · dx_cross_qd</strong><span>把合点的四点按另两种交叉配对比作两条叉线，得到骈叉线。</span></a>
       </div>
     </section>
   </main>

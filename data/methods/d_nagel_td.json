@@ -1,0 +1,28 @@
+{
+  "name": "d_nagel_td",
+  "title": "汆点奈格尔点",
+  "summary": "顶点与旁切圆对应边切点连线的交点。",
+  "math": "<p>三个旁切圆与对应边（或延长线）的切点组成旁切点汆点。奈格尔点是三条塞瓦线 \\(P E_P, Q E_Q, R E_R\\) 的共点：</p>\n\\[\nN = (P E_P)\\cap(Q E_Q),\n\\]\n<p>内核通过 <code>extouch()</code> 得到三个旁切接触点后求交，是热尔冈点的等角/对偶伴随结构。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.174 0.1066",
+    "B : d_xy_f_f 1.6161 -0.7853",
+    "C : d_xy_f_f 0.9425 1.2262",
+    "T : td_d_d_d A B C # hidden",
+    "N : d_nagel_td T # sun"
+  ],
+  "notes": [
+    "复三角形按主值边长分支给出，与热尔冈点共用同一套内/旁切分支。",
+    "退化输入自然传播为零/退化交点。"
+  ],
+  "related": [
+    "tri-dot",
+    "td_extouch_td",
+    "d_gergonne_td"
+  ],
+  "variants": [],
+  "view": [
+    0.8096,
+    0.2869,
+    2.0
+  ]
+}

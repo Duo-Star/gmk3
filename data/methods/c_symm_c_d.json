@@ -1,0 +1,24 @@
+{
+  "name": "c_symm_c_d",
+  "title": "曲线关于点对称",
+  "summary": "圆锥曲线在中心对称下的像，用伴随矩阵变换二次型。",
+  "math": "<p>中心对称矩阵 \\(H_C\\) 满足点 \\(\\mathbf p'=H_C\\mathbf p\\)。二次型曲线按逆置相似变换：</p>\n\\[\nQ' = H_C^{-\\mathsf T}QH_C^{-1}\\propto \\operatorname{adj}(H_C)^{\\mathsf T}Q\\operatorname{adj}(H_C).\n\\]\n<p>用伴随矩阵避免真逆；中心在无穷远或矩阵奇异时自然得到零/退化曲线，不做回退。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1805 0.1331 # hidden",
+    "U : d_xy_f_f 1.3511 0.5961 # hidden",
+    "V : d_xy_f_f -0.5278 1.2817 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "S : d_xy_f_f 0.632 0.9011",
+    "C2 : c_symm_c_d C S # sun"
+  ],
+  "notes": [
+    "对称中心在无穷远时结果为像为零/退化对象。"
+  ],
+  "related": [
+    "conic-sections",
+    "d_symm_d_d",
+    "l_symm_l_d",
+    "c_symm_c_l"
+  ],
+  "variants": []
+}

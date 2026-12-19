@@ -1,0 +1,24 @@
+{
+  "name": "l_symm_l_l",
+  "title": "直线关于直线对称",
+  "summary": "直线关于另一条轴的镜像反射。",
+  "math": "<p>轴直线 \\(s=(a:b:c)\\) 的反射矩阵为 \\(H_s\\)（见点关于直线对称）。协变直线按</p>\n\\[\n\\mathbf l' \\propto \\operatorname{adj}(H_s)^{\\mathsf T}\\mathbf l\n\\]\n<p>变换，等价于「\\(l\\) 与 \\(l'\\) 关于轴 \\(s\\) 镜像」。若 \\(l\\) 与 \\(s\\) 重合则输出自身；若 \\(l\\) 平行于 \\(s\\)，像仍平行于 \\(s\\)。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.7806 1.3682 # hidden",
+    "B : d_xy_f_f 2.2288 0.9277 # hidden",
+    "l : l_join_d_d A B",
+    "S1 : d_xy_f_f -2.0383 0.7215 # hidden",
+    "S2 : d_xy_f_f 1.7705 -0.5005 # hidden",
+    "s : l_join_d_d S1 S2 # dashed",
+    "m : l_symm_l_l l s # sun"
+  ],
+  "notes": [
+    "轴为无穷远直线或零直线时矩阵退化，结果为非有限/零对象。"
+  ],
+  "related": [
+    "l_symm_l_d",
+    "d_symm_d_l",
+    "c_symm_c_l"
+  ],
+  "variants": []
+}

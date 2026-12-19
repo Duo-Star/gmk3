@@ -1,0 +1,27 @@
+{
+  "name": "c_ellip_fp_dd_d",
+  "title": "椭圆·骈焦点+点",
+  "summary": "以骈点两分点为焦点、过给定点的椭圆。",
+  "math": "<p>设焦点为 \\(F_1,F_2\\)，曲线上一点 \\(P\\)。椭圆条件为到两焦点距离之和为常数：</p>\n\\[\n2a=d_1+d_2,\\qquad d_i=\\|P-F_i\\|.\n\\]\n<p>内核用共焦对偶铅笔重建二次曲线：</p>\n\\[\nQ^*(\\lambda)=-\\tfrac12(F_1F_2^{\\mathsf T}+F_2F_1^{\\mathsf T})+\\lambda z_1z_2 C_\\infty^*,\\qquad\n\\lambda=\\tfrac14\\bigl((d_1+d_2)^2-d_{12}^2\\bigr),\n\\]\n<p>其中 \\(C_\\infty^*=\\operatorname{diag}(1,1,0)\\)，最后取 \\(Q=\\operatorname{adj}(Q^*)\\)。对复焦点与复点同样成立。</p>",
+  "demo": [
+    "F1 : d_xy_f_f -1.5533 0.4428",
+    "F2 : d_xy_f_f 1.2312 -0.6736",
+    "FF : dd_pair_d_d F1 F2 # hidden",
+    "P : d_xy_f_f 0.5832 1.741",
+    "C : c_ellip_fp_dd_d FF P # sun"
+  ],
+  "notes": [
+    "P 落在两焦点连线上且不在允许位置时，椭圆退化为线段/退化二次曲线或零对象。",
+    "焦点对可以是共轭复点（由虚对象构造得到），仍返回椭圆；两焦点重合时退化为圆。",
+    "等价变体 <code>c_ellip_fp_d_dd</code> 实参顺序为“点、骈焦点”。"
+  ],
+  "related": [
+    "conic-sections",
+    "du-dot",
+    "c_hyper_fp_dd_d",
+    "c_ellip_f2p_d_d_d"
+  ],
+  "variants": [
+    "c_ellip_fp_d_dd"
+  ]
+}

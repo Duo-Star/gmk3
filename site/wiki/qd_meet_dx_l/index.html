@@ -171,6 +171,15 @@ Q : qd_meet_dx_l DX l # sun</template>
 <pre><code class="language-rust">pub fn meet_line(&amp;self, other: Line) -&gt; Qdot {
     Qdot::from_ddot2(self.xlm.meet_line(other), self.xln.meet_line(other))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
+<pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {
+    Qdot {
+        p: ddot_1.p(),
+        q: ddot_1.q(),
+        m: ddot_2.p(),
+        n: ddot_2.q(),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

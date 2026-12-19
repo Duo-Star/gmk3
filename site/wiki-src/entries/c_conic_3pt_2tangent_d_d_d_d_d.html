@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 圆锥曲线·三点+两切线点
 summary: 过三点并在两点处分别具有给定切线的圆锥曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_conic_4pt_tangent_d_d_d_d_d
 ---
 <p><strong>圆锥曲线·三点+两切线点</strong>（<code>c_conic_3pt_2tangent_d_d_d_d_d</code>）：过三点并在两点处分别具有给定切线的圆锥曲线。</p>
 
@@ -103,6 +103,11 @@ C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun
         .sub(&amp;q2.mul_complex(s2.mul_f64(2.0)));
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

@@ -155,11 +155,6 @@ D2 : dd_pair2_qd Q # sun</template>
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Ddot(qdot(args, 0).ddot_2()))</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L58" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:58</code></a></p>
-<pre><code class="language-rust">pub fn ddot_2(&amp;self) -&gt; Ddot {
-    Ddot::new(self.m, self.n)
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -177,6 +172,8 @@ D2 : dd_pair2_qd Q # sun</template>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
+        <a class="wiki-related-card" href="../dd_pair1_qd/"><strong>合点第一骈点 · dd_pair1_qd</strong><span>按合点存储约定取第一个骈点 {p,q}。</span></a>
+        <a class="wiki-related-card" href="../qd_dd2_dd_dd/"><strong>合点·两骈点 · qd_dd2_dd_dd</strong><span>把两个骈点直接组成合点（配对由两个输入骈点给定）。</span></a>
       </div>
     </section>
   </main>

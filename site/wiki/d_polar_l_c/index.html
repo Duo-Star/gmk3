@@ -148,6 +148,10 @@ P : d_polar_l_c l C # sun</template>
 <pre><code class="language-rust">pub fn pole(&amp;self, l: &amp;Line) -&gt; Dot {
     Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L91" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:91</code></a></p>
+<pre><code class="language-rust">pub const fn to_cov3c(self) -&gt; Cov3C {
+    self.p
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -164,7 +168,9 @@ P : d_polar_l_c l C # sun</template>
       <h2 id="related">相关条目</h2>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../l_polar_d_c/"><strong>点的极线 · l_polar_d_c</strong><span>点关于圆锥曲线的极线 l = Q p。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
+        <a class="wiki-related-card" href="../d_center_c/"><strong>曲线中心 · d_center_c</strong><span>求圆锥曲线的中心（无穷远直线关于曲线的极点）。</span></a>
       </div>
     </section>
   </main>

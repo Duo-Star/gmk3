@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 圆锥曲线·中心+切点+切线点+点
 summary: 给定中心 O、曲线上点 A、切线方向点 T（AT 在 A 处切线）与另一点 B 的唯一中心圆锥曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_conic_center3_d_d_d_d
 ---
 <p><strong>圆锥曲线·中心+切点+切线点+点</strong>（<code>c_conic_center_tangent_d_d_d_d</code>）：给定中心 O、曲线上点 A、切线方向点 T（AT 在 A 处切线）与另一点 B 的唯一中心圆锥曲线。</p>
 
@@ -99,6 +99,21 @@ view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
         .sub(&amp;q_diameter.mul_complex((s_a * s_ap).mul_f64(2.0)));
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L174" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:174</code></a></p>
+<pre><code class="language-rust">pub fn evaluate(&amp;self, p: &amp;Dot) -&gt; Complex {
+    self.p.dot(p.p)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

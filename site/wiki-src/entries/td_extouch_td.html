@@ -7,7 +7,7 @@ tags: 构造方法, 汆点, 汆点·旁切点, 复生量
 summary: 三个旁切圆与对应边所在直线的切点组成的汆点。
 updated: 2026-12-19
 order: 2500
-related: tri-dot, construction-methods
+related: tri-dot, construction-methods, td_excenters_td, d_nagel_td, tc_excircles_td
 ---
 <p><strong>汆点旁切点汆点</strong>（<code>td_extouch_td</code>）：三个旁切圆与对应边所在直线的切点组成的汆点。</p>
 
@@ -66,6 +66,21 @@ view mode=projective center=0.7524,1.0936 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
         Self::foot(ca, &amp;ex.q()),
         Self::foot(ab, &amp;ex.r()),
     )
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L210" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:210</code></a></p>
+<pre><code class="language-rust">pub fn excenters(&amp;self) -&gt; Tdot {
+    let a = self.q.distance_complex(&amp;self.r);
+    let b = self.r.distance_complex(&amp;self.p);
+    let c = self.p.distance_complex(&amp;self.q);
+    Tdot::new(
+        affine_combo([-a, b, c], [self.p, self.q, self.r]),
+        affine_combo([a, -b, c], [self.p, self.q, self.r]),
+        affine_combo([a, b, -c], [self.p, self.q, self.r]),
+    )
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L74" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:74</code></a></p>
+<pre><code class="language-rust">pub const fn r(&amp;self) -&gt; Dot {
+    self.r
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

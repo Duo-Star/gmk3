@@ -1,0 +1,27 @@
+{
+  "name": "d_orthocenter_td",
+  "title": "汆点垂心",
+  "summary": "两条高线的交点。",
+  "math": "<p>垂心是三条高线的公共交点。内核取两条高线求交：</p>\n\\[\nH = \\bigl(\\text{过 }P\\perp QR\\bigr)\\cap\\bigl(\\text{过 }Q\\perp RP\\bigr).\n\\]\n<p>高线通过 <code>Line::perpendicular_through</code> 构造，共线三角形时高线平行，垂心落在法向无穷远点。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.1775 -0.1232",
+    "B : d_xy_f_f 1.6051 -1.0301",
+    "C : d_xy_f_f 0.9484 0.987",
+    "T : td_d_d_d A B C # hidden",
+    "H : d_orthocenter_td T # sun"
+  ],
+  "notes": [
+    "共线三点时输出法向无穷远点；重复点时高线可能退化为零直线，交点为零点。"
+  ],
+  "related": [
+    "tri-dot",
+    "d_circumcenter_td",
+    "l_euler_td"
+  ],
+  "variants": [],
+  "view": [
+    0.8077,
+    0.0488,
+    2.0
+  ]
+}

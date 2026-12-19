@@ -1,0 +1,26 @@
+{
+  "name": "l_conjdiam_c_l",
+  "title": "共轭直径",
+  "summary": "方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。",
+  "math": "<p>只由直线方向决定：取 \\(l\\) 的方向无穷远点 \\(D_\\infty=(b:-a:0)\\)，关于曲线作极线：</p>\n\\[\nl^* = Q\\,D_\\infty.\n\\]\n<p>几何上若 \\(l\\) 是中心二次曲线的一条直径方向，则 \\(l^*\\) 是平分所有平行于 \\(l\\) 的弦的共轭直径；对椭圆/双曲线这是过中心的直线，对抛物线给出轴方向相关的无穷远/退化结果。平行于 \\(l\\) 的任意直线得到同一条共轭直径。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.1835 0.1076 # hidden",
+    "U : d_xy_f_f 2.0627 0.792 # hidden",
+    "V : d_xy_f_f -0.3298 1.5171 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "D : d_xy_f_f 2.0627 0.792",
+    "l : l_join_d_d O D",
+    "m : l_conjdiam_c_l C l # sun"
+  ],
+  "notes": [
+    "结果只依赖 l 的方向：平移 l 不改变输出。",
+    "等价变体 <code>l_conjdiam_l_c</code> 实参顺序为“直线、圆锥曲线”。"
+  ],
+  "related": [
+    "conic-sections",
+    "l_polar_d_c"
+  ],
+  "variants": [
+    "l_conjdiam_l_c"
+  ]
+}

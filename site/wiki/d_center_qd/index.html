@@ -152,6 +152,20 @@ O : d_center_qd Q # sun</template>
 <pre><code class="language-rust">pub fn center(&amp;self) -&gt; Dot {
     self.l1().meet(self.l2())
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L64" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:64</code></a></p>
+<pre><code class="language-rust">pub fn l1(&amp;self) -&gt; Line {
+    self.ddot_1().line()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L69" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:69</code></a></p>
+<pre><code class="language-rust">pub fn l2(&amp;self) -&gt; Line {
+    self.ddot_2().line()
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -169,6 +183,8 @@ O : d_center_qd Q # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
+        <a class="wiki-related-card" href="../qd_d4_d_d_d_d/"><strong>合点·四点 · qd_d4_d_d_d_d</strong><span>按输入顺序把四点配成两个骈点，组成合点。</span></a>
+        <a class="wiki-related-card" href="../dd_deriv_qd/"><strong>合点衍骈点 · dd_deriv_qd</strong><span>由完全四点形对角线交叉配对得到的两个对角点，依赖合点配对约定。</span></a>
       </div>
     </section>
   </main>

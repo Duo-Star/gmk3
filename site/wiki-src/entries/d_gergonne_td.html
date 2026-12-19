@@ -7,7 +7,7 @@ tags: 构造方法, 点, 汆点·热尔冈点
 summary: 顶点与内切圆对边切点连线的交点（塞瓦共点）。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, tri-dot
+related: construction-methods, tri-dot, td_intouch_td, d_nagel_td
 ---
 <p><strong>汆点热尔冈点</strong>（<code>d_gergonne_td</code>）：顶点与内切圆对边切点连线的交点（塞瓦共点）。</p>
 
@@ -63,6 +63,10 @@ view mode=projective center=0.4346,0.6721 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
     self.p
         .join(touch[0])
         .meet(self.q.join(touch[1]))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L188" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:188</code></a></p>
+<pre><code class="language-rust">pub fn intouch(&amp;self) -&gt; Tdot {
+    self.pedal(&amp;self.incenter())
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

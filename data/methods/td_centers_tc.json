@@ -1,0 +1,32 @@
+{
+  "name": "td_centers_tc",
+  "title": "汆圆三圆心汆点",
+  "summary": "汆圆三个成员圆的圆心组成的汆点。",
+  "math": "<p>对汆圆 \\(TC=\\{C_1,C_2,C_3\\}\\)，逐成员取圆心：</p>\n\\[\nT_{\\text{centers}}=\\{\\operatorname{center}(C_1),\\operatorname{center}(C_2),\\operatorname{center}(C_3)\\},\n\\]\n<p>其中 <code>Conic::circle_center()</code> 直接从广义圆系数读出 \\((-D:-E:A)\\)。接口不检查每个成员一定是圆；对任意圆锥曲线只给出同一系数公式的代数值。</p>",
+  "demo": [
+    "O1 : d_xy_f_f -1.0981 0.1679 # hidden",
+    "O2 : d_xy_f_f 1.0285 -0.0498 # hidden",
+    "O3 : d_xy_f_f -0.3303 -1.105 # hidden",
+    "C1 : c_circle_cr_d_f O1 0.9",
+    "C2 : c_circle_cr_d_f O2 1",
+    "C3 : c_circle_cr_d_f O3 1.1",
+    "TC : tc_c_c_c C1 C2 C3 # hidden",
+    "T : td_centers_tc TC # sun"
+  ],
+  "notes": [
+    "成员若不是广义圆，圆心公式仍会算出点但没有几何圆心含义。",
+    "圆心在无穷远或成员退化时，输出对应为无穷远/零点。"
+  ],
+  "related": [
+    "tri-circle",
+    "tri-dot",
+    "tc_c_c_c",
+    "d_radcenter_tc"
+  ],
+  "variants": [],
+  "view": [
+    -0.1399,
+    -0.1182,
+    2.2
+  ]
+}

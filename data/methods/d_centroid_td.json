@@ -1,0 +1,26 @@
+{
+  "name": "d_centroid_td",
+  "title": "汆点重心",
+  "summary": "三角形三个顶点的仿射重心 (P+Q+R)/3。",
+  "math": "<p>对汆点 \\(T=\\{P,Q,R\\}\\)，重心是三点等权仿射组合：</p>\n\\[\nG=\\frac{P+Q+R}{3},\n\\]\n<p>实现沿用齐次消去代表元缩放的 <code>affine_combo</code>：</p>\n\\[\nG=\\bigl(P_xQ_zR_z+Q_xP_zR_z+R_xP_zQ_z:\\cdots:3P_zQ_zR_z\\bigr).\n\\]\n<p>它是仿射概念，只依赖无穷远直线，对三点置换对称。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.1848 -0.1045",
+    "B : d_xy_f_f 1.6522 0.6865",
+    "C : d_xy_f_f -0.3188 1.471",
+    "T : td_d_d_d A B C # hidden",
+    "G : d_centroid_td T # sun"
+  ],
+  "notes": [
+    "顶点位于无穷远或点重复时，齐次公式自然落到无穷远或零对象。"
+  ],
+  "related": [
+    "tri-dot",
+    "td_d_d_d"
+  ],
+  "variants": [],
+  "view": [
+    0.3127,
+    0.763,
+    2.0
+  ]
+}

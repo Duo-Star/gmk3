@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 汆点·欧拉线
 summary: 三角形外心与垂心的连线，非退化时也过重心与九点圆心。
 updated: 2026-12-19
 order: 2100
-related: construction-methods, tri-dot
+related: construction-methods, tri-dot, d_circumcenter_td, d_orthocenter_td, d_ninecenter_td
 ---
 <p><strong>汆点欧拉线</strong>（<code>l_euler_td</code>）：三角形外心与垂心的连线，非退化时也过重心与九点圆心。</p>
 
@@ -62,6 +62,25 @@ view mode=projective center=0.4176,0.9621 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L299" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:299</code></a></p>
 <pre><code class="language-rust">pub fn euler_line(&amp;self) -&gt; Line {
     self.circumcenter().join(self.orthocenter())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L105" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:105</code></a></p>
+<pre><code class="language-rust">pub fn circumcenter(&amp;self) -&gt; Dot {
+    let ab = self.p.join(self.q);
+    let bc = self.q.join(self.r);
+    ab.perpendicular_through(&amp;self.p.mid(&amp;self.q))
+        .meet(bc.perpendicular_through(&amp;self.q.mid(&amp;self.r)))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L117" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:117</code></a></p>
+<pre><code class="language-rust">pub fn orthocenter(&amp;self) -&gt; Dot {
+    let bc = self.q.join(self.r);
+    let ca = self.r.join(self.p);
+    bc.perpendicular_through(&amp;self.p)
+        .meet(ca.perpendicular_through(&amp;self.q))
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

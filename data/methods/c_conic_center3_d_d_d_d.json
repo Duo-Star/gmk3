@@ -1,0 +1,22 @@
+{
+  "name": "c_conic_center3_d_d_d_d",
+  "title": "圆锥曲线·中心+三点",
+  "summary": "以给定中心且过三个点的唯一有心圆锥曲线。",
+  "math": "<p>由中心 \\(O\\) 的中心对称得到 \\(A'=2\\cdot O-A,\\ B'=2\\cdot O-B\\)。四点 \\(A,B,A',B'\\) 构成中心对称四边形，两对对边给出退化圆锥曲线：</p>\n\\[\nq_1=(AB)\\cup(A'B'),\\qquad q_2=(AB')\\cup(A'B).\n\\]\n<p>所有以 O 为中心且过 A、B 的圆锥曲线在铅笔 \\(q_1,q_2\\) 中；代入 C 得</p>\n\\[\ns_1=(l_{AB}\\cdot C)(l_{A'B'}\\cdot C),\\quad\ns_2=(l_{AB'}\\cdot C)(l_{A'B}\\cdot C),\\quad\nQ=s_2q_1-s_1q_2.\n\\]\n<p>其中 \\(Q\\) 的二次项满足中心条件，输出归一化。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.1736 -0.1313",
+    "A : d_xy_f_f 2.0909 -0.7004",
+    "B : d_xy_f_f 0.6004 1.3067",
+    "C1 : d_xy_f_f 1.6654 0.6776",
+    "C : c_conic_center3_d_d_d_d O A B C1 # sun"
+  ],
+  "notes": [
+    "如果 A、B、O 共线或 C 落在退化直线上，矩阵可能退化或为零。",
+    "中心为无穷远时自然退化为抛物线型一般圆锥曲线。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic_center_tangent_d_d_d_d"
+  ],
+  "variants": []
+}

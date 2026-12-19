@@ -154,6 +154,14 @@ m : l_conjdiam_c_l C l # sun</template>
 <pre><code class="language-rust">pub fn conic_conjugate_diameter(&amp;self, l: &amp;Line) -&gt; Line {
     self.polar(&amp;l.inf_point())
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L217" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:217</code></a></p>
+<pre><code class="language-rust">pub fn inf_point(&amp;self) -&gt; Dot {
+    Dot::new(self.y(), -self.x(), Complex::ZERO)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -171,6 +179,7 @@ m : l_conjdiam_c_l C l # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
+        <a class="wiki-related-card" href="../l_polar_d_c/"><strong>点的极线 · l_polar_d_c</strong><span>点关于圆锥曲线的极线 l = Q p。</span></a>
       </div>
     </section>
   </main>

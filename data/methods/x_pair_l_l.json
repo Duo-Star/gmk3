@@ -1,0 +1,27 @@
+{
+  "name": "x_pair_l_l",
+  "title": "叉线·两线",
+  "summary": "把两条直线组成无序叉线整体。",
+  "math": "<p>叉线 \\(X=\\{l,m\\}\\) 是两条射影直线的无序对。它是骈点 \\(\\{P,Q\\}\\) 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.7108 -1.7209 # hidden",
+    "B : d_xy_f_f 1.3852 1.5063 # hidden",
+    "l : l_join_d_d A B",
+    "C : d_xy_f_f -2.3825 0.1629 # hidden",
+    "D : d_xy_f_f 2.0569 -0.3775 # hidden",
+    "m : l_join_d_d C D",
+    "X : x_pair_l_l l m # sun"
+  ],
+  "notes": [
+    "不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。",
+    "等价同义名 <code>x_l2_l_l</code> 与 <code>x_pair_l_l</code> 实现完全相同。"
+  ],
+  "related": [
+    "cross-line",
+    "x_d4_d_d_d_d",
+    "l_l_dissoc_x"
+  ],
+  "variants": [
+    "x_l2_l_l"
+  ]
+}

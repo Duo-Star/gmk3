@@ -1,0 +1,20 @@
+{
+  "name": "c_quad_f_f_f_f_f_f",
+  "title": "六系数圆锥曲线",
+  "summary": "直接用六个实系数 (A,B,C,D,E,F) 给出对称矩阵二次型。",
+  "math": "<p>参数顺序为 \\((A,B,C,D,E,F)\\)，对应</p>\n\\[\nQ=\\begin{pmatrix}\nA&B&D\\\\\nB&C&E\\\\\nD&E&F\n\\end{pmatrix},\n\\qquad\nA x^2+2Bxy+C y^2+2Dxz+2Eyz+F z^2=0 .\n\\]\n<p>注意交叉项 \\(xy,xz,yz\\) 的系数在方程中分别是 \\(2B,2D,2E\\)；若想用传统系数 \\(B'xy\\) 请传 \\(B=B'/2\\)。</p>",
+  "demo": [
+    "C : c_quad_f_f_f_f_f_f 1 0 1 0 0 -1 # sun"
+  ],
+  "notes": [
+    "六系数全为零时为零曲线；任意实系数都合法输入，可表示椭圆、双曲线、抛物线、退化线对、点圆或空集（如 x²+y²+1=0 无实点）。",
+    "交叉项注意 2 倍因子。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_asconic_d",
+    "c_asconic_l",
+    "c_asconic_x"
+  ],
+  "variants": []
+}

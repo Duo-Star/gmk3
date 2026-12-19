@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 反演直线
 summary: 直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_invert_c_c, d_invert_d_c, c_circle_cr_d_f
 ---
 <p><strong>直线关于圆反演</strong>（<code>c_invert_l_c</code>）：直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。</p>
 
@@ -75,6 +75,17 @@ C : c_invert_l_c l Inv # sun
 
     let out = Conic::new(a_out, Complex::ZERO, a_out, d_out, e_out, f_out);
     out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L84" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:84</code></a></p>
+<pre><code class="language-rust">pub fn line_as_generalized_circle(l: &amp;Line) -&gt; Conic {
+    Conic::new(
+        Complex::ZERO,
+        Complex::ZERO,
+        Complex::ZERO,
+        l.x().mul_f64(0.5),
+        l.y().mul_f64(0.5),
+        l.z(),
+    )
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

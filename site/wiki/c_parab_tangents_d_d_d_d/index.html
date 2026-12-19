@@ -156,6 +156,11 @@ C : c_parab_tangents_d_d_d_d A TA B TB # sun</template>
     let t_b = b.join(b_tangent);
     Conic::conic_from_parabola_tangent(a, b, t_a.meet(t_b))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L250" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:250</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -&gt; Conic {
     let a = a.normalize().unwrap_or(a);
@@ -179,6 +184,12 @@ C : c_parab_tangents_d_d_d_d A TA B TB # sun</template>
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -195,6 +206,7 @@ C : c_parab_tangents_d_d_d_d A TA B TB # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_parab_tangent_d_d_d/"><strong>抛物线·两点+切线交点 · c_parab_tangent_d_d_d</strong><span>过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。</span></a>
       </div>
     </section>
   </main>

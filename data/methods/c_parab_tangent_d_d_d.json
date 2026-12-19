@@ -1,0 +1,22 @@
+{
+  "name": "c_parab_tangent_d_d_d",
+  "title": "抛物线·两点+切线交点",
+  "summary": "过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。",
+  "math": "<p>设 \\(t_A=A\\times P,\\ t_B=B\\times P,\\ c=A\\times B\\)。所有过 A、B 且分别以 \\(t_A,t_B\\) 为切线的圆锥曲线组成铅笔</p>\n\\[\nQ(\\lambda)=T+\\lambda U,\\quad T=t_A t_B^{\\mathsf T}+t_B t_A^{\\mathsf T},\\quad U=c\\,c^{\\mathsf T}.\n\\]\n<p>抛物线条件是与无穷远直线相切，即左上 2×2 块满足 \\(Q_{00}Q_{11}-Q_{01}^2=0\\)。因 \\(U\\) 的左上块秩 1，该条件对 \\(\\lambda\\) 线性，得到无除法解</p>\n\\[\nN=T_{00}T_{11}-T_{01}^2,\\quad\nD=T_{00}U_{11}+T_{11}U_{00}-2T_{01}U_{01},\\quad\nQ=DT-NU.\n\\]\n<p>输出归一化。</p>",
+  "demo": [
+    "A : d_xy_f_f 2.0895 -0.0822",
+    "B : d_xy_f_f -1.5086 1.6653",
+    "P : d_xy_f_f -0.5833 -1.0075",
+    "C : c_parab_tangent_d_d_d A B P # sun"
+  ],
+  "notes": [
+    "A、B、P 共线（控制三角形退化）或 A=B 时返回零对象。",
+    "两条切线 AP、BP 平行时退化为平行切线对（退化抛物线）。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_parab_tangents_d_d_d_d",
+    "c_parab_fd_d_l"
+  ],
+  "variants": []
+}

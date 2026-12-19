@@ -150,6 +150,15 @@ m : l_par_d_l P l # sun</template>
 <pre><code class="language-rust">pub fn parallel_through(&amp;self, p: &amp;Dot) -&gt; Line {
     p.join(self.inf_point())
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L217" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:217</code></a></p>
+<pre><code class="language-rust">pub fn inf_point(&amp;self) -&gt; Dot {
+    Dot::new(self.y(), -self.x(), Complex::ZERO)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -166,6 +175,8 @@ m : l_par_d_l P l # sun</template>
       <h2 id="related">相关条目</h2>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../l_perp_d_l/"><strong>过点垂线 · l_perp_d_l</strong><span>过点 P 且垂直于直线 l 的直线：连接 P 与 l 的法向无穷远点 (a:b:0)。</span></a>
+        <a class="wiki-related-card" href="../d_inf_l/"><strong>直线无穷远点 · d_inf_l</strong><span>取直线方向对应的无穷远点 (b:-a:0)。</span></a>
       </div>
     </section>
   </main>

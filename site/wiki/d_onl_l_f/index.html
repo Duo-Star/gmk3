@@ -144,6 +144,20 @@ P : d_onl_l_f l 1 # sun</template>
     }
     Dot::from_f64s(-a * c + t * b, -b * c - t * a, a * a + b * b)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L137" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:137</code></a></p>
+<pre><code class="language-rust">pub fn to_3f64(self) -&gt; [f64; 3] {
+    self.try_to_3f64(1e-12).unwrap_or([f64::NAN; 3])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L217" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:217</code></a></p>
+<pre><code class="language-rust">pub fn inf_point(&amp;self) -&gt; Dot {
+    Dot::new(self.y(), -self.x(), Complex::ZERO)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L50" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:50</code></a></p>
+<pre><code class="language-rust">pub const fn from_f64s(x: f64, y: f64, z: f64) -&gt; Dot {
+    Dot {
+        p: Vec3C::from_f64s(x, y, z),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -160,6 +174,7 @@ P : d_onl_l_f l 1 # sun</template>
       <h2 id="related">相关条目</h2>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../d_param_c_f/"><strong>曲线上参数点 · d_param_c_f</strong><span>按圆锥曲线自身的典范参数化取曲线上的点。</span></a>
       </div>
     </section>
   </main>

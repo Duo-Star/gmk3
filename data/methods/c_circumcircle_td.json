@@ -1,0 +1,29 @@
+{
+  "name": "c_circumcircle_td",
+  "title": "汆点外接圆",
+  "summary": "过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。",
+  "math": "<p>三角形外接圆是过三顶点与两个虚圆点 \\(I=(1:i:0),J=(1:-i:0)\\) 的圆锥曲线：</p>\n\\[\nQ=\\operatorname{conic5p}(A,B,C,I,J).\n\\]\n<p>任何过 \\(I,J\\) 的圆锥曲线都是圆（或广义直线）；因此无需先求圆心再定半径，也无需区分坐标轴旋转。三点共线时五点构造退化为「直线 \\(ABC\\) ∪ 无穷远直线」。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1822 0.1066",
+    "B : d_xy_f_f 2.0335 -0.6502",
+    "C1 : d_xy_f_f 1.2126 1.3059",
+    "T : td_d_d_d A B C1 # hidden",
+    "Circ : c_circumcircle_td T # sun"
+  ],
+  "notes": [
+    "三点共线时得到广义直线 \\(ABC\\cup l_\\infty\\)，仍过 I,J；存在重合点时为零曲线。",
+    "复三角形沿用同一构造，圆可能为虚圆/点圆。"
+  ],
+  "related": [
+    "tri-dot",
+    "circular-points",
+    "c_circle_3d_d_d_d",
+    "d_circumcenter_td"
+  ],
+  "variants": [],
+  "view": [
+    1.1497,
+    0.3593,
+    2.0
+  ]
+}

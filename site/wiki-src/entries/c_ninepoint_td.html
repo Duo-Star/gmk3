@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 汆点·九点圆
 summary: 三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, tri-dot
+related: conic-sections, construction-methods, tri-dot, td_medial_td, d_ninecenter_td, l_euler_td
 ---
 <p><strong>汆点九点圆</strong>（<code>c_ninepoint_td</code>）：三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。</p>
 
@@ -58,6 +58,18 @@ view mode=projective center=1.1327,0.2034 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L285" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:285</code></a></p>
 <pre><code class="language-rust">pub fn ninepoint_circle(&amp;self) -&gt; Conic {
     self.medial().circumcircle()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L142" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:142</code></a></p>
+<pre><code class="language-rust">pub fn circumcircle(&amp;self) -&gt; Conic {
+    Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L274" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:274</code></a></p>
+<pre><code class="language-rust">pub fn medial(&amp;self) -&gt; Tdot {
+    Tdot::new(
+        self.q.mid(&amp;self.r),
+        self.r.mid(&amp;self.p),
+        self.p.mid(&amp;self.q),
+    )
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

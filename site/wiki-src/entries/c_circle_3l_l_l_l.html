@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 三线内切圆
 summary: 由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, tri-dot
+related: conic-sections, construction-methods, tri-dot, c_incircle_td, d_incenter_td
 ---
 <p><strong>三线内切圆</strong>（<code>c_circle_3l_l_l_l</code>）：由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。</p>
 
@@ -73,6 +73,12 @@ view mode=projective center=0.5611,0.7726 half_height=1.7 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">pub fn incircle(&amp;self) -&gt; Conic {
     self.vertices().incircle()
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L198" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:198</code></a></p>
+<pre><code class="language-rust">pub fn incircle(&amp;self) -&gt; Conic {
+    let i = self.incenter();
+    let [bc, _, _] = self.side_lines();
+    Conic::circle_from_center_point(i, Self::foot(bc, &amp;i))
+}</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_line/t_line.rs#L60" rel="noopener"><code>src/pakoo_forest/geo/t_line/t_line.rs:60</code></a></p>
 <pre><code class="language-rust">pub fn vertices(&amp;self) -&gt; Tdot {
     Tdot::new(
@@ -80,13 +86,6 @@ view mode=projective center=0.5611,0.7726 half_height=1.7 proj=1,0,0,0,1,0,0,0,1
         self.m.meet(self.n),
         self.n.meet(self.l),
     )
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L130" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:130</code></a></p>
-<pre><code class="language-rust">pub fn incenter(&amp;self) -&gt; Dot {
-    let a = self.q.distance_complex(&amp;self.r);
-    let b = self.r.distance_complex(&amp;self.p);
-    let c = self.p.distance_complex(&amp;self.q);
-    affine_combo([a, b, c], [self.p, self.q, self.r])
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

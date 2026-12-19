@@ -1,0 +1,31 @@
+{
+  "name": "qd_ins_x_c",
+  "title": "合点·叉线与曲线交点",
+  "summary": "叉线两条成员直线分别与圆锥曲线交于一个骈点，两个骈点组成合点（按分支分组）。",
+  "math": "<p>对叉线 \\(X=\\{l_1,l_2\\}\\) 与圆锥曲线 \\(Q\\)，分别求</p>\n\\[\nD_1=Q\\cap l_1,\\qquad D_2=Q\\cap l_2,\\qquad Q_{\\text{int}}=\\{D_1,D_2\\}.\n\\]\n<p>每个骈点的两个分点都位于叉线的同一支上；交换两成员直线只会交换两个骈点，交换单支内交点的 p/q 槽不改变骈点，因此该分组是叉线结构内生的。</p>",
+  "demo": [
+    "H1 : d_xy_f_f -0.8075 -1.7754 # hidden",
+    "H2 : d_xy_f_f 0.5104 2.0013 # hidden",
+    "lx : l_join_d_d H1 H2 # hidden",
+    "H3 : d_xy_f_f -2.0369 0.7719 # hidden",
+    "H4 : d_xy_f_f 1.7398 -0.546 # hidden",
+    "ly : l_join_d_d H3 H4 # hidden",
+    "X : x_pair_l_l lx ly # hidden",
+    "O : d_xy_f_f -0.1485 0.1129 # hidden",
+    "U : d_xy_f_f 1.7398 -0.546 # hidden",
+    "V : d_xy_f_f 0.3457 1.5292 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "Q : qd_ins_x_c X C # sun"
+  ],
+  "notes": [
+    "每条支上的交点可能是复点/重切点；只要任一成员交点非实，整个合点默认不绘制，但两个骈点仍可分别提取。",
+    "对退化曲线或直线过叉线中心等情况，交骈点按代数重数退化。"
+  ],
+  "related": [
+    "qu-dot",
+    "cross-line",
+    "du-dot",
+    "dd_ins_c_l"
+  ],
+  "variants": []
+}

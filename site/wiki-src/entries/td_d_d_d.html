@@ -7,7 +7,7 @@ tags: 构造方法, 汆点, 汆点·三点, 复生量
 summary: 把三个点组成无序汆点，即三角形的整体表示。
 updated: 2026-12-19
 order: 2500
-related: tri-dot, construction-methods
+related: tri-dot, construction-methods, tl_sides_td, d_d_d_td
 ---
 <p><strong>汆点·三点</strong>（<code>td_d_d_d</code>）：把三个点组成无序汆点，即三角形的整体表示。</p>
 
@@ -53,15 +53,6 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
         dot(args, 1),
         dot(args, 2),
     )))
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L55" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:55</code></a></p>
-<pre><code class="language-rust">pub const fn new(p_: Dot, q_: Dot, r_: Dot) -&gt; Tdot {
-    Tdot {
-        p: p_,
-        q: q_,
-        r: r_,
-    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

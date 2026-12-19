@@ -1,0 +1,30 @@
+{
+  "name": "td_vertices_tl",
+  "title": "汆线三顶点组成的汆点",
+  "summary": "三条直线两两相交得到三个顶点：l∩m、m∩n、n∩l。",
+  "math": "<p>对汆线 \\(TL=\\{l,m,n\\}\\)，顶点为</p>\n\\[\nP=l\\times m,\\qquad Q=m\\times n,\\qquad R=n\\times l,\n\\]\n<p>组成汆点 <code>Tdot(P,Q,R)</code>。平行线对的交点为方向无穷远点；三线共点时三个顶点重合于该点。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "l1 : l_join_d_d A B # hidden",
+    "l2 : l_join_d_d B C1 # hidden",
+    "l3 : l_join_d_d C1 A # hidden",
+    "TL : tl_l_l_l l1 l2 l3 # hidden",
+    "T : td_vertices_tl TL # sun"
+  ],
+  "notes": [
+    "结果汆点在几何上对三线顺序不敏感（至多重排三个顶点）；退化时顶点可能为无穷远/零点。"
+  ],
+  "related": [
+    "tri-line",
+    "tri-dot",
+    "tl_l_l_l"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    1.9
+  ]
+}

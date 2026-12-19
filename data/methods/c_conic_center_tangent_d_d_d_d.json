@@ -1,0 +1,28 @@
+{
+  "name": "c_conic_center_tangent_d_d_d_d",
+  "title": "圆锥曲线·中心+切点+切线点+点",
+  "summary": "给定中心 O、曲线上点 A、切线方向点 T（AT 在 A 处切线）与另一点 B 的唯一中心圆锥曲线。",
+  "math": "<p>利用中心对称得到 \\(A'=2(l_\\infty^{\\mathsf T}A)O-(l_\\infty^{\\mathsf T}O)A\\)，作直径 \\(l=A\\times O\\)、切线 \\(t=A\\times T\\)，取方向无穷远点并平移得到 \\(t'=A'\\times(t\\times l_\\infty)\\)。所有以 O 为中心、在 A 处切于 t 的圆锥曲线构成双切铅笔；代入另一点 B 得到无除法组合</p>\n\\[\nQ=(l\\cdot B)^2\\left(t\\,t'^{\\mathsf T}+t'\\,t^{\\mathsf T}\\right)\n-2\\,(t\\cdot B)(t'\\cdot B)\\,(l\\,l^{\\mathsf T}),\n\\]\n<p>最后做 Frobenius 归一化。当 B 从曲线内部扫过时结果可在椭圆与双曲线之间连续过渡。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1796 0.1084",
+    "A : d_xy_f_f 1.7227 0.7258",
+    "T : d_xy_f_f 1.414 1.6769 # hidden",
+    "B : d_xy_f_f -0.6427 1.5351",
+    "l : l_join_d_d A T # dashed",
+    "C : c_conic_center_tangent_d_d_d_d O A T B # sun"
+  ],
+  "notes": [
+    "B 落在直径 AO 上时退化为二重直径线；B 落在切线 AT 上时退化为平行切线对；B=A 时为零对象。",
+    "中心 O 在无穷远时自然得到抛物线型退化，不额外分支。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic_center3_d_d_d_d"
+  ],
+  "variants": [],
+  "view": [
+    0.0465,
+    0.7074,
+    2.6
+  ]
+}

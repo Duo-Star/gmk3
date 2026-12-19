@@ -18,10 +18,11 @@
 
 ```
 src/
-├── main.rs                 桌面 / wasm 入口；启动示例
-├── lib.rs                  库入口；导出 gmk3_app/canvas/document/monkey/pakoo_forest/i18n/lang
+├── main.rs                 桌面 / wasm GUI 入口；启动示例
+├── bin/gmk3/               桌面 CLI：check / solve / render / search + 生成的编译期方法目录
+├── lib.rs                  库入口；导出 gmk3_app/canvas/document/monkey/export/pakoo_forest/i18n/lang
 ├── document.rs             Document/Geometry：多几何图表 + 标题/副标题/注解 + 每图表视图
-├── export/                 纯导出帧：ExportFrame / Overrides / 两个导出入口 / PNG 编码
+├── export/                 纯导出帧 + 共享无头 PNG 后端（mod.rs / png.rs / labels.rs）
 ├── android.rs              Android 入口、JNI、系统栏、CJK 字体兜底、120fps
 ├── lang.rs                 Lang { Zh, En } + 系统语言检测（sys-locale）
 ├── i18n.rs                 Text 文案宏表、动态文案、诊断渲染、方法短标签
@@ -56,7 +57,7 @@ src/
 │   │   ├── shortcuts.rs    键盘快捷键与删除状态机
 │   │   └── gui/            egui 表现层：top/view/chart/act/properties/object_list/
 │   │                       overview/code/mobile/canvas/widgets + dialogs/
-│   ├── export.rs           离屏 PNG 后端：wgpu 画布 + 无头 egui 标签 + 异步读回
+│   ├── export.rs           兼容 re-export（离屏 PNG 实现位于 src/export/png.rs）
 │   ├── theme.rs            Theme 四主题（映射 ThemeId）、canvas_colors、apply
 │   ├── gruvbox.rs          Gruvbox 明暗 Visuals
 │   ├── fonts.rs            内嵌 Jost
@@ -73,9 +74,15 @@ src/
 │   ├── calc/               Vec3C / Mat3C / Cov3C / Complex
 │   └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine
 │
+├── ../data/                方法共享数据
+│   ├── methods/            131 个规范方法编辑内容（中立 JSON）
+│   └── methods.catalog.json 统一方法目录（生成产物，CLI 与官网共用）
+├── ../tools/               方法目录工具
+│   ├── method_export.rs    Rust 注册表 + syn AST 机械源码片段导出（dev-tools feature）
+│   └── gen_method_catalog.py 合并/校验/生成（--check 用于 CI）
 └── ../site/                官网 geomky.cloud 与中文维基源码（独立静态站点，见 site/doc/）
-    ├── scripts/            build_wiki.py / gen_method_wiki.py / validate_wiki_dsl.py / wiki_methods/
-    ├── wiki-src/entries/   维基条目内容源（front matter + HTML）
+    ├── scripts/            build_wiki.py / gen_method_wiki.py / validate_wiki_dsl.py（读取共享 catalog）
+    ├── wiki-src/entries/   维基条目内容源（概念条目手写；方法条目由 catalog 生成）
     ├── wiki/               生成的维基静态页与 search-index.json
     └── assets/             站点样式、KaTeX、gmk3-embed.js 等
 ```
@@ -100,8 +107,10 @@ i18n / lang 被各层按需引用（几何内核不依赖 i18n）
   - `runtime`（`RuntimeState`）收拢时间、主题、语言、平台运行配置；
   - `export`（`ExportState`）懒持有离屏 GPU 任务与总览预览缓存；交互画布不经过它；
 - 所有 `eframe` / `egui` / wgpu 回调局限在 `app/mod.rs` 与 `app/gui/*`；
-- 图片导出：`export`（纯 CPU）构建 `ExportFrame`，`gmk3_app/export.rs` 做离屏 PNG；
-  `CanvasLabel` / 主题 / 绘制缓冲共享底层函数，GUI 热路径不物化 `CanvasFrame`；
+- 图片导出：`export`（纯 CPU）构建 `ExportFrame`，`export::png` 做共享离屏 PNG
+  （wgpu 画布 + 无头 egui 标签 + 异步读回），`gmk3_app/export.rs` 仅为兼容 re-export；
+  `CanvasLabel` / `export::labels::draw_canvas_labels` / 主题 / 绘制缓冲共享底层函数，
+  GUI 热路径不物化 `CanvasFrame`；CLI `render` 复用同一后端；
 - 未来增加 SVG/TUI 前端时，复用 `DocumentSession`、`Document`、`Monkey::solve`、
   `ViewProjection` 与 `ViewExportSettings`，不要复用 egui 面板；
 - 不引入多渲染器 trait；PNG 后端内部使用无头 egui 仅作文字光栅化适配。
@@ -254,7 +263,7 @@ Monkey::pick / pick_filtered
 | `ViewExportSettings` | `canvas/export.rs` | 视图行导出预设（尺寸/密度/主题），随 `.gmk3` 往返 |
 | `ThemeId` | `canvas/theme.rs` | 纯主题标识，Document/导出与 UI 共用 |
 | `ExportFrame` / `ExportOverrides` | `export/mod.rs` | 导出快照、覆写与两个导出入口 |
-| `ExportGpu` / `ExportState` | `gmk3_app/export.rs`、`app/export_state.rs` | 离屏渲染任务与总览预览缓存 |
+| `ExportGpu` / `ExportState` | `src/export/png.rs`、`app/export_state.rs` | 离屏渲染任务与总览预览缓存 |
 | `Geometry` | `document.rs` | 一个具名几何图表：`name` + 独立 `Monkey` + 独立 `ViewSet` |
 | `ViewData` | `canvas/projection.rs` | 一个视图实例：相机/显示状态（不再含 `geometry`） |
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |

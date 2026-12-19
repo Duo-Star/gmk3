@@ -147,6 +147,13 @@ X : x_join_d_dd P DD # sun</template>
 <pre><code class="language-rust">pub fn from_d_dd(dot: Dot, d_dot: Ddot) -&gt; XLine {
     XLine::from_d4(dot, d_dot.p(), dot, d_dot.q())
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L24" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:24</code></a></p>
+<pre><code class="language-rust">pub fn from_d4(lm_p1: Dot, lm_p2: Dot, ln_p1: Dot, ln_p2: Dot) -&gt; XLine {
+    XLine {
+        lm: lm_p1.join(lm_p2),
+        ln: ln_p1.join(ln_p2),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -164,6 +171,7 @@ X : x_join_d_dd P DD # sun</template>
         <a class="wiki-related-card" href="../cross-line/"><strong>叉线</strong><span>叉线是两条无序射影直线 {l,m} 的整体，与骈点对偶，可表示切线对、渐近线、主轴、极线对等结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
+        <a class="wiki-related-card" href="../x_d3_d_d_d/"><strong>叉线·三点 · x_d3_d_d_d</strong><span>以第一点为中心、分别过第二与第三点的两条直线组成叉线。</span></a>
       </div>
     </section>
   </main>

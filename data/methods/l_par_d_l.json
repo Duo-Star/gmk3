@@ -1,0 +1,24 @@
+{
+  "name": "l_par_d_l",
+  "title": "过点平行线",
+  "summary": "过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。",
+  "math": "<p>直线 \\(l\\) 的方向无穷远点为 \\(P_\\infty(l)=(b:-a:0)\\)。过点 \\(P\\) 且与 \\(l\\) 平行的直线就是</p>\n\\[\nm = P\\times P_\\infty(l).\n\\]\n<p>两条直线平行等价于它们共享同一个方向无穷远点，因此“平行”不需要例外分支；对复系数直线同样按线性公式定义。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.7566 0.779 # hidden",
+    "B : d_xy_f_f 2.3495 0.4052 # hidden",
+    "l : l_join_d_d A B",
+    "P : d_xy_f_f 0.1539 1.701",
+    "m : l_par_d_l P l # sun"
+  ],
+  "notes": [
+    "若 \\(l\\) 为无穷远直线，方向部分为零，<code>parallel_through</code> 返回零直线；P 恰在方向无穷远点时构造点重合，也返回零直线。",
+    "调用形式为“点、直线”；等价变体 <code>l_par_l_d</code> 为“直线、点”。"
+  ],
+  "related": [
+    "l_perp_d_l",
+    "d_inf_l"
+  ],
+  "variants": [
+    "l_par_l_d"
+  ]
+}

@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·主轴, 复生量
 summary: 中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods, conic-sections
+related: cross-line, construction-methods, conic-sections, l_conjdiam_c_l, circular-points
 ---
 <p><strong>圆锥曲线主轴对</strong>（<code>x_axes_c</code>）：中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。</p>
 
@@ -84,6 +84,10 @@ X : x_axes_c C # sun
     let l1 = qn.polar(&amp;d2);
     let l2 = qn.polar(&amp;d1);
     XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

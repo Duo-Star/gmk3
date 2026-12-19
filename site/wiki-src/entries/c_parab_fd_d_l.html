@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 抛物线·焦点+准线
 summary: 焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_conic_fde_d_l_f, c_parab_tangent_d_d_d
 ---
 <p><strong>抛物线·焦点+准线</strong>（<code>c_parab_fd_d_l</code>）：焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。</p>
 
@@ -56,6 +56,22 @@ C : c_parab_fd_d_l F l # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L507" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:507</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_parabola_focus_directrix(focus: Dot, directrix: Line) -&gt; Conic {
     Conic::conic_from_focus_directrix_ecc(focus, directrix, Complex::ONE)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L481" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:481</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -&gt; Conic {
+    let fn_ = focus.normalize().unwrap_or(focus);
+    let ln = directrix.normalize().unwrap_or(directrix);
+    let ab2 = ln.x() * ln.x() + ln.y() * ln.y();
+    let zf2 = fn_.z() * fn_.z();
+    let q_pt = fn_.as_conic();
+    let q_ln = ln.as_conic();
+    let out = Conic {
+        q: q_pt
+            .q
+            .mul_complex(ab2)
+            .sub(&amp;q_ln.q.mul_complex(ecc * ecc * zf2)),
+    };
+    out.normalize().unwrap_or(out)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

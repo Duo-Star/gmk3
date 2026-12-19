@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 圆锥曲线·四切线+切点
 summary: 与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_conic_4pt_tangent_d_d_d_d_d
 ---
 <p><strong>圆锥曲线·四切线+切点</strong>（<code>c_conic_4l_contact_l_l_l_l_d</code>）：与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。</p>
 
@@ -91,6 +91,30 @@ C : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 T # sun
         dot_to_line_coords(&amp;contact),
     );
     let out = Conic { q: dual.q.adjugate() };
+    out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L303" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:303</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -&gt; Conic {
+    let a = a.normalize().unwrap_or(a);
+    let b = b.normalize().unwrap_or(b);
+    let c = c.normalize().unwrap_or(c);
+    let d = d.normalize().unwrap_or(d);
+    let t = tangent.normalize().unwrap_or(tangent);
+
+    let l_ab = a.join(b);
+    let l_ac = a.join(c);
+    let l_bc = b.join(c);
+    let outer = |u: Line, v: Line| {
+        Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
+    };
+    let q1 = outer(t, l_bc).add(&amp;outer(l_bc, t));
+    let q2 = outer(l_ab, l_ac).add(&amp;outer(l_ac, l_ab));
+
+    let s1 = l_ab.evaluate(&amp;d) * l_ac.evaluate(&amp;d);
+    let s2 = t.evaluate(&amp;d) * l_bc.evaluate(&amp;d);
+
+    let q = q1.mul_complex(s1).sub(&amp;q2.mul_complex(s2));
+    let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
 

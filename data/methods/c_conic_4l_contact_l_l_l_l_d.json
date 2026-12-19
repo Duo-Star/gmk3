@@ -1,0 +1,31 @@
+{
+  "name": "c_conic_4l_contact_l_l_l_l_d",
+  "title": "圆锥曲线·四切线+切点",
+  "summary": "与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。",
+  "math": "<p>这是“四点+切线”的射影对偶：把四条切线 \\(\\mathbf l_i\\) 视为对偶平面上的四个点，把切点 \\(T\\in l_1\\) 视为对偶直线 \\(T^*\\)，先求对偶圆锥曲线</p>\n\\[\nQ^*=\\operatorname{conic}_{4pt+tangent}(\\mathbf l_1,\\mathbf l_2,\\mathbf l_3,\\mathbf l_4, T^*),\n\\]\n<p>再取伴随矩阵 \\(Q=\\operatorname{adj}(Q^*)\\) 回到原平面。</p>",
+  "demo": [
+    "A1 : d_xy_f_f 2.6562 -1.3854 # hidden",
+    "A2 : d_xy_f_f 1.4085 2.415 # hidden",
+    "l1 : l_join_d_d A1 A2",
+    "B1 : d_xy_f_f -1.1442 -2.6331 # hidden",
+    "B2 : d_xy_f_f -2.3919 1.1673 # hidden",
+    "l2 : l_join_d_d B1 B2",
+    "C1 : d_xy_f_f -2.2359 0.6923 # hidden",
+    "C2 : d_xy_f_f 1.5645 1.9399 # hidden",
+    "l3 : l_join_d_d C1 C2",
+    "D1 : d_xy_f_f -1.3002 -2.1581 # hidden",
+    "D2 : d_xy_f_f 2.5003 -0.9104 # hidden",
+    "l4 : l_join_d_d D1 D2",
+    "T : d_xy_f_f 2.0324 0.5148",
+    "C : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 T # sun"
+  ],
+  "notes": [
+    "接口不检查 T 是否落在 l1 上；违背前提时仍按对偶公式给出某个代数圆锥曲线。",
+    "四条切线中三条共点或重复时结果退化为退化曲线或零对象。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic_4pt_tangent_d_d_d_d_d"
+  ],
+  "variants": []
+}

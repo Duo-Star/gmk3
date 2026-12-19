@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 极线
 summary: 点关于圆锥曲线的极线 l = Q p。
 updated: 2026-12-19
 order: 2100
-related: construction-methods, conic-sections
+related: construction-methods, d_polar_l_c, conic-sections, x_tangent_d_c
 ---
 <p><strong>点的极线</strong>（<code>l_polar_d_c</code>）：点关于圆锥曲线的极线 l = Q p。</p>
 
@@ -58,6 +58,10 @@ l : l_polar_d_c P C # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
 <pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
     Line::from_cov3c(self.q.mul_vec(p.p).transpose())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L61" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:61</code></a></p>
+<pre><code class="language-rust">pub const fn from_cov3c(p: Cov3C) -&gt; Line {
+    Line { p }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

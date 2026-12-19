@@ -158,6 +158,16 @@ P : d_dissocExcl_dd_d DD R # sun</template>
         self.p()
     }
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L251" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:251</code></a></p>
+<pre><code class="language-rust">pub fn distance_f64(&amp;self, other: &amp;Dot) -&gt; f64 {
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    let dx = p[0] * z2 - q[0] * z1;
+    let dy = p[1] * z2 - q[1] * z1;
+    let dz = z1 * z2;
+    let d2 = dx.norm_sqr() + dy.norm_sqr();
+    d2.sqrt() / dz.abs()
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -176,6 +186,8 @@ P : d_dissocExcl_dd_d DD R # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
+        <a class="wiki-related-card" href="../d_d_dissoc_dd/"><strong>骈点解构 · d_d_dissoc_dd</strong><span>把骈点按存储顺序拆成两个单点。</span></a>
+        <a class="wiki-related-card" href="../dd_ins_c_l/"><strong>曲线与直线交骈点 · dd_ins_c_l</strong><span>直线与圆锥曲线的两个交点整体，实数、复共轭、相切重根统一返回骈点。</span></a>
       </div>
     </section>
   </main>

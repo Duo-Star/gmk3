@@ -239,3 +239,21 @@
   `VERCEL_GMK_SITE_PROJECT_ID`）隔离部署。
 - **代价**：发布工作流多一个并行 job；站点构建（Python 生成/校验维基）纳入 CI；
   路径文档、部署根目录与忽略规则需要同步；旧独立仓库若保留需明确归档或停止推送。
+
+## D27. CLI 与官网方法维基共享单一生效目录；Rust 源码片段机械生成
+
+- **决策**：新增桌面 `gmk3` CLI bin（`check` / `solve` / `render` / `search`），不初始化 GUI；
+  PNG 渲染把原 `gmk3_app/export.rs` 的无头 wgpu + 无头 egui 标签后端下沉到
+  `src/export/png.rs`，GUI 总览与 CLI 共用同一实现。方法内容迁到中立
+  `data/methods/*.json`，Rust `METHODS` 注册表作为可执行签名/实现事实源；
+  `tools/method_export.rs`（dev-tools feature，`syn` AST）机械提取 `method.rs`
+  的 eval 与 `pakoo_forest/geo` 的公开核心函数片段，`tools/gen_method_catalog.py`
+  合并校验生成 `data/methods.catalog.json` 与 CLI 编译期静态数据；官网 wiki
+  生成器与 CLI `search` 都消费同一目录。
+- **理由**：CLI 与官网共享一套方法数据，消除 `wiki_methods` Python 数据与
+  `meta.json`/变体映射的手工双源漂移；源码片段随 `method.rs`/几何内核自动更新；
+  CLI 手写 JSON writer/参数解析，避免引入运行时 `serde_json`/`clap`；
+  `--json` 失败也向 stdout 输出 `gmk3.error.v1`，便于 AI/CI 管道消费。
+- **代价**：生成器/CI 增加 `--check` 漂移校验与 `syn` 仅开发依赖；`data/methods`
+  有 131 个文件需维护；`render` 首版仅 PNG 且依赖 wgpu 适配器/字体环境；
+  GUI/CLI 共享 PNG 后端需保持交互热路径不新增每帧开销。

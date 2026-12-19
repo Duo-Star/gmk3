@@ -7,7 +7,7 @@ tags: 构造方法, 骈点, 骈点·叉线极点, 复生量
 summary: 叉线两条成员直线分别关于圆锥曲线取极点，组成骈点。
 updated: 2026-12-19
 order: 2300
-related: du-dot, construction-methods, cross-line, conic-sections
+related: du-dot, construction-methods, cross-line, x_polar_c_dd, conic-sections
 ---
 <p><strong>叉线极点骈点</strong>（<code>dd_polar_x_c</code>）：叉线两条成员直线分别关于圆锥曲线取极点，组成骈点。</p>
 
@@ -66,6 +66,10 @@ DD : dd_polar_x_c X C # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L73" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:73</code></a></p>
 <pre><code class="language-rust">pub fn polar_points(&amp;self, c: Conic) -&gt; Ddot {
     Ddot::new(c.pole(&amp;self.lm), c.pole(&amp;self.ln))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L216" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:216</code></a></p>
+<pre><code class="language-rust">pub fn pole(&amp;self, l: &amp;Line) -&gt; Dot {
+    Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

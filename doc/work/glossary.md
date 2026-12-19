@@ -119,7 +119,7 @@
 | 应用入口 / 面板 / 快捷键 | `src/gmk3_app/app/`（`mod.rs` + `gui/` + `shortcuts.rs`） |
 | 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
 | 操作栏 / 布局 / 待定条 | `src/gmk3_app/actions/` |
-| 图片导出 / 总览预览 | `doc/work/export.md`、`src/export/`、`src/gmk3_app/export.rs` |
+| 图片导出 / 总览预览 / CLI render | `doc/work/export.md`、`src/export/`（`mod.rs` / `png.rs` / `labels.rs`）、`src/bin/gmk3/render.rs` |
 | 组件 / 菜单 | `src/gmk3_app/components/` |
 | DSL 解析 / 诊断 | `src/monkey/gmk.rs` |
 | 方法注册表 | `src/monkey/method.rs` |
@@ -131,7 +131,9 @@
 | 示例内嵌 | `build.rs`、`examples/` |
 | Android 壳 | `src/android.rs`、`android/` |
 | 注释设计 | `doc/comments.md`、`src/monkey/gmk.rs`、`src/monkey/mod.rs` |
-| 官网 / 中文维基 / 嵌入示例 | `site/`、`site/doc/`、`site/scripts/wiki_methods/` |
+| 桌面 CLI / 方法搜索 | `src/bin/gmk3/`、`tests/cli.rs`、`doc/work/cli.md` |
+| 方法共享数据 / 目录生成 | `data/methods/`、`data/methods.catalog.json`、`tools/` |
+| 官网 / 中文维基 / 嵌入示例 | `site/`、`site/doc/`、`site/wiki-src/` |
 | 设计决策 | `doc/decisions.md` |
 
 ## 8. 设备 / 布局术语

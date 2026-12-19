@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·两线, 复生量
 summary: 把两条直线组成无序叉线整体。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods
+related: cross-line, construction-methods, x_d4_d_d_d_d, l_l_dissoc_x
 ---
 <p><strong>叉线·两线</strong>（<code>x_pair_l_l</code>）：把两条直线组成无序叉线整体。</p>
 
@@ -52,11 +52,6 @@ X : x_pair_l_l l m # sun
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1))))</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L18" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:18</code></a></p>
-<pre><code class="language-rust">pub const fn new(lm_: Line, ln_: Line) -&gt; XLine {
-    XLine { lm: lm_, ln: ln_ }
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

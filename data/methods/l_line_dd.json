@@ -1,0 +1,20 @@
+{
+  "name": "l_line_dd",
+  "title": "骈点连线",
+  "summary": "骈点两个分点的连线，是无序点对的载线。",
+  "math": "<p>对骈点 \\(D=\\{P,Q\\}\\)，其自连线为</p>\n\\[\nl_D=P\\times Q.\n\\]\n<p>骈点无序，交换 \\(P,Q\\) 只改变叉积符号，不改变射影直线。若两分点重合，连线为零直线。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.4135 0.2214",
+    "B : d_xy_f_f 1.7399 -0.0146",
+    "DD : dd_pair_d_d A B # hidden",
+    "l : l_line_dd DD # sun"
+  ],
+  "notes": [
+    "两分点重合或为零对象时输出零直线。"
+  ],
+  "related": [
+    "du-dot",
+    "dd_pair_d_d"
+  ],
+  "variants": []
+}

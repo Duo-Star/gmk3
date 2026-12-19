@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 共轭直径
 summary: 方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。
 updated: 2026-12-19
 order: 2100
-related: construction-methods, conic-sections
+related: construction-methods, conic-sections, l_polar_d_c
 ---
 <p><strong>共轭直径</strong>（<code>l_conjdiam_c_l</code>）：方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。</p>
 
@@ -64,6 +64,14 @@ m : l_conjdiam_c_l C l # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L663" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:663</code></a></p>
 <pre><code class="language-rust">pub fn conic_conjugate_diameter(&amp;self, l: &amp;Line) -&gt; Line {
     self.polar(&amp;l.inf_point())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L217" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:217</code></a></p>
+<pre><code class="language-rust">pub fn inf_point(&amp;self) -&gt; Dot {
+    Dot::new(self.y(), -self.x(), Complex::ZERO)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 圆·圆心+半径
 summary: 以圆心与实半径 r 构造圆（半径平方参与方程）。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_circle_cp_d_d, c_asconic_d
 ---
 <p><strong>圆·圆心+半径</strong>（<code>c_circle_cr_d_f</code>）：以圆心与实半径 r 构造圆（半径平方参与方程）。</p>
 
@@ -55,6 +55,20 @@ C : c_circle_cr_d_f O 1.5 # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L121" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:121</code></a></p>
 <pre><code class="language-rust">pub fn circle_from_center_r_f64(center: Dot, r: f64) -&gt; Conic {
     Conic::circle_from_center_r_complex(center, Complex::from_f64(r))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L104" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:104</code></a></p>
+<pre><code class="language-rust">pub fn circle_from_center_r_complex(center: Dot, r: Complex) -&gt; Conic {
+    let (x0, y0, z0) = (center.x(), center.y(), center.z());
+    let z02 = z0 * z0;
+    let r2 = r * r;
+    Conic::new(
+        z02,
+        Complex::ZERO,
+        z02,
+        -x0 * z0,
+        -y0 * z0,
+        x0 * x0 + y0 * y0 - r2 * z02,
+    )
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

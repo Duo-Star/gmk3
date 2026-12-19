@@ -148,6 +148,24 @@ view mode=projective center=1.1497,0.3593 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">pub fn circumcircle(&amp;self) -&gt; Conic {
     Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L155" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:155</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_5_dots(p0: Dot, p1: Dot, p2: Dot, p3: Dot, p4: Dot) -&gt; Conic {
+    let n0 = p0.normalize().unwrap_or(p0);
+    let n1 = p1.normalize().unwrap_or(p1);
+    let n2 = p2.normalize().unwrap_or(p2);
+    let n3 = p3.normalize().unwrap_or(p3);
+    let n4 = p4.normalize().unwrap_or(p4);
+
+    let q1 = XLine::new(n0.join(n1), n2.join(n3)).as_conic();
+    let q2 = XLine::new(n0.join(n2), n1.join(n3)).as_conic();
+
+    let e1 = q1.evaluate(&amp;n4);
+    let e2 = q2.evaluate(&amp;n4);
+    let out = Conic {
+        q: q1.q.mul_complex(e2).sub(&amp;q2.q.mul_complex(e1)),
+    };
+    out.normalize().unwrap_or(out)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -166,6 +184,9 @@ view mode=projective center=1.1497,0.3593 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../tri-dot/"><strong>汆点</strong><span>汆点是三个射影点的无序整体，即三角形的直接抽象，承载四心、内外切圆、旁心、九点圆与欧拉线等经典构造。</span></a>
+        <a class="wiki-related-card" href="../circular-points/"><strong>虚圆点</strong><span>虚圆点是无穷远直线上的两个复点 I 与 J，所有圆都经过它们，是复射影几何中统一处理圆与圆锥曲线的关键对象。</span></a>
+        <a class="wiki-related-card" href="../c_circle_3d_d_d_d/"><strong>三点定圆 · c_circle_3d_d_d_d</strong><span>过三个非共线点的圆，齐次 4×4 行列式闭式解。</span></a>
+        <a class="wiki-related-card" href="../d_circumcenter_td/"><strong>汆点外心 · d_circumcenter_td</strong><span>两条边中垂线的交点（欧氏外接圆圆心）。</span></a>
       </div>
     </section>
   </main>

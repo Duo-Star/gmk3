@@ -1,0 +1,29 @@
+{
+  "name": "td_intouch_td",
+  "title": "汆点内切点汆点",
+  "summary": "内心到三边的垂足，也就是内切圆与三边的三个切点。",
+  "math": "<p>先求内心 \\(I\\)，再作 \\(I\\) 到三边的垂足：</p>\n\\[\nT_{\\text{intouch}}=\\operatorname{pedal}_T(I).\n\\]\n<p>内心到三边距离相等，因此三个垂足就是内切圆的三个切点（内切点三角形）。对实三角形这是唯一内切圆对应的一组；复三角形沿用同一主值分支。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "T : td_d_d_d A B C1 # hidden",
+    "CI : c_incircle_td T",
+    "IT : td_intouch_td T # sun"
+  ],
+  "notes": [
+    "复三角形分支改变时，内切点集合可能对应内切或旁切圆之一。"
+  ],
+  "related": [
+    "tri-dot",
+    "c_incircle_td",
+    "td_orthic_td",
+    "d_gergonne_td"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    1.9
+  ]
+}

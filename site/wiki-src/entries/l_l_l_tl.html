@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 汆线·三边
 summary: 按存储顺序拆出汆线的三条直线。
 updated: 2026-12-19
 order: 2100
-related: construction-methods, tri-line
+related: construction-methods, tri-line, tl_l_l_l, td_vertices_tl
 ---
 <p><strong>汆线三边解构</strong>（<code>l_l_l_tl</code>）：按存储顺序拆出汆线的三条直线。</p>
 
@@ -58,11 +58,6 @@ view mode=projective center=0.4666,0.6962 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">|args| {
     let [l, m, n] = tline(args, 0).lines();
     vec![GeoObject::Line(l), GeoObject::Line(m), GeoObject::Line(n)]
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_line/t_line.rs#L54" rel="noopener"><code>src/pakoo_forest/geo/t_line/t_line.rs:54</code></a></p>
-<pre><code class="language-rust">pub const fn lines(&amp;self) -&gt; [Line; 3] {
-    [self.l, self.m, self.n]
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

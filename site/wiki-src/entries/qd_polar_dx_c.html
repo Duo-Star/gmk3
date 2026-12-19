@@ -7,7 +7,7 @@ tags: 构造方法, 合点, 合点·骈叉线极点, 复生量
 summary: 骈叉线两条叉线的各两条直线分别取极点，按叉线分组得到合点。
 updated: 2026-12-19
 order: 2400
-related: qu-dot, construction-methods, du-cross-line, conic-sections
+related: qu-dot, construction-methods, du-cross-line, conic-sections, dx_polar_c_qd
 ---
 <p><strong>骈叉线的极点合点</strong>（<code>qd_polar_dx_c</code>）：骈叉线两条叉线的各两条直线分别取极点，按叉线分组得到合点。</p>
 
@@ -82,18 +82,6 @@ Q : qd_polar_dx_c DX C # sun
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_x_line.rs#L23" rel="noopener"><code>src/pakoo_forest/geo/d_x_line.rs:23</code></a></p>
-<pre><code class="language-rust">pub const fn xlm(&amp;self) -&gt; XLine {
-    self.xlm
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_x_line.rs#L28" rel="noopener"><code>src/pakoo_forest/geo/d_x_line.rs:28</code></a></p>
-<pre><code class="language-rust">pub const fn xln(&amp;self) -&gt; XLine {
-    self.xln
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L73" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:73</code></a></p>
-<pre><code class="language-rust">pub fn polar_points(&amp;self, c: Conic) -&gt; Ddot {
-    Ddot::new(c.pole(&amp;self.lm), c.pole(&amp;self.ln))
-}</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
 <pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {
     Qdot {
@@ -102,6 +90,14 @@ Q : qd_polar_dx_c DX C # sun
         m: ddot_2.p(),
         n: ddot_2.q(),
     }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L73" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:73</code></a></p>
+<pre><code class="language-rust">pub fn polar_points(&amp;self, c: Conic) -&gt; Ddot {
+    Ddot::new(c.pole(&amp;self.lm), c.pole(&amp;self.ln))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L216" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:216</code></a></p>
+<pre><code class="language-rust">pub fn pole(&amp;self, l: &amp;Line) -&gt; Dot {
+    Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

@@ -145,6 +145,62 @@ RF : dd_pair1_qd Q # sun</template>
     let (d1, d2) = self.conic_foci_pair();
     Qdot::from_ddot2(d1, d2)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L745" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:745</code></a></p>
+<pre><code class="language-rust">pub fn conic_foci_pair(&amp;self) -&gt; (Ddot, Ddot) {
+    let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));
+    let q_dual = match (Conic {
+        q: self.q.adjugate(),
+    })
+    .normalize()
+    {
+        Some(n) =&gt; n.q,
+        None =&gt; return (zero, zero),
+    };
+
+    let m = &amp;q_dual.m;
+    let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]);
+    let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]);
+
+    let c2 = u22;
+    let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12);
+    let c0 = q_dual.det();
+
+    let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0);
+    let m1 = Conic {
+        q: q_dual.mul_complex(ld1).sub(&amp;C_INF_DUAL.mul_complex(ln1)),
+    };
+    let m2 = Conic {
+        q: q_dual.mul_complex(ld2).sub(&amp;C_INF_DUAL.mul_complex(ln2)),
+    };
+
+    let split_to_ddot = |mc: Conic| -&gt; Ddot {
+        match mc.decompose_lines(1e-12) {
+            Some((la, lb)) =&gt; Ddot::new(line_to_dot_coords(&amp;la), line_to_dot_coords(&amp;lb)),
+            None =&gt; zero,
+        }
+    };
+
+    let d1 = split_to_ddot(m1);
+    let d2 = split_to_ddot(m2);
+
+    let is_ddot_real = |d: &amp;Ddot| -&gt; bool {
+        d.p().try_to_3f64(1e-9).is_some() &amp;&amp; d.q().try_to_3f64(1e-9).is_some()
+    };
+    if !is_ddot_real(&amp;d1) &amp;&amp; is_ddot_real(&amp;d2) {
+        (d2, d1)
+    } else {
+        (d1, d2)
+    }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
+<pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {
+    Qdot {
+        p: ddot_1.p(),
+        q: ddot_1.q(),
+        m: ddot_2.p(),
+        n: ddot_2.q(),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -162,6 +218,8 @@ RF : dd_pair1_qd Q # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../dd_rfoci_c/"><strong>圆锥曲线实焦点对 · dd_rfoci_c</strong><span>由对偶焦点铅笔得到的主（实）焦点对；抛物线返回有限焦点与轴无穷远点。</span></a>
+        <a class="wiki-related-card" href="../dx_directrix_c/"><strong>骈叉线·全部准线 · dx_directrix_c</strong><span>实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
       </div>
     </section>

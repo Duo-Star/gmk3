@@ -1,0 +1,35 @@
+{
+  "name": "dx_pair_x_x",
+  "title": "骈叉线·两叉线",
+  "summary": "把两条叉线组成无序骈叉线整体（共四条成员直线）。",
+  "math": "<p>骈叉线 \\(DX=\\{X_1,X_2\\}\\) 是一对叉线；几何上等价于“两条叉线的无序二元组”，绘制时展开为四条直线。它是合点的射影对偶：合点是两个骈点的无序对，骈叉线是两叉线的无序对。</p>",
+  "demo": [
+    "A1 : d_xy_f_f -0.2317 -2.3529 # hidden",
+    "A2 : d_xy_f_f -2.0936 1.1874 # hidden",
+    "l1 : l_join_d_d A1 A2 # hidden",
+    "B1 : d_xy_f_f 2.4235 -0.9565 # hidden",
+    "B2 : d_xy_f_f 0.5616 2.5837 # hidden",
+    "l2 : l_join_d_d B1 B2 # hidden",
+    "S1 : x_pair_l_l l1 l2 # hidden",
+    "C1 : d_xy_f_f -1.1397 -1.7006 # hidden",
+    "C2 : d_xy_f_f 2.4005 0.1613 # hidden",
+    "m1 : l_join_d_d C1 C2 # hidden",
+    "D1 : d_xy_f_f -2.0707 0.0696 # hidden",
+    "D2 : d_xy_f_f 1.4696 1.9314 # hidden",
+    "m2 : l_join_d_d D1 D2 # hidden",
+    "S2 : x_pair_l_l m1 m2 # hidden",
+    "DX : dx_pair_x_x S1 S2 # sun"
+  ],
+  "notes": [
+    "两成员叉线可共享直线或相同；整体仍保存两个叉线槽位，几何无序。",
+    "同义名 <code>dx_x2_x_x</code> 与 <code>dx_pair_x_x</code> 实现相同。"
+  ],
+  "related": [
+    "du-cross-line",
+    "cross-line",
+    "dx_join_dd_dd"
+  ],
+  "variants": [
+    "dx_x2_x_x"
+  ]
+}

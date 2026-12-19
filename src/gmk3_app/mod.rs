@@ -1,6 +1,3 @@
-// 对几何对象生成预览示意小图
-pub mod telescope_icon;
-
 // telescope 控件：对象名牌（图标 + 名字 + 类型简写）
 pub mod telescope;
 

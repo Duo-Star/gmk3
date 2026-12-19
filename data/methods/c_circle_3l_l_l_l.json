@@ -1,0 +1,34 @@
+{
+  "name": "c_circle_3l_l_l_l",
+  "title": "三线内切圆",
+  "summary": "由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。",
+  "math": "<p>三线两两相交得到三个顶点 \\(V_1=l_2\\cap l_3,\\ V_2=l_3\\cap l_1,\\ V_3=l_1\\cap l_2\\)，组成汆点三角形 \\(T\\)。内核调用 <code>Tdot::incircle</code>：</p>\n\\[\nI=\\frac{aV_1+bV_2+cV_3}{a+b+c},\\qquad C=\\text{circle}(I,\\ \\operatorname{foot}(I, l_2l_3)).\n\\]\n<p>对实数非退化三角形，这给出唯一的内切圆；复三角形沿用同一主值长度分支。三线共点、两线平行等退化情形自然传播为零/退化对象。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.7522 -0.7857 # hidden",
+    "B : d_xy_f_f 2.02 0.545 # hidden",
+    "l1 : l_join_d_d A B",
+    "C1 : d_xy_f_f 0.7992 -2.0064 # hidden",
+    "D1 : d_xy_f_f -0.5315 1.7657 # hidden",
+    "l2 : l_join_d_d C1 D1",
+    "E1 : d_xy_f_f 2.02 0.545 # hidden",
+    "F1 : d_xy_f_f -0.5315 1.7657 # hidden",
+    "l3 : l_join_d_d E1 F1",
+    "C : c_circle_3l_l_l_l l1 l2 l3 # sun"
+  ],
+  "notes": [
+    "三条直线一般定义四个相切圆（内心 + 三个旁心）；在实数三角形中本方法固定选内部内心分支。",
+    "直线顺序改变几何内切圆不变（实三角形边长取正）；复三角形依赖平方根主值分支。",
+    "三线共点或两线平行时顶点出现重复/无穷远，圆可能退化或为零对象。"
+  ],
+  "related": [
+    "tri-dot",
+    "c_incircle_td",
+    "d_incenter_td"
+  ],
+  "variants": [],
+  "view": [
+    0.5611,
+    0.7726,
+    1.7
+  ]
+}

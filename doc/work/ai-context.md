@@ -77,13 +77,14 @@
 | 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs`、`canvas/theme.rs` |
-| 改图片导出/总览预览/导出 DSL | `doc/work/export.md`、`src/export/mod.rs`、`src/canvas/export.rs`、`src/gmk3_app/export.rs`、`src/gmk3_app/app/export_state.rs`、`src/gmk3_app/app/gui/overview.rs` |
+| 改图片导出/总览预览/导出 DSL | `doc/work/export.md`、`src/export/mod.rs`、`src/export/png.rs`、`src/export/labels.rs`、`src/canvas/export.rs`、`src/gmk3_app/app/export_state.rs`、`src/gmk3_app/app/gui/overview.rs` |
+| 改 CLI / 方法搜索 / 方法目录 | `doc/work/cli.md`、`src/bin/gmk3/`、`data/methods/`、`tools/` |
 | 改组件/菜单 | `gmk3_app/components/` |
 | 改快捷键/面板/对话框 | `src/gmk3_app/app/shortcuts.rs`、`src/gmk3_app/app/gui/` |
 | 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
 | 加文案 | `src/i18n.rs` |
 | 改 Android | `src/android.rs`、`android/` |
-| 改官网/维基/嵌入 demo | `site/`（`site/scripts/wiki_methods/` 方法数据、`site/wiki-src/entries/` 条目、`site/doc/` 维护文档） |
+| 改官网/维基/嵌入 demo | `site/`（`wiki-src/entries/` 手写概念条目、`scripts/`、`site/doc/`）；方法内容改根目录 `data/methods/` 后运行 `tools/gen_method_catalog.py` |
 
 ## 命令
 
@@ -92,6 +93,9 @@ cargo run
 cargo test
 cargo build --release
 cargo check --target wasm32-unknown-unknown
+# CLI / 方法目录
+cargo test --bin gmk3 && cargo test --test cli
+python3 tools/gen_method_catalog.py --check
 # 官网/维基
 cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
 cd site && npx serve .
@@ -124,7 +128,9 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   `gui/`：面板与弹窗；`session.rs` / `history.rs`：无 egui 的会话与历史；
   `shortcuts.rs`：快捷键；`export_state.rs`：总览预览缓存/异步导出。
 - `src/export/mod.rs`：纯导出帧入口 `export_geometry_view` /
-  `export_geometry_active_view`；`src/gmk3_app/export.rs`：离屏 wgpu + 无头 egui
+  `export_geometry_active_view`；`src/export/png.rs`：共享离屏 wgpu + 无头 egui
+  （`gmk3_app/export.rs` 仅 re-export）；`src/bin/gmk3/`：CLI check/solve/render/search；
+  `data/methods/` + `tools/`：共享方法目录与机械源码片段生成
   标签 + 读回；`src/gmk3_app/app/gui/overview.rs`：4:3 预览矩阵。
 - `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`。
 - `src/gmk3_app/actions/mod.rs`：`ActionManager::arm` / `pick_object` /
@@ -142,10 +148,10 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 3. 直线/曲线名字标签绘制。
 4. 文档面板：`.gmk` 内嵌 Markdown 区域。
 5. 可选：undo/redo、ghost 预览、更完整的 wasm CJK 字体。
-6. Headless CLI：设计讨论见 `cli.md`（讨论稿，未实施）。
+6. CLI 后续可选：`VectorScene` SVG/TikZ、批量渲染、`solve --normalize`（当前 CLI 已实现，见 `cli.md`）。
 
 ## 阅读顺序
 
 `doc/README.md` → `doc/architecture.md` → `doc/geometry.md` →
 `doc/ui-ux.md` → `doc/comments.md` → `doc/action-bar.md` →
-`doc/workflow.md` → `doc/decisions.md`；CLI 设计见 `cli.md`。
+`doc/workflow.md` → `doc/decisions.md`；CLI 与方法目录见 `cli.md`。

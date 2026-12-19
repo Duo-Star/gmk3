@@ -1,0 +1,22 @@
+{
+  "name": "l_symm_l_d",
+  "title": "直线关于点对称",
+  "summary": "直线在中心对称下的像：用伴随矩阵变换协变直线坐标。",
+  "math": "<p>中心对称矩阵 \\(H_C\\) 把点变为 \\(\\mathbf p'=H_C\\mathbf p\\)。直线是协变向量，按逆置变换</p>\n\\[\n\\mathbf l' = H_C^{-\\mathsf T}\\mathbf l \\propto \\operatorname{adj}(H_C)^{\\mathsf T}\\mathbf l .\n\\]\n<p>用伴随矩阵替代真逆，使中心在无穷远或退化时自动传播为零/退化直线。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.2347 -1.5389 # hidden",
+    "B : d_xy_f_f 1.1076 0.8619 # hidden",
+    "l : l_join_d_d A B",
+    "O : d_xy_f_f 0.3268 0.0616",
+    "m : l_symm_l_d l O # sun"
+  ],
+  "notes": [
+    "中心在无穷远时伴随矩阵退化，结果可能为零直线。"
+  ],
+  "related": [
+    "l_symm_l_l",
+    "d_symm_d_d",
+    "c_symm_c_d"
+  ],
+  "variants": []
+}

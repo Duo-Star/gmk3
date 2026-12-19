@@ -150,6 +150,11 @@ m : l_perp_d_l P l # sun</template>
 <pre><code class="language-rust">pub fn perpendicular_through(&amp;self, p: &amp;Dot) -&gt; Line {
     p.join(Dot::new(self.x(), self.y(), Complex::ZERO))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -166,6 +171,8 @@ m : l_perp_d_l P l # sun</template>
       <h2 id="related">相关条目</h2>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../l_par_d_l/"><strong>过点平行线 · l_par_d_l</strong><span>过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。</span></a>
+        <a class="wiki-related-card" href="../circular-points/"><strong>虚圆点</strong><span>虚圆点是无穷远直线上的两个复点 I 与 J，所有圆都经过它们，是复射影几何中统一处理圆与圆锥曲线的关键对象。</span></a>
       </div>
     </section>
   </main>

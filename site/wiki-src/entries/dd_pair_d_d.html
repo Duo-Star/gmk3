@@ -7,7 +7,7 @@ tags: 构造方法, 骈点, 骈点·点+点, 复生量
 summary: 把两个点组成一个无序骈点整体。
 updated: 2026-12-19
 order: 2300
-related: du-dot, construction-methods
+related: du-dot, construction-methods, l_line_dd, d_center_dd
 ---
 <p><strong>骈点·两点</strong>（<code>dd_pair_d_d</code>）：把两个点组成一个无序骈点整体。</p>
 
@@ -40,11 +40,6 @@ DD : dd_pair_d_d A B # sun
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Ddot(Ddot::new(dot(args, 0), dot(args, 1))))</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L27" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:27</code></a></p>
-<pre><code class="language-rust">pub const fn new(p_: Dot, q_: Dot) -&gt; Ddot {
-    Ddot { p: p_, q: q_ }
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

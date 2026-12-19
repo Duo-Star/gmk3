@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·骈点垂线, 复生量
 summary: 骈点两个分点分别作给定直线的垂线，组成叉线。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods, du-dot
+related: cross-line, construction-methods, du-dot, x_par_dd_l
 ---
 <p><strong>过骈点两分点的垂线对</strong>（<code>x_perp_dd_l</code>）：骈点两个分点分别作给定直线的垂线，组成叉线。</p>
 
@@ -63,6 +63,10 @@ X : x_perp_dd_l DD l # sun
         l.perpendicular_through(&amp;self.p),
         l.perpendicular_through(&amp;self.q),
     )
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L239" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:239</code></a></p>
+<pre><code class="language-rust">pub fn perpendicular_through(&amp;self, p: &amp;Dot) -&gt; Line {
+    p.join(Dot::new(self.x(), self.y(), Complex::ZERO))
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

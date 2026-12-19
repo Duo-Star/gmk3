@@ -146,11 +146,6 @@ K1 K2 K3 : c_c_c_tc TC # sun</template>
         GeoObject::Conic(c3),
     ]
 }</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L51" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:51</code></a></p>
-<pre><code class="language-rust">pub const fn circles(&amp;self) -&gt; [Conic; 3] {
-    [self.c1, self.c2, self.c3]
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -169,6 +164,8 @@ K1 K2 K3 : c_c_c_tc TC # sun</template>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../tri-circle/"><strong>汆圆</strong><span>汆圆是三个（广义）圆的复合整体，成员仍用圆锥曲线表示，圆心与半径按需现算，并可整体求根心与拆出三圆。</span></a>
+        <a class="wiki-related-card" href="../tc_c_c_c/"><strong>汆圆·三圆 · tc_c_c_c</strong><span>把三个圆锥曲线（按广义圆使用）组成无序汆圆整体。</span></a>
+        <a class="wiki-related-card" href="../td_centers_tc/"><strong>汆圆三圆心汆点 · td_centers_tc</strong><span>汆圆三个成员圆的圆心组成的汆点。</span></a>
       </div>
     </section>
   </main>

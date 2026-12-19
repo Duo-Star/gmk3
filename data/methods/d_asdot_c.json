@@ -1,0 +1,21 @@
+{
+  "name": "d_asdot_c",
+  "title": "退化曲线奇异点",
+  "summary": "从秩 2 退化圆锥曲线提取唯一奇异点（点圆/两直线交点）。",
+  "math": "<p>若退化圆锥曲线 \\(Q\\) 秩为 2，则其伴随矩阵秩为 1，且可写为</p>\n\\[\n\\operatorname{adj}(Q)\\propto \\mathbf p\\,\\mathbf p^{\\mathsf T},\n\\]\n<p>其中 \\(\\mathbf p\\) 是 \\(Q\\) 的核向量（\\(Q\\mathbf p=0\\)），即点圆的圆心或两条退化直线的交点。实现取伴随矩阵模长最大的列并归一化，得到 \\(\\mathbf p\\)。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.6633 0.9106",
+    "C : c_asconic_d A # hidden",
+    "P : d_asdot_c C # sun"
+  ],
+  "notes": [
+    "数学前提是 \\(Q\\) 为秩 2 退化曲线；接口不校验，对非退化曲线会返回伴随矩阵某列的代数值，并非几何点。",
+    "对秩 1 二重直线，伴随矩阵为零矩阵，输出零点。"
+  ],
+  "related": [
+    "c_asconic_d",
+    "l_asline_c",
+    "x_asxline_c"
+  ],
+  "variants": []
+}

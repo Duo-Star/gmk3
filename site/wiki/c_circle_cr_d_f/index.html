@@ -145,6 +145,20 @@ C : c_circle_cr_d_f O 1.5 # sun</template>
 <pre><code class="language-rust">pub fn circle_from_center_r_f64(center: Dot, r: f64) -&gt; Conic {
     Conic::circle_from_center_r_complex(center, Complex::from_f64(r))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L104" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:104</code></a></p>
+<pre><code class="language-rust">pub fn circle_from_center_r_complex(center: Dot, r: Complex) -&gt; Conic {
+    let (x0, y0, z0) = (center.x(), center.y(), center.z());
+    let z02 = z0 * z0;
+    let r2 = r * r;
+    Conic::new(
+        z02,
+        Complex::ZERO,
+        z02,
+        -x0 * z0,
+        -y0 * z0,
+        x0 * x0 + y0 * y0 - r2 * z02,
+    )
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -162,6 +176,8 @@ C : c_circle_cr_d_f O 1.5 # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_circle_cp_d_d/"><strong>圆·圆心+圆上一点 · c_circle_cp_d_d</strong><span>以给定圆心与圆上一点确定圆，等价于过该点的等距轨迹。</span></a>
+        <a class="wiki-related-card" href="../c_asconic_d/"><strong>点圆 · c_asconic_d</strong><span>以点为圆心的半径 0 退化圆锥曲线（两条迷向直线）。</span></a>
       </div>
     </section>
   </main>

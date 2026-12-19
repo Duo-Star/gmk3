@@ -7,7 +7,7 @@ tags: 构造方法, 汆线, 汆线·三线, 复生量
 summary: 把三条直线组成无序汆线，是三线形的整体表示。
 updated: 2026-12-19
 order: 2500
-related: tri-line, construction-methods
+related: tri-line, construction-methods, td_vertices_tl, l_l_l_tl
 ---
 <p><strong>汆线·三线</strong>（<code>tl_l_l_l</code>）：把三条直线组成无序汆线，是三线形的整体表示。</p>
 
@@ -59,15 +59,6 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
         line(args, 1),
         line(args, 2),
     )))
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_line/t_line.rs#L29" rel="noopener"><code>src/pakoo_forest/geo/t_line/t_line.rs:29</code></a></p>
-<pre><code class="language-rust">pub const fn new(l_: Line, m_: Line, n_: Line) -&gt; TLine {
-    TLine {
-        l: l_,
-        m: m_,
-        n: n_,
-    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

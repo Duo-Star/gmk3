@@ -218,6 +218,18 @@ X : x_tangent_d_c P C # sun</template>
     };
 
 // …（完整实现见上方源码链接）</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L61" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:61</code></a></p>
+<pre><code class="language-rust">pub const fn from_cov3c(p: Cov3C) -&gt; Line {
+    Line { p }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L589" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:589</code></a></p>
+<pre><code class="language-rust">pub fn is_finite(&amp;self) -&gt; bool {
+    self.q.m.iter().flatten().all(|x| x.is_finite())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot_pred.rs#L41" rel="noopener"><code>src/pakoo_forest/geo/dot/dot_pred.rs:41</code></a></p>
+<pre><code class="language-rust">pub fn is_finite(&amp;self) -&gt; bool {
+    self.p.is_finite()
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -236,6 +248,8 @@ X : x_tangent_d_c P C # sun</template>
         <a class="wiki-related-card" href="../cross-line/"><strong>叉线</strong><span>叉线是两条无序射影直线 {l,m} 的整体，与骈点对偶，可表示切线对、渐近线、主轴、极线对等结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
+        <a class="wiki-related-card" href="../l_polar_d_c/"><strong>点的极线 · l_polar_d_c</strong><span>点关于圆锥曲线的极线 l = Q p。</span></a>
+        <a class="wiki-related-card" href="../qd_vertices_c/"><strong>合点·曲线顶点 · qd_vertices_c</strong><span>两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。</span></a>
       </div>
     </section>
   </main>

@@ -3,6 +3,9 @@
 //! 本模块不依赖 egui/wgpu：GUI 与离屏 PNG 后端都消费同一份 `ExportFrame`，
 //! 但交互画布不使用它（零额外每帧开销）。
 
+pub mod labels;
+pub mod png;
+
 pub use crate::canvas::export::{CanvasSpec, ViewExportSettings};
 pub use crate::canvas::theme::ThemeId;
 
@@ -44,18 +47,16 @@ impl RenderedImage {
     pub fn encode_png(&self) -> Result<Vec<u8>, String> {
         let mut out = Vec::new();
         {
-            let mut encoder = png::Encoder::new(&mut out, self.width, self.height);
-            encoder.set_color(png::ColorType::Rgba);
-            encoder.set_depth(png::BitDepth::Eight);
+            let mut encoder = ::png::Encoder::new(&mut out, self.width, self.height);
+            encoder.set_color(::png::ColorType::Rgba);
+            encoder.set_depth(::png::BitDepth::Eight);
             let mut writer = encoder
                 .write_header()
                 .map_err(|e| format!("PNG 写入头失败：{e}"))?;
             writer
                 .write_image_data(&self.rgba)
                 .map_err(|e| format!("PNG 编码失败：{e}"))?;
-            writer
-                .finish()
-                .map_err(|e| format!("PNG 收尾失败：{e}"))?;
+            writer.finish().map_err(|e| format!("PNG 收尾失败：{e}"))?;
         }
         Ok(out)
     }
@@ -88,10 +89,7 @@ pub fn resolve_canvas(
     view_export: ViewExportSettings,
     overrides: ExportOverrides,
 ) -> Result<CanvasSpec, ExportError> {
-    let spec = overrides
-        .canvas
-        .or(view_export.canvas)
-        .unwrap_or_default();
+    let spec = overrides.canvas.or(view_export.canvas).unwrap_or_default();
     spec.validate()
         .map_err(|e| ExportError::InvalidCanvas(e.to_owned()))?;
     Ok(spec)
@@ -99,10 +97,7 @@ pub fn resolve_canvas(
 
 /// 解析有效主题：显式覆写 > 视图 DSL 预设 > 默认 Gruvbox 日间。
 pub fn resolve_theme(view_export: ViewExportSettings, overrides: ExportOverrides) -> ThemeId {
-    overrides
-        .theme
-        .or(view_export.theme)
-        .unwrap_or_default()
+    overrides.theme.or(view_export.theme).unwrap_or_default()
 }
 
 /// 导出指定几何图表的指定视图。
@@ -142,13 +137,7 @@ pub fn export_geometry_view(
     let draw = plotter.prepare_draw_data(viewport_px, spec.pixels_per_point);
     let mut labels = Vec::with_capacity(64);
     plotter.prepare_labels_into(viewport_px, spec.pixels_per_point, &mut labels);
-    monkey.collect_labels(
-        &plotter,
-        viewport_px,
-        dark,
-        &neutral,
-        &mut labels,
-    );
+    monkey.collect_labels(&plotter, viewport_px, dark, &neutral, &mut labels);
 
     Ok(ExportFrame {
         width_px: spec.width_px,
@@ -182,7 +171,7 @@ pub fn export_geometry_active_view(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canvas::export::{ViewExportSettings, DEFAULT_EXPORT_HEIGHT, DEFAULT_EXPORT_WIDTH};
+    use crate::canvas::export::{DEFAULT_EXPORT_HEIGHT, DEFAULT_EXPORT_WIDTH, ViewExportSettings};
     use crate::document::Document;
 
     fn sample_doc() -> Document {
@@ -198,7 +187,10 @@ mod tests {
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("image=640x480@2"), "{dsl}");
         assert!(dsl.contains("export_theme=atom-night"), "{dsl}");
-        assert!(dsl.contains("[views]"), "有导出预设时不能省略视图分区：{dsl}");
+        assert!(
+            dsl.contains("[views]"),
+            "有导出预设时不能省略视图分区：{dsl}"
+        );
         let parsed = Document::from_dsl(&dsl).expect("往返解析");
         assert_eq!(
             parsed.active_views().views[0].export,
@@ -222,7 +214,10 @@ mod tests {
         assert_eq!(frame.logical_size_pt, [320.0, 240.0]);
         assert_eq!(frame.pixels_per_point, 2.0);
         assert_eq!(frame.draw.uniforms.viewport_px, [640.0, 480.0]);
-        assert_eq!(frame.background, ThemeId::AtomNight.canvas_colors().background);
+        assert_eq!(
+            frame.background,
+            ThemeId::AtomNight.canvas_colors().background
+        );
         assert!(frame.dark);
         assert!(!frame.labels.is_empty(), "应包含坐标轴/对象标签");
     }
@@ -241,7 +236,10 @@ mod tests {
         let frame = export_geometry_active_view(&doc, 0, overrides).unwrap();
         assert_eq!(frame.width_px, 800);
         assert_eq!(frame.logical_size_pt, [800.0, 600.0]);
-        assert_eq!(frame.background, ThemeId::AtomDay.canvas_colors().background);
+        assert_eq!(
+            frame.background,
+            ThemeId::AtomDay.canvas_colors().background
+        );
         assert!(!frame.dark);
     }
 
@@ -253,7 +251,10 @@ mod tests {
             (frame.width_px, frame.height_px, frame.pixels_per_point),
             (DEFAULT_EXPORT_WIDTH, DEFAULT_EXPORT_HEIGHT, 1.0)
         );
-        assert_eq!(frame.background, ThemeId::default().canvas_colors().background);
+        assert_eq!(
+            frame.background,
+            ThemeId::default().canvas_colors().background
+        );
     }
 
     #[test]
@@ -275,16 +276,22 @@ mod tests {
         assert_eq!(frame.width_px, 200);
 
         assert_eq!(
-            export_geometry_view(&doc, 0, 9, ExportOverrides::default()).err().unwrap(),
+            export_geometry_view(&doc, 0, 9, ExportOverrides::default())
+                .err()
+                .unwrap(),
             ExportError::ViewOutOfRange
         );
         assert_eq!(
-            export_geometry_active_view(&doc, 9, ExportOverrides::default()).err().unwrap(),
+            export_geometry_active_view(&doc, 9, ExportOverrides::default())
+                .err()
+                .unwrap(),
             ExportError::GeometryOutOfRange
         );
         doc.active_views_mut().active = None;
         assert_eq!(
-            export_geometry_active_view(&doc, 0, ExportOverrides::default()).err().unwrap(),
+            export_geometry_active_view(&doc, 0, ExportOverrides::default())
+                .err()
+                .unwrap(),
             ExportError::NoActiveView
         );
     }

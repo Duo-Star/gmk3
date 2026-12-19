@@ -142,6 +142,23 @@ M : dd_mid_d_dd P DD # sun</template>
 <pre><code class="language-rust">pub fn mid_with(&amp;self, p: &amp;Dot) -&gt; Ddot {
     Ddot::new(p.mid(&amp;self.p), p.mid(&amp;self.q))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L285" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:285</code></a></p>
+<pre><code class="language-rust">pub fn mid(&amp;self, other: &amp;Dot) -&gt; Dot {
+    // 中点不是射影概念，属于仿射概念
+    // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度
+    // 这里使用任意齐次坐标下的代表元无关公式
+    // P = (X_1:Y_1:Z_1), Q = (X_2:Y_2:Z_2), 且 Z_1  Z_2 ！=0 则
+    // M = (X_1 Z_2 + X_2 Z_1 : Y_1 Z_2 + Y_2 Z_1 : 2 Z_1 Z_2),
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    Dot {
+        p: Vec3C::new(
+            z2 * p[0] + z1 * q[0],
+            z2 * p[1] + z1 * q[1],
+            z1 * z2 * Complex::from_f64(2.0),
+        ),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -158,6 +175,8 @@ M : dd_mid_d_dd P DD # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../d_mid_d_d/"><strong>中点 · d_mid_d_d</strong><span>两点的仿射中点，用齐次坐标多项式消去代表元缩放。</span></a>
+        <a class="wiki-related-card" href="../d_center_dd/"><strong>骈点中点 · d_center_dd</strong><span>骈点两个分点的仿射中点，也用于直线∩垂线等构造。</span></a>
       </div>
     </section>
   </main>

@@ -151,6 +151,16 @@ view mode=projective center=0.8096,0.2869 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
         .join(touch[0])
         .meet(self.q.join(touch[1]))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L239" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:239</code></a></p>
+<pre><code class="language-rust">pub fn extouch(&amp;self) -&gt; Tdot {
+    let ex = self.excenters();
+    let [bc, ca, ab] = self.side_lines();
+    Tdot::new(
+        Self::foot(bc, &amp;ex.p()),
+        Self::foot(ca, &amp;ex.q()),
+        Self::foot(ab, &amp;ex.r()),
+    )
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -168,6 +178,8 @@ view mode=projective center=0.8096,0.2869 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../tri-dot/"><strong>汆点</strong><span>汆点是三个射影点的无序整体，即三角形的直接抽象，承载四心、内外切圆、旁心、九点圆与欧拉线等经典构造。</span></a>
+        <a class="wiki-related-card" href="../td_extouch_td/"><strong>汆点旁切点汆点 · td_extouch_td</strong><span>三个旁切圆与对应边所在直线的切点组成的汆点。</span></a>
+        <a class="wiki-related-card" href="../d_gergonne_td/"><strong>汆点热尔冈点 · d_gergonne_td</strong><span>顶点与内切圆对边切点连线的交点（塞瓦共点）。</span></a>
       </div>
     </section>
   </main>

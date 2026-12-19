@@ -208,14 +208,6 @@ P Q : d_d_ins_c_l C l # sun</template>
         .unwrap_or(Vec3C::ZERO);
     Ddot::from_vec3cs(x1, x2)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L43" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:43</code></a></p>
-<pre><code class="language-rust">pub const fn p(&amp;self) -&gt; Dot {
-    self.p
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L48" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:48</code></a></p>
-<pre><code class="language-rust">pub const fn q(&amp;self) -&gt; Dot {
-    self.q
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -232,7 +224,9 @@ P Q : d_d_ins_c_l C l # sun</template>
       <h2 id="related">相关条目</h2>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../dd_ins_c_l/"><strong>曲线与直线交骈点 · dd_ins_c_l</strong><span>直线与圆锥曲线的两个交点整体，实数、复共轭、相切重根统一返回骈点。</span></a>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
+        <a class="wiki-related-card" href="../d_dissocExcl_dd_d/"><strong>消骈·排除已知点 · d_dissocExcl_dd_d</strong><span>从骈点中排除离已知点较近的分点，输出另一个分点。</span></a>
       </div>
     </section>
   </main>

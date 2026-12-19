@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·切线对, 复生量
 summary: 过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods, conic-sections
+related: cross-line, construction-methods, conic-sections, l_polar_d_c, qd_vertices_c
 ---
 <p><strong>过点作曲线切线对</strong>（<code>x_tangent_d_c</code>）：过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。</p>
 
@@ -129,6 +129,18 @@ X : x_tangent_d_c P C # sun
     };
 
 // …（完整实现见上方源码链接）</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L61" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:61</code></a></p>
+<pre><code class="language-rust">pub const fn from_cov3c(p: Cov3C) -&gt; Line {
+    Line { p }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L589" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:589</code></a></p>
+<pre><code class="language-rust">pub fn is_finite(&amp;self) -&gt; bool {
+    self.q.m.iter().flatten().all(|x| x.is_finite())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot_pred.rs#L41" rel="noopener"><code>src/pakoo_forest/geo/dot/dot_pred.rs:41</code></a></p>
+<pre><code class="language-rust">pub fn is_finite(&amp;self) -&gt; bool {
+    self.p.is_finite()
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

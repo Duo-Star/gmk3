@@ -7,7 +7,7 @@ tags: 构造方法, 点, 合点中心
 summary: 合点两骈点的自连线交点，依赖合点的配对约定。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, qu-dot
+related: construction-methods, qu-dot, qd_d4_d_d_d_d, dd_deriv_qd
 ---
 <p><strong>合点心点</strong>（<code>d_center_qd</code>）：合点两骈点的自连线交点，依赖合点的配对约定。</p>
 
@@ -62,6 +62,20 @@ O : d_center_qd Q # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L75" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:75</code></a></p>
 <pre><code class="language-rust">pub fn center(&amp;self) -&gt; Dot {
     self.l1().meet(self.l2())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L64" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:64</code></a></p>
+<pre><code class="language-rust">pub fn l1(&amp;self) -&gt; Line {
+    self.ddot_1().line()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L69" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:69</code></a></p>
+<pre><code class="language-rust">pub fn l2(&amp;self) -&gt; Line {
+    self.ddot_2().line()
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

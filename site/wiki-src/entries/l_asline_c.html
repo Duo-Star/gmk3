@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 曲线退化为直线
 summary: 从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。
 updated: 2026-12-19
 order: 2100
-related: construction-methods
+related: construction-methods, c_asconic_l, d_asdot_c, x_asxline_c
 ---
 <p><strong>退化曲线提取直线</strong>（<code>l_asline_c</code>）：从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。</p>
 
@@ -65,6 +65,10 @@ m : l_asline_c C # sun
         .normalize()
         .map(Line::from_cov3c)
         .unwrap_or(Line::from_cov3c(self.q.row_cov(0)))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L61" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:61</code></a></p>
+<pre><code class="language-rust">pub const fn from_cov3c(p: Cov3C) -&gt; Line {
+    Line { p }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

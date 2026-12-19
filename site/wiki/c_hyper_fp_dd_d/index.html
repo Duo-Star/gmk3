@@ -156,6 +156,15 @@ C : c_hyper_fp_dd_d FF P # sun</template>
 <pre><code class="language-rust">pub fn conic_from_foci_point_hyperbola(foci: Ddot, p: Dot) -&gt; Conic {
     Conic::conic_from_2_foci_point_hyperbola(foci.p(), foci.q(), p)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L584" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:584</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -&gt; Conic {
+    let d1 = f1.distance_complex(&amp;p);
+    let d2 = f2.distance_complex(&amp;p);
+    let d12_sqr = f1.distance_sqr_complex(&amp;f2);
+    let diff = d1 - d2;
+    let lambda = (diff * diff - d12_sqr).mul_f64(0.25);
+    conic_from_confocal_lambda(f1, f2, lambda)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -174,6 +183,8 @@ C : c_hyper_fp_dd_d FF P # sun</template>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
+        <a class="wiki-related-card" href="../c_ellip_fp_dd_d/"><strong>椭圆·骈焦点+点 · c_ellip_fp_dd_d</strong><span>以骈点两分点为焦点、过给定点的椭圆。</span></a>
+        <a class="wiki-related-card" href="../c_hyper_f2p_d_d_d/"><strong>双曲线·两焦点+点 · c_hyper_f2p_d_d_d</strong><span>两个独立点作焦点、过给定点的双曲线。</span></a>
       </div>
     </section>
   </main>

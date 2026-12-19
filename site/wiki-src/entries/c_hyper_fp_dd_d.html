@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 双曲线·骈焦点+点
 summary: 以骈点两分点为焦点、过给定点的双曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, du-dot
+related: conic-sections, construction-methods, du-dot, c_ellip_fp_dd_d, c_hyper_f2p_d_d_d
 ---
 <p><strong>双曲线·骈焦点+点</strong>（<code>c_hyper_fp_dd_d</code>）：以骈点两分点为焦点、过给定点的双曲线。</p>
 
@@ -66,6 +66,15 @@ C : c_hyper_fp_dd_d FF P # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L567" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:567</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_foci_point_hyperbola(foci: Ddot, p: Dot) -&gt; Conic {
     Conic::conic_from_2_foci_point_hyperbola(foci.p(), foci.q(), p)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L584" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:584</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -&gt; Conic {
+    let d1 = f1.distance_complex(&amp;p);
+    let d2 = f2.distance_complex(&amp;p);
+    let d12_sqr = f1.distance_sqr_complex(&amp;f2);
+    let diff = d1 - d2;
+    let lambda = (diff * diff - d12_sqr).mul_f64(0.25);
+    conic_from_confocal_lambda(f1, f2, lambda)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

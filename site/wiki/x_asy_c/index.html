@@ -143,6 +143,14 @@ X : x_asy_c C # sun</template>
     let d_inf = self.conic_inf_dots();
     XLine::new(self.polar(&amp;d_inf.p()), self.polar(&amp;d_inf.q()))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L627" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:627</code></a></p>
+<pre><code class="language-rust">pub fn conic_inf_dots(&amp;self) -&gt; Ddot {
+    self.intersect_line(&amp;Line::INF)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -161,6 +169,7 @@ X : x_asy_c C # sun</template>
         <a class="wiki-related-card" href="../cross-line/"><strong>叉线</strong><span>叉线是两条无序射影直线 {l,m} 的整体，与骈点对偶，可表示切线对、渐近线、主轴、极线对等结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
+        <a class="wiki-related-card" href="../dd_inf_c/"><strong>曲线与无穷远线交骈点 · dd_inf_c</strong><span>圆锥曲线与无穷远直线的两个交点，用于射影分类与渐近方向。</span></a>
       </div>
     </section>
   </main>

@@ -151,6 +151,19 @@ C : c_ellip_f2p_d_d_d F1 F2 P # sun</template>
     let lambda = (sum * sum - d12_sqr).mul_f64(0.25);
     conic_from_confocal_lambda(f1, f2, lambda)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L278" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:278</code></a></p>
+<pre><code class="language-rust">pub fn distance_complex(&amp;self, other: &amp;Dot) -&gt; Complex {
+    self.distance_sqr_complex(other).sqrt()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L265" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:265</code></a></p>
+<pre><code class="language-rust">pub fn distance_sqr_complex(&amp;self, other: &amp;Dot) -&gt; Complex {
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    let dx = p[0] * z2 - q[0] * z1;
+    let dy = p[1] * z2 - q[1] * z1;
+    let dz = z1 * z2;
+    (dx * dx + dy * dy) / (dz * dz)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -167,6 +180,8 @@ C : c_ellip_f2p_d_d_d F1 F2 P # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_ellip_fp_dd_d/"><strong>椭圆·骈焦点+点 · c_ellip_fp_dd_d</strong><span>以骈点两分点为焦点、过给定点的椭圆。</span></a>
+        <a class="wiki-related-card" href="../c_hyper_f2p_d_d_d/"><strong>双曲线·两焦点+点 · c_hyper_f2p_d_d_d</strong><span>两个独立点作焦点、过给定点的双曲线。</span></a>
       </div>
     </section>
   </main>

@@ -7,7 +7,7 @@ tags: 构造方法, 点, 汆点·九点圆心
 summary: 外心与垂心的中点，九点圆圆心。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, tri-dot
+related: construction-methods, tri-dot, c_ninepoint_td, l_euler_td
 ---
 <p><strong>汆点九点圆心</strong>（<code>d_ninecenter_td</code>）：外心与垂心的中点，九点圆圆心。</p>
 
@@ -58,6 +58,37 @@ view mode=projective center=0.3699,0.7233 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L292" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:292</code></a></p>
 <pre><code class="language-rust">pub fn ninepoint_center(&amp;self) -&gt; Dot {
     self.circumcenter().mid(&amp;self.orthocenter())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L285" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:285</code></a></p>
+<pre><code class="language-rust">pub fn mid(&amp;self, other: &amp;Dot) -&gt; Dot {
+    // 中点不是射影概念，属于仿射概念
+    // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度
+    // 这里使用任意齐次坐标下的代表元无关公式
+    // P = (X_1:Y_1:Z_1), Q = (X_2:Y_2:Z_2), 且 Z_1  Z_2 ！=0 则
+    // M = (X_1 Z_2 + X_2 Z_1 : Y_1 Z_2 + Y_2 Z_1 : 2 Z_1 Z_2),
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    Dot {
+        p: Vec3C::new(
+            z2 * p[0] + z1 * q[0],
+            z2 * p[1] + z1 * q[1],
+            z1 * z2 * Complex::from_f64(2.0),
+        ),
+    }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L105" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:105</code></a></p>
+<pre><code class="language-rust">pub fn circumcenter(&amp;self) -&gt; Dot {
+    let ab = self.p.join(self.q);
+    let bc = self.q.join(self.r);
+    ab.perpendicular_through(&amp;self.p.mid(&amp;self.q))
+        .meet(bc.perpendicular_through(&amp;self.q.mid(&amp;self.r)))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L117" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:117</code></a></p>
+<pre><code class="language-rust">pub fn orthocenter(&amp;self) -&gt; Dot {
+    let bc = self.q.join(self.r);
+    let ca = self.r.join(self.p);
+    bc.perpendicular_through(&amp;self.p)
+        .meet(ca.perpendicular_through(&amp;self.q))
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

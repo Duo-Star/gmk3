@@ -152,6 +152,16 @@ Cc : c_conjhyper_c C # sun</template>
     };
     out.normalize().unwrap_or(out)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L619" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:619</code></a></p>
+<pre><code class="language-rust">pub fn conic_center(&amp;self) -&gt; Dot {
+    let v = self.q.adjugate().mul_vec(Vec3C::E2);
+    Dot::from_vec3c(v.normalize().unwrap_or(v))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L190" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:190</code></a></p>
+<pre><code class="language-rust">pub fn evaluate(&amp;self, p: &amp;Dot) -&gt; Complex {
+    let qp = self.q.mul_vec(p.p);
+    p.p.transpose().dot(qp)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -169,6 +179,8 @@ Cc : c_conjhyper_c C # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_conic_cdh_d_d_d/"><strong>双曲线·中心+共轭定点 · c_conic_cdh_d_d_d</strong><span>由中心 O、主双曲线上的半直径端点 P1 与共轭半直径端点 P2 确定双曲线。</span></a>
+        <a class="wiki-related-card" href="../l_conjdiam_c_l/"><strong>共轭直径 · l_conjdiam_c_l</strong><span>方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。</span></a>
       </div>
     </section>
   </main>

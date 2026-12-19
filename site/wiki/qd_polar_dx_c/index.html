@@ -171,18 +171,6 @@ Q : qd_polar_dx_c DX C # sun</template>
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_x_line.rs#L23" rel="noopener"><code>src/pakoo_forest/geo/d_x_line.rs:23</code></a></p>
-<pre><code class="language-rust">pub const fn xlm(&amp;self) -&gt; XLine {
-    self.xlm
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_x_line.rs#L28" rel="noopener"><code>src/pakoo_forest/geo/d_x_line.rs:28</code></a></p>
-<pre><code class="language-rust">pub const fn xln(&amp;self) -&gt; XLine {
-    self.xln
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L73" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:73</code></a></p>
-<pre><code class="language-rust">pub fn polar_points(&amp;self, c: Conic) -&gt; Ddot {
-    Ddot::new(c.pole(&amp;self.lm), c.pole(&amp;self.ln))
-}</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
 <pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {
     Qdot {
@@ -191,6 +179,14 @@ Q : qd_polar_dx_c DX C # sun</template>
         m: ddot_2.p(),
         n: ddot_2.q(),
     }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L73" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:73</code></a></p>
+<pre><code class="language-rust">pub fn polar_points(&amp;self, c: Conic) -&gt; Ddot {
+    Ddot::new(c.pole(&amp;self.lm), c.pole(&amp;self.ln))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L216" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:216</code></a></p>
+<pre><code class="language-rust">pub fn pole(&amp;self, l: &amp;Line) -&gt; Dot {
+    Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
@@ -211,6 +207,7 @@ Q : qd_polar_dx_c DX C # sun</template>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../du-cross-line/"><strong>骈叉线</strong><span>骈叉线是一对叉线的无序组合（共四条成员直线），与合点对偶，用于全准线、合点交叉线与极点群等构造。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
+        <a class="wiki-related-card" href="../dx_polar_c_qd/"><strong>合点的极线骈叉线 · dx_polar_c_qd</strong><span>合点两个骈点分别关于曲线取极线叉线，得到骈叉线。</span></a>
       </div>
     </section>
   </main>

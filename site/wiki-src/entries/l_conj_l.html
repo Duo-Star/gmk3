@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 共轭直线
 summary: 逐分量取复共轭，实直线固定、复直线变为共轭直线。
 updated: 2026-12-19
 order: 2100
-related: construction-methods
+related: construction-methods, d_conj_d, c_conj_c
 ---
 <p><strong>直线复共轭</strong>（<code>l_conj_l</code>）：逐分量取复共轭，实直线固定、复直线变为共轭直线。</p>
 
@@ -50,6 +50,10 @@ m : l_conj_l l # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L309" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:309</code></a></p>
 <pre><code class="language-rust">pub fn conj(&amp;self) -&gt; Line {
     Line::from_cov3c(self.p.conj())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L61" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:61</code></a></p>
+<pre><code class="language-rust">pub const fn from_cov3c(p: Cov3C) -&gt; Line {
+    Line { p }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

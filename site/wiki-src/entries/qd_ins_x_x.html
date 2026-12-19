@@ -7,7 +7,7 @@ tags: 构造方法, 合点, 合点·两叉线交点, 复生量
 summary: 两条叉线的四个两两交点，按交错方式配成两个骈点。
 updated: 2026-12-19
 order: 2400
-related: qu-dot, construction-methods, cross-line
+related: qu-dot, construction-methods, cross-line, qd_d4_d_d_d_d, dd_deriv_qd
 ---
 <p><strong>合点·两叉线交点</strong>（<code>qd_ins_x_x</code>）：两条叉线的四个两两交点，按交错方式配成两个骈点。</p>
 
@@ -89,6 +89,21 @@ Q : qd_ins_x_x xa xb # sun
     let p3 = m.meet(a);
     let p4 = m.meet(b);
     Qdot::from_ddot2(Ddot::new(p1, p3), Ddot::new(p2, p4))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
+<pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {
+    Qdot {
+        p: ddot_1.p(),
+        q: ddot_1.q(),
+        m: ddot_2.p(),
+        n: ddot_2.q(),
+    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

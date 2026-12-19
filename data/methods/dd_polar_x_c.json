@@ -1,0 +1,30 @@
+{
+  "name": "dd_polar_x_c",
+  "title": "叉线极点骈点",
+  "summary": "叉线两条成员直线分别关于圆锥曲线取极点，组成骈点。",
+  "math": "<p>对叉线 \\(X=\\{l,m\\}\\) 与圆锥曲线 \\(Q\\)，</p>\n\\[\nD=\\{\\,Q^{-1}l,\\ Q^{-1}m\\,\\}\\propto\\{\\operatorname{adj}(Q)l,\\operatorname{adj}(Q)m\\}.\n\\]\n<p>它是点极线操作的对偶提升，也是合点极线、骈叉线极点阶梯中的一层；两条极线可能重合、为无穷远或零点。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.146 -0.0939 # hidden",
+    "U : d_xy_f_f 1.9552 0.7586 # hidden",
+    "V : d_xy_f_f -0.4934 1.263 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "A1 : d_xy_f_f -0.8108 -2.7556 # hidden",
+    "A2 : d_xy_f_f 1.1028 2.5678 # hidden",
+    "l1 : l_join_d_d A1 A2",
+    "B1 : d_xy_f_f -2.5157 0.8629 # hidden",
+    "B2 : d_xy_f_f 2.8076 -1.0507 # hidden",
+    "l2 : l_join_d_d B1 B2",
+    "X : x_pair_l_l l1 l2 # hidden",
+    "DD : dd_polar_x_c X C # sun"
+  ],
+  "notes": [
+    "零直线关于曲线的极点为零点；退化圆锥曲线使用伴随矩阵，可能产生零点/非唯一极点。"
+  ],
+  "related": [
+    "du-dot",
+    "cross-line",
+    "x_polar_c_dd",
+    "conic-sections"
+  ],
+  "variants": []
+}

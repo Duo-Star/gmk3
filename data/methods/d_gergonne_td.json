@@ -1,0 +1,29 @@
+{
+  "name": "d_gergonne_td",
+  "title": "汆点热尔冈点",
+  "summary": "顶点与内切圆对边切点连线的交点（塞瓦共点）。",
+  "math": "<p>记内切圆在三边 \\(QR,RP,PQ\\) 上的切点为 \\(T_P,T_Q,T_R\\)。由热尔冈定理，三条塞瓦线 \\(PT_P,QT_Q,RT_R\\) 共点，该点即热尔冈点：</p>\n\\[\nG_e = (P T_P)\\cap(Q T_Q)\\cap(R T_R).\n\\]\n<p>内核用 <code>intouch</code> 求三切点，再取前两条塞瓦线求交。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.1589 -0.1327",
+    "B : d_xy_f_f 1.7565 0.4429",
+    "C : d_xy_f_f -0.1117 1.4477",
+    "T : td_d_d_d A B C # hidden",
+    "CI : c_incircle_td T",
+    "G : d_gergonne_td T # sun"
+  ],
+  "notes": [
+    "退化三角形（共线或重合点）会使切点/塞瓦线退化，交点可能为零或重合点。",
+    "复三角形沿用同一分支，内切点与热尔冈点随之一起连续/分支变化。"
+  ],
+  "related": [
+    "tri-dot",
+    "td_intouch_td",
+    "d_nagel_td"
+  ],
+  "variants": [],
+  "view": [
+    0.4346,
+    0.6721,
+    2.0
+  ]
+}

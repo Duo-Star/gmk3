@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 圆锥曲线·五切线
 summary: 与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_conic5d_d_d_d_d_d
 ---
 <p><strong>圆锥曲线·五切线</strong>（<code>c_conic5l_l_l_l_l_l</code>）：与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。</p>
 
@@ -90,6 +90,24 @@ C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun
     );
     let out = Conic {
         q: dual.q.adjugate(),
+    };
+    out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L155" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:155</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_5_dots(p0: Dot, p1: Dot, p2: Dot, p3: Dot, p4: Dot) -&gt; Conic {
+    let n0 = p0.normalize().unwrap_or(p0);
+    let n1 = p1.normalize().unwrap_or(p1);
+    let n2 = p2.normalize().unwrap_or(p2);
+    let n3 = p3.normalize().unwrap_or(p3);
+    let n4 = p4.normalize().unwrap_or(p4);
+
+    let q1 = XLine::new(n0.join(n1), n2.join(n3)).as_conic();
+    let q2 = XLine::new(n0.join(n2), n1.join(n3)).as_conic();
+
+    let e1 = q1.evaluate(&amp;n4);
+    let e2 = q2.evaluate(&amp;n4);
+    let out = Conic {
+        q: q1.q.mul_complex(e2).sub(&amp;q2.q.mul_complex(e1)),
     };
     out.normalize().unwrap_or(out)
 }</code></pre>

@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 汆点·外接圆
 summary: 过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, tri-dot
+related: conic-sections, construction-methods, tri-dot, circular-points, c_circle_3d_d_d_d, d_circumcenter_td
 ---
 <p><strong>汆点外接圆</strong>（<code>c_circumcircle_td</code>）：过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。</p>
 
@@ -58,6 +58,24 @@ view mode=projective center=1.1497,0.3593 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L142" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:142</code></a></p>
 <pre><code class="language-rust">pub fn circumcircle(&amp;self) -&gt; Conic {
     Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L155" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:155</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_5_dots(p0: Dot, p1: Dot, p2: Dot, p3: Dot, p4: Dot) -&gt; Conic {
+    let n0 = p0.normalize().unwrap_or(p0);
+    let n1 = p1.normalize().unwrap_or(p1);
+    let n2 = p2.normalize().unwrap_or(p2);
+    let n3 = p3.normalize().unwrap_or(p3);
+    let n4 = p4.normalize().unwrap_or(p4);
+
+    let q1 = XLine::new(n0.join(n1), n2.join(n3)).as_conic();
+    let q2 = XLine::new(n0.join(n2), n1.join(n3)).as_conic();
+
+    let e1 = q1.evaluate(&amp;n4);
+    let e2 = q2.evaluate(&amp;n4);
+    let out = Conic {
+        q: q1.q.mul_complex(e2).sub(&amp;q2.q.mul_complex(e1)),
+    };
+    out.normalize().unwrap_or(out)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

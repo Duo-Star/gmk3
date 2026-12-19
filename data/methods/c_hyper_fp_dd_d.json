@@ -1,0 +1,26 @@
+{
+  "name": "c_hyper_fp_dd_d",
+  "title": "双曲线·骈焦点+点",
+  "summary": "以骈点两分点为焦点、过给定点的双曲线。",
+  "math": "<p>与椭圆共用共焦对偶铅笔，但取距离之差：</p>\n\\[\n2a=|d_1-d_2|,\\qquad\n\\lambda=\\tfrac14\\bigl((d_1-d_2)^2-d_{12}^2\\bigr),\n\\]\n\\[\nQ^*(\\lambda)=-\\tfrac12(F_1F_2^{\\mathsf T}+F_2F_1^{\\mathsf T})+\\lambda z_1z_2 C_\\infty^*,\\qquad\nQ=\\operatorname{adj}(Q^*).\n\\]\n<p>复距离用主值平方根；构造对两焦点对称，支持复焦点与复点。</p>",
+  "demo": [
+    "F1 : d_xy_f_f -1.4871 0.7383",
+    "F2 : d_xy_f_f 1.2246 -0.5449",
+    "FF : dd_pair_d_d F1 F2 # hidden",
+    "P : d_xy_f_f 1.7592 0.585",
+    "C : c_hyper_fp_dd_d FF P # sun"
+  ],
+  "notes": [
+    "P 到两焦点距离之差必须非零（P 不落在线段中垂线上）才能得到非退化双曲线；退化时由公式自然产生退化对象。",
+    "同一焦点对与点 P 唯一确定实分支过 P 的那条双曲线；等价变体 <code>c_hyper_fp_d_dd</code> 实参顺序相反。"
+  ],
+  "related": [
+    "conic-sections",
+    "du-dot",
+    "c_ellip_fp_dd_d",
+    "c_hyper_f2p_d_d_d"
+  ],
+  "variants": [
+    "c_hyper_fp_d_dd"
+  ]
+}

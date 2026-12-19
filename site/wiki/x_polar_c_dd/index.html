@@ -154,6 +154,10 @@ X : x_polar_c_dd C DD # sun</template>
 <pre><code class="language-rust">pub fn polar(&amp;self, c: Conic) -&gt; XLine {
     XLine::new(c.polar(&amp;self.p), c.polar(&amp;self.q))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

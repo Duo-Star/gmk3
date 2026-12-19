@@ -7,7 +7,7 @@ tags: 构造方法, 骈叉线, 骈叉线·两叉线, 复生量
 summary: 把两条叉线组成无序骈叉线整体（共四条成员直线）。
 updated: 2026-12-19
 order: 2400
-related: du-cross-line, construction-methods, cross-line
+related: du-cross-line, construction-methods, cross-line, dx_join_dd_dd
 ---
 <p><strong>骈叉线·两叉线</strong>（<code>dx_pair_x_x</code>）：把两条叉线组成无序骈叉线整体（共四条成员直线）。</p>
 
@@ -72,14 +72,6 @@ DX : dx_pair_x_x S1 S2 # sun
         xline(args, 0),
         xline(args, 1),
     )))
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_x_line.rs#L15" rel="noopener"><code>src/pakoo_forest/geo/d_x_line.rs:15</code></a></p>
-<pre><code class="language-rust">pub const fn new(xlm_: XLine, xln_: XLine) -&gt; DXLine {
-    DXLine {
-        xlm: xlm_,
-        xln: xln_,
-    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

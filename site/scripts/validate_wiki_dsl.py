@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static syntax/type check for all <gmk3-embed> DSL blocks in wiki-src/entries.
 
-Uses the method registry snapshot in scripts/wiki_methods/meta.json. This catches
+Uses the shared method catalog in data/methods.catalog.json. This catches
 unknown methods, output-name count mismatches, argument count/type errors,
 undefined names, duplicate names and missing [geometry] sections without
 needing a running gmk3 server. Full geometry solving is still exercised by
@@ -16,7 +16,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRIES = ROOT / "wiki-src" / "entries"
-META = json.loads((ROOT / "scripts" / "wiki_methods" / "meta.json").read_text(encoding="utf-8"))
+CATALOG_PATH = ROOT.parent / "data" / "methods.catalog.json"
+_CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+
+_OUT_TOKEN = {
+    "Dot": "KD",
+    "Line": "KL",
+    "Conic": "KC",
+    "Ddot": "KDD",
+    "Qdot": "KQ",
+    "XLine": "KXL",
+    "DXLine": "KDXL",
+    "Tdot": "KTD",
+    "TLine": "KTL",
+    "Tcir": "KTC",
+}
+
+
+def _meta_from_record(rec):
+    outs = [_OUT_TOKEN[o["kind"]] for o in rec["outputs"]]
+    ins = [
+        "PLit" if i["kind"] == "lit" else f"PRef({_OUT_TOKEN[i['kind_name']]})"
+        for i in rec["inputs"]
+    ]
+    return {"outs": outs, "ins": ins}
+
+
+META = {}
+for _m in _CATALOG["methods"]:
+    META[_m["name"]] = _meta_from_record(_m)
+for _v in _CATALOG["variants"]:
+    META[_v["name"]] = _meta_from_record(_v)
 
 CONSTANTS = {"XA": "KL", "YA": "KL", "INF": "KL", "I": "KD", "J": "KD"}
 NUM_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")

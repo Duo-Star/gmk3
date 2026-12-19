@@ -1,0 +1,28 @@
+{
+  "name": "td_orthic_td",
+  "title": "汆点垂足三角形",
+  "summary": "三顶点到对边的垂足组成的三角形（垂足三角形）。",
+  "math": "<p>对三角形 \\(T=\\{A,B,C\\}\\)，三边为 \\(a=BC,b=CA,c=AB\\)，垂足为</p>\n\\[\nH_a=\\operatorname{foot}(A,a),\\quad\nH_b=\\operatorname{foot}(B,b),\\quad\nH_c=\\operatorname{foot}(C,c),\n\\]\n<p>其中垂足 = 边与过该点垂线的交点。输出汆点 \\(\\{H_a,H_b,H_c\\}\\)。锐角三角形垂足落在边上；钝角三角形有垂足落在延长线上；直角三角形的垂足包含顶点本身。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "T : td_d_d_d A B C1 # hidden",
+    "Sides : tl_sides_td T # dashed",
+    "Oth : td_orthic_td T # sun"
+  ],
+  "notes": [
+    "共线三角形时垂足可能退化到边/无穷远，仍由垂线求交自然定义。"
+  ],
+  "related": [
+    "tri-dot",
+    "td_intouch_td",
+    "c_ninepoint_td"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    1.9
+  ]
+}

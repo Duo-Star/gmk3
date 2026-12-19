@@ -1,0 +1,29 @@
+{
+  "name": "tc_excircles_td",
+  "title": "汆点三旁切圆",
+  "summary": "三角形三个旁切圆组成的汆圆。",
+  "math": "<p>对每个旁心 \\(I_a\\)，取它到对边 \\(BC\\) 的垂足 \\(E_a\\) 作为圆上一点，构造圆</p>\n\\[\n\\Gamma_a=\\text{circle}(I_a,E_a),\n\\]\n<p>其余旁心同理；三个旁切圆作为成员组成汆圆 \\(TC=\\{\\Gamma_a,\\Gamma_b,\\Gamma_c\\}\\)。这是“内心 + 垂足”构造在三个旁心上的自然提升。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "T : td_d_d_d A B C1 # hidden",
+    "TC : tc_excircles_td T # sun"
+  ],
+  "notes": [
+    "复三角形按主值边长分支可能交换内/旁切身份；三个圆仍返回合法广义圆成员。",
+    "退化三角形时旁心/垂足退化，圆可能为点圆/广义直线/零对象。"
+  ],
+  "related": [
+    "tri-circle",
+    "tri-dot",
+    "td_excenters_td",
+    "c_incircle_td"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    2.6
+  ]
+}

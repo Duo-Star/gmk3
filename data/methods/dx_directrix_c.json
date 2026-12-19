@@ -1,0 +1,25 @@
+{
+  "name": "dx_directrix_c",
+  "title": "骈叉线·全部准线",
+  "summary": "实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。",
+  "math": "<p>对两对焦点骈点 \\(\\{D_{\\text{real}},D_{\\text{imag}}\\}\\)，每条焦点取极线成叉线：</p>\n\\[\nX_i=\\{Q\\,F_{i,1},\\ Q\\,F_{i,2}\\},\\qquad\nDX=\\{X_{\\text{real}},X_{\\text{imag}}\\}.\n\\]\n<p>椭圆/双曲线给出两条实准线与两条复准线；抛物线给出 \\(\\{d,l_\\infty\\}\\) 与一组复准线。全部四条构成骈叉线，是对偶焦点铅笔的完整产物。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.136 -0.1066 # hidden",
+    "U : d_xy_f_f 1.5834 -0.6391 # hidden",
+    "V : d_xy_f_f 0.2782 1.2307 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "DX : dx_directrix_c C # sun",
+    "RD : x_rdirectrix_c C # sun"
+  ],
+  "notes": [
+    "对椭圆的虚焦点极线为共轭复直线，整个骈叉线含非实成员，因此默认不绘制；图中用 <code>x_rdirectrix_c</code> 单独显示两条实准线。",
+    "抛物线含无穷远直线，实准线对为 {directrix, l∞}。"
+  ],
+  "related": [
+    "du-cross-line",
+    "qu-dot",
+    "qd_foci_c",
+    "x_rdirectrix_c"
+  ],
+  "variants": []
+}

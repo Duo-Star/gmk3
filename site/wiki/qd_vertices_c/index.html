@@ -146,6 +146,107 @@ Q : qd_vertices_c C # sun</template>
         self.intersect_line(&amp;axes.ln()),
     )
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L831" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:831</code></a></p>
+<pre><code class="language-rust">pub fn conic_axes(&amp;self) -&gt; XLine {
+    let qn = self.normalize().unwrap_or(*self);
+    let (a, b, c) = (qn.a(), qn.b(), qn.c());
+    let diff = a - c;
+
+    let (d1, d2) = if diff.abs() &lt;= 1e-12 &amp;&amp; b.abs() &lt;= 1e-12 {
+        // 圆或退化至各向同性对称：取标准正交方向
+        (
+            Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO),
+            Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO),
+        )
+    } else {
+        let b2 = b.mul_f64(2.0);
+        let r_raw = (diff * diff + b2 * b2).sqrt();
+        let r = if (diff.conj() * r_raw).re &gt;= 0.0 {
+            r_raw
+        } else {
+            -r_raw
+        };
+        let u1 = diff + r;
+        let v1 = b2;
+        (
+            Dot::new(u1, v1, Complex::ZERO),
+            Dot::new(-v1, u1, Complex::ZERO),
+        )
+    };
+
+    let l1 = qn.polar(&amp;d2);
+    let l2 = qn.polar(&amp;d1);
+    XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
+<pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {
+    Qdot {
+        p: ddot_1.p(),
+        q: ddot_1.q(),
+        m: ddot_2.p(),
+        n: ddot_2.q(),
+    }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L361" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:361</code></a></p>
+<pre><code class="language-rust">pub fn intersect_line(&amp;self, l: &amp;Line) -&gt; Ddot {
+    let zero = Ddot::from_vec3cs(Vec3C::ZERO, Vec3C::ZERO);
+    let qn = match self.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return zero,
+    };
+    let ln = match l.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return zero,
+    };
+
+    let lv = Vec3C::from_array(ln.to_array());
+    let lx = Mat3C::from_cross(lv);
+    // [l]×ᵀ = -[l]×，故 B = [l]×ᵀ · Q · [l]× 对称且满足 B·l = 0
+    let b = lx.transpose().mul(&amp;qn.q).mul(&amp;lx);
+
+    // 选取模长最大的分量 k，避免除零（包括迷向直线 a²+b²+c²=0 情形）
+    let mut k = 0usize;
+    let mut max_l = lv.v[0].abs();
+    for i in 1..3 {
+        let a = lv.v[i].abs();
+        if a &gt; max_l {
+            max_l = a;
+            k = i;
+        }
+    }
+    if max_l == 0.0 || !max_l.is_finite() {
+        return zero;
+    }
+
+    let alpha = (-b.cofactor(k, k)).sqrt() / lv.v[k];
+    let m = b.add(&amp;lx.mul_complex(alpha));
+
+    // 从秩-1 矩阵 M = x1·x2ᵀ 中选取最大模长元，其对应列/行必非零
+    let mut r_max = 0usize;
+    let mut c_max = 0usize;
+    let mut max_m = 0.0f64;
+    for r in 0..3 {
+        for c in 0..3 {
+            let a = m.m[r][c].abs();
+            if a &gt; max_m {
+                max_m = a;
+                r_max = r;
+                c_max = c;
+            }
+        }
+    }
+    if max_m == 0.0 || !max_m.is_finite() {
+        return zero;
+    }
+
+    let x1 = m.col_vec(c_max).normalize().unwrap_or(Vec3C::ZERO);
+    let x2 = m
+        .row_cov(r_max)
+        .transpose()
+        .normalize()
+        .unwrap_or(Vec3C::ZERO);
+    Ddot::from_vec3cs(x1, x2)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -164,6 +265,8 @@ Q : qd_vertices_c C # sun</template>
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
+        <a class="wiki-related-card" href="../x_axes_c/"><strong>圆锥曲线主轴对 · x_axes_c</strong><span>中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。</span></a>
+        <a class="wiki-related-card" href="../x_tangent_d_c/"><strong>过点作曲线切线对 · x_tangent_d_c</strong><span>过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。</span></a>
       </div>
     </section>
   </main>

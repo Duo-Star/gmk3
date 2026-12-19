@@ -7,7 +7,7 @@ tags: 构造方法, 骈叉线, 骈叉线·合点极线, 复生量
 summary: 合点两个骈点分别关于曲线取极线叉线，得到骈叉线。
 updated: 2026-12-19
 order: 2400
-related: du-cross-line, construction-methods, qu-dot, conic-sections
+related: du-cross-line, construction-methods, qu-dot, conic-sections, qd_polar_dx_c
 ---
 <p><strong>合点的极线骈叉线</strong>（<code>dx_polar_c_qd</code>）：合点两个骈点分别关于曲线取极线叉线，得到骈叉线。</p>
 
@@ -69,17 +69,13 @@ DX : dx_polar_c_qd C Q # sun
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L53" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:53</code></a></p>
-<pre><code class="language-rust">pub fn ddot_1(&amp;self) -&gt; Ddot {
-    Ddot::new(self.p, self.q)
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L58" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:58</code></a></p>
-<pre><code class="language-rust">pub fn ddot_2(&amp;self) -&gt; Ddot {
-    Ddot::new(self.m, self.n)
-}</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L93" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:93</code></a></p>
 <pre><code class="language-rust">pub fn polar(&amp;self, c: Conic) -&gt; XLine {
     XLine::new(c.polar(&amp;self.p), c.polar(&amp;self.q))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

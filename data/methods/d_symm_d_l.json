@@ -1,0 +1,23 @@
+{
+  "name": "d_symm_d_l",
+  "title": "点关于直线对称",
+  "summary": "关于直线的镜像反射（欧氏垂直平分结构）。",
+  "math": "<p>直线 \\(l=(a:b:c)\\) 的反射矩阵为</p>\n\\[\nH_l=\\begin{pmatrix}\na^2+b^2-2a^2&-2ab&-2ac\\\\\n-2ab&a^2+b^2-2b^2&-2bc\\\\\n0&0&a^2+b^2\n\\end{pmatrix},\n\\qquad \\mathbf p'=H_l\\mathbf p,\n\\]\n<p>在仿射坐标中即 \\(\\mathbf p'=\\mathbf p-2\\frac{ax+by+c}{a^2+b^2}(a,b)\\)。这个公式由虚圆点绝对二次曲线诱导的垂直结构定义，因此对复系数直线同样成立。</p>",
+  "demo": [
+    "A : d_xy_f_f 1.9127 0.2114",
+    "L1 : d_xy_f_f -2.0905 -0.2616 # hidden",
+    "L2 : d_xy_f_f 2.373 0.016 # hidden",
+    "l : l_join_d_d L1 L2",
+    "B : d_symm_d_l A l # sun"
+  ],
+  "notes": [
+    "轴为无穷远直线或零直线时反射矩阵为零/奇异，输出零对象。",
+    "直线在无穷远、点在轴上等情形由公式自然处理，不做特殊分支。"
+  ],
+  "related": [
+    "l_symm_l_l",
+    "c_symm_c_l",
+    "d_symm_d_d"
+  ],
+  "variants": []
+}

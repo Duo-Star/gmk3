@@ -134,6 +134,6 @@ Real 对象可以进入对象列表，但不绘制、不参与画布拾取。
 
 ---
 
-# 暂缓方案：Headless CLI（讨论稿）
+# Headless CLI（已实施）
 
-原 CLI 草案已整理并扩展为独立文档 [cli.md](cli.md)，涵盖 `check`、`solve`（结构化解算数据）、`render`（图片渲染）与 `methods`（构造方法查询）；该文档当前为讨论稿、未实施，实施前请以其中的待确认问题为准重新评审。
+原 CLI 草案已整理并实现于独立文档 [cli.md](cli.md)：`check`、`solve`（结构化解算数据）、`render`（无头 PNG）、`search`（共享方法目录查询），以及 `data/methods/` + `tools/` 的源码机械捕获与目录生成；后续 SVG/TikZ 等未实施项见该文档末节。

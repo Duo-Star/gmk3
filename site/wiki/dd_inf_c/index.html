@@ -144,6 +144,66 @@ ASY : x_asy_c C # dashed</template>
 <pre><code class="language-rust">pub fn conic_inf_dots(&amp;self) -&gt; Ddot {
     self.intersect_line(&amp;Line::INF)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L361" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:361</code></a></p>
+<pre><code class="language-rust">pub fn intersect_line(&amp;self, l: &amp;Line) -&gt; Ddot {
+    let zero = Ddot::from_vec3cs(Vec3C::ZERO, Vec3C::ZERO);
+    let qn = match self.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return zero,
+    };
+    let ln = match l.normalize() {
+        Some(n) =&gt; n,
+        None =&gt; return zero,
+    };
+
+    let lv = Vec3C::from_array(ln.to_array());
+    let lx = Mat3C::from_cross(lv);
+    // [l]×ᵀ = -[l]×，故 B = [l]×ᵀ · Q · [l]× 对称且满足 B·l = 0
+    let b = lx.transpose().mul(&amp;qn.q).mul(&amp;lx);
+
+    // 选取模长最大的分量 k，避免除零（包括迷向直线 a²+b²+c²=0 情形）
+    let mut k = 0usize;
+    let mut max_l = lv.v[0].abs();
+    for i in 1..3 {
+        let a = lv.v[i].abs();
+        if a &gt; max_l {
+            max_l = a;
+            k = i;
+        }
+    }
+    if max_l == 0.0 || !max_l.is_finite() {
+        return zero;
+    }
+
+    let alpha = (-b.cofactor(k, k)).sqrt() / lv.v[k];
+    let m = b.add(&amp;lx.mul_complex(alpha));
+
+    // 从秩-1 矩阵 M = x1·x2ᵀ 中选取最大模长元，其对应列/行必非零
+    let mut r_max = 0usize;
+    let mut c_max = 0usize;
+    let mut max_m = 0.0f64;
+    for r in 0..3 {
+        for c in 0..3 {
+            let a = m.m[r][c].abs();
+            if a &gt; max_m {
+                max_m = a;
+                r_max = r;
+                c_max = c;
+            }
+        }
+    }
+    if max_m == 0.0 || !max_m.is_finite() {
+        return zero;
+    }
+
+    let x1 = m.col_vec(c_max).normalize().unwrap_or(Vec3C::ZERO);
+    let x2 = m
+        .row_cov(r_max)
+        .transpose()
+        .normalize()
+        .unwrap_or(Vec3C::ZERO);
+    Ddot::from_vec3cs(x1, x2)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -161,6 +221,7 @@ ASY : x_asy_c C # dashed</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../x_asy_c/"><strong>圆锥曲线渐近线 · x_asy_c</strong><span>曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
       </div>
     </section>

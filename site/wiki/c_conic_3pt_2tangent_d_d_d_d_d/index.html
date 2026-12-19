@@ -193,6 +193,11 @@ C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -209,6 +214,7 @@ C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_conic_4pt_tangent_d_d_d_d_d/"><strong>圆锥曲线·四点+切线点 · c_conic_4pt_tangent_d_d_d_d_d</strong><span>过四点且在一点处沿指定切线方向的圆锥曲线。</span></a>
       </div>
     </section>
   </main>

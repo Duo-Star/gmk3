@@ -168,6 +168,13 @@ DX : dx_cross_qd Q # sun</template>
         XLine::from_d4(self.p, self.m, self.n, self.q),
     )
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L24" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:24</code></a></p>
+<pre><code class="language-rust">pub fn from_d4(lm_p1: Dot, lm_p2: Dot, ln_p1: Dot, ln_p2: Dot) -&gt; XLine {
+    XLine {
+        lm: lm_p1.join(lm_p2),
+        ln: ln_p1.join(ln_p2),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -186,6 +193,8 @@ DX : dx_cross_qd Q # sun</template>
         <a class="wiki-related-card" href="../du-cross-line/"><strong>骈叉线</strong><span>骈叉线是一对叉线的无序组合（共四条成员直线），与合点对偶，用于全准线、合点交叉线与极点群等构造。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
+        <a class="wiki-related-card" href="../dx_join_dd_dd/"><strong>骈叉线·两骈点连线 · dx_join_dd_dd</strong><span>两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。</span></a>
+        <a class="wiki-related-card" href="../dd_deriv_qd/"><strong>合点衍骈点 · dd_deriv_qd</strong><span>由完全四点形对角线交叉配对得到的两个对角点，依赖合点配对约定。</span></a>
       </div>
     </section>
   </main>

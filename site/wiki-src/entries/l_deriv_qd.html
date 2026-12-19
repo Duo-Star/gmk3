@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 衍线
 summary: 合点的两个衍骈分点连线，依赖合点配对约定。
 updated: 2026-12-19
 order: 2100
-related: construction-methods, qu-dot
+related: construction-methods, qu-dot, dd_deriv_qd, d_center_qd
 ---
 <p><strong>合点衍线</strong>（<code>l_deriv_qd</code>）：合点的两个衍骈分点连线，依赖合点配对约定。</p>
 
@@ -75,6 +75,17 @@ l : l_deriv_qd Q # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L90" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:90</code></a></p>
 <pre><code class="language-rust">pub fn line(&amp;self) -&gt; Line {
     self.d_dot().line()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L54" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:54</code></a></p>
+<pre><code class="language-rust">pub fn line(&amp;self) -&gt; Line {
+    Line::from_points(&amp;self.p, &amp;self.q)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L81" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:81</code></a></p>
+<pre><code class="language-rust">pub fn d_dot(&amp;self) -&gt; Ddot {
+    Ddot::new(
+        self.p.join(self.n).meet(self.m.join(self.q)),
+        self.p.join(self.m).meet(self.n.join(self.q)),
+    )
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

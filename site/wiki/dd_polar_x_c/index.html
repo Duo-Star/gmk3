@@ -156,6 +156,10 @@ DD : dd_polar_x_c X C # sun</template>
 <pre><code class="language-rust">pub fn polar_points(&amp;self, c: Conic) -&gt; Ddot {
     Ddot::new(c.pole(&amp;self.lm), c.pole(&amp;self.ln))
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L216" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:216</code></a></p>
+<pre><code class="language-rust">pub fn pole(&amp;self, l: &amp;Line) -&gt; Dot {
+    Dot::from_vec3c(self.q.adjugate().mul_vec(l.to_cov3c().transpose()))
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -173,6 +177,7 @@ DD : dd_polar_x_c X C # sun</template>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../cross-line/"><strong>叉线</strong><span>叉线是两条无序射影直线 {l,m} 的整体，与骈点对偶，可表示切线对、渐近线、主轴、极线对等结构。</span></a>
+        <a class="wiki-related-card" href="../x_polar_c_dd/"><strong>骈点的极线叉线 · x_polar_c_dd</strong><span>骈点两个分点分别关于圆锥曲线取极线，组成叉线。</span></a>
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
       </div>
     </section>

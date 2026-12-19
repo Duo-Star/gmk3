@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 圆锥曲线·中心+三点
 summary: 以给定中心且过三个点的唯一有心圆锥曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_conic_center_tangent_d_d_d_d
 ---
 <p><strong>圆锥曲线·中心+三点</strong>（<code>c_conic_center3_d_d_d_d</code>）：以给定中心且过三个点的唯一有心圆锥曲线。</p>
 
@@ -88,6 +88,15 @@ C : c_conic_center3_d_d_d_d O A B C1 # sun
     let q = q1.mul_complex(s2).sub(&amp;q2.mul_complex(s1));
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L174" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:174</code></a></p>
+<pre><code class="language-rust">pub fn evaluate(&amp;self, p: &amp;Dot) -&gt; Complex {
+    self.p.dot(p.p)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

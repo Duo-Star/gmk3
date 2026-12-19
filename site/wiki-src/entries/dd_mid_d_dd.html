@@ -7,7 +7,7 @@ tags: 构造方法, 骈点, 点与骈点的中点骈点, 复生量
 summary: 给定点 P 分别与骈点的两个分点取中点，得到新的骈点。
 updated: 2026-12-19
 order: 2300
-related: du-dot, construction-methods
+related: du-dot, construction-methods, d_mid_d_d, d_center_dd
 ---
 <p><strong>点与骈点的中点骈点</strong>（<code>dd_mid_d_dd</code>）：给定点 P 分别与骈点的两个分点取中点，得到新的骈点。</p>
 
@@ -52,6 +52,23 @@ M : dd_mid_d_dd P DD # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L67" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:67</code></a></p>
 <pre><code class="language-rust">pub fn mid_with(&amp;self, p: &amp;Dot) -&gt; Ddot {
     Ddot::new(p.mid(&amp;self.p), p.mid(&amp;self.q))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L285" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:285</code></a></p>
+<pre><code class="language-rust">pub fn mid(&amp;self, other: &amp;Dot) -&gt; Dot {
+    // 中点不是射影概念，属于仿射概念
+    // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度
+    // 这里使用任意齐次坐标下的代表元无关公式
+    // P = (X_1:Y_1:Z_1), Q = (X_2:Y_2:Z_2), 且 Z_1  Z_2 ！=0 则
+    // M = (X_1 Z_2 + X_2 Z_1 : Y_1 Z_2 + Y_2 Z_1 : 2 Z_1 Z_2),
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    Dot {
+        p: Vec3C::new(
+            z2 * p[0] + z1 * q[0],
+            z2 * p[1] + z1 * q[1],
+            z1 * z2 * Complex::from_f64(2.0),
+        ),
+    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

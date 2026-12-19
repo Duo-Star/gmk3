@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 双曲线·两焦点+点
 summary: 两个独立点作焦点、过给定点的双曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods
+related: conic-sections, construction-methods, c_hyper_fp_dd_d, c_ellip_f2p_d_d_d
 ---
 <p><strong>双曲线·两焦点+点</strong>（<code>c_hyper_f2p_d_d_d</code>）：两个独立点作焦点、过给定点的双曲线。</p>
 
@@ -61,6 +61,19 @@ C : c_hyper_f2p_d_d_d F1 F2 P # sun
     let diff = d1 - d2;
     let lambda = (diff * diff - d12_sqr).mul_f64(0.25);
     conic_from_confocal_lambda(f1, f2, lambda)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L278" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:278</code></a></p>
+<pre><code class="language-rust">pub fn distance_complex(&amp;self, other: &amp;Dot) -&gt; Complex {
+    self.distance_sqr_complex(other).sqrt()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L265" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:265</code></a></p>
+<pre><code class="language-rust">pub fn distance_sqr_complex(&amp;self, other: &amp;Dot) -&gt; Complex {
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    let dx = p[0] * z2 - q[0] * z1;
+    let dy = p[1] * z2 - q[1] * z1;
+    let dz = z1 * z2;
+    (dx * dx + dy * dy) / (dz * dz)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

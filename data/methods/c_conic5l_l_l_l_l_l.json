@@ -1,0 +1,33 @@
+{
+  "name": "c_conic5l_l_l_l_l_l",
+  "title": "圆锥曲线·五切线",
+  "summary": "与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。",
+  "math": "<p>把直线 \\(\\mathbf l_i\\) 看作对偶平面上的点，用五点定曲线公式求出过五个“对偶点”的对偶圆锥曲线 \\(Q^*\\)，再取伴随矩阵回到原平面：</p>\n\\[\nQ^* = \\operatorname{conic5p}(\\mathbf l_0,\\dots,\\mathbf l_4),\\qquad Q=\\operatorname{adj}(Q^*).\n\\]\n<p>这样 \\(\\mathbf l_i^{\\mathsf T}Q^{-1}\\mathbf l_i=0\\) 等价于对偶点在对偶曲线上，即原曲线与五条直线相切。与五点构造严格射影对偶，无需解线性方程组。</p>",
+  "demo": [
+    "A1 : d_xy_f_f 2.863 -0.9559 # hidden",
+    "A2 : d_xy_f_f 1.0191 2.5937 # hidden",
+    "l1 : l_join_d_d A1 A2",
+    "B1 : d_xy_f_f -0.6866 -2.7998 # hidden",
+    "B2 : d_xy_f_f -2.5305 0.7498 # hidden",
+    "l2 : l_join_d_d B1 B2",
+    "C1 : d_xy_f_f -2.3001 0.3061 # hidden",
+    "C2 : d_xy_f_f 1.2496 2.15 # hidden",
+    "l3 : l_join_d_d C1 C2",
+    "D1 : d_xy_f_f -0.9171 -2.3561 # hidden",
+    "D2 : d_xy_f_f 2.6325 -0.5122 # hidden",
+    "l4 : l_join_d_d D1 D2",
+    "E1 : d_xy_f_f -0.6981 1.5608 # hidden",
+    "E2 : d_xy_f_f 1.5953 1.4845 # hidden",
+    "l5 : l_join_d_d E1 E2",
+    "C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun"
+  ],
+  "notes": [
+    "五条切线存在三点共点/重复等退化时对偶曲线退化，伴随矩阵可能再次退化或为零，由全函数约定自然传播。",
+    "返回的曲线可能为虚圆锥曲线或点圆等退化类型；本方法不限制实数域。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic5d_d_d_d_d_d"
+  ],
+  "variants": []
+}

@@ -1,0 +1,23 @@
+{
+  "name": "c_conj_c",
+  "title": "共轭圆锥曲线",
+  "summary": "逐系数取复共轭，实圆锥曲线固定，复曲线与其共轭成对。",
+  "math": "<p>二次型矩阵逐元素共轭：</p>\n\\[\n\\overline Q=(\\bar Q_{ij}).\n\\]\n<p>曲线 \\(Q\\) 的复共轭曲线 \\(\\overline Q\\) 与点共轭、线共轭相容；实系数圆锥曲线在射影意义下固定。它把虚圆点、共轭虚焦点对、共轭虚交点等结构成对对应。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1542 -0.0907 # hidden",
+    "U : d_xy_f_f 1.7543 0.5074 # hidden",
+    "V : d_xy_f_f -0.6028 1.3406 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "Cc : c_conj_c C # sun"
+  ],
+  "notes": [
+    "实圆锥曲线作为射影曲线固定；演示中两条曲线重合，用于说明实几何在共轭下不变。"
+  ],
+  "related": [
+    "conic-sections",
+    "d_conj_d",
+    "l_conj_l",
+    "circular-points"
+  ],
+  "variants": []
+}

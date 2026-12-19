@@ -7,7 +7,7 @@ tags: 构造方法, 汆圆, 汆圆·三圆, 复生量
 summary: 把三个圆锥曲线（按广义圆使用）组成无序汆圆整体。
 updated: 2026-12-19
 order: 2500
-related: tri-circle, construction-methods
+related: tri-circle, construction-methods, c_c_c_tc, td_centers_tc, d_radcenter_tc
 ---
 <p><strong>汆圆·三圆</strong>（<code>tc_c_c_c</code>）：把三个圆锥曲线（按广义圆使用）组成无序汆圆整体。</p>
 
@@ -60,15 +60,6 @@ view mode=projective center=-0.18,0.0985 half_height=2.2 proj=1,0,0,0,1,0,0,0,1 
         conic(args, 1),
         conic(args, 2),
     )))
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L26" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:26</code></a></p>
-<pre><code class="language-rust">pub const fn new(c1_: Conic, c2_: Conic, c3_: Conic) -&gt; Tcir {
-    Tcir {
-        c1: c1_,
-        c2: c2_,
-        c3: c3_,
-    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

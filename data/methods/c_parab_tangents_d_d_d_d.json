@@ -1,0 +1,21 @@
+{
+  "name": "c_parab_tangents_d_d_d_d",
+  "title": "抛物线·两点+两切线点",
+  "summary": "由两点及它们处切线上的点确定两条切线，再构造抛物线。",
+  "math": "<p>输入 \\(A,T_A,B,T_B\\)，先得到两条切线 \\(t_A=A T_A,\\ t_B=B T_B\\)，求交点</p>\n\\[\nP=t_A\\cap t_B,\n\\]\n<p>再调用两点 + 切线交点构造：过 A、B、分别切于 \\(AP,BP\\) 的抛物线。因此它是 <code>c_parab_tangent_d_d_d</code> 的便捷包装，完全共享退化结果。</p>",
+  "demo": [
+    "A : d_xy_f_f 1.5974 1.8208",
+    "TA : d_xy_f_f 2.1381 3.1276",
+    "B : d_xy_f_f -2.0975 0.2886",
+    "TB : d_xy_f_f -3.4043 0.8292",
+    "C : c_parab_tangents_d_d_d_d A TA B TB # sun"
+  ],
+  "notes": [
+    "两切线平行时 P 为无穷远点，构造进入“平行切线对/退化”分支；控制点共线时零对象。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_parab_tangent_d_d_d"
+  ],
+  "variants": []
+}

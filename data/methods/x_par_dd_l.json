@@ -1,0 +1,24 @@
+{
+  "name": "x_par_dd_l",
+  "title": "过骈点两分点的平行线对",
+  "summary": "骈点两个分点分别作给定直线的平行线，组成叉线。",
+  "math": "<p>对骈点 \\(D=\\{P,Q\\}\\) 与直线 \\(l\\)，构造</p>\n\\[\nX=\\{l_{\\parallel}(P),\\ l_{\\parallel}(Q)\\}.\n\\]\n<p>每条成员直线连接分点与 \\(l\\) 的方向无穷点，因此两条直线平行，中心为 \\(l\\) 的方向无穷远点。它们与 \\(l\\) 的平行方向共同形成仿射平行线束。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.4304 -1.0796",
+    "B : d_xy_f_f 1.066 0.8615",
+    "DD : dd_pair_d_d A B # hidden",
+    "L1 : d_xy_f_f -2.0683 -0.7744 # hidden",
+    "L2 : d_xy_f_f 1.3712 1.4993 # hidden",
+    "l : l_join_d_d L1 L2 # dashed",
+    "X : x_par_dd_l DD l # sun"
+  ],
+  "notes": [
+    "与平行线构造共享退化：l 为无穷远直线或分点在其方向无穷远点时产生零直线。"
+  ],
+  "related": [
+    "cross-line",
+    "du-dot",
+    "x_perp_dd_l"
+  ],
+  "variants": []
+}

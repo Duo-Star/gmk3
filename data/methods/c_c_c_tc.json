@@ -1,0 +1,26 @@
+{
+  "name": "c_c_c_tc",
+  "title": "汆圆解构三圆",
+  "summary": "按存储顺序拆出汆圆的三个成员圆锥曲线。",
+  "math": "<p>汆圆 \\(TC=\\{C_1,C_2,C_3\\}\\) 几何上无序，内部按构造输入顺序存储。本方法返回三个成员圆锥曲线 \\((C_1,C_2,C_3)\\)，与三个输出名依次对应。</p>",
+  "demo": [
+    "O1 : d_xy_f_f -1.1213 -0.411 # hidden",
+    "O2 : d_xy_f_f 0.7629 0.5988 # hidden",
+    "O3 : d_xy_f_f 0.2274 -1.0362 # hidden",
+    "C1 : c_circle_cr_d_f O1 1.2 # hidden",
+    "C2 : c_circle_cr_d_f O2 1.3 # hidden",
+    "C3 : c_circle_cr_d_f O3 1.4 # hidden",
+    "TC : tc_c_c_c C1 C2 C3 # hidden",
+    "K1 K2 K3 : c_c_c_tc TC # sun"
+  ],
+  "notes": [
+    "输出顺序等于构造实参顺序；几何汆圆本身对三成员排列不敏感。",
+    "成员可以是任意圆锥曲线（<code>tc_c_c_c</code> 不校验是否为圆）。"
+  ],
+  "related": [
+    "tri-circle",
+    "tc_c_c_c",
+    "td_centers_tc"
+  ],
+  "variants": []
+}

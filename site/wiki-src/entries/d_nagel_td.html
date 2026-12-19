@@ -7,7 +7,7 @@ tags: 构造方法, 点, 汆点·奈格尔点
 summary: 顶点与旁切圆对应边切点连线的交点。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, tri-dot
+related: construction-methods, tri-dot, td_extouch_td, d_gergonne_td
 ---
 <p><strong>汆点奈格尔点</strong>（<code>d_nagel_td</code>）：顶点与旁切圆对应边切点连线的交点。</p>
 
@@ -61,6 +61,16 @@ view mode=projective center=0.8096,0.2869 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
     self.p
         .join(touch[0])
         .meet(self.q.join(touch[1]))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L239" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:239</code></a></p>
+<pre><code class="language-rust">pub fn extouch(&amp;self) -&gt; Tdot {
+    let ex = self.excenters();
+    let [bc, ca, ab] = self.side_lines();
+    Tdot::new(
+        Self::foot(bc, &amp;ex.p()),
+        Self::foot(ca, &amp;ex.q()),
+        Self::foot(ab, &amp;ex.r()),
+    )
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

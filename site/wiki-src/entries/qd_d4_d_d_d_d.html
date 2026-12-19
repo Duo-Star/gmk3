@@ -7,7 +7,7 @@ tags: 构造方法, 合点, 合点·四点, 复生量
 summary: 按输入顺序把四点配成两个骈点，组成合点。
 updated: 2026-12-19
 order: 2400
-related: qu-dot, construction-methods
+related: qu-dot, construction-methods, qd_dd2_dd_dd, qd_ins_x_x
 ---
 <p><strong>合点·四点</strong>（<code>qd_d4_d_d_d_d</code>）：按输入顺序把四点配成两个骈点，组成合点。</p>
 
@@ -54,16 +54,6 @@ Q : qd_d4_d_d_d_d A B C1 D # sun
         dot(args, 2),
         dot(args, 3),
     )))
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L31" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:31</code></a></p>
-<pre><code class="language-rust">pub const fn new(p_: Dot, q_: Dot, m_: Dot, n_: Dot) -&gt; Qdot {
-    Qdot {
-        p: p_,
-        q: q_,
-        m: m_,
-        n: n_,
-    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

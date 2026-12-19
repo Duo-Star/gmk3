@@ -1,0 +1,34 @@
+{
+  "name": "dd_pair1_qd",
+  "title": "合点第一骈点",
+  "summary": "按合点存储约定取第一个骈点 {p,q}。",
+  "math": "<p>合点按存储保存两个骈点：\\(D_1=\\{p,q\\}\\) 与 \\(D_2=\\{m,n\\}\\)。本方法返回第一个 \\(D_1\\)。几何整体对两个骈点无序，但“第一/第二”是存储槽位概念；只有在配对确知（如 <code>qd_dd2</code> 或 <code>qd_d4</code> 的输入约定）时，名字才有明确对应。</p>",
+  "demo": [
+    "L1 : d_xy_f_f 1.0123 -1.7263 # hidden",
+    "L2 : d_xy_f_f -0.6436 1.9148 # hidden",
+    "ym : l_join_d_d L1 L2 # hidden",
+    "L3 : d_xy_f_f -1.6362 -0.7337 # hidden",
+    "L4 : d_xy_f_f 2.0049 0.9222 # hidden",
+    "xm : l_join_d_d L3 L4 # hidden",
+    "xa : x_pair_l_l ym xm # hidden",
+    "M1 : d_xy_f_f -0.2296 1.0045 # hidden",
+    "M2 : d_xy_f_f 1.0946 0.5082 # hidden",
+    "la : l_join_d_d M1 M2 # hidden",
+    "M3 : d_xy_f_f 1.5086 -0.4021 # hidden",
+    "M4 : d_xy_f_f 2.5012 2.2465 # hidden",
+    "lb : l_join_d_d M3 M4 # hidden",
+    "xb : x_pair_l_l la lb # hidden",
+    "Q : qd_ins_x_x xa xb # hidden",
+    "D1 : dd_pair1_qd Q # sun"
+  ],
+  "notes": [
+    "对合点求交/换构造方式可能交换两个骈点的存储槽；不要把“第一骈点”当成几何上唯一的分组。",
+    "需要无序访问两骈点时，可同时保留两个输出或直接使用合点整体。"
+  ],
+  "related": [
+    "qu-dot",
+    "dd_pair2_qd",
+    "qd_dd2_dd_dd"
+  ],
+  "variants": []
+}

@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 汆圆·三圆
 summary: 按存储顺序拆出汆圆的三个成员圆锥曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, tri-circle
+related: conic-sections, construction-methods, tri-circle, tc_c_c_c, td_centers_tc
 ---
 <p><strong>汆圆解构三圆</strong>（<code>c_c_c_tc</code>）：按存储顺序拆出汆圆的三个成员圆锥曲线。</p>
 
@@ -56,11 +56,6 @@ K1 K2 K3 : c_c_c_tc TC # sun
         GeoObject::Conic(c2),
         GeoObject::Conic(c3),
     ]
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L51" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:51</code></a></p>
-<pre><code class="language-rust">pub const fn circles(&amp;self) -&gt; [Conic; 3] {
-    [self.c1, self.c2, self.c3]
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

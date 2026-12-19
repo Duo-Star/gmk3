@@ -148,6 +148,18 @@ view mode=projective center=1.1327,0.2034 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">pub fn ninepoint_circle(&amp;self) -&gt; Conic {
     self.medial().circumcircle()
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L142" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:142</code></a></p>
+<pre><code class="language-rust">pub fn circumcircle(&amp;self) -&gt; Conic {
+    Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L274" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:274</code></a></p>
+<pre><code class="language-rust">pub fn medial(&amp;self) -&gt; Tdot {
+    Tdot::new(
+        self.q.mid(&amp;self.r),
+        self.r.mid(&amp;self.p),
+        self.p.mid(&amp;self.q),
+    )
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -165,6 +177,9 @@ view mode=projective center=1.1327,0.2034 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../tri-dot/"><strong>汆点</strong><span>汆点是三个射影点的无序整体，即三角形的直接抽象，承载四心、内外切圆、旁心、九点圆与欧拉线等经典构造。</span></a>
+        <a class="wiki-related-card" href="../td_medial_td/"><strong>汆点中点汆点 · td_medial_td</strong><span>三边中点组成的三角形（中点三角形）。</span></a>
+        <a class="wiki-related-card" href="../d_ninecenter_td/"><strong>汆点九点圆心 · d_ninecenter_td</strong><span>外心与垂心的中点，九点圆圆心。</span></a>
+        <a class="wiki-related-card" href="../l_euler_td/"><strong>汆点欧拉线 · l_euler_td</strong><span>三角形外心与垂心的连线，非退化时也过重心与九点圆心。</span></a>
       </div>
     </section>
   </main>

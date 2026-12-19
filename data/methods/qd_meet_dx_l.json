@@ -1,0 +1,37 @@
+{
+  "name": "qd_meet_dx_l",
+  "title": "合点·骈叉线与直线交点",
+  "summary": "骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。",
+  "math": "<p>对骈叉线 \\(DX=\\{X_1,X_2\\}\\)（每个 \\(X_i\\) 含两条直线）与直线 \\(s\\)：</p>\n\\[\nD_i = X_i\\cap s=\\{l_{i,1}\\cap s,\\ l_{i,2}\\cap s\\},\\qquad\nQ=\\{D_1,D_2\\}.\n\\]\n<p>每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。</p>",
+  "demo": [
+    "A1 : d_xy_f_f -0.3257 -2.5696 # hidden",
+    "A2 : d_xy_f_f -2.0428 1.0431 # hidden",
+    "lx1 : l_join_d_d A1 A2 # hidden",
+    "B1 : d_xy_f_f 2.3839 -1.2817 # hidden",
+    "B2 : d_xy_f_f 0.6668 2.331 # hidden",
+    "lx2 : l_join_d_d B1 B2 # hidden",
+    "S1 : x_pair_l_l lx1 lx2 # hidden",
+    "C1 : d_xy_f_f -1.2065 -1.881 # hidden",
+    "C2 : d_xy_f_f 2.4062 -0.1639 # hidden",
+    "ly1 : l_join_d_d C1 C2 # hidden",
+    "D1 : d_xy_f_f -2.0651 -0.0747 # hidden",
+    "D2 : d_xy_f_f 1.5476 1.6424 # hidden",
+    "ly2 : l_join_d_d D1 D2 # hidden",
+    "S2 : x_pair_l_l ly1 ly2 # hidden",
+    "DX : dx_pair_x_x S1 S2 # hidden",
+    "P1 : d_xy_f_f -1.2065 -1.881 # hidden",
+    "P2 : d_xy_f_f 1.5476 1.6424 # hidden",
+    "l : l_join_d_d P1 P2",
+    "Q : qd_meet_dx_l DX l # sun"
+  ],
+  "notes": [
+    "s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。",
+    "多条成员直线共点或重合时按全函数传播退化。"
+  ],
+  "related": [
+    "qu-dot",
+    "du-cross-line",
+    "cross-line"
+  ],
+  "variants": []
+}

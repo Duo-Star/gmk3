@@ -1,0 +1,29 @@
+{
+  "name": "c_incircle_td",
+  "title": "汆点内切圆",
+  "summary": "三角形内心为圆心、到任一边的垂足为圆上点的内切圆。",
+  "math": "<p>先由带长重心坐标求内心</p>\n\\[\nI=\\frac{aP+bQ+cR}{a+b+c},\n\\]\n<p>再取 \\(I\\) 到边 \\(QR\\) 的垂足 \\(F\\)，构造圆 <code>circle_from_center_point(I,F)</code>。由于 \\(I\\) 是内心，\\(F\\) 到三边距离相等，因此该圆与三边都相切；不显式取半径避免了额外的开方。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.1813 -0.1281",
+    "B : d_xy_f_f 1.6378 -0.9591",
+    "C1 : d_xy_f_f 0.8967 1.0285",
+    "T : td_d_d_d A B C1 # hidden",
+    "CI : c_incircle_td T # sun"
+  ],
+  "notes": [
+    "实三角形给出标准内切圆；复三角形沿用主值边长分支，可能对应内/旁切圆之一。",
+    "退化三角形（共线/重合点）时内心或垂足退化，圆可能退化为广义直线/零对象。"
+  ],
+  "related": [
+    "tri-dot",
+    "d_incenter_td",
+    "td_intouch_td",
+    "c_circle_3l_l_l_l"
+  ],
+  "variants": [],
+  "view": [
+    0.7956,
+    0.0852,
+    2.0
+  ]
+}

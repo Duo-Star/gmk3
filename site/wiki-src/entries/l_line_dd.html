@@ -7,7 +7,7 @@ tags: 构造方法, 直线, 骈点自连线
 summary: 骈点两个分点的连线，是无序点对的载线。
 updated: 2026-12-19
 order: 2100
-related: construction-methods, du-dot
+related: construction-methods, du-dot, dd_pair_d_d
 ---
 <p><strong>骈点连线</strong>（<code>l_line_dd</code>）：骈点两个分点的连线，是无序点对的载线。</p>
 
@@ -50,6 +50,10 @@ l : l_line_dd DD # sun
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L54" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:54</code></a></p>
 <pre><code class="language-rust">pub fn line(&amp;self) -&gt; Line {
     Line::from_points(&amp;self.p, &amp;self.q)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L67" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:67</code></a></p>
+<pre><code class="language-rust">pub fn from_points(p: &amp;Dot, q: &amp;Dot) -&gt; Line {
+    p.join(*q)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

@@ -1,0 +1,31 @@
+{
+  "name": "l_l_l_tl",
+  "title": "汆线三边解构",
+  "summary": "按存储顺序拆出汆线的三条直线。",
+  "math": "<p>汆线是三条直线的无序三元组，但内部按构造输入保存顺序。本方法返回 \\((l,m,n)\\)，三个输出名与存储顺序一一对应。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.1391 -0.0995 # hidden",
+    "B : d_xy_f_f 1.7848 0.4469 # hidden",
+    "C : d_xy_f_f -0.0679 1.48 # hidden",
+    "l1 : l_join_d_d A B # hidden",
+    "l2 : l_join_d_d B C # hidden",
+    "l3 : l_join_d_d C A # hidden",
+    "TL : tl_l_l_l l1 l2 l3 # hidden",
+    "m1 m2 m3 : l_l_l_tl TL # sun"
+  ],
+  "notes": [
+    "输出顺序等于构造实参顺序；几何对象本身对三条线的排列不敏感。",
+    "需要顶点请用 <code>td_vertices_tl</code>。"
+  ],
+  "related": [
+    "tri-line",
+    "tl_l_l_l",
+    "td_vertices_tl"
+  ],
+  "variants": [],
+  "view": [
+    0.4666,
+    0.6962,
+    2.0
+  ]
+}

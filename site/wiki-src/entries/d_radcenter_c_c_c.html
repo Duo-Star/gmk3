@@ -7,7 +7,7 @@ tags: 构造方法, 点, 三圆根心
 summary: 三个圆的等幂点：两两根轴的交点。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, tri-circle
+related: construction-methods, l_radaxis_c_c, tri-circle, d_radcenter_tc
 ---
 <p><strong>三圆根心</strong>（<code>d_radcenter_c_c_c</code>）：三个圆的等幂点：两两根轴的交点。</p>
 
@@ -61,6 +61,12 @@ R : d_radcenter_c_c_c C1 C2 C3 # sun
 <pre><code class="language-rust">pub fn circle_radical_center(&amp;self, c2: &amp;Conic, c3: &amp;Conic) -&gt; Dot {
     self.circle_radical_axis(c2)
         .meet(self.circle_radical_axis(c3))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
 }</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L255" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:255</code></a></p>
 <pre><code class="language-rust">pub fn circle_radical_axis(&amp;self, other: &amp;Conic) -&gt; Line {

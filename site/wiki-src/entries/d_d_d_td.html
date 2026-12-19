@@ -7,7 +7,7 @@ tags: 构造方法, 点, 汆点·三顶点
 summary: 按存储顺序拆出汆点的三个点。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, tri-dot
+related: construction-methods, tri-dot, td_d_d_d, tl_sides_td
 ---
 <p><strong>汆点三顶点解构</strong>（<code>d_d_d_td</code>）：按存储顺序拆出汆点的三个点。</p>
 
@@ -50,11 +50,6 @@ P Q R : d_d_d_td T # sun
 <pre><code class="language-rust">|args| {
     let [p, q, r] = tdot(args, 0).dots();
     vec![GeoObject::Dot(p), GeoObject::Dot(q), GeoObject::Dot(r)]
-}</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L80" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:80</code></a></p>
-<pre><code class="language-rust">pub const fn dots(&amp;self) -&gt; [Dot; 3] {
-    [self.p, self.q, self.r]
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

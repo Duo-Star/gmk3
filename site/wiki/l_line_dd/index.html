@@ -140,6 +140,10 @@ l : l_line_dd DD # sun</template>
 <pre><code class="language-rust">pub fn line(&amp;self) -&gt; Line {
     Line::from_points(&amp;self.p, &amp;self.q)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L67" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:67</code></a></p>
+<pre><code class="language-rust">pub fn from_points(p: &amp;Dot, q: &amp;Dot) -&gt; Line {
+    p.join(*q)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -156,6 +160,7 @@ l : l_line_dd DD # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../du-dot/"><strong>骈点</strong><span>骈点是一对无序射影点 {P,Q} 的整体，用来无分支地表示直线与圆锥曲线的交点、两圆交点、焦点对等成对结构。</span></a>
+        <a class="wiki-related-card" href="../dd_pair_d_d/"><strong>骈点·两点 · dd_pair_d_d</strong><span>把两个点组成一个无序骈点整体。</span></a>
       </div>
     </section>
   </main>

@@ -140,6 +140,10 @@ m : l_conj_l l # sun</template>
 <pre><code class="language-rust">pub fn conj(&amp;self) -&gt; Line {
     Line::from_cov3c(self.p.conj())
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L61" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:61</code></a></p>
+<pre><code class="language-rust">pub const fn from_cov3c(p: Cov3C) -&gt; Line {
+    Line { p }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -155,6 +159,8 @@ m : l_conj_l l # sun</template>
       <h2 id="related">相关条目</h2>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../d_conj_d/"><strong>点复共轭 · d_conj_d</strong><span>逐分量取复共轭，把虚圆点 I 与 J 互换。</span></a>
+        <a class="wiki-related-card" href="../c_conj_c/"><strong>共轭圆锥曲线 · c_conj_c</strong><span>逐系数取复共轭，实圆锥曲线固定，复曲线与其共轭成对。</span></a>
       </div>
     </section>
   </main>

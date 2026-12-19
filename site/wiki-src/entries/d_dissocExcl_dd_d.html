@@ -7,7 +7,7 @@ tags: 构造方法, 点, 消骈·排除
 summary: 从骈点中排除离已知点较近的分点，输出另一个分点。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, du-dot
+related: construction-methods, du-dot, d_d_dissoc_dd, dd_ins_c_l
 ---
 <p><strong>消骈·排除已知点</strong>（<code>d_dissocExcl_dd_d</code>）：从骈点中排除离已知点较近的分点，输出另一个分点。</p>
 
@@ -68,6 +68,16 @@ P : d_dissocExcl_dd_d DD R # sun
     } else {
         self.p()
     }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L251" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:251</code></a></p>
+<pre><code class="language-rust">pub fn distance_f64(&amp;self, other: &amp;Dot) -&gt; f64 {
+    let (p, q) = (&amp;self.p.v, &amp;other.p.v);
+    let (z1, z2) = (p[2], q[2]);
+    let dx = p[0] * z2 - q[0] * z1;
+    let dy = p[1] * z2 - q[1] * z1;
+    let dz = z1 * z2;
+    let d2 = dx.norm_sqr() + dy.norm_sqr();
+    d2.sqrt() / dz.abs()
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

@@ -1,0 +1,25 @@
+{
+  "name": "d_center_x",
+  "title": "叉线中心",
+  "summary": "叉线两条成员直线的交点（自交点）。",
+  "math": "<p>对叉线 \\(X=\\{l,m\\}\\)，中心是成员直线交点</p>\n\\[\nC(X)=l\\times m.\n\\]\n<p>叉线的成员无序，交换 \\(l,m\\) 只会让交点相差非零比例，射影意义下是同一点。两成员直线平行时中心为方向无穷远点；成员重合时为零点。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.3648 -1.7411",
+    "B : d_xy_f_f 1.6541 1.5583",
+    "C : d_xy_f_f -2.0808 0.1263",
+    "D : d_xy_f_f 2.3701 -0.3091",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d C D",
+    "X : x_pair_l_l l m # hidden",
+    "O : d_center_x X # sun"
+  ],
+  "notes": [
+    "成员直线平行时输出无穷远点；成员直线重合时输出零点。"
+  ],
+  "related": [
+    "cross-line",
+    "d_meet_l_l",
+    "x_pair_l_l"
+  ],
+  "variants": []
+}

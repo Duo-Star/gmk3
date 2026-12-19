@@ -1,0 +1,22 @@
+{
+  "name": "c_parab_fd_d_l",
+  "title": "抛物线·焦点+准线",
+  "summary": "焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。",
+  "math": "<p>抛物线是到焦点与到准线等距的轨迹 \\(\\|X-F\\|=d(X,l)\\)。它是焦点—准线—离心率构造在 \\(e=1\\) 时的特例：</p>\n\\[\nQ=(a^2+b^2)\\,Q_{\\text{focus-point}}-z_F^2\\,l\\,l^{\\mathsf T}.\n\\]\n<p>顶点位于焦点到准线垂线段中点，轴过焦点且垂直于准线；这些性质可由二次曲线度量提取自动得到。</p>",
+  "demo": [
+    "F : d_xy_f_f -0.4442 0.8404",
+    "L1 : d_xy_f_f -1.805 -1.6391 # hidden",
+    "L2 : d_xy_f_f 2.0354 -0.5203 # hidden",
+    "l : l_join_d_d L1 L2 # dashed",
+    "C : c_parab_fd_d_l F l # sun"
+  ],
+  "notes": [
+    "F 落在 l 上时二次型退化为退化对象；这是全函数传播而不是报错。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic_fde_d_l_f",
+    "c_parab_tangent_d_d_d"
+  ],
+  "variants": []
+}

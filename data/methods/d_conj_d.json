@@ -1,0 +1,20 @@
+{
+  "name": "d_conj_d",
+  "title": "点复共轭",
+  "summary": "逐分量取复共轭，把虚圆点 I 与 J 互换。",
+  "math": "<p>复共轭对点 \\(\\mathbf p=(x:y:z)\\) 的作用是</p>\n\\[\n\\overline{\\mathbf p}=(\\bar x:\\bar y:\\bar z).\n\\]\n<p>它是射影平面上的反全纯对合：\\(\\overline{\\overline{\\mathbf p}}=\\mathbf p\\)，并把 \\(I=(1:i:0)\\) 与 \\(J=(1:-i:0)\\) 互换。实点（允许整体带非零复相位）在射影意义下是共轭不动点。</p>",
+  "demo": [
+    "A : d_xy_f_f 1.4526 0.3759",
+    "Ac : d_conj_d A # sun"
+  ],
+  "notes": [
+    "实点作为射影点固定；演示中两者位置重合，说明共轭不改变实几何。",
+    "共轭不是射影变换，而是反全纯映射；它与复曲线上的虚点、焦点对密切相关。"
+  ],
+  "related": [
+    "l_conj_l",
+    "c_conj_c",
+    "circular-points"
+  ],
+  "variants": []
+}

@@ -182,6 +182,24 @@ C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun</template>
     };
     out.normalize().unwrap_or(out)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L155" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:155</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_5_dots(p0: Dot, p1: Dot, p2: Dot, p3: Dot, p4: Dot) -&gt; Conic {
+    let n0 = p0.normalize().unwrap_or(p0);
+    let n1 = p1.normalize().unwrap_or(p1);
+    let n2 = p2.normalize().unwrap_or(p2);
+    let n3 = p3.normalize().unwrap_or(p3);
+    let n4 = p4.normalize().unwrap_or(p4);
+
+    let q1 = XLine::new(n0.join(n1), n2.join(n3)).as_conic();
+    let q2 = XLine::new(n0.join(n2), n1.join(n3)).as_conic();
+
+    let e1 = q1.evaluate(&amp;n4);
+    let e2 = q2.evaluate(&amp;n4);
+    let out = Conic {
+        q: q1.q.mul_complex(e2).sub(&amp;q2.q.mul_complex(e1)),
+    };
+    out.normalize().unwrap_or(out)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -199,6 +217,7 @@ C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_conic5d_d_d_d_d_d/"><strong>圆锥曲线·五点 · c_conic5d_d_d_d_d_d</strong><span>过五个一般位置点的圆锥曲线，用四点退化圆锥铅笔闭式求解。</span></a>
       </div>
     </section>
   </main>

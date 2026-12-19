@@ -146,6 +146,13 @@ X : x_d3_d_d_d O P Q # sun</template>
 <pre><code class="language-rust">pub fn from_d_d_d(dot: Dot, d1: Dot, d2: Dot) -&gt; XLine {
     XLine::from_d4(dot, d1, dot, d2)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L24" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:24</code></a></p>
+<pre><code class="language-rust">pub fn from_d4(lm_p1: Dot, lm_p2: Dot, ln_p1: Dot, ln_p2: Dot) -&gt; XLine {
+    XLine {
+        lm: lm_p1.join(lm_p2),
+        ln: ln_p1.join(ln_p2),
+    }
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -162,6 +169,8 @@ X : x_d3_d_d_d O P Q # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../cross-line/"><strong>叉线</strong><span>叉线是两条无序射影直线 {l,m} 的整体，与骈点对偶，可表示切线对、渐近线、主轴、极线对等结构。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../x_d4_d_d_d_d/"><strong>叉线·四点 · x_d4_d_d_d_d</strong><span>由两组点各自连线得到叉线：{P0P1, P2P3}。</span></a>
+        <a class="wiki-related-card" href="../x_join_d_dd/"><strong>叉线·点与骈点连线 · x_join_d_dd</strong><span>点 P 与骈点两个分点分别连线组成叉线。</span></a>
       </div>
     </section>
   </main>

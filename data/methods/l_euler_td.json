@@ -1,0 +1,31 @@
+{
+  "name": "l_euler_td",
+  "title": "汆点欧拉线",
+  "summary": "三角形外心与垂心的连线，非退化时也过重心与九点圆心。",
+  "math": "<p>对三角形 \\(T=\\{P,Q,R\\}\\)，欧拉线为</p>\n\\[\ne=O\\cup H,\n\\]\n<p>其中 \\(O\\) 为外心，\\(H\\) 为垂心。非退化实三角形中重心 \\(G\\) 与九点圆心 \\(N\\) 也位于 \\(e\\) 上，并满足 \\(O,G,H\\) 成比例分割。</p>",
+  "demo": [
+    "A : d_xy_f_f -0.1442 0.1348",
+    "B : d_xy_f_f 1.7474 0.7842",
+    "C : d_xy_f_f -0.1584 1.7159",
+    "T : td_d_d_d A B C # hidden",
+    "O : d_circumcenter_td T",
+    "H : d_orthocenter_td T",
+    "e : l_euler_td T # sun"
+  ],
+  "notes": [
+    "等边三角形或某些退化情形中外心与垂心重合，连线叉积为零直线（欧拉线不唯一/未定义）。",
+    "三点共线时外心与垂心都在法向无穷远方向，也可能退化为零直线或无穷远直线。"
+  ],
+  "related": [
+    "tri-dot",
+    "d_circumcenter_td",
+    "d_orthocenter_td",
+    "d_ninecenter_td"
+  ],
+  "variants": [],
+  "view": [
+    0.4176,
+    0.9621,
+    2.0
+  ]
+}

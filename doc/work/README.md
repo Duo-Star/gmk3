@@ -32,7 +32,7 @@
 | [geometry.md](geometry.md) | 射影几何模型、复生量、DSL、方法表、解算/绘制/拾取 | 想改几何内核的人 |
 | [ui-ux.md](ui-ux.md) | 主题、字体、桌面/手机布局、组件、交互、快捷键、i18n | 想改界面的人 |
 | [export.md](export.md) | 图片导出：DSL 导出预设、纯导出帧、离屏 PNG、总览预览矩阵 | 想改导出/总览的人 |
-| [cli.md](cli.md) | Headless CLI 设计（讨论稿）：check / solve 结构化数据 / render 图片 / methods 方法查询 | 想设计或实现命令行的人 |
+| [cli.md](cli.md) | Headless CLI 与共享方法目录：check / solve / render PNG / search，源码片段机械捕获、CLI 与官网同源 | 想使用或改动 CLI / 方法维基的人 |
 | [comments.md](comments.md) | 注释语法、trivia IR、解析/导出、对象列表编辑、右键菜单 | 想改注释/编辑器的人 |
 | [action-bar.md](action-bar.md) | 操作栏架构、手排布局表、构造状态机、点获取、待定条 | 想加/调操作的人 |
 | [workflow.md](workflow.md) | 构建、测试、三端、示例、发布、常见坑 | 每天开发的人 |
@@ -50,7 +50,7 @@
 
 ## 仓库结构与技术栈
 
-- 顶层：`src/`（Rust 应用/几何内核）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
+- 顶层：`src/`（Rust 应用/几何内核、`src/bin/gmk3/` 桌面 CLI、`src/export/png.rs` 共享无头 PNG）、`data/`（方法编辑内容与生成的统一方法目录）、`tools/`（Rust 注册表/源码 AST 导出与 catalog 生成器）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
 - Rust 2024，`egui` / `eframe` / `egui-wgpu` **0.38**，`wgpu` 30；
 - 自定义 Material 3 风格组件 + 自绘 wgpu 画布；
 - 桌面（Linux/Windows/macOS）、网页（wasm/Trunk）、Android（NativeActivity + Gradle）；
@@ -81,7 +81,13 @@
 - 压缩视图：半球正交投影圆盘，左键平移切点、右键旋转、滚轮缩放；
 - 图片导出基础：视图行 `image=WxH@scale` / `export_theme=...` 导出预设、
   纯 `ExportFrame` API（指定视图/活动视图 + 覆写）、离屏 wgpu + 无头 egui 标签渲染、
-  总览预览矩阵（4:3、标题在下方、点击打开图表）。
+  总览预览矩阵（4:3、标题在下方、点击打开图表）；
+- 无头 CLI（桌面 `gmk3` bin）：
+  - `gmk3 check` 语法/语义诊断（文本/JSON）；
+  - `gmk3 solve` 输出 `gmk3.solve.v1` 结构化几何解算数据（多 geometry、style/notes/views、复齐次坐标）；
+  - `gmk3 render` 无头 PNG（尺寸/主题/geometry/view/字体覆写，复用共享 `src/export/png.rs`）；
+  - `gmk3 search` 查询与官网方法维基共享的 `data/methods.catalog.json`（含 `--full` 数学说明/示例/Rust 源码片段）；
+- 共享方法目录：`data/methods/*.json` 编辑内容 + Rust `METHODS` 注册表 → `tools/gen_method_catalog.py` 生成统一目录与 CLI 编译期数据；Rust eval/geo 核心源码片段由 `tools/method_export.rs` 用 `syn` 机械捕获。
 
 ## 快速开始
 
@@ -92,9 +98,19 @@ trunk serve --open            # 网页调试
 trunk build --release         # 网页打包
 cargo build --release         # 桌面发布
 
+# 桌面 CLI（无头）
+cargo run --bin gmk3 -- check examples/sample.gmk3
+cargo run --bin gmk3 -- solve examples/sample.gmk3 --pretty
+cargo run --bin gmk3 -- search 交点 --json --full
+cargo run --bin gmk3 -- render examples/sample.gmk3 -o /tmp/sample.png
+
+# 方法目录（修改 method.rs 或 data/methods/*.json 后）
+python3 tools/gen_method_catalog.py         # 生成 data/methods.catalog.json + CLI 编译期数据
+python3 tools/gen_method_catalog.py --check # CI 漂移检查
+
 # 官网 / 维基（在 site/ 目录下；或 VS Code "Site: npx serve ." / winc "site"）
 cd site
-python3 scripts/gen_method_wiki.py   # 从结构化数据生成 131 个方法条目
+python3 scripts/gen_method_wiki.py   # 从共享 catalog 生成 131 个方法条目
 python3 scripts/validate_wiki_dsl.py # 校验所有嵌入 DSL
 python3 scripts/build_wiki.py        # 生成 wiki/ 静态页面与搜索索引
 npx serve .                          # 本地预览 geomky.cloud 站点

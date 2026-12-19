@@ -7,7 +7,7 @@ tags: 构造方法, 汆点, 汆点·内切点, 复生量
 summary: 内心到三边的垂足，也就是内切圆与三边的三个切点。
 updated: 2026-12-19
 order: 2500
-related: tri-dot, construction-methods
+related: tri-dot, construction-methods, c_incircle_td, td_orthic_td, d_gergonne_td
 ---
 <p><strong>汆点内切点汆点</strong>（<code>td_intouch_td</code>）：内心到三边的垂足，也就是内切圆与三边的三个切点。</p>
 
@@ -60,6 +60,18 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L188" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:188</code></a></p>
 <pre><code class="language-rust">pub fn intouch(&amp;self) -&gt; Tdot {
     self.pedal(&amp;self.incenter())
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L168" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:168</code></a></p>
+<pre><code class="language-rust">pub fn pedal(&amp;self, p: &amp;Dot) -&gt; Tdot {
+    let [bc, ca, ab] = self.side_lines();
+    Tdot::new(Self::foot(bc, p), Self::foot(ca, p), Self::foot(ab, p))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L130" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:130</code></a></p>
+<pre><code class="language-rust">pub fn incenter(&amp;self) -&gt; Dot {
+    let a = self.q.distance_complex(&amp;self.r);
+    let b = self.r.distance_complex(&amp;self.p);
+    let c = self.p.distance_complex(&amp;self.q);
+    affine_combo([a, b, c], [self.p, self.q, self.r])
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

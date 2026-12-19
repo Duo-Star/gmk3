@@ -144,16 +144,6 @@ Q : qd_d4_d_d_d_d A B C1 D # sun</template>
         dot(args, 3),
     )))
 }</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L31" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:31</code></a></p>
-<pre><code class="language-rust">pub const fn new(p_: Dot, q_: Dot, m_: Dot, n_: Dot) -&gt; Qdot {
-    Qdot {
-        p: p_,
-        q: q_,
-        m: m_,
-        n: n_,
-    }
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -171,6 +161,8 @@ Q : qd_d4_d_d_d_d A B C1 D # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../qd_dd2_dd_dd/"><strong>合点·两骈点 · qd_dd2_dd_dd</strong><span>把两个骈点直接组成合点（配对由两个输入骈点给定）。</span></a>
+        <a class="wiki-related-card" href="../qd_ins_x_x/"><strong>合点·两叉线交点 · qd_ins_x_x</strong><span>两条叉线的四个两两交点，按交错方式配成两个骈点。</span></a>
       </div>
     </section>
   </main>

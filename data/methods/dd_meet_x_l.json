@@ -1,0 +1,31 @@
+{
+  "name": "dd_meet_x_l",
+  "title": "叉线与直线交骈点",
+  "summary": "叉线两条成员直线分别与一条直线相交，两个交点组成骈点。",
+  "math": "<p>对叉线 \\(X=\\{l,m\\}\\) 与直线 \\(s\\)，返回</p>\n\\[\nD=\\{\\,l\\cap s,\\; m\\cap s\\,\\}.\n\\]\n<p>两个交点是骈点的两个分点，无序；当 \\(s\\) 经过叉线中心（自交点）时两交点重合于该中心；当 \\(s\\) 平行于某成员直线时对应交点为无穷远点。</p>",
+  "demo": [
+    "A : d_xy_f_f -2.4115 -0.0241 # hidden",
+    "B : d_xy_f_f 2.0506 0.2761 # hidden",
+    "l1 : l_join_d_d A B",
+    "C : d_xy_f_f -1.6392 1.8208 # hidden",
+    "D : d_xy_f_f 1.2782 -1.5688 # hidden",
+    "l2 : l_join_d_d C D",
+    "X : x_pair_l_l l1 l2 # hidden",
+    "E : d_xy_f_f -1.7164 1.6363 # hidden",
+    "F : d_xy_f_f 1.9733 0.0916 # hidden",
+    "s : l_join_d_d E F # dashed",
+    "DD : dd_meet_x_l X s # sun"
+  ],
+  "notes": [
+    "交点骈点两个分点与叉线两成员直线一般无固定顺序；若两直线是平行线对，则两个交点分别落在两支上。",
+    "等价变体 <code>dd_meet_l_x</code> 实参顺序为“直线、叉线”。"
+  ],
+  "related": [
+    "du-dot",
+    "cross-line",
+    "dd_meet_l_x"
+  ],
+  "variants": [
+    "dd_meet_l_x"
+  ]
+}

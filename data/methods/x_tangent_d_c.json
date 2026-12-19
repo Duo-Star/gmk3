@@ -1,0 +1,27 @@
+{
+  "name": "x_tangent_d_c",
+  "title": "过点作曲线切线对",
+  "summary": "过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。",
+  "math": "<p>过点 \\(P\\) 的切线 \\(\\mathbf l\\) 满足切点在曲线上且过 \\(P\\)，即 \\(\\mathbf l^{\\mathsf T}Q^{-1}\\mathbf l=0\\) 且 \\(\\mathbf l^{\\mathsf T}P=0\\)。消元后得到退化二次型</p>\n\\[\nD_Q(P)=(P^{\\mathsf T}QP)\\,Q-(QP)(QP)^{\\mathsf T},\n\\]\n<p>其秩 2 分解给出两条切线组成的叉线。点 P 在曲线外时得到两条实切线；在曲线内时得到共轭复切线（不绘制）；在曲线上时得到该点切线的二重线。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.1386 -0.1189 # hidden",
+    "U : d_xy_f_f 2.0132 0.5781 # hidden",
+    "V : d_xy_f_f -0.3842 1.287 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "P : d_xy_f_f 1.3162 2.4527",
+    "X : x_tangent_d_c P C # sun"
+  ],
+  "notes": [
+    "点 P 在曲线上时两条切线重合为该点的二重切线；在实椭圆内部时两条切线为共轭复直线，整个叉线不绘制。",
+    "等价变体 <code>x_tangent_c_d</code> 实参顺序为“曲线、点”。"
+  ],
+  "related": [
+    "cross-line",
+    "conic-sections",
+    "l_polar_d_c",
+    "qd_vertices_c"
+  ],
+  "variants": [
+    "x_tangent_c_d"
+  ]
+}

@@ -655,7 +655,17 @@ impl Diagnostic {
 
 /// 把一条结构化诊断渲染成当前语言的完整句子（含定位）。
 pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
-    let message = match &d.kind {
+    diag_location(
+        lang,
+        d.line,
+        d.col,
+        &diagnostic_message(lang, d),
+    )
+}
+
+/// 把一条结构化诊断渲染成当前语言的纯消息（不含行/列定位）。
+pub fn diagnostic_message(lang: Lang, d: &Diagnostic) -> String {
+    match &d.kind {
         DiagKind::MissingColon => match lang {
             Lang::Zh => "缺少 ':' 与方法名".to_owned(),
             Lang::En => "missing ':' and method name".to_owned(),
@@ -797,8 +807,7 @@ pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
             Lang::Zh => format!("视图导出设置无效：「{value}」"),
             Lang::En => format!("invalid view export setting: \"{value}\""),
         },
-    };
-    diag_location(lang, d.line, d.col, &message)
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,26 @@
+{
+  "name": "c_asconic_x",
+  "title": "叉线退化二次曲线",
+  "summary": "两条直线的并：Q = ½(l mᵀ + m lᵀ)，方程 l(x)m(x)=0。",
+  "math": "<p>对叉线 \\(X=\\{l,m\\}\\) 构造对称矩阵</p>\n\\[\nQ=\\tfrac12(\\mathbf l\\,\\mathbf m^{\\mathsf T}+\\mathbf m\\,\\mathbf l^{\\mathsf T}),\n\\]\n<p>其二次方程为 \\(l(\\mathbf x)\\,m(\\mathbf x)=0\\)，恰好是两条成员直线的并。两直线不重合时矩阵秩为 2；公共交点是唯一奇异点。</p>",
+  "demo": [
+    "A1 : d_xy_f_f -1.0627 -2.6851 # hidden",
+    "A2 : d_xy_f_f 1.3702 2.4218 # hidden",
+    "l1 : l_join_d_d A1 A2",
+    "B1 : d_xy_f_f -2.3998 1.0848 # hidden",
+    "B2 : d_xy_f_f 2.7072 -1.3481 # hidden",
+    "l2 : l_join_d_d B1 B2",
+    "X : x_pair_l_l l1 l2 # hidden",
+    "C : c_asconic_x X # sun"
+  ],
+  "notes": [
+    "平行直线对的交叉点在无穷远，仍是合法秩 2 退化曲线（其奇异点在无穷远）。",
+    "两成员直线重合时退化为秩 1 二重直线。"
+  ],
+  "related": [
+    "conic-sections",
+    "cross-line",
+    "x_asxline_c"
+  ],
+  "variants": []
+}

@@ -7,7 +7,7 @@ tags: 构造方法, 点, 交点·两点
 summary: 把直线∩圆锥曲线的骈点按存储顺序拆成两个点。
 updated: 2026-12-19
 order: 2000
-related: construction-methods, du-dot
+related: construction-methods, dd_ins_c_l, du-dot, d_dissocExcl_dd_d
 ---
 <p><strong>曲线与直线两交点解构</strong>（<code>d_d_ins_c_l</code>）：把直线∩圆锥曲线的骈点按存储顺序拆成两个点。</p>
 
@@ -118,14 +118,6 @@ P Q : d_d_ins_c_l C l # sun
         .normalize()
         .unwrap_or(Vec3C::ZERO);
     Ddot::from_vec3cs(x1, x2)
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L43" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:43</code></a></p>
-<pre><code class="language-rust">pub const fn p(&amp;self) -&gt; Dot {
-    self.p
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L48" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:48</code></a></p>
-<pre><code class="language-rust">pub const fn q(&amp;self) -&gt; Dot {
-    self.q
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

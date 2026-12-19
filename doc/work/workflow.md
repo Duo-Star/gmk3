@@ -22,6 +22,8 @@
 | Android 只构建 | `android/dev.sh build` |
 | Android 发布版 | `android/dev.sh coooool` |
 | 官网/维基本地预览 | `cd site && npx serve .` |
+| 方法目录生成/校验 | `python3 tools/gen_method_catalog.py`；`python3 tools/gen_method_catalog.py --check` |
+| 桌面 CLI | `cargo run --bin gmk3 -- --help`（`check` / `solve` / `render` / `search`） |
 | 开发生成/校验/构建维基 | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py` |
 
 wasm 检查（不启动浏览器）：
@@ -81,7 +83,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 用户可见能力、对象类型/方法数量、平台或导出边界、路线图状态；
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
-- 网站本地方法条目由 `site/scripts/gen_method_wiki.py` 从 `site/scripts/wiki_methods/` 生成；`site/scripts/validate_wiki_dsl.py` 校验全部嵌入 DSL；`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。
+- 方法编辑数据位于 `data/methods/*.json`；`python3 tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 Rust 源码 AST 片段，生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3/generated_method_catalog.rs`；`site/scripts/gen_method_wiki.py` 从该目录渲染 131 个方法条目，`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。（旧 `site/scripts/wiki_methods/` / `meta.json` 已删除。）
 - 本地预览：`cd site && npx serve .`（VS Code launch 配置 `Site: npx serve .`，winc 配置 `site`）；嵌入 iframe 联调可用 `GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py`。
 - 部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行（`VERCEL_GMK_SITE_PROJECT_ID`，与 gmk3 网页的 `VERCEL_PROJECT_ID` 区分）；完整说明见 `site/doc/README.md`。
 - 官网文档中可能还残留旧的 Windows 路径；以本仓库 `site/` 为准。
@@ -116,10 +118,34 @@ gmk3 在线版支持被允许来源的父页面嵌入，通过 `window.postMessa
 `wiki-src/entries/*.html` 可用 `<gmk3-embed geometry="..." view="..." display="canvas|overview" height="480" title="...">DSL</gmk3-embed>`，
 `scripts/build_wiki.py` 展开为 `<template>` + iframe + 错误占位，并加载本地
 `assets/gmk3-embed.js` 完成握手、postMessage 与错误显示；详见其 `wiki-src/README.md`。
-GMK3 的构造方法条目由该仓库的 `scripts/gen_method_wiki.py` 从
-`scripts/wiki_methods/` 生成（131 个独立语义 + 总览页；含数学原理、DSL、
-iframe 交互图与 Rust 源码片段），`scripts/validate_wiki_dsl.py` 做嵌入 DSL
-的静态语法/类型校验；构建时可用 `GMK3_EMBED_URL` 指向本地 GMK3 联调。
+GMK3 的构造方法条目由 `site/scripts/gen_method_wiki.py` 从仓库共享的
+`data/methods.catalog.json` 生成（131 个独立语义 + 总览页；含数学原理、DSL、
+iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑内容在
+`data/methods/*.json`，修改 `method.rs` 或内容后先运行
+`python3 tools/gen_method_catalog.py`。`scripts/validate_wiki_dsl.py` 用目录元数据
+做嵌入 DSL 的静态语法/类型校验；构建时可用 `GMK3_EMBED_URL` 指向本地 GMK3 联调。
+
+## 3.2 方法表 / Rust 几何代码变更与文档同步
+
+方法文档不是手工单独维护的：内容在 `data/methods/*.json`，Rust 可执行元数据与源码片段由
+`tools/method_export.rs` 从 `src/monkey/method.rs` / `src/pakoo_forest/geo/**` 机械提取，
+再由 `tools/gen_method_catalog.py` 合成统一目录。详细命令、字段与新增/删除/重命名流程见
+[cli.md §6.1](cli.md#61-方法--rust-几何代码变更工作流重要)；要点：
+
+1. **只改 `method.rs` eval/别名/解释或 `pakoo_forest/geo` 实现**：无需手改源码片段或行号；
+   仓库根运行 `python3 tools/gen_method_catalog.py`，再运行站点三步
+   （`gen_method_wiki.py` → `validate_wiki_dsl.py` → `build_wiki.py`）。
+2. **新增规范方法**：`method.rs` 注册（+ 需要时 `actions/layout.rs` 布局）→ 新建
+   `data/methods/<name>.json`（文件名 == `name`，必填 title/summary/math/demo，demo 调自身）→
+   运行生成器与站点三步。等价变体写在规范 JSON 的 `variants`，不要单独建 JSON。
+3. **删除/重命名方法**：同步删/改 `method.rs` 与 `data/methods/<name>.json`（含其他 JSON 的
+   `related`/`variants` 引用）→ 运行生成器；`gen_method_wiki.py` 会自动清理旧的生成方法页，
+   再重建站点。生成器的 coverage mismatch 会报缺失/多余的规范方法名。
+4. **提交前检查**：`python3 tools/gen_method_catalog.py --check`、`cargo test --bin gmk3`、
+   `cargo test --test cli`、`cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py`、`git diff --check`。
+   需要提交的产物：`data/methods/*.json`、`data/methods.catalog.json`、
+   `src/bin/gmk3/generated_method_catalog.rs`、`site/wiki-src/entries`（方法与总览）、`site/wiki` 及 `search-index.json`。
+   不要手改生成产物；CI 会检查漂移。
 
 ## 4. 代码约定
 
@@ -216,6 +242,10 @@ cargo build
 cargo build --release
 cargo check --target wasm32-unknown-unknown
 # Android：cargo build --target aarch64-linux-android（或 android/dev.sh build）
+# CLI / 方法目录（若修改 CLI、method.rs、Rust 源码或 data/methods）
+cargo test --bin gmk3
+cargo test --test cli
+python3 tools/gen_method_catalog.py --check
 # 官网/维基（若修改 site/ 或方法元数据）
 cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
 ```

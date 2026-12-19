@@ -1,0 +1,26 @@
+{
+  "name": "c_symm_c_l",
+  "title": "曲线关于直线对称",
+  "summary": "圆锥曲线关于直线的镜像，复用反射矩阵的伴随变换。",
+  "math": "<p>轴直线 \\(l\\) 定义反射矩阵 \\(H_l\\)。曲线坐标变换为</p>\n\\[\nQ' \\propto \\operatorname{adj}(H_l)^{\\mathsf T}Q\\operatorname{adj}(H_l).\n\\]\n<p>与点/直线反射共享同一矩阵，保持复系数代数全函数；轴为无穷远直线时伴随矩阵为零，曲线变为零对象。</p>",
+  "demo": [
+    "O : d_xy_f_f -1.3067 -0.3263 # hidden",
+    "U : d_xy_f_f -0.3718 0.0286 # hidden",
+    "V : d_xy_f_f -1.5906 0.4217 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "S1 : d_xy_f_f 0.5249 -1.7703 # hidden",
+    "S2 : d_xy_f_f -0.8945 1.9694 # hidden",
+    "axis : l_join_d_d S1 S2 # dashed",
+    "C2 : c_symm_c_l C axis # sun"
+  ],
+  "notes": [
+    "反射轴退化（无穷远/零直线）时输出零曲线；原曲线为退化曲线时同样按矩阵传播。"
+  ],
+  "related": [
+    "conic-sections",
+    "d_symm_d_l",
+    "l_symm_l_l",
+    "c_symm_c_d"
+  ],
+  "variants": []
+}

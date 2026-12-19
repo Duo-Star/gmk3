@@ -1,0 +1,22 @@
+{
+  "name": "x_join_d_dd",
+  "title": "叉线·点与骈点连线",
+  "summary": "点 P 与骈点两个分点分别连线组成叉线。",
+  "math": "<p>对点 \\(P\\) 与骈点 \\(D=\\{A,B\\}\\)，构造</p>\n\\[\nX=\\{P A,\\ P B\\}.\n\\]\n<p>若 \\(P\\) 不在 \\(AB\\) 上，这两条直线以 \\(P\\) 为叉线中心；是“过一点作向骈点两端的线对”的自然整体。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.7231 0.003 # hidden",
+    "B : d_xy_f_f 1.4303 -0.2331 # hidden",
+    "DD : dd_pair_d_d A B # hidden",
+    "P : d_xy_f_f 0.4329 1.2686",
+    "X : x_join_d_dd P DD # sun"
+  ],
+  "notes": [
+    "P 等于 A 或 B 时对应成员直线为零直线；两成员线重合（P 与 D 共线）时叉线退化为二重线结构。"
+  ],
+  "related": [
+    "cross-line",
+    "du-dot",
+    "x_d3_d_d_d"
+  ],
+  "variants": []
+}

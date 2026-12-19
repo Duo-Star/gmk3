@@ -149,6 +149,57 @@ RD : x_rdirectrix_c C # sun</template>
         XLine::new(self.polar(&amp;d2.p()), self.polar(&amp;d2.q())),
     )
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L745" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:745</code></a></p>
+<pre><code class="language-rust">pub fn conic_foci_pair(&amp;self) -&gt; (Ddot, Ddot) {
+    let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));
+    let q_dual = match (Conic {
+        q: self.q.adjugate(),
+    })
+    .normalize()
+    {
+        Some(n) =&gt; n.q,
+        None =&gt; return (zero, zero),
+    };
+
+    let m = &amp;q_dual.m;
+    let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]);
+    let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]);
+
+    let c2 = u22;
+    let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12);
+    let c0 = q_dual.det();
+
+    let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0);
+    let m1 = Conic {
+        q: q_dual.mul_complex(ld1).sub(&amp;C_INF_DUAL.mul_complex(ln1)),
+    };
+    let m2 = Conic {
+        q: q_dual.mul_complex(ld2).sub(&amp;C_INF_DUAL.mul_complex(ln2)),
+    };
+
+    let split_to_ddot = |mc: Conic| -&gt; Ddot {
+        match mc.decompose_lines(1e-12) {
+            Some((la, lb)) =&gt; Ddot::new(line_to_dot_coords(&amp;la), line_to_dot_coords(&amp;lb)),
+            None =&gt; zero,
+        }
+    };
+
+    let d1 = split_to_ddot(m1);
+    let d2 = split_to_ddot(m2);
+
+    let is_ddot_real = |d: &amp;Ddot| -&gt; bool {
+        d.p().try_to_3f64(1e-9).is_some() &amp;&amp; d.q().try_to_3f64(1e-9).is_some()
+    };
+    if !is_ddot_real(&amp;d1) &amp;&amp; is_ddot_real(&amp;d2) {
+        (d2, d1)
+    } else {
+        (d1, d2)
+    }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L206" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:206</code></a></p>
+<pre><code class="language-rust">pub fn polar(&amp;self, p: &amp;Dot) -&gt; Line {
+    Line::from_cov3c(self.q.mul_vec(p.p).transpose())
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -167,6 +218,8 @@ RD : x_rdirectrix_c C # sun</template>
         <a class="wiki-related-card" href="../du-cross-line/"><strong>骈叉线</strong><span>骈叉线是一对叉线的无序组合（共四条成员直线），与合点对偶，用于全准线、合点交叉线与极点群等构造。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
         <a class="wiki-related-card" href="../qu-dot/"><strong>合点</strong><span>合点是两个骈点的配对整体，带有一层分组约定；心点、衍骈点、衍线与骈叉线等导出量依赖该配对。</span></a>
+        <a class="wiki-related-card" href="../qd_foci_c/"><strong>合点·虚实焦点 · qd_foci_c</strong><span>把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。</span></a>
+        <a class="wiki-related-card" href="../x_rdirectrix_c/"><strong>圆锥曲线实准线对 · x_rdirectrix_c</strong><span>实焦点对的两点极线组成叉线；抛物线返回 {准线, 无穷远直线}。</span></a>
       </div>
     </section>
   </main>

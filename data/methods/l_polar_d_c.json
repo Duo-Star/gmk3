@@ -1,0 +1,26 @@
+{
+  "name": "l_polar_d_c",
+  "title": "点的极线",
+  "summary": "点关于圆锥曲线的极线 l = Q p。",
+  "math": "<p>对圆锥曲线 \\(Q\\) 及点 \\(\\mathbf p\\)，极线为</p>\n\\[\n\\mathbf l=Q\\mathbf p\n\\]\n<p>（对称矩阵使极线协变向量可直接用矩阵乘点得到）。当 \\(\\mathbf p\\) 在曲线上时，极线就是该点处的切线；点在曲线外时得到两条切线的切点弦；点在曲线内时得到外部一条实/复极线。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.1576 0.1175 # hidden",
+    "U : d_xy_f_f 2.0525 0.7574 # hidden",
+    "V : d_xy_f_f -0.3223 1.5387 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "P : d_xy_f_f -0.3223 1.5387",
+    "l : l_polar_d_c P C # sun"
+  ],
+  "notes": [
+    "极线与点的代表元缩放无关；零曲线时极线为零直线。",
+    "点在虚圆点上或极线退化时仍是合法直线/零对象，不做特殊失败。"
+  ],
+  "related": [
+    "d_polar_l_c",
+    "conic-sections",
+    "x_tangent_d_c"
+  ],
+  "variants": [
+    "l_polar_c_d"
+  ]
+}

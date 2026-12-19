@@ -50,8 +50,11 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
   `InvalidCanvas`；无视图时明确报错不 panic。
 - `RenderedImage { width, height, rgba }` 负责原样像素与 `encode_png()`。
 
-## 4. 离屏 PNG 后端（`src/gmk3_app/export.rs`）
+## 4. 离屏 PNG 后端（`src/export/png.rs`）
 
+- 实现位于 `src/export/png.rs`，GUI 总览预览与桌面 CLI `gmk3 render` 共用；
+  `src/gmk3_app/export.rs` 仅保留兼容 re-export，`src/export/labels.rs` 提供共享的
+  `draw_canvas_labels`。
 - 懒创建独立 `CanvasGpuResources`（`Rgba8Unorm` 伽马空间，与 egui 主帧缓冲一致）
   和 `egui_wgpu::Renderer`，不与 GUI 回调共享动态缓冲。
 - 流程：
@@ -65,6 +68,9 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
   尺寸超过 `max_texture_dimension_2d` 返回错误。
 - 线程/帧安全：任务持有自己的纹理与缓冲直到读回完成；GUI 每帧只做一次
   `Option` 检查，无任务时立即返回。
+- 无头设备：`request_headless_device()` 先请求默认适配器，失败再尝试 fallback/软件适配器；
+  CLI 额外使用 `egui_system_font_provider` 按需发现系统/CJK 字体、预热标签后快照字体定义，
+  并支持 `--font` 显式固定字体。CLI 渲染完成编码后再写目标文件，不产生半成品。
 
 ## 5. 总览预览矩阵
 

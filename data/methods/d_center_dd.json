@@ -1,0 +1,22 @@
+{
+  "name": "d_center_dd",
+  "title": "骈点中点",
+  "summary": "骈点两个分点的仿射中点，也用于直线∩垂线等构造。",
+  "math": "<p>对骈点 \\(D=\\{P,Q\\}\\)，中心是两分点的仿射中点：</p>\n\\[\nC(D)=\\frac{P+Q}{2},\n\\]\n<p>实现为 <code>Ddot::center() → p.mid(q)</code>，与点中点使用同一套齐次多项式，因此与两分点尺度及次序无关。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.7386 -0.002",
+    "B : d_xy_f_f 2.0691 0.0301",
+    "DD : dd_pair_d_d A B # hidden",
+    "M : d_center_dd DD # sun"
+  ],
+  "notes": [
+    "“中心”在这里是仿射中点（依赖无穷远直线），不是一般射影变换下的不变量。",
+    "两分点重合或位于无穷远时按中点齐次公式自然退化。"
+  ],
+  "related": [
+    "d_mid_d_d",
+    "du-dot",
+    "dd_mid_d_dd"
+  ],
+  "variants": []
+}

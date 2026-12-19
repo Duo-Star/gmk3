@@ -7,7 +7,7 @@ tags: 构造方法, 叉线, 叉线·四点, 复生量
 summary: 由两组点各自连线得到叉线：{P0P1, P2P3}。
 updated: 2026-12-19
 order: 2300
-related: cross-line, construction-methods
+related: cross-line, construction-methods, x_pair_l_l, x_d3_d_d_d
 ---
 <p><strong>叉线·四点</strong>（<code>x_d4_d_d_d_d</code>）：由两组点各自连线得到叉线：{P0P1, P2P3}。</p>
 
@@ -62,6 +62,11 @@ X : x_d4_d_d_d_d A B C1 D # sun
         lm: lm_p1.join(lm_p2),
         ln: ln_p1.join(ln_p2),
     }
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

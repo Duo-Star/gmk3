@@ -1,0 +1,37 @@
+{
+  "name": "qd_polar_dx_c",
+  "title": "骈叉线的极点合点",
+  "summary": "骈叉线两条叉线的各两条直线分别取极点，按叉线分组得到合点。",
+  "math": "<p>对骈叉线 \\(DX=\\{X_1,X_2\\}\\)，每个 \\(X_i=\\{l_{i,1},l_{i,2}\\}\\) 的两条直线关于曲线 \\(Q\\) 的极点组成骈点</p>\n\\[\nD_i=\\{Q^{-1}l_{i,1},\\ Q^{-1}l_{i,2}\\},\n\\]\n<p>返回合点 \\(\\{D_1,D_2\\}\\)。这是 <code>dd_polar_x_c</code> 在两条叉线组成骈叉线上的提升，与 <code>dx_polar_c_qd</code> 互补。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.1779 -0.1045 # hidden",
+    "C : c_circle_cr_d_f O 1.5",
+    "A1 : d_xy_f_f 0.8259 -2.519 # hidden",
+    "A2 : d_xy_f_f 2.3144 1.1937 # hidden",
+    "lx1 : l_join_d_d A1 A2 # hidden",
+    "B1 : d_xy_f_f -1.9586 -1.4027 # hidden",
+    "B2 : d_xy_f_f -0.4701 2.3101 # hidden",
+    "lx2 : l_join_d_d B1 B2 # hidden",
+    "X1 : x_pair_l_l lx1 lx2 # hidden",
+    "C1 : d_xy_f_f -1.1203 2.032 # hidden",
+    "C2 : d_xy_f_f 2.5924 0.5436 # hidden",
+    "ly1 : l_join_d_d C1 C2 # hidden",
+    "D1 : d_xy_f_f -2.2367 -0.7525 # hidden",
+    "D2 : d_xy_f_f 1.4761 -2.241 # hidden",
+    "ly2 : l_join_d_d D1 D2 # hidden",
+    "X2 : x_pair_l_l ly1 ly2 # hidden",
+    "DX : dx_pair_x_x X1 X2 # dashed",
+    "Q : qd_polar_dx_c DX C # sun"
+  ],
+  "notes": [
+    "若骈叉线含无穷远直线或复直线，极点相应为无穷远点/复点；合点若含非实点默认不绘制。",
+    "每个骈点按叉线成员分组；交换叉线成员或两叉线不改变几何合点。"
+  ],
+  "related": [
+    "qu-dot",
+    "du-cross-line",
+    "conic-sections",
+    "dx_polar_c_qd"
+  ],
+  "variants": []
+}

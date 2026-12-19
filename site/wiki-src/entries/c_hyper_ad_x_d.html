@@ -7,7 +7,7 @@ tags: 构造方法, 圆锥曲线, 双曲线·渐近线+点
 summary: 以叉线两条成员直线为渐近线、过给定点的圆锥曲线（实交叉线给双曲线）。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, cross-line
+related: conic-sections, construction-methods, cross-line, c_hyper_fp_dd_d
 ---
 <p><strong>双曲线·渐近线+点</strong>（<code>c_hyper_ad_x_d</code>）：以叉线两条成员直线为渐近线、过给定点的圆锥曲线（实交叉线给双曲线）。</p>
 
@@ -77,6 +77,16 @@ C : c_hyper_ad_x_d X P # sun
         q: q_asy.q.mul_complex(pz2).sub(&amp;L_INF_SQR.mul_complex(eval)),
     };
     out.normalize().unwrap_or(out)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L97" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:97</code></a></p>
+<pre><code class="language-rust">pub fn as_conic(&amp;self) -&gt; Conic {
+    let m = Mat3C::from_outer(Vec3C::from_array(self.lm.to_array()), self.ln.to_cov3c());
+    Conic::from_matrix(m)
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L190" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:190</code></a></p>
+<pre><code class="language-rust">pub fn evaluate(&amp;self, p: &amp;Dot) -&gt; Complex {
+    let qp = self.q.mul_vec(p.p);
+    p.p.transpose().dot(qp)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

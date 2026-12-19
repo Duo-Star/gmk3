@@ -7,7 +7,7 @@ tags: 构造方法, 骈叉线, 骈叉线·两骈点连线, 复生量
 summary: 两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。
 updated: 2026-12-19
 order: 2400
-related: du-cross-line, construction-methods, du-dot
+related: du-cross-line, construction-methods, du-dot, dx_pair_x_x, dx_cross_qd
 ---
 <p><strong>骈叉线·两骈点连线</strong>（<code>dx_join_dd_dd</code>）：两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。</p>
 
@@ -69,6 +69,11 @@ DX : dx_join_dd_dd DD1 DD2 # sun
     let l12 = dda.p().join(ddb.q());
     let l21 = dda.q().join(ddb.p());
     DXLine::new(XLine::new(l11, l22), XLine::new(l12, l21))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

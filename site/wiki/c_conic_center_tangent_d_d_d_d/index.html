@@ -189,6 +189,21 @@ view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
+    let v = self.p.cross(other.p);
+    Line::new(v.v[0], v.v[1], v.v[2])
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L165" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:165</code></a></p>
+<pre><code class="language-rust">pub fn meet(&amp;self, other: Line) -&gt; Dot {
+    let a = Vec3C::from_array(self.p.v);
+    let b = Vec3C::from_array(other.p.v);
+    Dot::from_vec3c(a.cross(b))
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L174" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:174</code></a></p>
+<pre><code class="language-rust">pub fn evaluate(&amp;self, p: &amp;Dot) -&gt; Complex {
+    self.p.dot(p.p)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -206,6 +221,7 @@ view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_conic_center3_d_d_d_d/"><strong>圆锥曲线·中心+三点 · c_conic_center3_d_d_d_d</strong><span>以给定中心且过三个点的唯一有心圆锥曲线。</span></a>
       </div>
     </section>
   </main>

@@ -1,0 +1,22 @@
+{
+  "name": "c_circle_3d_d_d_d",
+  "title": "三点定圆",
+  "summary": "过三个非共线点的圆，齐次 4×4 行列式闭式解。",
+  "math": "<p>圆要求二次项满足 \\(A=C,\\ B=0\\)，即只含 \\(x^2+y^2\\) 二次项。代入三个点并列出行列式条件</p>\n\\[\n\\det\\begin{pmatrix}\nx_i^2+y_i^2 & x_i z_i & y_i z_i & z_i^2\n\\end{pmatrix}_{i=1..3,\\ \\text{附加点}}=0,\n\\]\n<p>展开即得圆系数 \\((A,D,E,F)\\)。三点共线时二次项系数 \\(A=0\\)，退化直线与 \\(l_\\infty\\) 的并；存在重合点时行列式全零，返回零曲线。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.699 0.3437",
+    "B : d_xy_f_f 0.9586 -1.0482",
+    "C : d_xy_f_f 1.0007 1.1875",
+    "Circ : c_circle_3d_d_d_d A B C # sun"
+  ],
+  "notes": [
+    "三点共线时输出广义直线（\\(A=0\\)，即直线 ∪ 无穷远直线），不会失败。",
+    "重合点导致零曲线。"
+  ],
+  "related": [
+    "c_circle_cp_d_d",
+    "c_circle_3l_l_l_l",
+    "c_circumcircle_td"
+  ],
+  "variants": []
+}

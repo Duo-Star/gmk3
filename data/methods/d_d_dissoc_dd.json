@@ -1,0 +1,27 @@
+{
+  "name": "d_d_dissoc_dd",
+  "title": "骈点解构",
+  "summary": "把骈点按存储顺序拆成两个单点。",
+  "math": "<p>骈点 \\(D=\\{P,Q\\}\\) 无序，解构返回存储顺序下的两个分点 \\((P,Q)\\)。没有几何选择条件时，输出顺序只是代数表示顺序；同一个骈点可由不同分解得到不同存储顺序。</p>",
+  "demo": [
+    "O : d_xy_f_f 0.174 -0.1052 # hidden",
+    "U : d_xy_f_f 2.0932 0.4575 # hidden",
+    "V : d_xy_f_f -0.248 1.3342 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "L1 : d_xy_f_f -1.8578 -0.284 # hidden",
+    "L2 : d_xy_f_f 1.9807 0.8413 # hidden",
+    "l : l_join_d_d L1 L2",
+    "DD : dd_ins_c_l C l # hidden",
+    "P Q : d_d_dissoc_dd DD # sun"
+  ],
+  "notes": [
+    "两个输出的几何对应关系没有射影/拓扑意义；不要在拖拽场景中假设 P 始终对应同一支交点。",
+    "需要“排除已知点”的确定性选择请用 <code>d_dissocExcl_dd_d</code>。"
+  ],
+  "related": [
+    "du-dot",
+    "d_d_ins_c_l",
+    "d_dissocExcl_dd_d"
+  ],
+  "variants": []
+}

@@ -7,7 +7,7 @@ tags: 构造方法, 骈叉线, 骈叉线·合点的骈交叉直线, 复生量
 summary: 把合点的四点按另两种交叉配对比作两条叉线，得到骈叉线。
 updated: 2026-12-19
 order: 2400
-related: du-cross-line, construction-methods, qu-dot
+related: du-cross-line, construction-methods, qu-dot, dx_join_dd_dd, dd_deriv_qd
 ---
 <p><strong>合点的骈叉线</strong>（<code>dx_cross_qd</code>）：把合点的四点按另两种交叉配对比作两条叉线，得到骈叉线。</p>
 
@@ -78,6 +78,13 @@ DX : dx_cross_qd Q # sun
         XLine::from_d4(self.p, self.n, self.m, self.q),
         XLine::from_d4(self.p, self.m, self.n, self.q),
     )
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L24" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:24</code></a></p>
+<pre><code class="language-rust">pub fn from_d4(lm_p1: Dot, lm_p2: Dot, ln_p1: Dot, ln_p2: Dot) -&gt; XLine {
+    XLine {
+        lm: lm_p1.join(lm_p2),
+        ln: ln_p1.join(ln_p2),
+    }
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

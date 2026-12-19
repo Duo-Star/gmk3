@@ -1,0 +1,23 @@
+{
+  "name": "c_conjhyper_c",
+  "title": "共轭双曲线",
+  "summary": "与给定中心二次曲线共渐近线、互换主轴方向的双曲线。",
+  "math": "<p>设中心为 \\(O=Q^*\\mathbf l_\\infty\\)。与 \\(Q\\) 共渐近线且共轭的曲线由翻转载荷得到：</p>\n\\[\nQ_{\\text{conj}}=O_z^2\\,Q-2\\,(O^{\\mathsf T}QO)\\,L_\\infty^2.\n\\]\n<p>对标准双曲线 \\(x^2/a^2-y^2/b^2=1\\)，结果变为 \\(y^2/b^2-x^2/a^2=1\\)，两支沿虚轴方向；若原曲线是椭圆，结果变成虚椭圆（无实轨迹）。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1714 -0.114 # hidden",
+    "U : d_xy_f_f 1.2227 0.4395 # hidden",
+    "V : d_xy_f_f -0.4666 0.6295 # hidden",
+    "C : c_conic_cdh_d_d_d O U V",
+    "Cc : c_conjhyper_c C # sun"
+  ],
+  "notes": [
+    "曲线中心在无穷远（抛物线）或零/退化时，公式仍给出代数结果，但未必是经典共轭双曲线。",
+    "椭圆经此操作得到无实轨迹的虚圆锥曲线，绘制时被跳过。"
+  ],
+  "related": [
+    "conic-sections",
+    "c_conic_cdh_d_d_d",
+    "l_conjdiam_c_l"
+  ],
+  "variants": []
+}

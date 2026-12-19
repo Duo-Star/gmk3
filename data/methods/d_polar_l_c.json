@@ -1,0 +1,26 @@
+{
+  "name": "d_polar_l_c",
+  "title": "直线的极点",
+  "summary": "直线关于圆锥曲线的极点 p ∝ adj(Q) l。",
+  "math": "<p>对圆锥曲线 \\(Q\\) 与直线 \\(\\mathbf l\\)，极点满足 \\(\\mathbf l\\propto Q\\mathbf p\\)，即</p>\n\\[\n\\mathbf p\\propto Q^{-1}\\mathbf l\\propto \\operatorname{adj}(Q)\\mathbf l.\n\\]\n<p>当直线与曲线相切时，极点就是切点；当直线是无穷远直线时，极点是曲线中心。使用伴随矩阵使退化曲线也保持全函数。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1839 0.1211 # hidden",
+    "U : d_xy_f_f 1.7418 0.661 # hidden",
+    "V : d_xy_f_f -0.5889 1.5654 # hidden",
+    "C : c_conic_cde_d_d_d O U V",
+    "L1 : d_xy_f_f 2.2818 -1.2647",
+    "L2 : d_xy_f_f 1.2018 2.5868",
+    "l : l_join_d_d L1 L2",
+    "P : d_polar_l_c l C # sun"
+  ],
+  "notes": [
+    "零直线关于非退化曲线的极点为零点；退化曲线的极点可能为零或非唯一，取决于伴随矩阵的秩。",
+    "直线过中心时极点落在无穷远直线上。"
+  ],
+  "related": [
+    "l_polar_d_c",
+    "conic-sections",
+    "d_center_c"
+  ],
+  "variants": []
+}

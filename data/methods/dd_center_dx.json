@@ -1,0 +1,33 @@
+{
+  "name": "dd_center_dx",
+  "title": "骈叉线双中心",
+  "summary": "骈叉线包含两条叉线，各自中心组成一个骈点。",
+  "math": "<p>骈叉线 \\(DX=\\{X_1,X_2\\}\\)，其中每个 \\(X_i=\\{l_i,m_i\\}\\) 是叉线。各自中心为</p>\n\\[\nC_i = l_i\\cap m_i,\n\\]\n<p>输出骈点 \\(\\{C_1,C_2\\}\\)。这是“叉线中心”操作在骈叉线上的提升。</p>",
+  "demo": [
+    "A1 : d_xy_f_f -2.3112 -1.4797 # hidden",
+    "A2 : d_xy_f_f 2.648 1.2418 # hidden",
+    "l1 : l_join_d_d A1 A2 # hidden",
+    "B1 : d_xy_f_f -1.1924 2.3606 # hidden",
+    "B2 : d_xy_f_f 1.5291 -2.5985 # hidden",
+    "l2 : l_join_d_d B1 B2 # hidden",
+    "X1 : x_pair_l_l l1 l2 # hidden",
+    "C1p : d_xy_f_f 0.5691 -2.3188 # hidden",
+    "C2p : d_xy_f_f 1.6879 1.5215 # hidden",
+    "m1 : l_join_d_d C1p C2p # hidden",
+    "D1p : d_xy_f_f -1.4721 1.4006 # hidden",
+    "D2p : d_xy_f_f 2.3683 0.2817 # hidden",
+    "m2 : l_join_d_d D1p D2p # hidden",
+    "X2 : x_pair_l_l m1 m2 # hidden",
+    "DX : dx_pair_x_x X1 X2 # hidden",
+    "DD : dd_center_dx DX # sun"
+  ],
+  "notes": [
+    "每个叉线的成员直线平行时对应中心为无穷远点；某成员为零直线时零对象传播。"
+  ],
+  "related": [
+    "du-cross-line",
+    "d_center_x",
+    "dx_pair_x_x"
+  ],
+  "variants": []
+}

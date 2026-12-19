@@ -146,6 +146,22 @@ C : c_parab_fd_d_l F l # sun</template>
 <pre><code class="language-rust">pub fn conic_from_parabola_focus_directrix(focus: Dot, directrix: Line) -&gt; Conic {
     Conic::conic_from_focus_directrix_ecc(focus, directrix, Complex::ONE)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L481" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:481</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -&gt; Conic {
+    let fn_ = focus.normalize().unwrap_or(focus);
+    let ln = directrix.normalize().unwrap_or(directrix);
+    let ab2 = ln.x() * ln.x() + ln.y() * ln.y();
+    let zf2 = fn_.z() * fn_.z();
+    let q_pt = fn_.as_conic();
+    let q_ln = ln.as_conic();
+    let out = Conic {
+        q: q_pt
+            .q
+            .mul_complex(ab2)
+            .sub(&amp;q_ln.q.mul_complex(ecc * ecc * zf2)),
+    };
+    out.normalize().unwrap_or(out)
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -162,6 +178,8 @@ C : c_parab_fd_d_l F l # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_conic_fde_d_l_f/"><strong>圆锥曲线·焦点+准线+离心率 · c_conic_fde_d_l_f</strong><span>由焦点 F、准线 l 与离心率 e 确定的圆锥曲线（e 1 双曲线）。</span></a>
+        <a class="wiki-related-card" href="../c_parab_tangent_d_d_d/"><strong>抛物线·两点+切线交点 · c_parab_tangent_d_d_d</strong><span>过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。</span></a>
       </div>
     </section>
   </main>

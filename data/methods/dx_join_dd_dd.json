@@ -1,0 +1,25 @@
+{
+  "name": "dx_join_dd_dd",
+  "title": "骈叉线·两骈点连线",
+  "summary": "两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。",
+  "math": "<p>设两骈点 \\(D_a=\\{p,q\\}\\)、\\(D_b=\\{r,s\\}\\)，构造四条连线</p>\n\\[\nl_{11}=pr,\\quad l_{22}=qs,\\quad l_{12}=ps,\\quad l_{21}=qr,\n\\]\n<p>再组成骈叉线</p>\n\\[\nDX=\\bigl\\{\\{l_{11},l_{22}\\},\\ \\{l_{12},l_{21}\\}\\bigr\\}.\n\\]\n<p>每条叉线的两条直线对应一种配对方式；与“两骈点连线的完全四边形”结构相连。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.7474 0.4984",
+    "B : d_xy_f_f 0.9241 1.8633",
+    "C1 : d_xy_f_f -0.2102 -1.4113",
+    "D : d_xy_f_f 1.5708 -0.5014",
+    "DD1 : dd_pair_d_d A B # hidden",
+    "DD2 : dd_pair_d_d C1 D # hidden",
+    "DX : dx_join_dd_dd DD1 DD2 # sun"
+  ],
+  "notes": [
+    "若某两点重合则对应连线为零直线；四个点共线时四条连线退化为同一直线/二重结构。"
+  ],
+  "related": [
+    "du-cross-line",
+    "du-dot",
+    "dx_pair_x_x",
+    "dx_cross_qd"
+  ],
+  "variants": []
+}

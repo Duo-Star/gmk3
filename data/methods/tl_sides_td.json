@@ -1,0 +1,27 @@
+{
+  "name": "tl_sides_td",
+  "title": "汆点三边组成的汆线",
+  "summary": "三角形的三条边直线：PQ、QR、RP。",
+  "math": "<p>对汆点 \\(T=\\{P,Q,R\\}\\)，三边为</p>\n\\[\nl_{PQ}=P\\times Q,\\qquad l_{QR}=Q\\times R,\\qquad l_{RP}=R\\times P,\n\\]\n<p>组成汆线 <code>TLine(l_PQ, l_QR, l_RP)</code>。若两点重合，对应边为零直线。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "T : td_d_d_d A B C1 # hidden",
+    "Sides : tl_sides_td T # sun"
+  ],
+  "notes": [
+    "三点共线时三条边退化为同一直线（都过三点）或其零对象形式；重复点产生零边。"
+  ],
+  "related": [
+    "tri-dot",
+    "tri-line",
+    "td_vertices_tl"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    1.9
+  ]
+}

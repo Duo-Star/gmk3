@@ -1,0 +1,29 @@
+{
+  "name": "td_excenters_td",
+  "title": "汆点旁心汆点",
+  "summary": "三个旁心组成的汆点，用带符号边长重心坐标构造。",
+  "math": "<p>设边长 \\(a=|QR|,b=|RP|,c=|PQ|\\)，三个旁心为</p>\n\\[\nI_a=\\frac{-aP+bQ+cR}{-a+b+c},\\quad\nI_b=\\frac{aP-bQ+cR}{a-b+c},\\quad\nI_c=\\frac{aP+bQ-cR}{a+b-c}.\n\\]\n<p>它们是旁切圆圆心，与内心一起构成四个到三边所在直线等距的点。实三角形中分母对应半周长关系；复三角形按主值边长分支计算。</p>",
+  "demo": [
+    "A : d_xy_f_f 0.1792 0.108",
+    "B : d_xy_f_f 1.6633 0.7059",
+    "C1 : d_xy_f_f 0.1018 1.3705",
+    "T : td_d_d_d A B C1 # hidden",
+    "EX : td_excenters_td T # sun"
+  ],
+  "notes": [
+    "退化三角形（共线）时某些分母可能为零，重心组合落到无穷远或零对象。",
+    "复三角形分支可能改变内/旁心对应。"
+  ],
+  "related": [
+    "tri-dot",
+    "tc_excircles_td",
+    "d_incenter_td",
+    "td_extouch_td"
+  ],
+  "variants": [],
+  "view": [
+    0.7524,
+    1.0936,
+    2.6
+  ]
+}

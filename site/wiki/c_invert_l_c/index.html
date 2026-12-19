@@ -165,6 +165,17 @@ C : c_invert_l_c l Inv # sun</template>
     let out = Conic::new(a_out, Complex::ZERO, a_out, d_out, e_out, f_out);
     out.normalize().unwrap_or(out)
 }</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L84" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:84</code></a></p>
+<pre><code class="language-rust">pub fn line_as_generalized_circle(l: &amp;Line) -&gt; Conic {
+    Conic::new(
+        Complex::ZERO,
+        Complex::ZERO,
+        Complex::ZERO,
+        l.x().mul_f64(0.5),
+        l.y().mul_f64(0.5),
+        l.z(),
+    )
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -182,6 +193,9 @@ C : c_invert_l_c l Inv # sun</template>
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../conic-sections/"><strong>圆锥曲线</strong><span>圆锥曲线由二次齐次方程定义，在射影平面中统一了椭圆、抛物线、双曲线与退化情形，是 GeoMKY 3 的核心研究对象。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../c_invert_c_c/"><strong>反演曲线 · c_invert_c_c</strong><span>广义圆（圆/广义直线）关于圆的反演，闭式多项式变换。</span></a>
+        <a class="wiki-related-card" href="../d_invert_d_c/"><strong>点关于圆反演 · d_invert_d_c</strong><span>圆反演：P' = O + r²/|P−O|² · (P−O)，广义直线圆退化为镜像。</span></a>
+        <a class="wiki-related-card" href="../c_circle_cr_d_f/"><strong>圆·圆心+半径 · c_circle_cr_d_f</strong><span>以圆心与实半径 r 构造圆（半径平方参与方程）。</span></a>
       </div>
     </section>
   </main>

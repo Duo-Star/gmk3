@@ -1,0 +1,30 @@
+{
+  "name": "dx_polar_c_qd",
+  "title": "合点的极线骈叉线",
+  "summary": "合点两个骈点分别关于曲线取极线叉线，得到骈叉线。",
+  "math": "<p>对圆锥曲线 \\(Q\\) 与合点 \\(\\{\\{p,q\\},\\{m,n\\}\\}\\)，</p>\n\\[\nX_i=\\{Qp_i,\\ Qq_i\\}\\quad(\\text{对应每个骈点的两点}),\\qquad\nDX=\\{X_1,X_2\\}.\n\\]\n<p>即先对每个骈点作“骈点极线叉线”，再把两条叉线放入一个骈叉线；配对槽位跟随合点存储。</p>",
+  "demo": [
+    "O : d_xy_f_f -0.1654 -0.1196 # hidden",
+    "C : c_circle_cr_d_f O 1.5",
+    "H1 : d_xy_f_f 0.6564 -1.943 # hidden",
+    "H2 : d_xy_f_f -0.9872 1.7037 # hidden",
+    "lx : l_join_d_d H1 H2 # hidden",
+    "H3 : d_xy_f_f -1.9887 -0.9415 # hidden",
+    "H4 : d_xy_f_f 1.658 0.7022 # hidden",
+    "ly : l_join_d_d H3 H4 # hidden",
+    "X : x_pair_l_l lx ly # hidden",
+    "Q : qd_ins_x_c X C",
+    "DX : dx_polar_c_qd C Q # sun"
+  ],
+  "notes": [
+    "若合点含复点/无穷远点，极线叉线也相应为复/射影直线；实性由成员决定。",
+    "与 <code>qd_polar_dx_c</code> 互为对偶阶梯上的反向操作（在非退化曲线上作用于成员线）。"
+  ],
+  "related": [
+    "du-cross-line",
+    "qu-dot",
+    "conic-sections",
+    "qd_polar_dx_c"
+  ],
+  "variants": []
+}

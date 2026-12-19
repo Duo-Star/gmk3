@@ -1,0 +1,18 @@
+{
+  "name": "l_join_d_d",
+  "title": "两点连线",
+  "summary": "两齐次点叉积得到过两点的直线。",
+  "math": "<p>两点 \\(\\mathbf p=(x_1:y_1:z_1)\\)、\\(\\mathbf q=(x_2:y_2:z_2)\\) 的连线为</p>\n\\[\n\\mathbf l=\\mathbf p\\times\\mathbf q.\n\\]\n<p>直线坐标 \\((a:b:c)\\) 表示 \\(ax+by+cz=0\\)，满足 \\(\\mathbf l^{\\mathsf T}\\mathbf p=\\mathbf l^{\\mathsf T}\\mathbf q=0\\)。两点重合时叉积为零直线。</p>",
+  "demo": [
+    "A : d_xy_f_f -1.2265 -1.8726",
+    "B : d_xy_f_f 1.5158 1.6601",
+    "l : l_join_d_d A B # sun"
+  ],
+  "notes": [
+    "两点重合时输出零直线 (0:0:0)，不定义唯一几何直线，但可作为下游零对象。"
+  ],
+  "related": [
+    "d_meet_l_l"
+  ],
+  "variants": []
+}

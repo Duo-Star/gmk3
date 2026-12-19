@@ -149,15 +149,6 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
         line(args, 2),
     )))
 }</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_line/t_line.rs#L29" rel="noopener"><code>src/pakoo_forest/geo/t_line/t_line.rs:29</code></a></p>
-<pre><code class="language-rust">pub const fn new(l_: Line, m_: Line, n_: Line) -&gt; TLine {
-    TLine {
-        l: l_,
-        m: m_,
-        n: n_,
-    }
-}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
@@ -175,6 +166,8 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
       <div class="wiki-related-grid">
         <a class="wiki-related-card" href="../tri-line/"><strong>汆线</strong><span>汆线是三条射影直线的无序整体，与汆点对偶，常用于三角形三边、三线内切圆与三线顶点构造。</span></a>
         <a class="wiki-related-card" href="../construction-methods/"><strong>GMK3 构造方法总览</strong><span>按输出类型汇总 GMK3 的全部构造方法及其数学原理、DSL 写法、交互示例与 Rust 源码片段。</span></a>
+        <a class="wiki-related-card" href="../td_vertices_tl/"><strong>汆线三顶点组成的汆点 · td_vertices_tl</strong><span>三条直线两两相交得到三个顶点：l∩m、m∩n、n∩l。</span></a>
+        <a class="wiki-related-card" href="../l_l_l_tl/"><strong>汆线三边解构 · l_l_l_tl</strong><span>按存储顺序拆出汆线的三条直线。</span></a>
       </div>
     </section>
   </main>
