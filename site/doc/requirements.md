@@ -41,22 +41,21 @@ GeoMKY 系列已经历三代：
 
 ## 3. 信息架构与导航
 
-站点目前包含中英文主站 48 页（中文 24 + 英文镜像 24）+ 中文维基中心（首页、搜索页与 144 个条目页），已全部实现；任意页面可通过主导航、面包屑或正文在两次点击内到达。中文位于根路径，英文位于 `/en/` 下对应路径，维基目前仅中文位于 `/wiki/`；语言切换由右上角“中文 / EN”链接完成（维基页 EN 暂链到英文首页），不按浏览器语言自动跳转：
+站点目前包含中英文主站 46 页（中文 23 + 英文镜像 23，历史页整合三代展品画廊）+ 中文维基中心（首页、搜索页与 144 个条目页），已全部实现；任意页面可通过主导航、面包屑或正文在两次点击内到达。中文位于根路径，英文位于 `/en/` 下对应路径，维基目前仅中文位于 `/wiki/`；语言切换由右上角“中文 / EN”链接完成（维基页 EN 暂链到英文首页），不按浏览器语言自动跳转：
 
 ```
 /                       首页：定位、速览、示例橱窗、核心能力、进展与边界、历史入口、分发入口、作者卡片、FAQ、English Quick Facts
 /gmk3_doc/              文档：能力、架构、教育/科普/AI/几何意义、对比、边界、路线图、示例库入口
 /examples/              示例库总览：GMK3 仓库 examples/ 下现有全部 .gmk3 示例（当前 19 个）
 /examples/<slug>/       19 个示例详情页：说明、在线预览、结构统计、所用方法、完整高亮源码、前后导航
-/history/               历史页：GMK1 → GMK2 → GMK3，三代对照、继承与取舍、归档仓库与旧版归档入口
-/gallery/               画廊：界面截图、Gruvbox 主题、配色系统、.gmk3 DSL 与几何定理可视化
-/en/                    以上全部页面的英文镜像：/en/、/en/gmk3_doc/、/en/examples/、/en/examples/<slug>/、/en/history/、/en/gallery/
+/gallery/                历史画廊：GMK1 → GMK2 → GMK3 三代对照、归档入口与三代展品画廊（界面、手稿、主题、配色、DSL 与几何定理）
+/en/                    以上全部页面的英文镜像：/en/、/en/gmk3_doc/、/en/examples/、/en/examples/<slug>/、/en/gallery/
 /wiki/                  中文维基中心：可搜索资料库首页、/wiki/search/ 搜索页与 /wiki/<slug>/ 条目
 ```
 
 - **顶部导航**：`文档` / `示例库` / `维基` / `历史` / `在线体验`（外链 GMK3） / `GitHub`（外链 GMK3 仓库） / 语言切换（英文页为 `Docs / Examples / Wiki / History / Try Online / GitHub`）（中文页链到当前页 `/en/...` 对应版本，英文页链回中文对应版本；当前语言用 `aria-current` 标记）。
 - **面包屑**：内页为 `首页 / 当前页` 或 `首页 / 示例库 / 示例标题`（英文页为 `Home / Examples / Title` 等），其中“首页”链接回对应语言首页；正文也包含回首页链接。
-- **正文内链**：首页链接到 `/gmk3_doc/`、`/examples/` 与 `/history/`；GMK3 文档与首页链接到示例库；示例详情页提供返回示例库、上一个/下一个示例与 GitHub 原文件链接；英文页链接保持在同一英文子树内。
+- **正文内链**：首页链接到 `/gmk3_doc/`、`/examples/` 与 `/gallery/`；GMK3 文档与首页链接到示例库；示例详情页提供返回示例库、上一个/下一个示例与 GitHub 原文件链接；英文页链接保持在同一英文子树内。
 - **页脚**：维护者署名 Duo / Duo-Star、首页 / 示例库 / GMK3 文档 / 历史页导航、GMK3 在线入口、三个 GitHub 仓库、最后更新日期、许可证说明（GMK1 Apache-2.0；GMK2、GMK3 MIT，指向仓库 LICENSE）。
 - 历史页承担旧版本分发，但旧版入口必须与 GMK3 主 CTA 区分并标注归档状态。
 
@@ -135,7 +134,7 @@ GeoMKY 系列已经历三代：
 
 - **内容在初始 HTML 中**：不依赖客户端渲染、滚动加载或点击展开。
 - **语义化 HTML**：每页一个 `h1`，标题层级连续；使用 `header` / `main` / `section` / `article` / `footer` / `nav`；关键信息不放在图片里。
-- **每页聚焦一个主题**：首页讲定位与入口；`/gmk3_doc/` 讲能力与架构；`/examples/` 与详情页讲真实示例；`/history/` 讲演进；`/en/` 下为对应英文版本。
+- **每页聚焦一个主题**：首页讲定位与入口；`/gmk3_doc/` 讲能力与架构；`/examples/` 与详情页讲真实示例；`/gallery/` 讲演进与展品画廊；`/en/` 下为对应英文版本。
 - **可见内容与结构化数据一致**：JSON-LD 与页面可见正文、FAQ 文本一致。
 - **双语 SEO**：中文页 `lang="zh-CN"`、英文页 `lang="en"`；每个中英文页配对 `<link rel="alternate" hreflang="zh-CN|en|x-default">` 且互指，`x-default` 指向中文页；canonical 指向当前语言自身 URL；`og:locale` 为 `zh_CN` / `en_US` 并带 alternate；英文页的 title、description、OG / Twitter、JSON-LD、可见文本与 alt 均为英文，`.gmk3` 源码与标识符保持不变。
 
@@ -182,7 +181,7 @@ GeoMKY 系列已经历三代：
 
 ### 内容
 
-- [x] 24 个中文页面与 24 个英文镜像页面均有可见正文、唯一 H1、摘要段、最后更新日期。
+- [x] 23 个中文页面与 23 个英文镜像页面均有可见正文、唯一 H1、摘要段、最后更新日期。
 - [x] 首屏能回答“是什么 / 不是什么 / 去哪用”。
 - [x] GMK3 能力按组覆盖，包含 145 个注册方法（注明 13 个操作顺序变体）、复射影模型、对偶对象、DSL、多视图、三端构建、PNG 离屏/总览预览与文件导出边界等，并注明核对日期。
 - [x] AI 页占位、非定理证明器、无用户级动画、图片文件导出未接入等边界清晰可见。
@@ -190,7 +189,7 @@ GeoMKY 系列已经历三代：
 - [x] 对比表只讲定位与边界，不贬损竞品。
 - [x] 全站无禁止性口径或误导性表述。
 - [x] 示例库完整收录 `examples/` 现有全部 19 个 `.gmk3` 示例（含 `boring.gmk3` 规模提示）；全部代码文本与仓库原文件逐字一致；高亮作用域与 VS Code TextMate 规则一致，配色为 GMK3 Gruvbox Night。
-- [x] 全站 48 页完成中英文双语：右上角语言切换、成对 `hreflang` / canonical / OG / JSON-LD / FAQ、英文 metadata 长度、`sitemap.xml` 46 URL alternate 与 `llms.txt` 中英文索引均通过本地校验。
+- [x] 全站 46 页完成中英文双语：右上角语言切换、成对 `hreflang` / canonical / OG / JSON-LD / FAQ、英文 metadata 长度、`sitemap.xml` 46 URL alternate 与 `llms.txt` 中英文索引均通过本地校验。
 
 ### 分发
 
@@ -202,7 +201,7 @@ GeoMKY 系列已经历三代：
 
 - [x] 非维基页面无 JavaScript；维基仅本地原生 JS（搜索 + KaTeX）并提供 noscript 提示；禁用 CSS / JS 后核心内容完整可读。
 - [x] 每页 title / description / canonical / OG / Twitter 字段完成。
-- [x] `robots.txt`、`sitemap.xml`（当前 53 URL，尚未包含新增方法条目）、JSON-LD 本地校验通过，FAQ 文本与 JSON-LD 一致；`llms.txt` 覆盖中英文主站、示例与基础维基条目，方法条目索引待扩充。
+- [x] `robots.txt`、`sitemap.xml`（当前 51 URL，尚未包含新增方法条目）、JSON-LD 本地校验通过，FAQ 文本与 JSON-LD 一致；`llms.txt` 覆盖中英文主站、示例与基础维基条目，方法条目索引待扩充。
 - [x] 初始 HTML（纯静态）包含全部核心事实与 19 个示例完整源码。
 - [x] 响应式排版，宽表格与代码块可横向滚动。
 - [ ] 部署后运行 Lighthouse（移动端）复测 SEO / 无障碍 / 最佳实践 / 性能。
@@ -229,4 +228,4 @@ GeoMKY 系列已经历三代：
 
 ## 10. 当前范围
 
-静态站点已实现：中英文主站 48 页与中文维基中心（144 个条目页 + 首页/搜索页）、`assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`，并通过本地一致性校验。仍不引入前端框架、数据库或服务端运行时；维基由 `site/scripts/build_wiki.py` 离线生成静态页面与搜索索引。
+静态站点已实现：中英文主站 46 页与中文维基中心（144 个条目页 + 首页/搜索页）、`assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`，并通过本地一致性校验。仍不引入前端框架、数据库或服务端运行时；维基由 `site/scripts/build_wiki.py` 离线生成静态页面与搜索索引。

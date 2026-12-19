@@ -13,10 +13,8 @@ Canonical: https://geomky.cloud/
 - [GMK3 Docs (English)](https://geomky.cloud/en/gmk3_doc/): English docs covering the complex projective model, 145 methods, dual objects, .gmk3 DSL, architecture, comparison and roadmap.
 - [示例库](https://geomky.cloud/examples/): GMK3 仓库 `examples/` 中现有全部 19 个 `.gmk3` 示例的总览；每个示例有独立页面、完整源码、静态语法高亮、在线预览与结构统计。
 - [Examples (English)](https://geomky.cloud/en/examples/): English overview of all 19 `.gmk3` examples, each with its own page, live preview, complete source and static syntax highlighting.
-- [历史与归档](https://geomky.cloud/history/): GMK1 → GMK2 → GMK3 演进、三代对照、继承与取舍、归档入口与历史 FAQ。
-- [History & Archive (English)](https://geomky.cloud/en/history/): English history page covering the GMK1 → GMK2 → GMK3 evolution, comparison, trade-offs, archive links and FAQ.
-- [画廊](https://geomky.cloud/gallery/): GMK3 界面截图、Gruvbox 主题、配色系统、DSL 编辑器与几何定理可视化记录。
-- [Gallery (English)](https://geomky.cloud/en/gallery/): Visual gallery of GMK3 screenshots, themes, colors, DSL and geometry theorem visualizations.
+- [历史画廊](https://geomky.cloud/gallery/): GMK1 → GMK2 → GMK3 演进、三代对照、归档入口与历史 FAQ，并整合三代展品画廊（GMK1 界面/手稿、GMK2 海报/演示、GMK3 主题/配色/DSL/几何定理）。
+- [History & Gallery (English)](https://geomky.cloud/en/gallery/): English history page covering the GMK1 → GMK2 → GMK3 evolution, archive links and FAQ, with the integrated exhibit gallery of all three generations.
 
 ## Examples library — all 19 `.gmk3` examples
 

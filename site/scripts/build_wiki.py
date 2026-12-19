@@ -166,8 +166,7 @@ def page_shell(*, title: str, description: str, canonical: str, depth: int, curr
     nav_docs = up + "gmk3_doc/"
     nav_examples = up + "examples/"
     nav_wiki = (up + "wiki/") if depth else "./"
-    nav_history = up + "history/"
-    nav_gallery = up + "gallery/"
+    nav_history = up + "gallery/"
     nav_home = up if depth else "./"
     nav_en = up + "en/"
     if current == "entry":
@@ -212,8 +211,7 @@ def page_shell(*, title: str, description: str, canonical: str, depth: int, curr
       <a href="{nav_docs}">文档</a>
       <a href="{nav_examples}">示例库</a>
       <a href="{nav_wiki}"{cur('wiki')}>维基</a>
-      <a href="{nav_history}">历史</a>
-      <a href="{nav_gallery}">画廊</a>
+      <a href="{nav_history}"{cur('history')}>画廊</a>
       <a href="https://gmk3.mduo.cloud/" rel="noopener">在线体验</a>
       <a href="https://github.com/Duo-Star/gmk3" rel="noopener">GitHub</a>
       <span class="lang-switch" aria-label="语言"><span aria-current="true">中文</span> / <a href="{nav_en}" hreflang="en" lang="en">EN</a></span>
@@ -228,8 +226,7 @@ def page_shell(*, title: str, description: str, canonical: str, depth: int, curr
       <a href="{nav_wiki}">维基</a>
       <a href="{nav_examples}">示例库</a>
       <a href="{nav_docs}">GMK3 文档</a>
-      <a href="{nav_history}">历史与归档</a>
-      <a href="{nav_gallery}">画廊</a>
+      <a href="{nav_history}">画廊</a>
       <a href="https://gmk3.mduo.cloud/" rel="noopener">GMK3 在线版</a>
       <a href="https://github.com/Duo-Star/gmk3" rel="noopener">GMK3 源码</a>
       <a href="https://github.com/Duo-Star/gmk1" rel="noopener">GMK1 归档仓库</a>
