@@ -66,7 +66,7 @@ GMK3 仓库内事实来源：`README.md`、`doc/work/README.md`、`doc/work/geom
 ├── examples/index.html        示例库总览（19 个示例）
 ├── examples/<slug>/index.html 19 个示例详情页
 ├── gallery/index.html         历史画廊：GMK1 → GMK2 → GMK3 历史、展品档案与图像画廊（旧 /gallery/ 重定向至此）
-├── en/                        英文镜像站点（index.html、gmk3_doc/、examples/、history/）
+├── en/                        英文镜像站点（index.html、gmk3_doc/、examples/、gallery/、history/）
 ├── wiki/                      中文维基中心（首页、search/、基础/复生量概念与 131 个方法条目、search-index.json）
 ├── wiki-src/entries/          维基条目内容源（front matter + HTML 正文）
 ├── scripts/build_wiki.py      维基静态页面与搜索索引生成脚本
