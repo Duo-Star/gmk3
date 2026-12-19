@@ -15,6 +15,8 @@ Canonical: https://geomky.cloud/
 - [Examples (English)](https://geomky.cloud/en/examples/): English overview of all 19 `.gmk3` examples, each with its own page, live preview, complete source and static syntax highlighting.
 - [历史与归档](https://geomky.cloud/history/): GMK1 → GMK2 → GMK3 演进、三代对照、继承与取舍、归档入口与历史 FAQ。
 - [History & Archive (English)](https://geomky.cloud/en/history/): English history page covering the GMK1 → GMK2 → GMK3 evolution, comparison, trade-offs, archive links and FAQ.
+- [画廊](https://geomky.cloud/gallery/): GMK3 界面截图、Gruvbox 主题、配色系统、DSL 编辑器与几何定理可视化记录。
+- [Gallery (English)](https://geomky.cloud/en/gallery/): Visual gallery of GMK3 screenshots, themes, colors, DSL and geometry theorem visualizations.
 
 ## Examples library — all 19 `.gmk3` examples
 

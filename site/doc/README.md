@@ -18,7 +18,7 @@
 
 ## 3. 当前状态（2026-12-19）
 
-- **静态站点已实现**：中英文主站 46 页（中文首页 `/`、文档 `/gmk3_doc/`、示例库 `/examples/`、19 个示例详情页、历史页 `/history/`，以及 `/en/` 对应镜像），中文维基 `/wiki/` 含首页、搜索页与 144 个条目页（4 个基础概念、复生量概念、总览与 131 个构造方法条目）；配套 `assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`。
+- **静态站点已实现**：中英文主站 48 页（中文首页 `/`、文档 `/gmk3_doc/`、示例库 `/examples/`、19 个示例详情页、历史页 `/history/`、画廊 `/gallery/`，以及 `/en/` 对应镜像），中文维基 `/wiki/` 含首页、搜索页与 144 个条目页（4 个基础概念、复生量概念、总览与 131 个构造方法条目）；配套 `assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`。
 - **维基中心**：当前仅中文，位于 `/wiki/`；内容源在 `wiki-src/entries/`（front matter + HTML 正文），由 `scripts/build_wiki.py` 生成静态页面与 `wiki/search-index.json`，支持客户端全文搜索（标题、摘要、标签、小标题、正文）与本地 KaTeX 数学公式渲染；点击标签可跳转搜索。已收录射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础条目，7 个复生量概念条目（骈点、合点、叉线、骈叉线、汆点、汆线、汆圆）与复生量总览，以及由 `scripts/gen_method_wiki.py` 从 `scripts/wiki_methods/` 结构化数据生成的 131 个 GMK3 构造方法条目（含 `construction-methods` 总览页）：每个方法条目都有数学原理、DSL 写法、完整可运行的 `.gmk3` 示例、iframe 交互图、Rust 源码片段与退化注意。条目可通过 `<gmk3-embed>` 嵌入 GMK3 交互图：构建时展开为 `<template>` + 延迟加载 iframe，本地 `assets/gmk3-embed.js` 用 `postMessage` 将 DSL 传给 GMK3 并支持指定几何图表/视图与画布/总览显示；构建时可用 `GMK3_EMBED_URL` 覆盖 iframe 的 GMK3 基址（默认线上地址）以便本地联调。全站顶栏与页脚已加入「维基」/「Wiki」入口。
 - **双语机制**：右上角提供无 JavaScript 的“中文 / EN”链接切换，跳转到当前页面的对应语言版本；每页设置 `lang`、成对 `hreflang`（`zh-CN` / `en` / `x-default`）、自引用 `canonical` 与 `og:locale:alternate`；英文页的 metadata、正文、FAQ、JSON-LD 与无障碍文本均为英文，`.gmk3` 源码与代码标识保持不变。
 - **技术形态**：纯静态 HTML + 极少 CSS，无前端框架、无数据库、无后端；非维基页面无 JavaScript，维基页面仅使用本地原生 JS（搜索与 KaTeX 公式渲染），无外部 CDN 依赖；英文非代码字体使用本地 Jost 可变字体（`assets/fonts/`，SIL OFL 1.1，含许可证），代码保持系统等宽字体；仅首页示例橱窗使用 6 张本地压缩截图（`assets/examples/`）；支持系统亮暗色与移动端流式排版；站内使用相对路径，外链使用 HTTPS。
@@ -32,7 +32,7 @@
   - GMK2：Flutter/Dart、60 个注册方法、13 个内置 demo、12 套已实现主题（不是 13 套）、18 种命名色、C1 不完整、已归档；
   - GMK1：2024、Android + AndroLua/Lua + 原生 Canvas、JSON 构造表、参数索引、GPL 随机模型验证（非形式化证明）、Lua 画布、MathForest、已归档；
   - 许可证：GMK1 Apache-2.0；GMK2、GMK3 MIT。
-- **本地校验**：主站 46 页的 metadata 长度、canonical、成对 hreflang 与语言切换、站内链接与锚点、CSS / 字体 / KaTeX 引用、JSON-LD 解析、FAQ 可见文本一致性、中英文 19 个示例源码一致且与仓库原文逐字一致均通过；维基 144 个条目的嵌入 DSL 静态校验与 139 个 iframe 嵌入可通过。`sitemap.xml` / `llms.txt` 当前仍为原有 51 个 URL / 4 个维基条目的索引，扩充到全部方法条目是待办。
+- **本地校验**：主站 48 页的 metadata 长度、canonical、成对 hreflang 与语言切换、站内链接与锚点、CSS / 字体 / KaTeX 引用、JSON-LD 解析、FAQ 可见文本一致性、中英文 19 个示例源码一致且与仓库原文逐字一致均通过；维基 144 个条目的嵌入 DSL 静态校验与 139 个 iframe 嵌入可通过。`sitemap.xml` / `llms.txt` 当前仍为原有主站页面与 4 个维基条目的索引（sitemap 53 URL），扩充到全部方法条目是待办。
 - **部署配置（并入 gmk3 后）**：站点位于 `gmk3` 仓库的 `site/`，部署工作流为仓库根目录 `.github/workflows/deploy-site.yml`（`release.yml` 的 `site` job 在 gate 通过后调用，也支持 `workflow_dispatch` 手动单独部署）。部署时在 `site/` 下自动生成/校验维基、把公开站点文件复制到 `site/dist/`（不包含 `doc/`、`wiki-src/`、`scripts/` 等内部目录），用 Vercel CLI 部署到 production；使用共享的 `VERCEL_TOKEN` / `VERCEL_ORG_ID` 和 geomky.cloud 专用的 `VERCEL_GMK_SITE_PROJECT_ID`。`site/.vercel/` 与 `site/dist/` 已被忽略。
 - **待办**：Vercel 的 `geomky.cloud` 生产部署已接到 `release.yml` 的 `site` job（首次部署前确认 `VERCEL_GMK_SITE_PROJECT_ID` 已配置）；确认自定义域名 `geomky.cloud` / `www` 重定向与 HTTPS；部署后执行 Lighthouse、抓取测试与搜索引擎 / AI 检索收录验证；后续按维护流程同步 `sitemap.xml` / `llms.txt` 的维基索引。历史 GitHub Pages 镜像（`duo-star.github.io/geomky`）不再由本仓库自动部署。
 
@@ -66,6 +66,7 @@ GMK3 仓库内事实来源：`README.md`、`doc/work/README.md`、`doc/work/geom
 ├── examples/index.html        示例库总览（19 个示例）
 ├── examples/<slug>/index.html 19 个示例详情页
 ├── history/index.html         GMK1 → GMK2 → GMK3 历史页
+├── gallery/index.html         界面、主题、配色与几何定理画廊
 ├── en/                        英文镜像站点（index.html、gmk3_doc/、examples/、history/）
 ├── wiki/                      中文维基中心（首页、search/、基础/复生量概念与 131 个方法条目、search-index.json）
 ├── wiki-src/entries/          维基条目内容源（front matter + HTML 正文）

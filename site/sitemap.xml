@@ -444,4 +444,22 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://geomky.cloud/gallery/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/gallery/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/gallery/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/gallery/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

@@ -740,3 +740,207 @@ blockquote {
     height: 132px;
   }
 }
+
+/* 画廊 / gallery */
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 22px 0 30px;
+}
+
+.gallery-item {
+  margin: 0;
+  min-width: 0;
+  flex: 0 1 48%;
+  max-width: 100%;
+}
+
+.gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.gallery-item.single {
+  flex-basis: 520px;
+}
+
+.gallery-item.w25 { flex-basis: 25%; }
+.gallery-item.w40 { flex-basis: 40%; }
+.gallery-item.w42 { flex-basis: 42%; }
+.gallery-item.w44 { flex-basis: 44%; }
+.gallery-item.w48 { flex-basis: 48%; }
+.gallery-item.w54 { flex-basis: 54%; }
+
+@media (max-width: 700px) {
+  .gallery-row {
+    gap: 14px;
+  }
+
+  .gallery-item,
+  .gallery-item.single,
+  .gallery-item.w25,
+  .gallery-item.w40,
+  .gallery-item.w42,
+  .gallery-item.w44,
+  .gallery-item.w48,
+  .gallery-item.w54 {
+    flex-basis: 100%;
+  }
+}
+
+/* 历史页：GMK1 / GMK2 展品档案与画廊 */
+.archive-quote {
+  margin: 20px 0 26px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+  color: var(--on-accent-soft);
+}
+
+.archive-quote p:last-child {
+  margin-bottom: 0;
+}
+
+.archive-quote .archive-meta {
+  margin-top: 10px;
+  font-size: 0.86rem;
+  opacity: 0.82;
+}
+
+.archive-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 22px;
+  align-items: start;
+  margin: 24px 0 30px;
+}
+
+.archive-showcase figure,
+.archive-gallery figure {
+  margin: 0;
+}
+
+.archive-showcase img,
+.archive-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.archive-showcase figcaption,
+.archive-gallery figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.archive-showcase figcaption strong,
+.archive-gallery figcaption strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.archive-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin: 22px 0 30px;
+}
+
+.archive-gallery.phones {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.archive-gallery.notes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.archive-tv {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 24px 0 28px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.archive-tv > a {
+  flex: 0 0 min(42%, 380px);
+  display: block;
+}
+
+.archive-tv img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.archive-tv h4 {
+  margin: 0 0 6px;
+}
+
+.archive-tv p:last-child {
+  margin-bottom: 0;
+}
+
+.demo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-list li {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 760px) {
+  .archive-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-gallery.phones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .archive-gallery.notes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .archive-tv {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .archive-tv > a {
+    flex-basis: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+}

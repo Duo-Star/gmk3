@@ -4,7 +4,14 @@
 
 在线使用：**[open GeoMKY 3](https://gmk3.mduo.cloud/)**
 
-官网与中文维基源码位于 **[site/](site/)**（构建后部署到 <https://geomky.cloud/>）。
+## 官网
+`www.geomky.cloud`
+
+- **[主页](https://geomky.cloud/)**
+- **[维基](https://www.geomky.cloud/wiki/)**
+- **[示例库](https://www.geomky.cloud/examples/)**
+- **[文档](https://www.geomky.cloud/gmk3_doc/)**
+
 
 ---
 

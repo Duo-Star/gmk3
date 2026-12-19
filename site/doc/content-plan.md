@@ -1,7 +1,7 @@
 # geomky.cloud 页面与内容规划
 
 > 本文件只记录页面结构、信息架构、示例库计划与维护流程；不保存页面文本草稿，页面文本直接由站点 HTML 维护。
-> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-19；中英文主站各 23 页与中文维基（144 个条目页 + 首页/搜索页）已实现并通过本地校验。
+> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-19；中英文主站各 24 页与中文维基（144 个条目页 + 首页/搜索页）已实现并通过本地校验。
 
 ## 1. 页面地图
 
@@ -11,6 +11,7 @@
 ├── /examples/                  示例库总览（现有全部 .gmk3 示例）             examples/index.html
 │   └── /examples/<slug>/       19 个示例详情页（完整源码 + 语法高亮）       examples/<slug>/index.html
 ├── /history/                   GMK1 → GMK2 → GMK3 历史与对照                history/index.html
+├── /gallery/                   界面、主题、配色、DSL 与几何定理画廊          gallery/index.html
 ├── /wiki/                      中文维基中心（搜索 + 条目）                   wiki/index.html
 ├── /en/                        以上非维基页面的英文镜像（路径一致）         en/...
 ├── /assets/style.css           极简响应式样式（系统亮暗色，无 JS）          assets/style.css
@@ -150,7 +151,7 @@
 - 所有英文页使用 `lang="en"`，右上角语言切换回到同一页面的中文版本；中文页对应切到 `/en/...`。
 - 每个中英文页配对 `hreflang="zh-CN"`、`hreflang="en"`、`hreflang="x-default"`（指向中文页），canonical 指向当前语言自身 URL，`og:locale` 对应 `zh_CN` / `en_US` 并带 alternate。
 - 英文页的 title、description、OG / Twitter、JSON-LD（BreadcrumbList 名称、FAQ 文本、SoftwareSourceCode 描述等）、正文、导航与 alt 全部为英文；示例页保留相同 `.gmk3` 源码与静态高亮 DOM；中文页保留原 English Quick Facts。
-- `sitemap.xml` 同时收录中英文 46 个 URL，并为每条 URL 提供 `xhtml:link` alternate；当前另收录维基首页与原有 4 个条目（共 51 个可索引 URL）；144 个维基条目的完整收录待同步。
+- `sitemap.xml` 同时收录中英文 48 个 URL，并为每条 URL 提供 `xhtml:link` alternate；当前另收录维基首页与原有 4 个条目（共 53 个可索引 URL）；144 个维基条目的完整收录待同步。
 
 ## 4.6 维基中心 `/wiki/`
 
@@ -240,6 +241,6 @@
 - [ ] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 144 个条目（当前仍为 4 个基础条目 + 首页/搜索）。
 - [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 19 个）。
 - [ ] 决定 JSON-LD 中 GMK3 版本是否继续使用 `0.1.0` 或改为日期式版本；页面正文当前不展示版本号。
-- [x] 增加完整英文镜像站点（`/en/` 下 23 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。
+- [x] 增加完整英文镜像站点（`/en/` 下 24 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。
 - [ ] 是否增加 `/facts/`、更新日志页等后续栏目。
 - [x] 搭建维基中心 `/wiki/`：内容源 `wiki-src/`、生成脚本 `scripts/build_wiki.py`、本地 KaTeX 公式渲染、客户端搜索索引与首批 4 个条目（射影几何、扩展欧几里得平面、虚圆点、圆锥曲线）。

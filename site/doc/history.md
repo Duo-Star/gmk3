@@ -5,6 +5,8 @@
 ## 2026-12-19
 
 - **并入 gmk3**：原独立 `geomky` 仓库并入 `gmk3/site/`；根仓库新增 `.github/workflows/deploy-site.yml`，在 release gate 通过后构建维基并部署 geomky.cloud（Vercel 项目使用 `VERCEL_GMK_SITE_PROJECT_ID`），现有 gmk3 网页部署（`VERCEL_PROJECT_ID`）保持不变；旧 `geomky` 仓库的 GitHub Pages/Vercel 独立工作流不再作为主发布路径。
+- **历史页展品档案整合**：将 GMK1 `media/` 的界面、GPL 验证、电视机运行、纪念碑谷灵感与手稿照片，以及 GMK2 海报与演示截图转为 WebP 整合进 `/history/` 与 `/en/history/`，配展签引文、画廊网格、GMK 语言速写和 13 个内置示例标签。
+- **画廊独立页**：将 `doc/gallery.md` 实现为 `/gallery/` 与 `/en/gallery/` 独立页面，图片转为本地 WebP 并懒加载；全站顶栏/页脚加入“画廊 / Gallery”入口，同步 sitemap 与 `llms.txt`。
 - **方法维基与交互嵌入**：中文维基扩充到 144 个条目（4 基础概念 + 7 复生量概念 + 复生量总览 + 131 个构造方法 + 方法总览），每个方法条目包含数学原理、DSL、iframe 交互图、Rust 源码片段与退化注意；`<gmk3-embed>` 支持本地内联 DSL 注入；演示 DSL 收敛为默认色 + `sun` 高亮并使用非特殊坐标。
 
 ## 2026-12-18
