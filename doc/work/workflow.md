@@ -70,6 +70,11 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 - 启动示例在 `src/main.rs`：`conic_directrix.gmk3`。
 - Android 启动示例在 `src/android.rs`：`sample.gmk3`。
 - 示例选择弹窗会显示文件名 + 文件内第一条非版本头 `//` 注释作为简介。
+- 网站示例预览图：`cargo build --bin gmk3` 后运行 `python3 site/scripts/gen_example_images.py`，
+  使用 CLI `solve` + `render` 为每个示例的全部 geometry 生成一个 active view 的
+  `site/assets/examples/<slug>/geometry-<index>.webp`（960×540，Pillow WebP 优化）并写
+  `manifest.json`；每个示例的文档 active geometry 作为主代表，`/examples/` 与首页橱窗引用主代表图。
+  需要 Pillow；输出目录由脚本维护，旧示例目录会自动清理。
 
 ## 3.1 关联官网 / 示例库（geomky.cloud）
 

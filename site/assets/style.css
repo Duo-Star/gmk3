@@ -293,7 +293,7 @@ li {
 .examples-track {
   display: flex;
   width: max-content;
-  animation: examples-flow 46s linear infinite;
+  animation: examples-flow 96s linear infinite;
 }
 
 .examples-group {
@@ -429,6 +429,23 @@ li {
 .example-card {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.example-thumb {
+  display: block;
+  margin: -15px -17px 13px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.example-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 .example-card p:last-child {

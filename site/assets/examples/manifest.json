@@ -1,0 +1,702 @@
+{
+  "schema": "gmk3.example.images.v1",
+  "generator": {
+    "name": "gmk3-cli",
+    "size": "960x540@1",
+    "width": 960,
+    "height": 540,
+    "scale": 1.0,
+    "theme": "gruvbox-day",
+    "format": "webp",
+    "webp_quality": 82
+  },
+  "examples": [
+    {
+      "slug": "about_hyperbola",
+      "source": "examples/about_hyperbola.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "切点平分切极线与其渐近线截线段",
+        "view_index": 0,
+        "image": "assets/examples/about_hyperbola/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "切点平分切极线与其渐近线截线段",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/about_hyperbola/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "共轭双曲线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/about_hyperbola/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "呐好可爱的圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/about_hyperbola/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "要素过多",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/about_hyperbola/geometry-3.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "boring",
+      "source": "examples/boring.gmk3",
+      "main": {
+        "geometry_index": 2,
+        "geometry": "坏苹果",
+        "view_index": 0,
+        "image": "assets/examples/boring/geometry-2.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "线线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/boring/geometry-0.webp",
+          "main": false
+        },
+        {
+          "index": 1,
+          "name": "星星",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/boring/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "坏苹果",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/boring/geometry-2.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "brianchon",
+      "source": "examples/brianchon.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/brianchon/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/brianchon/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "calculate",
+      "source": "examples/calculate.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "与非",
+        "view_index": 0,
+        "image": "assets/examples/calculate/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "与非",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "加法",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "取负",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "减法",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-3.webp",
+          "main": false
+        },
+        {
+          "index": 4,
+          "name": "乘法",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-4.webp",
+          "main": false
+        },
+        {
+          "index": 5,
+          "name": "倒数",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-5.webp",
+          "main": false
+        },
+        {
+          "index": 6,
+          "name": "除法",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/calculate/geometry-6.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "conic_birthday",
+      "source": "examples/conic_birthday.gmk3",
+      "main": {
+        "geometry_index": 3,
+        "geometry": "三点和两点处切方向",
+        "view_index": 0,
+        "image": "assets/examples/conic_birthday/geometry-3.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "两点和切方向构造抛物线",
+          "view_index": 1,
+          "view_kind": "compact",
+          "view_name": null,
+          "image": "assets/examples/conic_birthday/geometry-0.webp",
+          "main": false
+        },
+        {
+          "index": 1,
+          "name": "两点和切方向构造抛物线2",
+          "view_index": 1,
+          "view_kind": "compact",
+          "view_name": null,
+          "image": "assets/examples/conic_birthday/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "四点和一点处切方向",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/conic_birthday/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "三点和两点处切方向",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/conic_birthday/geometry-3.webp",
+          "main": true
+        },
+        {
+          "index": 4,
+          "name": "中心和三点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/conic_birthday/geometry-4.webp",
+          "main": false
+        },
+        {
+          "index": 5,
+          "name": "四切线和其一切点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/conic_birthday/geometry-5.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "conic_ruler",
+      "source": "examples/conic_ruler.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/conic_ruler/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/conic_ruler/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "construction",
+      "source": "examples/construction.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "作图_二次曲线中心",
+        "view_index": 0,
+        "image": "assets/examples/construction/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "作图_二次曲线中心",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/construction/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "相切作图_抛物线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/construction/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "相切作图_椭圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/construction/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "椭圆上对给定方向的近点与远点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/construction/geometry-3.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "desargues_theorem",
+      "source": "examples/desargues_theorem.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/desargues_theorem/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/desargues_theorem/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "duo_tangent_bisector_theorem",
+      "source": "examples/duo_tangent_bisector_theorem.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "双曲线和椭圆贴贴",
+        "view_index": 0,
+        "image": "assets/examples/duo_tangent_bisector_theorem/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "双曲线和椭圆贴贴",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "椭圆拉拉",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "椭圆和叉线贴贴",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "至死不渝",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-3.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "feuerbach_theorem",
+      "source": "examples/feuerbach_theorem.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/feuerbach_theorem/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/feuerbach_theorem/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "grocery",
+      "source": "examples/grocery.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "中点中点中点",
+        "view_index": 0,
+        "image": "assets/examples/grocery/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "中点中点中点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/grocery/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "四圆共线三点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/grocery/geometry-1.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "newton",
+      "source": "examples/newton.gmk3",
+      "main": {
+        "geometry_index": 1,
+        "geometry": "geometry1",
+        "view_index": 0,
+        "image": "assets/examples/newton/geometry-1.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/newton/geometry-0.webp",
+          "main": false
+        },
+        {
+          "index": 1,
+          "name": "geometry1",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/newton/geometry-1.webp",
+          "main": true
+        },
+        {
+          "index": 2,
+          "name": "geometry2",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/newton/geometry-2.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "nine_point_conic",
+      "source": "examples/nine_point_conic.gmk3",
+      "main": {
+        "geometry_index": 1,
+        "geometry": "椭圆",
+        "view_index": 0,
+        "image": "assets/examples/nine_point_conic/geometry-1.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "双曲线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/nine_point_conic/geometry-0.webp",
+          "main": false
+        },
+        {
+          "index": 1,
+          "name": "椭圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/nine_point_conic/geometry-1.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "pascal_theorem",
+      "source": "examples/pascal_theorem.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "帕斯卡定理",
+        "view_index": 0,
+        "image": "assets/examples/pascal_theorem/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "帕斯卡定理",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pascal_theorem/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "帕普斯定理",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pascal_theorem/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "平行退化",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pascal_theorem/geometry-2.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "radical_axis",
+      "source": "examples/radical_axis.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/radical_axis/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/radical_axis/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "sa",
+      "source": "examples/sa.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/sa/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/sa/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "sample",
+      "source": "examples/sample.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "双曲情形",
+        "view_index": 0,
+        "image": "assets/examples/sample/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "双曲情形",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/sample/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "椭圆情形",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/sample/geometry-1.webp",
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "simson_theorem",
+      "source": "examples/simson_theorem.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "image": "assets/examples/simson_theorem/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/simson_theorem/geometry-0.webp",
+          "main": true
+        }
+      ]
+    },
+    {
+      "slug": "triangle",
+      "source": "examples/triangle.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "内切圆和旁切圆",
+        "view_index": 0,
+        "image": "assets/examples/triangle/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "内切圆和旁切圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/triangle/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "六心和欧拉线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/triangle/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "科斯尼塔点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/triangle/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "九点圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/triangle/geometry-3.webp",
+          "main": false
+        }
+      ]
+    }
+  ]
+}

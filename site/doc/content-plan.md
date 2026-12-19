@@ -15,7 +15,7 @@
 ├── /en/                        以上非维基页面的英文镜像（路径一致）         en/...
 ├── /assets/style.css           极简响应式样式（系统亮暗色，无 JS）          assets/style.css
 ├── /assets/fonts/              Jost 拉丁可变字体 + OFL 许可证               assets/fonts/
-├── /assets/examples/           首页示例橱窗本地压缩截图                     assets/examples/
+├── /assets/examples/           示例主代表与全部 geometry 预览 WebP + manifest   assets/examples/
 ├── /assets/elaina_q.jpg        首页作者卡片头像                                assets/elaina_q.jpg
 ├── /robots.txt                 抓取规则 + sitemap 声明                       robots.txt
 ├── /sitemap.xml                51 个可索引 URL + lastmod + hreflang alternate sitemap.xml
@@ -38,7 +38,7 @@
    - 一句话定义
    - 明确说明“不是几何定理证明器”，并说明 GMK1/GMK2 为已归档历史原型
    - 主 CTA：在线体验；示例图书馆按钮（19 个）；次 CTA：GitHub 源码；内部链接：GMK3 深页
-   - 示例图书馆橱窗：CSS 无限横向流水线展示 6 张来自 GMK3 `doc/res/` 的示例截图（本地压缩至 `assets/examples/`），链到对应示例页，悬停/聚焦暂停，减少动效偏好下静止换行
+   - 示例图书馆橱窗：CSS 无限横向流水线展示全部 19 个示例的主代表预览图（由 `gmk3 render` 生成的 `assets/examples/<slug>/geometry-N.webp`），链到对应示例页，悬停/聚焦暂停，减少动效偏好下静止换行
 2. **30 秒速览**
    - 6 项事实卡：定位、几何基础、核心能力（145 个注册方法，注明 13 个操作顺序变体）、表达方式、运行形态、当前边界
    - 标注事实核对日期
@@ -112,7 +112,7 @@
 
 - H1 + 说明（完整收录 `examples/` 全部 19 个示例；每例独立页面、完整源码与静态语法高亮；应用内通过“文件 → 加载示例”打开）
 - 来源与核对日期、分类导航
-- 5 个分类卡片网格；每张卡片含标题链接、摘要、源文件名、图表数、构造语句数、行数
+- 5 个分类卡片网格；每张卡片含主代表几何预览图（`assets/examples/<slug>/geometry-N.webp`）、标题链接、摘要、源文件名、图表数、构造语句数、行数
 - 结构化数据：`CollectionPage` + `ItemList`（19 个示例）+ `BreadcrumbList`（首页 > 示例库）
 
 ### 4.2 分类与示例（19 个）
@@ -229,6 +229,7 @@
    - 更新 `sitemap.xml`（含示例详情 URL）与 `lastmod`；
    - 更新 `llms.txt`（含 19 个示例索引与摘要）；
    - 概念条目变化时修改 `site/wiki-src/entries/`；方法内容变化时修改仓库根 `data/methods/*.json`，在仓库根运行 `python3 tools/gen_method_catalog.py` 更新共享目录；随后在 `site/` 运行 `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`，并同步 `sitemap.xml`、`llms.txt` 与文档；
+   - 示例 `.gmk3` 内容/geometry 变化时，先 `cargo build --bin gmk3`，再在仓库根运行 `python3 site/scripts/gen_example_images.py`（生成全部 geometry 的 WebP 与 `site/assets/examples/manifest.json`），并同步更新 `/examples/` 与首页主代表图片引用（新增/删除示例还需更新示例页面本身）；
    - 同步 `doc/README.md`、`doc/requirements.md`、`doc/content-plan.md`、`doc/history.md` 中受影响的记录。
 4. 每季度检查一次外链与“当前进展”口径；GMK3 有重大版本时立即检查。
 
