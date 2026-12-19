@@ -142,9 +142,10 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 3. 直线/曲线名字标签绘制。
 4. 文档面板：`.gmk` 内嵌 Markdown 区域。
 5. 可选：undo/redo、ghost 预览、更完整的 wasm CJK 字体。
+6. Headless CLI：设计讨论见 `cli.md`（讨论稿，未实施）。
 
 ## 阅读顺序
 
 `doc/README.md` → `doc/architecture.md` → `doc/geometry.md` →
 `doc/ui-ux.md` → `doc/comments.md` → `doc/action-bar.md` →
-`doc/workflow.md` → `doc/decisions.md`。
+`doc/workflow.md` → `doc/decisions.md`；CLI 设计见 `cli.md`。

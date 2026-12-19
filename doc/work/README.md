@@ -32,6 +32,7 @@
 | [geometry.md](geometry.md) | 射影几何模型、复生量、DSL、方法表、解算/绘制/拾取 | 想改几何内核的人 |
 | [ui-ux.md](ui-ux.md) | 主题、字体、桌面/手机布局、组件、交互、快捷键、i18n | 想改界面的人 |
 | [export.md](export.md) | 图片导出：DSL 导出预设、纯导出帧、离屏 PNG、总览预览矩阵 | 想改导出/总览的人 |
+| [cli.md](cli.md) | Headless CLI 设计（讨论稿）：check / solve 结构化数据 / render 图片 / methods 方法查询 | 想设计或实现命令行的人 |
 | [comments.md](comments.md) | 注释语法、trivia IR、解析/导出、对象列表编辑、右键菜单 | 想改注释/编辑器的人 |
 | [action-bar.md](action-bar.md) | 操作栏架构、手排布局表、构造状态机、点获取、待定条 | 想加/调操作的人 |
 | [workflow.md](workflow.md) | 构建、测试、三端、示例、发布、常见坑 | 每天开发的人 |
