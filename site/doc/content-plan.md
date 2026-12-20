@@ -119,11 +119,11 @@
 
 | 分类 | 数量 | 示例（slug） |
 |---|---|---|
-| 入门与基础 | 2 | `pakoo`（果谷定理）、`grocery`（杂货铺） |
-| 经典几何定理 | 9 | `desargues_theorem`（笛沙格定理）、`pascal_theorem`（帕斯卡定理）、`brianchon`（布利安桑定理）、`simson_theorem`（西姆松定理）、`feuerbach_theorem`（费尔巴哈定理）、`radical_axis`（根轴演示）、`duo_tangent_bisector_theorem`（朵·相切平分定理）、`nine_point_conic`（九点圆锥曲线定理）、`newton`（牛顿三大几何定理） |
-| 圆锥曲线构造 | 4 | `conic_ruler`（圆锥曲线尺）、`conic_birthday`（圆锥曲线构造相关）、`construction`（圆锥曲线作图问题）、`about_hyperbola`（关于双曲线） |
+| 阿沫时图书馆（Amos Lib） | 3 | `calculate`（投掷代数计算器）、`pakoo`（果谷定理）、`duo_tangent_bisector_theorem`（朵·相切平分定理） |
+| 经典几何定理 | 6 | `desargues_theorem`（笛沙格定理）、`simson_theorem`（西姆松定理）、`feuerbach_theorem`（费尔巴哈定理）、`radical_axis`（根轴演示）、`newton`（牛顿三大几何定理）、`grocery`（杂货铺） |
+| 阿波罗尼奥斯蜡板（Apollonius Wax Tablet） | 7 | `pascal_theorem`（帕斯卡定理）、`brianchon`（布利安桑定理）、`nine_point_conic`（九点圆锥曲线定理）、`conic_ruler`（圆锥曲线尺）、`conic_birthday`（圆锥曲线构造相关）、`construction`（圆锥曲线作图问题）、`about_hyperbola`（关于双曲线） |
 | 三角形与整体结构 | 1 | `triangle`（三角形） |
-| 射影计算与图案实验 | 2 | `calculate`（投掷代数计算器）、`boring`（无聊：大规模构图压力示例） |
+| 图案实验 | 1 | `boring`（无聊：大规模构图压力示例） |
 
 ### 4.3 示例详情页结构
 

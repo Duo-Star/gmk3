@@ -102,7 +102,7 @@
           <tr><th scope="row">Source file</th><td><code>examples/grocery.gmk3</code> · <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/grocery.gmk3" rel="noopener">View original on GitHub</a></td></tr>
           <tr><th scope="row">Geometry figures</th><td>2 figures: Midpoint, Midpoint, Midpoint; Four Circles, Three Collinear Points</td></tr>
           <tr><th scope="row">Construction statements</th><td>34 statements · 8 registered methods · 2 view definitions</td></tr>
-          <tr><th scope="row">Source size</th><td>46 lines · 1.6 KB</td></tr>
+          <tr><th scope="row">Source size</th><td>49 lines · 1.6 KB</td></tr>
           <tr><th scope="row">Part of</th><td>GeoMKY 3 (GMK3) current mainline · <a href="../../gmk3_doc/">Capabilities &amp; architecture</a></td></tr>
           <tr><th scope="row">License</th><td>MIT (GMK3 repository <code>LICENSE</code>)</td></tr>
         </tbody>
@@ -129,6 +129,9 @@
       </figcaption>
       <pre class="dsl-highlight" tabindex="0" aria-label="GMK3 .gmk3 example: Grocery Store"><code><span class="c-comment">// gmk3 0.0.5</span>
 <span class="c-comment">// 杂货铺</span>
+
+<span class="c-punct-section">[</span><span class="c-keyword-section">document</span><span class="c-punct-section">]</span>
+<span class="c-property">active</span><span class="c-operator">=</span><span class="c-identifier">四圆共线三点</span>
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span> <span class="c-section-name">中点中点中点</span><span class="c-punct-section">]</span>
 <span class="c-identifier">d1</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">3.529198545438637</span> <span class="c-number">6.24558099731803</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
@@ -172,13 +175,13 @@
 <span class="c-identifier">l1</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">d10</span> <span class="c-identifier">d8</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">sun</span>
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">views</span> <span class="c-section-name">四圆共线三点</span><span class="c-punct-section">]</span>
-<span class="c-keyword">view</span> <span class="c-property">mode</span><span class="c-operator">=</span><span class="c-identifier">projective</span> <span class="c-property">center</span><span class="c-operator">=</span><span class="c-number">5.5469145693597515</span><span class="c-punct">,</span><span class="c-number">4.670347065523003</span> <span class="c-property">half_height</span><span class="c-operator">=</span><span class="c-number">2.475133598353278</span> <span class="c-property">proj</span><span class="c-operator">=</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span> <span class="c-property">grid</span><span class="c-operator">=</span><span class="c-identifier">off</span> <span class="c-property">axes</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">ticks</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">horizon</span><span class="c-operator">=</span><span class="c-number">0</span>
+<span class="c-keyword">view</span> <span class="c-property">mode</span><span class="c-operator">=</span><span class="c-identifier">projective</span> <span class="c-property">center</span><span class="c-operator">=</span><span class="c-number">4.742347786478718</span><span class="c-punct">,</span><span class="c-number">4.84775464102497</span> <span class="c-property">half_height</span><span class="c-operator">=</span><span class="c-number">2.042744755746296</span> <span class="c-property">proj</span><span class="c-operator">=</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span> <span class="c-property">grid</span><span class="c-operator">=</span><span class="c-identifier">off</span> <span class="c-property">axes</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">ticks</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">horizon</span><span class="c-operator">=</span><span class="c-number">0</span>
 </code></pre>
     </figure>
 
     <nav class="pager" aria-label="Example navigation">
-      <a href="../pakoo/">← Previous: Pakoo Theorem</a>
-      <a href="../desargues_theorem/">Next: Desargues' Theorem →</a>
+      <a href="../newton/">← Previous: Newton's Three Geometric Theorems</a>
+      <a href="../pascal_theorem/">Next: Pascal's Theorem →</a>
     </nav>
     <p><a href="../">Back to Examples</a> · <a href="../../gmk3_doc/">Explore GeoMKY 3 capabilities and architecture</a> · <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/grocery.gmk3" rel="noopener">View original file on GitHub</a></p>
   </main>

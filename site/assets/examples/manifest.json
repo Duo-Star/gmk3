@@ -423,10 +423,10 @@
       "slug": "grocery",
       "source": "examples/grocery.gmk3",
       "main": {
-        "geometry_index": 0,
-        "geometry": "中点中点中点",
+        "geometry_index": 1,
+        "geometry": "四圆共线三点",
         "view_index": 0,
-        "image": "assets/examples/grocery/geometry-0.webp"
+        "image": "assets/examples/grocery/geometry-1.webp"
       },
       "geometries": [
         {
@@ -436,7 +436,7 @@
           "view_kind": "projective",
           "view_name": null,
           "image": "assets/examples/grocery/geometry-0.webp",
-          "main": true
+          "main": false
         },
         {
           "index": 1,
@@ -445,7 +445,7 @@
           "view_kind": "projective",
           "view_name": null,
           "image": "assets/examples/grocery/geometry-1.webp",
-          "main": false
+          "main": true
         }
       ]
     },

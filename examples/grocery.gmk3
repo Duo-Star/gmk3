@@ -1,6 +1,9 @@
 // gmk3 0.0.5
 // 杂货铺
 
+[document]
+active=四圆共线三点
+
 [geometry 中点中点中点]
 d1 : d_xy_f_f 3.529198545438637 6.24558099731803 # red
 d2 : d_xy_f_f 1.3502266135479137 3.727775182574988 # red
@@ -43,4 +46,4 @@ d10 : d_dissocExcl_dd_d dd3 d1 # sun
 l1 : l_join_d_d d10 d8 # sun
 
 [views 四圆共线三点]
-view mode=projective center=5.5469145693597515,4.670347065523003 half_height=2.475133598353278 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=4.742347786478718,4.84775464102497 half_height=2.042744755746296 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
