@@ -18,7 +18,7 @@
 ├── /assets/examples/           示例主代表与全部 geometry 预览 WebP + manifest   assets/examples/
 ├── /assets/elaina_q.jpg        首页作者卡片头像                                assets/elaina_q.jpg
 ├── /robots.txt                 抓取规则 + sitemap 声明                       robots.txt
-├── /sitemap.xml                51 个可索引 URL + lastmod + hreflang alternate sitemap.xml
+├── /sitemap.xml                191 个可索引 URL + lastmod + hreflang alternate sitemap.xml
 └── /llms.txt                   机器可读事实、中英文示例索引与链接            llms.txt
 ```
 
@@ -150,7 +150,7 @@
 - 所有英文页使用 `lang="en"`，右上角语言切换回到同一页面的中文版本；中文页对应切到 `/en/...`。
 - 每个中英文页配对 `hreflang="zh-CN"`、`hreflang="en"`、`hreflang="x-default"`（指向中文页），canonical 指向当前语言自身 URL，`og:locale` 对应 `zh_CN` / `en_US` 并带 alternate。
 - 英文页的 title、description、OG / Twitter、JSON-LD（BreadcrumbList 名称、FAQ 文本、SoftwareSourceCode 描述等）、正文、导航与 alt 全部为英文；示例页保留相同 `.gmk3` 源码与静态高亮 DOM；中文页保留原 English Quick Facts。
-- `sitemap.xml` 同时收录中英文 46 个 URL，并为每条 URL 提供 `xhtml:link` alternate；当前另收录维基首页与原有 4 个条目（共 51 个可索引 URL）；144 个维基条目的完整收录待同步。
+- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 46 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 144 个条目（共 191 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
 
 ## 4.6 维基中心 `/wiki/`
 
@@ -226,9 +226,8 @@
    - 修改受影响 HTML（栏目页、示例库或示例详情页）；
    - 同步 JSON-LD、FAQ 文本（确保与可见内容一致）；
    - 更新页脚日期与事实核对日期；
-   - 更新 `sitemap.xml`（含示例详情 URL）与 `lastmod`；
-   - 更新 `llms.txt`（含 19 个示例索引与摘要）；
-   - 概念条目变化时修改 `site/wiki-src/entries/`；方法内容变化时修改仓库根 `data/methods/*.json`，在仓库根运行 `python3 tools/gen_method_catalog.py` 更新共享目录；随后在 `site/` 运行 `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`，并同步 `sitemap.xml`、`llms.txt` 与文档；
+   - 运行站点脚本后用 `gen_sitemap.py` 自动更新 `sitemap.xml`（含示例与维基 URL 与 `lastmod`）与 `llms.txt` 维基索引，CI 用 `--check` 校验；
+   - 概念条目变化时修改 `site/wiki-src/entries/`；方法内容变化时修改仓库根 `data/methods/*.json`，在仓库根运行 `python3 tools/gen_method_catalog.py` 更新共享目录；随后在 `site/` 运行 `python3 scripts/gen_method_wiki.py`、`python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`、`python3 scripts/gen_sitemap.py`，并同步文档；
    - 示例 `.gmk3` 内容/geometry 变化时，先 `cargo build --bin gmk3`，再在仓库根运行 `python3 site/scripts/gen_example_images.py`（生成全部 geometry 的 WebP 与 `site/assets/examples/manifest.json`），并同步更新 `/examples/` 与首页主代表图片引用（新增/删除示例还需更新示例页面本身）；
    - 同步 `doc/README.md`、`doc/requirements.md`、`doc/content-plan.md`、`doc/history.md` 中受影响的记录。
 4. 每季度检查一次外链与“当前进展”口径；GMK3 有重大版本时立即检查。
@@ -238,7 +237,7 @@
 - [x] 官网并入 `gmk3/site/`，由根仓库 `.github/workflows/deploy-site.yml` 在 release gate 通过后构建并部署 `geomky.cloud` 到 Vercel（`VERCEL_GMK_SITE_PROJECT_ID`）。
 - [ ] 首次 Vercel 部署后确认自定义域名 `geomky.cloud` / `www`、HTTPS 与 DNS 生效。
 - [ ] 部署后执行 Lighthouse、抓取测试、`site:` 查询与 AI 检索验证。
-- [ ] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 144 个条目（当前仍为 4 个基础条目 + 首页/搜索）。
+- [x] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 144 个条目（`scripts/gen_sitemap.py` 自动生成与校验）。
 - [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 19 个）。
 - [ ] 决定 JSON-LD 中 GMK3 版本是否继续使用 `0.1.0` 或改为日期式版本；页面正文当前不展示版本号。
 - [x] 增加完整英文镜像站点（`/en/` 下 23 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。

@@ -55,91 +55,37 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/examples/sample/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sample/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sample/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sample/"/>
+    <loc>https://geomky.cloud/examples/about_hyperbola/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/about_hyperbola/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/about_hyperbola/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/about_hyperbola/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/en/examples/sample/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sample/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sample/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sample/"/>
+    <loc>https://geomky.cloud/en/examples/about_hyperbola/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/about_hyperbola/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/about_hyperbola/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/about_hyperbola/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/examples/sa/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sa/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sa/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sa/"/>
+    <loc>https://geomky.cloud/examples/boring/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/boring/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/boring/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/boring/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/en/examples/sa/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sa/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sa/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sa/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/grocery/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/grocery/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/grocery/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/grocery/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/grocery/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/grocery/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/grocery/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/grocery/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/desargues_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/desargues_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/desargues_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/desargues_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/desargues_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/desargues_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/desargues_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/desargues_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/pascal_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/pascal_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/pascal_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/pascal_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/pascal_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/pascal_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/pascal_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/pascal_theorem/"/>
+    <loc>https://geomky.cloud/en/examples/boring/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/boring/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/boring/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/boring/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -163,127 +109,19 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/examples/simson_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/simson_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/simson_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/simson_theorem/"/>
+    <loc>https://geomky.cloud/examples/calculate/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/calculate/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/calculate/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/calculate/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/en/examples/simson_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/simson_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/simson_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/simson_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/feuerbach_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/feuerbach_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/feuerbach_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/feuerbach_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/radical_axis/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/radical_axis/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/radical_axis/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/radical_axis/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/radical_axis/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/radical_axis/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/radical_axis/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/radical_axis/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/duo_tangent_bisector_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/duo_tangent_bisector_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/duo_tangent_bisector_theorem/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/duo_tangent_bisector_theorem/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/nine_point_conic/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/nine_point_conic/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/nine_point_conic/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/nine_point_conic/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/nine_point_conic/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/nine_point_conic/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/nine_point_conic/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/nine_point_conic/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/newton/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/newton/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/newton/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/newton/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/newton/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/newton/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/newton/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/newton/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/conic_ruler/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/conic_ruler/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/conic_ruler/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/conic_ruler/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/conic_ruler/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/conic_ruler/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/conic_ruler/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/conic_ruler/"/>
+    <loc>https://geomky.cloud/en/examples/calculate/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/calculate/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/calculate/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/calculate/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -307,6 +145,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://geomky.cloud/examples/conic_ruler/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/conic_ruler/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/conic_ruler/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/conic_ruler/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/conic_ruler/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/conic_ruler/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/conic_ruler/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/conic_ruler/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://geomky.cloud/examples/construction/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/construction/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/construction/"/>
@@ -325,19 +181,199 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/examples/about_hyperbola/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/about_hyperbola/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/about_hyperbola/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/about_hyperbola/"/>
+    <loc>https://geomky.cloud/examples/desargues_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/desargues_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/desargues_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/desargues_theorem/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/en/examples/about_hyperbola/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/about_hyperbola/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/about_hyperbola/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/about_hyperbola/"/>
+    <loc>https://geomky.cloud/en/examples/desargues_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/desargues_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/desargues_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/desargues_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/duo_tangent_bisector_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/duo_tangent_bisector_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/duo_tangent_bisector_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/duo_tangent_bisector_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/duo_tangent_bisector_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/feuerbach_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/feuerbach_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/feuerbach_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/feuerbach_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/feuerbach_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/grocery/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/grocery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/grocery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/grocery/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/grocery/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/grocery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/grocery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/grocery/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/newton/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/newton/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/newton/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/newton/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/newton/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/newton/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/newton/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/newton/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/nine_point_conic/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/nine_point_conic/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/nine_point_conic/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/nine_point_conic/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/nine_point_conic/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/nine_point_conic/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/nine_point_conic/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/nine_point_conic/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/pascal_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/pascal_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/pascal_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/pascal_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/pascal_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/pascal_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/pascal_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/pascal_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/radical_axis/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/radical_axis/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/radical_axis/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/radical_axis/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/radical_axis/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/radical_axis/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/radical_axis/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/radical_axis/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/sa/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sa/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/sa/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sa/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/sample/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sample/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sample/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sample/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/sample/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/sample/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/sample/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/sample/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/examples/simson_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/simson_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/simson_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/simson_theorem/"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/en/examples/simson_theorem/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/simson_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/simson_theorem/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/simson_theorem/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -356,42 +392,6 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/triangle/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/triangle/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/triangle/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/calculate/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/calculate/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/calculate/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/calculate/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/calculate/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/calculate/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/calculate/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/calculate/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/examples/boring/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/boring/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/boring/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/boring/"/>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/en/examples/boring/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/boring/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/boring/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/boring/"/>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -421,13 +421,229 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/wiki/projective-geometry/</loc>
+    <loc>https://geomky.cloud/wiki/c_asconic_d/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/wiki/extended-euclidean-plane/</loc>
+    <loc>https://geomky.cloud/wiki/c_asconic_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_asconic_x/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_c_c_tc/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_circle_3d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_circle_3l_l_l_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_circle_cp_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_circle_cr_d_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_circle_dia_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_circumcircle_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic5d_d_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic5l_l_l_l_l_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_3pt_2tangent_d_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_4l_contact_l_l_l_l_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_4pt_tangent_d_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_cde_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_cdh_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_center3_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_center_tangent_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_fde_d_l_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conj_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conjhyper_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_dual_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_ellip_f2p_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_ellip_fp_dd_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_hyper_ad_x_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_hyper_f2p_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_hyper_fp_dd_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_incircle_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_invert_c_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_invert_l_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_ninepoint_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_parab_fd_d_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_parab_tangent_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_parab_tangents_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_quad_f_f_f_f_f_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_symm_c_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_symm_c_l/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -439,7 +655,631 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://geomky.cloud/wiki/composite-objects/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://geomky.cloud/wiki/conic-sections/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/construction-methods/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/cross-line/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_asdot_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_center_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_center_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_center_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_center_x/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_centroid_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_circumcenter_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_conj_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_d_d_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_d_dissoc_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_d_ins_c_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_dissocExcl_dd_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_gergonne_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_incenter_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_inf_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_invert_d_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_meet_l_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_mid_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_nagel_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_ninecenter_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_onl_l_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_orthocenter_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_param_c_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_polar_l_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_radcenter_c_c_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_radcenter_tc/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_symm_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_symm_d_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_xy_f_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_center_dx/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_deriv_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_inf_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_ins_c_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_ins_c_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_meet_x_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_mid_d_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_pair1_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_pair2_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_pair_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_polar_x_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dd_rfoci_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/du-cross-line/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/du-dot/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dx_cross_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dx_directrix_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dx_join_dd_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dx_pair_x_x/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/dx_polar_c_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/extended-euclidean-plane/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_asline_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_conj_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_conjdiam_c_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_deriv_qd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_euler_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_join_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_l_dissoc_x/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_l_l_tl/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_line_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_par_d_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_perp_d_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_polar_d_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_radaxis_c_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_symm_l_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_symm_l_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/projective-geometry/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_d4_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_dd2_dd_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_foci_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_ins_x_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_ins_x_x/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_meet_dx_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_polar_dx_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qd_vertices_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/qu-dot/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tc_c_c_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tc_excircles_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_centers_tc/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_excenters_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_extouch_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_intouch_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_medial_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_orthic_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/td_vertices_tl/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tl_l_l_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tl_sides_td/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tri-circle/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tri-dot/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/tri-line/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_asxline_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_asy_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_axes_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_d3_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_d4_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_join_d_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_pair_l_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_par_dd_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_perp_dd_l/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_polar_c_dd/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_rdirectrix_c/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/x_tangent_d_c/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

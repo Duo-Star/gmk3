@@ -432,6 +432,17 @@ li {
   overflow: hidden;
 }
 
+/* 单卡片分类保持与双列卡片相同的最大宽度，避免一张卡片横跨整行 */
+.example-grid-single {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .example-grid-single {
+    grid-template-columns: 1fr;
+  }
+}
+
 .example-thumb {
   display: block;
   margin: -15px -17px 13px;

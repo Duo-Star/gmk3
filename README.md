@@ -17,7 +17,7 @@
 
 ## 图片
 
-![想象一张应用截图](doc/res/Screenshot_0.png)
+![用户可以轻松使用射影视角看见「圆心对圆的极线是无穷远直线」](doc/res/Screenshot_0.png)
 
 
 <p align="center">
@@ -81,7 +81,7 @@
 | 桌面 CLI             | `cargo run --bin gmk3 -- --help` |
 | 方法目录生成/校验    | `python3 tools/gen_method_catalog.py` / `python3 tools/gen_method_catalog.py --check` |
 | 官网/维基预览        | `cd site && npx serve .` |
-| 官网/维基构建        | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py` |
+| 官网/维基构建        | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py` |
 | 本地平台发布模式运行 | `cargo run --release`   |
 
 

@@ -24,7 +24,8 @@
 | 官网/维基本地预览 | `cd site && npx serve .` |
 | 方法目录生成/校验 | `python3 tools/gen_method_catalog.py`；`python3 tools/gen_method_catalog.py --check` |
 | 桌面 CLI | `cargo run --bin gmk3 -- --help`（`check` / `solve` / `render` / `search`） |
-| 开发生成/校验/构建维基 | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py` |
+| 开发生成/校验/构建维基 | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py` |
+| 校验 sitemap/llms/robots | `cd site && python3 scripts/gen_sitemap.py --check` |
 
 wasm 检查（不启动浏览器）：
 
@@ -89,6 +90,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
 - 方法编辑数据位于 `data/methods/*.json`；`python3 tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 Rust 源码 AST 片段，生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3/generated_method_catalog.rs`；`site/scripts/gen_method_wiki.py` 从该目录渲染 131 个方法条目，`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。（旧 `site/scripts/wiki_methods/` / `meta.json` 已删除。）
+- 站点检索索引：`site/scripts/gen_sitemap.py` 扫描实际可索引 HTML（排除 `noindex` 重定向/搜索页）生成 `site/sitemap.xml`（当前 191 URL，含全部 144 个维基条目与中英文 46 页），同步 `site/llms.txt` 的维基条目索引并校验 `robots.txt` 的 sitemap 声明；`gen_sitemap.py --check` 可用于 CI。
 - 本地预览：`cd site && npx serve .`（VS Code launch 配置 `Site: npx serve .`，winc 配置 `site`）；嵌入 iframe 联调可用 `GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py`。
 - 部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行（`VERCEL_GMK_SITE_PROJECT_ID`，与 gmk3 网页的 `VERCEL_PROJECT_ID` 区分）；完整说明见 `site/doc/README.md`。
 - 官网文档中可能还残留旧的 Windows 路径；以本仓库 `site/` 为准。
@@ -139,7 +141,7 @@ iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑�
 
 1. **只改 `method.rs` eval/别名/解释或 `pakoo_forest/geo` 实现**：无需手改源码片段或行号；
    仓库根运行 `python3 tools/gen_method_catalog.py`，再运行站点三步
-   （`gen_method_wiki.py` → `validate_wiki_dsl.py` → `build_wiki.py`）。
+   （`gen_method_wiki.py` → `validate_wiki_dsl.py` → `build_wiki.py` → `gen_sitemap.py`）。
 2. **新增规范方法**：`method.rs` 注册（+ 需要时 `actions/layout.rs` 布局）→ 新建
    `data/methods/<name>.json`（文件名 == `name`，必填 title/summary/math/demo，demo 调自身）→
    运行生成器与站点三步。等价变体写在规范 JSON 的 `variants`，不要单独建 JSON。
@@ -147,7 +149,7 @@ iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑�
    `related`/`variants` 引用）→ 运行生成器；`gen_method_wiki.py` 会自动清理旧的生成方法页，
    再重建站点。生成器的 coverage mismatch 会报缺失/多余的规范方法名。
 4. **提交前检查**：`python3 tools/gen_method_catalog.py --check`、`cargo test --bin gmk3`、
-   `cargo test --test cli`、`cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py`、`git diff --check`。
+   `cargo test --test cli`、`cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py`、`git diff --check`。
    需要提交的产物：`data/methods/*.json`、`data/methods.catalog.json`、
    `src/bin/gmk3/generated_method_catalog.rs`、`site/wiki-src/entries`（方法与总览）、`site/wiki` 及 `search-index.json`。
    不要手改生成产物；CI 会检查漂移。
@@ -252,7 +254,7 @@ cargo test --bin gmk3
 cargo test --test cli
 python3 tools/gen_method_catalog.py --check
 # 官网/维基（若修改 site/ 或方法元数据）
-cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
+cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py
 ```
 
 当前基线（2026-12-19）：**434 个测试通过，0 warning**，桌面 / release /

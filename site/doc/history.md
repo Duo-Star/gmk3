@@ -2,6 +2,10 @@
 
 > 记录站点工程、文档与结构的演进；页面文本与上站内容直接维护在 HTML 中，不在本文件保存草稿。
 
+## 2026-12-20
+
+- **sitemap / llms 自动同步**：新增 `site/scripts/gen_sitemap.py`，扫描实际可索引页面生成 `site/sitemap.xml`（191 URL：中英文主站 46 页 + 维基首页与全部 144 个条目；排除 `noindex` 搜索页与历史重定向页），自动使用页面更新日期作为 `lastmod`、保留中英文 `hreflang` alternate；同步更新 `site/llms.txt` 的全部 144 个维基条目索引，并校验 `robots.txt` 的 Sitemap 声明；站点部署与 CI 已接入 `gen_sitemap.py` / `--check`。
+
 ## 2026-12-19
 
 - **示例预览图 CLI 生成**：新增 `site/scripts/gen_example_images.py`，用 `gmk3 solve` 枚举每个 `.gmk3` 的 geometry 与 active view，再用 `gmk3 render --size 960x540@1 --theme gruvbox-day` 渲染并用 Pillow 优化为 WebP：共 19 个示例、51 个 geometry（每个 geometry 取一个 active/primary view），输出在 `site/assets/examples/<slug>/geometry-<index>.webp` 与 `manifest.json`；每个示例选文档 active geometry 为主代表，`/examples/` 中文与英文总览每张卡片显示主代表图，首页中英文滚动橱窗改为展示全部 19 个主代表，旧 6 张手选 `assets/examples/*.jpg` 已移除。

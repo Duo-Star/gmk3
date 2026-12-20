@@ -46,9 +46,12 @@ jobs:
           python3 scripts/gen_method_wiki.py
           python3 scripts/validate_wiki_dsl.py
           python3 scripts/build_wiki.py
+          python3 scripts/gen_sitemap.py --check
           cd ..
           git diff --exit-code -- \
             data/methods.catalog.json \
             src/bin/gmk3/generated_method_catalog.rs \
             site/wiki-src/entries \
-            site/wiki
+            site/wiki \
+            site/sitemap.xml \
+            site/llms.txt

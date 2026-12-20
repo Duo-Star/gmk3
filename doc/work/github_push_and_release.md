@@ -71,7 +71,7 @@ git push origin v2026.12.18
 - 触发：`workflow_call`（由 `release.yml` 的 `site` job 在 gate 通过后调用）、`workflow_dispatch`（可单独更新 geomky.cloud）。
 - 步骤：`actions/setup-python@v5` → 在 `site/` 下运行
   `python3 scripts/gen_method_wiki.py`（读取仓库已提交的 `data/methods.catalog.json`）、
-  `python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py` → 把公开站点文件复制到 `site/dist/`（不包含
+  `python3 scripts/validate_wiki_dsl.py`、`python3 scripts/build_wiki.py`、`python3 scripts/gen_sitemap.py` → 把公开站点文件复制到 `site/dist/`（不包含
   `doc/`、`wiki-src/`、`scripts/`、`.github/`）→ Vercel CLI `vercel pull` / `vercel deploy ./dist --prod`。
 - 使用与 gmk3 网页部署不同的 Vercel 项目 secret：`VERCEL_GMK_SITE_PROJECT_ID`
   （`VERCEL_TOKEN`、`VERCEL_ORG_ID` 共用）。

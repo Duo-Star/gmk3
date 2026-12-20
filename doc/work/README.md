@@ -113,6 +113,7 @@ cd site
 python3 scripts/gen_method_wiki.py   # 从共享 catalog 生成 131 个方法条目
 python3 scripts/validate_wiki_dsl.py # 校验所有嵌入 DSL
 python3 scripts/build_wiki.py        # 生成 wiki/ 静态页面与搜索索引
+python3 scripts/gen_sitemap.py       # 生成 sitemap.xml 并同步 llms.txt 维基索引
 npx serve .                          # 本地预览 geomky.cloud 站点
 ```
 

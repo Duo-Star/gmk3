@@ -39,6 +39,7 @@ jobs:
           python3 scripts/gen_method_wiki.py
           python3 scripts/validate_wiki_dsl.py
           python3 scripts/build_wiki.py
+          python3 scripts/gen_sitemap.py
 
       - name: Prepare public site files
         working-directory: site
