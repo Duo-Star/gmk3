@@ -251,6 +251,216 @@ fn push_compact_dot(
     }
 }
 
+/// 骈点选中波浪参数：参考 GMK2 gOBJPainter 的 DPoint 动态波浪。
+const DDOT_WAVE_AMPLITUDE: f64 = 0.16;
+const DDOT_WAVE_FREQ: f64 = 10.0;
+const DDOT_WAVE_PHASE_SPEED: f64 = 2.5;
+/// 参考 GMK2：光晕 alpha 80/255，宽笔画 10.0 / 主笔画 2.5 = 4 倍。
+const DDOT_WAVE_HALO_ALPHA: f32 = 80.0 / 255.0;
+const DDOT_WAVE_HALO_SCALE: f32 = 4.0;
+const DDOT_WAVE_MIN_SEGMENTS: usize = 96;
+const DDOT_WAVE_MAX_SEGMENTS: usize = 2048;
+/// 每个完整波周期至少采样点数（与参考 dt 取较大值，避免大尺度下折线化）。
+const DDOT_WAVE_SAMPLES_PER_CYCLE: f64 = 24.0;
+/// 视口外的保守截断范围；超过此范围视为跨越无穷远/极端远点，断开波浪。
+const DDOT_WAVE_NDC_LIMIT: f64 = 8.0;
+
+/// 骈点选中的波浪绘制请求（合点可提交两条，对应其两个骈点）。
+struct DdotWave {
+    d_dot: Ddot,
+    style: DdotStyle,
+}
+
+/// 把一条连续波浪折线挤出成无接缝三角带（顶点共享左右偏移，避免分段矩形在拐点处产生缝隙/重叠加亮）。
+fn push_wave_strip(
+    pts: &[[f64; 2]],
+    half_width_px: f32,
+    half_ext_px: f32,
+    w_px: f32,
+    h_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<LineVertex>,
+) {
+    if pts.len() < 2 {
+        return;
+    }
+    let half_w = 0.5 * w_px;
+    let half_h = 0.5 * h_px;
+    let n = pts.len();
+    let mut seg_normals: Vec<[f64; 2]> = Vec::with_capacity(n - 1);
+    for i in 0..n - 1 {
+        let dx = (pts[i + 1][0] - pts[i][0]) * f64::from(half_w);
+        let dy = (pts[i + 1][1] - pts[i][1]) * f64::from(half_h);
+        let len = (dx * dx + dy * dy).sqrt();
+        if len < 1e-9 {
+            seg_normals.push([0.0, 0.0]);
+        } else {
+            seg_normals.push([-dy / len, dx / len]);
+        }
+    }
+
+    let mut offsets: Vec<[f64; 2]> = Vec::with_capacity(n);
+    for i in 0..n {
+        let (nx, ny, miter) = if i == 0 {
+            let m = seg_normals[0];
+            (m[0], m[1], 1.0)
+        } else if i == n - 1 {
+            let m = seg_normals[n - 2];
+            (m[0], m[1], 1.0)
+        } else {
+            let a = seg_normals[i - 1];
+            let b = seg_normals[i];
+            let sx = a[0] + b[0];
+            let sy = a[1] + b[1];
+            let sl = (sx * sx + sy * sy).sqrt();
+            if sl < 1e-9 {
+                (b[0], b[1], 1.0)
+            } else {
+                let mx = sx / sl;
+                let my = sy / sl;
+                // 限制 miter 长度，尖锐折返时避免尖刺。
+                let dot = (mx * a[0] + my * a[1]).max(0.25);
+                (mx, my, 1.0 / dot)
+            }
+        };
+        // 像素空间法线偏移量换算回 NDC（x/y 各自按半视口尺寸缩放）。
+        let ox = nx * miter * f64::from(half_ext_px) / f64::from(half_w);
+        let oy = ny * miter * f64::from(half_ext_px) / f64::from(half_h);
+        offsets.push([ox, oy]);
+    }
+
+    let make = |i: usize, sign: f32| LineVertex {
+        pos_ndc: [
+            (pts[i][0] + f64::from(sign) * offsets[i][0]) as f32,
+            (pts[i][1] + f64::from(sign) * offsets[i][1]) as f32,
+        ],
+        edge_dist_px: sign * half_ext_px,
+        half_width_px,
+        color,
+    };
+    for i in 0..n - 1 {
+        let l0 = make(i, 1.0);
+        let l1 = make(i + 1, 1.0);
+        let r0 = make(i, -1.0);
+        let r1 = make(i + 1, -1.0);
+        out.extend_from_slice(&[l0, l1, r0, r0, l1, r1]);
+    }
+}
+
+/// 生成选中骈点的动态波浪：世界仿射坐标按 GMK2 公式采样，投影到当前视图后挤出连续三角带。
+fn append_ddot_wave(
+    d_dot: &Ddot,
+    style: &DdotStyle,
+    time_sec: f64,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+    project: impl Fn([f64; 3]) -> Option<([f64; 2], f64)>,
+    out: &mut Vec<LineVertex>,
+) {
+    let Some((p1x, p1y)) = d_dot.p().to_affine_f64() else {
+        return;
+    };
+    let Some((p2x, p2y)) = d_dot.q().to_affine_f64() else {
+        return;
+    };
+    let vx = p1x - p2x;
+    let vy = p1y - p2y;
+    let len = (vx * vx + vy * vy).sqrt();
+    if !len.is_finite() || len < 1e-9 {
+        return;
+    }
+    let (ux, uy) = (-vy, vx);
+    let reference_dt = (0.02 / len).clamp(0.001, 0.01);
+    let reference_segments = (1.0 / reference_dt).ceil() as usize;
+    let phase_segments = (DDOT_WAVE_FREQ * len / std::f64::consts::TAU
+        * DDOT_WAVE_SAMPLES_PER_CYCLE)
+        .ceil() as usize;
+    let segments = reference_segments
+        .max(phase_segments)
+        .clamp(DDOT_WAVE_MIN_SEGMENTS, DDOT_WAVE_MAX_SEGMENTS);
+
+    let mut samples: Vec<Option<([f64; 2], f64)>> = Vec::with_capacity(segments + 1);
+    for i in 0..=segments {
+        let t = i as f64 / segments as f64;
+        let env = t * (1.0 - t);
+        let phase = DDOT_WAVE_FREQ * t * len + DDOT_WAVE_PHASE_SPEED * time_sec;
+        let off = phase.sin() * DDOT_WAVE_AMPLITUDE * env;
+        let wx = p2x + t * vx + ux * off;
+        let wy = p2y + t * vy + uy * off;
+        samples.push(project([wx, wy, 1.0]).and_then(|(ndc, w)| {
+            (w.is_finite() && ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, w))
+        }));
+    }
+
+    // 连续有效区间：有限点、视口范围合理、且不跨越射影灭线（w 变号）。
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    let mut run_start: Option<usize> = None;
+    let mut run_sign: Option<bool> = None;
+    let close_run = |runs: &mut Vec<(usize, usize)>, start: usize, end: usize| {
+        if end >= start + 2 {
+            runs.push((start, end));
+        }
+    };
+    for (i, sample) in samples.iter().enumerate() {
+        let sign = match sample {
+            Some((p, w))
+                if p[0].abs() <= DDOT_WAVE_NDC_LIMIT && p[1].abs() <= DDOT_WAVE_NDC_LIMIT =>
+            {
+                Some(*w >= 0.0)
+            }
+            _ => None,
+        };
+        match sign {
+            Some(s) => {
+                if run_start.is_none() || run_sign != Some(s) {
+                    if let Some(st) = run_start {
+                        close_run(&mut runs, st, i);
+                    }
+                    run_start = Some(i);
+                    run_sign = Some(s);
+                }
+            }
+            None => {
+                if let Some(st) = run_start {
+                    close_run(&mut runs, st, i);
+                    run_start = None;
+                    run_sign = None;
+                }
+            }
+        }
+    }
+    if let Some(st) = run_start {
+        close_run(&mut runs, st, samples.len());
+    }
+    if runs.is_empty() {
+        return;
+    }
+
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let main_half = 0.5 * style.wave_width_px.max(0.1) * pixels_per_point;
+    let halo_half = main_half * DDOT_WAVE_HALO_SCALE;
+    let main_color = style.color;
+    let halo_color = [
+        main_color[0],
+        main_color[1],
+        main_color[2],
+        main_color[3].clamp(0.0, 1.0) * DDOT_WAVE_HALO_ALPHA,
+    ];
+
+    // 先画全部光晕带，再画全部主笔画带，避免透明光晕相互叠加。
+    for (half_width, color) in [(halo_half, halo_color), (main_half, main_color)] {
+        let half_ext = half_width + 1.0;
+        for &(start, end) in &runs {
+            let pts: Vec<[f64; 2]> = samples[start..end]
+                .iter()
+                .filter_map(|s| s.map(|(p, _)| p))
+                .collect();
+            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, color, out);
+        }
+    }
+}
+
 /// 视角矩阵插值动画：逐元素线性插值 + smoothstep 缓动，按 [`Plotter::time_sec`] 推进。
 #[derive(Clone, Copy, Debug)]
 struct ProjAnim {
@@ -285,6 +495,7 @@ pub struct Plotter {
     line_styles: Vec<LineStyle>,
     conic_styles: Vec<ConicStyle>,
     d_dot_styles: Vec<DdotStyle>,
+    d_dot_waves: Vec<DdotWave>,
 
     /// 当前活动视图的投影模型（平面射影 / 压缩球面）
     pub view: ViewProjection,
@@ -324,6 +535,7 @@ impl Plotter {
             line_styles: Vec::new(),
             conic_styles: Vec::new(),
             d_dot_styles: Vec::new(),
+            d_dot_waves: Vec::new(),
             view: ViewProjection::default(),
             grid_mode: GridMode::Full,
             show_axes: true,
@@ -534,6 +746,7 @@ impl Plotter {
         self.line_styles.clear();
         self.conic_styles.clear();
         self.d_dot_styles.clear();
+        self.d_dot_waves.clear();
     }
 
     /// 绘图器帧更新入口：更新时间 t -> 推进视角动画 -> 清缓冲 -> 执行用户的命令式构造闭包
@@ -572,6 +785,20 @@ impl Plotter {
         self.d_dots.push(d_dot);
         self.d_dot_styles.push(style);
         idx
+    }
+
+    /// 提交一条骈点选中波浪（点本身由 `draw_d_dot_with` 或合点的点绘制提交）。
+    #[inline]
+    pub fn draw_d_dot_wave_with(&mut self, d_dot: Ddot, style: DdotStyle) -> usize {
+        let idx = self.d_dot_waves.len();
+        self.d_dot_waves.push(DdotWave { d_dot, style });
+        idx
+    }
+
+    /// 当前提交的波浪数量（测试与调试用）。
+    #[inline]
+    pub fn d_dot_wave_count(&self) -> usize {
+        self.d_dot_waves.len()
     }
 
     #[inline]
@@ -686,6 +913,31 @@ impl Plotter {
                 h_px,
                 0.5 * style.width_px * pixels_per_point,
                 style.color,
+                &mut line_vertices,
+            );
+        }
+
+        // 2.5 选中的骈点/合点：动态波浪（世界坐标采样 -> 投影到 NDC -> 挤出线段）
+        let h_proj = h;
+        for wave in &self.d_dot_waves {
+            if !wave.style.visible {
+                continue;
+            }
+            append_ddot_wave(
+                &wave.d_dot,
+                &wave.style,
+                self.time_sec,
+                [w_px, h_px],
+                pixels_per_point,
+                |p| {
+                    let q = h_proj.mul_vec(p);
+                    if q[2].abs() <= 1e-12 || !q[2].is_finite() {
+                        return None;
+                    }
+                    let x = q[0] / q[2];
+                    let y = q[1] / q[2];
+                    (x.is_finite() && y.is_finite()).then_some(([x, y], q[2]))
+                },
                 &mut line_vertices,
             );
         }
@@ -922,6 +1174,24 @@ impl Plotter {
             );
         }
 
+        // 紧致视图的选中骈点波浪：投影到 NDC 后复用 screen-space line_pipeline。
+        let mut line_vertices = Vec::new();
+        let cam_copy = *cam;
+        for wave in &self.d_dot_waves {
+            if !wave.style.visible {
+                continue;
+            }
+            append_ddot_wave(
+                &wave.d_dot,
+                &wave.style,
+                self.time_sec,
+                [w_px, h_px],
+                pixels_per_point,
+                |p| cam_copy.world_hom_to_ndc(p, aspect).map(|ndc| (ndc, 1.0)),
+                &mut line_vertices,
+            );
+        }
+
         let bg = self.colors.background;
         let is_dark = (bg[0] + bg[1] + bg[2]) < 1.5;
         let outer_bg = if is_dark {
@@ -990,7 +1260,7 @@ impl Plotter {
                 compact_outer_bg: outer_bg,
             },
             axis_vertex_count: 0,
-            line_vertices: Vec::new(),
+            line_vertices,
             conic_instances: Vec::new(),
             compact_axis_count,
             compact_curve_instances,
@@ -1251,5 +1521,99 @@ mod tests {
         p.save_view(&mut v_compact);
         assert_ne!(v_compact.normal, [0.0, 0.0, -1.0]);
         assert!(!v_compact.show_old_infinity);
+    }
+
+    #[test]
+    fn selected_ddot_wave_animates_and_respects_degenerate_input() {
+        use crate::canvas::styles::DdotStyle;
+        let ddot = Ddot::new(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(3.0, 0.0),
+        );
+        let mut style = DdotStyle::default();
+        style.selected = true;
+        style.color = [1.0, 0.2, 0.2, 1.0];
+        style.wave_width_px = 2.5;
+
+        let mut p = Plotter::new();
+        p.show_axes = false;
+        p.update(0.0, |p| {
+            p.draw_d_dot_wave_with(ddot, style.clone());
+        });
+        let a = p.prepare_draw_data([800.0, 600.0], 1.0);
+        assert!(!a.line_vertices.is_empty(), "选中骈点应生成波浪线段");
+        assert!(
+            a.line_vertices
+                .iter()
+                .any(|v| (v.color[3] - 1.0).abs() < 1e-6),
+            "应有主波浪线"
+        );
+        assert!(
+            a.line_vertices.iter().any(|v| v.color[3] < 0.5),
+            "应有 GMK2 式低 alpha 光晕波浪"
+        );
+        let positions_a: Vec<[f32; 2]> = a.line_vertices.iter().map(|v| v.pos_ndc).collect();
+
+        p.update(0.5, |p| {
+            p.draw_d_dot_wave_with(ddot, style.clone());
+        });
+        let b = p.prepare_draw_data([800.0, 600.0], 1.0);
+        let positions_b: Vec<[f32; 2]> = b.line_vertices.iter().map(|v| v.pos_ndc).collect();
+        assert_ne!(positions_a, positions_b, "时间推进后波浪应移动");
+
+        let c = p.prepare_draw_data([800.0, 600.0], 1.0);
+        let positions_c: Vec<[f32; 2]> = c.line_vertices.iter().map(|v| v.pos_ndc).collect();
+        assert_eq!(positions_b, positions_c, "同一时间绘制应确定一致");
+
+        // 未选中不提交波浪
+        let p2 = Plotter::new();
+        let mut p2 = p2;
+        p2.show_axes = false;
+        assert!(
+            p2.prepare_draw_data([800.0, 600.0], 1.0)
+                .line_vertices
+                .is_empty()
+        );
+
+        // 无穷远/非有限端点不生成波浪
+        let bad = Ddot::new(Dot::I, Dot::from_affine_f64(1.0, 2.0));
+        let mut p3 = Plotter::new();
+        p3.show_axes = false;
+        p3.update(0.0, |p| {
+            p.draw_d_dot_wave_with(bad, style);
+        });
+        assert!(
+            p3.prepare_draw_data([800.0, 600.0], 1.0)
+                .line_vertices
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn selected_ddot_wave_works_in_compact_view() {
+        use crate::canvas::projection::{CompactCamera, ViewProjection};
+        use crate::canvas::styles::DdotStyle;
+        let ddot = Ddot::new(
+            Dot::from_affine_f64(-1.0, 0.0),
+            Dot::from_affine_f64(1.0, 0.0),
+        );
+        let mut style = DdotStyle::default();
+        style.selected = true;
+        let mut p = Plotter::new();
+        p.show_axes = false;
+        p.view = ViewProjection::Compact(CompactCamera::default());
+        p.update(0.0, |p| {
+            p.draw_d_dot_wave_with(ddot, style);
+        });
+        let data = p.prepare_draw_data([800.0, 600.0], 1.0);
+        assert!(
+            !data.line_vertices.is_empty(),
+            "紧凑视图也应生成 NDC 波浪线段"
+        );
+        assert!(
+            data.line_vertices
+                .iter()
+                .all(|v| { v.pos_ndc[0].is_finite() && v.pos_ndc[1].is_finite() })
+        );
     }
 }

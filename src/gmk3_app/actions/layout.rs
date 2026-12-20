@@ -389,21 +389,27 @@ pub static DDOT: Layout = Layout {
 
 /// 选中合点（QuDot）。
 pub static QDOT: Layout = Layout {
-    groups: &[Group {
-        title: Text::ActGroupConstruct,
-        cells: &[
-            big(m("d_center_qd", &[0]), ActIcon::Center),
-            Cell::Stack2([
-                small(m("dd_pair1_qd", &[0]), ActIcon::PointPair1),
-                small(m("dd_pair2_qd", &[0]), ActIcon::PointPair2),
-            ]),
-            Cell::Stack2([
-                small(m("l_deriv_qd", &[0]), ActIcon::DerivedLine),
-                small(m("dd_deriv_qd", &[0]), ActIcon::DerivedPair),
-            ]),
-            big(m("dx_cross_qd", &[0]), ActIcon::CrossLinePair),
-        ],
-    }],
+    groups: &[
+        Group {
+            title: Text::ActGroupConstruct,
+            cells: &[
+                big(m("d_center_qd", &[0]), ActIcon::Center),
+                Cell::Stack2([
+                    small(m("dd_pair1_qd", &[0]), ActIcon::PointPair1),
+                    small(m("dd_pair2_qd", &[0]), ActIcon::PointPair2),
+                ]),
+                Cell::Stack2([
+                    small(m("l_deriv_qd", &[0]), ActIcon::DerivedLine),
+                    small(m("dd_deriv_qd", &[0]), ActIcon::DerivedPair),
+                ]),
+                big(m("dx_cross_qd", &[0]), ActIcon::CrossLinePair),
+            ],
+        },
+        Group {
+            title: Text::ActGroupCurve,
+            cells: &[big(m("dx_polar_c_qd", &[1]), ActIcon::Polar)],
+        },
+    ],
 };
 
 /// 选中 CrossLine（交叉直线）。

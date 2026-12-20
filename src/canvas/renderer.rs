@@ -483,6 +483,14 @@ impl CanvasGpuResources {
                 render_pass.set_vertex_buffer(0, self.compact_curve_ibo.buffer.slice(..));
                 render_pass.draw(0..6, 0..self.compact_curve_instance_count);
             }
+
+            // 1.5 紧致视图中的选中骈点波浪（投影到 NDC 的屏幕空间线段）
+            if self.line_vertex_count > 0 {
+                render_pass.set_pipeline(&self.line_pipeline);
+                render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
+                render_pass.set_vertex_buffer(0, self.line_vbo.buffer.slice(..));
+                render_pass.draw(0..self.line_vertex_count, 0..1);
+            }
         } else {
             // 0. 底图层：无限射影网格 + 灭线光晕（O(1) 全屏着色器）
             if self.show_grid || self.show_horizon {

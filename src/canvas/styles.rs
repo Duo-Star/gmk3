@@ -73,6 +73,8 @@ pub struct DdotStyle {
     pub label_visible: bool,
     pub selected: bool,
     pub visible: bool,
+    /// 选中波浪主曲线线宽（逻辑 pt，随 DSL 粗细倍率缩放；GMK2 为 2.5*size）。
+    pub wave_width_px: f32,
 }
 
 impl Default for DdotStyle {
@@ -85,6 +87,7 @@ impl Default for DdotStyle {
             label_visible: true,
             selected: false,
             visible: true,
+            wave_width_px: 2.5,
         }
     }
 }

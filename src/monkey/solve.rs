@@ -122,6 +122,8 @@ fn ddot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: boo
         label_visible: s.label_visible,
         selected,
         visible: s.visible,
+        // GMK2 的 DPoint 波浪主笔画为 2.5 * style.size。
+        wave_width_px: 2.5 * s.width,
     }
 }
 
@@ -196,7 +198,11 @@ pub(crate) fn draw_into(
                 plotter.draw_dot_with(*d, dot_style(style, dark, label, selected, dim));
             }
             GeoObject::Ddot(dd) => {
-                plotter.draw_d_dot_with(*dd, ddot_style(style, dark, label, selected, dim));
+                let ds = ddot_style(style, dark, label, selected, dim);
+                plotter.draw_d_dot_with(*dd, ds.clone());
+                if selected {
+                    plotter.draw_d_dot_wave_with(*dd, ds);
+                }
             }
             GeoObject::Line(l) => {
                 if selected {
@@ -250,12 +256,17 @@ pub(crate) fn draw_into(
                 }
             }
             GeoObject::Qdot(q) => {
-                // 合点 = 四个点；选中时走选中点样式
-                let ds = dot_style(style, dark, label, selected, dim);
+                // 合点 = 一对骈点（四个点）；选中时每个骈点各画一条波浪
+                let ds = dot_style(style, dark, label.clone(), selected, dim);
                 let d1 = q.ddot_1();
                 let d2 = q.ddot_2();
                 for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
                     plotter.draw_dot_with(p, ds.clone());
+                }
+                if selected {
+                    let wave = ddot_style(style, dark, label, selected, dim);
+                    plotter.draw_d_dot_wave_with(d1, wave.clone());
+                    plotter.draw_d_dot_wave_with(d2, wave);
                 }
             }
             GeoObject::Tdot(t) => {
@@ -1125,6 +1136,28 @@ mod tests {
         let (_, ddot_styles) = plotter.d_dots();
         assert_eq!(ddot_styles.len(), 1);
         assert!(ddot_styles[0].selected, "骈点选中态传入绘制");
+        assert_eq!(plotter.d_dot_wave_count(), 1, "选中骈点应提交一条波浪");
+    }
+
+    #[test]
+    fn selected_qdot_draws_two_waves() {
+        let mut monkey = Monkey::from_dsl(
+            "a: d_xy_f_f -2 0\nb: d_xy_f_f 2 0\nc: d_xy_f_f 0 2\nd: d_xy_f_f 0 -2\nq: qd_d4_d_d_d_d a b c d\n",
+        )
+        .expect("解析成功");
+        monkey.solve();
+        let id = monkey.id_of("q").unwrap();
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false, &view(Some(id)));
+        assert_eq!(
+            plotter.d_dot_wave_count(),
+            2,
+            "选中合点应为其两个骈点各提交一条波浪"
+        );
+
+        let mut unselected = Plotter::new();
+        monkey.draw(&mut unselected, false, &view(None));
+        assert_eq!(unselected.d_dot_wave_count(), 0, "未选中合点不提交波浪");
     }
 
     #[test]

@@ -141,7 +141,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 - 可见性只改「图标方框」这一层：可见 = 本体色实心底 + 反色图元；
   隐藏（`# hidden` / 属性栏 Visible 关闭）= 本体色空心描边 + 本体色图元，
   名字与整条底色不变；
-- 选中/构造参数：`ViewState` 的 `Highlighted` 给整条更强强调；
+- 选中/构造参数：`ViewState` 的 `Highlighted` 给整条更强强调；骈点选中/高亮时显示 GMK2 风格动态波浪，合点显示对应两条骈点波浪；
 - 筛选：`Dimmed` 降低 alpha（画布与列表使用不同 `KindMask`）；
 - 三者互不混用：隐藏改结构（实心/空心），选中改整条底色+外环，
   排除改整体透明度；隐藏对象仍保持选中（便于再按 `Shift+V` 恢复）；
