@@ -33,6 +33,7 @@
   - GMK1：2024、Android + AndroLua/Lua + 原生 Canvas、JSON 构造表、参数索引、GPL 随机模型验证（非形式化证明）、Lua 画布、MathForest、已归档；
   - 许可证：GMK1 Apache-2.0；GMK2、GMK3 MIT。
 - **本地校验**：主站 46 页的 metadata 长度、canonical、成对 hreflang 与语言切换、站内链接与锚点、CSS / 字体 / KaTeX 引用、JSON-LD 解析、FAQ 可见文本一致性、中英文 19 个示例源码一致且与仓库原文逐字一致均通过；维基 144 个条目的嵌入 DSL 静态校验与 139 个 iframe 嵌入可通过；`sitemap.xml` 191 URL 与 `llms.txt` 全部条目索引由 `gen_sitemap.py --check` 校验通过。
+- **语言统计约定**：仓库根 `.gitattributes` 将 `site/wiki/**`、生成的方法条目页、`generated_method_catalog.rs`、`methods.catalog.json`、`assets/examples/manifest.json` 标为 `linguist-generated=true`，`assets/katex/**` 标为 `linguist-vendored=true`，`site/**/*.html` 使用 `-linguist-detectable` 仅剔除语言统计；避免站点 HTML 淹没 Rust 主项目语言占比。
 - **部署配置（并入 gmk3 后）**：站点位于 `gmk3` 仓库的 `site/`，部署工作流为仓库根目录 `.github/workflows/deploy-site.yml`（`release.yml` 的 `site` job 在 gate 通过后调用，也支持 `workflow_dispatch` 手动单独部署）。部署时在 `site/` 下自动生成/校验维基与 sitemap/llms、把公开站点文件复制到 `site/dist/`（不包含 `doc/`、`wiki-src/`、`scripts/` 等内部目录），用 Vercel CLI 部署到 production；使用共享的 `VERCEL_TOKEN` / `VERCEL_ORG_ID` 和 geomky.cloud 专用的 `VERCEL_GMK_SITE_PROJECT_ID`。`site/.vercel/` 与 `site/dist/` 已被忽略。
 - **待办**：Vercel 的 `geomky.cloud` 生产部署已接到 `release.yml` 的 `site` job（首次部署前确认 `VERCEL_GMK_SITE_PROJECT_ID` 已配置）；确认自定义域名 `geomky.cloud` / `www` 重定向与 HTTPS；部署后执行 Lighthouse、抓取测试与搜索引擎 / AI 检索收录验证。历史 GitHub Pages 镜像（`duo-star.github.io/geomky`）不再由本仓库自动部署。
 

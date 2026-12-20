@@ -1,0 +1,13 @@
+# 自动生成产物：PR diff 自动折叠，并从 GitHub 语言统计中排除
+site/wiki/** linguist-generated=true
+site/wiki-src/entries/*_*.html linguist-generated=true
+site/wiki-src/entries/construction-methods.html linguist-generated=true
+src/bin/gmk3/generated_method_catalog.rs linguist-generated=true
+data/methods.catalog.json linguist-generated=true
+site/assets/examples/manifest.json linguist-generated=true
+
+# 第三方资源：不计入项目主语言统计
+site/assets/katex/** linguist-vendored=true
+
+# 站点 HTML 是内容/页面来源，仅从语言统计中剔除；手写页面的 PR diff 仍正常显示
+site/**/*.html -linguist-detectable

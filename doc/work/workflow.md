@@ -167,6 +167,19 @@ iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑�
 - 注释：只使用 `StmtNotes` / `tail_note`；详见 `doc/comments.md`，
   不要新增独立注释锚点或注释 ID。
 
+### 4.1 语言统计与 .gitattributes
+
+仓库根的 `.gitattributes` 约定：
+
+- `site/wiki/**`、`site/wiki-src/entries/*_*.html`、`construction-methods.html`、
+  `src/bin/gmk3/generated_method_catalog.rs`、`data/methods.catalog.json`、
+  `site/assets/examples/manifest.json`：`linguist-generated=true`（PR diff 折叠、不计语言统计）；
+- `site/assets/katex/**`：`linguist-vendored=true`（第三方资源）；
+- `site/**/*.html`：`-linguist-detectable`（仅从语言统计排除，手写站点页面仍正常显示 diff）。
+
+新增自动生成目录/文件时，要同步补充 `.gitattributes`，避免 HTML/生成代码重新淹没 Rust 主项目统计。
+`git check-attr linguist-generated linguist-vendored linguist-detectable -- <path>` 可核对规则。
+
 ## 5. Git / 提交
 
 - **默认不自动 commit / push**；用户经常自己提交、频繁改 examples。
