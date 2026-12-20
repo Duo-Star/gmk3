@@ -17,7 +17,7 @@ fn temp_path(name: &str) -> PathBuf {
 #[test]
 fn check_success_is_quiet_and_json_error_is_machine_readable() {
     let out = bin()
-        .args(["check", "examples/sample.gmk3"])
+        .args(["check", "examples/pakoo.gmk3"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
@@ -124,7 +124,7 @@ fn render_validates_options_and_png_when_gpu_exists() {
     let out = bin()
         .args([
             "render",
-            "examples/sample.gmk3",
+            "examples/pakoo.gmk3",
             "-o",
             "/tmp/gmk3_cli_bad.png",
             "--size",
@@ -143,7 +143,7 @@ fn render_validates_options_and_png_when_gpu_exists() {
     let out = bin()
         .args([
             "render",
-            "examples/sample.gmk3",
+            "examples/pakoo.gmk3",
             "-o",
             out_path.to_str().unwrap(),
             "--size",
@@ -151,7 +151,7 @@ fn render_validates_options_and_png_when_gpu_exists() {
             "--theme",
             "gruvbox-night",
             "--geometry",
-            "双曲情形",
+            "椭圆",
             "--view",
             "0",
         ])
@@ -167,5 +167,5 @@ fn render_validates_options_and_png_when_gpu_exists() {
     let bytes = std::fs::read(&out_path).unwrap();
     assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
     let _ = std::fs::remove_file(out_path);
-    let _ = manifest("examples/sample.gmk3");
+    let _ = manifest("examples/pakoo.gmk3");
 }

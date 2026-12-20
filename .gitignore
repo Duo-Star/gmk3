@@ -15,6 +15,8 @@
 # .so 是构建产物：本地由 dev.sh 编译，CI 上由 workflow 重新编译
 /android/app/src/main/jniLibs/
 examples/gen_stress.js
+# FUSE 在文件仍被 dev server 打开时删除文件产生的隐藏残留
+.fuse_hidden*
 /site/dist/
 /site/.vercel/
 /site/.env*

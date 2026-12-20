@@ -1354,7 +1354,7 @@ mod tests {
 
     #[test]
     fn explain_templates_resolve_in_both_languages() {
-        let m = program(include_str!("../../examples/sample.gmk3"));
+        let m = program(include_str!("../../tests/fixtures/sample.gmk3"));
         for stmt in m.stmts() {
             for lang in Lang::ALL {
                 let text = m.explain(stmt.id, lang).unwrap();

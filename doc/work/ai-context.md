@@ -113,7 +113,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
    不重编；`stat` 确认后 `cargo clean -p gmk3`（release 加 `--release`）。
 2. **三处 egui 版本**：根 `egui`/`egui-wgpu` 和 Android 段里的 `eframe` 必须同为
    0.38，否则 Android 链两套 egui。
-3. **examples 是用户数据**：不要覆盖；`sample.gmk3` 被多处测试引用。
+3. **examples 是用户数据**：不要覆盖；测试固定样例位于 `tests/fixtures/sample.gmk3`。
 4. **build.rs 自动内嵌**：示例新增/改名会自动进菜单，但**必须能解析**。
 5. **`rustfmt src/gmk3_app/components/mod.rs` 会递归格式化整个组件树**；
    不要用它顺手改无关文件。

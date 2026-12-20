@@ -744,7 +744,7 @@ mod tests {
 
     fn sample() -> Monkey {
         let mut monkey =
-            Monkey::from_dsl(include_str!("../../examples/sample.gmk3")).expect("样例应解析成功");
+            Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3")).expect("样例应解析成功");
         monkey.solve();
         monkey
     }
@@ -1385,7 +1385,7 @@ mod tests {
     fn pick_selects_projectively_real_line() {
         // 回归：样例里 tl（衍线）与 M 是"射影实但带全局复相位"的对象——
         // 之前 is_real 严格判定导致画得出但选不中
-        let mut m = Monkey::from_dsl(include_str!("../../examples/sample.gmk3")).unwrap();
+        let mut m = Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3")).unwrap();
         m.solve();
         let tl_id = m.id_of("tl").unwrap();
         assert!(m.value_of(tl_id).unwrap().is_real(), "tl 应为射影实直线");

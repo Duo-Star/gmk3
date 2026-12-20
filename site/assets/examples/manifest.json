@@ -519,6 +519,45 @@
       ]
     },
     {
+      "slug": "pakoo",
+      "source": "examples/pakoo.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "椭圆",
+        "view_index": 0,
+        "image": "assets/examples/pakoo/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "椭圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pakoo/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "双曲线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pakoo/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "抛物线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pakoo/geometry-2.webp",
+          "main": false
+        }
+      ]
+    },
+    {
       "slug": "pascal_theorem",
       "source": "examples/pascal_theorem.gmk3",
       "main": {
@@ -575,57 +614,6 @@
           "view_name": null,
           "image": "assets/examples/radical_axis/geometry-0.webp",
           "main": true
-        }
-      ]
-    },
-    {
-      "slug": "sa",
-      "source": "examples/sa.gmk3",
-      "main": {
-        "geometry_index": 0,
-        "geometry": "main",
-        "view_index": 0,
-        "image": "assets/examples/sa/geometry-0.webp"
-      },
-      "geometries": [
-        {
-          "index": 0,
-          "name": "main",
-          "view_index": 0,
-          "view_kind": "projective",
-          "view_name": null,
-          "image": "assets/examples/sa/geometry-0.webp",
-          "main": true
-        }
-      ]
-    },
-    {
-      "slug": "sample",
-      "source": "examples/sample.gmk3",
-      "main": {
-        "geometry_index": 0,
-        "geometry": "双曲情形",
-        "view_index": 0,
-        "image": "assets/examples/sample/geometry-0.webp"
-      },
-      "geometries": [
-        {
-          "index": 0,
-          "name": "双曲情形",
-          "view_index": 0,
-          "view_kind": "projective",
-          "view_name": null,
-          "image": "assets/examples/sample/geometry-0.webp",
-          "main": true
-        },
-        {
-          "index": 1,
-          "name": "椭圆情形",
-          "view_index": 0,
-          "view_kind": "projective",
-          "view_name": null,
-          "image": "assets/examples/sample/geometry-1.webp",
-          "main": false
         }
       ]
     },

@@ -323,7 +323,7 @@ pub fn android_main(app: AndroidApp) {
     request_high_refresh(&app);
 
     // 导入内嵌样例 DSL（与桌面端一致）
-    let doc = match Document::from_dsl(include_str!("../examples/sample.gmk3")) {
+    let doc = match Document::from_dsl(include_str!("../examples/pakoo.gmk3")) {
         Ok(doc) => doc,
         Err(diags) => {
             for d in &diags {

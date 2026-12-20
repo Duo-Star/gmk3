@@ -65,11 +65,11 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 | `conic_ruler.gmk3` | 圆锥曲线尺（帕斯卡） |
 | `nine_point_conic.gmk3` | 九点圆锥曲线 |
 | `radical_axis.gmk3` | 根轴演示 |
-| `sample.gmk3` | 测试/基础样例（测试固定引用） |
+| `pakoo.gmk3` | 果谷定理（椭圆 / 双曲线 / 抛物线） |
 
-- `sample.gmk3` 被多处测试 `include_str!`；**改名要全局搜 `examples/sample.gmk3`**。
+- 测试固定样例已迁到 `tests/fixtures/sample.gmk3`，由多处测试 `include_str!` 引用；`examples/` 目录是用户示例数据，不要为测试改动它。
 - 启动示例在 `src/main.rs`：`conic_directrix.gmk3`。
-- Android 启动示例在 `src/android.rs`：`sample.gmk3`。
+- Android 启动示例在 `src/android.rs`：`pakoo.gmk3`。
 - 示例选择弹窗会显示文件名 + 文件内第一条非版本头 `//` 注释作为简介。
 - 网站示例预览图：`cargo build --bin gmk3` 后运行 `python3 site/scripts/gen_example_images.py`，
   使用 CLI `solve` + `render` 为每个示例的全部 geometry 生成一个 active view 的
@@ -90,7 +90,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
 - 方法编辑数据位于 `data/methods/*.json`；`python3 tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 Rust 源码 AST 片段，生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3/generated_method_catalog.rs`；`site/scripts/gen_method_wiki.py` 从该目录渲染 131 个方法条目，`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。（旧 `site/scripts/wiki_methods/` / `meta.json` 已删除。）
-- 站点检索索引：`site/scripts/gen_sitemap.py` 扫描实际可索引 HTML（排除 `noindex` 重定向/搜索页）生成 `site/sitemap.xml`（当前 191 URL，含全部 144 个维基条目与中英文 46 页），同步 `site/llms.txt` 的维基条目索引并校验 `robots.txt` 的 sitemap 声明；`gen_sitemap.py --check` 可用于 CI。
+- 站点检索索引：`site/scripts/gen_sitemap.py` 扫描实际可索引 HTML（排除 `noindex` 重定向/搜索页）生成 `site/sitemap.xml`（当前 189 URL，含全部 144 个维基条目与中英文 44 页），同步 `site/llms.txt` 的维基条目索引并校验 `robots.txt` 的 sitemap 声明；`gen_sitemap.py --check` 可用于 CI。
 - 本地预览：`cd site && npx serve .`（VS Code launch 配置 `Site: npx serve .`，winc 配置 `site`）；嵌入 iframe 联调可用 `GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py`。
 - 部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行（`VERCEL_GMK_SITE_PROJECT_ID`，与 gmk3 网页的 `VERCEL_PROJECT_ID` 区分）；完整说明见 `site/doc/README.md`。
 - 官网文档中可能还残留旧的 Windows 路径；以本仓库 `site/` 为准。
@@ -223,7 +223,7 @@ Android 的 eframe 依赖是**单独的一段** `[target.'cfg(target_os = "andro
 
 ### 6.4 示例测试
 
-用户改 `examples/sample.gmk3` 坐标会导致硬编码几何测试失败。
+用户改 `examples/*.gmk3` 不会影响测试；测试固定样例位于 `tests/fixtures/sample.gmk3`（改坐标会导致硬编码几何测试失败）。
 `sample_geometry_matches_kernel` 已改为从样例语句读取输入；
 新增示例后确保 `bundled_examples_parse` 通过。
 
@@ -270,5 +270,5 @@ python3 tools/gen_method_catalog.py --check
 cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py
 ```
 
-当前基线（2026-12-19）：**434 个测试通过，0 warning**，桌面 / release /
+当前基线（2026-12-20）：**437 个库测试通过，0 warning**，桌面 / release /
 wasm / aarch64-linux-android 均构建通过；`site/` 139 个嵌入 DSL 静态校验通过。

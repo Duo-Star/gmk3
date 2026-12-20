@@ -4,7 +4,8 @@
 
 ## 2026-12-20
 
-- **sitemap / llms 自动同步**：新增 `site/scripts/gen_sitemap.py`，扫描实际可索引页面生成 `site/sitemap.xml`（191 URL：中英文主站 46 页 + 维基首页与全部 144 个条目；排除 `noindex` 搜索页与历史重定向页），自动使用页面更新日期作为 `lastmod`、保留中英文 `hreflang` alternate；同步更新 `site/llms.txt` 的全部 144 个维基条目索引，并校验 `robots.txt` 的 Sitemap 声明；站点部署与 CI 已接入 `gen_sitemap.py` / `--check`。
+- **示例刷新为果谷定理**：移除 `sample.gmk3`、`sa.gmk3`，新增 `pakoo.gmk3`（果谷定理，含椭圆、双曲线、抛物线三个图表）；示例库更新为 18 个示例 / 51 个 geometry 预览，重新生成 WebP 与 `manifest.json`，新增中英文 `examples/pakoo/` 详情页、移除旧详情页，并同步 `/examples/`、首页橱窗、GMK3 深页、`llms.txt` 与 `sitemap.xml`（189 个可索引 URL）；`gen_example_images.py` 改为原地覆盖图片并忽略 FUSE 隐藏文件，便于本地 dev server 运行期间重新生成。
+- **sitemap / llms 自动同步**：新增 `site/scripts/gen_sitemap.py`，扫描实际可索引页面生成 `site/sitemap.xml`（189 URL：中英文主站 44 页 + 维基首页与全部 144 个条目；排除 `noindex` 搜索页与历史重定向页），自动使用页面更新日期作为 `lastmod`、保留中英文 `hreflang` alternate；同步更新 `site/llms.txt` 的全部 144 个维基条目索引，并校验 `robots.txt` 的 Sitemap 声明；站点部署与 CI 已接入 `gen_sitemap.py` / `--check`。
 
 ## 2026-12-19
 

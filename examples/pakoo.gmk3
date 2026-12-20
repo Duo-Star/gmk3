@@ -1,0 +1,62 @@
+// gmk3 0.0.5
+// 果谷定理
+// 一叉线交于曲线于合点，「作合点对曲线极线骈叉线两中心」和「合点衍线骈叉线两中心」处于叉线中心对曲线的极线上
+
+[geometry 椭圆]
+d1 : d_xy_f_f 1.8750978439816262 4.474324347297518 # forest
+d2 : d_xy_f_f 1.9557654376104345 3.918794334598199 # forest
+d3 : d_xy_f_f 2.3590882063445293 3.8756593547769294 # forest
+x1 : x_d3_d_d_d d1 d2 d3 # forest
+d4 : d_xy_f_f 2.7367684956634983 6.327899056486785 # red hidden
+d5 : d_xy_f_f 3.7704638231433956 7.5558553465178 # red hidden
+d6 : d_xy_f_f 4.552807912462168 6.2367914205388875 # red hidden
+d7 : d_xy_f_f 4.7588155446804805 6.6455574976302465 # red hidden
+c1 : c_conic_center3_d_d_d_d d4 d5 d6 d7 # red
+q1 : qd_ins_x_c x1 c1 # cyan
+l1 : l_deriv_qd q1 # sun
+dx1 : dx_cross_qd q1 # navy
+dd1 : dd_center_dx dx1 # navy
+dx2 : dx_polar_c_qd c1 q1 # cherry
+dd2 : dd_center_dx dx2 # cherry
+
+[views 椭圆]
+view mode=projective center=2.0958622372304823,6.260613557812537 half_height=2.904596389807526 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 双曲线]
+d1 : d_xy_f_f 0.7619356120143419 5.468715983442962 # forest
+d2 : d_xy_f_f 1.6184448741062725 4.771450250174668 # forest
+d3 : d_xy_f_f 0.9893776441300304 5.603110056784898 # forest
+x1 : x_d3_d_d_d d1 d2 d3 # forest
+d4 : d_xy_f_f 2.7367684956634983 6.327899056486785 # red
+d5 : d_xy_f_f 4.048234965286573 7.581384974531829 # red hidden
+d6 : d_xy_f_f 4.62964775642033 5.947695651396016 # red hidden
+d7 : d_xy_f_f 3.926831191590847 6.366828995756805 # red hidden
+c1 : c_conic_center3_d_d_d_d d4 d5 d6 d7 # red
+q1 : qd_ins_x_c x1 c1 # cyan
+l1 : l_deriv_qd q1 # sun
+dx1 : dx_cross_qd q1 # navy
+dd1 : dd_center_dx dx1 # navy
+dx2 : dx_polar_c_qd c1 q1 # cherry
+dd2 : dd_center_dx dx2 # cherry
+
+[views 双曲线]
+view mode=projective center=2.516364620623653,5.940051411705371 half_height=2.1091696864920406 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+
+[geometry 抛物线]
+d1 : d_xy_f_f 2.5162771311871923 7.46775693865493 # forest
+d2 : d_xy_f_f 2.876237670118396 8.624358484521508 # forest
+d3 : d_xy_f_f 0.6551501455972217 7.739697229582817 # forest
+x1 : x_d3_d_d_d d1 d2 d3 # forest
+d4 : d_xy_f_f 2.7367684956634983 6.327899056486785 # red hidden
+d5 : d_xy_f_f 3.7704638231433956 7.5558553465178 # red hidden
+d6 : d_xy_f_f 3.6748484619754525 6.635296207387001 # red hidden
+c1 : c_parab_tangent_d_d_d d4 d5 d6 # red
+q1 : qd_ins_x_c x1 c1 # cyan
+l1 : l_deriv_qd q1 # sun
+dx1 : dx_cross_qd q1 # navy
+dd1 : dd_center_dx dx1 # navy
+dx2 : dx_polar_c_qd c1 q1 # cherry
+dd2 : dd_center_dx dx2 # cherry
+
+[views 抛物线]
+view mode=projective center=3.5904698674116835,7.357879575886943 half_height=5.9672988094160555 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0

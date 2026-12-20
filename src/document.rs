@@ -913,7 +913,7 @@ mod tests {
 
     #[test]
     fn example_header_round_trips() {
-        let doc = Document::from_dsl(include_str!("../examples/sample.gmk3")).unwrap();
+        let doc = Document::from_dsl(include_str!("../tests/fixtures/sample.gmk3")).unwrap();
         assert_eq!(doc.title, "第一个演示");
         let parsed = Document::from_dsl(&doc.export_dsl(true)).unwrap();
         assert_eq!(parsed.title, "第一个演示");

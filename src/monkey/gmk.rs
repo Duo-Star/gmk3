@@ -1217,7 +1217,7 @@ mod tests {
     use crate::monkey::ObjectId;
     use crate::monkey::theme::Palette;
 
-    const SAMPLE: &str = include_str!("../../examples/sample.gmk3");
+    const SAMPLE: &str = include_str!("../../tests/fixtures/sample.gmk3");
 
     #[test]
     fn sample_parses_all_statements() {

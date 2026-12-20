@@ -19,9 +19,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -115,8 +115,6 @@ def main() -> None:
             raise SystemExit(f"{example_path.name}: 没有任何 view")
 
         slug_dir = OUT_DIR / slug
-        if slug_dir.exists():
-            shutil.rmtree(slug_dir)
         slug_dir.mkdir(parents=True, exist_ok=True)
 
         geo_records = []
@@ -147,8 +145,12 @@ def main() -> None:
                 )
                 filename = f"geometry-{gi}.webp"
                 out_path = slug_dir / filename
+                buf = io.BytesIO()
                 with Image.open(tmp_png) as im:
-                    im.convert("RGB").save(out_path, "WEBP", quality=WEBP_QUALITY, method=6)
+                    im.convert("RGB").save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
+                # 原地覆盖：dev server（例如 `serve`）可能仍打开旧图片，
+                # 删除后重建会在 FUSE 上留下隐藏文件并导致 rmtree 失败。
+                out_path.write_bytes(buf.getvalue())
                 geo_records.append(
                     {
                         "index": gi,
@@ -164,6 +166,11 @@ def main() -> None:
                     f"[{slug}] geometry {gi}/{len(geometries) - 1}: {geometry['name']} "
                     f"(view {vi} {view.get('kind')}) -> assets/examples/{slug}/{filename}"
                 )
+            # geometry 数量变少时清理多余的旧图
+            keep = {f"geometry-{i}.webp" for i in range(len(geometries))}
+            for old in slug_dir.glob("geometry-*.webp"):
+                if old.name not in keep:
+                    old.unlink(missing_ok=True)
 
         main_geo = geo_records[main_index]
         manifest_examples.append(
@@ -180,11 +187,16 @@ def main() -> None:
             }
         )
 
-    # 清理已删除示例对应的生成目录（不碰脚本外的文件）
+    # 清理已删除示例对应的生成目录（不碰脚本外的文件；FUSE 上被 dev server
+    # 打开的文件可能暂时无法删除，忽略隐藏文件并尽量移除目录）。
     for child in sorted(OUT_DIR.iterdir()):
         if child.is_dir() and child.name not in current_slugs:
-            if any(child.glob("geometry-*.webp")) or any(child.glob("geometry-*.png")):
-                shutil.rmtree(child)
+            for old in list(child.glob("geometry-*.webp")) + list(child.glob("geometry-*.png")):
+                old.unlink(missing_ok=True)
+            try:
+                child.rmdir()
+            except OSError:
+                pass
 
     manifest = {
         "schema": "gmk3.example.images.v1",

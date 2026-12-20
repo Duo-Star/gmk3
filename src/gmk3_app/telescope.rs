@@ -1426,7 +1426,7 @@ mod tests {
     #[test]
     fn sample_produces_finite_plans() {
         // 样例全部对象产出有限方案（虚/退化走占位）
-        let mut monkey = crate::monkey::Monkey::from_dsl(include_str!("../../examples/sample.gmk3"))
+        let mut monkey = crate::monkey::Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3"))
             .expect("样例解析成功");
         monkey.solve();
         for stmt in monkey.stmts() {
@@ -1498,7 +1498,7 @@ mod tests {
     fn widget_smoke_renders_sample_without_panic() {
         // headless egui：对样例全部对象真实跑一遍控件光栅化（含文本测量），
         // 验证无 panic、控件矩形有限
-        let mut monkey = crate::monkey::Monkey::from_dsl(include_str!("../../examples/sample.gmk3"))
+        let mut monkey = crate::monkey::Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3"))
             .expect("样例解析成功");
         monkey.solve();
         let ctx = egui::Context::default();
