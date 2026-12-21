@@ -3,7 +3,7 @@
 > 维护中的项目参考文档。目标：无论上下文多长、是否经历模型/对话压缩，
 > 人、AI 或第三方都能从这里准确恢复"这个项目是什么、为什么这样做、代码在哪、怎么改"。
 
-最后更新：2026-12-20
+最后更新：2026-12-21
 
 ## 项目一句话
 
@@ -21,7 +21,7 @@
 
 - 本地路径：仓库内 `site/`（原 `geomky` 仓库已并入 `gmk3/site`）
 - 线上：<https://geomky.cloud/>（静态站点，由 `.github/workflows/deploy-site.yml` 部署到 Vercel）
-- 定位：面向用户、搜索引擎与 AI 的官方信息源与分发入口。包含 GMK3 介绍、GMK1/GMK2 历史、中文维基（本地 JS 搜索 + KaTeX 与 131 个构造方法条目）、全部 `examples/` 示例库（18 个示例的完整源码、静态语法高亮、按 `https://gmk3.mduo.cloud/?ex=<slug>.gmk3` 嵌入的在线预览）、`sitemap.xml` 与 `llms.txt`。
+- 定位：面向用户、搜索引擎与 AI 的官方信息源与分发入口。包含 GMK3 介绍、GMK1/GMK2 历史、中文维基（本地 JS 搜索 + KaTeX 与 131 个构造方法条目）、全部 `examples/` 示例库（19 个示例的完整源码、静态语法高亮、按 `https://gmk3.mduo.cloud/?ex=<slug>.gmk3` 嵌入的在线预览）、`sitemap.xml` 与 `llms.txt`。
 - **同步约定**：GMK3 新增/删除/改名示例，或修改用户可见能力、方法数、对象类型、边界、图片导出状态、启动 URL 约定等事实时，需要同步 `site/` 对应页面、示例库、`site/doc/requirements.md`、`site/doc/content-plan.md`、`site/llms.txt`、`site/sitemap.xml`。网站维护说明见 `site/doc/README.md`。
 
 ## 文档阅读顺序

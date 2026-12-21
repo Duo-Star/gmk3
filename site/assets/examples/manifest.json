@@ -597,6 +597,81 @@
       ]
     },
     {
+      "slug": "pole_polar",
+      "source": "examples/pole_polar.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "自配极三角形",
+        "view_index": 0,
+        "image": "assets/examples/pole_polar/geometry-0.webp"
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "自配极三角形",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-0.webp",
+          "main": true
+        },
+        {
+          "index": 1,
+          "name": "共线点极线共点",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-1.webp",
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "共点线极点共线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-2.webp",
+          "main": false
+        },
+        {
+          "index": 3,
+          "name": "完全四点形调和共轭",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-3.webp",
+          "main": false
+        },
+        {
+          "index": 4,
+          "name": "拉伊尔定理",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-4.webp",
+          "main": false
+        },
+        {
+          "index": 5,
+          "name": "切线关系",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-5.webp",
+          "main": false
+        },
+        {
+          "index": 6,
+          "name": "虚切线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "image": "assets/examples/pole_polar/geometry-6.webp",
+          "main": false
+        }
+      ]
+    },
+    {
       "slug": "radical_axis",
       "source": "examples/radical_axis.gmk3",
       "main": {
