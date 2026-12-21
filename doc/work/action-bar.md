@@ -254,7 +254,7 @@ Esc / 取消关闭。编辑通过 `Monkey::set_args` 生效，不改变当前几
 
 1. 在 `layout.rs` 的对应 `Layout` 里加行：
    ```rust
-   big(m("l_join_d_d", &[0]), ActIcon::Line),
+   big(m("l_join_d_d", &[0]), ActIcon::JoinLine),
    small(m("d_mid_d_d", &[0]), ActIcon::Midpoint),
    Cell::Stack2([small(...), small(...)]),
    ```
@@ -262,10 +262,15 @@ Esc / 取消关闭。编辑通过 `Monkey::set_args` 生效，不改变当前几
 2. 需要新短标签：在 `i18n.rs` 的 `texts!` 加 `Text` 项，并在
    `action_label` 里映射方法名；否则回退到方法别名。
 3. 需要新图标：在 `actions/icon.rs` 加 `ActIcon` 变体 + 画法。
+   图标一律用归一化坐标 `[-1, 1]²`（`IconPen`）纯矢量绘制，随主题着色；
+   含义相同的方法在不同上下文复用同一语义图标，画布操作则一操作一图标，
+   从输入点/切线/焦点/渐近线等实际构造关系出发生成位置，避免机械对称或特殊点。
+   改图标后可跑 `canvas_icons_are_unique` 检查画布图标无重复、无 `Generic`。
 4. 跑测试：
    - `layouts_are_valid`：方法名、bind 槽、类型、字面量、分组重复；
    - `every_method_is_reachable`：注册表每个方法至少出现一次
-     （`d_xy_f_f` 由 CreatePoint 覆盖）。
+     （`d_xy_f_f` 由 CreatePoint 覆盖）；
+   - `canvas_icons_are_unique`：画布每个操作都有独立专用图标。
 5. 新增方法时，记得同时补 `alias_zh/en`、`explain_zh/en`，否则测试失败。
 
 ## 11. 不变式与测试
@@ -281,7 +286,7 @@ Esc / 取消关闭。编辑通过 `Monkey::set_args` 生效，不改变当前几
 
 - `actions/mod.rs`：状态机、点槽、极线方向、一键操作、取消回滚、数值槽、筛选；
 - `actions/point.rs`：点获取优先级、完整点击流程、线上参数点；
-- `actions/layout.rs`：布局合法性、方法覆盖；
+- `actions/layout.rs`：布局合法性、方法覆盖、画布图标唯一性；
 - `actions/render.rs`：ribbon headless smoke + 高度；
 - `actions/pending.rs`：待定条名字 / 槽位 / 退回头less smoke。
 
@@ -289,7 +294,7 @@ Esc / 取消关闭。编辑通过 `Monkey::set_args` 生效，不改变当前几
 
 - 数值槽的交互还比较基础（多值只显示 DragValue，没有单位/字段名）。
 - 直线/曲线标签尚未绘制。
-- 图标是简单线稿。
+- 图标目前是统一风格的纯矢量线稿；其他上下文的部分旧图标仍在逐步替换为语义图标。
 - 待定条名字目前只能手动输入，没有“恢复自动名”按钮。
 - 数值槽还没有字段名 / 单位。
 - 没有结果脉冲、没有 ghost 预览、没有 undo（设计决定/暂缓）。

@@ -73,6 +73,171 @@ pub enum ActIcon {
     Vertices,
     Axes,
     Generic,
+    // 画布上下文：每个操作独立语义的图标。
+    FreePoint,
+    JoinLine,
+    CircleCenterPoint,
+    CircleThreePoints,
+    CircleThreeLines,
+    CircleDiameter,
+    CircleCenterRadius,
+    ParabolaTwoPointTangents,
+    EllipseCenterConjugate,
+    HyperbolaCenterConjugate,
+    ConicSixCoefficients,
+    ConicFivePoints,
+    ConicFiveTangents,
+    ConicFourPointsTangent,
+    ConicThreePointsTwoTangents,
+    ConicCenterThreePoints,
+    ConicCenterTangent,
+    ConicFourLinesContact,
+    ConicFocusDirectrixEccentricity,
+    ParabolaFocusDirectrix,
+    EllipseFociPair,
+    EllipseTwoFoci,
+    HyperbolaFociPair,
+    HyperbolaTwoFoci,
+    HyperbolaAsymptotesPoint,
+}
+
+/// 归一化坐标绘制器（图标内部坐标范围为 [-1, 1]²）。
+struct IconPen<'a> {
+    painter: &'a Painter,
+    c: egui::Pos2,
+    r: f32,
+    color: Color32,
+    stroke: Stroke,
+}
+
+fn rot_xy(x: f32, y: f32, ang: f32) -> (f32, f32) {
+    let (sn, cs) = ang.sin_cos();
+    (x * cs - y * sn, x * sn + y * cs)
+}
+
+impl IconPen<'_> {
+    fn p(&self, x: f32, y: f32) -> egui::Pos2 {
+        pos2(self.c.x + x * self.r, self.c.y + y * self.r)
+    }
+
+    fn dot(&self, x: f32, y: f32, rad: f32) {
+        self.painter
+            .circle_filled(self.p(x, y), self.r * rad, self.color);
+    }
+
+    fn ring(&self, x: f32, y: f32, rad: f32) {
+        self.painter
+            .circle_stroke(self.p(x, y), self.r * rad, self.stroke);
+    }
+
+    fn line(&self, x1: f32, y1: f32, x2: f32, y2: f32) {
+        self.painter
+            .line_segment([self.p(x1, y1), self.p(x2, y2)], self.stroke);
+    }
+
+    fn dashed(&self, x1: f32, y1: f32, x2: f32, y2: f32) {
+        dashed(self.painter, self.p(x1, y1), self.p(x2, y2), self.stroke);
+    }
+    fn line_scaled(&self, x1: f32, y1: f32, x2: f32, y2: f32, width_scale: f32) {
+        let stroke = Stroke::new(self.stroke.width * width_scale, self.color);
+        self.painter
+            .line_segment([self.p(x1, y1), self.p(x2, y2)], stroke);
+    }
+    fn dashed_soft(&self, x1: f32, y1: f32, x2: f32, y2: f32, width_scale: f32) {
+        let stroke = Stroke::new(
+            self.stroke.width * width_scale,
+            self.color.gamma_multiply(0.68),
+        );
+        dashed(self.painter, self.p(x1, y1), self.p(x2, y2), stroke);
+    }
+
+    fn polyline(&self, pts: &[(f32, f32)], closed: bool) {
+        let mut v: Vec<egui::Pos2> = pts.iter().map(|&(x, y)| self.p(x, y)).collect();
+        if closed {
+            if let Some(&first) = v.first() {
+                v.push(first);
+            }
+        }
+        self.painter.add(Shape::line(v, self.stroke));
+    }
+
+    fn ellipse(&self, ox: f32, oy: f32, rx: f32, ry: f32, ang: f32) {
+        const N: usize = 36;
+        let mut pts = Vec::with_capacity(N + 1);
+        for i in 0..=N {
+            let t = i as f32 / N as f32 * std::f32::consts::TAU;
+            let (dx, dy) = rot_xy(rx * t.cos(), ry * t.sin(), ang);
+            pts.push(self.p(ox + dx, oy + dy));
+        }
+        self.painter.add(Shape::line(pts, self.stroke));
+    }
+
+    fn hyperbola_branch(&self, ox: f32, oy: f32, a: f32, b: f32, ang: f32, u_max: f32, sign: f32) {
+        const N: usize = 14;
+        let mut pts = Vec::with_capacity(N + 1);
+        for i in 0..=N {
+            let u = -u_max + 2.0 * u_max * i as f32 / N as f32;
+            let (dx, dy) = rot_xy(sign * a * u.cosh(), b * u.sinh(), ang);
+            pts.push(self.p(ox + dx, oy + dy));
+        }
+        self.painter.add(Shape::line(pts, self.stroke));
+    }
+    fn hyperbola(&self, ox: f32, oy: f32, a: f32, b: f32, ang: f32, u_max: f32) {
+        for sign in [-1.0_f32, 1.0] {
+            self.hyperbola_branch(ox, oy, a, b, ang, u_max, sign);
+        }
+    }
+
+    fn parabola(&self, vx: f32, vy: f32, a: f32, ang: f32, x0: f32, x1: f32) {
+        const N: usize = 18;
+        let mut pts = Vec::with_capacity(N + 1);
+        for i in 0..=N {
+            let x = x0 + (x1 - x0) * i as f32 / N as f32;
+            let (dx, dy) = rot_xy(x, -a * x * x, ang);
+            pts.push(self.p(vx + dx, vy + dy));
+        }
+        self.painter.add(Shape::line(pts, self.stroke));
+    }
+}
+
+fn ellipse_point(ox: f32, oy: f32, rx: f32, ry: f32, ang: f32, deg: f32) -> (f32, f32) {
+    let t = deg.to_radians();
+    let (dx, dy) = rot_xy(rx * t.cos(), ry * t.sin(), ang);
+    (ox + dx, oy + dy)
+}
+
+fn ellipse_tangent_dir(rx: f32, ry: f32, ang: f32, deg: f32) -> (f32, f32) {
+    let t = deg.to_radians();
+    let (dx, dy) = rot_xy(-rx * t.sin(), ry * t.cos(), ang);
+    let n = (dx * dx + dy * dy).sqrt().max(1e-6);
+    (dx / n, dy / n)
+}
+
+fn draw_tangent(
+    pen: &IconPen<'_>,
+    ox: f32,
+    oy: f32,
+    rx: f32,
+    ry: f32,
+    ang: f32,
+    deg: f32,
+    back: f32,
+    front: f32,
+) -> (f32, f32) {
+    let (px, py) = ellipse_point(ox, oy, rx, ry, ang, deg);
+    let (dx, dy) = ellipse_tangent_dir(rx, ry, ang, deg);
+    pen.line(
+        px - dx * back,
+        py - dy * back,
+        px + dx * front,
+        py + dy * front,
+    );
+    (px, py)
+}
+
+fn hyperbola_point(ox: f32, oy: f32, a: f32, b: f32, ang: f32, u: f32, sign: f32) -> (f32, f32) {
+    let (dx, dy) = rot_xy(sign * a * u.cosh(), b * u.sinh(), ang);
+    (ox + dx, oy + dy)
 }
 
 /// 在 `rect` 内绘制图标。
@@ -92,6 +257,13 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
     };
     let ellipse = |rx: f32, ry: f32| {
         painter.add(Shape::ellipse_stroke(c, vec2(r * rx, r * ry), s));
+    };
+    let pen = IconPen {
+        painter,
+        c,
+        r,
+        color,
+        stroke: s,
     };
 
     match icon {
@@ -488,6 +660,268 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
         ActIcon::Generic => {
             ring(0.0, 0.0, 0.65);
             dot(0.0, 0.0, 0.12);
+        }
+        ActIcon::FreePoint => {
+            let (x, y) = (-0.05, 0.04);
+            pen.dot(x, y, 0.22);
+            // pen.line(x, y - 0.58, x, y - 0.41);
+            // pen.line(x, y + 0.41, x, y + 0.54);
+            // pen.line(x - 0.55, y + 0.01, x - 0.39, y + 0.01);
+            // pen.line(x + 0.37, y - 0.02, x + 0.52, y - 0.02);
+        }
+        ActIcon::JoinLine => {
+            pen.line(-0.80, 0.53, 0.74, -0.54);
+            pen.dot(-0.45, 0.286, 0.18);
+            pen.dot(0.29, -0.226, 0.18);
+        }
+        ActIcon::CircleCenterPoint => {
+            let (ox, oy, rad) = (-0.03, 0.03, 0.66);
+            pen.ring(ox, oy, rad);
+            let (px, py) = ellipse_point(ox, oy, rad, rad, 0.0, -37.0);
+            pen.dashed(ox, oy, px, py);
+            pen.dot(ox, oy, 0.16);
+            pen.dot(px, py, 0.19);
+        }
+        ActIcon::CircleThreePoints => {
+            let (ox, oy, rad) = (-0.02, 0.03, 0.68);
+            pen.ring(ox, oy, rad);
+            for deg in [200.0_f32, 70.0, 325.0] {
+                let (x, y) = ellipse_point(ox, oy, rad, rad, 0.0, deg);
+                pen.dot(x, y, 0.20);
+            }
+        }
+        ActIcon::CircleThreeLines => {
+            pen.line(-0.72, 0.43, 0.68, 0.57);
+            pen.line(0.615, 0.654, 0.115, -0.674);
+            pen.line(0.21, -0.66, -0.68, 0.52);
+            pen.ring(0.045, 0.149, 0.31);
+        }
+        ActIcon::CircleDiameter => {
+            pen.ring(-0.02, 0.03, 0.68);
+            pen.line(-0.62, 0.35, 0.58, -0.29);
+            pen.dot(-0.62, 0.35, 0.12);
+            pen.dot(0.58, -0.29, 0.12);
+        }
+        ActIcon::CircleCenterRadius => {
+            let (ox, oy, rad) = (-0.03, 0.03, 0.68);
+            pen.ring(ox, oy, rad);
+            let (ex, ey) = ellipse_point(ox, oy, rad, rad, 0.0, 35.0);
+            pen.line(ox, oy, ex, ey);
+            pen.dot(ox, oy, 0.13);
+        }
+        ActIcon::ParabolaTwoPointTangents => {
+            let (vx, vy, a, ang) = (0.03, 0.05, 1.30, -8.0_f32.to_radians());
+            pen.parabola(vx, vy, a, ang, -0.68, 0.68);
+            let (sn, cs) = ang.sin_cos();
+            let pt = |x: f32| {
+                let y = -a * x * x;
+                (vx + x * cs - y * sn, vy + x * sn + y * cs)
+            };
+            let x1 = -0.62_f32;
+            let x2 = 0.52_f32;
+            let (ax, ay) = pt(x1);
+            let (bx, by) = pt(x2);
+            let (q0, q1) = ((x1 + x2) * 0.5, -a * x1 * x2);
+            let (qx, qy) = (vx + q0 * cs - q1 * sn, vy + q0 * sn + q1 * cs);
+            let extend = |px: f32, py: f32, len: f32| {
+                let (dx, dy) = (px - qx, py - qy);
+                let n = (dx * dx + dy * dy).sqrt().max(1e-6);
+                (px + dx / n * len, py + dy / n * len)
+            };
+            let (a2x, a2y) = extend(ax, ay, 0.09);
+            let (b2x, b2y) = extend(bx, by, 0.09);
+            pen.line(a2x, a2y, qx, qy);
+            pen.line(b2x, b2y, qx, qy);
+            pen.dot(ax, ay, 0.15);
+            pen.dot(bx, by, 0.15);
+            pen.dot(qx, qy, 0.13);
+        }
+        ActIcon::EllipseCenterConjugate => {
+            let (ox, oy, rx, ry, ang) = (0.02, 0.0, 0.72, 0.44, -18.0_f32.to_radians());
+            pen.ellipse(ox, oy, rx, ry, ang);
+            let (x1, y1) = ellipse_point(ox, oy, rx, ry, ang, -108.0);
+            let (x2, y2) = ellipse_point(ox, oy, rx, ry, ang, -18.0);
+            pen.line(ox, oy, x1, y1);
+            pen.line(ox, oy, x2, y2);
+            pen.dot(ox, oy, 0.11);
+            pen.dot(x1, y1, 0.13);
+            pen.dot(x2, y2, 0.13);
+        }
+        ActIcon::HyperbolaCenterConjugate => {
+            let (ox, oy, a, b, ang) = (-0.02, 0.02, 0.44, 0.30, -8.0_f32.to_radians());
+            pen.hyperbola(ox, oy, a, b, ang, 1.0);
+            let (x1, y1) = hyperbola_point(ox, oy, a, b, ang, 0.0, 1.0);
+            let (dx2, dy2) = rot_xy(0.0, -b, ang);
+            let (x2, y2) = (ox + dx2, oy + dy2);
+            pen.line(ox, oy, x1, y1);
+            pen.line(ox, oy, x2, y2);
+            pen.dot(ox, oy, 0.09);
+            pen.dot(x1, y1, 0.11);
+            pen.dot(x2, y2, 0.11);
+        }
+        ActIcon::ConicSixCoefficients => {
+            pen.ellipse(0.0, -0.10, 0.68, 0.41, -16.0_f32.to_radians());
+            for i in 0..6 {
+                let x = -0.70 + 0.28 * i as f32;
+                pen.dot(x, 0.60, 0.085);
+            }
+        }
+        ActIcon::ConicFivePoints => {
+            let (ox, oy, rx, ry, ang) = (0.0, 0.02, 0.71, 0.46, -18.0_f32.to_radians());
+            pen.ellipse(ox, oy, rx, ry, ang);
+            for deg in [200.0_f32, 285.0, 15.0, 95.0, 155.0] {
+                let (x, y) = ellipse_point(ox, oy, rx, ry, ang, deg);
+                pen.dot(x, y, 0.145);
+            }
+        }
+        ActIcon::ConicFiveTangents => {
+            pen.ellipse(0.0, 0.0, 0.504, 0.347, -10.0_f32.to_radians());
+            pen.polyline(
+                &[
+                    (-0.117, -0.413),
+                    (0.547, -0.257),
+                    (0.441, 0.274),
+                    (-0.321, 0.408),
+                    (-0.583, -0.023),
+                ],
+                true,
+            );
+        }
+        ActIcon::ConicFourPointsTangent => {
+            let (ox, oy, rx, ry, ang) = (0.0, 0.02, 0.68, 0.43, -18.0_f32.to_radians());
+            pen.ellipse(ox, oy, rx, ry, ang);
+            let (ax, ay) = draw_tangent(&pen, ox, oy, rx, ry, ang, 210.0, 0.32, 0.52);
+            pen.dot(ax, ay, 0.13);
+            for deg in [325.0_f32, 70.0, 145.0] {
+                let (x, y) = ellipse_point(ox, oy, rx, ry, ang, deg);
+                pen.dot(x, y, 0.12);
+            }
+        }
+        ActIcon::ConicThreePointsTwoTangents => {
+            let (ox, oy, rx, ry, ang) = (0.0, 0.0, 0.68, 0.43, 15.0_f32.to_radians());
+            pen.ellipse(ox, oy, rx, ry, ang);
+            let (ax, ay) = draw_tangent(&pen, ox, oy, rx, ry, ang, 205.0, 0.28, 0.42);
+            let (bx, by) = draw_tangent(&pen, ox, oy, rx, ry, ang, 320.0, 0.26, 0.40);
+            let (cx, cy) = ellipse_point(ox, oy, rx, ry, ang, 75.0);
+            pen.dot(ax, ay, 0.13);
+            pen.dot(bx, by, 0.13);
+            pen.dot(cx, cy, 0.125);
+        }
+        ActIcon::ConicCenterThreePoints => {
+            let (ox, oy, rx, ry, ang) = (0.0, 0.0, 0.68, 0.43, -12.0_f32.to_radians());
+            pen.ellipse(ox, oy, rx, ry, ang);
+            for deg in [195.0_f32, 330.0, 65.0] {
+                let (x, y) = ellipse_point(ox, oy, rx, ry, ang, deg);
+                pen.dot(x, y, 0.125);
+            }
+            pen.dot(ox, oy, 0.11);
+        }
+        ActIcon::ConicCenterTangent => {
+            let (ox, oy, rx, ry, ang) = (0.0, 0.0, 0.64, 0.41, -12.0_f32.to_radians());
+            pen.ellipse(ox, oy, rx, ry, ang);
+            let (ax, ay) = draw_tangent(&pen, ox, oy, rx, ry, ang, 205.0, 0.44, 0.40);
+            let (bx, by) = ellipse_point(ox, oy, rx, ry, ang, 65.0);
+            pen.dot(ax, ay, 0.125);
+            pen.dot(bx, by, 0.12);
+            pen.dot(ox, oy, 0.105);
+        }
+        ActIcon::ConicFourLinesContact => {
+            let ang = 10.0_f32.to_radians();
+            pen.ellipse(0.0, 0.0, 0.44, 0.29, ang);
+            pen.polyline(
+                &[
+                    (0.046, -0.427),
+                    (0.665, 0.157),
+                    (-0.177, 0.379),
+                    (-0.543, -0.112),
+                ],
+                true,
+            );
+            let (tx, ty) = ellipse_point(0.0, 0.0, 0.44, 0.29, ang, -140.0);
+            pen.dot(tx, ty, 0.13);
+        }
+        ActIcon::ConicFocusDirectrixEccentricity => {
+            let ang = -18.0_f32.to_radians();
+            let (ox, oy, rx, ry) = (0.14, 0.0, 0.52, 0.36);
+            pen.ellipse(ox, oy, rx, ry, ang);
+            let c = (rx * rx - ry * ry).sqrt();
+            // 左焦点与对应左侧准线（准线位于椭圆外）。
+            let (fdx, fdy) = rot_xy(-c, 0.0, ang);
+            let (fx, fy) = (ox + fdx, oy + fdy);
+            let (ddx, ddy) = rot_xy(-(rx * rx) / c, 0.0, ang);
+            let (bx, by) = (ox + ddx, oy + ddy);
+            let (lx, ly) = rot_xy(0.0, 1.0, ang);
+            pen.line(
+                bx - lx * 0.46,
+                by - ly * 0.46,
+                bx + lx * 0.46,
+                by + ly * 0.46,
+            );
+            pen.dot(fx, fy, 0.13);
+        }
+        ActIcon::ParabolaFocusDirectrix => {
+            let (vx, vy, a, ang) = (0.02, 0.18, 0.82, -12.0_f32.to_radians());
+            pen.parabola(vx, vy, a, ang, -0.66, 0.66);
+            let p = 1.0 / (4.0 * a);
+            let (fdx, fdy) = rot_xy(0.0, -p, ang);
+            pen.dot(vx + fdx, vy + fdy, 0.13);
+            let (d1x, d1y) = rot_xy(-0.64, p, ang);
+            let (d2x, d2y) = rot_xy(0.64, p, ang);
+            pen.line(vx + d1x, vy + d1y, vx + d2x, vy + d2y);
+        }
+        ActIcon::EllipseFociPair | ActIcon::EllipseTwoFoci => {
+            let ang = -16.0_f32.to_radians();
+            let (ox, oy, rx, ry) = (0.0, 0.02, 0.72, 0.50);
+            pen.ellipse(ox, oy, rx, ry, ang);
+            let c = (rx * rx - ry * ry).sqrt();
+            let (fx1, fy1) = {
+                let (dx, dy) = rot_xy(-c, 0.0, ang);
+                (ox + dx, oy + dy)
+            };
+            let (fx2, fy2) = {
+                let (dx, dy) = rot_xy(c, 0.0, ang);
+                (ox + dx, oy + dy)
+            };
+            if matches!(icon, ActIcon::EllipseFociPair) {
+                pen.line_scaled(fx1, fy1, fx2, fy2, 0.68);
+            }
+            pen.dot(fx1, fy1, 0.12);
+            pen.dot(fx2, fy2, 0.12);
+            let (px, py) = ellipse_point(ox, oy, rx, ry, ang, -95.0);
+            pen.dot(px, py, 0.125);
+        }
+        ActIcon::HyperbolaFociPair | ActIcon::HyperbolaTwoFoci => {
+            let ang = -12.0_f32.to_radians();
+            let (ox, oy, a, b) = (0.0, 0.02, 0.30, 0.44);
+            pen.hyperbola(ox, oy, a, b, ang, 1.18);
+            let c = (a * a + b * b).sqrt();
+            let (fx1, fy1) = {
+                let (dx, dy) = rot_xy(-c, 0.0, ang);
+                (ox + dx, oy + dy)
+            };
+            let (fx2, fy2) = {
+                let (dx, dy) = rot_xy(c, 0.0, ang);
+                (ox + dx, oy + dy)
+            };
+            if matches!(icon, ActIcon::HyperbolaFociPair) {
+                pen.line_scaled(fx1, fy1, fx2, fy2, 0.68);
+            }
+            pen.dot(fx1, fy1, 0.115);
+            pen.dot(fx2, fy2, 0.115);
+            let (px, py) = hyperbola_point(ox, oy, a, b, ang, -0.85, 1.0);
+            pen.dot(px, py, 0.125);
+        }
+        ActIcon::HyperbolaAsymptotesPoint => {
+            let ang = -12.0_f32.to_radians();
+            let (ox, oy, a, b): (f32, f32, f32, f32) = (-0.03, 0.01, 0.46, 0.28);
+            let n = (a * a + b * b).sqrt();
+            let (d1x, d1y) = rot_xy(a / n * 0.76, b / n * 0.76, ang);
+            let (d2x, d2y) = rot_xy(a / n * 0.76, -b / n * 0.76, ang);
+            pen.dashed_soft(ox - d1x, oy - d1y, ox + d1x, oy + d1y, 0.55);
+            pen.dashed_soft(ox - d2x, oy - d2y, ox + d2x, oy + d2y, 0.55);
+            pen.hyperbola(ox, oy, a, b, ang, 0.90);
+            let (px, py) = hyperbola_point(ox, oy, a, b, ang, -0.45, 1.0);
+            pen.dot(px, py, 0.115);
         }
     }
 }

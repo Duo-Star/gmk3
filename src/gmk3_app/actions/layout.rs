@@ -72,21 +72,21 @@ pub static CANVAS: Layout = Layout {
     groups: &[
         Group {
             title: Text::ActGroupPoint,
-            cells: &[big(ActionSpec::CreatePoint, ActIcon::Point)],
+            cells: &[big(ActionSpec::CreatePoint, ActIcon::FreePoint)],
         },
         Group {
             title: Text::ActGroupLine,
-            cells: &[big(m("l_join_d_d", &[]), ActIcon::Line)],
+            cells: &[big(m("l_join_d_d", &[]), ActIcon::JoinLine)],
         },
         Group {
             title: Text::ActGroupCircle,
             cells: &[
-                big(m("c_circle_cp_d_d", &[]), ActIcon::Circle),
-                big(m("c_circle_3d_d_d_d", &[]), ActIcon::Circle),
-                big(m("c_circle_3l_l_l_l", &[]), ActIcon::Incircle),
+                big(m("c_circle_cp_d_d", &[]), ActIcon::CircleCenterPoint),
+                big(m("c_circle_3d_d_d_d", &[]), ActIcon::CircleThreePoints),
+                big(m("c_circle_3l_l_l_l", &[]), ActIcon::CircleThreeLines),
                 Cell::Stack2([
-                    small(m("c_circle_dia_dd", &[]), ActIcon::Diameter),
-                    small(num("c_circle_cr_d_f", &[], &[1.0]), ActIcon::Circle),
+                    small(m("c_circle_dia_dd", &[]), ActIcon::CircleDiameter),
+                    small(num("c_circle_cr_d_f", &[], &[1.0]), ActIcon::CircleCenterRadius),
                 ]),
             ],
         },
@@ -95,40 +95,40 @@ pub static CANVAS: Layout = Layout {
             cells: &[
                 big(
                     m("c_parab_tangent_d_d_d", &[]),
-                    ActIcon::ParabolaTangents,
+                    ActIcon::ParabolaTwoPointTangents,
                 ),
-                big(m("c_conic_cde_d_d_d", &[]), ActIcon::ConjEllipse),
-                big(m("c_conic_cdh_d_d_d", &[]), ActIcon::ConjHyperbola),
+                big(m("c_conic_cde_d_d_d", &[]), ActIcon::EllipseCenterConjugate),
+                big(m("c_conic_cdh_d_d_d", &[]), ActIcon::HyperbolaCenterConjugate),
                 big(
                     num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
-                    ActIcon::Dual,
+                    ActIcon::ConicSixCoefficients,
                 ),
             ],
         },
         Group {
             title: Text::ActGroupConicAdvanced,
             cells: &[
-                big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::Conic),
-                big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::Tangent),
+                big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::ConicFivePoints),
+                big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::ConicFiveTangents),
                 big(
                     m("c_conic_4pt_tangent_d_d_d_d_d", &[]),
-                    ActIcon::Conic4PtTangent,
+                    ActIcon::ConicFourPointsTangent,
                 ),
                 big(
                     m("c_conic_3pt_2tangent_d_d_d_d_d", &[]),
-                    ActIcon::Conic3Pt2Tangent,
+                    ActIcon::ConicThreePointsTwoTangents,
                 ),
                 big(
                     m("c_conic_center3_d_d_d_d", &[]),
-                    ActIcon::ConicCenter3,
+                    ActIcon::ConicCenterThreePoints,
                 ),
                 big(
                     m("c_conic_center_tangent_d_d_d_d", &[]),
-                    ActIcon::CenterTangent,
+                    ActIcon::ConicCenterTangent,
                 ),
                 big(
                     m("c_conic_4l_contact_l_l_l_l_d", &[]),
-                    ActIcon::Conic4LineTouch,
+                    ActIcon::ConicFourLinesContact,
                 ),
             ],
         },
@@ -137,18 +137,18 @@ pub static CANVAS: Layout = Layout {
             cells: &[
                 big(
                     num("c_conic_fde_d_l_f", &[], &[0.8]),
-                    ActIcon::Directrix,
+                    ActIcon::ConicFocusDirectrixEccentricity,
                 ),
-                big(m("c_parab_fd_d_l", &[]), ActIcon::Parabola),
+                big(m("c_parab_fd_d_l", &[]), ActIcon::ParabolaFocusDirectrix),
                 Cell::Stack2([
-                    small(m("c_ellip_fp_dd_d", &[]), ActIcon::EllipseFoci),
-                    small(m("c_ellip_f2p_d_d_d", &[]), ActIcon::EllipseFoci),
+                    small(m("c_ellip_fp_dd_d", &[]), ActIcon::EllipseFociPair),
+                    small(m("c_ellip_f2p_d_d_d", &[]), ActIcon::EllipseTwoFoci),
                 ]),
                 Cell::Stack2([
-                    small(m("c_hyper_fp_dd_d", &[]), ActIcon::HyperFoci),
-                    small(m("c_hyper_f2p_d_d_d", &[]), ActIcon::HyperFoci),
+                    small(m("c_hyper_fp_dd_d", &[]), ActIcon::HyperbolaFociPair),
+                    small(m("c_hyper_f2p_d_d_d", &[]), ActIcon::HyperbolaTwoFoci),
                 ]),
-                big(m("c_hyper_ad_x_d", &[]), ActIcon::Conic),
+                big(m("c_hyper_ad_x_d", &[]), ActIcon::HyperbolaAsymptotesPoint),
             ],
         },
     ],
@@ -160,7 +160,7 @@ pub static POINT: Layout = Layout {
         Group {
             title: Text::ActGroupConnect,
             cells: &[
-                big(m("l_join_d_d", &[0]), ActIcon::Line),
+                big(m("l_join_d_d", &[0]), ActIcon::JoinLine),
                 big(m("d_mid_d_d", &[0]), ActIcon::Midpoint),
             ],
         },
@@ -174,9 +174,9 @@ pub static POINT: Layout = Layout {
         Group {
             title: Text::ActGroupCircle,
             cells: &[
-                big(m("c_circle_cp_d_d", &[0]), ActIcon::Circle),
-                big(m("c_circle_3d_d_d_d", &[0]), ActIcon::Circle),
-                big(num("c_circle_cr_d_f", &[0], &[1.0]), ActIcon::Circle),
+                big(m("c_circle_cp_d_d", &[0]), ActIcon::CircleCenterPoint),
+                big(m("c_circle_3d_d_d_d", &[0]), ActIcon::CircleThreePoints),
+                big(num("c_circle_cr_d_f", &[0], &[1.0]), ActIcon::CircleCenterRadius),
             ],
         },
         Group {
@@ -264,7 +264,7 @@ pub static LINE: Layout = Layout {
                 ]),
                 Cell::Stack2([
                     small(m("d_d_ins_l_c", &[0]), ActIcon::Intersection),
-                    small(m("c_conic5l_l_l_l_l_l", &[0]), ActIcon::Tangent),
+                    small(m("c_conic5l_l_l_l_l_l", &[0]), ActIcon::ConicFiveTangents),
                 ]),
                 big(m("d_polar_l_c", &[0]), ActIcon::Polar),
             ],
@@ -363,15 +363,15 @@ pub static DDOT: Layout = Layout {
                 big(m("d_dissocExcl_dd_d", &[0]), ActIcon::Point),
                 big(m("d_d_dissoc_dd", &[0]), ActIcon::PointPair1),
                 big(m("l_line_dd", &[0]), ActIcon::Line),
-                big(m("c_circle_dia_dd", &[0]), ActIcon::Diameter),
+                big(m("c_circle_dia_dd", &[0]), ActIcon::CircleDiameter),
             ],
         },
         Group {
             title: Text::ActGroupCurve,
             cells: &[
                 Cell::Stack2([
-                    small(m("c_ellip_fp_dd_d", &[0]), ActIcon::EllipseFoci),
-                    small(m("c_hyper_fp_dd_d", &[0]), ActIcon::HyperFoci),
+                    small(m("c_ellip_fp_dd_d", &[0]), ActIcon::EllipseFociPair),
+                    small(m("c_hyper_fp_dd_d", &[0]), ActIcon::HyperbolaFociPair),
                 ]),
                 Cell::Stack2([
                     small(m("qd_dd2_dd_dd", &[0]), ActIcon::QuDotFromPairs),
@@ -422,7 +422,7 @@ pub static XLINE: Layout = Layout {
             big(m("c_asconic_x", &[0]), ActIcon::Dual),
             big(m("dd_polar_x_c", &[0]), ActIcon::Polar),
             big(m("qd_ins_x_c", &[0]), ActIcon::QuDotFromPairs),
-            big(m("c_hyper_ad_x_d", &[0]), ActIcon::HyperFoci),
+            big(m("c_hyper_ad_x_d", &[0]), ActIcon::HyperbolaAsymptotesPoint),
             Cell::Stack2([
                 small(m("dd_meet_x_l", &[0]), ActIcon::Intersection),
                 small(m("dx_pair_x_x", &[0]), ActIcon::CrossLinePair),
@@ -666,6 +666,31 @@ mod tests {
                 m.name,
                 m.alias_zh
             );
+        }
+    }
+
+    #[test]
+    fn canvas_icons_are_unique() {
+        let mut seen: Vec<(ActIcon, &'static str)> = Vec::new();
+        for group in CANVAS.groups {
+            for action in group.actions() {
+                let name = match action.spec {
+                    ActionSpec::CreatePoint => "CreatePoint",
+                    ActionSpec::Method { method, .. } => method,
+                };
+                assert_ne!(
+                    action.icon,
+                    ActIcon::Generic,
+                    "画布操作缺少专用图标：{name}"
+                );
+                if let Some((_, first)) = seen.iter().find(|(icon, _)| *icon == action.icon) {
+                    panic!(
+                        "画布操作图标重复：{name} 与 {first} 都用了 {:?}",
+                        action.icon
+                    );
+                }
+                seen.push((action.icon, name));
+            }
         }
     }
 
