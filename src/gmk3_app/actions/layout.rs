@@ -111,25 +111,29 @@ pub static CANVAS: Layout = Layout {
                 big(m("c_conic5d_d_d_d_d_d", &[]), ActIcon::ConicFivePoints),
                 big(m("c_conic5l_l_l_l_l_l", &[]), ActIcon::ConicFiveTangents),
                 big(
-                    m("c_conic_4pt_tangent_d_d_d_d_d", &[]),
-                    ActIcon::ConicFourPointsTangent,
-                ),
-                big(
-                    m("c_conic_3pt_2tangent_d_d_d_d_d", &[]),
-                    ActIcon::ConicThreePointsTwoTangents,
-                ),
-                big(
                     m("c_conic_center3_d_d_d_d", &[]),
                     ActIcon::ConicCenterThreePoints,
                 ),
-                big(
-                    m("c_conic_center_tangent_d_d_d_d", &[]),
-                    ActIcon::ConicCenterTangent,
-                ),
-                big(
-                    m("c_conic_4l_contact_l_l_l_l_d", &[]),
-                    ActIcon::ConicFourLinesContact,
-                ),
+                Cell::Stack2([
+                    small(
+                        m("c_conic_4pt_tangent_d_d_d_d_d", &[]),
+                        ActIcon::ConicFourPointsTangent,
+                    ),
+                    small(
+                        m("c_conic_4l_contact_l_l_l_l_d", &[]),
+                        ActIcon::ConicFourLinesContact,
+                    ),
+                ]),
+                Cell::Stack2([
+                    small(
+                        m("c_conic_3pt_2tangent_d_d_d_d_d", &[]),
+                        ActIcon::ConicThreePointsTwoTangents,
+                    ),
+                    small(
+                        m("c_conic_center_tangent_d_d_d_d", &[]),
+                        ActIcon::ConicCenterTangent,
+                    ),
+                ]),
             ],
         },
         Group {

@@ -21,7 +21,9 @@ const SMALL_H: f32 = 29.0;
 const GAP: f32 = 4.0;
 /// 手机按钮尺寸。
 const MOBILE_W: f32 = 84.0;
-const MOBILE_H: f32 = 56.0;
+const MOBILE_H: f32 = 64.0;
+/// 图标在上时，标签底边到按钮底边的留白。
+const LABEL_BOTTOM_PAD: f32 = 5.0;
 
 /// 桌面 ribbon。返回被点击的操作（由应用层决定 arm 还是 cancel）。
 pub fn ribbon(
@@ -206,7 +208,7 @@ fn button(
             ),
             Rect::from_min_max(
                 pos2(rect.left() + 2.0, rect.top() + 6.0 + icon_side),
-                pos2(rect.right() - 2.0, rect.bottom()),
+                pos2(rect.right() - 2.0, rect.bottom() - LABEL_BOTTOM_PAD),
             ),
             FontId::proportional(10.0),
             size.x - 4.0,
@@ -238,7 +240,7 @@ fn button(
     let label_pos = if icon_top {
         pos2(
             rect.center().x - galley.size().x * 0.5,
-            label_rect.top() + 1.0,
+            label_rect.bottom() - galley.size().y,
         )
     } else {
         pos2(label_rect.left(), rect.center().y - galley.size().y * 0.5)
