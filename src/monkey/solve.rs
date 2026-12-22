@@ -18,7 +18,7 @@ use crate::monkey::method::ArgValue;
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
 use crate::monkey::view::{Emphasis, KindMask, ViewState};
 use crate::monkey::{Arg, CONSTANTS, FIRST_USER_ID, GeoObject, Monkey};
-use crate::pakoo_forest::geo::{Conic, Dot};
+use crate::pakoo_forest::geo::{Conic, Ddot, Dot};
 
 /// 单条语句的解算结果（`Monkey::solve` 后缓存，按下标与语句一一对应）。
 ///
@@ -167,7 +167,7 @@ const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 /// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
 /// 一对交叉直线 = 4 条直线、汆点 = 3 个点、汆线 = 3 条直线、
 /// 汆圆 = 3 条圆锥曲线、合点 = 4 个点；
-/// 复合类型的**标签与选中效果暂不绘制**（样式传 `selected = false`）。
+/// 合点与汆点选中时在对应点对之间绘制波浪连接。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
 /// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
 pub(crate) fn draw_into(
@@ -270,10 +270,17 @@ pub(crate) fn draw_into(
                 }
             }
             GeoObject::Tdot(t) => {
-                // 汆点 = 三个顶点
-                let ds = dot_style(style, dark, label, selected, dim);
-                for p in t.dots() {
-                    plotter.draw_dot_with(p, ds.clone());
+                // 汆点 = 三个顶点；选中时三边互相以波浪连接
+                let ds = dot_style(style, dark, label.clone(), selected, dim);
+                let [p, q, r] = t.dots();
+                for dot in [p, q, r] {
+                    plotter.draw_dot_with(dot, ds.clone());
+                }
+                if selected {
+                    let wave = ddot_style(style, dark, label, selected, dim);
+                    for (a, b) in [(p, q), (q, r), (r, p)] {
+                        plotter.draw_d_dot_wave_with(Ddot::new(a, b), wave.clone());
+                    }
                 }
             }
             GeoObject::TLine(tl) => {
@@ -1158,6 +1165,27 @@ mod tests {
         let mut unselected = Plotter::new();
         monkey.draw(&mut unselected, false, &view(None));
         assert_eq!(unselected.d_dot_wave_count(), 0, "未选中合点不提交波浪");
+    }
+
+    #[test]
+    fn selected_tdot_draws_three_waves() {
+        let mut monkey = Monkey::from_dsl(
+            "a: d_xy_f_f -2 0\nb: d_xy_f_f 2 0\nc: d_xy_f_f 0 2\nt: td_d_d_d a b c\n",
+        )
+        .expect("解析成功");
+        monkey.solve();
+        let id = monkey.id_of("t").unwrap();
+        let mut plotter = Plotter::new();
+        monkey.draw(&mut plotter, false, &view(Some(id)));
+        assert_eq!(
+            plotter.d_dot_wave_count(),
+            3,
+            "选中汆点应为其三条边各提交一条波浪"
+        );
+
+        let mut unselected = Plotter::new();
+        monkey.draw(&mut unselected, false, &view(None));
+        assert_eq!(unselected.d_dot_wave_count(), 0, "未选中汆点不提交波浪");
     }
 
     #[test]

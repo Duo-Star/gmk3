@@ -252,18 +252,44 @@ fn push_compact_dot(
 }
 
 /// 骈点选中波浪参数：参考 GMK2 gOBJPainter 的 DPoint 动态波浪。
-const DDOT_WAVE_AMPLITUDE: f64 = 0.16;
+const DDOT_WAVE_AMPLITUDE: f64 = 0.18;
 const DDOT_WAVE_FREQ: f64 = 10.0;
 const DDOT_WAVE_PHASE_SPEED: f64 = 2.5;
+/// 距离驱动的双曲饱和：
+/// - 小距离保持 GMK2 的线性斜率（`amp_len ≈ len`、`cycles ≈ FREQ * len / TAU`）；
+/// - 远距离分别趋近振幅上限（峰幅 `0.18 * 0.25 * 10 = 0.45`）与周期数上限。
+const DDOT_WAVE_AMPLITUDE_HALF_LEN: f64 = 10.0;
+const DDOT_WAVE_MAX_CYCLES: f64 = 5.0;
+const DDOT_WAVE_COUNT_HALF_LEN: f64 =
+    DDOT_WAVE_MAX_CYCLES * std::f64::consts::TAU / DDOT_WAVE_FREQ;
 /// 参考 GMK2：光晕 alpha 80/255，宽笔画 10.0 / 主笔画 2.5 = 4 倍。
 const DDOT_WAVE_HALO_ALPHA: f32 = 80.0 / 255.0;
 const DDOT_WAVE_HALO_SCALE: f32 = 4.0;
 const DDOT_WAVE_MIN_SEGMENTS: usize = 96;
-const DDOT_WAVE_MAX_SEGMENTS: usize = 2048;
-/// 每个完整波周期至少采样点数（与参考 dt 取较大值，避免大尺度下折线化）。
+const DDOT_WAVE_MAX_SEGMENTS: usize = 512;
+/// 每个完整波周期采样点数（周期封顶后无需随距离无限加密）。
 const DDOT_WAVE_SAMPLES_PER_CYCLE: f64 = 24.0;
 /// 视口外的保守截断范围；超过此范围视为跨越无穷远/极端远点，断开波浪。
 const DDOT_WAVE_NDC_LIMIT: f64 = 8.0;
+
+/// 双曲饱和长度：小距离近似 `len`，大距离趋近 `half_len`。
+fn ddot_wave_saturating_len(len: f64, half_len: f64) -> f64 {
+    if !len.is_finite() || len <= 0.0 {
+        return 0.0;
+    }
+    half_len * len / (len + half_len)
+}
+
+/// 当前点距对应的等效振幅长度（世界单位），上限为 `DDOT_WAVE_AMPLITUDE_HALF_LEN`。
+fn ddot_wave_amplitude_len(len: f64) -> f64 {
+    ddot_wave_saturating_len(len, DDOT_WAVE_AMPLITUDE_HALF_LEN)
+}
+
+/// 当前点距对应的波浪周期数，上限为 `DDOT_WAVE_MAX_CYCLES`。
+fn ddot_wave_cycles(len: f64) -> f64 {
+    ddot_wave_saturating_len(len, DDOT_WAVE_COUNT_HALF_LEN) * DDOT_WAVE_FREQ
+        / std::f64::consts::TAU
+}
 
 /// 骈点选中的波浪绘制请求（合点可提交两条，对应其两个骈点）。
 struct DdotWave {
@@ -369,22 +395,18 @@ fn append_ddot_wave(
     if !len.is_finite() || len < 1e-9 {
         return;
     }
-    let (ux, uy) = (-vy, vx);
-    let reference_dt = (0.02 / len).clamp(0.001, 0.01);
-    let reference_segments = (1.0 / reference_dt).ceil() as usize;
-    let phase_segments = (DDOT_WAVE_FREQ * len / std::f64::consts::TAU
-        * DDOT_WAVE_SAMPLES_PER_CYCLE)
-        .ceil() as usize;
-    let segments = reference_segments
-        .max(phase_segments)
+    let (ux, uy) = (-vy / len, vx / len);
+    let amp_len = ddot_wave_amplitude_len(len);
+    let cycles = ddot_wave_cycles(len);
+    let segments = ((cycles * DDOT_WAVE_SAMPLES_PER_CYCLE).ceil() as usize)
         .clamp(DDOT_WAVE_MIN_SEGMENTS, DDOT_WAVE_MAX_SEGMENTS);
 
     let mut samples: Vec<Option<([f64; 2], f64)>> = Vec::with_capacity(segments + 1);
     for i in 0..=segments {
         let t = i as f64 / segments as f64;
         let env = t * (1.0 - t);
-        let phase = DDOT_WAVE_FREQ * t * len + DDOT_WAVE_PHASE_SPEED * time_sec;
-        let off = phase.sin() * DDOT_WAVE_AMPLITUDE * env;
+        let phase = std::f64::consts::TAU * cycles * t + DDOT_WAVE_PHASE_SPEED * time_sec;
+        let off = phase.sin() * DDOT_WAVE_AMPLITUDE * amp_len * env;
         let wx = p2x + t * vx + ux * off;
         let wy = p2y + t * vy + uy * off;
         samples.push(project([wx, wy, 1.0]).and_then(|(ndc, w)| {
@@ -1521,6 +1543,30 @@ mod tests {
         p.save_view(&mut v_compact);
         assert_ne!(v_compact.normal, [0.0, 0.0, -1.0]);
         assert!(!v_compact.show_old_infinity);
+    }
+
+    #[test]
+    fn ddot_wave_growth_saturates_with_distance() {
+        let tiny = 1e-4_f64;
+        assert!((ddot_wave_amplitude_len(tiny) / tiny - 1.0).abs() < 1e-3);
+        assert!(
+            (ddot_wave_cycles(tiny) / tiny - DDOT_WAVE_FREQ / std::f64::consts::TAU).abs() < 1e-3
+        );
+
+        let mut prev_amp = 0.0_f64;
+        let mut prev_cycles = 0.0_f64;
+        for len in [0.25_f64, 1.0, 3.0, 10.0, 40.0, 200.0, 1000.0] {
+            let amp = ddot_wave_amplitude_len(len);
+            let cycles = ddot_wave_cycles(len);
+            assert!(amp > prev_amp, "振幅应随距离单调增加：{len}");
+            assert!(cycles > prev_cycles, "周期数应随距离单调增加：{len}");
+            assert!(amp < DDOT_WAVE_AMPLITUDE_HALF_LEN);
+            assert!(cycles < DDOT_WAVE_MAX_CYCLES);
+            prev_amp = amp;
+            prev_cycles = cycles;
+        }
+        assert!(ddot_wave_amplitude_len(1000.0) > 9.9);
+        assert!(ddot_wave_cycles(1000.0) > 4.9);
     }
 
     #[test]
