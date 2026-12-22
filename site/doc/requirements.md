@@ -158,7 +158,7 @@ GeoMKY 系列已经历三代：
   - `SoftwareSourceCode`：每个示例详情页；
   - `BreadcrumbList`：所有内页面包屑。
 - `llms.txt`：站点根提供 Markdown 索引，列出中英文栏目页、19 个示例的中英文链接与摘要、关键事实、边界与更新日期，与页面同步。
-- 仅首页示例橱窗使用本地压缩截图；不设置登录墙、验证码、noscript 空白页、自动播放媒体；非维基页面无 JavaScript，维基使用本地原生 JS 与本地 KaTeX，无外部 CDN。
+- 首页示例橱窗与示例库总览使用本地示例预览图（`<picture>` 按系统亮暗切换，日间站用 Gruvbox Night 图、夜间站用 Gruvbox Day 图）；不设置登录墙、验证码、noscript 空白页、自动播放媒体；非维基页面无 JavaScript，维基使用本地原生 JS 与本地 KaTeX，无外部 CDN。
 
 ### 6.4 反模式
 
@@ -171,7 +171,7 @@ GeoMKY 系列已经历三代：
 
 - 纯静态站点，规范域名为 `https://geomky.cloud/`；并入 `gmk3/site/` 后由 `.github/workflows/deploy-site.yml` 在 release gate 通过后部署到 Vercel（`VERCEL_GMK_SITE_PROJECT_ID`）；只发布公开站点文件，不依赖数据库、服务端或运行时框架。
 - 语义化 HTML + 极少 CSS；非维基页面无 JavaScript，维基页面仅使用本地原生 JS（搜索 + KaTeX）并提供 `<noscript>` 搜索提示；关闭 CSS / JS 后内容仍可读、可导航、链接可用；语法高亮依赖静态 `<span>`，关闭 CSS 后仍显示完整原始 `.gmk3` 文本；亮 / 暗主题采用 Gruvbox 风格，配色参考 GMK3 内部 Gruvbox 主题与代码编辑器。
-- 英文非代码字体使用本地 Jost 可变字体（`assets/fonts/Jost-Variable.ttf`，`font-display: swap`，附 `OFL-Jost.txt` 许可证）；中文回退系统字体，代码保持系统等宽字体；除首页示例橱窗的本地压缩截图外无其他图片资源请求；响应式流式排版，宽表格可横向滚动，320–400px 宽度可读。
+- 英文非代码字体使用本地 Jost 可变字体（`assets/fonts/Jost-Variable.ttf`，`font-display: swap`，附 `OFL-Jost.txt` 许可证）；中文回退系统字体，代码保持系统等宽字体；除首页示例橱窗与示例库总览的本地示例预览图（Day/Night 双主题 WebP）外无其他图片资源请求；响应式流式排版，宽表格可横向滚动，320–400px 宽度可读。
 - 基本可访问性：颜色对比、可见焦点、跳到正文链接、语义标签、`lang`、标题层级；可横向滚动代码块支持键盘聚焦。
 - 性能目标：首屏纯文本为主，本地 Jost 字体使用 `font-display: swap`，无脚本、无远程字体与大图；大示例页（`boring.gmk3`）仅在其自身页面加载。
 - 站内相对路径 + 绝对外链；目录页统一尾斜杠；canonical 与 sitemap 一致。

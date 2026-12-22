@@ -5,8 +5,8 @@ For every `examples/*.gmk3`:
   - run `gmk3 solve` to enumerate geometries and views;
   - pick one active/primary view per geometry (the geometry's `views.active`,
     falling back to view 0);
-  - render each geometry via `gmk3 render` (PNG) and optimize to
-    `site/assets/examples/<slug>/geometry-<index>.webp`;
+  - render each geometry twice via `gmk3 render` (gruvbox-day / gruvbox-night PNG)
+    and optimize to `site/assets/examples/<slug>/geometry-<index>-<theme>.webp`;
   - mark the document's active geometry (or first geometry) as the example's
     main representative image;
   - write `site/assets/examples/manifest.json` for site/docs tooling.
@@ -14,7 +14,7 @@ For every `examples/*.gmk3`:
 Usage:
   cargo build --bin gmk3
   python3 site/scripts/gen_example_images.py
-  python3 site/scripts/gen_example_images.py --size 960x540@1 --theme gruvbox-day
+  python3 site/scripts/gen_example_images.py --size 960x540@1
 """
 from __future__ import annotations
 
@@ -37,7 +37,10 @@ REPO = SITE.parent
 EXAMPLES_DIR = REPO / "examples"
 OUT_DIR = SITE / "assets" / "examples"
 DEFAULT_SIZE = "960x540@1"
-DEFAULT_THEME = "gruvbox-day"
+THEMES = [
+    ("day", "gruvbox-day"),
+    ("night", "gruvbox-night"),
+]
 WEBP_QUALITY = 82
 
 
@@ -84,7 +87,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin", help="gmk3 CLI path (default: target/debug/gmk3 or release)")
     parser.add_argument("--size", default=DEFAULT_SIZE)
-    parser.add_argument("--theme", default=DEFAULT_THEME)
     args = parser.parse_args()
 
     bin_path = resolve_bin(args.bin)
@@ -125,32 +127,35 @@ def main() -> None:
                     raise SystemExit(f"{example_path.name} / {geometry['name']}: 没有 view")
                 view = next((v for v in views if v.get("active")), views[0])
                 vi = int(view["index"])
-                tmp_png = Path(tmp) / f"geometry-{gi}.png"
-                run(
-                    [
-                        str(bin_path),
-                        "render",
-                        str(example_path),
-                        "-o",
-                        str(tmp_png),
-                        "--geometry",
-                        geometry["name"],
-                        "--view",
-                        str(vi),
-                        "--size",
-                        args.size,
-                        "--theme",
-                        args.theme,
-                    ]
-                )
-                filename = f"geometry-{gi}.webp"
-                out_path = slug_dir / filename
-                buf = io.BytesIO()
-                with Image.open(tmp_png) as im:
-                    im.convert("RGB").save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
-                # 原地覆盖：dev server（例如 `serve`）可能仍打开旧图片，
-                # 删除后重建会在 FUSE 上留下隐藏文件并导致 rmtree 失败。
-                out_path.write_bytes(buf.getvalue())
+                images = {}
+                for theme_key, theme_name in THEMES:
+                    tmp_png = Path(tmp) / f"geometry-{gi}-{theme_key}.png"
+                    run(
+                        [
+                            str(bin_path),
+                            "render",
+                            str(example_path),
+                            "-o",
+                            str(tmp_png),
+                            "--geometry",
+                            geometry["name"],
+                            "--view",
+                            str(vi),
+                            "--size",
+                            args.size,
+                            "--theme",
+                            theme_name,
+                        ]
+                    )
+                    filename = f"geometry-{gi}-{theme_key}.webp"
+                    out_path = slug_dir / filename
+                    buf = io.BytesIO()
+                    with Image.open(tmp_png) as im:
+                        im.convert("RGB").save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
+                    # 原地覆盖：dev server（例如 `serve`）可能仍打开旧图片，
+                    # 删除后重建会在 FUSE 上留下隐藏文件并导致 rmtree 失败。
+                    out_path.write_bytes(buf.getvalue())
+                    images[theme_key] = f"assets/examples/{slug}/{filename}"
                 geo_records.append(
                     {
                         "index": gi,
@@ -158,16 +163,21 @@ def main() -> None:
                         "view_index": vi,
                         "view_kind": view.get("kind"),
                         "view_name": view.get("name"),
-                        "image": f"assets/examples/{slug}/{filename}",
+                        "images": images,
                         "main": gi == main_index,
                     }
                 )
                 print(
                     f"[{slug}] geometry {gi}/{len(geometries) - 1}: {geometry['name']} "
-                    f"(view {vi} {view.get('kind')}) -> assets/examples/{slug}/{filename}"
+                    f"(view {vi} {view.get('kind')}) -> "
+                    f"assets/examples/{slug}/geometry-{gi}-{{day,night}}.webp"
                 )
-            # geometry 数量变少时清理多余的旧图
-            keep = {f"geometry-{i}.webp" for i in range(len(geometries))}
+            # geometry 数量变少时清理多余的旧图（包括旧版单主题图）
+            keep = {
+                f"geometry-{i}-{theme_key}.webp"
+                for i in range(len(geometries))
+                for theme_key, _ in THEMES
+            }
             for old in slug_dir.glob("geometry-*.webp"):
                 if old.name not in keep:
                     old.unlink(missing_ok=True)
@@ -181,7 +191,7 @@ def main() -> None:
                     "geometry_index": main_geo["index"],
                     "geometry": main_geo["name"],
                     "view_index": main_geo["view_index"],
-                    "image": main_geo["image"],
+                    "images": main_geo["images"],
                 },
                 "geometries": geo_records,
             }
@@ -199,14 +209,14 @@ def main() -> None:
                 pass
 
     manifest = {
-        "schema": "gmk3.example.images.v1",
+        "schema": "gmk3.example.images.v2",
         "generator": {
             "name": "gmk3-cli",
             "size": args.size,
             "width": width,
             "height": height,
             "scale": scale,
-            "theme": args.theme,
+            "themes": {theme_key: theme_name for theme_key, theme_name in THEMES},
             "format": "webp",
             "webp_quality": WEBP_QUALITY,
         },
@@ -215,8 +225,10 @@ def main() -> None:
     manifest_path = OUT_DIR / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     total_geos = sum(len(e["geometries"]) for e in manifest_examples)
+    total_images = total_geos * len(THEMES)
     print(
-        f"done: {len(manifest_examples)} examples, {total_geos} geometry images, "
+        f"done: {len(manifest_examples)} examples, {total_geos} geometries × "
+        f"{len(THEMES)} themes ({total_images} images), "
         f"manifest={manifest_path.relative_to(REPO)}"
     )
 

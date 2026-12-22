@@ -2,6 +2,10 @@
 
 > 记录站点工程、文档与结构的演进；页面文本与上站内容直接维护在 HTML 中，不在本文件保存草稿。
 
+## 2026-12-22
+
+- **示例预览图日夜双主题**：`gen_example_images.py` 为 19 个示例 / 58 个 geometry 各生成 Gruvbox Day 与 Gruvbox Night 两张 WebP（共 116 张，`geometry-<index>-{day,night}.webp`），`manifest.json` 升级为 v2 并记录双主题路径；示例库总览与首页橱窗改用原生 `<picture>`，日间网站主题显示 Night 图、夜间网站主题显示 Day 图，无 JavaScript。
+
 ## 2026-12-21
 
 - **新增极点极线示例**：加入 `pole_polar.gmk3`（极点极线：四个经典性质，含自配极三角形、共线点极线共点、共点线极点共线、完全四点形调和共轭、拉伊尔定理、切线关系与虚切线七个图表）；示例库更新为 19 个示例 / 58 个 geometry 预览，重新生成 WebP 与 `manifest.json`，新增中英文 `examples/pole_polar/` 详情页，同步 `/examples/`、GMK3 深页、首页橱窗、`llms.txt`、`sitemap.xml`（191 个可索引 URL）与站点文档计数。

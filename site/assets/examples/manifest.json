@@ -1,12 +1,15 @@
 {
-  "schema": "gmk3.example.images.v1",
+  "schema": "gmk3.example.images.v2",
   "generator": {
     "name": "gmk3-cli",
     "size": "960x540@1",
     "width": 960,
     "height": 540,
     "scale": 1.0,
-    "theme": "gruvbox-day",
+    "themes": {
+      "day": "gruvbox-day",
+      "night": "gruvbox-night"
+    },
     "format": "webp",
     "webp_quality": 82
   },
@@ -18,7 +21,10 @@
         "geometry_index": 0,
         "geometry": "切点平分切极线与其渐近线截线段",
         "view_index": 0,
-        "image": "assets/examples/about_hyperbola/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/about_hyperbola/geometry-0-day.webp",
+          "night": "assets/examples/about_hyperbola/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -27,7 +33,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/about_hyperbola/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/about_hyperbola/geometry-0-day.webp",
+            "night": "assets/examples/about_hyperbola/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -36,7 +45,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/about_hyperbola/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/about_hyperbola/geometry-1-day.webp",
+            "night": "assets/examples/about_hyperbola/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -45,7 +57,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/about_hyperbola/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/about_hyperbola/geometry-2-day.webp",
+            "night": "assets/examples/about_hyperbola/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -54,7 +69,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/about_hyperbola/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/about_hyperbola/geometry-3-day.webp",
+            "night": "assets/examples/about_hyperbola/geometry-3-night.webp"
+          },
           "main": false
         }
       ]
@@ -66,7 +84,10 @@
         "geometry_index": 2,
         "geometry": "坏苹果",
         "view_index": 0,
-        "image": "assets/examples/boring/geometry-2.webp"
+        "images": {
+          "day": "assets/examples/boring/geometry-2-day.webp",
+          "night": "assets/examples/boring/geometry-2-night.webp"
+        }
       },
       "geometries": [
         {
@@ -75,7 +96,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/boring/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/boring/geometry-0-day.webp",
+            "night": "assets/examples/boring/geometry-0-night.webp"
+          },
           "main": false
         },
         {
@@ -84,7 +108,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/boring/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/boring/geometry-1-day.webp",
+            "night": "assets/examples/boring/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -93,7 +120,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/boring/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/boring/geometry-2-day.webp",
+            "night": "assets/examples/boring/geometry-2-night.webp"
+          },
           "main": true
         }
       ]
@@ -105,7 +135,10 @@
         "geometry_index": 0,
         "geometry": "main",
         "view_index": 0,
-        "image": "assets/examples/brianchon/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/brianchon/geometry-0-day.webp",
+          "night": "assets/examples/brianchon/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -114,7 +147,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/brianchon/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/brianchon/geometry-0-day.webp",
+            "night": "assets/examples/brianchon/geometry-0-night.webp"
+          },
           "main": true
         }
       ]
@@ -126,7 +162,10 @@
         "geometry_index": 0,
         "geometry": "与非",
         "view_index": 0,
-        "image": "assets/examples/calculate/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/calculate/geometry-0-day.webp",
+          "night": "assets/examples/calculate/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -135,7 +174,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-0-day.webp",
+            "night": "assets/examples/calculate/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -144,7 +186,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-1-day.webp",
+            "night": "assets/examples/calculate/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -153,7 +198,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-2-day.webp",
+            "night": "assets/examples/calculate/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -162,7 +210,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-3-day.webp",
+            "night": "assets/examples/calculate/geometry-3-night.webp"
+          },
           "main": false
         },
         {
@@ -171,7 +222,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-4.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-4-day.webp",
+            "night": "assets/examples/calculate/geometry-4-night.webp"
+          },
           "main": false
         },
         {
@@ -180,7 +234,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-5.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-5-day.webp",
+            "night": "assets/examples/calculate/geometry-5-night.webp"
+          },
           "main": false
         },
         {
@@ -189,7 +246,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/calculate/geometry-6.webp",
+          "images": {
+            "day": "assets/examples/calculate/geometry-6-day.webp",
+            "night": "assets/examples/calculate/geometry-6-night.webp"
+          },
           "main": false
         }
       ]
@@ -201,7 +261,10 @@
         "geometry_index": 3,
         "geometry": "三点和两点处切方向",
         "view_index": 0,
-        "image": "assets/examples/conic_birthday/geometry-3.webp"
+        "images": {
+          "day": "assets/examples/conic_birthday/geometry-3-day.webp",
+          "night": "assets/examples/conic_birthday/geometry-3-night.webp"
+        }
       },
       "geometries": [
         {
@@ -210,7 +273,10 @@
           "view_index": 1,
           "view_kind": "compact",
           "view_name": null,
-          "image": "assets/examples/conic_birthday/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/conic_birthday/geometry-0-day.webp",
+            "night": "assets/examples/conic_birthday/geometry-0-night.webp"
+          },
           "main": false
         },
         {
@@ -219,7 +285,10 @@
           "view_index": 1,
           "view_kind": "compact",
           "view_name": null,
-          "image": "assets/examples/conic_birthday/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/conic_birthday/geometry-1-day.webp",
+            "night": "assets/examples/conic_birthday/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -228,7 +297,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/conic_birthday/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/conic_birthday/geometry-2-day.webp",
+            "night": "assets/examples/conic_birthday/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -237,7 +309,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/conic_birthday/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/conic_birthday/geometry-3-day.webp",
+            "night": "assets/examples/conic_birthday/geometry-3-night.webp"
+          },
           "main": true
         },
         {
@@ -246,7 +321,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/conic_birthday/geometry-4.webp",
+          "images": {
+            "day": "assets/examples/conic_birthday/geometry-4-day.webp",
+            "night": "assets/examples/conic_birthday/geometry-4-night.webp"
+          },
           "main": false
         },
         {
@@ -255,7 +333,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/conic_birthday/geometry-5.webp",
+          "images": {
+            "day": "assets/examples/conic_birthday/geometry-5-day.webp",
+            "night": "assets/examples/conic_birthday/geometry-5-night.webp"
+          },
           "main": false
         }
       ]
@@ -267,7 +348,10 @@
         "geometry_index": 0,
         "geometry": "main",
         "view_index": 0,
-        "image": "assets/examples/conic_ruler/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/conic_ruler/geometry-0-day.webp",
+          "night": "assets/examples/conic_ruler/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -276,7 +360,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/conic_ruler/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/conic_ruler/geometry-0-day.webp",
+            "night": "assets/examples/conic_ruler/geometry-0-night.webp"
+          },
           "main": true
         }
       ]
@@ -288,7 +375,10 @@
         "geometry_index": 0,
         "geometry": "作图_二次曲线中心",
         "view_index": 0,
-        "image": "assets/examples/construction/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/construction/geometry-0-day.webp",
+          "night": "assets/examples/construction/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -297,7 +387,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/construction/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/construction/geometry-0-day.webp",
+            "night": "assets/examples/construction/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -306,7 +399,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/construction/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/construction/geometry-1-day.webp",
+            "night": "assets/examples/construction/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -315,7 +411,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/construction/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/construction/geometry-2-day.webp",
+            "night": "assets/examples/construction/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -324,7 +423,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/construction/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/construction/geometry-3-day.webp",
+            "night": "assets/examples/construction/geometry-3-night.webp"
+          },
           "main": false
         }
       ]
@@ -336,7 +438,10 @@
         "geometry_index": 0,
         "geometry": "main",
         "view_index": 0,
-        "image": "assets/examples/desargues_theorem/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/desargues_theorem/geometry-0-day.webp",
+          "night": "assets/examples/desargues_theorem/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -345,7 +450,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/desargues_theorem/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/desargues_theorem/geometry-0-day.webp",
+            "night": "assets/examples/desargues_theorem/geometry-0-night.webp"
+          },
           "main": true
         }
       ]
@@ -357,7 +465,10 @@
         "geometry_index": 0,
         "geometry": "双曲线和椭圆贴贴",
         "view_index": 0,
-        "image": "assets/examples/duo_tangent_bisector_theorem/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/duo_tangent_bisector_theorem/geometry-0-day.webp",
+          "night": "assets/examples/duo_tangent_bisector_theorem/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -366,7 +477,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/duo_tangent_bisector_theorem/geometry-0-day.webp",
+            "night": "assets/examples/duo_tangent_bisector_theorem/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -375,7 +489,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/duo_tangent_bisector_theorem/geometry-1-day.webp",
+            "night": "assets/examples/duo_tangent_bisector_theorem/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -384,7 +501,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/duo_tangent_bisector_theorem/geometry-2-day.webp",
+            "night": "assets/examples/duo_tangent_bisector_theorem/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -393,7 +513,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/duo_tangent_bisector_theorem/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/duo_tangent_bisector_theorem/geometry-3-day.webp",
+            "night": "assets/examples/duo_tangent_bisector_theorem/geometry-3-night.webp"
+          },
           "main": false
         }
       ]
@@ -405,7 +528,10 @@
         "geometry_index": 0,
         "geometry": "main",
         "view_index": 0,
-        "image": "assets/examples/feuerbach_theorem/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/feuerbach_theorem/geometry-0-day.webp",
+          "night": "assets/examples/feuerbach_theorem/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -414,7 +540,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/feuerbach_theorem/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/feuerbach_theorem/geometry-0-day.webp",
+            "night": "assets/examples/feuerbach_theorem/geometry-0-night.webp"
+          },
           "main": true
         }
       ]
@@ -426,7 +555,10 @@
         "geometry_index": 1,
         "geometry": "四圆共线三点",
         "view_index": 0,
-        "image": "assets/examples/grocery/geometry-1.webp"
+        "images": {
+          "day": "assets/examples/grocery/geometry-1-day.webp",
+          "night": "assets/examples/grocery/geometry-1-night.webp"
+        }
       },
       "geometries": [
         {
@@ -435,7 +567,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/grocery/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/grocery/geometry-0-day.webp",
+            "night": "assets/examples/grocery/geometry-0-night.webp"
+          },
           "main": false
         },
         {
@@ -444,7 +579,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/grocery/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/grocery/geometry-1-day.webp",
+            "night": "assets/examples/grocery/geometry-1-night.webp"
+          },
           "main": true
         }
       ]
@@ -456,7 +594,10 @@
         "geometry_index": 1,
         "geometry": "geometry1",
         "view_index": 0,
-        "image": "assets/examples/newton/geometry-1.webp"
+        "images": {
+          "day": "assets/examples/newton/geometry-1-day.webp",
+          "night": "assets/examples/newton/geometry-1-night.webp"
+        }
       },
       "geometries": [
         {
@@ -465,7 +606,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/newton/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/newton/geometry-0-day.webp",
+            "night": "assets/examples/newton/geometry-0-night.webp"
+          },
           "main": false
         },
         {
@@ -474,7 +618,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/newton/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/newton/geometry-1-day.webp",
+            "night": "assets/examples/newton/geometry-1-night.webp"
+          },
           "main": true
         },
         {
@@ -483,7 +630,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/newton/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/newton/geometry-2-day.webp",
+            "night": "assets/examples/newton/geometry-2-night.webp"
+          },
           "main": false
         }
       ]
@@ -495,7 +645,10 @@
         "geometry_index": 1,
         "geometry": "椭圆",
         "view_index": 0,
-        "image": "assets/examples/nine_point_conic/geometry-1.webp"
+        "images": {
+          "day": "assets/examples/nine_point_conic/geometry-1-day.webp",
+          "night": "assets/examples/nine_point_conic/geometry-1-night.webp"
+        }
       },
       "geometries": [
         {
@@ -504,7 +657,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/nine_point_conic/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/nine_point_conic/geometry-0-day.webp",
+            "night": "assets/examples/nine_point_conic/geometry-0-night.webp"
+          },
           "main": false
         },
         {
@@ -513,7 +669,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/nine_point_conic/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/nine_point_conic/geometry-1-day.webp",
+            "night": "assets/examples/nine_point_conic/geometry-1-night.webp"
+          },
           "main": true
         }
       ]
@@ -525,7 +684,10 @@
         "geometry_index": 0,
         "geometry": "椭圆",
         "view_index": 0,
-        "image": "assets/examples/pakoo/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/pakoo/geometry-0-day.webp",
+          "night": "assets/examples/pakoo/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -534,7 +696,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pakoo/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/pakoo/geometry-0-day.webp",
+            "night": "assets/examples/pakoo/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -543,7 +708,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pakoo/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/pakoo/geometry-1-day.webp",
+            "night": "assets/examples/pakoo/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -552,7 +720,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pakoo/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/pakoo/geometry-2-day.webp",
+            "night": "assets/examples/pakoo/geometry-2-night.webp"
+          },
           "main": false
         }
       ]
@@ -564,7 +735,10 @@
         "geometry_index": 0,
         "geometry": "帕斯卡定理",
         "view_index": 0,
-        "image": "assets/examples/pascal_theorem/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/pascal_theorem/geometry-0-day.webp",
+          "night": "assets/examples/pascal_theorem/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -573,7 +747,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pascal_theorem/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/pascal_theorem/geometry-0-day.webp",
+            "night": "assets/examples/pascal_theorem/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -582,7 +759,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pascal_theorem/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/pascal_theorem/geometry-1-day.webp",
+            "night": "assets/examples/pascal_theorem/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -591,7 +771,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pascal_theorem/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/pascal_theorem/geometry-2-day.webp",
+            "night": "assets/examples/pascal_theorem/geometry-2-night.webp"
+          },
           "main": false
         }
       ]
@@ -603,7 +786,10 @@
         "geometry_index": 0,
         "geometry": "自配极三角形",
         "view_index": 0,
-        "image": "assets/examples/pole_polar/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/pole_polar/geometry-0-day.webp",
+          "night": "assets/examples/pole_polar/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -612,7 +798,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-0-day.webp",
+            "night": "assets/examples/pole_polar/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -621,7 +810,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-1-day.webp",
+            "night": "assets/examples/pole_polar/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -630,7 +822,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-2-day.webp",
+            "night": "assets/examples/pole_polar/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -639,7 +834,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-3-day.webp",
+            "night": "assets/examples/pole_polar/geometry-3-night.webp"
+          },
           "main": false
         },
         {
@@ -648,7 +846,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-4.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-4-day.webp",
+            "night": "assets/examples/pole_polar/geometry-4-night.webp"
+          },
           "main": false
         },
         {
@@ -657,7 +858,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-5.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-5-day.webp",
+            "night": "assets/examples/pole_polar/geometry-5-night.webp"
+          },
           "main": false
         },
         {
@@ -666,7 +870,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/pole_polar/geometry-6.webp",
+          "images": {
+            "day": "assets/examples/pole_polar/geometry-6-day.webp",
+            "night": "assets/examples/pole_polar/geometry-6-night.webp"
+          },
           "main": false
         }
       ]
@@ -678,7 +885,10 @@
         "geometry_index": 0,
         "geometry": "main",
         "view_index": 0,
-        "image": "assets/examples/radical_axis/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/radical_axis/geometry-0-day.webp",
+          "night": "assets/examples/radical_axis/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -687,7 +897,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/radical_axis/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/radical_axis/geometry-0-day.webp",
+            "night": "assets/examples/radical_axis/geometry-0-night.webp"
+          },
           "main": true
         }
       ]
@@ -699,7 +912,10 @@
         "geometry_index": 0,
         "geometry": "main",
         "view_index": 0,
-        "image": "assets/examples/simson_theorem/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/simson_theorem/geometry-0-day.webp",
+          "night": "assets/examples/simson_theorem/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -708,7 +924,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/simson_theorem/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/simson_theorem/geometry-0-day.webp",
+            "night": "assets/examples/simson_theorem/geometry-0-night.webp"
+          },
           "main": true
         }
       ]
@@ -720,7 +939,10 @@
         "geometry_index": 0,
         "geometry": "内切圆和旁切圆",
         "view_index": 0,
-        "image": "assets/examples/triangle/geometry-0.webp"
+        "images": {
+          "day": "assets/examples/triangle/geometry-0-day.webp",
+          "night": "assets/examples/triangle/geometry-0-night.webp"
+        }
       },
       "geometries": [
         {
@@ -729,7 +951,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/triangle/geometry-0.webp",
+          "images": {
+            "day": "assets/examples/triangle/geometry-0-day.webp",
+            "night": "assets/examples/triangle/geometry-0-night.webp"
+          },
           "main": true
         },
         {
@@ -738,7 +963,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/triangle/geometry-1.webp",
+          "images": {
+            "day": "assets/examples/triangle/geometry-1-day.webp",
+            "night": "assets/examples/triangle/geometry-1-night.webp"
+          },
           "main": false
         },
         {
@@ -747,7 +975,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/triangle/geometry-2.webp",
+          "images": {
+            "day": "assets/examples/triangle/geometry-2-day.webp",
+            "night": "assets/examples/triangle/geometry-2-night.webp"
+          },
           "main": false
         },
         {
@@ -756,7 +987,10 @@
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
-          "image": "assets/examples/triangle/geometry-3.webp",
+          "images": {
+            "day": "assets/examples/triangle/geometry-3-day.webp",
+            "night": "assets/examples/triangle/geometry-3-night.webp"
+          },
           "main": false
         }
       ]

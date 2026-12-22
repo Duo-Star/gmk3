@@ -324,6 +324,11 @@ li {
   border-color: var(--accent);
 }
 
+.showcase-card picture,
+.example-thumb picture {
+  display: block;
+}
+
 .showcase-card img {
   display: block;
   width: 100%;
