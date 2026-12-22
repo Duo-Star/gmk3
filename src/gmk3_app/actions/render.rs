@@ -24,6 +24,8 @@ const MOBILE_W: f32 = 84.0;
 const MOBILE_H: f32 = 64.0;
 /// 图标在上时，标签底边到按钮底边的留白。
 const LABEL_BOTTOM_PAD: f32 = 5.0;
+/// 不可用按钮的虚色透明度。
+const DISABLED_TEXT_ALPHA: f32 = 0.55;
 
 /// 桌面 ribbon。返回被点击的操作（由应用层决定 arm 还是 cancel）。
 pub fn ribbon(
@@ -180,7 +182,10 @@ fn button(
     });
 
     let text_color = if !available && !is_armed {
-        ui.visuals().weak_text_color()
+        crate::gmk3_app::components::colors::with_alpha(
+            ui.visuals().weak_text_color(),
+            DISABLED_TEXT_ALPHA,
+        )
     } else {
         ui.visuals().text_color()
     };
