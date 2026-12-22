@@ -99,6 +99,7 @@ pub enum ActIcon {
     HyperbolaFociPair,
     HyperbolaTwoFoci,
     HyperbolaAsymptotesPoint,
+    CrossLine,
 }
 
 /// 归一化坐标绘制器（图标内部坐标范围为 [-1, 1]²）。
@@ -922,6 +923,10 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             pen.hyperbola(ox, oy, a, b, ang, 0.90);
             let (px, py) = hyperbola_point(ox, oy, a, b, ang, -0.45, 1.0);
             pen.dot(px, py, 0.115);
+        }
+        ActIcon::CrossLine => {
+            pen.line(-0.78, -0.42, 0.70, 0.46);
+            pen.line(-0.66, 0.52, 0.79, -0.50);
         }
     }
 }

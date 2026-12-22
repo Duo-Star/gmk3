@@ -23,6 +23,14 @@ const fn big(spec: ActionSpec, icon: ActIcon) -> Cell {
     })
 }
 
+const fn big_labeled(spec: ActionSpec, icon: ActIcon, label: Text) -> Cell {
+    Cell::Big(Action {
+        spec,
+        icon,
+        label: Some(label),
+    })
+}
+
 const fn small(spec: ActionSpec, icon: ActIcon) -> Action {
     Action {
         spec,
@@ -153,6 +161,41 @@ pub static CANVAS: Layout = Layout {
                     small(m("c_hyper_f2p_d_d_d", &[]), ActIcon::HyperbolaTwoFoci),
                 ]),
                 big(m("c_hyper_ad_x_d", &[]), ActIcon::HyperbolaAsymptotesPoint),
+            ],
+        },
+        Group {
+            title: Text::ActGroupComposites,
+            cells: &[
+                big_labeled(
+                    m("dd_pair_d_d", &[]),
+                    ActIcon::PointPair1,
+                    Text::ActCompositeDuDot,
+                ),
+                big_labeled(
+                    m("td_d_d_d", &[]),
+                    ActIcon::TriDot,
+                    Text::ActCompositeTriDot,
+                ),
+                big_labeled(
+                    m("qd_dd2_dd_dd", &[]),
+                    ActIcon::QuDotFromPairs,
+                    Text::ActCompositeQuDot,
+                ),
+                big_labeled(
+                    m("x_pair_l_l", &[]),
+                    ActIcon::CrossLine,
+                    Text::ActCompositeCrossLine,
+                ),
+                big_labeled(
+                    m("dx_pair_x_x", &[]),
+                    ActIcon::CrossLinePair,
+                    Text::ActCompositeDuCrossLine,
+                ),
+                big_labeled(
+                    m("tc_c_c_c", &[]),
+                    ActIcon::TriCircles,
+                    Text::ActCompositeTriCircle,
+                ),
             ],
         },
     ],
