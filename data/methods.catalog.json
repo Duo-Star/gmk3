@@ -8301,7 +8301,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1312,
+          "line": 1302,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).as_xline()))"
         },
         "cores": [
@@ -8378,7 +8378,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1282,
+          "line": 1272,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_asymptotes()))"
         },
         "cores": [
@@ -8470,7 +8470,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1292,
+          "line": 1282,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_axes()))"
         },
         "cores": [
@@ -8562,7 +8562,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1231,
+          "line": 1221,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d_d_d(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -8660,7 +8660,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1214,
+          "line": 1204,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d4(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -8748,7 +8748,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1247,
+          "line": 1237,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d_dd(\n                dot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -8814,17 +8814,14 @@
       ],
       "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -1.7108 -1.7209 # hidden\nB : d_xy_f_f 1.3852 1.5063 # hidden\nl : l_join_d_d A B\nC : d_xy_f_f -2.3825 0.1629 # hidden\nD : d_xy_f_f 2.0569 -0.3775 # hidden\nm : l_join_d_d C D\nX : x_pair_l_l l m # sun\n",
       "notes": [
-        "不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。",
-        "等价同义名 <code>x_l2_l_l</code> 与 <code>x_pair_l_l</code> 实现完全相同。"
+        "不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。"
       ],
       "related": [
         "cross-line",
         "x_d4_d_d_d_d",
         "l_l_dissoc_x"
       ],
-      "variants": [
-        "x_l2_l_l"
-      ],
+      "variants": [],
       "tags": [
         "构造方法",
         "叉线",
@@ -8834,10 +8831,9 @@
       "page_aliases": [
         "x_pair_l_l",
         "CrossLine from two lines",
-        "叉线·两线",
-        "x_l2_l_l"
+        "叉线·两线"
       ],
-      "search_text": "x_pair_l_l 叉线·两线 叉线·两线 CrossLine from two lines x_l2_l_l x_l2_l_l CrossLine from two lines 叉线·两线 把两条直线组成无序叉线整体。 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 等价同义名 x_l2_l_l 与 x_pair_l_l 实现完全相同。 A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun 叉线 X=\\l,m\\ 是两条射影直线的无序对。它是骈点 \\P,Q\\ 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 [out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线 [out 0] is the CrossLine formed by lines [in 0] and [in 1] cross-line x_d4_d_d_d_d l_l_dissoc_x",
+      "search_text": "x_pair_l_l 叉线·两线 叉线·两线 CrossLine from two lines 把两条直线组成无序叉线整体。 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun 叉线 X=\\l,m\\ 是两条射影直线的无序对。它是骈点 \\P,Q\\ 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 [out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线 [out 0] is the CrossLine formed by lines [in 0] and [in 1] cross-line x_d4_d_d_d_d l_l_dissoc_x",
       "wiki_url": "https://geomky.cloud/wiki/x_pair_l_l/",
       "rust": {
         "eval": {
@@ -9104,7 +9100,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1272,
+          "line": 1262,
           "source": "|args| one(GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))))"
         },
         "cores": [
@@ -9188,7 +9184,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1302,
+          "line": 1292,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices()))"
         },
         "cores": [
@@ -9289,7 +9285,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1262,
+          "line": 1252,
           "source": "|args| one(GeoObject::XLine(conic(args, 1).tangents(&dot(args, 0))))"
         },
         "cores": [
@@ -9865,7 +9861,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1323,
+          "line": 1313,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": []
@@ -9942,7 +9938,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1360,
+          "line": 1350,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -10021,7 +10017,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1340,
+          "line": 1330,
           "source": "|args| one(GeoObject::Qdot(conic(args, 0).conic_foci()))"
         },
         "cores": [
@@ -10125,7 +10121,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1390,
+          "line": 1380,
           "source": "|args| {\n            one(GeoObject::Qdot(\n                xline(args, 0).meet_conic(&conic(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -10232,7 +10228,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1375,
+          "line": 1365,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::from_x_x_intersect(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -10318,14 +10314,17 @@
       "example_dsl": "// gmk3 0.0.5\n[geometry]\nA1 : d_xy_f_f -0.3257 -2.5696 # hidden\nA2 : d_xy_f_f -2.0428 1.0431 # hidden\nlx1 : l_join_d_d A1 A2 # hidden\nB1 : d_xy_f_f 2.3839 -1.2817 # hidden\nB2 : d_xy_f_f 0.6668 2.331 # hidden\nlx2 : l_join_d_d B1 B2 # hidden\nS1 : x_pair_l_l lx1 lx2 # hidden\nC1 : d_xy_f_f -1.2065 -1.881 # hidden\nC2 : d_xy_f_f 2.4062 -0.1639 # hidden\nly1 : l_join_d_d C1 C2 # hidden\nD1 : d_xy_f_f -2.0651 -0.0747 # hidden\nD2 : d_xy_f_f 1.5476 1.6424 # hidden\nly2 : l_join_d_d D1 D2 # hidden\nS2 : x_pair_l_l ly1 ly2 # hidden\nDX : dx_pair_x_x S1 S2 # hidden\nP1 : d_xy_f_f -1.2065 -1.881 # hidden\nP2 : d_xy_f_f 1.5476 1.6424 # hidden\nl : l_join_d_d P1 P2\nQ : qd_meet_dx_l DX l # sun\n",
       "notes": [
         "s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。",
-        "多条成员直线共点或重合时按全函数传播退化。"
+        "多条成员直线共点或重合时按全函数传播退化。",
+        "等价变体 <code>qd_meet_l_dx</code> 实参顺序为“直线、骈叉线”。"
       ],
       "related": [
         "qu-dot",
         "du-cross-line",
         "cross-line"
       ],
-      "variants": [],
+      "variants": [
+        "qd_meet_l_dx"
+      ],
       "tags": [
         "构造方法",
         "合点",
@@ -10335,14 +10334,17 @@
       "page_aliases": [
         "qd_meet_dx_l",
         "DuCrossLine-line intersections",
-        "合点·骈叉线与直线交点"
+        "合点·骈叉线与直线交点",
+        "qd_meet_l_dx",
+        "Line-DuCrossLine intersections",
+        "合点·直线与骈叉线交点"
       ],
-      "search_text": "qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 DuCrossLine-line intersections 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun 对骈叉线 DX=\\X_1,X_2\\ （每个 X_i 含两条直线）与直线 s ： D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\, Q=\\D_1,D_2\\. 每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 [out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点 [out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1] qu-dot du-cross-line cross-line",
+      "search_text": "qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 DuCrossLine-line intersections qd_meet_l_dx qd_meet_l_dx Line-DuCrossLine intersections 合点·直线与骈叉线交点 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 等价变体 qd_meet_l_dx 实参顺序为“直线、骈叉线”。 A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun 对骈叉线 DX=\\X_1,X_2\\ （每个 X_i 含两条直线）与直线 s ： D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\, Q=\\D_1,D_2\\. 每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 [out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点 [out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1] qu-dot du-cross-line cross-line",
       "wiki_url": "https://geomky.cloud/wiki/qd_meet_dx_l/",
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1404,
+          "line": 1394,
           "source": "|args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1))))"
         },
         "cores": [
@@ -10537,7 +10539,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1350,
+          "line": 1340,
           "source": "|args| one(GeoObject::Qdot(conic(args, 0).conic_vertices()))"
         },
         "cores": [
@@ -11911,12 +11913,12 @@
       "signature": "out : l_polar_c_d C P"
     },
     {
-      "name": "x_l2_l_l",
-      "canonical": "x_pair_l_l",
+      "name": "qd_meet_l_dx",
+      "canonical": "qd_meet_dx_l",
       "outputs": [
         {
-          "code": "x",
-          "kind": "XLine"
+          "code": "qd",
+          "kind": "Qdot"
         }
       ],
       "inputs": [
@@ -11927,19 +11929,19 @@
         },
         {
           "kind": "ref",
-          "type_code": "l",
-          "kind_name": "Line"
+          "type_code": "dx",
+          "kind_name": "DXLine"
         }
       ],
       "aliases": {
-        "zh": "叉线·两线",
-        "en": "CrossLine from two lines"
+        "zh": "合点·直线与骈叉线交点",
+        "en": "Line-DuCrossLine intersections"
       },
       "explain": {
-        "zh": "[out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线",
-        "en": "[out 0] is the CrossLine formed by lines [in 0] and [in 1]"
+        "zh": "[out 0] 是直线 [in 0] 与骈叉线 [in 1] 的四个交点",
+        "en": "[out 0] is the QuDot of intersections of line [in 0] with DuCrossLine [in 1]"
       },
-      "signature": "out : x_l2_l_l l l2"
+      "signature": "out : qd_meet_l_dx l DX"
     },
     {
       "name": "x_polar_dd_c",

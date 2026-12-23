@@ -26,12 +26,15 @@
   ],
   "notes": [
     "s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。",
-    "多条成员直线共点或重合时按全函数传播退化。"
+    "多条成员直线共点或重合时按全函数传播退化。",
+    "等价变体 <code>qd_meet_l_dx</code> 实参顺序为“直线、骈叉线”。"
   ],
   "related": [
     "qu-dot",
     "du-cross-line",
     "cross-line"
   ],
-  "variants": []
+  "variants": [
+    "qd_meet_l_dx"
+  ]
 }

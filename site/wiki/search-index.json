@@ -3035,8 +3035,7 @@
     "aliases": [
       "x_pair_l_l",
       "CrossLine from two lines",
-      "叉线·两线",
-      "x_l2_l_l"
+      "叉线·两线"
     ],
     "summary": "把两条直线组成无序叉线整体。",
     "headings": [
@@ -3046,7 +3045,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "叉线·两线 （ x_pair_l_l ）：把两条直线组成无序叉线整体。 数学原理与模型 叉线  X=\\l,m\\  是两条射影直线的无序对。它是骈点  \\P,Q\\  的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 DSL 写法 规范签名： x_pair_l_l ，输出 叉线 ；输入 直线 、 直线 。 out : x_pair_l_l l l2 示例中的实际调用行： X : x_pair_l_l l m 等价写法： x_l2_l_l （实参类型：直线、直线）与主方法等价，历史同义名。 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1)))) 退化与数值注意 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 等价同义名 x_l2_l_l 与 x_pair_l_l 实现完全相同。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "叉线·两线 （ x_pair_l_l ）：把两条直线组成无序叉线整体。 数学原理与模型 叉线  X=\\l,m\\  是两条射影直线的无序对。它是骈点  \\P,Q\\  的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 DSL 写法 规范签名： x_pair_l_l ，输出 叉线 ；输入 直线 、 直线 。 out : x_pair_l_l l l2 示例中的实际调用行： X : x_pair_l_l l m 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1)))) 退化与数值注意 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -3471,7 +3470,10 @@
     "aliases": [
       "qd_meet_dx_l",
       "DuCrossLine-line intersections",
-      "合点·骈叉线与直线交点"
+      "合点·骈叉线与直线交点",
+      "qd_meet_l_dx",
+      "Line-DuCrossLine intersections",
+      "合点·直线与骈叉线交点"
     ],
     "summary": "骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。",
     "headings": [
@@ -3481,7 +3483,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "合点·骈叉线与直线交点 （ qd_meet_dx_l ）：骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 数学原理与模型 对骈叉线  DX=\\X_1,X_2\\ （每个  X_i  含两条直线）与直线  s ：   D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\,  Q=\\D_1,D_2\\.   每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 DSL 写法 规范签名： qd_meet_dx_l ，输出 合点 ；输入 骈叉线 、 直线 。 out : qd_meet_dx_l DX l 示例中的实际调用行： Q : qd_meet_dx_l DX l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun // gmk3 0.0.5 [geometry] A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1)))) 几何内核计算片段： src/pakoo_forest/geo/d_x_line.rs:39 pub fn meet_line(&self, other: Line) -> Qdot  Qdot::from_ddot2(self.xlm.meet_line(other), self.xln.meet_line(other))  src/pakoo_forest/geo/q_dot.rs:42 pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -> Qdot  Qdot  p: ddot_1.p(), q: ddot_1.q(), m: ddot_2.p(), n: ddot_2.q(),   退化与数值注意 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "合点·骈叉线与直线交点 （ qd_meet_dx_l ）：骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 数学原理与模型 对骈叉线  DX=\\X_1,X_2\\ （每个  X_i  含两条直线）与直线  s ：   D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\,  Q=\\D_1,D_2\\.   每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 DSL 写法 规范签名： qd_meet_dx_l ，输出 合点 ；输入 骈叉线 、 直线 。 out : qd_meet_dx_l DX l 示例中的实际调用行： Q : qd_meet_dx_l DX l 等价写法： qd_meet_l_dx （实参类型：直线、骈叉线）与主方法等价，参数顺序相反。 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun // gmk3 0.0.5 [geometry] A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1)))) 几何内核计算片段： src/pakoo_forest/geo/d_x_line.rs:39 pub fn meet_line(&self, other: Line) -> Qdot  Qdot::from_ddot2(self.xlm.meet_line(other), self.xln.meet_line(other))  src/pakoo_forest/geo/q_dot.rs:42 pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -> Qdot  Qdot  p: ddot_1.p(), q: ddot_1.q(), m: ddot_2.p(), n: ddot_2.q(),   退化与数值注意 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 等价变体 qd_meet_l_dx 实参顺序为“直线、骈叉线”。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {

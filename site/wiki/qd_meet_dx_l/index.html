@@ -111,6 +111,10 @@ Q=\{D_1,D_2\}.
 <pre><code class="language-gmk3">out : qd_meet_dx_l DX l</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">Q : qd_meet_dx_l DX l</code></pre>
+<p>等价写法：</p>
+<ul>
+<li><code>qd_meet_l_dx</code>（实参类型：直线、骈叉线）与主方法等价，参数顺序相反。</li>
+</ul>
 
 
 <h2 id="example">交互示例</h2>
@@ -185,6 +189,7 @@ Q : qd_meet_dx_l DX l # sun</template>
 <ul>
 <li>s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。</li>
 <li>多条成员直线共点或重合时按全函数传播退化。</li>
+<li>等价变体 <code>qd_meet_l_dx</code> 实参顺序为“直线、骈叉线”。</li>
 </ul>
 <p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>
       </div>

@@ -5247,7 +5247,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_asxline_c 退化曲线分解为叉线 叉线·曲线退化 Degenerate CrossLine 把秩 2 退化圆锥曲线分解为两条直线的叉线，秩 1 时返回二重线。 数学前提是曲线退化（秩 ≤2）；对非退化曲线，分解过程可能失败并返回零叉线或代数值，不具几何分解意义。 秩 1 二重直线返回两条相同成员；复共轭线对同样可被分解为复直线。 A1 : d_xy_f_f -2.7612 -0.9906 # hidden A2 : d_xy_f_f 2.4659 1.1721 # hidden l1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f -1.229 2.7043 # hidden B2 : d_xy_f_f 0.9337 -2.5229 # hidden l2 : l_join_d_d B1 B2 # hidden X : x_pair_l_l l1 l2 # hidden C : c_asconic_x X # hidden Y : x_asxline_c C # sun 对退化圆锥曲线 Q 做对称合同对角化并清除交叉项，将二次型写成两线性因子乘积。秩 2 时得到两条相异直线 \\l,m\\ ；秩 1 时退化返回两条相同的二重直线 \\l,l\\ 。这是四点/四点形等退化曲线求组成线的核心步骤。 [out 0] 是退化曲线 [in 0] 的交叉直线 [out 0] is the CrossLine of degenerate conic [in 0] conic-sections cross-line c_asconic_x l_asline_c",
         wiki_url: "https://geomky.cloud/wiki/x_asxline_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1312,
+        rust_eval_line: 1302,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).as_xline()))",
         rust_cores: &[
             RustCore {
@@ -5297,7 +5297,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_asy_c 圆锥曲线渐近线 叉线·渐近线 Asymptotes 曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。 椭圆与虚曲线的渐近线为复直线，默认不绘制；抛物线的渐近线退化为无穷远直线，仿射视图不可见。 退化圆锥曲线可能给出退化叉线或零对象。 O : d_xy_f_f 0.1718 -0.0985 # hidden U : d_xy_f_f 1.5211 -0.7538 # hidden V : d_xy_f_f 0.6087 0.8011 # hidden C : c_conic_cdh_d_d_d O U V X : x_asy_c C # sun 先求 D_∈fty=\\Q∩ l_∈fty\\=\\P_1,P_2\\ ，再取两点极线组成叉线： X_asy=\\QP_1, QP_2\\. 对双曲线，两个无穷远实点的极线就是两条渐近线；对椭圆，两个共轭复无穷远点的极线为共轭复渐近线；对抛物线，无穷远相切于二重实点 P_∈fty ，其极线为无穷远直线（两条成员线重合并落在无穷远）。 [out 0] 是曲线 [in 0] 的渐近线 [out 0] is the asymptote pair of conic [in 0] conic-sections cross-line dd_inf_c",
         wiki_url: "https://geomky.cloud/wiki/x_asy_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1282,
+        rust_eval_line: 1272,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).conic_asymptotes()))",
         rust_cores: &[
             RustCore {
@@ -5362,7 +5362,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_axes_c 圆锥曲线主轴对 叉线·主轴 Axes 中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。 圆具有旋转对称性，主轴不唯一；实现选择与坐标轴平行的两条直径，这是坐标约定的破缺。 复圆锥曲线/退化曲线的主轴公式继续成立，但可能为复直线对或退化叉线。 O : d_xy_f_f 0.1559 -0.1073 # hidden P1 : d_xy_f_f 1.5416 1.1887 P2 : d_xy_f_f -0.799 0.7748 C : c_conic_cde_d_d_d O P1 P2 X : x_axes_c C # sun 主轴方向是满足“相互正交且关于曲线共轭”的两个方向。对轴对齐坐标下的二次型 A x^2+2Bxy+C y^2+·s ，主方向由正交条件与共轭条件联立得到 B dx^2-(A-C) dx dy-B dy^2=0. 解出两个方向无穷远点 d_1,d_2 ，主轴就是它们的极线 l_i=Qd_i ： X_axes=\\Qd_1, Qd_2\\. 抛物线因中心在无穷远，自动得到有限对称轴与 l_∈fty ；圆因任意方向皆共轭，代码固定取过圆心的 x=0 与 y=0 两条坐标轴方向。 [out 0] 是曲线 [in 0] 的主轴 [out 0] is the axis pair of conic [in 0] conic-sections cross-line l_conjdiam_c_l circular-points",
         wiki_url: "https://geomky.cloud/wiki/x_axes_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1292,
+        rust_eval_line: 1282,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).conic_axes()))",
         rust_cores: &[
             RustCore {
@@ -5420,7 +5420,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_d3_d_d_d 叉线·三点 叉线·三点 CrossLine from center and two points 以第一点为中心、分别过第二与第三点的两条直线组成叉线。 第一点同时是叉线中心；若第二/第三点与第一点重合，对应直线为零直线。 O : d_xy_f_f -0.1473 -0.1228 P : d_xy_f_f 1.4881 1.4022 Q : d_xy_f_f -1.6723 1.5125 X : x_d3_d_d_d O P Q # sun 给定中心点 O 与两个点 P,Q ，构造 X=\\O P, O Q\\=\\O× P, O× Q\\. 两条成员直线天然共点于 O ，即叉线中心就是第一点 O 。若 P=O 或 Q=O ，对应成员直线为零直线。 [out 0] 是以点 [in 0] 为中心、分别过点 [in 1] 与 [in 2] 的两条直线构成的叉线 [out 0] is the CrossLine centered at [in 0], with its two lines through [in 1] and [in 2] cross-line x_d4_d_d_d_d x_join_d_dd",
         wiki_url: "https://geomky.cloud/wiki/x_d3_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1231,
+        rust_eval_line: 1221,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(XLine::from_d_d_d(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -5479,7 +5479,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_d4_d_d_d_d 叉线·四点 叉线·四点 CrossLine from four points 由两组点各自连线得到叉线：{P0P1, P2P3}。 同组两点重合时对应成员为零直线，整个叉线绘制为退化/零对象；两直线平行时中心在无穷远。 A : d_xy_f_f -1.3989 -1.5273 B : d_xy_f_f 1.6753 1.7207 C1 : d_xy_f_f -2.0833 0.3519 D : d_xy_f_f 2.3596 -0.1585 X : x_d4_d_d_d_d A B C1 D # sun 对四个点 P_0,P_1,P_2,P_3 ，构造两条直线 l=P_0× P_1, m=P_2× P_3, 返回叉线 \\l,m\\ 。这是给定四点时最直接的叉线构造；交换同组两点不改变直线，交换两组只改变叉线存储成员顺序。 [out 0] 是由点 [in 0]、[in 1] 与点 [in 2]、[in 3] 各自连线构成的叉线 [out 0] is the CrossLine of the lines through [in 0]-[in 1] and [in 2]-[in 3] cross-line x_pair_l_l x_d3_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/x_d4_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1214,
+        rust_eval_line: 1204,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(XLine::from_d4(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -5536,7 +5536,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_join_d_dd 叉线·点与骈点连线 叉线·点+骈点连线 CrossLine from point and DuDot 点 P 与骈点两个分点分别连线组成叉线。 P 等于 A 或 B 时对应成员直线为零直线；两成员线重合（P 与 D 共线）时叉线退化为二重线结构。 A : d_xy_f_f -1.7231 0.003 # hidden B : d_xy_f_f 1.4303 -0.2331 # hidden DD : dd_pair_d_d A B # hidden P : d_xy_f_f 0.4329 1.2686 X : x_join_d_dd P DD # sun 对点 P 与骈点 D=\\A,B\\ ，构造 X=\\P A, P B\\. 若 P 不在 AB 上，这两条直线以 P 为叉线中心；是“过一点作向骈点两端的线对”的自然整体。 [out 0] 是点 [in 0] 与骈点 [in 1] 两点分别连线构成的叉线 [out 0] is the CrossLine joining point [in 0] to the two points of DuDot [in 1] cross-line du-dot x_d3_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/x_join_d_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1247,
+        rust_eval_line: 1237,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(XLine::from_d_dd(\n                dot(args, 0),\n                ddot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -5584,15 +5584,13 @@ pub static CATALOG: &[CatalogMethod] = &[
             "l_l_dissoc_x",
         ],
         variants: &[
-            "x_l2_l_l",
         ],
         math: "<p>叉线 \\(X=\\{l,m\\}\\) 是两条射影直线的无序对。它是骈点 \\(\\{P,Q\\}\\) 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。</p>",
         example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -1.7108 -1.7209 # hidden\nB : d_xy_f_f 1.3852 1.5063 # hidden\nl : l_join_d_d A B\nC : d_xy_f_f -2.3825 0.1629 # hidden\nD : d_xy_f_f 2.0569 -0.3775 # hidden\nm : l_join_d_d C D\nX : x_pair_l_l l m # sun\n",
         notes: &[
             "不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。",
-            "等价同义名 <code>x_l2_l_l</code> 与 <code>x_pair_l_l</code> 实现完全相同。",
         ],
-        search_text: "x_pair_l_l 叉线·两线 叉线·两线 CrossLine from two lines x_l2_l_l x_l2_l_l CrossLine from two lines 叉线·两线 把两条直线组成无序叉线整体。 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 等价同义名 x_l2_l_l 与 x_pair_l_l 实现完全相同。 A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun 叉线 X=\\l,m\\ 是两条射影直线的无序对。它是骈点 \\P,Q\\ 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 [out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线 [out 0] is the CrossLine formed by lines [in 0] and [in 1] cross-line x_d4_d_d_d_d l_l_dissoc_x",
+        search_text: "x_pair_l_l 叉线·两线 叉线·两线 CrossLine from two lines 把两条直线组成无序叉线整体。 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun 叉线 X=\\l,m\\ 是两条射影直线的无序对。它是骈点 \\P,Q\\ 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 [out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线 [out 0] is the CrossLine formed by lines [in 0] and [in 1] cross-line x_d4_d_d_d_d l_l_dissoc_x",
         wiki_url: "https://geomky.cloud/wiki/x_pair_l_l/",
         rust_eval_path: "src/monkey/method.rs",
         rust_eval_line: 1194,
@@ -5755,7 +5753,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_polar_c_dd 骈点的极线叉线 叉线·骈点极线 Polars of DuDot x_polar_dd_c x_polar_dd_c Polars of DuDot 叉线·骈点极线 骈点两个分点分别关于圆锥曲线取极线，组成叉线。 骈点含复点或无穷远点时，两条极线仍按复/射影直线计算；实性由成员直线共同决定。 等价变体 x_polar_dd_c 实参顺序为“骈点、圆锥曲线”。 O : d_xy_f_f -0.1352 0.1348 # hidden U : d_xy_f_f 1.6579 1.0207 # hidden V : d_xy_f_f -0.7996 1.4797 # hidden C : c_conic_cde_d_d_d O U V A : d_xy_f_f -2.1498 -0.3028 # hidden B : d_xy_f_f 1.4365 1.469 # hidden l : l_join_d_d A B DD : dd_ins_c_l C l X : x_polar_c_dd C DD # sun 对圆锥曲线 Q 与骈点 D=\\P_1,P_2\\ ， X=\\Q P_1, Q P_2\\. 若骈点是直线∩曲线的交点对，则得到两条对应极线组成的叉线；它和极点/极线对偶及合点极线构造相连。 [out 0] 是骈点 [in 1] 关于曲线 [in 0] 的极线 [out 0] is the polar pair of DuDot [in 1] with respect to conic [in 0] cross-line du-dot conic-sections x_polar_dd_c",
         wiki_url: "https://geomky.cloud/wiki/x_polar_c_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1272,
+        rust_eval_line: 1262,
         rust_eval_source: "|args| one(GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -5812,7 +5810,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_rdirectrix_c 圆锥曲线实准线对 叉线·实准线 Real directrices 实焦点对的两点极线组成叉线；抛物线返回 {准线, 无穷远直线}。 抛物线返回的叉线含无穷远直线（不可见），另一条成员是实际准线。 椭圆/双曲线以外或复曲线仍按实焦点对极线返回，可能含复直线或退化。 O : d_xy_f_f 0.1736 0.1115 # hidden U : d_xy_f_f 1.8045 0.8732 V : d_xy_f_f -0.4189 1.38 C : c_conic_cde_d_d_d O U V X : x_rdirectrix_c C # sun 准线是焦点的极线：若实焦点对为 D=\\F_1,F_2\\ ，则 X_dir=\\QF_1, QF_2\\. 椭圆与双曲线有两个有限实焦点，得到两条实准线；抛物线实焦点对为 \\F,P_∈fty\\ ，其极线分别为有限准线与 l_∈fty （因为 P_∈fty 在曲线上，极线是该点切线 l_∈fty ）。 [out 0] 是曲线 [in 0] 的实准线 [out 0] is the real directrix pair of conic [in 0] conic-sections dd_rfoci_c dx_directrix_c",
         wiki_url: "https://geomky.cloud/wiki/x_rdirectrix_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1302,
+        rust_eval_line: 1292,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices()))",
         rust_cores: &[
             RustCore {
@@ -5879,7 +5877,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_tangent_d_c 过点作曲线切线对 叉线·切线对 Tangent pair x_tangent_c_d x_tangent_c_d Tangent pair 叉线·切线对 过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。 点 P 在曲线上时两条切线重合为该点的二重切线；在实椭圆内部时两条切线为共轭复直线，整个叉线不绘制。 等价变体 x_tangent_c_d 实参顺序为“曲线、点”。 O : d_xy_f_f 0.1386 -0.1189 # hidden U : d_xy_f_f 2.0132 0.5781 # hidden V : d_xy_f_f -0.3842 1.287 # hidden C : c_conic_cde_d_d_d O U V P : d_xy_f_f 1.3162 2.4527 X : x_tangent_d_c P C # sun 过点 P 的切线 l 满足切点在曲线上且过 P ，即 l^TQ^-1 l=0 且 l^TP=0 。消元后得到退化二次型 D_Q(P)=(P^TQP) Q-(QP)(QP)^T, 其秩 2 分解给出两条切线组成的叉线。点 P 在曲线外时得到两条实切线；在曲线内时得到共轭复切线（不绘制）；在曲线上时得到该点切线的二重线。 [out 0] 是过点 [in 0] 到曲线 [in 1] 的切线对 [out 0] is the tangent pair from point [in 0] to conic [in 1] cross-line conic-sections l_polar_d_c qd_vertices_c",
         wiki_url: "https://geomky.cloud/wiki/x_tangent_d_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1262,
+        rust_eval_line: 1252,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 1).tangents(&dot(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -6238,7 +6236,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_d4_d_d_d_d 合点·四点 合点·四点 QuDot from four points 按输入顺序把四点配成两个骈点，组成合点。 Qdot 的绘制展开为四个点；若任一分点为零/复点，整个合点可能不绘制。 换分组（如 A,C | B,D）会改变心点/衍点等导出量；不同配对的导出结构在射影意义下同构。 A : d_xy_f_f -1.2985 -1.6048 B : d_xy_f_f 1.6189 1.7848 C1 : d_xy_f_f -2.0708 0.2401 D : d_xy_f_f 2.3912 -0.0601 Q : qd_d4_d_d_d_d A B C1 D # sun 给定四点 A,B,C,D ，构造合点 Q= \\\\A,B\\, \\C,D\\ \\. 合点在几何上是“两个骈点的无序对”，但四点完全四点形有 3 种分组方式；本方法采用输入顺序指定的分组 \\A,B\\ \\C,D\\ 。后续心点、衍点、衍线和骈叉线都依赖这一配对约定。 [out 0] 是由点 [in 0]、[in 1]、[in 2]、[in 3] 构成的合点 [out 0] is the QuDot formed by points [in 0], [in 1], [in 2], [in 3] qu-dot qd_dd2_dd_dd qd_ins_x_x",
         wiki_url: "https://geomky.cloud/wiki/qd_d4_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1323,
+        rust_eval_line: 1313,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(Qdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
         ],
@@ -6283,7 +6281,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_dd2_dd_dd 合点·两骈点 合点·两骈点 QuDot from two DuDots 把两个骈点直接组成合点（配对由两个输入骈点给定）。 存储仍保留第一/第二骈点槽位； dd_pair1_qd / dd_pair2_qd 读取槽位，但几何合点只把它们当无序二元组。 交换两骈点或骈点内两点不改变心点/衍点等几何导出量（最多只是无序匹配）。 A : d_xy_f_f -1.4333 0.1627 B : d_xy_f_f 1.7269 0.0491 C1 : d_xy_f_f -0.2647 1.8611 D : d_xy_f_f 1.2018 -1.356 DD1 : dd_pair_d_d A B # hidden DD2 : dd_pair_d_d C1 D # hidden Q : qd_dd2_dd_dd DD1 DD2 # sun 给定骈点 D_1=\\p,q\\ 、 D_2=\\m,n\\ ，构造 Q=\\D_1,D_2\\= \\\\p,q\\,\\m,n\\ \\. 两个骈点整体无序，交换 D_1,D_2 不改变几何合点；每个骈点内部也无序。但四个单点如何分成两对由输入骈点决定。 [out 0] 是由骈点 [in 0] 与 [in 1] 构造的合点 [out 0] is the QuDot constructed from DuDots [in 0] and [in 1] qu-dot du-dot qd_d4_d_d_d_d qd_ins_x_x",
         wiki_url: "https://geomky.cloud/wiki/qd_dd2_dd_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1360,
+        rust_eval_line: 1350,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6334,7 +6332,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_foci_c 合点·虚实焦点 合点·虚实焦点 Foci of QuDot 把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。 椭圆/双曲线的合点含两个虚焦点，不是全实对象，因此整个合点默认不绘制；图中用 dd_pair1_qd 提取实焦点对显示。 实焦点/虚焦点对的排序由代码按实性选择；虚焦点的具体代表元可能随共轭/相位选择变化，但骈点几何意义稳定。 F1 : d_xy_f_f -1.1646 0.5603 # hidden F2 : d_xy_f_f 1.4953 -0.8271 # hidden P : d_xy_f_f 1.0903 1.6399 C : c_ellip_f2p_d_d_d F1 F2 P Q : qd_foci_c C # sun RF : dd_pair1_qd Q # sun 对圆锥曲线 Q ，求解对偶焦点铅笔得到两对焦点 D_1=\\F_1,F_2\\ （主/实对）与 D_2=\\G_1,G_2\\ （副/虚对），返回合点 Q_foci=\\D_1,D_2\\. 对椭圆/双曲线， D_1 是实焦点， D_2 是虚圆点相关的共轭虚焦点；对抛物线 D_1=\\F,P_∈fty\\ 、 D_2=\\I,J\\ ；圆的两对都缩并到圆心。 [out 0] 是曲线 [in 0] 的焦点 [out 0] is the focus DuDot of conic [in 0] qu-dot dd_rfoci_c dx_directrix_c conic-sections",
         wiki_url: "https://geomky.cloud/wiki/qd_foci_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1340,
+        rust_eval_line: 1330,
         rust_eval_source: "|args| one(GeoObject::Qdot(conic(args, 0).conic_foci()))",
         rust_cores: &[
             RustCore {
@@ -6400,7 +6398,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_ins_x_c 合点·叉线与曲线交点 合点·叉线与曲线交点 QuDot of CrossLine-conic intersections 叉线两条成员直线分别与圆锥曲线交于一个骈点，两个骈点组成合点（按分支分组）。 每条支上的交点可能是复点/重切点；只要任一成员交点非实，整个合点默认不绘制，但两个骈点仍可分别提取。 对退化曲线或直线过叉线中心等情况，交骈点按代数重数退化。 H1 : d_xy_f_f -0.8075 -1.7754 # hidden H2 : d_xy_f_f 0.5104 2.0013 # hidden lx : l_join_d_d H1 H2 # hidden H3 : d_xy_f_f -2.0369 0.7719 # hidden H4 : d_xy_f_f 1.7398 -0.546 # hidden ly : l_join_d_d H3 H4 # hidden X : x_pair_l_l lx ly # hidden O : d_xy_f_f -0.1485 0.1129 # hidden U : d_xy_f_f 1.7398 -0.546 # hidden V : d_xy_f_f 0.3457 1.5292 # hidden C : c_conic_cde_d_d_d O U V Q : qd_ins_x_c X C # sun 对叉线 X=\\l_1,l_2\\ 与圆锥曲线 Q ，分别求 D_1=Q∩ l_1, D_2=Q∩ l_2, Q_int=\\D_1,D_2\\. 每个骈点的两个分点都位于叉线的同一支上；交换两成员直线只会交换两个骈点，交换单支内交点的 p/q 槽不改变骈点，因此该分组是叉线结构内生的。 [out 0] 是叉线 [in 0] 的两条直线分别与曲线 [in 1] 的交点构成的合点，每个骈点的两个单点位于叉线同一支上 [out 0] is the QuDot of intersections of the two lines of CrossLine [in 0] with conic [in 1]; the two points of each DuDot lie on one line of the CrossLine qu-dot cross-line du-dot dd_ins_c_l",
         wiki_url: "https://geomky.cloud/wiki/qd_ins_x_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1390,
+        rust_eval_line: 1380,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(\n                xline(args, 0).meet_conic(&conic(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -6466,7 +6464,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_ins_x_x 合点·两叉线交点 合点·两叉线交点 QuDot from CrossLine intersection 两条叉线的四个两两交点，按交错方式配成两个骈点。 若两叉线共享一条成员直线或四线共点等，交点会重合/退化，配对关系也相应退化。 输出合点若四点全实则绘制为四点；本演示四条线一般位置，四个交点全为实点。 L1 : d_xy_f_f -0.7636 -2.0089 # hidden L2 : d_xy_f_f 0.4648 1.7978 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -2.0528 0.5087 # hidden L4 : d_xy_f_f 1.7539 -0.7198 # hidden xm : l_join_d_d L3 L4 # hidden M1 : d_xy_f_f 0.1577 0.8461 # hidden M2 : d_xy_f_f 0.8023 -0.4126 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 0.4951 -1.3643 # hidden M4 : d_xy_f_f 3.0127 -0.0752 # hidden lb : l_join_d_d M3 M4 # hidden xa : x_pair_l_l ym xm # dashed xb : x_pair_l_l la lb # dashed Q : qd_ins_x_x xa xb # sun 设两条叉线 X_a=\\m,n\\ 、 X_b=\\a,b\\ ，四个交点为 p_1=n∩ b, p_2=n∩ a, p_3=m∩ a, p_4=m∩ b. 取交错配对 Q= \\\\p_1,p_3\\, \\p_2,p_4\\ \\. 这种配对在交换 X_a 两成员、交换 X_b 两成员下保持不变（最多交换两骈点），因此是两条叉线确定的规范配对；每个骈点各含每条叉线一支上的一个点。 [out 0] 是叉线 [in 0] 与 [in 1] 的四个交点构成的合点 [out 0] is the QuDot of intersections of CrossLines [in 0] and [in 1] qu-dot cross-line qd_d4_d_d_d_d dd_deriv_qd",
         wiki_url: "https://geomky.cloud/wiki/qd_ins_x_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1375,
+        rust_eval_line: 1365,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(Qdot::from_x_x_intersect(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6521,17 +6519,19 @@ pub static CATALOG: &[CatalogMethod] = &[
             "cross-line",
         ],
         variants: &[
+            "qd_meet_l_dx",
         ],
         math: "<p>对骈叉线 \\(DX=\\{X_1,X_2\\}\\)（每个 \\(X_i\\) 含两条直线）与直线 \\(s\\)：</p>\n\\[\nD_i = X_i\\cap s=\\{l_{i,1}\\cap s,\\ l_{i,2}\\cap s\\},\\qquad\nQ=\\{D_1,D_2\\}.\n\\]\n<p>每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。</p>",
         example_dsl: "// gmk3 0.0.5\n[geometry]\nA1 : d_xy_f_f -0.3257 -2.5696 # hidden\nA2 : d_xy_f_f -2.0428 1.0431 # hidden\nlx1 : l_join_d_d A1 A2 # hidden\nB1 : d_xy_f_f 2.3839 -1.2817 # hidden\nB2 : d_xy_f_f 0.6668 2.331 # hidden\nlx2 : l_join_d_d B1 B2 # hidden\nS1 : x_pair_l_l lx1 lx2 # hidden\nC1 : d_xy_f_f -1.2065 -1.881 # hidden\nC2 : d_xy_f_f 2.4062 -0.1639 # hidden\nly1 : l_join_d_d C1 C2 # hidden\nD1 : d_xy_f_f -2.0651 -0.0747 # hidden\nD2 : d_xy_f_f 1.5476 1.6424 # hidden\nly2 : l_join_d_d D1 D2 # hidden\nS2 : x_pair_l_l ly1 ly2 # hidden\nDX : dx_pair_x_x S1 S2 # hidden\nP1 : d_xy_f_f -1.2065 -1.881 # hidden\nP2 : d_xy_f_f 1.5476 1.6424 # hidden\nl : l_join_d_d P1 P2\nQ : qd_meet_dx_l DX l # sun\n",
         notes: &[
             "s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。",
             "多条成员直线共点或重合时按全函数传播退化。",
+            "等价变体 <code>qd_meet_l_dx</code> 实参顺序为“直线、骈叉线”。",
         ],
-        search_text: "qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 DuCrossLine-line intersections 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun 对骈叉线 DX=\\X_1,X_2\\ （每个 X_i 含两条直线）与直线 s ： D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\, Q=\\D_1,D_2\\. 每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 [out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点 [out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1] qu-dot du-cross-line cross-line",
+        search_text: "qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 DuCrossLine-line intersections qd_meet_l_dx qd_meet_l_dx Line-DuCrossLine intersections 合点·直线与骈叉线交点 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 等价变体 qd_meet_l_dx 实参顺序为“直线、骈叉线”。 A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun 对骈叉线 DX=\\X_1,X_2\\ （每个 X_i 含两条直线）与直线 s ： D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\, Q=\\D_1,D_2\\. 每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 [out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点 [out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1] qu-dot du-cross-line cross-line",
         wiki_url: "https://geomky.cloud/wiki/qd_meet_dx_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1404,
+        rust_eval_line: 1394,
         rust_eval_source: "|args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -6655,7 +6655,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_vertices_c 合点·曲线顶点 合点·曲线顶点 Vertices of QuDot 两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。 椭圆的四个顶点全实，合点会绘制为四个点；双曲线/抛物线含虚点，合点默认不绘制（可用 dd_pair1_qd 提取主轴对）。 顶点定义依赖主轴对约定；圆的主轴固定为过圆心的坐标轴方向。 O : d_xy_f_f 0.18 -0.1295 # hidden U : d_xy_f_f 2.0706 -0.7821 V : d_xy_f_f 0.6695 1.2884 C : c_conic_cde_d_d_d O U V Q : qd_vertices_c C # sun 设主轴对为 X_axes=\\a_1,a_2\\ 。顶点合点为每条主轴与曲线的交点骈点之并： Q_vert=\\ a_1∩ Q, a_2∩ Q \\. 椭圆给出四个实顶点；双曲线给出两个实顶点与两个共轭虚顶点；抛物线给出 \\顶点,P_∈fty\\ 与 \\I,J\\ ；圆因主轴坐标约定给出两条直径端点。 [out 0] 是曲线 [in 0] 的顶点 [out 0] is the vertex QuDot of conic [in 0] qu-dot conic-sections x_axes_c x_tangent_d_c",
         wiki_url: "https://geomky.cloud/wiki/qd_vertices_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1350,
+        rust_eval_line: 1340,
         rust_eval_source: "|args| one(GeoObject::Qdot(conic(args, 0).conic_vertices()))",
         rust_cores: &[
             RustCore {
@@ -7504,19 +7504,19 @@ pub static VARIANTS: &[CatalogVariant] = &[
         ],
     },
     CatalogVariant {
-        name: "x_l2_l_l",
-        canonical: "x_pair_l_l",
-        aliases_zh: "叉线·两线",
-        aliases_en: "CrossLine from two lines",
-        explain_zh: "[out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线",
-        explain_en: "[out 0] is the CrossLine formed by lines [in 0] and [in 1]",
-        signature: "out : x_l2_l_l l l2",
+        name: "qd_meet_l_dx",
+        canonical: "qd_meet_dx_l",
+        aliases_zh: "合点·直线与骈叉线交点",
+        aliases_en: "Line-DuCrossLine intersections",
+        explain_zh: "[out 0] 是直线 [in 0] 与骈叉线 [in 1] 的四个交点",
+        explain_en: "[out 0] is the QuDot of intersections of line [in 0] with DuCrossLine [in 1]",
+        signature: "out : qd_meet_l_dx l DX",
         outputs: &[
-            ("x", "XLine"),
+            ("qd", "Qdot"),
         ],
         inputs: &[
             CatalogInput::Ref("l", "Line"),
-            CatalogInput::Ref("l", "Line"),
+            CatalogInput::Ref("dx", "DXLine"),
         ],
     },
     CatalogVariant {

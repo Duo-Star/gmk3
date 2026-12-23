@@ -13,15 +13,12 @@
     "X : x_pair_l_l l m # sun"
   ],
   "notes": [
-    "不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。",
-    "等价同义名 <code>x_l2_l_l</code> 与 <code>x_pair_l_l</code> 实现完全相同。"
+    "不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。"
   ],
   "related": [
     "cross-line",
     "x_d4_d_d_d_d",
     "l_l_dissoc_x"
   ],
-  "variants": [
-    "x_l2_l_l"
-  ]
+  "variants": []
 }

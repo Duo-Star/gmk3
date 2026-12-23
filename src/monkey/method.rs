@@ -1194,16 +1194,6 @@ pub static METHODS: &[MethodDef] = &[
         eval: |args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1)))),
     },
     MethodDef {
-        name: "x_l2_l_l",
-        outs: &[KXL],
-        ins: &[PRef(KL), PRef(KL)],
-        alias_zh: "叉线·两线",
-        alias_en: "CrossLine from two lines",
-        explain_zh: "[out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线",
-        explain_en: "[out 0] is the CrossLine formed by lines [in 0] and [in 1]",
-        eval: |args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1)))),
-    },
-    MethodDef {
         name: "x_d4_d_d_d_d",
         outs: &[KXL],
         ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
@@ -1402,6 +1392,16 @@ pub static METHODS: &[MethodDef] = &[
         explain_zh: "[out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点",
         explain_en: "[out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1]",
         eval: |args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1)))),
+    },
+    MethodDef {
+        name: "qd_meet_l_dx",
+        outs: &[KQ],
+        ins: &[PRef(KL), PRef(KDXL)],
+        alias_zh: "合点·直线与骈叉线交点",
+        alias_en: "Line-DuCrossLine intersections",
+        explain_zh: "[out 0] 是直线 [in 0] 与骈叉线 [in 1] 的四个交点",
+        explain_en: "[out 0] is the QuDot of intersections of line [in 0] with DuCrossLine [in 1]",
+        eval: |args| one(GeoObject::Qdot(dxline(args, 1).meet_line(line(args, 0)))),
     },
     // ---- 一对交叉直线 ----
     MethodDef {
@@ -2230,16 +2230,23 @@ mod tests {
             &[ArgValue::Ref(&x), ArgValue::Ref(&line)],
         );
         same(
-            "x_l2_l_l",
-            &[ArgValue::Ref(&line), ArgValue::Ref(&line)],
-            "x_pair_l_l",
-            &[ArgValue::Ref(&line), ArgValue::Ref(&line)],
-        );
-        same(
             "dx_x2_x_x",
             &[ArgValue::Ref(&x), ArgValue::Ref(&x)],
             "dx_pair_x_x",
             &[ArgValue::Ref(&x), ArgValue::Ref(&x)],
+        );
+        let dx = GeoObject::DXLine(DXLine::new(
+            XLine::new(Line::X_AXIS, Line::Y_AXIS),
+            XLine::new(
+                Line::from_f64s(1.0, 1.0, -1.0),
+                Line::from_f64s(1.0, -1.0, 1.0),
+            ),
+        ));
+        same(
+            "qd_meet_l_dx",
+            &[ArgValue::Ref(&line), ArgValue::Ref(&dx)],
+            "qd_meet_dx_l",
+            &[ArgValue::Ref(&dx), ArgValue::Ref(&line)],
         );
 
         // c_invert_c_c 现在是 (曲线, 圆)，与其余反演方法一致。

@@ -106,10 +106,6 @@
 <pre><code class="language-gmk3">out : x_pair_l_l l l2</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">X : x_pair_l_l l m</code></pre>
-<p>等价写法：</p>
-<ul>
-<li><code>x_l2_l_l</code>（实参类型：直线、直线）与主方法等价，历史同义名。</li>
-</ul>
 
 
 <h2 id="example">交互示例</h2>
@@ -145,7 +141,6 @@ X : x_pair_l_l l m # sun</template>
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
 <li>不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。</li>
-<li>等价同义名 <code>x_l2_l_l</code> 与 <code>x_pair_l_l</code> 实现完全相同。</li>
 </ul>
 <p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>
       </div>

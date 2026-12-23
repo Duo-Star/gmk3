@@ -268,9 +268,11 @@ pub static LINE: Layout = Layout {
             title: Text::ActGroupPoint,
             cells: &[
                 big(m("d_meet_l_l", &[0]), ActIcon::Intersection),
+                big(m("dd_ins_l_c", &[0]), ActIcon::Intersection),
+                big(m("dd_meet_l_x", &[0]), ActIcon::Intersection),
+                big(m("qd_meet_l_dx", &[0]), ActIcon::Intersection),
                 big(m("d_inf_l", &[0]), ActIcon::Infinity),
                 big(on_line("d_onl_l_f", &[0], 0), ActIcon::OnLine),
-                big(m("dd_meet_l_x", &[0]), ActIcon::Intersection),
             ],
         },
         Group {
@@ -291,10 +293,7 @@ pub static LINE: Layout = Layout {
         Group {
             title: Text::ActGroupComposite,
             cells: &[
-                Cell::Stack2([
-                    small(m("x_pair_l_l", &[0]), ActIcon::CrossLinePair),
-                    small(m("x_l2_l_l", &[0]), ActIcon::CrossLinePair),
-                ]),
+                big(m("x_pair_l_l", &[0]), ActIcon::CrossLinePair),
                 big(m("tl_l_l_l", &[0]), ActIcon::TriLine),
             ],
         },
@@ -307,12 +306,9 @@ pub static LINE: Layout = Layout {
                 ]),
                 Cell::Stack2([
                     small(m("c_invert_l_c", &[0]), ActIcon::Invert),
-                    small(m("dd_ins_l_c", &[0]), ActIcon::Intersection),
-                ]),
-                Cell::Stack2([
-                    small(m("d_d_ins_l_c", &[0]), ActIcon::Intersection),
                     small(m("c_conic5l_l_l_l_l_l", &[0]), ActIcon::ConicFiveTangents),
                 ]),
+                big(m("d_d_ins_l_c", &[0]), ActIcon::Intersection),
                 big(m("d_polar_l_c", &[0]), ActIcon::Polar),
             ],
         },
