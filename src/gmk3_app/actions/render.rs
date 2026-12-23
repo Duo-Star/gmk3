@@ -19,12 +19,15 @@ const STACK_W: f32 = BIG * 1.5;
 const SMALL_H: f32 = 29.0;
 /// 按钮间距。
 const GAP: f32 = 4.0;
-/// 桌面操作栏左侧分类列：区域宽、标签宽高与间距。
-/// 三个分类（3×24 + 2×2 = 76）恰好放进 ribbon 现有高度，不增加竖向占用。
-const CAT_W: f32 = 60.0;
-const CAT_TAB_W: f32 = 56.0;
-const CAT_TAB_H: f32 = 24.0;
-const CAT_GAP: f32 = 2.0;
+/// 桌面操作栏内容区固定高度（顶部 4px 边距 + ribbon 自然高度 80）。
+pub const RIBBON_H: f32 = 84.0;
+/// ribbon 顶部留白。
+const RIBBON_TOP_PAD: f32 = 4.0;
+/// 分类列单个标签高度按固定 3 个分类计算，不随实际分类数量拉伸
+/// （画布上下文只有 2 个分类时仍保持相同单项高度）。
+const CAT_SLOT_COUNT: f32 = 3.0;
+/// 桌面操作栏左侧分类列固定宽度；分类标签铺满整列（无圆角、无间隙）。
+pub const CAT_W: f32 = 60.0;
 /// 手机按钮尺寸。
 const MOBILE_W: f32 = 84.0;
 const MOBILE_H: f32 = 64.0;
@@ -35,19 +38,20 @@ const DISABLED_TEXT_ALPHA: f32 = 0.55;
 
 /// 桌面操作栏最左侧的分类选择列。
 ///
-/// 纵向排列、不带指示条，风格与画布上方的视图标签一致（选中半透明主题色底、
-/// 未选中淡化文字、悬停浅底）；busy 时禁用切换。返回本帧新选中的分类。
+/// 标签上下左右紧贴整个分类区域：等分固定高度、占满宽度、直角无间隙、不带指示条；
+/// 选中用半透明主题色底，未选中淡化文字，悬停浅底。busy 时禁用切换。
 pub fn category_tabs(
     ui: &mut egui::Ui,
     tabs: &'static [ActionTab],
     active: ActionTab,
     lang: Lang,
     busy: bool,
+    height: f32,
 ) -> Option<ActionTab> {
     if tabs.is_empty() {
         return None;
     }
-    let height = tabs.len() as f32 * CAT_TAB_H + (tabs.len().saturating_sub(1)) as f32 * CAT_GAP;
+    let tab_h = height / CAT_SLOT_COUNT;
     let mut picked = None;
     let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
     let accent = pal.primary;
@@ -58,11 +62,11 @@ pub fn category_tabs(
         vec2(CAT_W, height),
         egui::Layout::top_down(egui::Align::Center),
         |ui| {
-            ui.spacing_mut().item_spacing.y = CAT_GAP;
+            ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
             for tab in tabs {
                 let selected = *tab == active;
                 let sense = if busy { Sense::hover() } else { Sense::click() };
-                let (rect, resp) = ui.allocate_exact_size(vec2(CAT_TAB_W, CAT_TAB_H), sense);
+                let (rect, resp) = ui.allocate_exact_size(vec2(CAT_W, tab_h), sense);
                 let resp = if busy {
                     resp
                 } else {
@@ -73,13 +77,13 @@ pub fn category_tabs(
                     if selected {
                         painter.rect_filled(
                             rect,
-                            egui::CornerRadius::same(7),
+                            egui::CornerRadius::ZERO,
                             crate::gmk3_app::components::colors::with_alpha(accent, 0.18),
                         );
                     } else if !busy && resp.hovered() {
                         painter.rect_filled(
                             rect,
-                            egui::CornerRadius::same(7),
+                            egui::CornerRadius::ZERO,
                             ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
                         );
                     }
@@ -104,12 +108,8 @@ pub fn category_tabs(
     picked
 }
 
-/// 分类选择列与操作按钮区之间的竖分割线（固定高度，不撑满面板）。
-pub fn category_divider(ui: &mut egui::Ui, tabs: usize) {
-    if tabs == 0 {
-        return;
-    }
-    let height = tabs as f32 * CAT_TAB_H + (tabs.saturating_sub(1)) as f32 * CAT_GAP;
+/// 分类选择列与操作按钮区之间的竖分割线：贯穿操作栏内容全高（上下触边）。
+pub fn category_divider(ui: &mut egui::Ui, height: f32) {
     let (rect, _) = ui.allocate_exact_size(vec2(1.0, height), Sense::hover());
     if ui.is_rect_visible(rect) {
         ui.painter().vline(
@@ -135,6 +135,7 @@ pub fn ribbon(
     let armed = mgr.armed_action();
     let mut clicked = None;
 
+    ui.add_space(RIBBON_TOP_PAD);
     // 只启用横向滚动：滚轮直接横向移动（需求 7）。
     ui.style_mut().always_scroll_the_only_direction = true;
     egui::ScrollArea::horizontal()
@@ -383,11 +384,11 @@ fn button(
     let (icon_rect, label_rect, font, wrap) = if icon_top {
         (
             Rect::from_center_size(
-                pos2(rect.center().x, rect.top() + 6.0 + icon_side * 0.5),
+                pos2(rect.center().x, rect.top() + 8.0 + icon_side * 0.5),
                 vec2(icon_side, icon_side),
             ),
             Rect::from_min_max(
-                pos2(rect.left() + 2.0, rect.top() + 6.0 + icon_side),
+                pos2(rect.left() + 2.0, rect.top() + 8.0 + icon_side),
                 pos2(rect.right() - 2.0, rect.bottom() - LABEL_BOTTOM_PAD),
             ),
             FontId::proportional(10.0),
@@ -467,12 +468,18 @@ mod tests {
             let out = ctx.run_ui(Default::default(), |ui| {
                 let canvas_tab = layout::tabs_for(None)[0];
                 let panel = egui::Panel::top("act_test").show(ui, |ui| {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_top(|ui| {
                         let tabs = layout::tabs_for(None);
-                        let _ = category_tabs(ui, tabs, canvas_tab, lang, false);
-                        category_divider(ui, tabs.len());
+                        let _ = category_tabs(ui, tabs, canvas_tab, lang, false, RIBBON_H);
+                        category_divider(ui, RIBBON_H);
                         ui.add_space(8.0);
-                        let _ = ribbon(ui, &mgr, &m, lang, canvas_tab);
+                        ui.allocate_ui_with_layout(
+                            vec2(ui.available_width(), RIBBON_H),
+                            egui::Layout::top_down(egui::Align::LEFT),
+                            |ui| {
+                                let _ = ribbon(ui, &mgr, &m, lang, canvas_tab);
+                            },
+                        );
                     });
                 });
                 assert!(

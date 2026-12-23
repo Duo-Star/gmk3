@@ -392,7 +392,16 @@ impl eframe::App for Gmk3App {
                     .frame(top_frame)
                     .show(ui, |ui| self.draw_top_bar(ui));
                 if !self.page_mode() {
-                    egui::Panel::top("act_bar").show(ui, |ui| self.draw_act_bar(ui));
+                    let act_frame = egui::Frame::side_top_panel(ui.style())
+                        .inner_margin(egui::Margin {
+                            left: 0,
+                            right: 8,
+                            top: 0,
+                            bottom: 0,
+                        });
+                    egui::Panel::top("act_bar")
+                        .frame(act_frame)
+                        .show(ui, |ui| self.draw_act_bar(ui));
                 }
 
                 // 底部图表栏贯穿全宽（先于左右栏创建，视觉与交互连续）。
