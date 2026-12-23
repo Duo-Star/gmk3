@@ -281,7 +281,7 @@ view mode=compact ...
 
 | token | 含义 |
 |---|---|
-| `atom` `red` `sun` `amber` `ube` `cyan` `forest` `navy` `sky` `witch` `cherry` | 色板 |
+| `atom` `wind` `breeze` `red` `sun` `amber` `ube` `cyan` `forest` `navy` `sky` `witch` `cherry` `wood` | 色板（`wind` / `breeze` 依次弱于 `atom`，常用于辅助线） |
 | `solid` `dashed` `dotted` `hollow` | 线型 |
 | `1.25` 等正实数 | 粗细乘子 |
 | `visual` / `hidden` | 可见 / 隐藏 |

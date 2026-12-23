@@ -111,6 +111,142 @@ pub fn icon_plan(object: &GeoObject) -> IconPlan {
     }
 }
 
+/// 某一类几何对象的「典型固定样貌」示意图（与具体对象无关）。
+///
+/// 专用于待定条里的未定对象占位：每种类型都用一个稳定、可辨识的固定图元，
+/// 例如圆锥曲线固定为倾斜椭圆。坐标全部在 `[-1,1]²` 内且有限。
+pub fn kind_icon_plan(kind: GeoKind) -> IconPlan {
+    let prims = match kind {
+        GeoKind::Dot => vec![Prim::Dot {
+            c: [0.0, 0.0],
+            r: 0.30,
+        }],
+        GeoKind::Line => vec![Prim::Seg {
+            a: [-0.86, 0.52],
+            b: [0.86, -0.52],
+        }],
+        GeoKind::Conic => {
+            // 固定倾斜椭圆：长轴约 -24°，不随任何真实曲线变化。
+            let angle = -24.0_f32.to_radians();
+            let (sn, cs) = angle.sin_cos();
+            let u = [cs, sn];
+            let v = [-sn, cs];
+            let a = 0.60_f32;
+            let b = 0.36_f32;
+            sampled_plan(
+                |t| {
+                    let (ct, st) = (t.cos(), t.sin());
+                    [u[0] * a * ct + v[0] * b * st, u[1] * a * ct + v[1] * b * st]
+                },
+                0.0,
+                std::f32::consts::TAU,
+            )
+        }
+        GeoKind::Ddot => vec![
+            Prim::Dot {
+                c: [-0.34, 0.20],
+                r: 0.20,
+            },
+            Prim::Dot {
+                c: [0.34, -0.20],
+                r: 0.20,
+            },
+        ],
+        GeoKind::Qdot => vec![
+            Prim::Dot {
+                c: [0.0, -0.56],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [0.56, 0.0],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [0.0, 0.56],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [-0.56, 0.0],
+                r: 0.16,
+            },
+        ],
+        GeoKind::XLine => vec![
+            Prim::Seg {
+                a: [-0.84, 0.58],
+                b: [0.84, -0.58],
+            },
+            Prim::Seg {
+                a: [-0.84, -0.58],
+                b: [0.84, 0.58],
+            },
+        ],
+        GeoKind::DXLine => {
+            // 左右两组交叉线，中心带小空心点。
+            let anchors = [[-0.44_f32, 0.16_f32], [0.44, -0.16]];
+            let d1 = [0.80_f32, -0.60];
+            let d2 = [0.80_f32, 0.60];
+            let arm = 0.30_f32;
+            let mut out = Vec::with_capacity(6);
+            for anchor in anchors {
+                for d in [d1, d2] {
+                    out.push(Prim::Seg {
+                        a: [anchor[0] - d[0] * arm, anchor[1] - d[1] * arm],
+                        b: [anchor[0] + d[0] * arm, anchor[1] + d[1] * arm],
+                    });
+                }
+                out.push(Prim::Circle { c: anchor, r: 0.07 });
+            }
+            out
+        }
+        GeoKind::Tdot => vec![
+            Prim::Dot {
+                c: [0.0, -0.62],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [-0.62, 0.50],
+                r: 0.16,
+            },
+            Prim::Dot {
+                c: [0.62, 0.50],
+                r: 0.16,
+            },
+        ],
+        GeoKind::TLine => vec![
+            Prim::Seg {
+                a: [0.0, -0.62],
+                b: [-0.62, 0.50],
+            },
+            Prim::Seg {
+                a: [-0.62, 0.50],
+                b: [0.62, 0.50],
+            },
+            Prim::Seg {
+                a: [0.62, 0.50],
+                b: [0.0, -0.62],
+            },
+        ],
+        GeoKind::Tcir => vec![
+            Prim::Circle {
+                c: [0.0, -0.38],
+                r: 0.30,
+            },
+            Prim::Circle {
+                c: [-0.42, 0.36],
+                r: 0.30,
+            },
+            Prim::Circle {
+                c: [0.42, 0.36],
+                r: 0.30,
+            },
+        ],
+    };
+    IconPlan {
+        prims,
+        faded: false,
+    }
+}
+
 /// 点的仿射坐标（有限实数）；无穷远点 / 复点 / 非有限分量返回 `None`。
 fn affine(d: &Dot) -> Option<[f64; 2]> {
     let (x, y) = d.to_affine_f64()?;
@@ -934,6 +1070,84 @@ pub fn literal_telescope(ui: &mut Ui, text: &str, dark: bool, lang: Lang) -> egu
     response
 }
 
+/// 未定对象占位的宽度（与 [`kind_placeholder`] 一致）。
+pub fn kind_placeholder_width(ui: &Ui, kind: GeoKind, lang: Lang) -> f32 {
+    let icon_side = TELESCOPE_HEIGHT - 2.0 * TELESCOPE_MARGIN;
+    TELESCOPE_MARGIN
+        + icon_side
+        + ICON_GAP
+        + text_width(ui, i18n::kind_short(lang, kind), NAME_FONT_SIZE)
+        + TELESCOPE_MARGIN
+}
+
+/// 未定对象占位 chip：telescope 布局，固定 `Atom` 配色、空心反色图标。
+///
+/// - 图标采用该类型的固定典型样貌（[`kind_icon_plan`]），空心描边 + 本体色图元，
+///   与对象列表里隐藏（`# hidden`）对象同一视觉通道；
+/// - 名字位置显示类型短名（如「曲线」），右上角类型简写不画；
+/// - 不可点击；当前等待槽仅额外套一圈淡化的 `Atom` 色外环。
+pub fn kind_placeholder(
+    ui: &mut Ui,
+    kind: GeoKind,
+    dark: bool,
+    lang: Lang,
+    current: bool,
+) -> egui::Response {
+    let width = kind_placeholder_width(ui, kind, lang);
+    let (rect, response) = ui.allocate_exact_size(vec2(width, TELESCOPE_HEIGHT), Sense::hover());
+    if !ui.is_rect_visible(rect) {
+        return response;
+    }
+
+    let base = rgba32(Palette::Atom.resolve(dark));
+    let chip = rgba32(Palette::Atom.chip(dark));
+    let on_chip = rgba32(Palette::Atom.on_chip(dark));
+    let p = ui.painter();
+
+    p.rect_filled(rect, CornerRadius::same(CHIP_CORNER), chip);
+    if current {
+        p.rect_stroke(
+            rect,
+            CornerRadius::same(CHIP_CORNER),
+            Stroke::new(
+                1.5,
+                crate::gmk3_app::components::colors::with_alpha(base, 0.55),
+            ),
+            StrokeKind::Inside,
+        );
+    }
+
+    let icon_rect = Rect::from_min_size(
+        pos2(
+            rect.left() + TELESCOPE_MARGIN,
+            rect.top() + TELESCOPE_MARGIN,
+        ),
+        vec2(
+            TELESCOPE_HEIGHT - 2.0 * TELESCOPE_MARGIN,
+            TELESCOPE_HEIGHT - 2.0 * TELESCOPE_MARGIN,
+        ),
+    );
+    // 空心反色：不填底，只画本体色方框 + 本体色固定图元。
+    p.rect_stroke(
+        icon_rect,
+        CornerRadius::same(ICON_CORNER),
+        Stroke::new(HIDDEN_ICON_STROKE, base),
+        StrokeKind::Inside,
+    );
+    paint_plan(p, icon_rect, &kind_icon_plan(kind), base);
+
+    // 名称位置改为显示类型短名，文字弱化；右上角不再另画类型简写。
+    p.text(
+        pos2(icon_rect.right() + ICON_GAP, rect.center().y),
+        Align2::LEFT_CENTER,
+        i18n::kind_short(lang, kind),
+        FontId::proportional(NAME_FONT_SIZE),
+        on_chip.gamma_multiply(0.65),
+    );
+
+    response
+}
+
 /// 绘制一条 telescope，返回点击响应。
 pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
     let width = telescope_width(ui, spec);
@@ -1436,6 +1650,80 @@ mod tests {
             let plan = icon_plan(obj);
             assert!(all_finite(&plan), "{} 图元坐标有限", stmt.name);
         }
+    }
+
+    #[test]
+    fn kind_icon_plans_are_fixed_finite_and_distinct() {
+        let kinds = [
+            GeoKind::Dot,
+            GeoKind::Line,
+            GeoKind::Conic,
+            GeoKind::Ddot,
+            GeoKind::Qdot,
+            GeoKind::XLine,
+            GeoKind::DXLine,
+            GeoKind::Tdot,
+            GeoKind::TLine,
+            GeoKind::Tcir,
+        ];
+        for (i, kind) in kinds.iter().enumerate() {
+            let plan = kind_icon_plan(*kind);
+            assert!(all_finite(&plan), "{kind:?} 固定图元坐标有限");
+            assert!(!plan.prims.is_empty(), "{kind:?} 固定图元非空");
+            assert!(!plan.faded, "{kind:?} 固定图元不淡化");
+            for other in kinds.iter().skip(i + 1) {
+                assert_ne!(
+                    kind_icon_plan(*kind),
+                    kind_icon_plan(*other),
+                    "{kind:?} 与 {other:?} 的典型图标应互不相同"
+                );
+            }
+        }
+        // 圆锥曲线的典型图标是倾斜椭圆（交叉项不为零），而不是轴对齐椭圆。
+        let conic = kind_icon_plan(GeoKind::Conic);
+        let pts = conic_sample_points(&conic);
+        let cross: f32 = pts.iter().map(|p| p[0] * p[1]).sum();
+        assert!(cross.abs() > 0.5, "圆锥曲线图标应为倾斜椭圆");
+    }
+
+    #[test]
+    fn kind_placeholder_is_hollow_and_spells_type() {
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let resp = kind_placeholder(ui, GeoKind::Conic, false, Lang::Zh, false);
+                assert!(resp.rect.is_finite());
+            });
+        });
+        let icon_side = TELESCOPE_HEIGHT - 2.0 * TELESCOPE_MARGIN;
+        let mut icon_filled = 0;
+        let mut icon_stroked = 0;
+        let mut texts = Vec::new();
+        for clipped in &out.shapes {
+            match &clipped.shape {
+                egui::epaint::Shape::Rect(r)
+                    if (r.rect.width() - icon_side).abs() <= 0.01
+                        && (r.rect.height() - icon_side).abs() <= 0.01 =>
+                {
+                    if r.fill.a() > 0 {
+                        icon_filled += 1;
+                    }
+                    if r.stroke.width > 0.0 {
+                        icon_stroked += 1;
+                    }
+                }
+                egui::epaint::Shape::Text(t) => texts.push(t.galley.text().to_owned()),
+                _ => {}
+            }
+        }
+        assert_eq!(icon_filled, 0, "占位图标框应空心不填底");
+        assert_eq!(icon_stroked, 1, "占位图标框应有空心描边");
+        assert!(texts.iter().any(|t| t == "曲线"), "名称位置应显示类型短名");
+        assert!(
+            !texts.iter().any(|t| t == "圆锥曲线" || t == "Conic"),
+            "不应再显示右上角类型简写"
+        );
+        out.drop_without_applying_deltas();
     }
 
     /// 可见 / 隐藏只改图标方框这一层：可见实心底、隐藏空心描边，

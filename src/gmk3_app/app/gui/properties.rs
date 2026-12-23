@@ -108,8 +108,10 @@ impl Gmk3App {
         {
             use crate::gmk3_app::components::color_palette::ColorPalette;
             use crate::gmk3_app::components::colors::{palette_color, palette_content};
-            const PALETTE_ALL: [Palette; 11] = [
+            const PALETTE_ALL: [Palette; 14] = [
                 Palette::Atom,
+                Palette::Wind,
+                Palette::Breeze,
                 Palette::Red,
                 Palette::Amber,
                 Palette::Sun,
@@ -120,6 +122,7 @@ impl Gmk3App {
                 Palette::Sky,
                 Palette::Navy,
                 Palette::Witch,
+                Palette::Wood,
             ];
             ui.label(Text::Color.text(self.runtime.lang));
             let names: Vec<&str> = PALETTE_ALL.iter().map(|p| p.token()).collect();

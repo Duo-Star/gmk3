@@ -175,7 +175,7 @@ fn slot_ui(
                 }
             }
             _ => {
-                empty_slot(ui, select_hint(lang, kind), slot.current, dark);
+                telescope::kind_placeholder(ui, kind, dark, lang, slot.current);
             }
         },
         SlotInput::Number => {
@@ -428,5 +428,32 @@ mod tests {
         mgr.set_name(0, String::new());
         let info = mgr.pending_info(&m).unwrap();
         assert_eq!(info.outputs[0].error, Some(NameError::Illegal));
+    }
+
+    #[test]
+    fn pending_bar_empty_object_slot_shows_type_label() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("c_circle_3d_d_d_d"));
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let cancel = bar(ui, &mut mgr, &mut m, Lang::Zh);
+                assert!(!cancel);
+            });
+        });
+        let texts: Vec<String> = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            texts.iter().any(|t| t == "点"),
+            "未定对象槽应显示类型短名「点」，实际文本：{texts:?}"
+        );
+        out.drop_without_applying_deltas();
     }
 }

@@ -12,10 +12,15 @@ pub const DOT_BASE_RADIUS_PX: f32 = 3.8;
 pub const LINE_BASE_WIDTH_PX: f32 = 1.7;
 
 /// 色板。全部**动态读主题**：色板随日间/夜间模式自动微调；
-/// `Atom` 完全自适应（暗底白 / 亮底黑）。不允许用户自定义 RGB。
+/// `Atom` 完全自适应（暗底白 / 亮底黑），`Wind` / `Breeze` 是依次更弱的
+/// 自适应中性灰（常用于辅助线）。不允许用户自定义 RGB。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum Palette {
     Atom,
+    /// 比 `Atom` 更弱的无彩色，常用于辅助线。
+    Wind,
+    /// 比 `Wind` 更弱的无彩色。
+    Breeze,
     Red,
     Sun,
     Amber,
@@ -27,6 +32,8 @@ pub enum Palette {
     Witch,
     /// 全局主题色（与 UI 强调色同源）。
     Cherry,
+    /// 棕色（木色）。
+    Wood,
 }
 
 impl Default for Palette {
@@ -40,9 +47,12 @@ impl Palette {
     pub fn from_token(tok: &str) -> Option<Self> {
         match tok {
             "atom" => Some(Palette::Atom),
+            "wind" => Some(Palette::Wind),
+            "breeze" => Some(Palette::Breeze),
             "red" => Some(Palette::Red),
             "sun" => Some(Palette::Sun),
             "amber" => Some(Palette::Amber),
+            "wood" => Some(Palette::Wood),
             "ube" => Some(Palette::Ube),
             "cyan" => Some(Palette::Cyan),
             "forest" => Some(Palette::Forest),
@@ -58,9 +68,12 @@ impl Palette {
     pub fn token(self) -> &'static str {
         match self {
             Palette::Atom => "atom",
+            Palette::Wind => "wind",
+            Palette::Breeze => "breeze",
             Palette::Red => "red",
             Palette::Sun => "sun",
             Palette::Amber => "amber",
+            Palette::Wood => "wood",
             Palette::Ube => "ube",
             Palette::Cyan => "cyan",
             Palette::Forest => "forest",
@@ -78,12 +91,18 @@ impl Palette {
         let rgb: [f32; 3] = match (self, dark) {
             (Palette::Atom, true) => [0.95, 0.95, 0.95],
             (Palette::Atom, false) => [0.3, 0.3, 0.32],
+            (Palette::Wind, true) => [0.67, 0.68, 0.70],
+            (Palette::Wind, false) => [0.50, 0.50, 0.52],
+            (Palette::Breeze, true) => [0.44, 0.45, 0.48],
+            (Palette::Breeze, false) => [0.68, 0.68, 0.70],
             (Palette::Red, true) => [0.95, 0.42, 0.44],
             (Palette::Red, false) => [0.78, 0.15, 0.18],
             (Palette::Sun, true) => [0.96, 0.86, 0.30],
             (Palette::Sun, false) => [0.86, 0.64, 0.13],
             (Palette::Amber, true) => [0.98, 0.65, 0.32],
             (Palette::Amber, false) => [0.80, 0.42, 0.08],
+            (Palette::Wood, true) => [0.74, 0.54, 0.34],
+            (Palette::Wood, false) => [0.48, 0.31, 0.16],
             (Palette::Ube, true) => [0.66, 0.57, 0.92],
             (Palette::Ube, false) => [0.45, 0.35, 0.75],
             (Palette::Cyan, true) => [0.35, 0.87, 0.90],
@@ -105,12 +124,20 @@ impl Palette {
     /// 内容色：以 [`Palette::resolve`] 的颜色作背景时，其上文字的对比颜色。
     ///
     /// - `Atom` 取**反色**（暗底白 ↔ 亮底黑）；
+    /// - `Wind` / `Breeze` 是中间灰，按主题取高对比极值（暗底取暗字、亮底取亮字）；
     /// - 其余颜色取自身色相的**白淡色**（近白但带本色调），
     ///   使内容与背景共同形成氛围（类似 Material 的 on-color）。
     pub fn content(self, dark: bool) -> [f32; 4] {
         let c = self.resolve(dark);
         let rgb: [f32; 3] = match self {
             Palette::Atom => [1.0 - c[0], 1.0 - c[1], 1.0 - c[2]],
+            Palette::Wind | Palette::Breeze => {
+                if dark {
+                    [0.12, 0.12, 0.14]
+                } else {
+                    [0.97, 0.97, 0.98]
+                }
+            }
             _ => {
                 // 白为主 + 少量本色（营造色相氛围）
                 let t = 0.22;
@@ -384,9 +411,12 @@ mod tests {
     fn palette_tokens_round_trip() {
         for (p, tok) in [
             (Palette::Atom, "atom"),
+            (Palette::Wind, "wind"),
+            (Palette::Breeze, "breeze"),
             (Palette::Red, "red"),
             (Palette::Sun, "sun"),
             (Palette::Amber, "amber"),
+            (Palette::Wood, "wood"),
             (Palette::Ube, "ube"),
             (Palette::Cyan, "cyan"),
             (Palette::Forest, "forest"),
@@ -432,11 +462,25 @@ mod tests {
         let light_ct = Palette::Atom.content(false);
         assert!((light_ct[0] + light_bg[0] - 1.0).abs() < 1e-6, "atom 反色");
 
+        // Wind / Breeze：中间灰，按主题取高对比极值。
+        for p in [Palette::Wind, Palette::Breeze] {
+            for dark in [true, false] {
+                let base = p.resolve(dark);
+                let ct = p.content(dark);
+                assert_eq!(ct[3], 1.0, "内容色不透明");
+                assert!(
+                    contrast(base, ct) >= 2.0,
+                    "{p:?} dark={dark} 内容色对比度不足：{ct:?} on {base:?}"
+                );
+            }
+        }
+
         // 其余颜色：白淡色（近白、带本色调、不透明）
         for p in [
             Palette::Red,
             Palette::Sun,
             Palette::Amber,
+            Palette::Wood,
             Palette::Ube,
             Palette::Cyan,
             Palette::Forest,
@@ -457,6 +501,26 @@ mod tests {
         assert!(red_ct[0] >= red_ct[1] && red_ct[0] >= red_ct[2]);
         let cyan_ct = Palette::Cyan.content(true);
         assert!(cyan_ct[1] >= cyan_ct[0] && cyan_ct[2] >= cyan_ct[0]);
+    }
+
+    #[test]
+    fn wind_and_breeze_are_weaker_than_atom() {
+        for dark in [true, false] {
+            let atom = rel_lum(Palette::Atom.resolve(dark));
+            let wind = rel_lum(Palette::Wind.resolve(dark));
+            let breeze = rel_lum(Palette::Breeze.resolve(dark));
+            if dark {
+                assert!(
+                    atom > wind && wind > breeze,
+                    "暗色主题亮度层级应为 atom > wind > breeze：{atom} {wind} {breeze}"
+                );
+            } else {
+                assert!(
+                    atom < wind && wind < breeze,
+                    "亮色主题亮度层级应为 atom < wind < breeze：{atom} {wind} {breeze}"
+                );
+            }
+        }
     }
 
     /// WCAG 相对亮度（sRGB → 线性）。
@@ -482,9 +546,12 @@ mod tests {
     fn chip_is_neutral_tint() {
         let all = [
             Palette::Atom,
+            Palette::Wind,
+            Palette::Breeze,
             Palette::Red,
             Palette::Sun,
             Palette::Amber,
+            Palette::Wood,
             Palette::Ube,
             Palette::Cyan,
             Palette::Forest,
@@ -537,9 +604,12 @@ mod tests {
     fn on_chip_contrasts_chip() {
         let all = [
             Palette::Atom,
+            Palette::Wind,
+            Palette::Breeze,
             Palette::Red,
             Palette::Sun,
             Palette::Amber,
+            Palette::Wood,
             Palette::Ube,
             Palette::Cyan,
             Palette::Forest,
@@ -584,9 +654,12 @@ mod tests {
         // 每个色板都能给出有限光晕色
         for p in [
             Palette::Atom,
+            Palette::Wind,
+            Palette::Breeze,
             Palette::Red,
             Palette::Sun,
             Palette::Amber,
+            Palette::Wood,
             Palette::Ube,
             Palette::Cyan,
             Palette::Forest,

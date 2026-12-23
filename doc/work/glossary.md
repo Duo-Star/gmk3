@@ -88,7 +88,7 @@
 
 ## 5. 属性 token
 
-- 颜色：`atom red sun amber ube cyan forest navy sky witch cherry`
+- 颜色：`atom wind breeze red sun amber ube cyan forest navy sky witch cherry wood`（`wind` / `breeze` 依次弱于 `atom`，常用于辅助线）
 - 线型：`solid dashed dotted hollow`
 - 粗细：正实数（如 `1.25`）
 - 可见：`visual` / `hidden`

@@ -52,7 +52,7 @@ CONSTANTS = {"XA": "KL", "YA": "KL", "INF": "KL", "I": "KD", "J": "KD"}
 NUM_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
 IDENT_RE = re.compile(r"^[^\W\d]\w*$", re.UNICODE)
 ATTR_TOKENS = {
-    "atom", "red", "sun", "amber", "ube", "cyan", "forest", "navy", "sky", "witch", "cherry",
+    "atom", "wind", "breeze", "red", "sun", "amber", "ube", "cyan", "forest", "navy", "sky", "witch", "cherry", "wood",
     "solid", "dashed", "dotted", "hollow", "visual", "hidden",
     "label_visible", "label_hidden", "draggable", "fixed",
 }
