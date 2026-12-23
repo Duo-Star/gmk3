@@ -425,17 +425,84 @@ impl Gmk3App {
                     .enabled(!busy)
                     .show(ui);
                 if !busy {
-                    egui::Popup::menu(&resp).show(|ui| {
-                        for tab in tabs {
-                            if ui
-                                .selectable_label(*tab == active, tab.label(lang))
-                                .clicked()
-                            {
-                                picked = Some(*tab);
-                                ui.close();
+                    use crate::gmk3_app::components::colors::{
+                        STATE_HOVER_OPACITY, palette, with_alpha,
+                    };
+                    const MENU_W: f32 = 148.0;
+                    const ITEM_H: f32 = 36.0;
+                    let dark = ui.visuals().dark_mode;
+                    let pal = palette(dark);
+                    let frame = egui::Frame::new()
+                        .fill(pal.surface_container_low)
+                        .inner_margin(egui::Margin::symmetric(6, 6))
+                        .corner_radius(egui::CornerRadius::same(10))
+                        .stroke(egui::Stroke::new(
+                            1.0,
+                            with_alpha(pal.outline_variant, 0.7),
+                        ))
+                        .shadow(egui::epaint::Shadow {
+                            offset: [0, 4],
+                            blur: 12,
+                            spread: 0,
+                            color: egui::Color32::from_rgba_unmultiplied(
+                                0,
+                                0,
+                                0,
+                                if dark { 80 } else { 28 },
+                            ),
+                        });
+                    egui::Popup::menu(&resp)
+                        .frame(frame)
+                        .show(|ui| {
+                            ui.set_min_width(MENU_W);
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            for tab in tabs {
+                                let selected = *tab == active;
+                                let (rect, item) = ui.allocate_exact_size(
+                                    egui::vec2(MENU_W, ITEM_H),
+                                    egui::Sense::click(),
+                                );
+                                let item = item.on_hover_cursor(egui::CursorIcon::PointingHand);
+                                if selected {
+                                    ui.painter().rect_filled(
+                                        rect,
+                                        egui::CornerRadius::same(8),
+                                        pal.primary_container,
+                                    );
+                                } else if item.hovered() {
+                                    ui.painter().rect_filled(
+                                        rect,
+                                        egui::CornerRadius::same(8),
+                                        with_alpha(pal.primary, STATE_HOVER_OPACITY),
+                                    );
+                                }
+                                let color = if selected {
+                                    pal.on_primary_container
+                                } else {
+                                    pal.on_surface
+                                };
+                                ui.painter().text(
+                                    egui::pos2(rect.left() + 12.0, rect.center().y),
+                                    egui::Align2::LEFT_CENTER,
+                                    tab.label(lang),
+                                    egui::FontId::proportional(13.5),
+                                    color,
+                                );
+                                if selected {
+                                    ui.painter().text(
+                                        egui::pos2(rect.right() - 12.0, rect.center().y),
+                                        egui::Align2::RIGHT_CENTER,
+                                        "✓",
+                                        egui::FontId::proportional(13.5),
+                                        color,
+                                    );
+                                }
+                                if item.clicked() {
+                                    picked = Some(*tab);
+                                    ui.close();
+                                }
                             }
-                        }
-                    });
+                        });
                 }
             });
         });

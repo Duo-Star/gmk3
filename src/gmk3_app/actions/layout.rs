@@ -1260,8 +1260,8 @@ pub fn predicate_actions(kind: Option<GeoKind>) -> &'static [Action] {
 
 const TABS_CANVAS: &[ActionTab] = &[ActionTab::Construct, ActionTab::Composites];
 const TABS_OBJECT_FULL: &[ActionTab] = &[
-    ActionTab::Properties,
     ActionTab::Relations,
+    ActionTab::Properties,
     ActionTab::Predicates,
 ];
 const TABS_OBJECT_SELF: &[ActionTab] = &[ActionTab::Properties, ActionTab::Predicates];
@@ -1563,6 +1563,9 @@ mod tests {
             );
         }
         assert!(tabs_for(Some(GeoKind::Bool)).is_empty());
+        assert_eq!(tabs_for(None)[0], ActionTab::Construct);
+        assert_eq!(tabs_for(Some(GeoKind::Dot))[0], ActionTab::Relations);
+        assert_eq!(tabs_for(Some(GeoKind::Conic))[0], ActionTab::Relations);
     }
 
     #[test]
