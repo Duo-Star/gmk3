@@ -1,0 +1,25 @@
+{
+  "name": "b_on_d_c",
+  "title": "点在曲线上判定",
+  "summary": "判定点是否满足圆锥曲线方程 \\(p^{\\mathsf T}Qp=0\\)。",
+  "math": "使用相对容差判定二次型取值，适用于实/虚、退化曲线与齐次点。",
+  "notes": [
+    "conic-sections",
+    "d_param_c_f"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "R : b_on_d_c B circ # sun"
+  ],
+  "variants": []
+}

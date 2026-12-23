@@ -31,6 +31,7 @@ CATALOG_PATH = ROOT / "data" / "methods.catalog.json"
 GENERATED_RS = ROOT / "src" / "bin" / "gmk3" / "generated_method_catalog.rs"
 
 CATEGORY_BY_CODE = {
+    "b": "谓词方法",
     "d": "构造方法 · 点",
     "l": "构造方法 · 直线",
     "c": "构造方法 · 圆锥曲线",
@@ -44,6 +45,7 @@ CATEGORY_BY_CODE = {
 }
 
 OUT_KIND_ZH = {
+    "b": "布尔",
     "d": "点",
     "l": "直线",
     "c": "圆锥曲线",
@@ -63,6 +65,7 @@ GROUP_ORDER = {
     "构造方法 · 骈点与叉线": 2300,
     "构造方法 · 合点与骈叉线": 2400,
     "构造方法 · 汆点、汆线与汆圆": 2500,
+    "谓词方法": 2600,
 }
 
 CONCEPT_SLUGS = {
@@ -85,6 +88,7 @@ WIKI_BASE = "https://geomky.cloud/wiki/"
 
 PLACEHOLDERS = {
     "lit": "0",
+    "b": "B",
     "d": "P",
     "l": "l",
     "c": "C",
@@ -299,9 +303,12 @@ def build_catalog(export: dict) -> dict:
         category = CATEGORY_BY_CODE[out_code]
         variants = doc.get("variants", [])
         variants = [v for v in variants if v]
-        tags = ["构造方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
-        if out_code in COMPOSITE_CODES:
-            tags.append("复生量")
+        if out_code == "b":
+            tags = ["谓词方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
+        else:
+            tags = ["构造方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
+            if out_code in COMPOSITE_CODES:
+                tags.append("复生量")
         tags = list(dict.fromkeys(t for t in tags if t))
         demo = doc["demo"]
         example_dsl = make_dsl(demo, doc.get("view"))

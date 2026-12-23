@@ -141,6 +141,7 @@ fn kind_name(k: GeoKind) -> &'static str {
         GeoKind::Tdot => "Tdot",
         GeoKind::TLine => "TLine",
         GeoKind::Tcir => "Tcir",
+        GeoKind::Bool => "Bool",
     }
 }
 

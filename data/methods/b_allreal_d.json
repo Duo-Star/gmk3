@@ -1,0 +1,20 @@
+{
+  "name": "b_allreal_d",
+  "title": "严格实判定",
+  "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+  "math": "与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。",
+  "notes": [
+    "判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。"
+  ],
+  "related": [
+    "conic-sections"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "R : b_allreal_d A # sun"
+  ],
+  "variants": []
+}

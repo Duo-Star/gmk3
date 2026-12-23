@@ -155,6 +155,7 @@ texts! {
     KindTDot = ("汆点", "TriDot"),
     KindTLine = ("汆线", "TriLine"),
     KindTCir = ("汆圆", "TriCircle"),
+    KindBool = ("布尔", "Boolean"),
     KindShortDot = ("点", "Dot"),
     KindShortLine = ("线", "Line"),
     KindShortConic = ("曲线", "Conic"),
@@ -165,6 +166,7 @@ texts! {
     KindShortTDot = ("汆点", "TriDot"),
     KindShortTLine = ("汆线", "TriLine"),
     KindShortTCir = ("汆圆", "TriCircle"),
+    KindShortBool = ("布尔", "Bool"),
     ObjectFallback = ("对象", "Object"),
     Real = ("实数", "Real"),
 
@@ -330,6 +332,7 @@ texts! {
     ActSelectTDot = ("选择一个汆点", "Select a TriDot"),
     ActSelectTLine = ("选择一条汆线", "Select a TriLine"),
     ActSelectTCir = ("选择一个汆圆", "Select a TriCircle"),
+    ActSelectBool = ("选择一个布尔", "Select a boolean"),
     ActPickOnLine = ("在直线上取点", "Pick a point on the line"),
     ActPickOnCurve = ("在曲线上取点", "Pick a point on the conic"),
     ActReadyBuild = ("可以构造", "Ready to build"),
@@ -381,6 +384,7 @@ pub const fn kind(lang: Lang, kind: GeoKind) -> &'static str {
         GeoKind::Tdot => Text::KindTDot.text(lang),
         GeoKind::TLine => Text::KindTLine.text(lang),
         GeoKind::Tcir => Text::KindTCir.text(lang),
+        GeoKind::Bool => Text::KindBool.text(lang),
     }
 }
 
@@ -397,6 +401,7 @@ pub const fn kind_short(lang: Lang, kind: GeoKind) -> &'static str {
         GeoKind::Tdot => Text::KindShortTDot.text(lang),
         GeoKind::TLine => Text::KindShortTLine.text(lang),
         GeoKind::Tcir => Text::KindShortTCir.text(lang),
+        GeoKind::Bool => Text::KindShortBool.text(lang),
     }
 }
 

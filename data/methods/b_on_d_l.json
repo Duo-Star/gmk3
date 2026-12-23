@@ -1,0 +1,23 @@
+{
+  "name": "b_on_d_l",
+  "title": "点在线上判定",
+  "summary": "判定点是否落在直线上（关联关系 \\(l\\cdot p=0\\)）。",
+  "math": "使用固定容差 1e-9 判定 \\(|l\\cdot p|\\le \\varepsilon(1+\\|l\\|\\|p\\|)\\)。",
+  "notes": [
+    "line-foundation",
+    "d_onl_l_f"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "R : b_on_d_l A l # sun"
+  ],
+  "variants": []
+}

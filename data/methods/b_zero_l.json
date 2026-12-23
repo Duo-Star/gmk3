@@ -1,0 +1,24 @@
+{
+  "name": "b_zero_l",
+  "title": "零对象判定",
+  "summary": "判定对象是否为零对象（全部分量消失）。",
+  "math": "零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。",
+  "notes": [
+    "判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。"
+  ],
+  "related": [
+    "line-foundation"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "R : b_zero_l l # sun"
+  ],
+  "variants": []
+}

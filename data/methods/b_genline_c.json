@@ -1,0 +1,26 @@
+{
+  "name": "b_genline_c",
+  "title": "广义直线判定",
+  "summary": "判定广义圆中的直线成员（\\(A=C=B=0\\)，即直线与无穷远直线的并）。",
+  "math": "这类对象让圆反演、根轴等构造对直线保持全函数封闭。",
+  "notes": [
+    "circular-points",
+    "c_asconic_l"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "gl : c_asconic_l l",
+    "R : b_genline_c gl # sun"
+  ],
+  "variants": []
+}

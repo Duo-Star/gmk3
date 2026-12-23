@@ -1,0 +1,25 @@
+{
+  "name": "b_eq_tc_tc",
+  "title": "汆圆近似相等判定",
+  "summary": "判定两个汆圆是否射影/无序近似相等。",
+  "math": "使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。",
+  "notes": [
+    "composite-objects"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "TC : tc_c_c_c circ circ circ",
+    "R : b_eq_tc_tc TC TC # sun"
+  ],
+  "variants": []
+}

@@ -21,7 +21,7 @@
 
 - 本地路径：仓库内 `site/`（原 `geomky` 仓库已并入 `gmk3/site`）
 - 线上：<https://geomky.cloud/>（静态站点，由 `.github/workflows/deploy-site.yml` 部署到 Vercel）
-- 定位：面向用户、搜索引擎与 AI 的官方信息源与分发入口。包含 GMK3 介绍、GMK1/GMK2 历史、中文维基（本地 JS 搜索 + KaTeX 与 131 个构造方法条目）、全部 `examples/` 示例库（19 个示例的完整源码、静态语法高亮、按 `https://gmk3.mduo.cloud/?ex=<slug>.gmk3` 嵌入的在线预览）、`sitemap.xml` 与 `llms.txt`。
+- 定位：面向用户、搜索引擎与 AI 的官方信息源与分发入口。包含 GMK3 介绍、GMK1/GMK2 历史、中文维基（本地 JS 搜索 + KaTeX 与 131 个构造方法 + 66 个谓词方法条目）、全部 `examples/` 示例库（19 个示例的完整源码、静态语法高亮、按 `https://gmk3.mduo.cloud/?ex=<slug>.gmk3` 嵌入的在线预览）、`sitemap.xml` 与 `llms.txt`。
 - **同步约定**：GMK3 新增/删除/改名示例，或修改用户可见能力、方法数、对象类型、边界、图片导出状态、启动 URL 约定等事实时，需要同步 `site/` 对应页面、示例库、`site/doc/requirements.md`、`site/doc/content-plan.md`、`site/llms.txt`、`site/sitemap.xml`。网站维护说明见 `site/doc/README.md`。
 
 ## 文档阅读顺序
@@ -62,7 +62,8 @@
 
 - 射影画布：平移/缩放/倾斜、前视/俯视/侧视/镜像侧视、绕鼠标旋转、主网格吸附；
 - DSL ⇄ 图形双向：解析、诊断、序列化、导入/导出、语法高亮编辑器；
-- 145 个注册几何方法（131 个独立语义 + 14 组同义/参数顺序变体）；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线；
+- 211 个注册方法（197 个独立语义：131 构造 + 66 谓词；另有 14 组同义/参数顺序变体）；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线 + 布尔值；
+- 谓词方法 `b_*`：Bool 输出、固定容差 `1e-9`，telescope 图标显示 T/F，属性栏仅保留信息/颜色/注释；
 - 操作栏：按选中类型手排布局，支持多步构造、自动建点、取消回滚；
 - 构造待定条：输出命名、参数槽 telescope、点击退回、数值拖动；
 - 对象列表实数：只读 chip，点击弹框编辑，不改变几何选中；
@@ -110,7 +111,7 @@ python3 tools/gen_method_catalog.py --check # CI 漂移检查
 
 # 官网 / 维基（在 site/ 目录下；或 VS Code "Site: npx serve ." / winc "site"）
 cd site
-python3 scripts/gen_method_wiki.py   # 从共享 catalog 生成 131 个方法条目
+python3 scripts/gen_method_wiki.py   # 从共享 catalog 生成 197 个方法条目
 python3 scripts/validate_wiki_dsl.py # 校验所有嵌入 DSL
 python3 scripts/build_wiki.py        # 生成 wiki/ 静态页面与搜索索引
 python3 scripts/gen_sitemap.py       # 生成 sitemap.xml 并同步 llms.txt 维基索引

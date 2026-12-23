@@ -1,0 +1,24 @@
+{
+  "name": "b_gencircle_c",
+  "title": "广义圆空间判定",
+  "summary": "判定曲线是否可写成 \\(A(x^2+y^2)+\\cdots=0\\) 的广义圆（含广义直线）。",
+  "math": "广义圆满足 \\(A=C,\\ B=0\\)；允许二次项为零以包含直线的广义圆表示。",
+  "notes": [
+    "circular-points"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "R : b_gencircle_c circ # sun"
+  ],
+  "variants": []
+}

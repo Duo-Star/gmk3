@@ -1,0 +1,21 @@
+{
+  "name": "b_finite_dd",
+  "title": "有限性判定",
+  "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+  "math": "含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。",
+  "notes": [
+    "判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。"
+  ],
+  "related": [
+    "conic-sections"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "DD : dd_pair_d_d A B",
+    "R : b_finite_dd DD # sun"
+  ],
+  "variants": []
+}

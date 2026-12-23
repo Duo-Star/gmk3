@@ -1,0 +1,25 @@
+{
+  "name": "b_deg_c",
+  "title": "圆锥曲线退化判定",
+  "summary": "判定圆锥曲线矩阵是否秩小于 3（退化为点、线对或零对象）。",
+  "math": "退化对象不绘制但仍是合法几何对象，可继续参与后续构造。",
+  "notes": [
+    "conic-sections"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "gl : c_asconic_l l",
+    "R : b_deg_c gl # sun"
+  ],
+  "variants": []
+}

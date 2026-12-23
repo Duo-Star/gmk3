@@ -255,5 +255,5 @@
   CLI 手写 JSON writer/参数解析，避免引入运行时 `serde_json`/`clap`；
   `--json` 失败也向 stdout 输出 `gmk3.error.v1`，便于 AI/CI 管道消费。
 - **代价**：生成器/CI 增加 `--check` 漂移校验与 `syn` 仅开发依赖；`data/methods`
-  有 131 个文件需维护；`render` 首版仅 PNG 且依赖 wgpu 适配器/字体环境；
+  有 197 个文件需维护；`render` 首版仅 PNG 且依赖 wgpu 适配器/字体环境；
   GUI/CLI 共享 PNG 后端需保持交互热路径不新增每帧开销。

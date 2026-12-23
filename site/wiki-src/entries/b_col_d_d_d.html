@@ -1,0 +1,63 @@
+---
+title: 三点共线判定 · b_col_d_d_d
+slug: b_col_d_d_d
+category: 谓词方法
+aliases: b_col_d_d_d, Collinear, 三点共线
+tags: 谓词方法, 布尔, 三点共线
+summary: 判定三个射影点是否共线（三点行列式为零）。
+updated: 2026-12-19
+order: 2600
+related: construction-methods
+---
+<p><strong>三点共线判定</strong>（<code>b_col_d_d_d</code>）：判定三个射影点是否共线（三点行列式为零）。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+对无穷远点、重合点同样按齐次行列式全函数传播。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_col_d_d_d</code>，输出 <code>布尔</code>；输入 <code>点</code>、<code>点</code>、<code>点</code>。</p>
+<pre><code class="language-gmk3">out : b_col_d_d_d P P2 P3</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_col_d_d_d A O B</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+R : b_col_d_d_d A O B # sun
+</code></pre>
+<gmk3-embed title="三点共线判定 b_col_d_d_d 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+R : b_col_d_d_d A O B # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS)))</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L210" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:210</code></a></p>
+<pre><code class="language-rust">pub fn is_collinear(&amp;self, p0: Dot, p1: Dot, eps: f64) -&gt; bool {
+    let det = Mat3C::from_3vec(self.p, p0.p, p1.p).det();
+    let s = eps * (1.0 + self.norm() * p0.norm() * p1.norm());
+    det.abs() &lt;= s
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L243" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:243</code></a></p>
+<pre><code class="language-rust">pub fn norm(&amp;self) -&gt; f64 {
+    self.p.norm()
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>line-foundation</li>
+</ul>
+<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差 \(10^{-9}\)。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>

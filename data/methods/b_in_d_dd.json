@@ -1,0 +1,19 @@
+{
+  "name": "b_in_d_dd",
+  "title": "点属于骈点判定",
+  "summary": "判定一个点是否等于骈点两个分点之一（无序包含）。",
+  "math": "骈点是无序点对；任一分点与给定点射影近似相等即返回真。",
+  "notes": [
+    "du-dot"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "DD : dd_pair_d_d A B",
+    "R : b_in_d_dd A DD # sun"
+  ],
+  "variants": []
+}

@@ -1,0 +1,71 @@
+---
+title: 两线垂直判定 · b_perp_l_l
+slug: b_perp_l_l
+category: 谓词方法
+aliases: b_perp_l_l, Perpendicular lines, 两线垂直
+tags: 谓词方法, 布尔, 两线垂直
+summary: 判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。
+updated: 2026-12-19
+order: 2600
+related: construction-methods
+---
+<p><strong>两线垂直判定</strong>（<code>b_perp_l_l</code>）：判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+等价于两直线方向部分满足 \(a_1a_2+b_1b_2=0\)，只依赖虚圆点 \(I,J\)。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_perp_l_l</code>，输出 <code>布尔</code>；输入 <code>直线</code>、<code>直线</code>。</p>
+<pre><code class="language-gmk3">out : b_perp_l_l l l2</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_perp_l_l l m</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+R : b_perp_l_l l m # sun
+</code></pre>
+<gmk3-embed title="两线垂直判定 b_perp_l_l 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+R : b_perp_l_l l m # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS)))</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L297" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:297</code></a></p>
+<pre><code class="language-rust">pub fn is_vert(&amp;self, other: Line, eps: f64) -&gt; bool {
+    let s = eps * (1.0 + self.norm() * other.norm());
+    (self.x() * other.x() + self.y() * other.y()).abs() &lt;= s
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L329" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:329</code></a></p>
+<pre><code class="language-rust">pub fn norm(&amp;self) -&gt; f64 {
+    self.p.norm()
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>line-foundation</li>
+<li>circular-points</li>
+</ul>
+<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差 \(10^{-9}\)。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>

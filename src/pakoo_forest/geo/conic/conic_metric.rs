@@ -735,6 +735,30 @@ impl Conic {
         self.conic_eccentricity_sqr().sqrt()
     }
 
+    /// 圆型二次项判定：只比较二次项系数，命中时返回圆心（供焦点重根对使用）。
+    ///
+    /// 圆方程满足 `A = C` 且 `B = 0`（整体缩放与整体复相位都不改变这两个关系）。
+    /// 用六项系数的最大平方范数作相对容差（`eps = 1e-12`），与
+    /// [`Conic::classify_kind`] 的圆判定口径一致；判定过程只做平方范数比较，
+    /// 不开方、不做矩阵分解，避免在每帧解算的焦点热路径上引入额外开销。
+    fn circle_center_if_circle(&self) -> Option<Dot> {
+        const EPS: f64 = 1e-12;
+        let (a, b, c) = (self.a(), self.b(), self.c());
+        let scale2 = [self.a(), self.b(), self.c(), self.d(), self.e(), self.f()]
+            .into_iter()
+            .map(|z| z.norm_sqr())
+            .fold(0.0_f64, f64::max);
+        if !scale2.is_finite() || scale2 <= 0.0 {
+            return None;
+        }
+        let tol2 = EPS * EPS * scale2;
+        let circle_like = (a - c).norm_sqr() <= tol2
+            && b.norm_sqr() <= tol2
+            // 排除二次项全为零的一次/常数退化对象（例如直线与无穷远直线之并）。
+            && a.norm_sqr() + c.norm_sqr() > 0.0;
+        circle_like.then(|| self.conic_center())
+    }
+
     /// 求解对偶二次曲线束 `det(Q* − λ·C∞*) = 0`，返回两对焦点 `(主/实焦点对, 副/虚焦点对)`。
     ///
     /// - 椭圆 / 双曲线：`( {F₁, F₂}实, {G₁, G₂}虚 )`；
@@ -744,6 +768,19 @@ impl Conic {
     #[must_use]
     pub fn conic_foci_pair(&self) -> (Ddot, Ddot) {
         let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));
+
+        // 圆必须走重根快速分支：正圆的焦点铅笔判别式
+        // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下
+        // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到
+        // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的
+        // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对，
+        // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点，
+        // 也跳过后续求根与两次直线分解。
+        if let Some(center) = self.circle_center_if_circle() {
+            let pair = Ddot::new(center, center);
+            return (pair, pair);
+        }
+
         let q_dual = match (Conic {
             q: self.q.adjugate(),
         })
@@ -1258,6 +1295,59 @@ mod tests {
         let cf2 = Dot::new(Complex::NEG_I, Complex::ZERO, Complex::ONE);
         let ell_cf = Conic::conic_from_2_foci_point_ellipse(cf1, cf2, affine(0.0, 2.0));
         assert!(ell_cf.approx_eq(&Conic::from_f64s(4.0, 0.0, 3.0, 0.0, 0.0, -12.0), EPS));
+    }
+
+    #[test]
+    fn circle_foci_collapse_to_center_stably() {
+        fn assert_foci_at_circle_center(conic: &Conic, cx: f64, cy: f64) {
+            // 两对焦点（实/副）都应是圆心重根对；分点不能出现近圆心的伪分裂。
+            let (d1, d2) = conic.conic_foci_pair();
+            for pair in [d1, d2] {
+                for p in [pair.p(), pair.q()] {
+                    let (x, y) = p.to_affine_f64().expect("圆焦点应为有限实点");
+                    assert!(
+                        (x - cx).abs() < 1e-9 && (y - cy).abs() < 1e-9,
+                        "圆焦点应缩并到圆心，实际 ({x}, {y})，期望 ({cx}, {cy})"
+                    );
+                }
+            }
+            let real = conic.conic_real_foci();
+            for p in [real.p(), real.q()] {
+                let (x, y) = p.to_affine_f64().expect("实焦点应为有限实点");
+                assert!((x - cx).abs() < 1e-9 && (y - cy).abs() < 1e-9);
+            }
+        }
+
+        let (cx, cy, r) = (2.0, -1.0, 3.0);
+        let center = affine(cx, cy);
+
+        // 圆心 + 半径
+        assert_foci_at_circle_center(
+            &Conic::circle_from_center_r_f64(center, r),
+            cx,
+            cy,
+        );
+
+        // 圆心 + 圆上一点（移动圆上点不能改变圆心重根）
+        for i in 0..24 {
+            let theta = i as f64 / 24.0 * std::f64::consts::TAU;
+            let on_circle = affine(cx + r * theta.cos(), cy + r * theta.sin());
+            assert_foci_at_circle_center(
+                &Conic::circle_from_center_point(center, on_circle),
+                cx,
+                cy,
+            );
+        }
+
+        // 直径两端点
+        let ends = Ddot::new(affine(cx - r, cy), affine(cx + r, cy));
+        assert_foci_at_circle_center(&Conic::circle_from_diameter(ends), cx, cy);
+
+        // 三点定圆（三个 120° 分布点；构造结果接近但不必逐项精确等于圆方程）
+        let p1 = affine(cx + r, cy);
+        let p2 = affine(cx - r * 0.5, cy + r * 3.0_f64.sqrt() * 0.5);
+        let p3 = affine(cx - r * 0.5, cy - r * 3.0_f64.sqrt() * 0.5);
+        assert_foci_at_circle_center(&Conic::circle_from_3_dots(p1, p2, p3), cx, cy);
     }
 
     #[test]

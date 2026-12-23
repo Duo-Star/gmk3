@@ -1,0 +1,19 @@
+{
+  "name": "b_eq_dd_dd",
+  "title": "骈点近似相等判定",
+  "summary": "判定两个骈点是否射影/无序近似相等。",
+  "math": "使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。",
+  "notes": [
+    "composite-objects"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "DD : dd_pair_d_d A B",
+    "R : b_eq_dd_dd DD DD # sun"
+  ],
+  "variants": []
+}

@@ -1,0 +1,24 @@
+{
+  "name": "b_symm_c",
+  "title": "对称性判定",
+  "summary": "判定二次曲线矩阵是否严格对称（内部表示性质）。",
+  "math": "二次曲线按定义只取对称部分；该谓词主要供内核自检使用。",
+  "notes": [
+    "conic-sections"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "R : b_symm_c circ # sun"
+  ],
+  "variants": []
+}

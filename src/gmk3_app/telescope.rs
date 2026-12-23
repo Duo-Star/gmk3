@@ -74,6 +74,8 @@ pub enum Prim {
     DashedDiag,
     /// 居中文本（∞ 等）。
     Text { s: &'static str },
+    /// 布尔值图标：中央大写 T（真）/ F（假）。
+    Bool(bool),
 }
 
 /// 示意图方案：归一化图元 + 是否淡化。
@@ -108,6 +110,15 @@ pub fn icon_plan(object: &GeoObject) -> IconPlan {
         GeoObject::Tdot(t) => tdot_plan(t),
         GeoObject::TLine(tl) => tline_plan(tl),
         GeoObject::Tcir(tc) => tcir_plan(tc),
+        GeoObject::Bool(value) => bool_plan(*value),
+    }
+}
+
+/// 布尔值图标：粗显的 T / F 字母，直接由值决定。
+fn bool_plan(value: bool) -> IconPlan {
+    IconPlan {
+        prims: vec![Prim::Bool(value)],
+        faded: false,
     }
 }
 
@@ -240,6 +251,8 @@ pub fn kind_icon_plan(kind: GeoKind) -> IconPlan {
                 r: 0.30,
             },
         ],
+        // 布尔类型占位用 T（实际对象按 true/false 分别显示 T / F）。
+        GeoKind::Bool => vec![Prim::Bool(true)],
     };
     IconPlan {
         prims,
@@ -348,8 +361,10 @@ const CONIC_SAMPLES: usize = 56;
 const ICON_ELLIPSE_A: f32 = 0.62;
 /// 图标双曲线横半轴（归一化）。
 const ICON_HYPER_A: f32 = 0.45;
-/// 图标抛物线固定焦准距标定（张口固定）。
-const ICON_PARABOLA_F: f32 = 0.5;
+/// 图标抛物线固定焦准距标定（张口固定；越小越弯，避免画成扁浅弧线）。
+const ICON_PARABOLA_F: f32 = 0.14;
+/// 图标抛物线横向半宽（归一化）；与焦准距一起决定占用图标的大小。
+const ICON_PARABOLA_HALF_WIDTH: f32 = 0.72;
 /// 图标平行线间距（固定值）。
 const ICON_PARALLEL_GAP: f32 = 0.5;
 /// 椭圆离心率软拐点与饱和宽度：常规区恒等，极端区平滑逼近 0.93。
@@ -456,28 +471,62 @@ fn hyperbola_icon_params(c: &Conic) -> Option<([f32; 2], f64)> {
     Some((u, e))
 }
 
-/// 抛物线图标方向：顶点 → 焦点（图标空间）；失败时退回真实主轴方向。
+/// 抛物线图标方向：直接由二次型系数求对称轴的开口方向（图标空间）。
+///
+/// 不依赖顶点 / 焦点 Ddot 的相位与先后顺序：抛物线方程
+/// `A x² + 2B xy + C y² + 2D xz + 2E yz + F z² = 0` 的二次部分秩 1，
+/// 其零特征向量就是对称轴方向；开口朝向由 `(A+C)·(D ux + E uy)` 的符号决定。
+/// 失败时退回真实主轴方向。
 fn parabola_icon_dir(c: &Conic) -> Option<[f32; 2]> {
-    let qd = c.conic_vertices();
-    let vertex = [qd.ddot_1().p(), qd.ddot_1().q(), qd.ddot_2().p(), qd.ddot_2().q()]
-        .into_iter()
-        .find_map(|p| affine(&p));
-    if let Some(v) = vertex {
-        // 抛物的实焦点与 `P∞` 在 Ddot 中的先后不固定（随代表元相位变化），
-        // 取其中可仿射者作为焦点。
-        let foci = c.conic_real_foci();
-        let focus = affine(&foci.p()).or_else(|| affine(&foci.q()));
-        if let Some(f) = focus {
-            if let Some(u) = icon_unit(f[0] - v[0], f[1] - v[1]) {
-                return Some(u);
-            }
-        }
+    if let Some(dir) = parabola_icon_dir_from_coeffs(c) {
+        return Some(dir);
     }
     let axes = c.conic_axes();
     if !axes.lm().is_at_infinity() {
         return line_dir(&axes.lm()).map(icon_dir);
     }
     line_dir(&axes.ln()).map(icon_dir)
+}
+
+fn parabola_icon_dir_from_coeffs(c: &Conic) -> Option<[f32; 2]> {
+    let m = c.try_to_3x3f64(1e-12)?;
+    let scale = m
+        .iter()
+        .flatten()
+        .fold(0.0_f64, |acc, v| acc.max(v.abs()));
+    if !scale.is_finite() || scale <= 0.0 {
+        return None;
+    }
+    let a = m[0][0] / scale;
+    let b = m[0][1] / scale;
+    let cc = m[1][1] / scale;
+    let d = m[0][2] / scale;
+    let e = m[1][2] / scale;
+
+    // 二次型 [[a, b], [b, cc]] 的零特征向量 = 对称轴方向。
+    let (mut ux, mut uy) = if a.hypot(b) >= b.hypot(cc) {
+        (b, -a)
+    } else {
+        (cc, -b)
+    };
+    let len = ux.hypot(uy);
+    if !len.is_finite() || len <= 1e-12 {
+        return None;
+    }
+    ux /= len;
+    uy /= len;
+
+    // 非零特征值 = trace = a + cc；线性项在该方向的投影 = d·ux + e·uy。
+    // 开口沿 +u 当且仅当 lambda * l_u < 0。
+    let orient = (a + cc) * (d * ux + e * uy);
+    if !orient.is_finite() || orient == 0.0 {
+        return None;
+    }
+    if orient > 0.0 {
+        ux = -ux;
+        uy = -uy;
+    }
+    icon_unit(ux, uy)
 }
 
 /// 由采样函数生成折线段图元（相邻采样点成段）。
@@ -553,16 +602,18 @@ fn parabola_plan(c: &Conic) -> Option<IconPlan> {
     let u = parabola_icon_dir(c)?;
     let v = perp_icon(u);
     let f = ICON_PARABOLA_F;
-    // 顶点放在开口反方向，让张口占满图标
-    let base = [-u[0] * 0.35, -u[1] * 0.35];
+    let t_max = ICON_PARABOLA_HALF_WIDTH;
+    let s_max = t_max * t_max / (4.0 * f);
+    // 让曲线在开口方向上以图标中心对称分布，并保证端点落在内切圆内。
+    let base = [-u[0] * s_max * 0.5, -u[1] * s_max * 0.5];
     Some(IconPlan {
         prims: sampled_plan(
             |t| {
                 let s = t * t / (4.0 * f);
                 [base[0] + u[0] * s + v[0] * t, base[1] + u[1] * s + v[1] * t]
             },
-            -1.2,
-            1.2,
+            -t_max,
+            t_max,
         ),
         faded: false,
     })
@@ -975,6 +1026,15 @@ fn paint_plan(painter: &egui::Painter, icon_rect: Rect, plan: &IconPlan, content
                     color,
                 );
             }
+            Prim::Bool(value) => {
+                painter.text(
+                    m([0.0, 0.0]),
+                    Align2::CENTER_CENTER,
+                    if value { "T" } else { "F" },
+                    FontId::proportional(side * 0.62),
+                    color,
+                );
+            }
         }
     }
 
@@ -1270,7 +1330,7 @@ mod tests {
             Prim::Seg { a, b } => a.iter().chain(b).all(|x| x.is_finite()),
             Prim::Circle { c, r } => c.iter().chain([r]).all(|x| x.is_finite()),
             Prim::DashedCircle { r } => r.is_finite(),
-            Prim::DashedDiag | Prim::Text { .. } => true,
+            Prim::DashedDiag | Prim::Text { .. } | Prim::Bool(_) => true,
         })
     }
 
@@ -1324,6 +1384,7 @@ mod tests {
                 )),
                 GeoKind::Tcir,
             ),
+            (GeoObject::Bool(true), GeoKind::Bool),
         ];
         for (obj, kind) in cases {
             let plan = icon_plan(&obj);
@@ -1617,10 +1678,25 @@ mod tests {
         let plan = conic_plan(&up);
         assert!(!plan.faded);
         let pts = conic_sample_points(&plan);
-        assert!(pts.iter().all(|p| p[1] <= 0.36 + 1e-3));
+        let min_y = pts.iter().map(|p| p[1]).fold(f32::INFINITY, f32::min);
+        let max_y = pts.iter().map(|p| p[1]).fold(f32::NEG_INFINITY, f32::max);
+        assert!(max_y > 0.35 && min_y < -0.35, "焦点在上 → 曲线向上贯穿图标");
         assert!(
-            pts.iter().any(|p| p[1] < -0.2),
+            pts.iter().any(|p| p[1] < -0.35),
             "焦点在上 → 图标向上张口（y 负）"
+        );
+        // 典型抛物线应有足够弯曲深度，且不越出图标（不被裁切成扁弧）。
+        let min_x = pts.iter().map(|p| p[0]).fold(f32::INFINITY, f32::min);
+        let max_x = pts.iter().map(|p| p[0]).fold(f32::NEG_INFINITY, f32::max);
+        let width = max_x - min_x;
+        let depth = max_y - min_y;
+        assert!(
+            depth >= 0.85 && depth / width >= 0.55,
+            "抛物线图标弯曲应足够深：depth={depth}, width={width}"
+        );
+        assert!(
+            pts.iter().all(|p| p[0].abs() <= 0.90 && p[1].abs() <= 0.90),
+            "抛物线图标不应被图标边界裁切"
         );
 
         // 焦点在下、准线 y = 1：向下张口
@@ -1630,11 +1706,50 @@ mod tests {
         );
         let plan = conic_plan(&down);
         let pts = conic_sample_points(&plan);
-        assert!(pts.iter().all(|p| p[1] >= -0.36 - 1e-3));
-        assert!(
-            pts.iter().any(|p| p[1] > 0.2),
-            "焦点在下 → 图标向下张口（y 正）"
-        );
+        assert!(pts.iter().any(|p| p[1] > 0.35), "焦点在下 → 图标向下张口（y 正）");
+        assert!(pts.iter().any(|p| p[1] < -0.35), "向下张口也应贯穿图标");
+    }
+
+    #[test]
+    fn parabola_icon_direction_is_stable() {
+        // 绕一周并连续移动顶点/焦准距：方向应始终指向开口，且无跳变。
+        let mut prev: Option<[f32; 2]> = None;
+        let steps = 720;
+        for i in 0..steps {
+            let theta =
+                -std::f64::consts::PI + (i as f64 / steps as f64) * std::f64::consts::TAU;
+            let (sn, cs) = theta.sin_cos();
+            let vx = 0.35 * (i as f64 * 0.07).sin();
+            let vy = 0.35 * (i as f64 * 0.05).cos();
+            let p = 0.35 + 0.1 * (i % 7) as f64;
+            let focus = Dot::from_affine_f64(vx + p * cs, vy + p * sn);
+            let coeff_c = -(cs * vx + sn * vy) + p;
+            let directrix = Line::from_f64s(cs, sn, coeff_c);
+            let conic = Conic::conic_from_parabola_focus_directrix(focus, directrix);
+            let dir = parabola_icon_dir(&conic).expect("抛物线应有图标方向");
+            let expected = [cs as f32, -sn as f32];
+            assert!(
+                (dir[0] - expected[0]).abs() < 2e-3
+                    && (dir[1] - expected[1]).abs() < 2e-3,
+                "角度 {theta} 方向应随开口：got {dir:?}, expected {expected:?}"
+            );
+            if let Some(last) = prev {
+                let dot = last[0] * dir[0] + last[1] * dir[1];
+                assert!(dot > 0.99, "相邻角度方向不应跳变：dot={dot}");
+            }
+            prev = Some(dir);
+
+            // 同一曲线的整体符号翻转不应改变图标方向。
+            let m = conic.to_3x3f64();
+            let flipped = Conic::from_f64s(
+                -m[0][0], -m[0][1], -m[1][1], -m[0][2], -m[1][2], -m[2][2],
+            );
+            let dir2 = parabola_icon_dir(&flipped).expect("翻转符号仍应有方向");
+            assert!(
+                (dir2[0] - dir[0]).abs() < 2e-3 && (dir2[1] - dir[1]).abs() < 2e-3,
+                "符号翻转不应改变抛物线图标方向"
+            );
+        }
     }
 
     #[test]
@@ -1665,6 +1780,7 @@ mod tests {
             GeoKind::Tdot,
             GeoKind::TLine,
             GeoKind::Tcir,
+            GeoKind::Bool,
         ];
         for (i, kind) in kinds.iter().enumerate() {
             let plan = kind_icon_plan(*kind);
@@ -1684,6 +1800,54 @@ mod tests {
         let pts = conic_sample_points(&conic);
         let cross: f32 = pts.iter().map(|p| p[0] * p[1]).sum();
         assert!(cross.abs() > 0.5, "圆锥曲线图标应为倾斜椭圆");
+    }
+
+    #[test]
+    fn bool_icon_is_distinct_t_or_f() {
+        let t = icon_plan(&GeoObject::Bool(true));
+        let f = icon_plan(&GeoObject::Bool(false));
+        assert_eq!(t.prims, vec![Prim::Bool(true)]);
+        assert_eq!(f.prims, vec![Prim::Bool(false)]);
+        assert!(!t.faded && !f.faded);
+        assert_ne!(t, f, "真/假望远镜图标应分别显示 T 与 F");
+    }
+
+    #[test]
+    fn bool_telescope_renders_t_and_f_glyphs() {
+        for (value, glyph) in [(true, "T"), (false, "F")] {
+            let obj = GeoObject::Bool(value);
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let spec = TelescopeSpec {
+                        name: "p1",
+                        kind: GeoKind::Bool,
+                        object: Some(&obj),
+                        palette: Palette::Cherry,
+                        dark: true,
+                        lang: Lang::Zh,
+                        selected: false,
+                        dimmed: false,
+                        visible: true,
+                    };
+                    telescope(ui, &spec);
+                });
+            });
+            let texts: Vec<String> = out
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                    _ => None,
+                })
+                .collect();
+            assert!(
+                texts.iter().any(|t| t == glyph),
+                "布尔 telescope 应绘制 {glyph}：(value={value}) {texts:?}"
+            );
+            assert!(texts.iter().any(|t| t == "布尔"));
+            out.drop_without_applying_deltas();
+        }
     }
 
     #[test]

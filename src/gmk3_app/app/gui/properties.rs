@@ -142,53 +142,56 @@ impl Gmk3App {
                 s.color = PALETTE_ALL[i];
             }
         }
-        // 线型
-        ui.label(Text::LineStyle.text(self.runtime.lang));
-        {
-            let shapes = [Shape::Solid, Shape::Dashed, Shape::Dotted, Shape::Hollow];
-            let names: Vec<&str> = shapes.iter().map(|sh| sh.token()).collect();
-            let width = ui.available_width().clamp(90.0, 170.0);
-            if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-                s.shape.token(),
-                names.as_slice(),
-            )
-            .width(width)
-            .show(ui)
+        // 布尔值只保留信息、颜色与注释相关设置，不显示线型 / 粗细 / 可见性等几何样式。
+        if kind != GeoKind::Bool {
+            // 线型
+            ui.label(Text::LineStyle.text(self.runtime.lang));
             {
-                s.shape = shapes[i];
+                let shapes = [Shape::Solid, Shape::Dashed, Shape::Dotted, Shape::Hollow];
+                let names: Vec<&str> = shapes.iter().map(|sh| sh.token()).collect();
+                let width = ui.available_width().clamp(90.0, 170.0);
+                if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
+                    s.shape.token(),
+                    names.as_slice(),
+                )
+                .width(width)
+                .show(ui)
+                {
+                    s.shape = shapes[i];
+                }
             }
-        }
-        // 粗细
-        crate::gmk3_app::components::slider::M3Slider::new(
-            &mut s.width,
-            OBJECT_WIDTH_MIN..=OBJECT_WIDTH_MAX,
-        )
-        .width(96.0)
-        .label(Text::Width.text(self.runtime.lang))
-        .snap_to(1.0)
-        .show(ui);
-        // 复选框
-        crate::gmk3_app::components::checkbox::checkbox(
-            ui,
-            &mut s.visible,
-            Text::Visible.text(self.runtime.lang),
-        );
-        crate::gmk3_app::components::checkbox::checkbox(
-            ui,
-            &mut s.label_visible,
-            Text::ShowLabel.text(self.runtime.lang),
-        );
-        if matches!(
-            kind,
-            GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot | GeoKind::Tdot
-        ) {
-            let mut d = s.draggable.unwrap_or(true);
+            // 粗细
+            crate::gmk3_app::components::slider::M3Slider::new(
+                &mut s.width,
+                OBJECT_WIDTH_MIN..=OBJECT_WIDTH_MAX,
+            )
+            .width(96.0)
+            .label(Text::Width.text(self.runtime.lang))
+            .snap_to(1.0)
+            .show(ui);
+            // 复选框
             crate::gmk3_app::components::checkbox::checkbox(
                 ui,
-                &mut d,
-                Text::Draggable.text(self.runtime.lang),
+                &mut s.visible,
+                Text::Visible.text(self.runtime.lang),
             );
-            s.draggable = Some(d);
+            crate::gmk3_app::components::checkbox::checkbox(
+                ui,
+                &mut s.label_visible,
+                Text::ShowLabel.text(self.runtime.lang),
+            );
+            if matches!(
+                kind,
+                GeoKind::Dot | GeoKind::Ddot | GeoKind::Qdot | GeoKind::Tdot
+            ) {
+                let mut d = s.draggable.unwrap_or(true);
+                crate::gmk3_app::components::checkbox::checkbox(
+                    ui,
+                    &mut d,
+                    Text::Draggable.text(self.runtime.lang),
+                );
+                s.draggable = Some(d);
+            }
         }
 
         if s != style {

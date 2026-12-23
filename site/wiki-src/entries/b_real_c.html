@@ -1,0 +1,111 @@
+---
+title: 射影实判定 · b_real_c
+slug: b_real_c
+category: 谓词方法
+aliases: b_real_c, Is projectively real, 射影实判定：曲线
+tags: 谓词方法, 布尔, 射影实判定：曲线
+summary: 判定对象是否射影实（允许整体非零复相位）。
+updated: 2026-12-19
+order: 2600
+related: construction-methods, conic-sections
+---
+<p><strong>射影实判定</strong>（<code>b_real_c</code>）：判定对象是否射影实（允许整体非零复相位）。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_real_c</code>，输出 <code>布尔</code>；输入 <code>圆锥曲线</code>。</p>
+<pre><code class="language-gmk3">out : b_real_c C</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_real_c circ</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+circ : c_circle_cp_d_d O B
+ell : c_conic_cde_d_d_d O B C
+R : b_real_c circ # sun
+</code></pre>
+<gmk3-embed title="射影实判定 b_real_c 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+circ : c_circle_cp_d_d O B
+ell : c_conic_cde_d_d_d O B C
+R : b_real_c circ # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(conic(args, 0).is_real()))</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L577" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:577</code></a></p>
+<pre><code class="language-rust">pub fn is_real(&amp;self) -&gt; bool {
+    self.try_to_3x3f64(1e-12).is_some()
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L104" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:104</code></a></p>
+<pre><code class="language-rust">pub fn try_to_3x3f64(self, eps: f64) -&gt; Option&lt;[[f64; 3]; 3]&gt; {
+    let m = &amp;self.q.m;
+    let mut max_rc = (0usize, 0usize);
+    let mut max_abs = 0.0f64;
+    for (r, row) in m.iter().enumerate() {
+        for (c, v) in row.iter().enumerate() {
+            if !v.is_finite() {
+                return None;
+            }
+            let a = v.abs();
+            if a &gt; max_abs {
+                max_abs = a;
+                max_rc = (r, c);
+            }
+        }
+    }
+    if max_abs == 0.0 {
+        return Some([[0.0; 3]; 3]);
+    }
+    let tol = eps * max_abs;
+    let already_real = m.iter().flatten().all(|v| v.im.abs() &lt;= tol);
+    if already_real {
+        return Some([
+            [m[0][0].re, m[0][1].re, m[0][2].re],
+            [m[1][0].re, m[1][1].re, m[1][2].re],
+            [m[2][0].re, m[2][1].re, m[2][2].re],
+        ]);
+    }
+    let phase_conj = m[max_rc.0][max_rc.1].conj().div_f64(max_abs);
+    let mut out = [[0.0; 3]; 3];
+    for r in 0..3 {
+        for c in 0..3 {
+            let z = m[r][c] * phase_conj;
+            if z.im.abs() &gt; tol {
+                return None;
+            }
+            out[r][c] = z.re;
+        }
+    }
+    Some(out)
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。</li>
+</ul>
+<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差 \(10^{-9}\)。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>

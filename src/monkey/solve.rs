@@ -315,6 +315,8 @@ pub(crate) fn draw_into(
                     plotter.draw_conic_with(c, cs.clone());
                 }
             }
+            // 布尔是谓词结果，不是画布几何对象。
+            GeoObject::Bool(_) => {}
         }
     }
 }
@@ -604,6 +606,7 @@ fn dist_to_object_compact(
             }
             d
         }
+        GeoObject::Bool(_) => None,
     }
 }
 
@@ -721,6 +724,7 @@ fn dist_to_object(
             }
             d
         }
+        GeoObject::Bool(_) => None,
     }
 }
 
@@ -958,6 +962,7 @@ mod tests {
                 GeoObject::Tdot(_) => exp_dots += 3,
                 GeoObject::TLine(_) => exp_lines += 3,
                 GeoObject::Tcir(_) => exp_conics += 3,
+                GeoObject::Bool(_) => {}
             }
         }
         let mut plotter = Plotter::new();

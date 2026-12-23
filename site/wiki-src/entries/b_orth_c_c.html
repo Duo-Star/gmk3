@@ -1,0 +1,93 @@
+---
+title: 两圆正交判定 · b_orth_c_c
+slug: b_orth_c_c
+category: 谓词方法
+aliases: b_orth_c_c, Orthogonal circles, 两圆正交
+tags: 谓词方法, 布尔, 两圆正交
+summary: 判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。
+updated: 2026-12-19
+order: 2600
+related: construction-methods
+---
+<p><strong>两圆正交判定</strong>（<code>b_orth_c_c</code>）：判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+使用双线性配对 \(2(D_1D_2+E_1E_2)-A_1F_2-A_2F_1=0\)，无开根分支。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_orth_c_c</code>，输出 <code>布尔</code>；输入 <code>圆锥曲线</code>、<code>圆锥曲线</code>。</p>
+<pre><code class="language-gmk3">out : b_orth_c_c C C2</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_orth_c_c circ gl</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+circ : c_circle_cp_d_d O B
+ell : c_conic_cde_d_d_d O B C
+gl : c_asconic_l l
+R : b_orth_c_c circ gl # sun
+</code></pre>
+<gmk3-embed title="两圆正交判定 b_orth_c_c 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+circ : c_circle_cp_d_d O B
+ell : c_conic_cde_d_d_d O B C
+gl : c_asconic_l l
+R : b_orth_c_c circ gl # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&amp;conic(args, 1), PRED_EPS)))</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L226" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:226</code></a></p>
+<pre><code class="language-rust">pub fn circle_orthogonal(&amp;self, other: &amp;Conic, eps: f64) -&gt; bool {
+    let q1 = if eps == 0.0 {
+        *self
+    } else {
+        self.normalize().unwrap_or(*self)
+    };
+    let q2 = if eps == 0.0 {
+        *other
+    } else {
+        other.normalize().unwrap_or(*other)
+    };
+    let val =
+        (q1.d() * q2.d() + q1.e() * q2.e()).mul_f64(2.0) - q1.a() * q2.f() - q2.a() * q1.f();
+    let scale = if eps == 0.0 {
+        0.0
+    } else {
+        eps * (1.0 + q1.norm() * q2.norm())
+    };
+    val.abs() &lt;= scale
+}</code></pre>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L554" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:554</code></a></p>
+<pre><code class="language-rust">pub fn norm(&amp;self) -&gt; f64 {
+    self.q.frobenius_norm()
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>circular-points</li>
+<li>c_circle_cis</li>
+</ul>
+<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差 \(10^{-9}\)。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>

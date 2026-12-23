@@ -1,0 +1,27 @@
+{
+  "name": "b_line_c",
+  "title": "二重直线型判定",
+  "summary": "判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。",
+  "math": "秩判据与 `Conic::classify` 共用心算容差；与 `is_degenerate` 的区别是限定为秩 1。",
+  "notes": [
+    "conic-sections",
+    "c_asconic_l"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "pc : c_circle_cr_d_f O 0",
+    "gl : c_asconic_l l",
+    "R : b_line_c gl # sun"
+  ],
+  "variants": []
+}

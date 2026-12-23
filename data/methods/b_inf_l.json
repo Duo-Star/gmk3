@@ -1,0 +1,24 @@
+{
+  "name": "b_inf_l",
+  "title": "无穷远判定",
+  "summary": "判定点或直线是否落在无穷远处。",
+  "math": "点满足齐次坐标 \\(Z=0\\) 且非零；直线为无穷远直线 \\(L_\\infty=(0:0:1)\\)。",
+  "notes": [
+    "判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。"
+  ],
+  "related": [
+    "line-foundation"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "R : b_inf_l l # sun"
+  ],
+  "variants": []
+}

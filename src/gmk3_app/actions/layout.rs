@@ -568,6 +568,9 @@ pub static TCIR: Layout = Layout {
     }],
 };
 
+/// 布尔结果是谓词输出，不参与几何构造：没有可用操作。
+pub static BOOL: Layout = Layout { groups: &[] };
+
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (None, &CANVAS),
@@ -581,6 +584,7 @@ pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (Some(GeoKind::Tdot), &TDOT),
     (Some(GeoKind::TLine), &TLINE),
     (Some(GeoKind::Tcir), &TCIR),
+    (Some(GeoKind::Bool), &BOOL),
 ];
 
 /// 由选中对象类型取布局。
@@ -695,11 +699,13 @@ mod tests {
             // - c_parab_tangents_d_d_d_d：抛物线按钮已删；
             // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
             //   参数顺序变体，操作栏只显示 canonical 版本。
+            // - 谓词方法 b_*：通过 DSL 使用，不占画布操作栏按钮。
             if m.name == "d_xy_f_f"
                 || m.name == "c_parab_tangents_d_d_d_d"
                 || m.name == "c_ellip_fp_d_dd"
                 || m.name == "c_hyper_fp_d_dd"
                 || m.name == "c_hyper_ad_d_x"
+                || m.name.starts_with("b_")
             {
                 continue;
             }
@@ -750,6 +756,7 @@ mod tests {
             GeoKind::Tdot,
             GeoKind::TLine,
             GeoKind::Tcir,
+            GeoKind::Bool,
         ] {
             let _ = for_selected(Some(kind));
         }

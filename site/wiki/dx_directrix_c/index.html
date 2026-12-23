@@ -141,7 +141,7 @@ RD : x_rdirectrix_c C # sun</template>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::DXLine(conic(args, 0).conic_directrices()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L810" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:810</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L847" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:847</code></a></p>
 <pre><code class="language-rust">pub fn conic_directrices(&amp;self) -&gt; DXLine {
     let (d1, d2) = self.conic_foci_pair();
     DXLine::new(
@@ -149,9 +149,22 @@ RD : x_rdirectrix_c C # sun</template>
         XLine::new(self.polar(&amp;d2.p()), self.polar(&amp;d2.q())),
     )
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L745" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:745</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L769" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:769</code></a></p>
 <pre><code class="language-rust">pub fn conic_foci_pair(&amp;self) -&gt; (Ddot, Ddot) {
     let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));
+
+    // 圆必须走重根快速分支：正圆的焦点铅笔判别式
+    // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下
+    // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到
+    // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的
+    // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对，
+    // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点，
+    // 也跳过后续求根与两次直线分解。
+    if let Some(center) = self.circle_center_if_circle() {
+        let pair = Ddot::new(center, center);
+        return (pair, pair);
+    }
+
     let q_dual = match (Conic {
         q: self.q.adjugate(),
     })

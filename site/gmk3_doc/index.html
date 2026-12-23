@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GeoMKY 3（GMK3）能力、架构与开发进展｜复射影几何构造软件</title>
-  <meta name="description" content="了解 GeoMKY 3 的复射影几何内核、145 个构造方法、骈点/汆点等对偶对象、.gmk3 文本 DSL、射影视角与多视图，以及它和 GeoGebra、Desmos、Cinderella、证明工具的定位差异。">
+  <meta name="description" content="了解 GeoMKY 3 的复射影几何内核、211 个注册方法（131 个构造方法 + 66 个谓词方法）、骈点/汆点等对偶对象、.gmk3 文本 DSL、射影视角与多视图，以及它和 GeoGebra、Desmos、Cinderella、证明工具的定位差异。">
   <link rel="canonical" href="https://geomky.cloud/gmk3_doc/">
   <link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/gmk3_doc/">
   <link rel="alternate" hreflang="en" href="https://geomky.cloud/en/gmk3_doc/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="GeoMKY 3（GMK3）能力、架构与开发进展｜复射影几何构造软件">
-  <meta property="og:description" content="了解 GeoMKY 3 的复射影几何内核、145 个构造方法、骈点/汆点等对偶对象、.gmk3 文本 DSL、射影视角与多视图，以及它和 GeoGebra、Desmos、Cinderella、证明工具的定位差异。">
+  <meta property="og:description" content="了解 GeoMKY 3 的复射影几何内核、211 个注册方法（131 个构造方法 + 66 个谓词方法）、骈点/汆点等对偶对象、.gmk3 文本 DSL、射影视角与多视图，以及它和 GeoGebra、Desmos、Cinderella、证明工具的定位差异。">
   <meta property="og:url" content="https://geomky.cloud/gmk3_doc/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="GeoMKY 3（GMK3）能力、架构与开发进展｜复射影几何构造软件">
-  <meta name="twitter:description" content="复射影几何内核、145 个注册构造方法、对偶对象、.gmk3 文本 DSL、射影视角与多视图，以及 GeoMKY 3 的边界与进展。">
+  <meta name="twitter:description" content="复射影几何内核、211 个注册方法（131 个构造方法 + 66 个谓词方法）、对偶对象、.gmk3 文本 DSL、射影视角与多视图，以及 GeoMKY 3 的边界与进展。">
   <link rel="stylesheet" href="../assets/style.css">
   <script type="application/ld+json">
   {
@@ -111,7 +111,7 @@
           </tr>
           <tr>
             <th scope="row">方法规模</th>
-            <td>145 个注册几何构造方法（其中 13 个为操作顺序变体）</td>
+            <td>211 个注册方法（131 个构造方法 + 66 个谓词方法；含 14 组同义/参数顺序变体）</td>
           </tr>
           <tr>
             <th scope="row">界面</th>
@@ -157,7 +157,7 @@
     </ol>
     <p class="note">这里的“全函数”描述的是几何语义上的统一：坐标与矩阵基于 <code>f64</code> 复数，极端退化、接近奇异与容差分类仍需具体判断，并不代表浮点运算没有误差。</p>
 
-    <h3>十类几何对象</h3>
+    <h3>十一类对象（含布尔值）</h3>
     <div class="table-wrap">
       <table>
         <thead>
@@ -178,6 +178,7 @@
           <tr><td><code>Tcir</code></td><td>汆圆</td><td>三个广义圆组成的整体</td></tr>
           <tr><td><code>Qdot</code></td><td>合点</td><td>四个点组成的完全四点形</td></tr>
           <tr><td><code>DXLine</code></td><td>骈叉线</td><td>一对交叉直线组成的结构，如准线、合点的骈叉线</td></tr>
+          <tr><td><code>Bool</code></td><td>布尔</td><td>谓词方法的真假结果；不绘制在画布上，telescope 图标显示 T / F</td></tr>
         </tbody>
       </table>
     </div>
@@ -187,7 +188,7 @@
     <p>GMK3 直接返回一个骈点，下游构造引用整个骈点。焦点对、两圆交点、切线对等结构也遵循同一思路。骈点与交叉直线对偶，汆点与汆线对偶，合点与骈叉线相连，形成从两个到四个元素的结构阶梯。</p>
 
     <h2 id="methods">几何构造能力</h2>
-    <p>当前方法注册表包含 <strong>145 个注册方法</strong>。其中 13 个是 UI 操作顺序变体，语义与对应方法相同，只是改变实参顺序，使画布上的操作顺序与命令顺序一致。每个方法在注册时同时声明：</p>
+    <p>当前方法注册表包含 <strong>211 个注册方法（131 个构造方法 + 66 个谓词方法）</strong>。其中 14 组是同义/参数顺序变体，语义与对应方法相同，只是改变实参顺序或历史命名，使画布上的操作顺序与命令顺序一致。谓词方法统一以 <code>b_</code> 开头，输出布尔对象，固定容差为 1e-9；布尔 telescope 图标显示 T / F，属性栏只保留信息、颜色与注释相关设置。每个方法在注册时同时声明：</p>
     <ul>
       <li>规范名：输出类型码 + 动词 + 参数类型码；</li>
       <li>输出与输入类型；</li>
@@ -371,7 +372,7 @@
 
     <h3>已落地</h3>
     <ul>
-      <li>复射影几何内核、10 类对象、145 个注册构造方法（含 13 个操作顺序变体）；</li>
+      <li>复射影几何内核、11 类对象（含布尔值）、211 个注册方法（131 个构造方法 + 66 个谓词方法；含 14 组同义/参数顺序变体）；</li>
       <li>全函数构造与虚对象 / 退化对象处理；</li>
       <li>射影视角画布、压缩视图；</li>
       <li>多几何图表、多视图标签页、总览；</li>

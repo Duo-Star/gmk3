@@ -430,7 +430,7 @@ mod tests {
 
     #[test]
     fn catalog_examples_parse_and_solve() {
-        assert_eq!(CATALOG.len(), 131);
+        assert_eq!(CATALOG.len(), 197);
         assert_eq!(VARIANTS.len(), 14);
         for m in CATALOG {
             let doc = Document::from_dsl(m.example_dsl)

@@ -1,0 +1,26 @@
+{
+  "name": "b_orth_c_c",
+  "title": "两圆正交判定",
+  "summary": "判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。",
+  "math": "使用双线性配对 \\(2(D_1D_2+E_1E_2)-A_1F_2-A_2F_1=0\\)，无开根分支。",
+  "notes": [
+    "circular-points",
+    "c_circle_cis"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "gl : c_asconic_l l",
+    "R : b_orth_c_c circ gl # sun"
+  ],
+  "variants": []
+}

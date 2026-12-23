@@ -39,7 +39,7 @@ src/
 ├── monkey/
 │   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt/StmtNotes、增删改查
 │   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
-│   ├── method.rs           145 个方法注册表 + 双语别名/解释 + eval
+│   ├── method.rs           211 个方法注册表（197 独立语义）+ 双语别名/解释 + eval
 │   ├── solve.rs            单遍解算、draw_into、pick、labels
 │   ├── theme.rs            Palette、Shape、StyleSpec、属性 token
 │   └── view.rs             KindMask、ViewState、Emphasis（纯表现态）
@@ -72,10 +72,10 @@ src/
 │
 ├── pakoo_forest/
 │   ├── calc/               Vec3C / Mat3C / Cov3C / Complex
-│   └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine
+│   └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine（Bool 为 IR 值类型）
 │
 ├── ../data/                方法共享数据
-│   ├── methods/            131 个规范方法编辑内容（中立 JSON）
+│   ├── methods/            197 个规范方法编辑内容（中立 JSON，含 66 个谓词）
 │   └── methods.catalog.json 统一方法目录（生成产物，CLI 与官网共用）
 ├── ../tools/               方法目录工具
 │   ├── method_export.rs    Rust 注册表 + syn AST 机械源码片段导出（dev-tools feature）
@@ -269,7 +269,7 @@ Monkey::pick / pick_filtered
 | `ObjectId` | `monkey/mod.rs` | `u64` 连续编号；删除会重映射，不跨操作持久 |
 | `Stmt` | `monkey/mod.rs` | 一条构造语句（方法、实参、样式、输出序号、trivia） |
 | `StmtNotes` | `monkey/mod.rs` | 组首的 above/inline 注释；`Monkey::tail_note` 存文档尾注释 |
-| `GeoKind` | `monkey/mod.rs` | 10 种类型：Dot/Line/Conic/Ddot/Qdot/XLine/DXLine/Tdot/TLine/Tcir |
+| `GeoKind` | `monkey/mod.rs` | 11 种类型：Dot/Line/Conic/Ddot/Qdot/XLine/DXLine/Tdot/TLine/Tcir/Bool |
 | `GeoObject` | `monkey/mod.rs` | 解算后的实际对象（含复数坐标） |
 | `MethodDef` | `monkey/method.rs` | 规范名、签名、双语别名/解释、`eval` |
 | `StyleSpec` | `monkey/theme.rs` | 可序列化绘图属性（色/粗细/线型/可见/标签/可拖动） |

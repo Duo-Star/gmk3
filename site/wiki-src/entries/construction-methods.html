@@ -9,7 +9,7 @@ updated: 2026-12-19
 order: 10
 related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cross-line, du-cross-line, tri-dot, tri-line, tri-circle
 ---
-<p>本页按输出类型汇总 GMK3 的全部注册构造方法：每个独立语义对应一个条目，同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进代码页运行，并在条目内通过 iframe 实时显示。</p>
+<p>本页按输出类型汇总 GMK3 的全部注册构造方法与谓词方法：每个独立语义对应一个条目，同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进代码页运行，并在条目内通过 iframe 实时显示。</p>
 <h2 id="concepts">复生量与相关概念</h2>
 <ul>
 <li><a href="../composite-objects/"><strong>复生量总览</strong></a>：骈点、合点、叉线、骈叉线、汆点、汆线与汆圆的统一模型。</li>
@@ -186,5 +186,77 @@ related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cro
 <tr><td><a href="../td_vertices_tl/"><code>td_vertices_tl</code></a></td><td>汆线三顶点组成的汆点</td><td>汆点·三顶点</td><td>三条直线两两相交得到三个顶点：l∩m、m∩n、n∩l。</td></tr>
 <tr><td><a href="../tl_l_l_l/"><code>tl_l_l_l</code></a></td><td>汆线·三线</td><td>汆线·三线</td><td>把三条直线组成无序汆线，是三线形的整体表示。</td></tr>
 <tr><td><a href="../tl_sides_td/"><code>tl_sides_td</code></a></td><td>汆点三边组成的汆线</td><td>汆线·三边</td><td>三角形的三条边直线：PQ、QR、RP。</td></tr>
+</tbody>
+</table></div>
+<h2 id="谓词方法">谓词方法 <span class="muted">（66 个）</span></h2>
+<div class="wiki-table-wrap"><table class="wiki-table">
+<thead><tr><th>方法</th><th>名称</th><th>界面别名</th><th>摘要</th></tr></thead>
+<tbody>
+<tr><td><a href="../b_allreal_c/"><code>b_allreal_c</code></a></td><td>严格实判定</td><td>严格实判定：曲线</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_d/"><code>b_allreal_d</code></a></td><td>严格实判定</td><td>严格实判定：点</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_dd/"><code>b_allreal_dd</code></a></td><td>严格实判定</td><td>严格实判定：骈点</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_dx/"><code>b_allreal_dx</code></a></td><td>严格实判定</td><td>严格实判定：骈叉线</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_l/"><code>b_allreal_l</code></a></td><td>严格实判定</td><td>严格实判定：线</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_qd/"><code>b_allreal_qd</code></a></td><td>严格实判定</td><td>严格实判定：合点</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_tc/"><code>b_allreal_tc</code></a></td><td>严格实判定</td><td>严格实判定：汆圆</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_td/"><code>b_allreal_td</code></a></td><td>严格实判定</td><td>严格实判定：汆点</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_tl/"><code>b_allreal_tl</code></a></td><td>严格实判定</td><td>严格实判定：汆线</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_allreal_x/"><code>b_allreal_x</code></a></td><td>严格实判定</td><td>严格实判定：叉线</td><td>判定对象的所有分量是否原样为实数（无整体复相位）。</td></tr>
+<tr><td><a href="../b_circle_c/"><code>b_circle_c</code></a></td><td>圆判定</td><td>圆判定</td><td>判定圆锥曲线是否为非退化圆（过虚圆点 \(I,J\) 的实二次曲线）。</td></tr>
+<tr><td><a href="../b_col_d_d_d/"><code>b_col_d_d_d</code></a></td><td>三点共线判定</td><td>三点共线</td><td>判定三个射影点是否共线（三点行列式为零）。</td></tr>
+<tr><td><a href="../b_conjdir_c_l_l/"><code>b_conjdir_c_l_l</code></a></td><td>共轭方向判定</td><td>共轭方向判定</td><td>判定两条直线的方向是否关于当前圆锥曲线共轭（\(d_1^{\mathsf T}Qd_2=0\)）。</td></tr>
+<tr><td><a href="../b_deg_c/"><code>b_deg_c</code></a></td><td>圆锥曲线退化判定</td><td>退化判定</td><td>判定圆锥曲线矩阵是否秩小于 3（退化为点、线对或零对象）。</td></tr>
+<tr><td><a href="../b_dot_c/"><code>b_dot_c</code></a></td><td>单点型判定</td><td>单点型</td><td>判定退化曲线是否只表示一个实点（点圆或共轭复线交于一点）。</td></tr>
+<tr><td><a href="../b_eq_c_c/"><code>b_eq_c_c</code></a></td><td>曲线近似相等判定</td><td>曲线近似相等</td><td>判定两个曲线是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_d_d/"><code>b_eq_d_d</code></a></td><td>点近似相等判定</td><td>点近似相等</td><td>判定两个点是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_dd_dd/"><code>b_eq_dd_dd</code></a></td><td>骈点近似相等判定</td><td>骈点近似相等</td><td>判定两个骈点是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_dx_dx/"><code>b_eq_dx_dx</code></a></td><td>骈叉线近似相等判定</td><td>骈叉线近似相等</td><td>判定两个骈叉线是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_l_l/"><code>b_eq_l_l</code></a></td><td>线近似相等判定</td><td>线近似相等</td><td>判定两个线是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_qd_qd/"><code>b_eq_qd_qd</code></a></td><td>合点近似相等判定</td><td>合点近似相等</td><td>判定两个合点是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_tc_tc/"><code>b_eq_tc_tc</code></a></td><td>汆圆近似相等判定</td><td>汆圆近似相等</td><td>判定两个汆圆是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_td_td/"><code>b_eq_td_td</code></a></td><td>汆点近似相等判定</td><td>汆点近似相等</td><td>判定两个汆点是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_tl_tl/"><code>b_eq_tl_tl</code></a></td><td>汆线近似相等判定</td><td>汆线近似相等</td><td>判定两个汆线是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_eq_x_x/"><code>b_eq_x_x</code></a></td><td>叉线近似相等判定</td><td>叉线近似相等</td><td>判定两个叉线是否射影/无序近似相等。</td></tr>
+<tr><td><a href="../b_finite_c/"><code>b_finite_c</code></a></td><td>有限性判定</td><td>有限性判定：曲线</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_d/"><code>b_finite_d</code></a></td><td>有限性判定</td><td>有限性判定：点</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_dd/"><code>b_finite_dd</code></a></td><td>有限性判定</td><td>有限性判定：骈点</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_dx/"><code>b_finite_dx</code></a></td><td>有限性判定</td><td>有限性判定：骈叉线</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_l/"><code>b_finite_l</code></a></td><td>有限性判定</td><td>有限性判定：线</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_tc/"><code>b_finite_tc</code></a></td><td>有限性判定</td><td>有限性判定：汆圆</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_td/"><code>b_finite_td</code></a></td><td>有限性判定</td><td>有限性判定：汆点</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_tl/"><code>b_finite_tl</code></a></td><td>有限性判定</td><td>有限性判定：汆线</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_finite_x/"><code>b_finite_x</code></a></td><td>有限性判定</td><td>有限性判定：叉线</td><td>判定对象的所有齐次分量是否都不是 NaN 或无穷大。</td></tr>
+<tr><td><a href="../b_gencircle_c/"><code>b_gencircle_c</code></a></td><td>广义圆空间判定</td><td>广义圆判定</td><td>判定曲线是否可写成 \(A(x^2+y^2)+\cdots=0\) 的广义圆（含广义直线）。</td></tr>
+<tr><td><a href="../b_gencircles_tc/"><code>b_gencircles_tc</code></a></td><td>汆圆广义圆判定</td><td>三圆广义圆判定</td><td>判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。</td></tr>
+<tr><td><a href="../b_genline_c/"><code>b_genline_c</code></a></td><td>广义直线判定</td><td>广义直线判定</td><td>判定广义圆中的直线成员（\(A=C=B=0\)，即直线与无穷远直线的并）。</td></tr>
+<tr><td><a href="../b_in_d_dd/"><code>b_in_d_dd</code></a></td><td>点属于骈点判定</td><td>点属于骈点</td><td>判定一个点是否等于骈点两个分点之一（无序包含）。</td></tr>
+<tr><td><a href="../b_inf_d/"><code>b_inf_d</code></a></td><td>无穷远判定</td><td>无穷远判定：点</td><td>判定点或直线是否落在无穷远处。</td></tr>
+<tr><td><a href="../b_inf_l/"><code>b_inf_l</code></a></td><td>无穷远判定</td><td>无穷远判定：线</td><td>判定点或直线是否落在无穷远处。</td></tr>
+<tr><td><a href="../b_line_c/"><code>b_line_c</code></a></td><td>二重直线型判定</td><td>二重直线型</td><td>判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。</td></tr>
+<tr><td><a href="../b_on_d_c/"><code>b_on_d_c</code></a></td><td>点在曲线上判定</td><td>点在曲线上</td><td>判定点是否满足圆锥曲线方程 \(p^{\mathsf T}Qp=0\)。</td></tr>
+<tr><td><a href="../b_on_d_l/"><code>b_on_d_l</code></a></td><td>点在线上判定</td><td>点在线上</td><td>判定点是否落在直线上（关联关系 \(l\cdot p=0\)）。</td></tr>
+<tr><td><a href="../b_orth_c_c/"><code>b_orth_c_c</code></a></td><td>两圆正交判定</td><td>两圆正交</td><td>判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。</td></tr>
+<tr><td><a href="../b_par_l_l/"><code>b_par_l_l</code></a></td><td>两线平行判定</td><td>两线平行</td><td>判定两条射影直线是否交于无穷远点（平行的射影推广）。</td></tr>
+<tr><td><a href="../b_perp_l_l/"><code>b_perp_l_l</code></a></td><td>两线垂直判定</td><td>两线垂直</td><td>判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。</td></tr>
+<tr><td><a href="../b_real_c/"><code>b_real_c</code></a></td><td>射影实判定</td><td>射影实判定：曲线</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_d/"><code>b_real_d</code></a></td><td>射影实判定</td><td>射影实判定：点</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_dd/"><code>b_real_dd</code></a></td><td>射影实判定</td><td>射影实判定：骈点</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_dx/"><code>b_real_dx</code></a></td><td>射影实判定</td><td>射影实判定：骈叉线</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_l/"><code>b_real_l</code></a></td><td>射影实判定</td><td>射影实判定：线</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_qd/"><code>b_real_qd</code></a></td><td>射影实判定</td><td>射影实判定：合点</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_tc/"><code>b_real_tc</code></a></td><td>射影实判定</td><td>射影实判定：汆圆</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_td/"><code>b_real_td</code></a></td><td>射影实判定</td><td>射影实判定：汆点</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_tl/"><code>b_real_tl</code></a></td><td>射影实判定</td><td>射影实判定：汆线</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_real_x/"><code>b_real_x</code></a></td><td>射影实判定</td><td>射影实判定：叉线</td><td>判定对象是否射影实（允许整体非零复相位）。</td></tr>
+<tr><td><a href="../b_symm_c/"><code>b_symm_c</code></a></td><td>对称性判定</td><td>对称性判定</td><td>判定二次曲线矩阵是否严格对称（内部表示性质）。</td></tr>
+<tr><td><a href="../b_tang_l_c/"><code>b_tang_l_c</code></a></td><td>直线与曲线相切判定</td><td>直线与曲线相切</td><td>判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。</td></tr>
+<tr><td><a href="../b_xline_c/"><code>b_xline_c</code></a></td><td>两直线型判定</td><td>两直线型</td><td>判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。</td></tr>
+<tr><td><a href="../b_zero_c/"><code>b_zero_c</code></a></td><td>零对象判定</td><td>零对象判定：曲线</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+<tr><td><a href="../b_zero_d/"><code>b_zero_d</code></a></td><td>零对象判定</td><td>零对象判定：点</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+<tr><td><a href="../b_zero_l/"><code>b_zero_l</code></a></td><td>零对象判定</td><td>零对象判定：线</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+<tr><td><a href="../b_zero_tc/"><code>b_zero_tc</code></a></td><td>零对象判定</td><td>零对象判定：汆圆</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+<tr><td><a href="../b_zero_td/"><code>b_zero_td</code></a></td><td>零对象判定</td><td>零对象判定：汆点</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+<tr><td><a href="../b_zero_tl/"><code>b_zero_tl</code></a></td><td>零对象判定</td><td>零对象判定：汆线</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+<tr><td><a href="../b_zero_x/"><code>b_zero_x</code></a></td><td>零对象判定</td><td>零对象判定：叉线</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
 </tbody>
 </table></div>

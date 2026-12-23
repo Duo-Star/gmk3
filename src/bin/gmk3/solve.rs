@@ -247,6 +247,7 @@ pub fn kind_name(kind: GeoKind) -> &'static str {
         GeoKind::Tdot => "Tdot",
         GeoKind::TLine => "TLine",
         GeoKind::Tcir => "Tcir",
+        GeoKind::Bool => "Bool",
     }
 }
 
@@ -385,6 +386,10 @@ fn value_json(obj: &GeoObject) -> Json {
                 "conics",
                 Json::Arr(conics.iter().map(|c| conic_matrix_json(*c)).collect()),
             ));
+        }
+        GeoObject::Bool(value) => {
+            finite = true;
+            fields.push(("value", Json::Bool(*value)));
         }
     }
     fields.push(("finite", Json::Bool(finite)));

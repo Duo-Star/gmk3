@@ -1,0 +1,25 @@
+{
+  "name": "b_gencircles_tc",
+  "title": "汆圆广义圆判定",
+  "summary": "判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。",
+  "math": "对含普通圆锥曲线成员的三圆返回假。",
+  "notes": [
+    "tri-circle"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "TC : tc_c_c_c circ circ circ",
+    "R : b_gencircles_tc TC # sun"
+  ],
+  "variants": []
+}

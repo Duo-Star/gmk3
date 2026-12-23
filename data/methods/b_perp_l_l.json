@@ -1,0 +1,23 @@
+{
+  "name": "b_perp_l_l",
+  "title": "两线垂直判定",
+  "summary": "判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。",
+  "math": "等价于两直线方向部分满足 \\(a_1a_2+b_1b_2=0\\)，只依赖虚圆点 \\(I,J\\)。",
+  "notes": [
+    "line-foundation",
+    "circular-points"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "R : b_perp_l_l l m # sun"
+  ],
+  "variants": []
+}

@@ -12,7 +12,7 @@
 
 use crate::monkey::{GeoKind, ObjectId};
 
-/// 几何类型位掩码。10 种类型用 16 位。
+/// 几何类型位掩码。11 种类型用 16 位。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct KindMask(u16);
 
@@ -105,6 +105,7 @@ mod tests {
         assert!(KindMask::ALL.contains(GeoKind::Tdot));
         assert!(KindMask::ALL.contains(GeoKind::TLine));
         assert!(KindMask::ALL.contains(GeoKind::Tcir));
+        assert!(KindMask::ALL.contains(GeoKind::Bool));
         assert!(KindMask::NONE.is_empty());
         assert!(!KindMask::NONE.contains(GeoKind::Dot));
     }

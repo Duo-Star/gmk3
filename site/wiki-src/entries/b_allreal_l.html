@@ -1,0 +1,65 @@
+---
+title: 严格实判定 · b_allreal_l
+slug: b_allreal_l
+category: 谓词方法
+aliases: b_allreal_l, Is strictly real, 严格实判定：线
+tags: 谓词方法, 布尔, 严格实判定：线
+summary: 判定对象的所有分量是否原样为实数（无整体复相位）。
+updated: 2026-12-19
+order: 2600
+related: construction-methods, conic-sections
+---
+<p><strong>严格实判定</strong>（<code>b_allreal_l</code>）：判定对象的所有分量是否原样为实数（无整体复相位）。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_allreal_l</code>，输出 <code>布尔</code>；输入 <code>直线</code>。</p>
+<pre><code class="language-gmk3">out : b_allreal_l l</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_allreal_l l</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+R : b_allreal_l l # sun
+</code></pre>
+<gmk3-embed title="严格实判定 b_allreal_l 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+m : l_join_d_d O C
+lp : l_join_d_d O A
+n : l_join_d_d B C
+R : b_allreal_l l # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(line(args, 0).is_all_real()))</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L358" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:358</code></a></p>
+<pre><code class="language-rust">pub fn is_all_real(&amp;self) -&gt; bool {
+    self.p.v.iter().all(|x| x.is_real())
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。</li>
+</ul>
+<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差 \(10^{-9}\)。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>

@@ -1,0 +1,22 @@
+{
+  "name": "b_par_l_l",
+  "title": "两线平行判定",
+  "summary": "判定两条射影直线是否交于无穷远点（平行的射影推广）。",
+  "math": "在射影平面中平行等价于两直线交点落在无穷远直线上；重合直线也满足方向相同。",
+  "notes": [
+    "line-foundation"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "R : b_par_l_l l lp # sun"
+  ],
+  "variants": []
+}

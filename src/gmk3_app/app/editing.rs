@@ -179,6 +179,10 @@ impl Gmk3App {
         let Some(style) = self.session.doc.active_monkey().style_of(id).copied() else {
             return;
         };
+        // 布尔值没有几何样式，这些快捷键对它不生效。
+        if self.session.doc.active_monkey().kind_of(id) == Some(GeoKind::Bool) {
+            return;
+        }
         let before = self.session.doc.clone();
         let mut s = style;
         if visible {
@@ -206,6 +210,10 @@ impl Gmk3App {
         let Some(style) = self.session.doc.active_monkey().style_of(id).copied() else {
             return;
         };
+        // 布尔值没有绘制粗细。
+        if self.session.doc.active_monkey().kind_of(id) == Some(GeoKind::Bool) {
+            return;
+        }
         let before = self.session.doc.clone();
         let mut s = style;
         s.width = (s.width + delta * 0.002).clamp(OBJECT_WIDTH_MIN, OBJECT_WIDTH_MAX);

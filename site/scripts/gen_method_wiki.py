@@ -183,6 +183,7 @@ def rust_section(entry: dict) -> str:
 
 
 OUT_KIND_ZH = {
+    "b": "布尔",
     "d": "点",
     "l": "直线",
     "c": "圆锥曲线",
@@ -216,11 +217,18 @@ def entry_html(entry: dict) -> str:
     dsl = entry["example_dsl"]
     notes_items = [f"<li>{note}</li>" for note in entry.get("notes", [])]
     notes_html = "<ul>\n" + "\n".join(notes_items) + "\n</ul>\n" if notes_items else ""
-    standard_note = (
-        '<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，'
-        "而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。"
-        "复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>"
-    )
+    if kind == "b":
+        standard_note = (
+            '<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），'
+            "不参与画布绘制与拾取；DSL 谓词使用固定容差 \\(10^{-9}\\)。"
+            "零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>"
+        )
+    else:
+        standard_note = (
+            '<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，'
+            "而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。"
+            "复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>"
+        )
     embed_title = f'{entry["title"]} {name} 交互示例'
     body = f"""<p><strong>{esc(entry["title"])}</strong>（<code>{esc(name)}</code>）：{esc(entry["summary"])}</p>
 
@@ -292,7 +300,7 @@ def overview_html(entries: list[dict]) -> str:
             f"<tbody>\n{rows}\n</tbody>\n</table></div>"
         )
     body = (
-        "<p>本页按输出类型汇总 GMK3 的全部注册构造方法：每个独立语义对应一个条目，"
+        "<p>本页按输出类型汇总 GMK3 的全部注册构造方法与谓词方法：每个独立语义对应一个条目，"
         "同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进"
         "代码页运行，并在条目内通过 iframe 实时显示。</p>\n"
         "<h2 id=\"concepts\">复生量与相关概念</h2>\n"
@@ -323,7 +331,7 @@ def cleanup_stale_generated_entries(current_names: set[str]) -> int:
         text = path.read_text(encoding="utf-8")
         m = re.search(r"^category:\s*(.+)$", text, flags=re.M)
         category = m.group(1).strip() if m else ""
-        if category.startswith("构造方法"):
+        if category.startswith("构造方法") or category.startswith("谓词方法"):
             path.unlink()
             removed += 1
     return removed

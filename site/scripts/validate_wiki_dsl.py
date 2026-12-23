@@ -20,6 +20,7 @@ CATALOG_PATH = ROOT.parent / "data" / "methods.catalog.json"
 _CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
 
 _OUT_TOKEN = {
+    "Bool": "KB",
     "Dot": "KD",
     "Line": "KL",
     "Conic": "KC",

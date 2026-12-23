@@ -175,9 +175,10 @@
       "构造方法 · 圆锥曲线 （38 个）",
       "构造方法 · 骈点与叉线 （24 个）",
       "构造方法 · 合点与骈叉线 （13 个）",
-      "构造方法 · 汆点、汆线与汆圆 （12 个）"
+      "构造方法 · 汆点、汆线与汆圆 （12 个）",
+      "谓词方法 （66 个）"
     ],
-    "text": "本页按输出类型汇总 GMK3 的全部注册构造方法：每个独立语义对应一个条目，同义名与参数顺序变体写在对应条目中。全部 .gmk3 示例均可直接粘贴进代码页运行，并在条目内通过 iframe 实时显示。 复生量与相关概念 复生量总览 ：骈点、合点、叉线、骈叉线、汆点、汆线与汆圆的统一模型。 骈点 DuDot ：两个无序点的整体：直线∩圆锥曲线、焦点对等。 叉线 CrossLine ：两条无序直线的整体，与骈点对偶。 合点 QuDot ：两个骈点的配对；心点、衍点、衍线与配对约定。 骈叉线 DuCrossLine ：一对叉线，与合点对偶。 汆点 TriDot ：三个点的无序集合：三角形及四心、内切圆、九点圆等。 汆线 TriLine ：三条直线的无序集合，与汆点对偶。 汆圆 TriCircle ：三个（广义）圆的复合对象。 构造方法 · 点 （29 个） 方法 名称 界面别名 摘要 d_asdot_c 退化曲线奇异点 曲线退化为点 从秩 2 退化圆锥曲线提取唯一奇异点（点圆/两直线交点）。 d_center_c 曲线中心 曲线中心 求圆锥曲线的中心（无穷远直线关于曲线的极点）。 d_center_dd 骈点中点 骈点中心 骈点两个分点的仿射中点，也用于直线∩垂线等构造。 d_center_qd 合点心点 合点中心 合点两骈点的自连线交点，依赖合点的配对约定。 d_center_x 叉线中心 交叉直线中心 叉线两条成员直线的交点（自交点）。 d_centroid_td 汆点重心 汆点·重心 三角形三个顶点的仿射重心 (P+Q+R)/3。 d_circumcenter_td 汆点外心 汆点·外心 两条边中垂线的交点（欧氏外接圆圆心）。 d_conj_d 点复共轭 点共轭点 逐分量取复共轭，把虚圆点 I 与 J 互换。 d_d_d_td 汆点三顶点解构 汆点·三顶点 按存储顺序拆出汆点的三个点。 d_d_dissoc_dd 骈点解构 骈点解构 把骈点按存储顺序拆成两个单点。 d_d_ins_c_l 曲线与直线两交点解构 交点·两点 把直线∩圆锥曲线的骈点按存储顺序拆成两个点。 d_dissocExcl_dd_d 消骈·排除已知点 消骈·排除 从骈点中排除离已知点较近的分点，输出另一个分点。 d_gergonne_td 汆点热尔冈点 汆点·热尔冈点 顶点与内切圆对边切点连线的交点（塞瓦共点）。 d_incenter_td 汆点内心 汆点·内心 用带正实边长重心坐标求内心 (aP+bQ+cR)/(a+b+c)。 d_inf_l 直线无穷远点 直线无穷远点 取直线方向对应的无穷远点 (b:-a:0)。 d_invert_d_c 点关于圆反演 反演点 圆反演：P' = O + r²/|P−O|² · (P−O)，广义直线圆退化为镜像。 d_meet_l_l 两线交点 两线交点 两直线叉积得到射影交点，平行线自然交于无穷远点。 d_mid_d_d 中点 中点 两点的仿射中点，用齐次坐标多项式消去代表元缩放。 d_nagel_td 汆点奈格尔点 汆点·奈格尔点 顶点与旁切圆对应边切点连线的交点。 d_ninecenter_td 汆点九点圆心 汆点·九点圆心 外心与垂心的中点，九点圆圆心。 d_onl_l_f 直线上参数点 直线上点 按直线方程的垂足基点与方向无穷远点取射影线性参数点。 d_orthocenter_td 汆点垂心 汆点·垂心 两条高线的交点。 d_param_c_f 曲线上参数点 曲线上点 按圆锥曲线自身的典范参数化取曲线上的点。 d_polar_l_c 直线的极点 极点 直线关于圆锥曲线的极点 p ∝ adj(Q) l。 d_radcenter_c_c_c 三圆根心 三圆根心 三个圆的等幂点：两两根轴的交点。 d_radcenter_tc 汆圆根心 汆圆·根心 汆圆三个圆的根心（两两根轴交点）。 d_symm_d_d 点关于点对称 点对点对称点 以另一为中心的仿射中心对称 x' = 2C − x。 d_symm_d_l 点关于直线对称 点对线对称点 关于直线的镜像反射（欧氏垂直平分结构）。 d_xy_f_f 自由点 点 由两个实数字面量构造仿射点 (x:y:1)。 构造方法 · 直线 （15 个） 方法 名称 界面别名 摘要 l_asline_c 退化曲线提取直线 曲线退化为直线 从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。 l_conj_l 直线复共轭 共轭直线 逐分量取复共轭，实直线固定、复直线变为共轭直线。 l_conjdiam_c_l 共轭直径 共轭直径 方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。 l_deriv_qd 合点衍线 衍线 合点的两个衍骈分点连线，依赖合点配对约定。 l_euler_td 汆点欧拉线 汆点·欧拉线 三角形外心与垂心的连线，非退化时也过重心与九点圆心。 l_join_d_d 两点连线 两点连线 两齐次点叉积得到过两点的直线。 l_l_dissoc_x 叉线解构 叉线解构 按存储顺序把叉线拆成两条直线。 l_l_l_tl 汆线三边解构 汆线·三边 按存储顺序拆出汆线的三条直线。 l_line_dd 骈点连线 骈点自连线 骈点两个分点的连线，是无序点对的载线。 l_par_d_l 过点平行线 过点平行线 过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。 l_perp_d_l 过点垂线 过点垂线 过点 P 且垂直于直线 l 的直线：连接 P 与 l 的法向无穷远点 (a:b:0)。 l_polar_d_c 点的极线 极线 点关于圆锥曲线的极线 l = Q p。 l_radaxis_c_c 两圆根轴 两圆根轴 两圆等幂点轨迹：从圆方程消去二次项得到的一次直线。 l_symm_l_d 直线关于点对称 线对点对称线 直线在中心对称下的像：用伴随矩阵变换协变直线坐标。 l_symm_l_l 直线关于直线对称 线对线对称线 直线关于另一条轴的镜像反射。 构造方法 · 圆锥曲线 （38 个） 方法 名称 界面别名 摘要 c_asconic_d 点圆 点圆 以点为圆心的半径 0 退化圆锥曲线（两条迷向直线）。 c_asconic_l 直线二次型 直线二次型 直线的二重线二次型 Q = l lᵀ（方程 l(x)²=0）。 c_asconic_x 叉线退化二次曲线 交叉直线二次型 两条直线的并：Q = ½(l mᵀ + m lᵀ)，方程 l(x)m(x)=0。 c_c_c_tc 汆圆解构三圆 汆圆·三圆 按存储顺序拆出汆圆的三个成员圆锥曲线。 c_circle_3d_d_d_d 三点定圆 三点圆 过三个非共线点的圆，齐次 4×4 行列式闭式解。 c_circle_3l_l_l_l 三线内切圆 三线内切圆 由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。 c_circle_cp_d_d 圆·圆心+圆上一点 圆·圆心+点 以给定圆心与圆上一点确定圆，等价于过该点的等距轨迹。 c_circle_cr_d_f 圆·圆心+半径 圆·圆心+半径 以圆心与实半径 r 构造圆（半径平方参与方程）。 c_circle_dia_dd 圆·骈点直径 圆·骈点直径 以骈点两个分点为直径端点的泰勒斯圆。 c_circumcircle_td 汆点外接圆 汆点·外接圆 过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。 c_conic5d_d_d_d_d_d 圆锥曲线·五点 圆锥曲线·五点 过五个一般位置点的圆锥曲线，用四点退化圆锥铅笔闭式求解。 c_conic5l_l_l_l_l_l 圆锥曲线·五切线 圆锥曲线·五切线 与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。 c_conic_3pt_2tangent_d_d_d_d_d 圆锥曲线·三点+两切线点 圆锥曲线·三点+两切线点 过三点并在两点处分别具有给定切线的圆锥曲线。 c_conic_4l_contact_l_l_l_l_d 圆锥曲线·四切线+切点 圆锥曲线·四切线+切点 与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。 c_conic_4pt_tangent_d_d_d_d_d 圆锥曲线·四点+切线点 圆锥曲线·四点+切线点 过四点且在一点处沿指定切线方向的圆锥曲线。 c_conic_cde_d_d_d 椭圆·中心+共轭定点 椭圆·中心+共轭定点 以中心 O 和两条共轭半直径端点 P1、P2 确定的中心椭圆。 c_conic_cdh_d_d_d 双曲线·中心+共轭定点 双曲线·中心+共轭定点 由中心 O、主双曲线上的半直径端点 P1 与共轭半直径端点 P2 确定双曲线。 c_conic_center3_d_d_d_d 圆锥曲线·中心+三点 圆锥曲线·中心+三点 以给定中心且过三个点的唯一有心圆锥曲线。 c_conic_center_tangent_d_d_d_d 圆锥曲线·中心+切点+切线点+点 圆锥曲线·中心+切点+切线点+点 给定中心 O、曲线上点 A、切线方向点 T（AT 在 A 处切线）与另一点 B 的唯一中心圆锥曲线。 c_conic_fde_d_l_f 圆锥曲线·焦点+准线+离心率 圆锥曲线·焦点+准线+离心率 由焦点 F、准线 l 与离心率 e 确定的圆锥曲线（e<1 椭圆，=1 抛物线，>1 双曲线）。 c_conj_c 共轭圆锥曲线 共轭曲线 逐系数取复共轭，实圆锥曲线固定，复曲线与其共轭成对。 c_conjhyper_c 共轭双曲线 共轭双曲线 与给定中心二次曲线共渐近线、互换主轴方向的双曲线。 c_dual_c 对偶圆锥曲线 对偶曲线 圆锥曲线矩阵的伴随矩阵，描述切线族的对偶二次曲线。 c_ellip_f2p_d_d_d 椭圆·两焦点+点 椭圆·两焦点+点 两个独立点作焦点、过一点的椭圆，是骈焦点版本的参数展开口令。 c_ellip_fp_dd_d 椭圆·骈焦点+点 椭圆·骈焦点+点 以骈点两分点为焦点、过给定点的椭圆。 c_hyper_ad_x_d 双曲线·渐近线+点 双曲线·渐近线+点 以叉线两条成员直线为渐近线、过给定点的圆锥曲线（实交叉线给双曲线）。 c_hyper_f2p_d_d_d 双曲线·两焦点+点 双曲线·两焦点+点 两个独立点作焦点、过给定点的双曲线。 c_hyper_fp_dd_d 双曲线·骈焦点+点 双曲线·骈焦点+点 以骈点两分点为焦点、过给定点的双曲线。 c_incircle_td 汆点内切圆 汆点·内切圆 三角形内心为圆心、到任一边的垂足为圆上点的内切圆。 c_invert_c_c 反演曲线 反演曲线 广义圆（圆/广义直线）关于圆的反演，闭式多项式变换。 c_invert_l_c 直线关于圆反演 反演直线 直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。 c_ninepoint_td 汆点九点圆 汆点·九点圆 三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。 c_parab_fd_d_l 抛物线·焦点+准线 抛物线·焦点+准线 焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。 c_parab_tangent_d_d_d 抛物线·两点+切线交点 抛物线·两点+切线交点 过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。 c_parab_tangents_d_d_d_d 抛物线·两点+两切线点 抛物线·两点+两切线点 由两点及它们处切线上的点确定两条切线，再构造抛物线。 c_quad_f_f_f_f_f_f 六系数圆锥曲线 六系数圆锥曲线 直接用六个实系数 (A,B,C,D,E,F) 给出对称矩阵二次型。 c_symm_c_d 曲线关于点对称 曲线对点对称曲线 圆锥曲线在中心对称下的像，用伴随矩阵变换二次型。 c_symm_c_l 曲线关于直线对称 曲线对线对称曲线 圆锥曲线关于直线的镜像，复用反射矩阵的伴随变换。 构造方法 · 骈点与叉线 （24 个） 方法 名称 界面别名 摘要 dd_center_dx 骈叉线双中心 骈叉线骈中心 骈叉线包含两条叉线，各自中心组成一个骈点。 dd_deriv_qd 合点衍骈点 衍骈点 由完全四点形对角线交叉配对得到的两个对角点，依赖合点配对约定。 dd_inf_c 曲线与无穷远线交骈点 曲线与灭线交骈点 圆锥曲线与无穷远直线的两个交点，用于射影分类与渐近方向。 dd_ins_c_c 两圆交骈点 两圆交骈点 两个圆的交点整体：先求根轴，再与第一个圆求交。 dd_ins_c_l 曲线与直线交骈点 曲线与直线交骈点 直线与圆锥曲线的两个交点整体，实数、复共轭、相切重根统一返回骈点。 dd_meet_x_l 叉线与直线交骈点 叉线与直线交骈点 叉线两条成员直线分别与一条直线相交，两个交点组成骈点。 dd_mid_d_dd 点与骈点的中点骈点 点与骈点的中点骈点 给定点 P 分别与骈点的两个分点取中点，得到新的骈点。 dd_pair1_qd 合点第一骈点 消合·合点第一骈点 按合点存储约定取第一个骈点 p,q。 dd_pair2_qd 合点第二骈点 消合·合点第二骈点 按合点存储约定取第二个骈点 m,n。 dd_pair_d_d 骈点·两点 骈点·点+点 把两个点组成一个无序骈点整体。 dd_polar_x_c 叉线极点骈点 骈点·叉线极点 叉线两条成员直线分别关于圆锥曲线取极点，组成骈点。 dd_rfoci_c 圆锥曲线实焦点对 实焦骈点 由对偶焦点铅笔得到的主（实）焦点对；抛物线返回有限焦点与轴无穷远点。 x_asxline_c 退化曲线分解为叉线 叉线·曲线退化 把秩 2 退化圆锥曲线分解为两条直线的叉线，秩 1 时返回二重线。 x_asy_c 圆锥曲线渐近线 叉线·渐近线 曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。 x_axes_c 圆锥曲线主轴对 叉线·主轴 中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。 x_d3_d_d_d 叉线·三点 叉线·三点 以第一点为中心、分别过第二与第三点的两条直线组成叉线。 x_d4_d_d_d_d 叉线·四点 叉线·四点 由两组点各自连线得到叉线：P0P1, P2P3。 x_join_d_dd 叉线·点与骈点连线 叉线·点+骈点连线 点 P 与骈点两个分点分别连线组成叉线。 x_pair_l_l 叉线·两线 叉线·两线 把两条直线组成无序叉线整体。 x_par_dd_l 过骈点两分点的平行线对 叉线·骈点平行线 骈点两个分点分别作给定直线的平行线，组成叉线。 x_perp_dd_l 过骈点两分点的垂线对 叉线·骈点垂线 骈点两个分点分别作给定直线的垂线，组成叉线。 x_polar_c_dd 骈点的极线叉线 叉线·骈点极线 骈点两个分点分别关于圆锥曲线取极线，组成叉线。 x_rdirectrix_c 圆锥曲线实准线对 叉线·实准线 实焦点对的两点极线组成叉线；抛物线返回 准线, 无穷远直线。 x_tangent_d_c 过点作曲线切线对 叉线·切线对 过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。 构造方法 · 合点与骈叉线 （13 个） 方法 名称 界面别名 摘要 dx_cross_qd 合点的骈叉线 骈叉线·合点的骈交叉直线 把合点的四点按另两种交叉配对比作两条叉线，得到骈叉线。 dx_directrix_c 骈叉线·全部准线 骈叉线·虚实准线 实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。 dx_join_dd_dd 骈叉线·两骈点连线 骈叉线·两骈点连线 两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。 dx_pair_x_x 骈叉线·两叉线 骈叉线·两叉线 把两条叉线组成无序骈叉线整体（共四条成员直线）。 dx_polar_c_qd 合点的极线骈叉线 骈叉线·合点极线 合点两个骈点分别关于曲线取极线叉线，得到骈叉线。 qd_d4_d_d_d_d 合点·四点 合点·四点 按输入顺序把四点配成两个骈点，组成合点。 qd_dd2_dd_dd 合点·两骈点 合点·两骈点 把两个骈点直接组成合点（配对由两个输入骈点给定）。 qd_foci_c 合点·虚实焦点 合点·虚实焦点 把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。 qd_ins_x_c 合点·叉线与曲线交点 合点·叉线与曲线交点 叉线两条成员直线分别与圆锥曲线交于一个骈点，两个骈点组成合点（按分支分组）。 qd_ins_x_x 合点·两叉线交点 合点·两叉线交点 两条叉线的四个两两交点，按交错方式配成两个骈点。 qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 qd_polar_dx_c 骈叉线的极点合点 合点·骈叉线极点 骈叉线两条叉线的各两条直线分别取极点，按叉线分组得到合点。 qd_vertices_c 合点·曲线顶点 合点·曲线顶点 两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。 构造方法 · 汆点、汆线与汆圆 （12 个） 方法 名称 界面别名 摘要 tc_c_c_c 汆圆·三圆 汆圆·三圆 把三个圆锥曲线（按广义圆使用）组成无序汆圆整体。 tc_excircles_td 汆点三旁切圆 汆点·三旁切圆 三角形三个旁切圆组成的汆圆。 td_centers_tc 汆圆三圆心汆点 汆圆·三圆心 汆圆三个成员圆的圆心组成的汆点。 td_d_d_d 汆点·三点 汆点·三点 把三个点组成无序汆点，即三角形的整体表示。 td_excenters_td 汆点旁心汆点 汆点·旁心 三个旁心组成的汆点，用带符号边长重心坐标构造。 td_extouch_td 汆点旁切点汆点 汆点·旁切点 三个旁切圆与对应边所在直线的切点组成的汆点。 td_intouch_td 汆点内切点汆点 汆点·内切点 内心到三边的垂足，也就是内切圆与三边的三个切点。 td_medial_td 汆点中点汆点 汆点·中点 三边中点组成的三角形（中点三角形）。 td_orthic_td 汆点垂足三角形 汆点·垂足 三顶点到对边的垂足组成的三角形（垂足三角形）。 td_vertices_tl 汆线三顶点组成的汆点 汆点·三顶点 三条直线两两相交得到三个顶点：l∩m、m∩n、n∩l。 tl_l_l_l 汆线·三线 汆线·三线 把三条直线组成无序汆线，是三线形的整体表示。 tl_sides_td 汆点三边组成的汆线 汆线·三边 三角形的三条边直线：PQ、QR、RP。",
+    "text": "本页按输出类型汇总 GMK3 的全部注册构造方法与谓词方法：每个独立语义对应一个条目，同义名与参数顺序变体写在对应条目中。全部 .gmk3 示例均可直接粘贴进代码页运行，并在条目内通过 iframe 实时显示。 复生量与相关概念 复生量总览 ：骈点、合点、叉线、骈叉线、汆点、汆线与汆圆的统一模型。 骈点 DuDot ：两个无序点的整体：直线∩圆锥曲线、焦点对等。 叉线 CrossLine ：两条无序直线的整体，与骈点对偶。 合点 QuDot ：两个骈点的配对；心点、衍点、衍线与配对约定。 骈叉线 DuCrossLine ：一对叉线，与合点对偶。 汆点 TriDot ：三个点的无序集合：三角形及四心、内切圆、九点圆等。 汆线 TriLine ：三条直线的无序集合，与汆点对偶。 汆圆 TriCircle ：三个（广义）圆的复合对象。 构造方法 · 点 （29 个） 方法 名称 界面别名 摘要 d_asdot_c 退化曲线奇异点 曲线退化为点 从秩 2 退化圆锥曲线提取唯一奇异点（点圆/两直线交点）。 d_center_c 曲线中心 曲线中心 求圆锥曲线的中心（无穷远直线关于曲线的极点）。 d_center_dd 骈点中点 骈点中心 骈点两个分点的仿射中点，也用于直线∩垂线等构造。 d_center_qd 合点心点 合点中心 合点两骈点的自连线交点，依赖合点的配对约定。 d_center_x 叉线中心 交叉直线中心 叉线两条成员直线的交点（自交点）。 d_centroid_td 汆点重心 汆点·重心 三角形三个顶点的仿射重心 (P+Q+R)/3。 d_circumcenter_td 汆点外心 汆点·外心 两条边中垂线的交点（欧氏外接圆圆心）。 d_conj_d 点复共轭 点共轭点 逐分量取复共轭，把虚圆点 I 与 J 互换。 d_d_d_td 汆点三顶点解构 汆点·三顶点 按存储顺序拆出汆点的三个点。 d_d_dissoc_dd 骈点解构 骈点解构 把骈点按存储顺序拆成两个单点。 d_d_ins_c_l 曲线与直线两交点解构 交点·两点 把直线∩圆锥曲线的骈点按存储顺序拆成两个点。 d_dissocExcl_dd_d 消骈·排除已知点 消骈·排除 从骈点中排除离已知点较近的分点，输出另一个分点。 d_gergonne_td 汆点热尔冈点 汆点·热尔冈点 顶点与内切圆对边切点连线的交点（塞瓦共点）。 d_incenter_td 汆点内心 汆点·内心 用带正实边长重心坐标求内心 (aP+bQ+cR)/(a+b+c)。 d_inf_l 直线无穷远点 直线无穷远点 取直线方向对应的无穷远点 (b:-a:0)。 d_invert_d_c 点关于圆反演 反演点 圆反演：P' = O + r²/|P−O|² · (P−O)，广义直线圆退化为镜像。 d_meet_l_l 两线交点 两线交点 两直线叉积得到射影交点，平行线自然交于无穷远点。 d_mid_d_d 中点 中点 两点的仿射中点，用齐次坐标多项式消去代表元缩放。 d_nagel_td 汆点奈格尔点 汆点·奈格尔点 顶点与旁切圆对应边切点连线的交点。 d_ninecenter_td 汆点九点圆心 汆点·九点圆心 外心与垂心的中点，九点圆圆心。 d_onl_l_f 直线上参数点 直线上点 按直线方程的垂足基点与方向无穷远点取射影线性参数点。 d_orthocenter_td 汆点垂心 汆点·垂心 两条高线的交点。 d_param_c_f 曲线上参数点 曲线上点 按圆锥曲线自身的典范参数化取曲线上的点。 d_polar_l_c 直线的极点 极点 直线关于圆锥曲线的极点 p ∝ adj(Q) l。 d_radcenter_c_c_c 三圆根心 三圆根心 三个圆的等幂点：两两根轴的交点。 d_radcenter_tc 汆圆根心 汆圆·根心 汆圆三个圆的根心（两两根轴交点）。 d_symm_d_d 点关于点对称 点对点对称点 以另一为中心的仿射中心对称 x' = 2C − x。 d_symm_d_l 点关于直线对称 点对线对称点 关于直线的镜像反射（欧氏垂直平分结构）。 d_xy_f_f 自由点 点 由两个实数字面量构造仿射点 (x:y:1)。 构造方法 · 直线 （15 个） 方法 名称 界面别名 摘要 l_asline_c 退化曲线提取直线 曲线退化为直线 从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。 l_conj_l 直线复共轭 共轭直线 逐分量取复共轭，实直线固定、复直线变为共轭直线。 l_conjdiam_c_l 共轭直径 共轭直径 方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。 l_deriv_qd 合点衍线 衍线 合点的两个衍骈分点连线，依赖合点配对约定。 l_euler_td 汆点欧拉线 汆点·欧拉线 三角形外心与垂心的连线，非退化时也过重心与九点圆心。 l_join_d_d 两点连线 两点连线 两齐次点叉积得到过两点的直线。 l_l_dissoc_x 叉线解构 叉线解构 按存储顺序把叉线拆成两条直线。 l_l_l_tl 汆线三边解构 汆线·三边 按存储顺序拆出汆线的三条直线。 l_line_dd 骈点连线 骈点自连线 骈点两个分点的连线，是无序点对的载线。 l_par_d_l 过点平行线 过点平行线 过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。 l_perp_d_l 过点垂线 过点垂线 过点 P 且垂直于直线 l 的直线：连接 P 与 l 的法向无穷远点 (a:b:0)。 l_polar_d_c 点的极线 极线 点关于圆锥曲线的极线 l = Q p。 l_radaxis_c_c 两圆根轴 两圆根轴 两圆等幂点轨迹：从圆方程消去二次项得到的一次直线。 l_symm_l_d 直线关于点对称 线对点对称线 直线在中心对称下的像：用伴随矩阵变换协变直线坐标。 l_symm_l_l 直线关于直线对称 线对线对称线 直线关于另一条轴的镜像反射。 构造方法 · 圆锥曲线 （38 个） 方法 名称 界面别名 摘要 c_asconic_d 点圆 点圆 以点为圆心的半径 0 退化圆锥曲线（两条迷向直线）。 c_asconic_l 直线二次型 直线二次型 直线的二重线二次型 Q = l lᵀ（方程 l(x)²=0）。 c_asconic_x 叉线退化二次曲线 交叉直线二次型 两条直线的并：Q = ½(l mᵀ + m lᵀ)，方程 l(x)m(x)=0。 c_c_c_tc 汆圆解构三圆 汆圆·三圆 按存储顺序拆出汆圆的三个成员圆锥曲线。 c_circle_3d_d_d_d 三点定圆 三点圆 过三个非共线点的圆，齐次 4×4 行列式闭式解。 c_circle_3l_l_l_l 三线内切圆 三线内切圆 由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。 c_circle_cp_d_d 圆·圆心+圆上一点 圆·圆心+点 以给定圆心与圆上一点确定圆，等价于过该点的等距轨迹。 c_circle_cr_d_f 圆·圆心+半径 圆·圆心+半径 以圆心与实半径 r 构造圆（半径平方参与方程）。 c_circle_dia_dd 圆·骈点直径 圆·骈点直径 以骈点两个分点为直径端点的泰勒斯圆。 c_circumcircle_td 汆点外接圆 汆点·外接圆 过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。 c_conic5d_d_d_d_d_d 圆锥曲线·五点 圆锥曲线·五点 过五个一般位置点的圆锥曲线，用四点退化圆锥铅笔闭式求解。 c_conic5l_l_l_l_l_l 圆锥曲线·五切线 圆锥曲线·五切线 与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。 c_conic_3pt_2tangent_d_d_d_d_d 圆锥曲线·三点+两切线点 圆锥曲线·三点+两切线点 过三点并在两点处分别具有给定切线的圆锥曲线。 c_conic_4l_contact_l_l_l_l_d 圆锥曲线·四切线+切点 圆锥曲线·四切线+切点 与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。 c_conic_4pt_tangent_d_d_d_d_d 圆锥曲线·四点+切线点 圆锥曲线·四点+切线点 过四点且在一点处沿指定切线方向的圆锥曲线。 c_conic_cde_d_d_d 椭圆·中心+共轭定点 椭圆·中心+共轭定点 以中心 O 和两条共轭半直径端点 P1、P2 确定的中心椭圆。 c_conic_cdh_d_d_d 双曲线·中心+共轭定点 双曲线·中心+共轭定点 由中心 O、主双曲线上的半直径端点 P1 与共轭半直径端点 P2 确定双曲线。 c_conic_center3_d_d_d_d 圆锥曲线·中心+三点 圆锥曲线·中心+三点 以给定中心且过三个点的唯一有心圆锥曲线。 c_conic_center_tangent_d_d_d_d 圆锥曲线·中心+切点+切线点+点 圆锥曲线·中心+切点+切线点+点 给定中心 O、曲线上点 A、切线方向点 T（AT 在 A 处切线）与另一点 B 的唯一中心圆锥曲线。 c_conic_fde_d_l_f 圆锥曲线·焦点+准线+离心率 圆锥曲线·焦点+准线+离心率 由焦点 F、准线 l 与离心率 e 确定的圆锥曲线（e<1 椭圆，=1 抛物线，>1 双曲线）。 c_conj_c 共轭圆锥曲线 共轭曲线 逐系数取复共轭，实圆锥曲线固定，复曲线与其共轭成对。 c_conjhyper_c 共轭双曲线 共轭双曲线 与给定中心二次曲线共渐近线、互换主轴方向的双曲线。 c_dual_c 对偶圆锥曲线 对偶曲线 圆锥曲线矩阵的伴随矩阵，描述切线族的对偶二次曲线。 c_ellip_f2p_d_d_d 椭圆·两焦点+点 椭圆·两焦点+点 两个独立点作焦点、过一点的椭圆，是骈焦点版本的参数展开口令。 c_ellip_fp_dd_d 椭圆·骈焦点+点 椭圆·骈焦点+点 以骈点两分点为焦点、过给定点的椭圆。 c_hyper_ad_x_d 双曲线·渐近线+点 双曲线·渐近线+点 以叉线两条成员直线为渐近线、过给定点的圆锥曲线（实交叉线给双曲线）。 c_hyper_f2p_d_d_d 双曲线·两焦点+点 双曲线·两焦点+点 两个独立点作焦点、过给定点的双曲线。 c_hyper_fp_dd_d 双曲线·骈焦点+点 双曲线·骈焦点+点 以骈点两分点为焦点、过给定点的双曲线。 c_incircle_td 汆点内切圆 汆点·内切圆 三角形内心为圆心、到任一边的垂足为圆上点的内切圆。 c_invert_c_c 反演曲线 反演曲线 广义圆（圆/广义直线）关于圆的反演，闭式多项式变换。 c_invert_l_c 直线关于圆反演 反演直线 直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。 c_ninepoint_td 汆点九点圆 汆点·九点圆 三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。 c_parab_fd_d_l 抛物线·焦点+准线 抛物线·焦点+准线 焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。 c_parab_tangent_d_d_d 抛物线·两点+切线交点 抛物线·两点+切线交点 过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。 c_parab_tangents_d_d_d_d 抛物线·两点+两切线点 抛物线·两点+两切线点 由两点及它们处切线上的点确定两条切线，再构造抛物线。 c_quad_f_f_f_f_f_f 六系数圆锥曲线 六系数圆锥曲线 直接用六个实系数 (A,B,C,D,E,F) 给出对称矩阵二次型。 c_symm_c_d 曲线关于点对称 曲线对点对称曲线 圆锥曲线在中心对称下的像，用伴随矩阵变换二次型。 c_symm_c_l 曲线关于直线对称 曲线对线对称曲线 圆锥曲线关于直线的镜像，复用反射矩阵的伴随变换。 构造方法 · 骈点与叉线 （24 个） 方法 名称 界面别名 摘要 dd_center_dx 骈叉线双中心 骈叉线骈中心 骈叉线包含两条叉线，各自中心组成一个骈点。 dd_deriv_qd 合点衍骈点 衍骈点 由完全四点形对角线交叉配对得到的两个对角点，依赖合点配对约定。 dd_inf_c 曲线与无穷远线交骈点 曲线与灭线交骈点 圆锥曲线与无穷远直线的两个交点，用于射影分类与渐近方向。 dd_ins_c_c 两圆交骈点 两圆交骈点 两个圆的交点整体：先求根轴，再与第一个圆求交。 dd_ins_c_l 曲线与直线交骈点 曲线与直线交骈点 直线与圆锥曲线的两个交点整体，实数、复共轭、相切重根统一返回骈点。 dd_meet_x_l 叉线与直线交骈点 叉线与直线交骈点 叉线两条成员直线分别与一条直线相交，两个交点组成骈点。 dd_mid_d_dd 点与骈点的中点骈点 点与骈点的中点骈点 给定点 P 分别与骈点的两个分点取中点，得到新的骈点。 dd_pair1_qd 合点第一骈点 消合·合点第一骈点 按合点存储约定取第一个骈点 p,q。 dd_pair2_qd 合点第二骈点 消合·合点第二骈点 按合点存储约定取第二个骈点 m,n。 dd_pair_d_d 骈点·两点 骈点·点+点 把两个点组成一个无序骈点整体。 dd_polar_x_c 叉线极点骈点 骈点·叉线极点 叉线两条成员直线分别关于圆锥曲线取极点，组成骈点。 dd_rfoci_c 圆锥曲线实焦点对 实焦骈点 由对偶焦点铅笔得到的主（实）焦点对；抛物线返回有限焦点与轴无穷远点。 x_asxline_c 退化曲线分解为叉线 叉线·曲线退化 把秩 2 退化圆锥曲线分解为两条直线的叉线，秩 1 时返回二重线。 x_asy_c 圆锥曲线渐近线 叉线·渐近线 曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。 x_axes_c 圆锥曲线主轴对 叉线·主轴 中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。 x_d3_d_d_d 叉线·三点 叉线·三点 以第一点为中心、分别过第二与第三点的两条直线组成叉线。 x_d4_d_d_d_d 叉线·四点 叉线·四点 由两组点各自连线得到叉线：P0P1, P2P3。 x_join_d_dd 叉线·点与骈点连线 叉线·点+骈点连线 点 P 与骈点两个分点分别连线组成叉线。 x_pair_l_l 叉线·两线 叉线·两线 把两条直线组成无序叉线整体。 x_par_dd_l 过骈点两分点的平行线对 叉线·骈点平行线 骈点两个分点分别作给定直线的平行线，组成叉线。 x_perp_dd_l 过骈点两分点的垂线对 叉线·骈点垂线 骈点两个分点分别作给定直线的垂线，组成叉线。 x_polar_c_dd 骈点的极线叉线 叉线·骈点极线 骈点两个分点分别关于圆锥曲线取极线，组成叉线。 x_rdirectrix_c 圆锥曲线实准线对 叉线·实准线 实焦点对的两点极线组成叉线；抛物线返回 准线, 无穷远直线。 x_tangent_d_c 过点作曲线切线对 叉线·切线对 过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。 构造方法 · 合点与骈叉线 （13 个） 方法 名称 界面别名 摘要 dx_cross_qd 合点的骈叉线 骈叉线·合点的骈交叉直线 把合点的四点按另两种交叉配对比作两条叉线，得到骈叉线。 dx_directrix_c 骈叉线·全部准线 骈叉线·虚实准线 实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。 dx_join_dd_dd 骈叉线·两骈点连线 骈叉线·两骈点连线 两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。 dx_pair_x_x 骈叉线·两叉线 骈叉线·两叉线 把两条叉线组成无序骈叉线整体（共四条成员直线）。 dx_polar_c_qd 合点的极线骈叉线 骈叉线·合点极线 合点两个骈点分别关于曲线取极线叉线，得到骈叉线。 qd_d4_d_d_d_d 合点·四点 合点·四点 按输入顺序把四点配成两个骈点，组成合点。 qd_dd2_dd_dd 合点·两骈点 合点·两骈点 把两个骈点直接组成合点（配对由两个输入骈点给定）。 qd_foci_c 合点·虚实焦点 合点·虚实焦点 把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。 qd_ins_x_c 合点·叉线与曲线交点 合点·叉线与曲线交点 叉线两条成员直线分别与圆锥曲线交于一个骈点，两个骈点组成合点（按分支分组）。 qd_ins_x_x 合点·两叉线交点 合点·两叉线交点 两条叉线的四个两两交点，按交错方式配成两个骈点。 qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 qd_polar_dx_c 骈叉线的极点合点 合点·骈叉线极点 骈叉线两条叉线的各两条直线分别取极点，按叉线分组得到合点。 qd_vertices_c 合点·曲线顶点 合点·曲线顶点 两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。 构造方法 · 汆点、汆线与汆圆 （12 个） 方法 名称 界面别名 摘要 tc_c_c_c 汆圆·三圆 汆圆·三圆 把三个圆锥曲线（按广义圆使用）组成无序汆圆整体。 tc_excircles_td 汆点三旁切圆 汆点·三旁切圆 三角形三个旁切圆组成的汆圆。 td_centers_tc 汆圆三圆心汆点 汆圆·三圆心 汆圆三个成员圆的圆心组成的汆点。 td_d_d_d 汆点·三点 汆点·三点 把三个点组成无序汆点，即三角形的整体表示。 td_excenters_td 汆点旁心汆点 汆点·旁心 三个旁心组成的汆点，用带符号边长重心坐标构造。 td_extouch_td 汆点旁切点汆点 汆点·旁切点 三个旁切圆与对应边所在直线的切点组成的汆点。 td_intouch_td 汆点内切点汆点 汆点·内切点 内心到三边的垂足，也就是内切圆与三边的三个切点。 td_medial_td 汆点中点汆点 汆点·中点 三边中点组成的三角形（中点三角形）。 td_orthic_td 汆点垂足三角形 汆点·垂足 三顶点到对边的垂足组成的三角形（垂足三角形）。 td_vertices_tl 汆线三顶点组成的汆点 汆点·三顶点 三条直线两两相交得到三个顶点：l∩m、m∩n、n∩l。 tl_l_l_l 汆线·三线 汆线·三线 把三条直线组成无序汆线，是三线形的整体表示。 tl_sides_td 汆点三边组成的汆线 汆线·三边 三角形的三条边直线：PQ、QR、RP。 谓词方法 （66 个） 方法 名称 界面别名 摘要 b_allreal_c 严格实判定 严格实判定：曲线 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_d 严格实判定 严格实判定：点 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_dd 严格实判定 严格实判定：骈点 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_dx 严格实判定 严格实判定：骈叉线 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_l 严格实判定 严格实判定：线 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_qd 严格实判定 严格实判定：合点 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_tc 严格实判定 严格实判定：汆圆 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_td 严格实判定 严格实判定：汆点 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_tl 严格实判定 严格实判定：汆线 判定对象的所有分量是否原样为实数（无整体复相位）。 b_allreal_x 严格实判定 严格实判定：叉线 判定对象的所有分量是否原样为实数（无整体复相位）。 b_circle_c 圆判定 圆判定 判定圆锥曲线是否为非退化圆（过虚圆点  I,J  的实二次曲线）。 b_col_d_d_d 三点共线判定 三点共线 判定三个射影点是否共线（三点行列式为零）。 b_conjdir_c_l_l 共轭方向判定 共轭方向判定 判定两条直线的方向是否关于当前圆锥曲线共轭（ d_1^TQd_2=0 ）。 b_deg_c 圆锥曲线退化判定 退化判定 判定圆锥曲线矩阵是否秩小于 3（退化为点、线对或零对象）。 b_dot_c 单点型判定 单点型 判定退化曲线是否只表示一个实点（点圆或共轭复线交于一点）。 b_eq_c_c 曲线近似相等判定 曲线近似相等 判定两个曲线是否射影/无序近似相等。 b_eq_d_d 点近似相等判定 点近似相等 判定两个点是否射影/无序近似相等。 b_eq_dd_dd 骈点近似相等判定 骈点近似相等 判定两个骈点是否射影/无序近似相等。 b_eq_dx_dx 骈叉线近似相等判定 骈叉线近似相等 判定两个骈叉线是否射影/无序近似相等。 b_eq_l_l 线近似相等判定 线近似相等 判定两个线是否射影/无序近似相等。 b_eq_qd_qd 合点近似相等判定 合点近似相等 判定两个合点是否射影/无序近似相等。 b_eq_tc_tc 汆圆近似相等判定 汆圆近似相等 判定两个汆圆是否射影/无序近似相等。 b_eq_td_td 汆点近似相等判定 汆点近似相等 判定两个汆点是否射影/无序近似相等。 b_eq_tl_tl 汆线近似相等判定 汆线近似相等 判定两个汆线是否射影/无序近似相等。 b_eq_x_x 叉线近似相等判定 叉线近似相等 判定两个叉线是否射影/无序近似相等。 b_finite_c 有限性判定 有限性判定：曲线 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_d 有限性判定 有限性判定：点 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_dd 有限性判定 有限性判定：骈点 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_dx 有限性判定 有限性判定：骈叉线 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_l 有限性判定 有限性判定：线 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_tc 有限性判定 有限性判定：汆圆 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_td 有限性判定 有限性判定：汆点 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_tl 有限性判定 有限性判定：汆线 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_finite_x 有限性判定 有限性判定：叉线 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 b_gencircle_c 广义圆空间判定 广义圆判定 判定曲线是否可写成  A(x^2+y^2)+·s=0  的广义圆（含广义直线）。 b_gencircles_tc 汆圆广义圆判定 三圆广义圆判定 判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。 b_genline_c 广义直线判定 广义直线判定 判定广义圆中的直线成员（ A=C=B=0 ，即直线与无穷远直线的并）。 b_in_d_dd 点属于骈点判定 点属于骈点 判定一个点是否等于骈点两个分点之一（无序包含）。 b_inf_d 无穷远判定 无穷远判定：点 判定点或直线是否落在无穷远处。 b_inf_l 无穷远判定 无穷远判定：线 判定点或直线是否落在无穷远处。 b_line_c 二重直线型判定 二重直线型 判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。 b_on_d_c 点在曲线上判定 点在曲线上 判定点是否满足圆锥曲线方程  p^TQp=0 。 b_on_d_l 点在线上判定 点在线上 判定点是否落在直线上（关联关系  l· p=0 ）。 b_orth_c_c 两圆正交判定 两圆正交 判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。 b_par_l_l 两线平行判定 两线平行 判定两条射影直线是否交于无穷远点（平行的射影推广）。 b_perp_l_l 两线垂直判定 两线垂直 判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。 b_real_c 射影实判定 射影实判定：曲线 判定对象是否射影实（允许整体非零复相位）。 b_real_d 射影实判定 射影实判定：点 判定对象是否射影实（允许整体非零复相位）。 b_real_dd 射影实判定 射影实判定：骈点 判定对象是否射影实（允许整体非零复相位）。 b_real_dx 射影实判定 射影实判定：骈叉线 判定对象是否射影实（允许整体非零复相位）。 b_real_l 射影实判定 射影实判定：线 判定对象是否射影实（允许整体非零复相位）。 b_real_qd 射影实判定 射影实判定：合点 判定对象是否射影实（允许整体非零复相位）。 b_real_tc 射影实判定 射影实判定：汆圆 判定对象是否射影实（允许整体非零复相位）。 b_real_td 射影实判定 射影实判定：汆点 判定对象是否射影实（允许整体非零复相位）。 b_real_tl 射影实判定 射影实判定：汆线 判定对象是否射影实（允许整体非零复相位）。 b_real_x 射影实判定 射影实判定：叉线 判定对象是否射影实（允许整体非零复相位）。 b_symm_c 对称性判定 对称性判定 判定二次曲线矩阵是否严格对称（内部表示性质）。 b_tang_l_c 直线与曲线相切判定 直线与曲线相切 判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。 b_xline_c 两直线型判定 两直线型 判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。 b_zero_c 零对象判定 零对象判定：曲线 判定对象是否为零对象（全部分量消失）。 b_zero_d 零对象判定 零对象判定：点 判定对象是否为零对象（全部分量消失）。 b_zero_l 零对象判定 零对象判定：线 判定对象是否为零对象（全部分量消失）。 b_zero_tc 零对象判定 零对象判定：汆圆 判定对象是否为零对象（全部分量消失）。 b_zero_td 零对象判定 零对象判定：汆点 判定对象是否为零对象（全部分量消失）。 b_zero_tl 零对象判定 零对象判定：汆线 判定对象是否为零对象（全部分量消失）。 b_zero_x 零对象判定 零对象判定：叉线 判定对象是否为零对象（全部分量消失）。",
     "updated": "2026-12-19"
   },
   {
@@ -2856,7 +2857,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "圆锥曲线实焦点对 （ dd_rfoci_c ）：由对偶焦点铅笔得到的主（实）焦点对；抛物线返回有限焦点与轴无穷远点。 数学原理与模型 圆锥曲线的焦点由过虚圆点  I,J  的四条切线两两交点定义。等价地，在对偶平面求解铅笔    (Q^*-  C_∈fty^*)=0,  C_∈fty^*=diag(1,1,0).   两个齐次根各给出一个秩 2 对偶二次型，分解为两条直线后在线空间中读出两个“焦点”（直线坐标 ↔ 点坐标）。 conic_foci_pair 先按实性排序，本方法取第  0  个（实焦点对）： 椭圆/双曲线：两个实焦点  \\F_1,F_2\\ ； 抛物线： \\F, P_∈fty\\ ，其中  F  为有限焦点， P_∈fty  为与无穷远直线的切点/轴方向无穷远点； 圆：焦点对缩并为圆心重根对。 DSL 写法 规范签名： dd_rfoci_c ，输出 骈点 ；输入 圆锥曲线 。 out : dd_rfoci_c C 示例中的实际调用行： FF : dd_rfoci_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.1378 0.0971 # hidden U : d_xy_f_f 1.7084 0.8663 V : d_xy_f_f -0.7147 1.4817 C : c_conic_cde_d_d_d O U V FF : dd_rfoci_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.1378 0.0971 # hidden U : d_xy_f_f 1.7084 0.8663 V : d_xy_f_f -0.7147 1.4817 C : c_conic_cde_d_d_d O U V FF : dd_rfoci_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Ddot(conic(args, 0).conic_real_foci())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:803 pub fn conic_real_foci(&self) -> Ddot  self.conic_foci_pair().0  src/pakoo_forest/geo/conic/conic_metric.rs:745 pub fn conic_foci_pair(&self) -> (Ddot, Ddot)  let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO)); let q_dual = match (Conic  q: self.q.adjugate(), ) .normalize()  Some(n) => n.q, None => return (zero, zero), ; let m = &q_dual.m; let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]); let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]); let c2 = u22; let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12); let c0 = q_dual.det(); let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0); let m1 = Conic  q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)), ; let m2 = Conic  q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)), ; let split_to_ddot = |mc: Conic| -> Ddot  match mc.decompose_lines(1e-12)  Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)), None => zero,  ; let d1 = split_to_ddot(m1); let d2 = split_to_ddot(m2); let is_ddot_real = |d: &Ddot| -> bool  d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some() ; if !is_ddot_real(&d1) && is_ddot_real(&d2)  (d2, d1)  else  (d1, d2)   退化与数值注意 抛物线返回的骈点含一个无穷远点，这是统一对偶束的结果而非错误；若只需有限焦点可用轴/顶点等提取配合。 圆的两个分点缩并到圆心（重根）；复曲线的“实焦点对”按代码中的非实数排序规则返回。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "圆锥曲线实焦点对 （ dd_rfoci_c ）：由对偶焦点铅笔得到的主（实）焦点对；抛物线返回有限焦点与轴无穷远点。 数学原理与模型 圆锥曲线的焦点由过虚圆点  I,J  的四条切线两两交点定义。等价地，在对偶平面求解铅笔    (Q^*-  C_∈fty^*)=0,  C_∈fty^*=diag(1,1,0).   两个齐次根各给出一个秩 2 对偶二次型，分解为两条直线后在线空间中读出两个“焦点”（直线坐标 ↔ 点坐标）。 conic_foci_pair 先按实性排序，本方法取第  0  个（实焦点对）： 椭圆/双曲线：两个实焦点  \\F_1,F_2\\ ； 抛物线： \\F, P_∈fty\\ ，其中  F  为有限焦点， P_∈fty  为与无穷远直线的切点/轴方向无穷远点； 圆：焦点对缩并为圆心重根对。 DSL 写法 规范签名： dd_rfoci_c ，输出 骈点 ；输入 圆锥曲线 。 out : dd_rfoci_c C 示例中的实际调用行： FF : dd_rfoci_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.1378 0.0971 # hidden U : d_xy_f_f 1.7084 0.8663 V : d_xy_f_f -0.7147 1.4817 C : c_conic_cde_d_d_d O U V FF : dd_rfoci_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.1378 0.0971 # hidden U : d_xy_f_f 1.7084 0.8663 V : d_xy_f_f -0.7147 1.4817 C : c_conic_cde_d_d_d O U V FF : dd_rfoci_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Ddot(conic(args, 0).conic_real_foci())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:840 pub fn conic_real_foci(&self) -> Ddot  self.conic_foci_pair().0  src/pakoo_forest/geo/conic/conic_metric.rs:769 pub fn conic_foci_pair(&self) -> (Ddot, Ddot)  let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO)); // 圆必须走重根快速分支：正圆的焦点铅笔判别式 // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下 // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到 // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的 // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对， // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点， // 也跳过后续求根与两次直线分解。 if let Some(center) = self.circle_center_if_circle()  let pair = Ddot::new(center, center); return (pair, pair);  let q_dual = match (Conic  q: self.q.adjugate(), ) .normalize()  Some(n) => n.q, None => return (zero, zero), ; let m = &q_dual.m; let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]); let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]); let c2 = u22; let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12); let c0 = q_dual.det(); let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0); let m1 = Conic  q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)), ; let m2 = Conic  q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)), ; let split_to_ddot = |mc: Conic| -> Ddot  match mc.decompose_lines(1e-12)  Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)), None => zero,  ; let d1 = split_to_ddot(m1); let d2 = split_to_ddot(m2); let is_ddot_real = |d: &Ddot| -> bool  d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some() ; if !is_ddot_real(&d1) && is_ddot_real(&d2)  (d2, d1)  else  (d1, d2)   退化与数值注意 抛物线返回的骈点含一个无穷远点，这是统一对偶束的结果而非错误；若只需有限焦点可用轴/顶点等提取配合。 圆的两个分点缩并到圆心（重根）；复曲线的“实焦点对”按代码中的非实数排序规则返回。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -2937,7 +2938,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "圆锥曲线主轴对 （ x_axes_c ）：中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。 数学原理与模型 主轴方向是满足“相互正交且关于曲线共轭”的两个方向。对轴对齐坐标下的二次型  A x^2+2Bxy+C y^2+·s ，主方向由正交条件与共轭条件联立得到   B dx^2-(A-C) dx dy-B dy^2=0.   解出两个方向无穷远点  d_1,d_2 ，主轴就是它们的极线  l_i=Qd_i ：   X_axes=\\Qd_1, Qd_2\\.   抛物线因中心在无穷远，自动得到有限对称轴与  l_∈fty ；圆因任意方向皆共轭，代码固定取过圆心的  x=0  与  y=0  两条坐标轴方向。 DSL 写法 规范签名： x_axes_c ，输出 叉线 ；输入 圆锥曲线 。 out : x_axes_c C 示例中的实际调用行： X : x_axes_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1559 -0.1073 # hidden P1 : d_xy_f_f 1.5416 1.1887 P2 : d_xy_f_f -0.799 0.7748 C : c_conic_cde_d_d_d O P1 P2 X : x_axes_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1559 -0.1073 # hidden P1 : d_xy_f_f 1.5416 1.1887 P2 : d_xy_f_f -0.799 0.7748 C : c_conic_cde_d_d_d O P1 P2 X : x_axes_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::XLine(conic(args, 0).conic_axes())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:831 pub fn conic_axes(&self) -> XLine  let qn = self.normalize().unwrap_or(*self); let (a, b, c) = (qn.a(), qn.b(), qn.c()); let diff = a - c; let (d1, d2) = if diff.abs() <= 1e-12 && b.abs() <= 1e-12  // 圆或退化至各向同性对称：取标准正交方向 ( Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO), Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO), )  else  let b2 = b.mul_f64(2.0); let r_raw = (diff * diff + b2 * b2).sqrt(); let r = if (diff.conj() * r_raw).re >= 0.0  r_raw  else  -r_raw ; let u1 = diff + r; let v1 = b2; ( Dot::new(u1, v1, Complex::ZERO), Dot::new(-v1, u1, Complex::ZERO), ) ; let l1 = qn.polar(&d2); let l2 = qn.polar(&d1); XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))  src/pakoo_forest/geo/conic/conic.rs:206 pub fn polar(&self, p: &Dot) -> Line  Line::from_cov3c(self.q.mul_vec(p.p).transpose())  退化与数值注意 圆具有旋转对称性，主轴不唯一；实现选择与坐标轴平行的两条直径，这是坐标约定的破缺。 复圆锥曲线/退化曲线的主轴公式继续成立，但可能为复直线对或退化叉线。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "圆锥曲线主轴对 （ x_axes_c ）：中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。 数学原理与模型 主轴方向是满足“相互正交且关于曲线共轭”的两个方向。对轴对齐坐标下的二次型  A x^2+2Bxy+C y^2+·s ，主方向由正交条件与共轭条件联立得到   B dx^2-(A-C) dx dy-B dy^2=0.   解出两个方向无穷远点  d_1,d_2 ，主轴就是它们的极线  l_i=Qd_i ：   X_axes=\\Qd_1, Qd_2\\.   抛物线因中心在无穷远，自动得到有限对称轴与  l_∈fty ；圆因任意方向皆共轭，代码固定取过圆心的  x=0  与  y=0  两条坐标轴方向。 DSL 写法 规范签名： x_axes_c ，输出 叉线 ；输入 圆锥曲线 。 out : x_axes_c C 示例中的实际调用行： X : x_axes_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1559 -0.1073 # hidden P1 : d_xy_f_f 1.5416 1.1887 P2 : d_xy_f_f -0.799 0.7748 C : c_conic_cde_d_d_d O P1 P2 X : x_axes_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1559 -0.1073 # hidden P1 : d_xy_f_f 1.5416 1.1887 P2 : d_xy_f_f -0.799 0.7748 C : c_conic_cde_d_d_d O P1 P2 X : x_axes_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::XLine(conic(args, 0).conic_axes())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:868 pub fn conic_axes(&self) -> XLine  let qn = self.normalize().unwrap_or(*self); let (a, b, c) = (qn.a(), qn.b(), qn.c()); let diff = a - c; let (d1, d2) = if diff.abs() <= 1e-12 && b.abs() <= 1e-12  // 圆或退化至各向同性对称：取标准正交方向 ( Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO), Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO), )  else  let b2 = b.mul_f64(2.0); let r_raw = (diff * diff + b2 * b2).sqrt(); let r = if (diff.conj() * r_raw).re >= 0.0  r_raw  else  -r_raw ; let u1 = diff + r; let v1 = b2; ( Dot::new(u1, v1, Complex::ZERO), Dot::new(-v1, u1, Complex::ZERO), ) ; let l1 = qn.polar(&d2); let l2 = qn.polar(&d1); XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))  src/pakoo_forest/geo/conic/conic.rs:206 pub fn polar(&self, p: &Dot) -> Line  Line::from_cov3c(self.q.mul_vec(p.p).transpose())  退化与数值注意 圆具有旋转对称性，主轴不唯一；实现选择与坐标轴平行的两条直径，这是坐标约定的破缺。 复圆锥曲线/退化曲线的主轴公式继续成立，但可能为复直线对或退化叉线。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -3154,7 +3155,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "圆锥曲线实准线对 （ x_rdirectrix_c ）：实焦点对的两点极线组成叉线；抛物线返回 准线, 无穷远直线。 数学原理与模型 准线是焦点的极线：若实焦点对为  D=\\F_1,F_2\\ ，则   X_dir=\\QF_1, QF_2\\.   椭圆与双曲线有两个有限实焦点，得到两条实准线；抛物线实焦点对为  \\F,P_∈fty\\ ，其极线分别为有限准线与  l_∈fty （因为  P_∈fty  在曲线上，极线是该点切线  l_∈fty ）。 DSL 写法 规范签名： x_rdirectrix_c ，输出 叉线 ；输入 圆锥曲线 。 out : x_rdirectrix_c C 示例中的实际调用行： X : x_rdirectrix_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1736 0.1115 # hidden U : d_xy_f_f 1.8045 0.8732 V : d_xy_f_f -0.4189 1.38 C : c_conic_cde_d_d_d O U V X : x_rdirectrix_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1736 0.1115 # hidden U : d_xy_f_f 1.8045 0.8732 V : d_xy_f_f -0.4189 1.38 C : c_conic_cde_d_d_d O U V X : x_rdirectrix_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:821 pub fn conic_real_directrices(&self) -> XLine  let d1 = self.conic_real_foci(); XLine::new(self.polar(&d1.p()), self.polar(&d1.q()))  src/pakoo_forest/geo/conic/conic_metric.rs:803 pub fn conic_real_foci(&self) -> Ddot  self.conic_foci_pair().0  src/pakoo_forest/geo/conic/conic.rs:206 pub fn polar(&self, p: &Dot) -> Line  Line::from_cov3c(self.q.mul_vec(p.p).transpose())  退化与数值注意 抛物线返回的叉线含无穷远直线（不可见），另一条成员是实际准线。 椭圆/双曲线以外或复曲线仍按实焦点对极线返回，可能含复直线或退化。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "圆锥曲线实准线对 （ x_rdirectrix_c ）：实焦点对的两点极线组成叉线；抛物线返回 准线, 无穷远直线。 数学原理与模型 准线是焦点的极线：若实焦点对为  D=\\F_1,F_2\\ ，则   X_dir=\\QF_1, QF_2\\.   椭圆与双曲线有两个有限实焦点，得到两条实准线；抛物线实焦点对为  \\F,P_∈fty\\ ，其极线分别为有限准线与  l_∈fty （因为  P_∈fty  在曲线上，极线是该点切线  l_∈fty ）。 DSL 写法 规范签名： x_rdirectrix_c ，输出 叉线 ；输入 圆锥曲线 。 out : x_rdirectrix_c C 示例中的实际调用行： X : x_rdirectrix_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1736 0.1115 # hidden U : d_xy_f_f 1.8045 0.8732 V : d_xy_f_f -0.4189 1.38 C : c_conic_cde_d_d_d O U V X : x_rdirectrix_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.1736 0.1115 # hidden U : d_xy_f_f 1.8045 0.8732 V : d_xy_f_f -0.4189 1.38 C : c_conic_cde_d_d_d O U V X : x_rdirectrix_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:858 pub fn conic_real_directrices(&self) -> XLine  let d1 = self.conic_real_foci(); XLine::new(self.polar(&d1.p()), self.polar(&d1.q()))  src/pakoo_forest/geo/conic/conic_metric.rs:840 pub fn conic_real_foci(&self) -> Ddot  self.conic_foci_pair().0  src/pakoo_forest/geo/conic/conic.rs:206 pub fn polar(&self, p: &Dot) -> Line  Line::from_cov3c(self.q.mul_vec(p.p).transpose())  退化与数值注意 抛物线返回的叉线含无穷远直线（不可见），另一条成员是实际准线。 椭圆/双曲线以外或复曲线仍按实焦点对极线返回，可能含复直线或退化。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -3236,7 +3237,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "骈叉线·全部准线 （ dx_directrix_c ）：实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。 数学原理与模型 对两对焦点骈点  \\D_real,D_imag\\ ，每条焦点取极线成叉线：   X_i=\\Q F_i,1, Q F_i,2\\,  DX=\\X_real,X_imag\\.   椭圆/双曲线给出两条实准线与两条复准线；抛物线给出  \\d,l_∈fty\\  与一组复准线。全部四条构成骈叉线，是对偶焦点铅笔的完整产物。 DSL 写法 规范签名： dx_directrix_c ，输出 骈叉线 ；输入 圆锥曲线 。 out : dx_directrix_c C 示例中的实际调用行： DX : dx_directrix_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.136 -0.1066 # hidden U : d_xy_f_f 1.5834 -0.6391 # hidden V : d_xy_f_f 0.2782 1.2307 # hidden C : c_conic_cde_d_d_d O U V DX : dx_directrix_c C # sun RD : x_rdirectrix_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.136 -0.1066 # hidden U : d_xy_f_f 1.5834 -0.6391 # hidden V : d_xy_f_f 0.2782 1.2307 # hidden C : c_conic_cde_d_d_d O U V DX : dx_directrix_c C # sun RD : x_rdirectrix_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::DXLine(conic(args, 0).conic_directrices())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:810 pub fn conic_directrices(&self) -> DXLine  let (d1, d2) = self.conic_foci_pair(); DXLine::new( XLine::new(self.polar(&d1.p()), self.polar(&d1.q())), XLine::new(self.polar(&d2.p()), self.polar(&d2.q())), )  src/pakoo_forest/geo/conic/conic_metric.rs:745 pub fn conic_foci_pair(&self) -> (Ddot, Ddot)  let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO)); let q_dual = match (Conic  q: self.q.adjugate(), ) .normalize()  Some(n) => n.q, None => return (zero, zero), ; let m = &q_dual.m; let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]); let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]); let c2 = u22; let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12); let c0 = q_dual.det(); let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0); let m1 = Conic  q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)), ; let m2 = Conic  q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)), ; let split_to_ddot = |mc: Conic| -> Ddot  match mc.decompose_lines(1e-12)  Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)), None => zero,  ; let d1 = split_to_ddot(m1); let d2 = split_to_ddot(m2); let is_ddot_real = |d: &Ddot| -> bool  d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some() ; if !is_ddot_real(&d1) && is_ddot_real(&d2)  (d2, d1)  else  (d1, d2)   src/pakoo_forest/geo/conic/conic.rs:206 pub fn polar(&self, p: &Dot) -> Line  Line::from_cov3c(self.q.mul_vec(p.p).transpose())  退化与数值注意 对椭圆的虚焦点极线为共轭复直线，整个骈叉线含非实成员，因此默认不绘制；图中用 x_rdirectrix_c 单独显示两条实准线。 抛物线含无穷远直线，实准线对为 directrix, l∞。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "骈叉线·全部准线 （ dx_directrix_c ）：实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。 数学原理与模型 对两对焦点骈点  \\D_real,D_imag\\ ，每条焦点取极线成叉线：   X_i=\\Q F_i,1, Q F_i,2\\,  DX=\\X_real,X_imag\\.   椭圆/双曲线给出两条实准线与两条复准线；抛物线给出  \\d,l_∈fty\\  与一组复准线。全部四条构成骈叉线，是对偶焦点铅笔的完整产物。 DSL 写法 规范签名： dx_directrix_c ，输出 骈叉线 ；输入 圆锥曲线 。 out : dx_directrix_c C 示例中的实际调用行： DX : dx_directrix_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.136 -0.1066 # hidden U : d_xy_f_f 1.5834 -0.6391 # hidden V : d_xy_f_f 0.2782 1.2307 # hidden C : c_conic_cde_d_d_d O U V DX : dx_directrix_c C # sun RD : x_rdirectrix_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f -0.136 -0.1066 # hidden U : d_xy_f_f 1.5834 -0.6391 # hidden V : d_xy_f_f 0.2782 1.2307 # hidden C : c_conic_cde_d_d_d O U V DX : dx_directrix_c C # sun RD : x_rdirectrix_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::DXLine(conic(args, 0).conic_directrices())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:847 pub fn conic_directrices(&self) -> DXLine  let (d1, d2) = self.conic_foci_pair(); DXLine::new( XLine::new(self.polar(&d1.p()), self.polar(&d1.q())), XLine::new(self.polar(&d2.p()), self.polar(&d2.q())), )  src/pakoo_forest/geo/conic/conic_metric.rs:769 pub fn conic_foci_pair(&self) -> (Ddot, Ddot)  let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO)); // 圆必须走重根快速分支：正圆的焦点铅笔判别式 // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下 // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到 // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的 // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对， // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点， // 也跳过后续求根与两次直线分解。 if let Some(center) = self.circle_center_if_circle()  let pair = Ddot::new(center, center); return (pair, pair);  let q_dual = match (Conic  q: self.q.adjugate(), ) .normalize()  Some(n) => n.q, None => return (zero, zero), ; let m = &q_dual.m; let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]); let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]); let c2 = u22; let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12); let c0 = q_dual.det(); let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0); let m1 = Conic  q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)), ; let m2 = Conic  q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)), ; let split_to_ddot = |mc: Conic| -> Ddot  match mc.decompose_lines(1e-12)  Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)), None => zero,  ; let d1 = split_to_ddot(m1); let d2 = split_to_ddot(m2); let is_ddot_real = |d: &Ddot| -> bool  d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some() ; if !is_ddot_real(&d1) && is_ddot_real(&d2)  (d2, d1)  else  (d1, d2)   src/pakoo_forest/geo/conic/conic.rs:206 pub fn polar(&self, p: &Dot) -> Line  Line::from_cov3c(self.q.mul_vec(p.p).transpose())  退化与数值注意 对椭圆的虚焦点极线为共轭复直线，整个骈叉线含非实成员，因此默认不绘制；图中用 x_rdirectrix_c 单独显示两条实准线。 抛物线含无穷远直线，实准线对为 directrix, l∞。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -3399,7 +3400,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "合点·虚实焦点 （ qd_foci_c ）：把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。 数学原理与模型 对圆锥曲线  Q ，求解对偶焦点铅笔得到两对焦点  D_1=\\F_1,F_2\\ （主/实对）与  D_2=\\G_1,G_2\\ （副/虚对），返回合点   Q_foci=\\D_1,D_2\\.   对椭圆/双曲线， D_1  是实焦点， D_2  是虚圆点相关的共轭虚焦点；对抛物线  D_1=\\F,P_∈fty\\ 、 D_2=\\I,J\\ ；圆的两对都缩并到圆心。 DSL 写法 规范签名： qd_foci_c ，输出 合点 ；输入 圆锥曲线 。 out : qd_foci_c C 示例中的实际调用行： Q : qd_foci_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] F1 : d_xy_f_f -1.1646 0.5603 # hidden F2 : d_xy_f_f 1.4953 -0.8271 # hidden P : d_xy_f_f 1.0903 1.6399 C : c_ellip_f2p_d_d_d F1 F2 P Q : qd_foci_c C # sun RF : dd_pair1_qd Q # sun // gmk3 0.0.5 [geometry] F1 : d_xy_f_f -1.1646 0.5603 # hidden F2 : d_xy_f_f 1.4953 -0.8271 # hidden P : d_xy_f_f 1.0903 1.6399 C : c_ellip_f2p_d_d_d F1 F2 P Q : qd_foci_c C # sun RF : dd_pair1_qd Q # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Qdot(conic(args, 0).conic_foci())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:795 pub fn conic_foci(&self) -> Qdot  let (d1, d2) = self.conic_foci_pair(); Qdot::from_ddot2(d1, d2)  src/pakoo_forest/geo/conic/conic_metric.rs:745 pub fn conic_foci_pair(&self) -> (Ddot, Ddot)  let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO)); let q_dual = match (Conic  q: self.q.adjugate(), ) .normalize()  Some(n) => n.q, None => return (zero, zero), ; let m = &q_dual.m; let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]); let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]); let c2 = u22; let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12); let c0 = q_dual.det(); let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0); let m1 = Conic  q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)), ; let m2 = Conic  q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)), ; let split_to_ddot = |mc: Conic| -> Ddot  match mc.decompose_lines(1e-12)  Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)), None => zero,  ; let d1 = split_to_ddot(m1); let d2 = split_to_ddot(m2); let is_ddot_real = |d: &Ddot| -> bool  d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some() ; if !is_ddot_real(&d1) && is_ddot_real(&d2)  (d2, d1)  else  (d1, d2)   src/pakoo_forest/geo/q_dot.rs:42 pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -> Qdot  Qdot  p: ddot_1.p(), q: ddot_1.q(), m: ddot_2.p(), n: ddot_2.q(),   退化与数值注意 椭圆/双曲线的合点含两个虚焦点，不是全实对象，因此整个合点默认不绘制；图中用 dd_pair1_qd 提取实焦点对显示。 实焦点/虚焦点对的排序由代码按实性选择；虚焦点的具体代表元可能随共轭/相位选择变化，但骈点几何意义稳定。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "合点·虚实焦点 （ qd_foci_c ）：把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。 数学原理与模型 对圆锥曲线  Q ，求解对偶焦点铅笔得到两对焦点  D_1=\\F_1,F_2\\ （主/实对）与  D_2=\\G_1,G_2\\ （副/虚对），返回合点   Q_foci=\\D_1,D_2\\.   对椭圆/双曲线， D_1  是实焦点， D_2  是虚圆点相关的共轭虚焦点；对抛物线  D_1=\\F,P_∈fty\\ 、 D_2=\\I,J\\ ；圆的两对都缩并到圆心。 DSL 写法 规范签名： qd_foci_c ，输出 合点 ；输入 圆锥曲线 。 out : qd_foci_c C 示例中的实际调用行： Q : qd_foci_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] F1 : d_xy_f_f -1.1646 0.5603 # hidden F2 : d_xy_f_f 1.4953 -0.8271 # hidden P : d_xy_f_f 1.0903 1.6399 C : c_ellip_f2p_d_d_d F1 F2 P Q : qd_foci_c C # sun RF : dd_pair1_qd Q # sun // gmk3 0.0.5 [geometry] F1 : d_xy_f_f -1.1646 0.5603 # hidden F2 : d_xy_f_f 1.4953 -0.8271 # hidden P : d_xy_f_f 1.0903 1.6399 C : c_ellip_f2p_d_d_d F1 F2 P Q : qd_foci_c C # sun RF : dd_pair1_qd Q # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Qdot(conic(args, 0).conic_foci())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:832 pub fn conic_foci(&self) -> Qdot  let (d1, d2) = self.conic_foci_pair(); Qdot::from_ddot2(d1, d2)  src/pakoo_forest/geo/conic/conic_metric.rs:769 pub fn conic_foci_pair(&self) -> (Ddot, Ddot)  let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO)); // 圆必须走重根快速分支：正圆的焦点铅笔判别式 // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下 // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到 // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的 // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对， // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点， // 也跳过后续求根与两次直线分解。 if let Some(center) = self.circle_center_if_circle()  let pair = Ddot::new(center, center); return (pair, pair);  let q_dual = match (Conic  q: self.q.adjugate(), ) .normalize()  Some(n) => n.q, None => return (zero, zero), ; let m = &q_dual.m; let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]); let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]); let c2 = u22; let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12); let c0 = q_dual.det(); let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0); let m1 = Conic  q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)), ; let m2 = Conic  q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)), ; let split_to_ddot = |mc: Conic| -> Ddot  match mc.decompose_lines(1e-12)  Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)), None => zero,  ; let d1 = split_to_ddot(m1); let d2 = split_to_ddot(m2); let is_ddot_real = |d: &Ddot| -> bool  d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some() ; if !is_ddot_real(&d1) && is_ddot_real(&d2)  (d2, d1)  else  (d1, d2)   src/pakoo_forest/geo/q_dot.rs:42 pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -> Qdot  Qdot  p: ddot_1.p(), q: ddot_1.q(), m: ddot_2.p(), n: ddot_2.q(),   退化与数值注意 椭圆/双曲线的合点含两个虚焦点，不是全实对象，因此整个合点默认不绘制；图中用 dd_pair1_qd 提取实焦点对显示。 实焦点/虚焦点对的排序由代码按实性选择；虚焦点的具体代表元可能随共轭/相位选择变化，但骈点几何意义稳定。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -3537,7 +3538,7 @@
       "Rust 计算源码",
       "退化与数值注意"
     ],
-    "text": "合点·曲线顶点 （ qd_vertices_c ）：两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。 数学原理与模型 设主轴对为  X_axes=\\a_1,a_2\\ 。顶点合点为每条主轴与曲线的交点骈点之并：   Q_vert=\\ a_1∩ Q, a_2∩ Q \\.   椭圆给出四个实顶点；双曲线给出两个实顶点与两个共轭虚顶点；抛物线给出  \\顶点,P_∈fty\\  与  \\I,J\\ ；圆因主轴坐标约定给出两条直径端点。 DSL 写法 规范签名： qd_vertices_c ，输出 合点 ；输入 圆锥曲线 。 out : qd_vertices_c C 示例中的实际调用行： Q : qd_vertices_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.18 -0.1295 # hidden U : d_xy_f_f 2.0706 -0.7821 V : d_xy_f_f 0.6695 1.2884 C : c_conic_cde_d_d_d O U V Q : qd_vertices_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.18 -0.1295 # hidden U : d_xy_f_f 2.0706 -0.7821 V : d_xy_f_f 0.6695 1.2884 C : c_conic_cde_d_d_d O U V Q : qd_vertices_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Qdot(conic(args, 0).conic_vertices())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:870 pub fn conic_vertices(&self) -> Qdot  let axes = self.conic_axes(); Qdot::from_ddot2( self.intersect_line(&axes.lm()), self.intersect_line(&axes.ln()), )  src/pakoo_forest/geo/conic/conic_metric.rs:831 pub fn conic_axes(&self) -> XLine  let qn = self.normalize().unwrap_or(*self); let (a, b, c) = (qn.a(), qn.b(), qn.c()); let diff = a - c; let (d1, d2) = if diff.abs() <= 1e-12 && b.abs() <= 1e-12  // 圆或退化至各向同性对称：取标准正交方向 ( Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO), Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO), )  else  let b2 = b.mul_f64(2.0); let r_raw = (diff * diff + b2 * b2).sqrt(); let r = if (diff.conj() * r_raw).re >= 0.0  r_raw  else  -r_raw ; let u1 = diff + r; let v1 = b2; ( Dot::new(u1, v1, Complex::ZERO), Dot::new(-v1, u1, Complex::ZERO), ) ; let l1 = qn.polar(&d2); let l2 = qn.polar(&d1); XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))  src/pakoo_forest/geo/q_dot.rs:42 pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -> Qdot  Qdot  p: ddot_1.p(), q: ddot_1.q(), m: ddot_2.p(), n: ddot_2.q(),   src/pakoo_forest/geo/conic/conic.rs:361 pub fn intersect_line(&self, l: &Line) -> Ddot  let zero = Ddot::from_vec3cs(Vec3C::ZERO, Vec3C::ZERO); let qn = match self.normalize()  Some(n) => n, None => return zero, ; let ln = match l.normalize()  Some(n) => n, None => return zero, ; let lv = Vec3C::from_array(ln.to_array()); let lx = Mat3C::from_cross(lv); // [l]×ᵀ = -[l]×，故 B = [l]×ᵀ · Q · [l]× 对称且满足 B·l = 0 let b = lx.transpose().mul(&qn.q).mul(&lx); // 选取模长最大的分量 k，避免除零（包括迷向直线 a²+b²+c²=0 情形） let mut k = 0usize; let mut max_l = lv.v[0].abs(); for i in 1..3  let a = lv.v[i].abs(); if a > max_l  max_l = a; k = i;   if max_l == 0.0 || !max_l.is_finite()  return zero;  let alpha = (-b.cofactor(k, k)).sqrt() / lv.v[k]; let m = b.add(&lx.mul_complex(alpha)); // 从秩-1 矩阵 M = x1·x2ᵀ 中选取最大模长元，其对应列/行必非零 let mut r_max = 0usize; let mut c_max = 0usize; let mut max_m = 0.0f64; for r in 0..3  for c in 0..3  let a = m.m[r][c].abs(); if a > max_m  max_m = a; r_max = r; c_max = c;    if max_m == 0.0 || !max_m.is_finite()  return zero;  let x1 = m.col_vec(c_max).normalize().unwrap_or(Vec3C::ZERO); let x2 = m .row_cov(r_max) .transpose() .normalize() .unwrap_or(Vec3C::ZERO); Ddot::from_vec3cs(x1, x2)  退化与数值注意 椭圆的四个顶点全实，合点会绘制为四个点；双曲线/抛物线含虚点，合点默认不绘制（可用 dd_pair1_qd 提取主轴对）。 顶点定义依赖主轴对约定；圆的主轴固定为过圆心的坐标轴方向。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "text": "合点·曲线顶点 （ qd_vertices_c ）：两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。 数学原理与模型 设主轴对为  X_axes=\\a_1,a_2\\ 。顶点合点为每条主轴与曲线的交点骈点之并：   Q_vert=\\ a_1∩ Q, a_2∩ Q \\.   椭圆给出四个实顶点；双曲线给出两个实顶点与两个共轭虚顶点；抛物线给出  \\顶点,P_∈fty\\  与  \\I,J\\ ；圆因主轴坐标约定给出两条直径端点。 DSL 写法 规范签名： qd_vertices_c ，输出 合点 ；输入 圆锥曲线 。 out : qd_vertices_c C 示例中的实际调用行： Q : qd_vertices_c C 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.18 -0.1295 # hidden U : d_xy_f_f 2.0706 -0.7821 V : d_xy_f_f 0.6695 1.2884 C : c_conic_cde_d_d_d O U V Q : qd_vertices_c C # sun // gmk3 0.0.5 [geometry] O : d_xy_f_f 0.18 -0.1295 # hidden U : d_xy_f_f 2.0706 -0.7821 V : d_xy_f_f 0.6695 1.2884 C : c_conic_cde_d_d_d O U V Q : qd_vertices_c C # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Qdot(conic(args, 0).conic_vertices())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:907 pub fn conic_vertices(&self) -> Qdot  let axes = self.conic_axes(); Qdot::from_ddot2( self.intersect_line(&axes.lm()), self.intersect_line(&axes.ln()), )  src/pakoo_forest/geo/conic/conic_metric.rs:868 pub fn conic_axes(&self) -> XLine  let qn = self.normalize().unwrap_or(*self); let (a, b, c) = (qn.a(), qn.b(), qn.c()); let diff = a - c; let (d1, d2) = if diff.abs() <= 1e-12 && b.abs() <= 1e-12  // 圆或退化至各向同性对称：取标准正交方向 ( Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO), Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO), )  else  let b2 = b.mul_f64(2.0); let r_raw = (diff * diff + b2 * b2).sqrt(); let r = if (diff.conj() * r_raw).re >= 0.0  r_raw  else  -r_raw ; let u1 = diff + r; let v1 = b2; ( Dot::new(u1, v1, Complex::ZERO), Dot::new(-v1, u1, Complex::ZERO), ) ; let l1 = qn.polar(&d2); let l2 = qn.polar(&d1); XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))  src/pakoo_forest/geo/q_dot.rs:42 pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -> Qdot  Qdot  p: ddot_1.p(), q: ddot_1.q(), m: ddot_2.p(), n: ddot_2.q(),   src/pakoo_forest/geo/conic/conic.rs:361 pub fn intersect_line(&self, l: &Line) -> Ddot  let zero = Ddot::from_vec3cs(Vec3C::ZERO, Vec3C::ZERO); let qn = match self.normalize()  Some(n) => n, None => return zero, ; let ln = match l.normalize()  Some(n) => n, None => return zero, ; let lv = Vec3C::from_array(ln.to_array()); let lx = Mat3C::from_cross(lv); // [l]×ᵀ = -[l]×，故 B = [l]×ᵀ · Q · [l]× 对称且满足 B·l = 0 let b = lx.transpose().mul(&qn.q).mul(&lx); // 选取模长最大的分量 k，避免除零（包括迷向直线 a²+b²+c²=0 情形） let mut k = 0usize; let mut max_l = lv.v[0].abs(); for i in 1..3  let a = lv.v[i].abs(); if a > max_l  max_l = a; k = i;   if max_l == 0.0 || !max_l.is_finite()  return zero;  let alpha = (-b.cofactor(k, k)).sqrt() / lv.v[k]; let m = b.add(&lx.mul_complex(alpha)); // 从秩-1 矩阵 M = x1·x2ᵀ 中选取最大模长元，其对应列/行必非零 let mut r_max = 0usize; let mut c_max = 0usize; let mut max_m = 0.0f64; for r in 0..3  for c in 0..3  let a = m.m[r][c].abs(); if a > max_m  max_m = a; r_max = r; c_max = c;    if max_m == 0.0 || !max_m.is_finite()  return zero;  let x1 = m.col_vec(c_max).normalize().unwrap_or(Vec3C::ZERO); let x2 = m .row_cov(r_max) .transpose() .normalize() .unwrap_or(Vec3C::ZERO); Ddot::from_vec3cs(x1, x2)  退化与数值注意 椭圆的四个顶点全实，合点会绘制为四个点；双曲线/抛物线含虚点，合点默认不绘制（可用 dd_pair1_qd 提取主轴对）。 顶点定义依赖主轴对约定；圆的主轴固定为过圆心的坐标轴方向。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
     "updated": "2026-12-19"
   },
   {
@@ -3862,6 +3863,1722 @@
       "退化与数值注意"
     ],
     "text": "汆点三边组成的汆线 （ tl_sides_td ）：三角形的三条边直线：PQ、QR、RP。 数学原理与模型 对汆点  T=\\P,Q,R\\ ，三边为   l_PQ=P× Q,  l_QR=Q× R,  l_RP=R× P,   组成汆线 TLine(l_PQ, l_QR, l_RP) 。若两点重合，对应边为零直线。 DSL 写法 规范签名： tl_sides_td ，输出 汆线 ；输入 汆点 。 out : tl_sides_td TD 示例中的实际调用行： Sides : tl_sides_td T 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden Sides : tl_sides_td T # sun [views] active 0 view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0 // gmk3 0.0.5 [geometry] A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden Sides : tl_sides_td T # sun [views] active 0 view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0 Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::TLine(tdot(args, 0).sides())) 几何内核计算片段： src/pakoo_forest/geo/t_dot/t_dot.rs:86 pub fn sides(&self) -> TLine  TLine::new(self.p.join(self.q), self.q.join(self.r), self.r.join(self.p))  退化与数值注意 三点共线时三条边退化为同一直线（都过三点）或其零对象形式；重复点产生零边。 全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_c",
+    "url": "b_allreal_c/",
+    "title": "严格实判定 · b_allreal_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：曲线"
+    ],
+    "aliases": [
+      "b_allreal_c",
+      "Is strictly real",
+      "严格实判定：曲线"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_c ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_allreal_c C 示例中的实际调用行： R : b_allreal_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_allreal_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_allreal_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:583 pub fn is_all_real(&self) -> bool  self.q.m.iter().flatten().all(|x| x.is_real())  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_d",
+    "url": "b_allreal_d/",
+    "title": "严格实判定 · b_allreal_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：点"
+    ],
+    "aliases": [
+      "b_allreal_d",
+      "Is strictly real",
+      "严格实判定：点"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_d ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_d ，输出 布尔 ；输入 点 。 out : b_allreal_d P 示例中的实际调用行： R : b_allreal_d A 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_allreal_d A # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_allreal_d A # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/dot/dot_pred.rs:35 pub fn is_all_real(&self) -> bool  self.p.v.iter().all(|x| x.is_real())  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_dd",
+    "url": "b_allreal_dd/",
+    "title": "严格实判定 · b_allreal_dd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：骈点"
+    ],
+    "aliases": [
+      "b_allreal_dd",
+      "Is strictly real",
+      "严格实判定：骈点"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_dd ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_dd ，输出 布尔 ；输入 骈点 。 out : b_allreal_dd DD 示例中的实际调用行： R : b_allreal_dd DD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_allreal_dd DD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_allreal_dd DD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(ddot(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/d_dot/d_dot.rs:117 pub fn is_all_real(&self) -> bool  self.p.is_all_real() && self.q.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_dx",
+    "url": "b_allreal_dx/",
+    "title": "严格实判定 · b_allreal_dx",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：骈叉线"
+    ],
+    "aliases": [
+      "b_allreal_dx",
+      "Is strictly real",
+      "严格实判定：骈叉线"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_dx ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_dx ，输出 布尔 ；输入 骈叉线 。 out : b_allreal_dx DX 示例中的实际调用行： R : b_allreal_dx DX 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_allreal_dx DX # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_allreal_dx DX # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dxline(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/d_x_line.rs:68 pub fn is_all_real(&self) -> bool  self.xlm.is_all_real() && self.xln.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_l",
+    "url": "b_allreal_l/",
+    "title": "严格实判定 · b_allreal_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：线"
+    ],
+    "aliases": [
+      "b_allreal_l",
+      "Is strictly real",
+      "严格实判定：线"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_l ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_l ，输出 布尔 ；输入 直线 。 out : b_allreal_l l 示例中的实际调用行： R : b_allreal_l l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_allreal_l l # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_allreal_l l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:358 pub fn is_all_real(&self) -> bool  self.p.v.iter().all(|x| x.is_real())  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_qd",
+    "url": "b_allreal_qd/",
+    "title": "严格实判定 · b_allreal_qd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：合点"
+    ],
+    "aliases": [
+      "b_allreal_qd",
+      "Is strictly real",
+      "严格实判定：合点"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_qd ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_qd ，输出 布尔 ；输入 合点 。 out : b_allreal_qd QD 示例中的实际调用行： R : b_allreal_qd QD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_allreal_qd QD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_allreal_qd QD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(qdot(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/q_dot.rs:102 pub fn is_all_real(&self) -> bool  self.p.is_all_real() && self.q.is_all_real() && self.m.is_all_real() && self.n.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_tc",
+    "url": "b_allreal_tc/",
+    "title": "严格实判定 · b_allreal_tc",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：汆圆"
+    ],
+    "aliases": [
+      "b_allreal_tc",
+      "Is strictly real",
+      "严格实判定：汆圆"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_tc ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_tc ，输出 布尔 ；输入 汆圆 。 out : b_allreal_tc TC 示例中的实际调用行： R : b_allreal_tc TC 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_allreal_tc TC # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_allreal_tc TC # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tcir(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/t_cir/t_cir.rs:110 pub fn is_all_real(&self) -> bool  self.c1.is_all_real() && self.c2.is_all_real() && self.c3.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_td",
+    "url": "b_allreal_td/",
+    "title": "严格实判定 · b_allreal_td",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：汆点"
+    ],
+    "aliases": [
+      "b_allreal_td",
+      "Is strictly real",
+      "严格实判定：汆点"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_td ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_td ，输出 布尔 ；输入 汆点 。 out : b_allreal_td TD 示例中的实际调用行： R : b_allreal_td TD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_allreal_td TD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_allreal_td TD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tdot(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/t_dot/t_dot.rs:317 pub fn is_all_real(&self) -> bool  self.p.is_all_real() && self.q.is_all_real() && self.r.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_tl",
+    "url": "b_allreal_tl/",
+    "title": "严格实判定 · b_allreal_tl",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：汆线"
+    ],
+    "aliases": [
+      "b_allreal_tl",
+      "Is strictly real",
+      "严格实判定：汆线"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_tl ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_tl ，输出 布尔 ；输入 汆线 。 out : b_allreal_tl TL 示例中的实际调用行： R : b_allreal_tl TL 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_allreal_tl TL # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_allreal_tl TL # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tline(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/t_line/t_line.rs:92 pub fn is_all_real(&self) -> bool  self.l.is_all_real() && self.m.is_all_real() && self.n.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_allreal_x",
+    "url": "b_allreal_x/",
+    "title": "严格实判定 · b_allreal_x",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "严格实判定：叉线"
+    ],
+    "aliases": [
+      "b_allreal_x",
+      "Is strictly real",
+      "严格实判定：叉线"
+    ],
+    "summary": "判定对象的所有分量是否原样为实数（无整体复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "严格实判定 （ b_allreal_x ）：判定对象的所有分量是否原样为实数（无整体复相位）。 数学原理与模型 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 DSL 写法 规范签名： b_allreal_x ，输出 布尔 ；输入 叉线 。 out : b_allreal_x X 示例中的实际调用行： R : b_allreal_x X 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_allreal_x X # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_allreal_x X # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(xline(args, 0).is_all_real())) 几何内核计算片段： src/pakoo_forest/geo/x_line.rs:116 pub fn is_all_real(&self) -> bool  self.lm.is_all_real() && self.ln.is_all_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_circle_c",
+    "url": "b_circle_c/",
+    "title": "圆判定 · b_circle_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "圆判定"
+    ],
+    "aliases": [
+      "b_circle_c",
+      "Is circle",
+      "圆判定"
+    ],
+    "summary": "判定圆锥曲线是否为非退化圆（过虚圆点 \\(I,J\\) 的实二次曲线）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "圆判定 （ b_circle_c ）：判定圆锥曲线是否为非退化圆（过虚圆点  I,J  的实二次曲线）。 数学原理与模型 要求秩 3 且二次项满足  A=C, B=0 ；点圆/虚圆/退化圆不满足非退化实圆条件。 DSL 写法 规范签名： b_circle_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_circle_c C 示例中的实际调用行： R : b_circle_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_circle_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_circle_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_circle(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:631 pub fn is_circle(&self, eps: f64) -> bool  if self.rank(eps) != 3  return false;  let q = if eps == 0.0  *self  else  self.normalize().unwrap_or(*self) ; let (a, b, c) = (q.a(), q.b(), q.c()); (a - c).abs() <= eps && b.abs() <= eps  src/pakoo_forest/geo/conic/conic.rs:595 pub fn rank(&self, eps: f64) -> usize  let q = &self.q; if eps == 0.0  if q.is_zero()  return 0;  if q.det() != Complex::ZERO  return 3;  let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO)); return if all_minors_zero  1  else  2 ;  let qn = match self.normalize()  Some(n) => n.q, None => return if q.is_zero()  0  else  3 , ; if qn.det().abs() > eps  return 3;  if qn.m.iter().flatten().all(|x| x.abs() <= eps)  return 0;  if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps))  return 1;  2  退化与数值注意 circular-points c_circle_cp_d_d 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_col_d_d_d",
+    "url": "b_col_d_d_d/",
+    "title": "三点共线判定 · b_col_d_d_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "三点共线"
+    ],
+    "aliases": [
+      "b_col_d_d_d",
+      "Collinear",
+      "三点共线"
+    ],
+    "summary": "判定三个射影点是否共线（三点行列式为零）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "三点共线判定 （ b_col_d_d_d ）：判定三个射影点是否共线（三点行列式为零）。 数学原理与模型 对无穷远点、重合点同样按齐次行列式全函数传播。 DSL 写法 规范签名： b_col_d_d_d ，输出 布尔 ；输入 点 、 点 、 点 。 out : b_col_d_d_d P P2 P3 示例中的实际调用行： R : b_col_d_d_d A O B 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_col_d_d_d A O B # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_col_d_d_d A O B # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/dot/dot.rs:210 pub fn is_collinear(&self, p0: Dot, p1: Dot, eps: f64) -> bool  let det = Mat3C::from_3vec(self.p, p0.p, p1.p).det(); let s = eps * (1.0 + self.norm() * p0.norm() * p1.norm()); det.abs() <= s  src/pakoo_forest/geo/dot/dot.rs:243 pub fn norm(&self) -> f64  self.p.norm()  退化与数值注意 line-foundation 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_conjdir_c_l_l",
+    "url": "b_conjdir_c_l_l/",
+    "title": "共轭方向判定 · b_conjdir_c_l_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "共轭方向判定"
+    ],
+    "aliases": [
+      "b_conjdir_c_l_l",
+      "Conjugate directions",
+      "共轭方向判定"
+    ],
+    "summary": "判定两条直线的方向是否关于当前圆锥曲线共轭（\\(d_1^{\\mathsf T}Qd_2=0\\)）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "共轭方向判定 （ b_conjdir_c_l_l ）：判定两条直线的方向是否关于当前圆锥曲线共轭（ d_1^TQd_2=0 ）。 数学原理与模型 只取直线的无穷远方向，因此与直线的平移位置无关。 DSL 写法 规范签名： b_conjdir_c_l_l ，输出 布尔 ；输入 圆锥曲线 、 直线 、 直线 。 out : b_conjdir_c_l_l C l l2 示例中的实际调用行： R : b_conjdir_c_l_l circ l m 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_conjdir_c_l_l circ l m # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_conjdir_c_l_l circ l m # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).conic_are_conjugate_directions(&line(args, 1), &line(args, 2), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_metric.rs:669 pub fn conic_are_conjugate_directions(&self, l1: &Line, l2: &Line, eps: f64) -> bool  let qn = self.normalize().unwrap_or(*self); let d1 = l1.inf_point().p.normalize().unwrap_or(l1.inf_point().p); let d2 = l2.inf_point().p.normalize().unwrap_or(l2.inf_point().p); let val = d1.transpose().dot(qn.q.mul_vec(d2)); val.abs() <= eps * (1.0 + qn.norm())  src/pakoo_forest/geo/line/line.rs:217 pub fn inf_point(&self) -> Dot  Dot::new(self.y(), -self.x(), Complex::ZERO)  src/pakoo_forest/geo/conic/conic.rs:554 pub fn norm(&self) -> f64  self.q.frobenius_norm()  退化与数值注意 conic-sections l_conjdiam_c_l 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_deg_c",
+    "url": "b_deg_c/",
+    "title": "圆锥曲线退化判定 · b_deg_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "退化判定"
+    ],
+    "aliases": [
+      "b_deg_c",
+      "Is degenerate",
+      "退化判定"
+    ],
+    "summary": "判定圆锥曲线矩阵是否秩小于 3（退化为点、线对或零对象）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "圆锥曲线退化判定 （ b_deg_c ）：判定圆锥曲线矩阵是否秩小于 3（退化为点、线对或零对象）。 数学原理与模型 退化对象不绘制但仍是合法几何对象，可继续参与后续构造。 DSL 写法 规范签名： b_deg_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_deg_c C 示例中的实际调用行： R : b_deg_c gl 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_deg_c gl # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_deg_c gl # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_degenerate(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:625 pub fn is_degenerate(&self, eps: f64) -> bool  self.rank(eps) < 3  src/pakoo_forest/geo/conic/conic.rs:595 pub fn rank(&self, eps: f64) -> usize  let q = &self.q; if eps == 0.0  if q.is_zero()  return 0;  if q.det() != Complex::ZERO  return 3;  let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO)); return if all_minors_zero  1  else  2 ;  let qn = match self.normalize()  Some(n) => n.q, None => return if q.is_zero()  0  else  3 , ; if qn.det().abs() > eps  return 3;  if qn.m.iter().flatten().all(|x| x.abs() <= eps)  return 0;  if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps))  return 1;  2  退化与数值注意 conic-sections 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_dot_c",
+    "url": "b_dot_c/",
+    "title": "单点型判定 · b_dot_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "单点型"
+    ],
+    "aliases": [
+      "b_dot_c",
+      "Is point conic",
+      "单点型"
+    ],
+    "summary": "判定退化曲线是否只表示一个实点（点圆或共轭复线交于一点）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "单点型判定 （ b_dot_c ）：判定退化曲线是否只表示一个实点（点圆或共轭复线交于一点）。 数学原理与模型 要求秩 2、非平行且半定；与零对象、交叉直线型区分。 DSL 写法 规范签名： b_dot_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_dot_c C 示例中的实际调用行： R : b_dot_c pc 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C pc : c_circle_cr_d_f O 0 R : b_dot_c pc # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C pc : c_circle_cr_d_f O 0 R : b_dot_c pc # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_dot(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:472 pub fn is_dot(&self, eps: f64) -> bool  if self.rank(eps) != 2  return false;  let qn = if eps == 0.0  *self  else  match self.normalize()  Some(n) => n, None => return false,  ; let real_m = match qn.try_to_3x3f64(eps)  Some(m) => m, None => return false, ; let (a, b, c) = (real_m[0][0], real_m[0][1], real_m[1][1]); let (d, e, f) = (real_m[0][2], real_m[1][2], real_m[2][2]); let delta = b * b - a * c; if delta.abs() <= eps  return false;  let m = (a * c - b * b) + (a * f - d * d) + (c * f - e * e); m > eps  src/pakoo_forest/geo/conic/conic.rs:595 pub fn rank(&self, eps: f64) -> usize  let q = &self.q; if eps == 0.0  if q.is_zero()  return 0;  if q.det() != Complex::ZERO  return 3;  let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO)); return if all_minors_zero  1  else  2 ;  let qn = match self.normalize()  Some(n) => n.q, None => return if q.is_zero()  0  else  3 , ; if qn.det().abs() > eps  return 3;  if qn.m.iter().flatten().all(|x| x.abs() <= eps)  return 0;  if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps))  return 1;  2  src/pakoo_forest/geo/conic/conic.rs:104 pub fn try_to_3x3f64(self, eps: f64) -> Option<[[f64; 3]; 3]>  let m = &self.q.m; let mut max_rc = (0usize, 0usize); let mut max_abs = 0.0f64; for (r, row) in m.iter().enumerate()  for (c, v) in row.iter().enumerate()  if !v.is_finite()  return None;  let a = v.abs(); if a > max_abs  max_abs = a; max_rc = (r, c);    if max_abs == 0.0  return Some([[0.0; 3]; 3]);  let tol = eps * max_abs; let already_real = m.iter().flatten().all(|v| v.im.abs() <= tol); if already_real  return Some([ [m[0][0].re, m[0][1].re, m[0][2].re], [m[1][0].re, m[1][1].re, m[1][2].re], [m[2][0].re, m[2][1].re, m[2][2].re], ]);  let phase_conj = m[max_rc.0][max_rc.1].conj().div_f64(max_abs); let mut out = [[0.0; 3]; 3]; for r in 0..3  for c in 0..3  let z = m[r][c] * phase_conj; if z.im.abs() > tol  return None;  out[r][c] = z.re;   Some(out)  退化与数值注意 conic-sections 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_c_c",
+    "url": "b_eq_c_c/",
+    "title": "曲线近似相等判定 · b_eq_c_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "曲线近似相等"
+    ],
+    "aliases": [
+      "b_eq_c_c",
+      "Approx equal",
+      "曲线近似相等"
+    ],
+    "summary": "判定两个曲线是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "曲线近似相等判定 （ b_eq_c_c ）：判定两个曲线是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_c_c ，输出 布尔 ；输入 圆锥曲线 、 圆锥曲线 。 out : b_eq_c_c C C2 示例中的实际调用行： R : b_eq_c_c circ ell 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_eq_c_c circ ell # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_eq_c_c circ ell # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:647 pub fn approx_eq(&self, other: &Conic, eps: f64) -> bool  if self.q.is_zero() || other.q.is_zero()  return self.q.is_zero() && other.q.is_zero();  let scale = 1.0 + self.q.frobenius_norm() * other.q.frobenius_norm(); let a: Vec<Complex> = self.q.m.iter().flatten().copied().collect(); let b: Vec<Complex> = other.q.m.iter().flatten().copied().collect(); for i in 1..9  for j in 0..i  let minor = a[i] * b[j] - a[j] * b[i]; if minor.abs() > eps * scale  return false;    true  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_d_d",
+    "url": "b_eq_d_d/",
+    "title": "点近似相等判定 · b_eq_d_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "点近似相等"
+    ],
+    "aliases": [
+      "b_eq_d_d",
+      "Approx equal",
+      "点近似相等"
+    ],
+    "summary": "判定两个点是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "点近似相等判定 （ b_eq_d_d ）：判定两个点是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_d_d ，输出 布尔 ；输入 点 、 点 。 out : b_eq_d_d P P2 示例中的实际调用行： R : b_eq_d_d A B 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_eq_d_d A B # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_eq_d_d A B # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/dot/dot_pred.rs:50 pub fn approx_eq(&self, other: &Dot, eps: f64) -> bool  let c = self.p.cross(other.p); c.norm() <= eps * (1.0 + self.p.norm() * other.p.norm())  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_dd_dd",
+    "url": "b_eq_dd_dd/",
+    "title": "骈点近似相等判定 · b_eq_dd_dd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "骈点近似相等"
+    ],
+    "aliases": [
+      "b_eq_dd_dd",
+      "Approx equal",
+      "骈点近似相等"
+    ],
+    "summary": "判定两个骈点是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "骈点近似相等判定 （ b_eq_dd_dd ）：判定两个骈点是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_dd_dd ，输出 布尔 ；输入 骈点 、 骈点 。 out : b_eq_dd_dd DD DD2 示例中的实际调用行： R : b_eq_dd_dd DD DD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_eq_dd_dd DD DD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_eq_dd_dd DD DD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/d_dot/d_dot.rs:129 pub fn approx_eq(&self, other: &Ddot, eps: f64) -> bool  (dot_proj_approx_eq(self.p, other.p, eps) && dot_proj_approx_eq(self.q, other.q, eps)) || (dot_proj_approx_eq(self.p, other.q, eps) && dot_proj_approx_eq(self.q, other.p, eps))  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_dx_dx",
+    "url": "b_eq_dx_dx/",
+    "title": "骈叉线近似相等判定 · b_eq_dx_dx",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "骈叉线近似相等"
+    ],
+    "aliases": [
+      "b_eq_dx_dx",
+      "Approx equal",
+      "骈叉线近似相等"
+    ],
+    "summary": "判定两个骈叉线是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "骈叉线近似相等判定 （ b_eq_dx_dx ）：判定两个骈叉线是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_dx_dx ，输出 布尔 ；输入 骈叉线 、 骈叉线 。 out : b_eq_dx_dx DX DX2 示例中的实际调用行： R : b_eq_dx_dx DX DX 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_eq_dx_dx DX DX # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_eq_dx_dx DX DX # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/d_x_line.rs:74 pub fn approx_eq(&self, other: &DXLine, eps: f64) -> bool  (self.xlm.approx_eq(&other.xlm, eps) && self.xln.approx_eq(&other.xln, eps)) || (self.xlm.approx_eq(&other.xln, eps) && self.xln.approx_eq(&other.xlm, eps))  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_l_l",
+    "url": "b_eq_l_l/",
+    "title": "线近似相等判定 · b_eq_l_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "线近似相等"
+    ],
+    "aliases": [
+      "b_eq_l_l",
+      "Approx equal",
+      "线近似相等"
+    ],
+    "summary": "判定两个线是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "线近似相等判定 （ b_eq_l_l ）：判定两个线是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_l_l ，输出 布尔 ；输入 直线 、 直线 。 out : b_eq_l_l l l2 示例中的实际调用行： R : b_eq_l_l l lp 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_eq_l_l l lp # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_eq_l_l l lp # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).approx_eq(&line(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:373 pub fn approx_eq(&self, other: &Line, eps: f64) -> bool  let a = Vec3C::from_array(self.p.v); let b = Vec3C::from_array(other.p.v); let c = a.cross(b); c.norm() <= eps * (1.0 + a.norm() * b.norm())  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_qd_qd",
+    "url": "b_eq_qd_qd/",
+    "title": "合点近似相等判定 · b_eq_qd_qd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "合点近似相等"
+    ],
+    "aliases": [
+      "b_eq_qd_qd",
+      "Approx equal",
+      "合点近似相等"
+    ],
+    "summary": "判定两个合点是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "合点近似相等判定 （ b_eq_qd_qd ）：判定两个合点是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_qd_qd ，输出 布尔 ；输入 合点 、 合点 。 out : b_eq_qd_qd QD QD2 示例中的实际调用行： R : b_eq_qd_qd QD QD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_eq_qd_qd QD QD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_eq_qd_qd QD QD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/q_dot.rs:138 pub fn approx_eq(&self, other: &Qdot, eps: f64) -> bool  let (a1, a2) = (self.ddot_1(), self.ddot_2()); let (b1, b2) = (other.ddot_1(), other.ddot_2()); (a1.approx_eq(&b1, eps) && a2.approx_eq(&b2, eps)) || (a1.approx_eq(&b2, eps) && a2.approx_eq(&b1, eps))  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_tc_tc",
+    "url": "b_eq_tc_tc/",
+    "title": "汆圆近似相等判定 · b_eq_tc_tc",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "汆圆近似相等"
+    ],
+    "aliases": [
+      "b_eq_tc_tc",
+      "Approx equal",
+      "汆圆近似相等"
+    ],
+    "summary": "判定两个汆圆是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "汆圆近似相等判定 （ b_eq_tc_tc ）：判定两个汆圆是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_tc_tc ，输出 布尔 ；输入 汆圆 、 汆圆 。 out : b_eq_tc_tc TC TC2 示例中的实际调用行： R : b_eq_tc_tc TC TC 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_eq_tc_tc TC TC # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_eq_tc_tc TC TC # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/t_cir/t_cir.rs:122 pub fn approx_eq(&self, other: &Tcir, eps: f64) -> bool  let a = [self.c1, self.c2, self.c3]; let b = [other.c1, other.c2, other.c3]; const PERM: [[usize; 3]; 6] = [ [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0], ]; PERM.iter().any(|perm|  a[0].approx_eq(&b[perm[0]], eps) && a[1].approx_eq(&b[perm[1]], eps) && a[2].approx_eq(&b[perm[2]], eps) )  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_td_td",
+    "url": "b_eq_td_td/",
+    "title": "汆点近似相等判定 · b_eq_td_td",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "汆点近似相等"
+    ],
+    "aliases": [
+      "b_eq_td_td",
+      "Approx equal",
+      "汆点近似相等"
+    ],
+    "summary": "判定两个汆点是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "汆点近似相等判定 （ b_eq_td_td ）：判定两个汆点是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_td_td ，输出 布尔 ；输入 汆点 、 汆点 。 out : b_eq_td_td TD TD2 示例中的实际调用行： R : b_eq_td_td TD TD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_eq_td_td TD TD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_eq_td_td TD TD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/t_dot/t_dot.rs:329 pub fn approx_eq(&self, other: &Tdot, eps: f64) -> bool  let a = [self.p, self.q, self.r]; let b = [other.p, other.q, other.r]; const PERM: [[usize; 3]; 6] = [ [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0], ]; PERM.iter().any(|perm|  dot_proj_approx_eq(a[0], b[perm[0]], eps) && dot_proj_approx_eq(a[1], b[perm[1]], eps) && dot_proj_approx_eq(a[2], b[perm[2]], eps) )  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_tl_tl",
+    "url": "b_eq_tl_tl/",
+    "title": "汆线近似相等判定 · b_eq_tl_tl",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "汆线近似相等"
+    ],
+    "aliases": [
+      "b_eq_tl_tl",
+      "Approx equal",
+      "汆线近似相等"
+    ],
+    "summary": "判定两个汆线是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "汆线近似相等判定 （ b_eq_tl_tl ）：判定两个汆线是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_tl_tl ，输出 布尔 ；输入 汆线 、 汆线 。 out : b_eq_tl_tl TL TL2 示例中的实际调用行： R : b_eq_tl_tl TL TL 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_eq_tl_tl TL TL # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_eq_tl_tl TL TL # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/t_line/t_line.rs:104 pub fn approx_eq(&self, other: &TLine, eps: f64) -> bool  let a = [self.l, self.m, self.n]; let b = [other.l, other.m, other.n]; const PERM: [[usize; 3]; 6] = [ [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0], ]; PERM.iter().any(|perm|  line_proj_approx_eq(a[0], b[perm[0]], eps) && line_proj_approx_eq(a[1], b[perm[1]], eps) && line_proj_approx_eq(a[2], b[perm[2]], eps) )  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_eq_x_x",
+    "url": "b_eq_x_x/",
+    "title": "叉线近似相等判定 · b_eq_x_x",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "叉线近似相等"
+    ],
+    "aliases": [
+      "b_eq_x_x",
+      "Approx equal",
+      "叉线近似相等"
+    ],
+    "summary": "判定两个叉线是否射影/无序近似相等。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "叉线近似相等判定 （ b_eq_x_x ）：判定两个叉线是否射影/无序近似相等。 数学原理与模型 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 DSL 写法 规范签名： b_eq_x_x ，输出 布尔 ；输入 叉线 、 叉线 。 out : b_eq_x_x X X2 示例中的实际调用行： R : b_eq_x_x X X 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_eq_x_x X X # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_eq_x_x X X # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/x_line.rs:128 pub fn approx_eq(&self, other: &XLine, eps: f64) -> bool  (self.lm.approx_eq(&other.lm, eps) && self.ln.approx_eq(&other.ln, eps)) || (self.lm.approx_eq(&other.ln, eps) && self.ln.approx_eq(&other.lm, eps))  退化与数值注意 composite-objects 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_c",
+    "url": "b_finite_c/",
+    "title": "有限性判定 · b_finite_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：曲线"
+    ],
+    "aliases": [
+      "b_finite_c",
+      "Is finite",
+      "有限性判定：曲线"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_c ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_finite_c C 示例中的实际调用行： R : b_finite_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_finite_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_finite_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:589 pub fn is_finite(&self) -> bool  self.q.m.iter().flatten().all(|x| x.is_finite())  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_d",
+    "url": "b_finite_d/",
+    "title": "有限性判定 · b_finite_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：点"
+    ],
+    "aliases": [
+      "b_finite_d",
+      "Is finite",
+      "有限性判定：点"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_d ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_d ，输出 布尔 ；输入 点 。 out : b_finite_d P 示例中的实际调用行： R : b_finite_d A 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_finite_d A # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_finite_d A # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/dot/dot_pred.rs:41 pub fn is_finite(&self) -> bool  self.p.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_dd",
+    "url": "b_finite_dd/",
+    "title": "有限性判定 · b_finite_dd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：骈点"
+    ],
+    "aliases": [
+      "b_finite_dd",
+      "Is finite",
+      "有限性判定：骈点"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_dd ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_dd ，输出 布尔 ；输入 骈点 。 out : b_finite_dd DD 示例中的实际调用行： R : b_finite_dd DD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_finite_dd DD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_finite_dd DD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(ddot(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/d_dot/d_dot.rs:105 pub fn is_finite(&self) -> bool  self.p.is_finite() && self.q.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_dx",
+    "url": "b_finite_dx/",
+    "title": "有限性判定 · b_finite_dx",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：骈叉线"
+    ],
+    "aliases": [
+      "b_finite_dx",
+      "Is finite",
+      "有限性判定：骈叉线"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_dx ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_dx ，输出 布尔 ；输入 骈叉线 。 out : b_finite_dx DX 示例中的实际调用行： R : b_finite_dx DX 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_finite_dx DX # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_finite_dx DX # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dxline(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/d_x_line.rs:56 pub fn is_finite(&self) -> bool  self.xlm.is_finite() && self.xln.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_l",
+    "url": "b_finite_l/",
+    "title": "有限性判定 · b_finite_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：线"
+    ],
+    "aliases": [
+      "b_finite_l",
+      "Is finite",
+      "有限性判定：线"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_l ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_l ，输出 布尔 ；输入 直线 。 out : b_finite_l l 示例中的实际调用行： R : b_finite_l l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_finite_l l # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_finite_l l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:364 pub fn is_finite(&self) -> bool  self.p.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_tc",
+    "url": "b_finite_tc/",
+    "title": "有限性判定 · b_finite_tc",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：汆圆"
+    ],
+    "aliases": [
+      "b_finite_tc",
+      "Is finite",
+      "有限性判定：汆圆"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_tc ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_tc ，输出 布尔 ；输入 汆圆 。 out : b_finite_tc TC 示例中的实际调用行： R : b_finite_tc TC 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_finite_tc TC # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_finite_tc TC # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tcir(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/t_cir/t_cir.rs:98 pub fn is_finite(&self) -> bool  self.c1.is_finite() && self.c2.is_finite() && self.c3.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_td",
+    "url": "b_finite_td/",
+    "title": "有限性判定 · b_finite_td",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：汆点"
+    ],
+    "aliases": [
+      "b_finite_td",
+      "Is finite",
+      "有限性判定：汆点"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_td ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_td ，输出 布尔 ；输入 汆点 。 out : b_finite_td TD 示例中的实际调用行： R : b_finite_td TD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_finite_td TD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_finite_td TD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tdot(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/t_dot/t_dot.rs:305 pub fn is_finite(&self) -> bool  self.p.is_finite() && self.q.is_finite() && self.r.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_tl",
+    "url": "b_finite_tl/",
+    "title": "有限性判定 · b_finite_tl",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：汆线"
+    ],
+    "aliases": [
+      "b_finite_tl",
+      "Is finite",
+      "有限性判定：汆线"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_tl ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_tl ，输出 布尔 ；输入 汆线 。 out : b_finite_tl TL 示例中的实际调用行： R : b_finite_tl TL 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_finite_tl TL # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_finite_tl TL # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tline(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/t_line/t_line.rs:80 pub fn is_finite(&self) -> bool  self.l.is_finite() && self.m.is_finite() && self.n.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_finite_x",
+    "url": "b_finite_x/",
+    "title": "有限性判定 · b_finite_x",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "有限性判定：叉线"
+    ],
+    "aliases": [
+      "b_finite_x",
+      "Is finite",
+      "有限性判定：叉线"
+    ],
+    "summary": "判定对象的所有齐次分量是否都不是 NaN 或无穷大。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "有限性判定 （ b_finite_x ）：判定对象的所有齐次分量是否都不是 NaN 或无穷大。 数学原理与模型 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 DSL 写法 规范签名： b_finite_x ，输出 布尔 ；输入 叉线 。 out : b_finite_x X 示例中的实际调用行： R : b_finite_x X 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_finite_x X # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_finite_x X # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(xline(args, 0).is_finite())) 几何内核计算片段： src/pakoo_forest/geo/x_line.rs:104 pub fn is_finite(&self) -> bool  self.lm.is_finite() && self.ln.is_finite()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_gencircle_c",
+    "url": "b_gencircle_c/",
+    "title": "广义圆空间判定 · b_gencircle_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "广义圆判定"
+    ],
+    "aliases": [
+      "b_gencircle_c",
+      "Is generalized circle",
+      "广义圆判定"
+    ],
+    "summary": "判定曲线是否可写成 \\(A(x^2+y^2)+\\cdots=0\\) 的广义圆（含广义直线）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "广义圆空间判定 （ b_gencircle_c ）：判定曲线是否可写成  A(x^2+y^2)+·s=0  的广义圆（含广义直线）。 数学原理与模型 广义圆满足  A=C, B=0 ；允许二次项为零以包含直线的广义圆表示。 DSL 写法 规范签名： b_gencircle_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_gencircle_c C 示例中的实际调用行： R : b_gencircle_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_gencircle_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_gencircle_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_generalized_circle(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_as_circle.rs:45 pub fn is_generalized_circle(&self, eps: f64) -> bool  if !self.is_finite() || self.is_zero()  return false;  let q = if eps == 0.0  *self  else  match self.normalize()  Some(n) => n, None => return false,  ; (q.a() - q.c()).abs() <= eps && q.b().abs() <= eps  src/pakoo_forest/geo/conic/conic.rs:589 pub fn is_finite(&self) -> bool  self.q.m.iter().flatten().all(|x| x.is_finite())  src/pakoo_forest/geo/conic/conic.rs:564 pub fn is_zero(&self) -> bool  self.q.is_zero()  退化与数值注意 circular-points 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_gencircles_tc",
+    "url": "b_gencircles_tc/",
+    "title": "汆圆广义圆判定 · b_gencircles_tc",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "三圆广义圆判定"
+    ],
+    "aliases": [
+      "b_gencircles_tc",
+      "All generalized circles",
+      "三圆广义圆判定"
+    ],
+    "summary": "判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "汆圆广义圆判定 （ b_gencircles_tc ）：判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。 数学原理与模型 对含普通圆锥曲线成员的三圆返回假。 DSL 写法 规范签名： b_gencircles_tc ，输出 布尔 ；输入 汆圆 。 out : b_gencircles_tc TC 示例中的实际调用行： R : b_gencircles_tc TC 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_gencircles_tc TC # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_gencircles_tc TC # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tcir(args, 0).is_generalized_circles(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/t_cir/t_cir.rs:90 pub fn is_generalized_circles(&self, eps: f64) -> bool  self.c1.is_generalized_circle(eps) && self.c2.is_generalized_circle(eps) && self.c3.is_generalized_circle(eps)  退化与数值注意 tri-circle 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_genline_c",
+    "url": "b_genline_c/",
+    "title": "广义直线判定 · b_genline_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "广义直线判定"
+    ],
+    "aliases": [
+      "b_genline_c",
+      "Is generalized line",
+      "广义直线判定"
+    ],
+    "summary": "判定广义圆中的直线成员（\\(A=C=B=0\\)，即直线与无穷远直线的并）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "广义直线判定 （ b_genline_c ）：判定广义圆中的直线成员（ A=C=B=0 ，即直线与无穷远直线的并）。 数学原理与模型 这类对象让圆反演、根轴等构造对直线保持全函数封闭。 DSL 写法 规范签名： b_genline_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_genline_c C 示例中的实际调用行： R : b_genline_c gl 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_genline_c gl # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_genline_c gl # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_generalized_line(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_as_circle.rs:62 pub fn is_generalized_line(&self, eps: f64) -> bool  if !self.is_generalized_circle(eps)  return false;  let q = if eps == 0.0  *self  else  self.normalize().unwrap_or(*self) ; q.a().abs() <= eps  src/pakoo_forest/geo/conic/conic_as_circle.rs:45 pub fn is_generalized_circle(&self, eps: f64) -> bool  if !self.is_finite() || self.is_zero()  return false;  let q = if eps == 0.0  *self  else  match self.normalize()  Some(n) => n, None => return false,  ; (q.a() - q.c()).abs() <= eps && q.b().abs() <= eps  退化与数值注意 circular-points c_asconic_l 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_in_d_dd",
+    "url": "b_in_d_dd/",
+    "title": "点属于骈点判定 · b_in_d_dd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "点属于骈点"
+    ],
+    "aliases": [
+      "b_in_d_dd",
+      "Point in DuDot",
+      "点属于骈点"
+    ],
+    "summary": "判定一个点是否等于骈点两个分点之一（无序包含）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "点属于骈点判定 （ b_in_d_dd ）：判定一个点是否等于骈点两个分点之一（无序包含）。 数学原理与模型 骈点是无序点对；任一分点与给定点射影近似相等即返回真。 DSL 写法 规范签名： b_in_d_dd ，输出 布尔 ；输入 点 、 骈点 。 out : b_in_d_dd P DD 示例中的实际调用行： R : b_in_d_dd A DD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_in_d_dd A DD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_in_d_dd A DD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(ddot(args, 1).contains(&dot(args, 0), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/d_dot/d_dot.rs:123 pub fn contains(&self, d: &Dot, eps: f64) -> bool  dot_proj_approx_eq(self.p, *d, eps) || dot_proj_approx_eq(self.q, *d, eps)  退化与数值注意 du-dot 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_inf_d",
+    "url": "b_inf_d/",
+    "title": "无穷远判定 · b_inf_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "无穷远判定：点"
+    ],
+    "aliases": [
+      "b_inf_d",
+      "Is at infinity",
+      "无穷远判定：点"
+    ],
+    "summary": "判定点或直线是否落在无穷远处。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "无穷远判定 （ b_inf_d ）：判定点或直线是否落在无穷远处。 数学原理与模型 点满足齐次坐标  Z=0  且非零；直线为无穷远直线  L_∈fty=(0:0:1) 。 DSL 写法 规范签名： b_inf_d ，输出 布尔 ；输入 点 。 out : b_inf_d P 示例中的实际调用行： R : b_inf_d A 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_inf_d A # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_inf_d A # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_at_infinity())) 几何内核计算片段： src/pakoo_forest/geo/dot/dot_pred.rs:19 pub fn is_at_infinity(&self) -> bool  self.p.v[2] == Complex::ZERO && !self.p.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_inf_l",
+    "url": "b_inf_l/",
+    "title": "无穷远判定 · b_inf_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "无穷远判定：线"
+    ],
+    "aliases": [
+      "b_inf_l",
+      "Is at infinity",
+      "无穷远判定：线"
+    ],
+    "summary": "判定点或直线是否落在无穷远处。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "无穷远判定 （ b_inf_l ）：判定点或直线是否落在无穷远处。 数学原理与模型 点满足齐次坐标  Z=0  且非零；直线为无穷远直线  L_∈fty=(0:0:1) 。 DSL 写法 规范签名： b_inf_l ，输出 布尔 ；输入 直线 。 out : b_inf_l l 示例中的实际调用行： R : b_inf_l l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_inf_l l # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_inf_l l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_at_infinity())) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:345 pub fn is_at_infinity(&self) -> bool  self.x() == Complex::ZERO && self.y() == Complex::ZERO && self.z() != Complex::ZERO  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_line_c",
+    "url": "b_line_c/",
+    "title": "二重直线型判定 · b_line_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "二重直线型"
+    ],
+    "aliases": [
+      "b_line_c",
+      "Is double line",
+      "二重直线型"
+    ],
+    "summary": "判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "二重直线型判定 （ b_line_c ）：判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。 数学原理与模型 秩判据与 `Conic::classify` 共用心算容差；与 `is_degenerate` 的区别是限定为秩 1。 DSL 写法 规范签名： b_line_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_line_c C 示例中的实际调用行： R : b_line_c gl 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C pc : c_circle_cr_d_f O 0 gl : c_asconic_l l R : b_line_c gl # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C pc : c_circle_cr_d_f O 0 gl : c_asconic_l l R : b_line_c gl # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_line(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:427 pub fn is_line(&self, eps: f64) -> bool  self.rank(eps) == 1  src/pakoo_forest/geo/conic/conic.rs:595 pub fn rank(&self, eps: f64) -> usize  let q = &self.q; if eps == 0.0  if q.is_zero()  return 0;  if q.det() != Complex::ZERO  return 3;  let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO)); return if all_minors_zero  1  else  2 ;  let qn = match self.normalize()  Some(n) => n.q, None => return if q.is_zero()  0  else  3 , ; if qn.det().abs() > eps  return 3;  if qn.m.iter().flatten().all(|x| x.abs() <= eps)  return 0;  if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps))  return 1;  2  退化与数值注意 conic-sections c_asconic_l 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_on_d_c",
+    "url": "b_on_d_c/",
+    "title": "点在曲线上判定 · b_on_d_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "点在曲线上"
+    ],
+    "aliases": [
+      "b_on_d_c",
+      "Point on conic",
+      "点在曲线上"
+    ],
+    "summary": "判定点是否满足圆锥曲线方程 \\(p^{\\mathsf T}Qp=0\\)。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "点在曲线上判定 （ b_on_d_c ）：判定点是否满足圆锥曲线方程  p^TQp=0 。 数学原理与模型 使用相对容差判定二次型取值，适用于实/虚、退化曲线与齐次点。 DSL 写法 规范签名： b_on_d_c ，输出 布尔 ；输入 点 、 圆锥曲线 。 out : b_on_d_c P C 示例中的实际调用行： R : b_on_d_c B circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_on_d_c B circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_on_d_c B circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 1).contains(&dot(args, 0), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:197 pub fn contains(&self, p: &Dot, eps: f64) -> bool  let s = eps * (1.0 + self.q.frobenius_norm() * p.norm() * p.norm()); self.evaluate(p).abs() <= s  src/pakoo_forest/geo/dot/dot.rs:243 pub fn norm(&self) -> f64  self.p.norm()  src/pakoo_forest/geo/conic/conic.rs:190 pub fn evaluate(&self, p: &Dot) -> Complex  let qp = self.q.mul_vec(p.p); p.p.transpose().dot(qp)  退化与数值注意 conic-sections d_param_c_f 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_on_d_l",
+    "url": "b_on_d_l/",
+    "title": "点在线上判定 · b_on_d_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "点在线上"
+    ],
+    "aliases": [
+      "b_on_d_l",
+      "Point on line",
+      "点在线上"
+    ],
+    "summary": "判定点是否落在直线上（关联关系 \\(l\\cdot p=0\\)）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "点在线上判定 （ b_on_d_l ）：判定点是否落在直线上（关联关系  l· p=0 ）。 数学原理与模型 使用固定容差 1e-9 判定  |l· p|≤  (1+\\|l\\|\\|p\\|) 。 DSL 写法 规范签名： b_on_d_l ，输出 布尔 ；输入 点 、 直线 。 out : b_on_d_l P l 示例中的实际调用行： R : b_on_d_l A l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_on_d_l A l # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_on_d_l A l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_on_line(line(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/dot/dot.rs:203 pub fn is_on_line(&self, l: Line, eps: f64) -> bool  l.contains(self, eps)  src/pakoo_forest/geo/line/line.rs:181 pub fn contains(&self, p: &Dot, eps: f64) -> bool  let s = eps * (1.0 + self.norm() * p.norm()); self.evaluate(p).abs() <= s  退化与数值注意 line-foundation d_onl_l_f 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_orth_c_c",
+    "url": "b_orth_c_c/",
+    "title": "两圆正交判定 · b_orth_c_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "两圆正交"
+    ],
+    "aliases": [
+      "b_orth_c_c",
+      "Orthogonal circles",
+      "两圆正交"
+    ],
+    "summary": "判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "两圆正交判定 （ b_orth_c_c ）：判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。 数学原理与模型 使用双线性配对  2(D_1D_2+E_1E_2)-A_1F_2-A_2F_1=0 ，无开根分支。 DSL 写法 规范签名： b_orth_c_c ，输出 布尔 ；输入 圆锥曲线 、 圆锥曲线 。 out : b_orth_c_c C C2 示例中的实际调用行： R : b_orth_c_c circ gl 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_orth_c_c circ gl # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_orth_c_c circ gl # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic_as_circle.rs:226 pub fn circle_orthogonal(&self, other: &Conic, eps: f64) -> bool  let q1 = if eps == 0.0  *self  else  self.normalize().unwrap_or(*self) ; let q2 = if eps == 0.0  *other  else  other.normalize().unwrap_or(*other) ; let val = (q1.d() * q2.d() + q1.e() * q2.e()).mul_f64(2.0) - q1.a() * q2.f() - q2.a() * q1.f(); let scale = if eps == 0.0  0.0  else  eps * (1.0 + q1.norm() * q2.norm()) ; val.abs() <= scale  src/pakoo_forest/geo/conic/conic.rs:554 pub fn norm(&self) -> f64  self.q.frobenius_norm()  退化与数值注意 circular-points c_circle_cis 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_par_l_l",
+    "url": "b_par_l_l/",
+    "title": "两线平行判定 · b_par_l_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "两线平行"
+    ],
+    "aliases": [
+      "b_par_l_l",
+      "Parallel lines",
+      "两线平行"
+    ],
+    "summary": "判定两条射影直线是否交于无穷远点（平行的射影推广）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "两线平行判定 （ b_par_l_l ）：判定两条射影直线是否交于无穷远点（平行的射影推广）。 数学原理与模型 在射影平面中平行等价于两直线交点落在无穷远直线上；重合直线也满足方向相同。 DSL 写法 规范签名： b_par_l_l ，输出 布尔 ；输入 直线 、 直线 。 out : b_par_l_l l l2 示例中的实际调用行： R : b_par_l_l l lp 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_par_l_l l lp # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_par_l_l l lp # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_pall(line(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:289 pub fn is_pall(&self, other: Line, eps: f64) -> bool  let s = eps * (1.0 + self.norm() * other.norm()); (self.x() * other.y() - self.y() * other.x()).abs() <= s  src/pakoo_forest/geo/line/line.rs:329 pub fn norm(&self) -> f64  self.p.norm()  退化与数值注意 line-foundation 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_perp_l_l",
+    "url": "b_perp_l_l/",
+    "title": "两线垂直判定 · b_perp_l_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "两线垂直"
+    ],
+    "aliases": [
+      "b_perp_l_l",
+      "Perpendicular lines",
+      "两线垂直"
+    ],
+    "summary": "判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "两线垂直判定 （ b_perp_l_l ）：判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。 数学原理与模型 等价于两直线方向部分满足  a_1a_2+b_1b_2=0 ，只依赖虚圆点  I,J 。 DSL 写法 规范签名： b_perp_l_l ，输出 布尔 ；输入 直线 、 直线 。 out : b_perp_l_l l l2 示例中的实际调用行： R : b_perp_l_l l m 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_perp_l_l l m # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_perp_l_l l m # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:297 pub fn is_vert(&self, other: Line, eps: f64) -> bool  let s = eps * (1.0 + self.norm() * other.norm()); (self.x() * other.x() + self.y() * other.y()).abs() <= s  src/pakoo_forest/geo/line/line.rs:329 pub fn norm(&self) -> f64  self.p.norm()  退化与数值注意 line-foundation circular-points 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_c",
+    "url": "b_real_c/",
+    "title": "射影实判定 · b_real_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：曲线"
+    ],
+    "aliases": [
+      "b_real_c",
+      "Is projectively real",
+      "射影实判定：曲线"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_c ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_real_c C 示例中的实际调用行： R : b_real_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_real_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_real_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:577 pub fn is_real(&self) -> bool  self.try_to_3x3f64(1e-12).is_some()  src/pakoo_forest/geo/conic/conic.rs:104 pub fn try_to_3x3f64(self, eps: f64) -> Option<[[f64; 3]; 3]>  let m = &self.q.m; let mut max_rc = (0usize, 0usize); let mut max_abs = 0.0f64; for (r, row) in m.iter().enumerate()  for (c, v) in row.iter().enumerate()  if !v.is_finite()  return None;  let a = v.abs(); if a > max_abs  max_abs = a; max_rc = (r, c);    if max_abs == 0.0  return Some([[0.0; 3]; 3]);  let tol = eps * max_abs; let already_real = m.iter().flatten().all(|v| v.im.abs() <= tol); if already_real  return Some([ [m[0][0].re, m[0][1].re, m[0][2].re], [m[1][0].re, m[1][1].re, m[1][2].re], [m[2][0].re, m[2][1].re, m[2][2].re], ]);  let phase_conj = m[max_rc.0][max_rc.1].conj().div_f64(max_abs); let mut out = [[0.0; 3]; 3]; for r in 0..3  for c in 0..3  let z = m[r][c] * phase_conj; if z.im.abs() > tol  return None;  out[r][c] = z.re;   Some(out)  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_d",
+    "url": "b_real_d/",
+    "title": "射影实判定 · b_real_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：点"
+    ],
+    "aliases": [
+      "b_real_d",
+      "Is projectively real",
+      "射影实判定：点"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_d ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_d ，输出 布尔 ；输入 点 。 out : b_real_d P 示例中的实际调用行： R : b_real_d A 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_real_d A # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_real_d A # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/dot/dot_pred.rs:29 pub fn is_real(&self) -> bool  self.try_to_3f64(1e-12).is_some()  src/pakoo_forest/geo/dot/dot.rs:103 pub fn try_to_3f64(&self, eps: f64) -> Option<[f64; 3]>  let v = &self.p.v; let mut max_idx = 0usize; let mut max_abs = 0.0f64; for (i, c) in v.iter().enumerate()  if !c.is_finite()  return None;  let a = c.abs(); if a > max_abs  max_abs = a; max_idx = i;   if max_abs == 0.0  return Some([0.0; 3]);  let tol = eps * max_abs; if v.iter().all(|c| c.im.abs() <= tol)  return Some([v[0].re, v[1].re, v[2].re]);  let phase_conj = v[max_idx].conj().div_f64(max_abs); let mut out = [0.0; 3]; for i in 0..3  let z = v[i] * phase_conj; if z.im.abs() > tol  return None;  out[i] = z.re;  Some(out)  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_dd",
+    "url": "b_real_dd/",
+    "title": "射影实判定 · b_real_dd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：骈点"
+    ],
+    "aliases": [
+      "b_real_dd",
+      "Is projectively real",
+      "射影实判定：骈点"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_dd ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_dd ，输出 布尔 ；输入 骈点 。 out : b_real_dd DD 示例中的实际调用行： R : b_real_dd DD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_real_dd DD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_real_dd DD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(ddot(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/d_dot/d_dot.rs:111 pub fn is_real(&self) -> bool  self.p.is_real() && self.q.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_dx",
+    "url": "b_real_dx/",
+    "title": "射影实判定 · b_real_dx",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：骈叉线"
+    ],
+    "aliases": [
+      "b_real_dx",
+      "Is projectively real",
+      "射影实判定：骈叉线"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_dx ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_dx ，输出 布尔 ；输入 骈叉线 。 out : b_real_dx DX 示例中的实际调用行： R : b_real_dx DX 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_real_dx DX # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_real_dx DX # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dxline(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/d_x_line.rs:62 pub fn is_real(&self) -> bool  self.xlm.is_real() && self.xln.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_l",
+    "url": "b_real_l/",
+    "title": "射影实判定 · b_real_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：线"
+    ],
+    "aliases": [
+      "b_real_l",
+      "Is projectively real",
+      "射影实判定：线"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_l ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_l ，输出 布尔 ；输入 直线 。 out : b_real_l l 示例中的实际调用行： R : b_real_l l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_real_l l # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_real_l l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:352 pub fn is_real(&self) -> bool  self.try_to_3f64(1e-12).is_some()  src/pakoo_forest/geo/line/line.rs:102 pub fn try_to_3f64(self, eps: f64) -> Option<[f64; 3]>  let v = &self.p.v; let mut max_idx = 0usize; let mut max_abs = 0.0f64; for (i, c) in v.iter().enumerate()  if !c.is_finite()  return None;  let a = c.abs(); if a > max_abs  max_abs = a; max_idx = i;   if max_abs == 0.0  return Some([0.0; 3]);  let tol = eps * max_abs; if v.iter().all(|c| c.im.abs() <= tol)  return Some([v[0].re, v[1].re, v[2].re]);  let phase_conj = v[max_idx].conj().div_f64(max_abs); let mut out = [0.0; 3]; for i in 0..3  let z = v[i] * phase_conj; if z.im.abs() > tol  return None;  out[i] = z.re;  Some(out)  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_qd",
+    "url": "b_real_qd/",
+    "title": "射影实判定 · b_real_qd",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：合点"
+    ],
+    "aliases": [
+      "b_real_qd",
+      "Is projectively real",
+      "射影实判定：合点"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_qd ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_qd ，输出 布尔 ；输入 合点 。 out : b_real_qd QD 示例中的实际调用行： R : b_real_qd QD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_real_qd QD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_real_qd QD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(qdot(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/q_dot.rs:96 pub fn is_real(&self) -> bool  self.p.is_real() && self.q.is_real() && self.m.is_real() && self.n.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_tc",
+    "url": "b_real_tc/",
+    "title": "射影实判定 · b_real_tc",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：汆圆"
+    ],
+    "aliases": [
+      "b_real_tc",
+      "Is projectively real",
+      "射影实判定：汆圆"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_tc ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_tc ，输出 布尔 ；输入 汆圆 。 out : b_real_tc TC 示例中的实际调用行： R : b_real_tc TC 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_real_tc TC # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_real_tc TC # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tcir(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/t_cir/t_cir.rs:104 pub fn is_real(&self) -> bool  self.c1.is_real() && self.c2.is_real() && self.c3.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_td",
+    "url": "b_real_td/",
+    "title": "射影实判定 · b_real_td",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：汆点"
+    ],
+    "aliases": [
+      "b_real_td",
+      "Is projectively real",
+      "射影实判定：汆点"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_td ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_td ，输出 布尔 ；输入 汆点 。 out : b_real_td TD 示例中的实际调用行： R : b_real_td TD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_real_td TD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_real_td TD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tdot(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/t_dot/t_dot.rs:311 pub fn is_real(&self) -> bool  self.p.is_real() && self.q.is_real() && self.r.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_tl",
+    "url": "b_real_tl/",
+    "title": "射影实判定 · b_real_tl",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：汆线"
+    ],
+    "aliases": [
+      "b_real_tl",
+      "Is projectively real",
+      "射影实判定：汆线"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_tl ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_tl ，输出 布尔 ；输入 汆线 。 out : b_real_tl TL 示例中的实际调用行： R : b_real_tl TL 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_real_tl TL # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_real_tl TL # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tline(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/t_line/t_line.rs:86 pub fn is_real(&self) -> bool  self.l.is_real() && self.m.is_real() && self.n.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_real_x",
+    "url": "b_real_x/",
+    "title": "射影实判定 · b_real_x",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "射影实判定：叉线"
+    ],
+    "aliases": [
+      "b_real_x",
+      "Is projectively real",
+      "射影实判定：叉线"
+    ],
+    "summary": "判定对象是否射影实（允许整体非零复相位）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "射影实判定 （ b_real_x ）：判定对象是否射影实（允许整体非零复相位）。 数学原理与模型 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 DSL 写法 规范签名： b_real_x ，输出 布尔 ；输入 叉线 。 out : b_real_x X 示例中的实际调用行： R : b_real_x X 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_real_x X # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_real_x X # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(xline(args, 0).is_real())) 几何内核计算片段： src/pakoo_forest/geo/x_line.rs:110 pub fn is_real(&self) -> bool  self.lm.is_real() && self.ln.is_real()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_symm_c",
+    "url": "b_symm_c/",
+    "title": "对称性判定 · b_symm_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "对称性判定"
+    ],
+    "aliases": [
+      "b_symm_c",
+      "Is symmetric",
+      "对称性判定"
+    ],
+    "summary": "判定二次曲线矩阵是否严格对称（内部表示性质）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "对称性判定 （ b_symm_c ）：判定二次曲线矩阵是否严格对称（内部表示性质）。 数学原理与模型 二次曲线按定义只取对称部分；该谓词主要供内核自检使用。 DSL 写法 规范签名： b_symm_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_symm_c C 示例中的实际调用行： R : b_symm_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_symm_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_symm_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_symmetric())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:570 pub fn is_symmetric(&self) -> bool  self.q.is_symmetric()  退化与数值注意 conic-sections 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_tang_l_c",
+    "url": "b_tang_l_c/",
+    "title": "直线与曲线相切判定 · b_tang_l_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "直线与曲线相切"
+    ],
+    "aliases": [
+      "b_tang_l_c",
+      "Line tangent to conic",
+      "直线与曲线相切"
+    ],
+    "summary": "判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "直线与曲线相切判定 （ b_tang_l_c ）：判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。 数学原理与模型 基于对偶二次型  l^Tadj(Q)l=0 ；零对象或非有限对象返回假。 DSL 写法 规范签名： b_tang_l_c ，输出 布尔 ；输入 直线 、 圆锥曲线 。 out : b_tang_l_c l C 示例中的实际调用行： R : b_tang_l_c t circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C t : l_perp_d_l B l circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_tang_l_c t circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C t : l_perp_d_l B l circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_tang_l_c t circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:318 pub fn is_tangent_line(&self, l: &Line, eps: f64) -> bool  if !self.is_finite() || !l.is_finite() || self.is_zero() || l.is_zero()  return false;  if eps == 0.0  let lv = Vec3C::from_array(l.to_array()); let val = lv.transpose().dot(self.q.adjugate().mul_vec(lv)); if val.is_finite()  return val == Complex::ZERO;   let qn = match self.normalize()  Some(n) => n, None => return false, ; let ln = match l.normalize()  Some(n) => n, None => return false, ; let lv = Vec3C::from_array(ln.to_array()); let val = lv.transpose().dot(qn.q.adjugate().mul_vec(lv)); val.abs() <= eps  src/pakoo_forest/geo/conic/conic.rs:589 pub fn is_finite(&self) -> bool  self.q.m.iter().flatten().all(|x| x.is_finite())  src/pakoo_forest/geo/line/line.rs:364 pub fn is_finite(&self) -> bool  self.p.is_finite()  src/pakoo_forest/geo/conic/conic.rs:564 pub fn is_zero(&self) -> bool  self.q.is_zero()  src/pakoo_forest/geo/line/line.rs:339 pub fn is_zero(&self) -> bool  self.p.is_zero()  src/pakoo_forest/geo/line/line.rs:97 pub const fn to_array(self) -> [Complex; 3]  self.p.v  退化与数值注意 conic-sections x_tangent_d_c 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_xline_c",
+    "url": "b_xline_c/",
+    "title": "两直线型判定 · b_xline_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "两直线型"
+    ],
+    "aliases": [
+      "b_xline_c",
+      "Is two lines",
+      "两直线型"
+    ],
+    "summary": "判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "两直线型判定 （ b_xline_c ）：判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。 数学原理与模型 包含相交直线对与平行直线对；两重直线由 `b_line_c` 判定。 DSL 写法 规范签名： b_xline_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_xline_c C 示例中的实际调用行： R : b_xline_c gx 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C X : x_pair_l_l l m gx : c_asconic_x X R : b_xline_c gx # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C X : x_pair_l_l l m gx : c_asconic_x X R : b_xline_c gx # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_xline(PRED_EPS))) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:455 pub fn is_xline(&self, eps: f64) -> bool  self.rank(eps) == 2  src/pakoo_forest/geo/conic/conic.rs:595 pub fn rank(&self, eps: f64) -> usize  let q = &self.q; if eps == 0.0  if q.is_zero()  return 0;  if q.det() != Complex::ZERO  return 3;  let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO)); return if all_minors_zero  1  else  2 ;  let qn = match self.normalize()  Some(n) => n.q, None => return if q.is_zero()  0  else  3 , ; if qn.det().abs() > eps  return 3;  if qn.m.iter().flatten().all(|x| x.abs() <= eps)  return 0;  if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps))  return 1;  2  退化与数值注意 conic-sections c_asconic_x 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_c",
+    "url": "b_zero_c/",
+    "title": "零对象判定 · b_zero_c",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：曲线"
+    ],
+    "aliases": [
+      "b_zero_c",
+      "Is zero",
+      "零对象判定：曲线"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_c ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_c ，输出 布尔 ；输入 圆锥曲线 。 out : b_zero_c C 示例中的实际调用行： R : b_zero_c circ 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_zero_c circ # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_zero_c circ # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(conic(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/conic/conic.rs:564 pub fn is_zero(&self) -> bool  self.q.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_d",
+    "url": "b_zero_d/",
+    "title": "零对象判定 · b_zero_d",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：点"
+    ],
+    "aliases": [
+      "b_zero_d",
+      "Is zero",
+      "零对象判定：点"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_d ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_d ，输出 布尔 ；输入 点 。 out : b_zero_d P 示例中的实际调用行： R : b_zero_d A 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_zero_d A # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_zero_d A # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(dot(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/dot/dot_pred.rs:13 pub fn is_zero(&self) -> bool  self.p.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_l",
+    "url": "b_zero_l/",
+    "title": "零对象判定 · b_zero_l",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：线"
+    ],
+    "aliases": [
+      "b_zero_l",
+      "Is zero",
+      "零对象判定：线"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_l ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_l ，输出 布尔 ；输入 直线 。 out : b_zero_l l 示例中的实际调用行： R : b_zero_l l 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_zero_l l # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_zero_l l # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(line(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/line/line.rs:339 pub fn is_zero(&self) -> bool  self.p.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_tc",
+    "url": "b_zero_tc/",
+    "title": "零对象判定 · b_zero_tc",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：汆圆"
+    ],
+    "aliases": [
+      "b_zero_tc",
+      "Is zero",
+      "零对象判定：汆圆"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_tc ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_tc ，输出 布尔 ；输入 汆圆 。 out : b_zero_tc TC 示例中的实际调用行： R : b_zero_tc TC 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_zero_tc TC # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_zero_tc TC # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tcir(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/t_cir/t_cir.rs:116 pub fn is_zero(&self) -> bool  self.c1.is_zero() || self.c2.is_zero() || self.c3.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_td",
+    "url": "b_zero_td/",
+    "title": "零对象判定 · b_zero_td",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：汆点"
+    ],
+    "aliases": [
+      "b_zero_td",
+      "Is zero",
+      "零对象判定：汆点"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_td ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_td ，输出 布尔 ；输入 汆点 。 out : b_zero_td TD 示例中的实际调用行： R : b_zero_td TD 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_zero_td TD # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_zero_td TD # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tdot(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/t_dot/t_dot.rs:323 pub fn is_zero(&self) -> bool  self.p.is_zero() || self.q.is_zero() || self.r.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_tl",
+    "url": "b_zero_tl/",
+    "title": "零对象判定 · b_zero_tl",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：汆线"
+    ],
+    "aliases": [
+      "b_zero_tl",
+      "Is zero",
+      "零对象判定：汆线"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_tl ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_tl ，输出 布尔 ；输入 汆线 。 out : b_zero_tl TL 示例中的实际调用行： R : b_zero_tl TL 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_zero_tl TL # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_zero_tl TL # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(tline(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/t_line/t_line.rs:98 pub fn is_zero(&self) -> bool  self.l.is_zero() || self.m.is_zero() || self.n.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
+    "updated": "2026-12-19"
+  },
+  {
+    "slug": "b_zero_x",
+    "url": "b_zero_x/",
+    "title": "零对象判定 · b_zero_x",
+    "category": "谓词方法",
+    "tags": [
+      "谓词方法",
+      "布尔",
+      "零对象判定：叉线"
+    ],
+    "aliases": [
+      "b_zero_x",
+      "Is zero",
+      "零对象判定：叉线"
+    ],
+    "summary": "判定对象是否为零对象（全部分量消失）。",
+    "headings": [
+      "数学原理与模型",
+      "DSL 写法",
+      "交互示例",
+      "Rust 计算源码",
+      "退化与数值注意"
+    ],
+    "text": "零对象判定 （ b_zero_x ）：判定对象是否为零对象（全部分量消失）。 数学原理与模型 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 DSL 写法 规范签名： b_zero_x ，输出 布尔 ；输入 叉线 。 out : b_zero_x X 示例中的实际调用行： R : b_zero_x X 交互示例 下面是一份完整可运行的 .gmk3 文档。下方 iframe 通过 postMessage 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。 // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_zero_x X # sun // gmk3 0.0.5 [geometry] A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_zero_x X # sun Rust 计算源码 接口注册（ src/monkey/method.rs ）： |args| one(GeoObject::Bool(xline(args, 0).is_zero())) 几何内核计算片段： src/pakoo_forest/geo/x_line.rs:122 pub fn is_zero(&self) -> bool  self.lm.is_zero() || self.ln.is_zero()  退化与数值注意 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差  10^-9 。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。",
     "updated": "2026-12-19"
   }
 ]

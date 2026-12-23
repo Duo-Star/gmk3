@@ -1,0 +1,18 @@
+{
+  "name": "b_col_d_d_d",
+  "title": "三点共线判定",
+  "summary": "判定三个射影点是否共线（三点行列式为零）。",
+  "math": "对无穷远点、重合点同样按齐次行列式全函数传播。",
+  "notes": [
+    "line-foundation"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "R : b_col_d_d_d A O B # sun"
+  ],
+  "variants": []
+}

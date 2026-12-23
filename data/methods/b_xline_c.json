@@ -1,0 +1,27 @@
+{
+  "name": "b_xline_c",
+  "title": "两直线型判定",
+  "summary": "判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。",
+  "math": "包含相交直线对与平行直线对；两重直线由 `b_line_c` 判定。",
+  "notes": [
+    "conic-sections",
+    "c_asconic_x"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "X : x_pair_l_l l m",
+    "gx : c_asconic_x X",
+    "R : b_xline_c gx # sun"
+  ],
+  "variants": []
+}

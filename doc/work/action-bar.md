@@ -60,7 +60,8 @@ pub enum LiteralFill {
 layout::for_selected(monkey.kind_of(selected)) // None = CANVAS
 ```
 
-上下文：`Canvas` + 10 种 `GeoKind`。手机忽略 `Cell` 差异，按分组拍平。
+上下文：`Canvas` + 10 种几何 `GeoKind` + `Bool`（`BOOL` 为空布局，选中布尔对象时显示“此类型暂无操作”）。手机忽略 `Cell` 差异，按分组拍平。
+谓词方法 `b_*` 通过 DSL 使用，不占操作栏按钮；`every_method_is_reachable` 显式跳过它们。
 
 ## 4. 状态机
 

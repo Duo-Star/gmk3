@@ -1,7 +1,7 @@
 # geomky.cloud 页面与内容规划
 
 > 本文件只记录页面结构、信息架构、示例库计划与维护流程；不保存页面文本草稿，页面文本直接由站点 HTML 维护。
-> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-22；中英文主站各 23 页与中文维基（144 个条目页 + 首页/搜索页）已实现并通过本地校验。
+> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-22；中英文主站各 23 页与中文维基（210 个条目页 + 首页/搜索页）已实现并通过本地校验。
 
 ## 1. 页面地图
 
@@ -18,7 +18,7 @@
 ├── /assets/examples/           示例主代表与全部 geometry 预览 WebP + manifest   assets/examples/
 ├── /assets/elaina_q.jpg        首页作者卡片头像                                assets/elaina_q.jpg
 ├── /robots.txt                 抓取规则 + sitemap 声明                       robots.txt
-├── /sitemap.xml                191 个可索引 URL + lastmod + hreflang alternate sitemap.xml
+├── /sitemap.xml                257 个可索引 URL + lastmod + hreflang alternate sitemap.xml
 └── /llms.txt                   机器可读事实、中英文示例索引与链接            llms.txt
 ```
 
@@ -40,7 +40,7 @@
    - 主 CTA：在线体验；示例图书馆按钮（19 个）；次 CTA：GitHub 源码；内部链接：GMK3 深页
    - 示例图书馆橱窗：CSS 无限横向流水线展示全部 19 个示例的主代表预览图（由 `gmk3 render` 生成的 `assets/examples/<slug>/geometry-N-{day,night}.webp`，页面用 `<picture>` 按系统主题反向切换：日间站用 Night 图、夜间站用 Day 图），链到对应示例页，悬停/聚焦暂停，减少动效偏好下静止换行
 2. **30 秒速览**
-   - 6 项事实卡：定位、几何基础、核心能力（145 个注册方法，注明 13 个操作顺序变体）、表达方式、运行形态、当前边界
+   - 6 项事实卡：定位、几何基础、核心能力（211 个注册方法（131 个构造方法 + 66 个谓词方法），注明 14 组同义/参数顺序变体）、表达方式、运行形态、当前边界
    - 标注事实核对日期
 3. **三个直观现象**
    - 无穷远直线进入视野与压缩视图
@@ -75,15 +75,15 @@
 
 **结构区块（已实现）**
 
-1. **定义 + 事实表**：名称、在线版、源码、状态、技术栈、平台、方法规模（145 注册方法，含 13 变体）、界面、图片导出边界、许可证；事实核对日期
+1. **定义 + 事实表**：名称、在线版、源码、状态、技术栈、平台、方法规模（211 个注册方法：131 构造 + 66 谓词；含 14 组变体）、界面、图片导出边界、许可证；事实核对日期
 2. **它要解决什么问题**：分支/跳变/消失、圆锥曲线构造限制、文本复现问题；复射影统一模型
 3. **几何模型**
    - CP²、齐次坐标、无穷远直线、虚圆点 I/J、`f64` 复数、内置常量
-   - 10 类对象表：Dot / Line / Conic / Ddot / XLine / Tdot / TLine / Tcir / Qdot / DXLine（注明渐近线/切线对属 XLine，骈叉线用于准线、合点的骈叉线等）
+   - 11 类对象（含布尔值）表：Dot / Line / Conic / Ddot / XLine / Tdot / TLine / Tcir / Qdot / DXLine（注明渐近线/切线对属 XLine，骈叉线用于准线、合点的骈叉线等）
    - 全函数、对偶、无对象消失；`f64` 数值与容差边界说明
    - 复合对象的意义
 4. **几何构造能力**
-   - 145 个注册方法（13 个 UI 操作顺序变体）与方法元数据
+   - 211 个注册方法（131 个构造方法 + 66 个谓词方法；14 组同义/参数顺序变体）与方法元数据
    - 圆锥曲线构造族：五点、四点+切线、三点+两切线、中心+三点、中心+切线、两点+切线/两切线定抛物线、四切线+切点、极线/极点/共轭/焦点/准线/渐近线
    - 经典几何与整体结构：四心、圆族、经典点线、对称与反演、切线/极线/极点与对偶结构
    - 示例概述与投掷代数计算器范围（仅点、直线与无穷远结构）
@@ -150,11 +150,11 @@
 - 所有英文页使用 `lang="en"`，右上角语言切换回到同一页面的中文版本；中文页对应切到 `/en/...`。
 - 每个中英文页配对 `hreflang="zh-CN"`、`hreflang="en"`、`hreflang="x-default"`（指向中文页），canonical 指向当前语言自身 URL，`og:locale` 对应 `zh_CN` / `en_US` 并带 alternate。
 - 英文页的 title、description、OG / Twitter、JSON-LD（BreadcrumbList 名称、FAQ 文本、SoftwareSourceCode 描述等）、正文、导航与 alt 全部为英文；示例页保留相同 `.gmk3` 源码与静态高亮 DOM；中文页保留原 English Quick Facts。
-- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 46 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 144 个条目（共 191 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
+- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 46 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 210 个条目（共 257 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
 
 ## 4.6 维基中心 `/wiki/`
 
-- 当前仅中文，入口位于 `/wiki/`，可搜索资料库；已收录 144 个条目：射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础概念，复生量总览与 7 个复生量概念，131 个构造方法条目及 `construction-methods` 总览页。
+- 当前仅中文，入口位于 `/wiki/`，可搜索资料库；已收录 210 个条目：射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础概念，复生量总览与 7 个复生量概念，131 个构造方法 + 66 个谓词方法条目及 `construction-methods` 总览页。
 - 页面结构：`/wiki/` 首页（搜索框、分类卡片、标签与条目列表）、`/wiki/search/` 搜索页（实时搜索、关键词高亮、`?q=` 同步）、`/wiki/<slug>/` 条目页（摘要、正文、公式、标签、相关条目、面包屑与 JSON-LD）。
 - 内容源：`wiki-src/entries/*.html`（front matter + HTML 正文）；生成命令 `python3 scripts/build_wiki.py`；生成产物为 `wiki/` 与 `wiki/search-index.json`。
 - 公式：本地 KaTeX（`assets/katex/`，CSS / JS / WOFF2 字体 / LICENSE）在浏览器端渲染 `\(...\)` 与 `\[...\]`。
@@ -169,7 +169,7 @@
 
 1. H1 + 摘要：三次取舍；当前主线为 GMK3；GMK1/GMK2 已归档；链接到 GMK3 与在线体验
 2. 时间线：GMK1（2024，Android/AndroLua/Lua + 原生 Canvas）→ GMK2（Flutter/Dart，原型展品，已归档）→ GMK3（Rust，持续开发）
-3. 三代一览表：技术栈、几何基础、表达方式、核心抽象（注明 GMK2 另有基础 TPoint）、方法/指令规模（GMK2 60 注册方法 / 13 示例；GMK3 145 注册方法含 13 变体）、动态能力、验证能力、工程状态、定位
+3. 三代一览表：技术栈、几何基础、表达方式、核心抽象（注明 GMK2 另有基础 TPoint）、方法/指令规模（GMK2 60 注册方法 / 13 示例；GMK3 211 个注册方法（131 构造 + 66 谓词）含 14 组变体）、动态能力、验证能力、工程状态、定位
 4. GMK1 介绍：`.gmk` / `.gp` / `.lua` 文件形态、Sun 与 MathForest；参数索引、GPL 随机验证（非形式化证明，不输出具体反例生成器）、移动三合一；局限；归档状态与 GitHub / 旧版线上归档入口
 5. GMK2 介绍：文本语言与注释、元信息、样式指令、标准化导出；复生对象与数字；参数化圆锥曲线；`time`、几何滑块、波动连接、12 套主题与 18 命名色；局限；归档状态与 GitHub / 旧版线上归档入口
 6. GMK3 当前主线摘要，链到 `/gmk3_doc/`
@@ -203,8 +203,8 @@
 | 状态 | 当前唯一持续开发主线 | 作者说明 + README | 状态变化时 |
 | 在线版 | <https://gmk3.mduo.cloud/> | GMK3 README | 地址变化时 |
 | 几何模型 | CP²、齐次坐标、无穷远线、虚圆点 I/J、`f64` 复数 | `doc/work/geometry.md`、源码 | 模型变化时 |
-| 对象类型 | 10 种：Dot / Line / Conic / Ddot / XLine / Tdot / TLine / Tcir / Qdot / DXLine | `geometry.md`、`monkey/mod.rs` | 类型变化时 |
-| 方法数 | 145 个注册方法，其中 13 个为操作顺序变体 | `geometry.md`、`monkey/method.rs` | 方法表变化时 |
+| 对象类型 | 11 种：Dot / Line / Conic / Ddot / XLine / Tdot / TLine / Tcir / Qdot / DXLine / Bool | `geometry.md`、`monkey/mod.rs` | 类型变化时 |
+| 方法数 | 211 个注册方法（131 个构造方法 + 66 个谓词方法），其中 14 组为同义/参数顺序变体 | `geometry.md`、`monkey/method.rs` | 方法表变化时 |
 | 平台 | 源码面向桌面 Linux/Windows/macOS、Web（wasm/Trunk）、Android | 架构/工作流文档、`Cargo.toml` | 平台变化时 |
 | 技术栈 | Rust 2024、egui/eframe/egui-wgpu 0.38、wgpu 30 | `Cargo.toml`、`Cargo.lock` | 版本变化时 |
 | 主题 / 语言 | 4 主题（Gruvbox/Atom × 亮暗）、中/英 | 主题与 i18n 源码 | 变更时 |
@@ -237,7 +237,7 @@
 - [x] 官网并入 `gmk3/site/`，由根仓库 `.github/workflows/deploy-site.yml` 在 release gate 通过后构建并部署 `geomky.cloud` 到 Vercel（`VERCEL_GMK_SITE_PROJECT_ID`）。
 - [ ] 首次 Vercel 部署后确认自定义域名 `geomky.cloud` / `www`、HTTPS 与 DNS 生效。
 - [ ] 部署后执行 Lighthouse、抓取测试、`site:` 查询与 AI 检索验证。
-- [x] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 144 个条目（`scripts/gen_sitemap.py` 自动生成与校验）。
+- [x] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 210 个条目（`scripts/gen_sitemap.py` 自动生成与校验）。
 - [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 19 个）。
 - [ ] 决定 JSON-LD 中 GMK3 版本是否继续使用 `0.1.0` 或改为日期式版本；页面正文当前不展示版本号。
 - [x] 增加完整英文镜像站点（`/en/` 下 22 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。

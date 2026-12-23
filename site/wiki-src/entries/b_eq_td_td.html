@@ -1,0 +1,73 @@
+---
+title: 汆点近似相等判定 · b_eq_td_td
+slug: b_eq_td_td
+category: 谓词方法
+aliases: b_eq_td_td, Approx equal, 汆点近似相等
+tags: 谓词方法, 布尔, 汆点近似相等
+summary: 判定两个汆点是否射影/无序近似相等。
+updated: 2026-12-19
+order: 2600
+related: construction-methods
+---
+<p><strong>汆点近似相等判定</strong>（<code>b_eq_td_td</code>）：判定两个汆点是否射影/无序近似相等。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_eq_td_td</code>，输出 <code>布尔</code>；输入 <code>汆点</code>、<code>汆点</code>。</p>
+<pre><code class="language-gmk3">out : b_eq_td_td TD TD2</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_eq_td_td TD TD</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+TD : td_d_d_d A B C
+R : b_eq_td_td TD TD # sun
+</code></pre>
+<gmk3-embed title="汆点近似相等判定 b_eq_td_td 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+TD : td_d_d_d A B C
+R : b_eq_td_td TD TD # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(tdot(args, 0).approx_eq(&amp;tdot(args, 1), PRED_EPS)))</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L329" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:329</code></a></p>
+<pre><code class="language-rust">pub fn approx_eq(&amp;self, other: &amp;Tdot, eps: f64) -&gt; bool {
+    let a = [self.p, self.q, self.r];
+    let b = [other.p, other.q, other.r];
+    const PERM: [[usize; 3]; 6] = [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+    ];
+    PERM.iter().any(|perm| {
+        dot_proj_approx_eq(a[0], b[perm[0]], eps)
+            &amp;&amp; dot_proj_approx_eq(a[1], b[perm[1]], eps)
+            &amp;&amp; dot_proj_approx_eq(a[2], b[perm[2]], eps)
+    })
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>composite-objects</li>
+</ul>
+<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；DSL 谓词使用固定容差 \(10^{-9}\)。零对象、退化、无穷远与复对象不会让判定报错，而是按各谓词定义返回真或假。</p>

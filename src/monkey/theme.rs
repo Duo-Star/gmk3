@@ -298,7 +298,8 @@ impl StyleSpec {
                 | GeoKind::XLine
                 | GeoKind::DXLine
                 | GeoKind::TLine
-                | GeoKind::Tcir => None,
+                | GeoKind::Tcir
+                | GeoKind::Bool => None,
             },
         }
     }

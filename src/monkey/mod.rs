@@ -165,7 +165,7 @@ pub(crate) fn clean_note_text(text: &str) -> Option<Box<str>> {
 /// 类型码（方法名 `输出码..._动词_参数码...` 使用）：
 /// `d` 点、`c` 圆锥曲线、`l` 直线、`x` 交叉直线、
 /// `dd` 骈点、`qd` 合点、`dx` 一对交叉直线、`td` 汆点、`tl` 汆线、
-/// `tc` 汆圆、`f` 实数字面量（参数）、`b` bool（预留）。
+/// `tc` 汆圆、`f` 实数字面量（参数）、`b` 布尔。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum GeoKind {
     Dot,
@@ -178,13 +178,14 @@ pub enum GeoKind {
     Tdot,
     TLine,
     Tcir,
+    Bool,
 }
 
 impl GeoKind {
     /// 类型数量（[`view::KindMask`] 的位宽）。
-    pub const COUNT: usize = 10;
+    pub const COUNT: usize = 11;
 
-    /// 类型在 [`view::KindMask`] 中的位下标（0..10）。
+    /// 类型在 [`view::KindMask`] 中的位下标（0..11）。
     #[inline]
     pub const fn index(self) -> u8 {
         match self {
@@ -198,6 +199,7 @@ impl GeoKind {
             GeoKind::Tdot => 7,
             GeoKind::TLine => 8,
             GeoKind::Tcir => 9,
+            GeoKind::Bool => 10,
         }
     }
 
@@ -214,6 +216,7 @@ impl GeoKind {
             GeoKind::Tdot => "td",
             GeoKind::TLine => "tl",
             GeoKind::Tcir => "tc",
+            GeoKind::Bool => "b",
         }
     }
 
@@ -230,6 +233,7 @@ impl GeoKind {
             GeoKind::Tdot => "td",
             GeoKind::TLine => "tl",
             GeoKind::Tcir => "tc",
+            GeoKind::Bool => "b",
         }
     }
 
@@ -246,6 +250,7 @@ impl GeoKind {
             "td" => Some(GeoKind::Tdot),
             "tl" => Some(GeoKind::TLine),
             "tc" => Some(GeoKind::Tcir),
+            "b" => Some(GeoKind::Bool),
             _ => None,
         }
     }
@@ -264,6 +269,8 @@ pub enum GeoObject {
     Tdot(Tdot),
     TLine(TLine),
     Tcir(Tcir),
+    /// 谓词结果（不可绘制、不可在画布拾取）。
+    Bool(bool),
 }
 
 impl GeoObject {
@@ -280,6 +287,7 @@ impl GeoObject {
             GeoObject::Tdot(_) => GeoKind::Tdot,
             GeoObject::TLine(_) => GeoKind::TLine,
             GeoObject::Tcir(_) => GeoKind::Tcir,
+            GeoObject::Bool(_) => GeoKind::Bool,
         }
     }
 
@@ -300,6 +308,7 @@ impl GeoObject {
             GeoObject::Tdot(t) => t.is_zero(),
             GeoObject::TLine(tl) => tl.is_zero(),
             GeoObject::Tcir(tc) => tc.is_zero(),
+            GeoObject::Bool(_) => false,
         }
     }
 
@@ -319,6 +328,7 @@ impl GeoObject {
             GeoObject::Tdot(t) => t.is_real(),
             GeoObject::TLine(tl) => tl.is_real(),
             GeoObject::Tcir(tc) => tc.is_real(),
+            GeoObject::Bool(_) => true,
         }
     }
 }

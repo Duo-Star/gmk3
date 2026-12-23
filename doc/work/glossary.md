@@ -14,6 +14,7 @@
 | 汆线 | **TriLine** | `TLine` | 无序三线（三线形） |
 | 汆圆 | **TriCircle** | `Tcir` | 三个圆（三个 Conic） |
 | 骈叉线 | **DuCrossLine** | `DXLine` | 一对 CrossLine |
+| 布尔 | Boolean | `Bool` | 谓词方法的真假结果（非画布几何对象） |
 
 > 英文类型名是用户指定的固定译名；不要改成 "Pair/Quad" 之类。
 
@@ -72,9 +73,10 @@
 | `tl` | TLine |
 | `tc` | Tcir |
 | `f` | f64 字面量 |
-| `b` | bool（预留） |
+| `b` | Bool（谓词结果，非画布几何对象） |
 
-方法名：`<输出码...>_<动词>_<参数码...>`，如 `d_meet_l_l`、`x_polar_c_dd`。
+方法名：`<输出码...>_<动词>_<参数码...>`，如 `d_meet_l_l`、`x_polar_c_dd`、
+`b_on_d_l`。
 
 ## 4. 内置常量
 
@@ -109,6 +111,7 @@
 | Tdot | `td` | `td1` |
 | TLine | `tl` | `tl1` |
 | Tcir | `tc` | `tc1` |
+| Bool | `b` | `b1` |
 
 取最小可用编号；删除后可复用；冲突自动跳过。
 

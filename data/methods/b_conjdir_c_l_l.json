@@ -1,0 +1,25 @@
+{
+  "name": "b_conjdir_c_l_l",
+  "title": "共轭方向判定",
+  "summary": "判定两条直线的方向是否关于当前圆锥曲线共轭（\\(d_1^{\\mathsf T}Qd_2=0\\)）。",
+  "math": "只取直线的无穷远方向，因此与直线的平移位置无关。",
+  "notes": [
+    "conic-sections",
+    "l_conjdiam_c_l"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "R : b_conjdir_c_l_l circ l m # sun"
+  ],
+  "variants": []
+}

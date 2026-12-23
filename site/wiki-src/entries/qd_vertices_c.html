@@ -49,7 +49,7 @@ Q : qd_vertices_c C # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Qdot(conic(args, 0).conic_vertices()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L870" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:870</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L907" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:907</code></a></p>
 <pre><code class="language-rust">pub fn conic_vertices(&amp;self) -&gt; Qdot {
     let axes = self.conic_axes();
     Qdot::from_ddot2(
@@ -57,7 +57,7 @@ Q : qd_vertices_c C # sun
         self.intersect_line(&amp;axes.ln()),
     )
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L831" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:831</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L868" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:868</code></a></p>
 <pre><code class="language-rust">pub fn conic_axes(&amp;self) -&gt; XLine {
     let qn = self.normalize().unwrap_or(*self);
     let (a, b, c) = (qn.a(), qn.b(), qn.c());

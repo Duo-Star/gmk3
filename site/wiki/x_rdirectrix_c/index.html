@@ -138,12 +138,12 @@ X : x_rdirectrix_c C # sun</template>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L821" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:821</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L858" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:858</code></a></p>
 <pre><code class="language-rust">pub fn conic_real_directrices(&amp;self) -&gt; XLine {
     let d1 = self.conic_real_foci();
     XLine::new(self.polar(&amp;d1.p()), self.polar(&amp;d1.q()))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L803" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:803</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L840" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:840</code></a></p>
 <pre><code class="language-rust">pub fn conic_real_foci(&amp;self) -&gt; Ddot {
     self.conic_foci_pair().0
 }</code></pre>

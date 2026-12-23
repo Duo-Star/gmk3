@@ -8,13 +8,13 @@
 
 ## 2026-12-21
 
-- **新增极点极线示例**：加入 `pole_polar.gmk3`（极点极线：四个经典性质，含自配极三角形、共线点极线共点、共点线极点共线、完全四点形调和共轭、拉伊尔定理、切线关系与虚切线七个图表）；示例库更新为 19 个示例 / 58 个 geometry 预览，重新生成 WebP 与 `manifest.json`，新增中英文 `examples/pole_polar/` 详情页，同步 `/examples/`、GMK3 深页、首页橱窗、`llms.txt`、`sitemap.xml`（191 个可索引 URL）与站点文档计数。
+- **新增极点极线示例**：加入 `pole_polar.gmk3`（极点极线：四个经典性质，含自配极三角形、共线点极线共点、共点线极点共线、完全四点形调和共轭、拉伊尔定理、切线关系与虚切线七个图表）；示例库更新为 19 个示例 / 58 个 geometry 预览，重新生成 WebP 与 `manifest.json`，新增中英文 `examples/pole_polar/` 详情页，同步 `/examples/`、GMK3 深页、首页橱窗、`llms.txt`、`sitemap.xml`（257 个可索引 URL）与站点文档计数。
 
 ## 2026-12-20
 
 - **示例分类重组**：`入门与基础` 更名为 `阿沫时图书馆`（Amos Lib），收录投掷代数计算器、果谷定理、朵·相切平分定理；`grocery`（杂货铺）移入经典几何定理；`圆锥曲线构造` 更名为 `阿波罗尼奥斯蜡板`（Apollonius Wax Tablet），纳入帕斯卡定理、布利安桑定理与九点圆锥曲线定理；原射影计算与图案实验改为图案实验。同步更新 `/examples/`、首页橱窗、各示例前后导航、`llms.txt` 与文档分类表。杂货铺示例的 active geometry 改为“四圆共线三点”，预览主图与源码页面同步刷新。
 - **示例刷新为果谷定理**：移除 `sample.gmk3`、`sa.gmk3`，新增 `pakoo.gmk3`（果谷定理，含椭圆、双曲线、抛物线三个图表）；示例库更新为 18 个示例 / 51 个 geometry 预览，重新生成 WebP 与 `manifest.json`，新增中英文 `examples/pakoo/` 详情页、移除旧详情页，并同步 `/examples/`、首页橱窗、GMK3 深页、`llms.txt` 与 `sitemap.xml`（189 个可索引 URL）；`gen_example_images.py` 改为原地覆盖图片并忽略 FUSE 隐藏文件，便于本地 dev server 运行期间重新生成。
-- **sitemap / llms 自动同步**：新增 `site/scripts/gen_sitemap.py`，扫描实际可索引页面生成 `site/sitemap.xml`（189 URL：中英文主站 44 页 + 维基首页与全部 144 个条目；排除 `noindex` 搜索页与历史重定向页），自动使用页面更新日期作为 `lastmod`、保留中英文 `hreflang` alternate；同步更新 `site/llms.txt` 的全部 144 个维基条目索引，并校验 `robots.txt` 的 Sitemap 声明；站点部署与 CI 已接入 `gen_sitemap.py` / `--check`。
+- **sitemap / llms 自动同步**：新增 `site/scripts/gen_sitemap.py`，扫描实际可索引页面生成 `site/sitemap.xml`（257 URL：中英文主站 44 页 + 维基首页与全部 210 个条目；排除 `noindex` 搜索页与历史重定向页），自动使用页面更新日期作为 `lastmod`、保留中英文 `hreflang` alternate；同步更新 `site/llms.txt` 的全部 210 个维基条目索引，并校验 `robots.txt` 的 Sitemap 声明；站点部署与 CI 已接入 `gen_sitemap.py` / `--check`。
 
 ## 2026-12-19
 
@@ -23,12 +23,12 @@
 - **并入 gmk3**：原独立 `geomky` 仓库并入 `gmk3/site/`；根仓库新增 `.github/workflows/deploy-site.yml`，在 release gate 通过后构建维基并部署 geomky.cloud（Vercel 项目使用 `VERCEL_GMK_SITE_PROJECT_ID`），现有 gmk3 网页部署（`VERCEL_PROJECT_ID`）保持不变；旧 `geomky` 仓库的 GitHub Pages/Vercel 独立工作流不再作为主发布路径。
 - **历史画廊展品档案整合**：将 GMK1 `media/` 的界面、GPL 验证、电视机运行、纪念碑谷灵感与手稿照片，以及 GMK2 海报与演示截图转为 WebP 整合进 `/history/` 与 `/en/history/`，配展签引文、画廊网格、GMK 语言速写和 13 个内置示例标签。
 - **画廊整合进历史页**：将 GMK3 画廊（`doc/gallery.md` 的手绘、Gruvbox 主题、配色系统、DSL 与几何定理）与 GMK1/GMK2 展品档案统一整合进 `/history/` 与 `/en/history/`；页面路径统一为 `/gallery/` 与 `/en/gallery/`；原 `/history/`、`/en/history/` 保留为跳转到 `/gallery/` 的 noindex 重定向页；全站顶栏与页脚仅保留“画廊 / Gallery”入口（链接到 `/gallery/`），图片使用本地 WebP 并懒加载。
-- **方法维基与交互嵌入**：中文维基扩充到 144 个条目（4 基础概念 + 7 复生量概念 + 复生量总览 + 131 个构造方法 + 方法总览），每个方法条目包含数学原理、DSL、iframe 交互图、Rust 源码片段与退化注意；`<gmk3-embed>` 支持本地内联 DSL 注入；演示 DSL 收敛为默认色 + `sun` 高亮并使用非特殊坐标。
+- **方法维基与交互嵌入**：中文维基扩充到 210 个条目（4 基础概念 + 7 复生量概念 + 复生量总览 + 131 个构造方法 + 66 个谓词方法 + 方法总览），每个方法条目包含数学原理、DSL、iframe 交互图、Rust 源码片段与退化注意；`<gmk3-embed>` 支持本地内联 DSL 注入；演示 DSL 收敛为默认色 + `sun` 高亮并使用非特殊坐标。
 
 ## 2026-12-18
 
 - **规划阶段**：完成项目目标、受众、信息架构（首页 / GMK3 深页 / 历史页）、需求与内容规划，确定以 GMK3 为唯一宣发焦点、GMK1/GMK2 作为已归档历史原型。
-- **本地事实核对**：对照 `E:\Project\Rust\gmk3`、`E:\Project\Dart\gmk2`、`E:\Project\Dart\gmk1` 核实几何模型、10 类对象、145 个注册方法（其中 13 个操作顺序变体）、GMK2 主题数（实测 12 套而非 13 套）、GPL / Lua / 时间动画能力、许可证（GMK1 Apache-2.0；GMK2、GMK3 MIT）等。
+- **本地事实核对**：对照 `E:\Project\Rust\gmk3`、`E:\Project\Dart\gmk2`、`E:\Project\Dart\gmk1` 核实几何模型、11 类对象（含布尔值）、211 个注册方法（131 个构造方法 + 66 个谓词方法）（其中 14 组同义/参数顺序变体）、GMK2 主题数（实测 12 套而非 13 套）、GPL / Lua / 时间动画能力、许可证（GMK1 Apache-2.0；GMK2、GMK3 MIT）等。
 - **口径修正**：区分 PNG 离屏渲染 / 总览缩略图与 PNG/SVG/PDF 文件导出；官网不硬编码测试数量；明确对象列表与属性栏职责、投掷代数示例范围、骈叉线与交叉直线示例、内部链接与旧版归档入口。
 - **静态站点实现**：完成首页、GMK3 深页、历史页与 `assets/style.css`，纯语义化 HTML + 极少 CSS，无 JavaScript；加入 `robots.txt`、`sitemap.xml`、`llms.txt`；每页提供 metadata、canonical、OG / Twitter 字段与 JSON-LD（WebSite、SoftwareApplication、FAQPage、BreadcrumbList）。
 - **规划文档对齐**：需求、内容规划与站点实际实现同步，更新验收清单与检查项。

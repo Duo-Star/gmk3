@@ -1,0 +1,26 @@
+{
+  "name": "b_tang_l_c",
+  "title": "直线与曲线相切判定",
+  "summary": "判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。",
+  "math": "基于对偶二次型 \\(l^{\\mathsf T}\\operatorname{adj}(Q)l=0\\)；零对象或非有限对象返回假。",
+  "notes": [
+    "conic-sections",
+    "x_tangent_d_c"
+  ],
+  "related": [],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "m : l_join_d_d O C",
+    "lp : l_join_d_d O A",
+    "n : l_join_d_d B C",
+    "t : l_perp_d_l B l",
+    "circ : c_circle_cp_d_d O B",
+    "ell : c_conic_cde_d_d_d O B C",
+    "R : b_tang_l_c t circ # sun"
+  ],
+  "variants": []
+}
