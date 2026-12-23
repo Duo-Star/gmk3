@@ -11,9 +11,10 @@
 //!   （自由点由 `CreatePoint` 覆盖）。
 
 use super::icon::ActIcon;
-use super::{Action, ActionCtx, ActionSpec, Cell, Group, Layout, LiteralFill};
+use super::{Action, ActionCtx, ActionSpec, ActionTab, Cell, Group, Layout, LiteralFill};
 use crate::i18n::Text;
 use crate::monkey::GeoKind;
+use crate::monkey::method::{ParamKind, method_by_name};
 
 const fn big(spec: ActionSpec, icon: ActIcon) -> Cell {
     Cell::Big(Action {
@@ -571,6 +572,775 @@ pub static TCIR: Layout = Layout {
 /// 布尔结果是谓词输出，不参与几何构造：没有可用操作。
 pub static BOOL: Layout = Layout { groups: &[] };
 
+static PREDICATES_DOT: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_col_d_d_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::JoinLine,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_d_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_in_d_dd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::PointPair1,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_inf_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Infinity,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_on_d_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::OnCurve,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_on_d_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::OnLine,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_LINE: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_conjdir_c_l_l",
+            bind: &[1],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Conjugate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_l_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_inf_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Infinity,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_on_d_l",
+            bind: &[1],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::OnLine,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_par_l_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Parallel,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_perp_l_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Perpendicular,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_tang_l_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Tangent,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_CONIC: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_circle_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Circle,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_conjdir_c_l_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Conjugate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_deg_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_dot_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Point,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_c_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_gencircle_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::PointCircle,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_genline_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Line,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_line_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Line,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_on_d_c",
+            bind: &[1],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::OnCurve,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_orth_c_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Perpendicular,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_symm_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_tang_l_c",
+            bind: &[1],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Tangent,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_xline_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::CrossLine,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_DDOT: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_dd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_dd_dd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_dd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_in_d_dd",
+            bind: &[1],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::PointPair1,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_dd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_QDOT: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_qd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_qd_qd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_qd",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_XLINE: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_x",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_x_x",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_x",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_x",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_x",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_DXLINE: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_dx",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_dx_dx",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_dx",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_dx",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_TDOT: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_td",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_td_td",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_td",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_td",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_td",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_TLINE: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_tl",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_tl_tl",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_tl",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_tl",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_tl",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+static PREDICATES_TCIR: &[Action] = &[
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_tc",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_eq_tc_tc",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_finite_tc",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_gencircles_tc",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::TriCircles,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_real_tc",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_zero_tc",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
+        label: None,
+    },
+];
+
+/// 当前对象上下文可用的谓词操作（按上下文类型绑定当前对象到匹配槽位）。
+pub fn predicate_actions(kind: Option<GeoKind>) -> &'static [Action] {
+    match kind {
+        Some(GeoKind::Dot) => PREDICATES_DOT,
+        Some(GeoKind::Line) => PREDICATES_LINE,
+        Some(GeoKind::Conic) => PREDICATES_CONIC,
+        Some(GeoKind::Ddot) => PREDICATES_DDOT,
+        Some(GeoKind::Qdot) => PREDICATES_QDOT,
+        Some(GeoKind::XLine) => PREDICATES_XLINE,
+        Some(GeoKind::DXLine) => PREDICATES_DXLINE,
+        Some(GeoKind::Tdot) => PREDICATES_TDOT,
+        Some(GeoKind::TLine) => PREDICATES_TLINE,
+        Some(GeoKind::Tcir) => PREDICATES_TCIR,
+        None | Some(GeoKind::Bool) => &[],
+    }
+}
+
+const TABS_CANVAS: &[ActionTab] = &[ActionTab::Construct, ActionTab::Composites];
+const TABS_OBJECT_FULL: &[ActionTab] = &[
+    ActionTab::Properties,
+    ActionTab::Relations,
+    ActionTab::Predicates,
+];
+const TABS_OBJECT_SELF: &[ActionTab] = &[ActionTab::Properties, ActionTab::Predicates];
+const TABS_NONE: &[ActionTab] = &[];
+
+/// 当前上下文可用的一级分类（空表示不显示分类入口）。
+pub fn tabs_for(ctx: Option<GeoKind>) -> &'static [ActionTab] {
+    match ctx {
+        None => TABS_CANVAS,
+        Some(GeoKind::Bool) => TABS_NONE,
+        Some(GeoKind::TLine) | Some(GeoKind::Tdot) | Some(GeoKind::Tcir) => TABS_OBJECT_SELF,
+        Some(_) => TABS_OBJECT_FULL,
+    }
+}
+
+/// 判断一个操作属于哪个一级分类。
+///
+/// - 画布：输出复合类型的构造归入「复合对象」，其余（含自由点）归入「构造」；
+/// - 对象：`b_*` 归入「谓词」；几何引用只有当前对象且没有字面量参数的是「属性」，
+///   其余（需要其他对象或需要补充数值/画布参数）归入「关联」。
+pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
+    let method = match action.spec {
+        ActionSpec::CreatePoint => {
+            return if ctx.is_none() {
+                ActionTab::Construct
+            } else {
+                ActionTab::Relations
+            };
+        }
+        ActionSpec::Method { method, .. } => method,
+    };
+    if method.starts_with("b_") {
+        return ActionTab::Predicates;
+    }
+    let Some(def) = method_by_name(method).map(|m| m.def()) else {
+        return if ctx.is_none() {
+            ActionTab::Construct
+        } else {
+            ActionTab::Relations
+        };
+    };
+    match ctx {
+        None => {
+            let out = def.outs[0];
+            if matches!(
+                out,
+                GeoKind::Ddot
+                    | GeoKind::Qdot
+                    | GeoKind::XLine
+                    | GeoKind::DXLine
+                    | GeoKind::Tdot
+                    | GeoKind::TLine
+                    | GeoKind::Tcir
+            ) {
+                ActionTab::Composites
+            } else {
+                ActionTab::Construct
+            }
+        }
+        Some(_) => {
+            let refs = def
+                .ins
+                .iter()
+                .filter(|p| matches!(p, ParamKind::Ref(_)))
+                .count();
+            let lits = def
+                .ins
+                .iter()
+                .filter(|p| matches!(p, ParamKind::Lit))
+                .count();
+            if refs == 1 && lits == 0 {
+                ActionTab::Properties
+            } else {
+                ActionTab::Relations
+            }
+        }
+    }
+}
+
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (None, &CANVAS),
@@ -684,9 +1454,16 @@ mod tests {
     #[test]
     fn every_method_is_reachable() {
         let mut covered: HashSet<&'static str> = HashSet::new();
-        for (_, layout) in ALL {
+        for (ctx, layout) in ALL {
             for group in layout.groups {
                 for action in group.actions() {
+                    if let ActionSpec::Method { method, .. } = action.spec {
+                        covered.insert(method);
+                    }
+                }
+            }
+            if let Some(kind) = ctx {
+                for action in predicate_actions(Some(*kind)) {
                     if let ActionSpec::Method { method, .. } = action.spec {
                         covered.insert(method);
                     }
@@ -699,13 +1476,11 @@ mod tests {
             // - c_parab_tangents_d_d_d_d：抛物线按钮已删；
             // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
             //   参数顺序变体，操作栏只显示 canonical 版本。
-            // - 谓词方法 b_*：通过 DSL 使用，不占画布操作栏按钮。
             if m.name == "d_xy_f_f"
                 || m.name == "c_parab_tangents_d_d_d_d"
                 || m.name == "c_ellip_fp_d_dd"
                 || m.name == "c_hyper_fp_d_dd"
                 || m.name == "c_hyper_ad_d_x"
-                || m.name.starts_with("b_")
             {
                 continue;
             }
@@ -716,6 +1491,119 @@ mod tests {
                 m.alias_zh
             );
         }
+    }
+
+    #[test]
+    fn action_tabs_follow_context_and_parameters() {
+        // 画布：普通构造在「构造」，复合输出在「复合对象」。
+        for group in CANVAS.groups {
+            for action in group.actions() {
+                let tab = action_tab(None, action);
+                assert!(tabs_for(None).contains(&tab));
+                let is_composite_group = group.title == Text::ActGroupComposites;
+                assert_eq!(
+                    tab == ActionTab::Composites,
+                    is_composite_group,
+                    "{} 的画布分类不正确",
+                    action.method_name()
+                );
+            }
+        }
+
+        // 对象：property 只能是一个几何引用且无字面量；带额外对象或参数的都是关联。
+        for (ctx, layout) in ALL {
+            let Some(kind) = *ctx else { continue };
+            for group in layout.groups {
+                for action in group.actions() {
+                    let tab = action_tab(Some(kind), action);
+                    assert!(tabs_for(Some(kind)).contains(&tab));
+                    if let ActionSpec::Method { method, .. } = action.spec {
+                        let def = method_by_name(method).unwrap().def();
+                        let refs = def
+                            .ins
+                            .iter()
+                            .filter(|p| matches!(p, ParamKind::Ref(_)))
+                            .count();
+                        let lits = def
+                            .ins
+                            .iter()
+                            .filter(|p| matches!(p, ParamKind::Lit))
+                            .count();
+                        assert_eq!(
+                            tab == ActionTab::Properties,
+                            refs == 1 && lits == 0,
+                            "{method} 的属性/关联分类不正确"
+                        );
+                    }
+                }
+            }
+            // 谓词操作全部归入谓词分类。
+            for action in predicate_actions(Some(kind)) {
+                assert_eq!(action_tab(Some(kind), action), ActionTab::Predicates);
+            }
+        }
+
+        // 明确拒绝的三个“需要额外参数”的构造不能落入属性。
+        let rejected = [
+            (GeoKind::Line, "d_onl_l_f"),
+            (GeoKind::Conic, "d_param_c_f"),
+            (GeoKind::Dot, "c_circle_cr_d_f"),
+        ];
+        for (kind, method) in rejected {
+            let action = for_selected(Some(kind))
+                .groups
+                .iter()
+                .flat_map(Group::actions)
+                .find(|a| a.method_name() == method)
+                .unwrap_or_else(|| panic!("缺少 {method}"));
+            assert_eq!(
+                action_tab(Some(kind), action),
+                ActionTab::Relations,
+                "{method} 不应归入属性"
+            );
+        }
+        assert!(tabs_for(Some(GeoKind::Bool)).is_empty());
+    }
+
+    #[test]
+    fn predicate_actions_are_valid_and_cover_all_predicates() {
+        let mut seen: HashSet<&'static str> = HashSet::new();
+        for (ctx, _) in ALL {
+            let Some(kind) = *ctx else {
+                continue;
+            };
+            let mut local: HashSet<&'static str> = HashSet::new();
+            for action in predicate_actions(Some(kind)) {
+                let ActionSpec::Method {
+                    method,
+                    bind,
+                    literal,
+                } = action.spec
+                else {
+                    panic!("谓词操作必须是方法");
+                };
+                assert!(method.starts_with("b_"), "{method} 不是谓词");
+                assert_eq!(literal, LiteralFill::None, "{method} 不应有字面量填充");
+                let def = method_by_name(method)
+                    .unwrap_or_else(|| panic!("谓词方法不存在：{method}"))
+                    .def();
+                assert_eq!(def.outs, &[GeoKind::Bool]);
+                assert_eq!(bind.len(), 1, "{method} 绑定当前对象应恰好一个槽");
+                let slot = bind[0] as usize;
+                let ParamKind::Ref(need) = def.ins[slot] else {
+                    panic!("{method} 绑定槽不是对象引用");
+                };
+                assert_eq!(need, kind, "{method} 绑定槽类型与上下文不符");
+                assert!(local.insert(method), "{method} 在 {kind:?} 上下文重复");
+                seen.insert(method);
+            }
+        }
+        let expected: HashSet<&'static str> = crate::monkey::method::METHODS
+            .iter()
+            .filter(|m| m.name.starts_with("b_"))
+            .map(|m| m.name)
+            .collect();
+        assert_eq!(seen, expected, "谓词操作按钮应覆盖全部 b_* 方法");
     }
 
     #[test]

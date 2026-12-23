@@ -404,6 +404,46 @@ impl Gmk3App {
         Some((rect, ease, target_h, min_h, max_h))
     }
 
+    /// 竖屏操作页顶部分类下拉按钮（右上角）。
+    fn draw_mobile_action_header(&mut self, ui: &mut egui::Ui) {
+        use crate::gmk3_app::actions::{ActionTab, layout};
+        use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+        let (ctx, active) = self.action_tab_state();
+        let tabs = layout::tabs_for(ctx);
+        let Some(active) = active else {
+            return;
+        };
+        let lang = self.runtime.lang;
+        let busy = self.actions.is_busy();
+        let mut picked: Option<ActionTab> = None;
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.add_space(2.0);
+                let resp = Chip::new(active.label(lang))
+                    .style(ChipStyle::Tonal)
+                    .trailing("▾")
+                    .enabled(!busy)
+                    .show(ui);
+                if !busy {
+                    egui::Popup::menu(&resp).show(|ui| {
+                        for tab in tabs {
+                            if ui
+                                .selectable_label(*tab == active, tab.label(lang))
+                                .clicked()
+                            {
+                                picked = Some(*tab);
+                                ui.close();
+                            }
+                        }
+                    });
+                }
+            });
+        });
+        if let Some(tab) = picked {
+            self.ui.action_tab = Some(tab);
+        }
+    }
+
     pub(crate) fn draw_mobile_sheet(
         &mut self,
         ctx: &egui::Context,
@@ -499,28 +539,45 @@ impl Gmk3App {
                     match tab {
                         MobileTab::Objects => self.draw_object_list(ui),
                         MobileTab::Properties => self.draw_properties_panel(ui),
+                        MobileTab::Act => {
+                            self.draw_mobile_action_header(ui);
+                            let (_, active_tab) = self.action_tab_state();
+                            if let Some(active_tab) = active_tab {
+                                let avail_h = ui.available_height().max(0.0);
+                                let mut picked = None;
+                                egui::ScrollArea::vertical()
+                                    .max_height(avail_h)
+                                    .auto_shrink([false, false])
+                                    .show(ui, |ui| {
+                                        picked =
+                                            crate::gmk3_app::actions::render::mobile_actions(
+                                                ui,
+                                                &self.actions,
+                                                self.session.doc.active_monkey(),
+                                                self.runtime.lang,
+                                                active_tab,
+                                            );
+                                    });
+                                if let Some(action) = picked {
+                                    if self.actions.is_busy() {
+                                        self.cancel_construction();
+                                    } else {
+                                        self.arm_construction(action);
+                                    }
+                                }
+                            } else {
+                                ui.label(
+                                    egui::RichText::new(Text::ActEmpty.text(self.runtime.lang))
+                                        .weak(),
+                                );
+                            }
+                        }
                         other => {
                             let avail_h = ui.available_height().max(0.0);
                             egui::ScrollArea::vertical()
                                 .max_height(avail_h)
                                 .auto_shrink([false, false])
                                 .show(ui, |ui| match other {
-                                    MobileTab::Act => {
-                                        if let Some(action) =
-                                            crate::gmk3_app::actions::render::mobile_actions(
-                                                ui,
-                                                &self.actions,
-                                                self.session.doc.active_monkey(),
-                                                self.runtime.lang,
-                                            )
-                                        {
-                                            if self.actions.is_busy() {
-                                                self.cancel_construction();
-                                            } else {
-                                                self.arm_construction(action);
-                                            }
-                                        }
-                                    }
                                     MobileTab::Pages => self.draw_pages_panel(ui),
                                     _ => {}
                                 });

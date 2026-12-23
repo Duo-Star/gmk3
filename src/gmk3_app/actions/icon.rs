@@ -72,6 +72,8 @@ pub enum ActIcon {
     Perpendicular,
     Vertices,
     Axes,
+    /// 谓词按钮的默认图标：对勾（布尔判定）。
+    Predicate,
     Generic,
     // 画布上下文：每个操作独立语义的图标。
     FreePoint,
@@ -657,6 +659,10 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
             ellipse(0.75, 0.5);
             line(-0.85, 0.0, 0.85, 0.0);
             line(0.0, -0.85, 0.0, 0.85);
+        }
+        ActIcon::Predicate => {
+            // 对勾：谓词判定。
+            pen.polyline(&[(-0.72, 0.04), (-0.22, 0.52), (0.72, -0.48)], false);
         }
         ActIcon::Generic => {
             ring(0.0, 0.0, 0.65);

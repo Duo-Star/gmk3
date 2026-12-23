@@ -6,7 +6,7 @@
 
 use eframe::egui::{self, FontId, Rect, RichText, Sense, pos2, vec2};
 
-use super::{Action, ActionManager, Cell, layout};
+use super::{Action, ActionManager, ActionTab, Group, layout};
 use crate::i18n::Text;
 use crate::lang::Lang;
 use crate::monkey::Monkey;
@@ -33,6 +33,7 @@ pub fn ribbon(
     mgr: &ActionManager,
     monkey: &Monkey,
     lang: Lang,
+    tab: ActionTab,
 ) -> Option<&'static Action> {
     let ctx = mgr.selected().and_then(|id| monkey.kind_of(id));
     let layout = layout::for_selected(ctx);
@@ -47,13 +48,53 @@ pub fn ribbon(
         .id_salt("action_ribbon")
         .auto_shrink([false, true])
         .show(ui, |ui| {
-            if layout.groups.is_empty() {
+            if tab == ActionTab::Predicates {
+                let predicates = layout::predicate_actions(ctx);
+                if predicates.is_empty() {
+                    ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
+                    return;
+                }
+                ui.vertical(|ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(8.0, 4.0);
+                        for pair in predicates.chunks(2) {
+                            ui.vertical(|ui| {
+                                ui.spacing_mut().item_spacing.y = GAP;
+                                for action in pair {
+                                    if button(
+                                        ui, mgr, monkey, present, lang, action, STACK_W, SMALL_H,
+                                        false, busy, armed,
+                                    ) {
+                                        clicked = Some(action);
+                                    }
+                                }
+                            });
+                        }
+                    });
+                    ui.label(
+                        RichText::new(ActionTab::Predicates.label(lang))
+                            .size(10.0)
+                            .color(ui.visuals().weak_text_color()),
+                    );
+                });
+                return;
+            }
+
+            let groups: Vec<&'static Group> = layout
+                .groups
+                .iter()
+                .filter(|g| {
+                    g.actions()
+                        .any(|a| layout::action_tab(ctx, a) == tab)
+                })
+                .collect();
+            if groups.is_empty() {
                 ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
                 return;
             }
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing = vec2(10.0, 4.0);
-                for (i, group) in layout.groups.iter().enumerate() {
+                for (i, group) in groups.iter().enumerate() {
                     if i > 0 {
                         // 固定高度竖线：避免在横向布局里撑满整个面板高度。
                         let (rect, _) = ui.allocate_exact_size(vec2(1.0, BIG), Sense::hover());
@@ -67,29 +108,35 @@ pub fn ribbon(
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing.x = GAP;
                             for cell in group.cells {
-                                match cell {
-                                    Cell::Big(action) => {
+                                let matching: Vec<&'static Action> = cell
+                                    .actions()
+                                    .iter()
+                                    .filter(|a| layout::action_tab(ctx, a) == tab)
+                                    .collect();
+                                match matching.as_slice() {
+                                    [] => {}
+                                    [action] => {
                                         if button(
                                             ui, mgr, monkey, present, lang, action, BIG, BIG, true,
                                             busy, armed,
                                         ) {
-                                            clicked = Some(action);
+                                            clicked = Some(*action);
                                         }
                                     }
-                                    Cell::Stack2([a, b]) => {
+                                    [a, b, ..] => {
                                         ui.vertical(|ui| {
                                             ui.spacing_mut().item_spacing.y = GAP;
                                             if button(
                                                 ui, mgr, monkey, present, lang, a, STACK_W,
                                                 SMALL_H, false, busy, armed,
                                             ) {
-                                                clicked = Some(a);
+                                                clicked = Some(*a);
                                             }
                                             if button(
                                                 ui, mgr, monkey, present, lang, b, STACK_W,
                                                 SMALL_H, false, busy, armed,
                                             ) {
-                                                clicked = Some(b);
+                                                clicked = Some(*b);
                                             }
                                         });
                                     }
@@ -114,6 +161,7 @@ pub fn mobile_actions(
     mgr: &ActionManager,
     monkey: &Monkey,
     lang: Lang,
+    tab: ActionTab,
 ) -> Option<&'static Action> {
     let ctx = mgr.selected().and_then(|id| monkey.kind_of(id));
     let layout = layout::for_selected(ctx);
@@ -122,16 +170,21 @@ pub fn mobile_actions(
     let armed = mgr.armed_action();
     let mut clicked = None;
 
-    if layout.groups.is_empty() {
-        ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
-        return None;
-    }
-    for group in layout.groups {
+    if tab == ActionTab::Predicates {
+        let predicates = layout::predicate_actions(ctx);
+        if predicates.is_empty() {
+            ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
+            return None;
+        }
         ui.add_space(2.0);
-        ui.label(RichText::new(group.title.text(lang)).strong().size(13.0));
+        ui.label(
+            RichText::new(ActionTab::Predicates.label(lang))
+                .strong()
+                .size(13.0),
+        );
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(GAP, GAP);
-            for action in group.actions() {
+            for action in predicates {
                 if button(
                     ui, mgr, monkey, present, lang, action, MOBILE_W, MOBILE_H, true, busy, armed,
                 ) {
@@ -140,6 +193,35 @@ pub fn mobile_actions(
             }
         });
         ui.add_space(2.0);
+        return clicked;
+    }
+
+    let mut any = false;
+    for group in layout.groups {
+        let actions: Vec<&'static Action> = group
+            .actions()
+            .filter(|a| layout::action_tab(ctx, a) == tab)
+            .collect();
+        if actions.is_empty() {
+            continue;
+        }
+        any = true;
+        ui.add_space(2.0);
+        ui.label(RichText::new(group.title.text(lang)).strong().size(13.0));
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(GAP, GAP);
+            for action in actions {
+                if button(
+                    ui, mgr, monkey, present, lang, action, MOBILE_W, MOBILE_H, true, busy, armed,
+                ) {
+                    clicked = Some(action);
+                }
+            }
+        });
+        ui.add_space(2.0);
+    }
+    if !any {
+        ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
     }
     clicked
 }
@@ -285,13 +367,14 @@ mod tests {
         let b = add_dot(&mut m, 2.0, 0.0);
         let mut mgr = ActionManager::new();
 
-        // 画布布局 + 点布局，中英各渲染一遍。
+        // 画布布局 + 点布局，全部 tab 中英各渲染一遍。
         for lang in Lang::ALL {
             mgr.reset();
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
+                let canvas_tab = layout::tabs_for(None)[0];
                 let panel = egui::Panel::top("act_test").show(ui, |ui| {
-                    let _ = ribbon(ui, &mgr, &m, lang);
+                    let _ = ribbon(ui, &mgr, &m, lang, canvas_tab);
                 });
                 assert!(
                     panel.response.rect.height() < 160.0,
@@ -299,9 +382,16 @@ mod tests {
                     panel.response.rect.height()
                 );
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let _ = mobile_actions(ui, &mgr, &m, lang);
+                    let _ = mobile_actions(ui, &mgr, &m, lang, canvas_tab);
                     mgr.select(a);
-                    let _ = mobile_actions(ui, &mgr, &m, lang);
+                    for tab in layout::tabs_for(Some(crate::monkey::GeoKind::Dot)) {
+                        let _ = ribbon(ui, &mgr, &m, lang, *tab);
+                        let _ = mobile_actions(ui, &mgr, &m, lang, *tab);
+                    }
+                    for tab in layout::tabs_for(None) {
+                        let _ = ribbon(ui, &mgr, &m, lang, *tab);
+                        let _ = mobile_actions(ui, &mgr, &m, lang, *tab);
+                    }
                 });
             });
             out.drop_without_applying_deltas();

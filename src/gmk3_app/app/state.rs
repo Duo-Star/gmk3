@@ -242,6 +242,8 @@ pub(crate) struct UiState {
     pub(crate) mobile_page_tab: MobilePageTab,
     pub(crate) mobile_sheet_ratio: f32,
     pub(crate) mobile_switch_anim: f32,
+    /// 操作栏一级分类（桌面顶栏 tab / 竖屏操作页下拉）；按当前上下文校验回退。
+    pub(crate) action_tab: Option<crate::gmk3_app::actions::ActionTab>,
 }
 
 impl Default for UiState {
@@ -271,6 +273,7 @@ impl Default for UiState {
             mobile_page_tab: MobilePageTab::Charts,
             mobile_sheet_ratio: 0.3,
             mobile_switch_anim: 1.0,
+            action_tab: None,
         }
     }
 }

@@ -28,6 +28,33 @@ pub enum ActionCtx {
     Kind(GeoKind),
 }
 
+/// 操作栏一级分类（桌面顶栏 tabs / 竖屏操作页下拉）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ActionTab {
+    /// 对象上下文：只以当前对象为几何输入的属性/导出操作。
+    Properties,
+    /// 对象上下文：需要其他对象或额外参数参与的关联操作。
+    Relations,
+    /// 对象上下文：返回 Bool 的谓词方法。
+    Predicates,
+    /// 画布上下文：一般构造。
+    Construct,
+    /// 画布上下文：复合对象构造。
+    Composites,
+}
+
+impl ActionTab {
+    pub fn label(self, lang: Lang) -> &'static str {
+        match self {
+            ActionTab::Properties => Text::ActTabProperties.text(lang),
+            ActionTab::Relations => Text::ActTabRelations.text(lang),
+            ActionTab::Predicates => Text::ActTabPredicates.text(lang),
+            ActionTab::Construct => Text::ActTabConstruct.text(lang),
+            ActionTab::Composites => Text::ActGroupComposites.text(lang),
+        }
+    }
+}
+
 /// 一套完整布局。
 pub struct Layout {
     pub groups: &'static [Group],

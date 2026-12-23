@@ -171,6 +171,10 @@ texts! {
     Real = ("实数", "Real"),
 
     // ---- 操作栏 ----
+    ActTabProperties = ("属性", "Properties"),
+    ActTabRelations = ("关联", "Relations"),
+    ActTabPredicates = ("谓词", "Predicates"),
+    ActTabConstruct = ("构造", "Construct"),
     ActGroupPoint = ("点", "Point"),
     ActGroupLine = ("直线", "Line"),
     ActGroupCircle = ("圆", "Circle"),

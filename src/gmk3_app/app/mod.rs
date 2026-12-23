@@ -352,9 +352,17 @@ impl eframe::App for Gmk3App {
         egui::Frame::new().inner_margin(safe).show(ui, |ui| {
             let screen_rect = ui.max_rect();
             let is_portrait = screen_rect.height() > screen_rect.width();
+            let top_frame = egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
+                left: 8,
+                right: 8,
+                top: 0,
+                bottom: 2,
+            });
             if is_portrait {
                 // 1. 顶部栏（与桌面端一致）
-                let top_resp = egui::Panel::top("top_bar").show(ui, |ui| self.draw_top_bar(ui));
+                let top_resp = egui::Panel::top("top_bar")
+                    .frame(top_frame)
+                    .show(ui, |ui| self.draw_top_bar(ui));
 
                 // 2. 底部窄条选择栏（对象列表 / 操作栏 / 属性栏 / 工具栏）
                 let bottom_resp = egui::Panel::bottom("mobile_bottom_bar")
@@ -380,7 +388,9 @@ impl eframe::App for Gmk3App {
                 }
             } else {
                 // 桌面端布局
-                egui::Panel::top("top_bar").show(ui, |ui| self.draw_top_bar(ui));
+                egui::Panel::top("top_bar")
+                    .frame(top_frame)
+                    .show(ui, |ui| self.draw_top_bar(ui));
                 if !self.page_mode() {
                     egui::Panel::top("act_bar").show(ui, |ui| self.draw_act_bar(ui));
                 }
