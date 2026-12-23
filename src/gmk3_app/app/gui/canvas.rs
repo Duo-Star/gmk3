@@ -205,46 +205,70 @@ impl Gmk3App {
             return;
         };
 
-        let accent = crate::gmk3_app::components::ACCENT;
-        let weak = ui.visuals().weak_text_color();
+        use crate::gmk3_app::actions::point::PointPreviewKind;
+
+        let rgba32 = |c: [f32; 4]| {
+            let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+            Color32::from_rgba_unmultiplied(
+                f(c[0]),
+                f(c[1]),
+                f(c[2]),
+                f(c[3]),
+            )
+        };
+        // 网格吸附 / 未吸附用网格色；吸附到对象则用该对象自身的色板颜色。
+        let grid_color = rgba32(self.plotter.colors.grid_major);
+        let color = match preview.kind {
+            PointPreviewKind::Free | PointPreviewKind::FreeGrid => grid_color,
+            _ => {
+                let palette = preview
+                    .source
+                    .and_then(|id| monkey.style_of(id))
+                    .map(|s| s.color)
+                    .unwrap_or_default();
+                crate::gmk3_app::components::colors::palette_color(
+                    palette,
+                    ui.visuals().dark_mode,
+                )
+            }
+        };
         let painter = ui.painter_at(canvas_rect);
 
         // 吸附到对象 / 网格时，从鼠标到实际落点画一条很淡的引导线。
-        if preview.kind != crate::gmk3_app::actions::point::PointPreviewKind::Free {
+        if preview.kind != PointPreviewKind::Free {
             let delta = screen - pos;
             if delta.length() > 3.0 {
-                painter.line_segment([pos, screen], Stroke::new(0.8, accent.gamma_multiply(0.30)));
+                painter.line_segment([pos, screen], Stroke::new(0.8, color.gamma_multiply(0.30)));
             }
         }
 
-        use crate::gmk3_app::actions::point::PointPreviewKind;
         match preview.kind {
             PointPreviewKind::Existing => {
-                painter.circle_stroke(screen, 10.0, Stroke::new(1.6, accent));
+                painter.circle_stroke(screen, 10.0, Stroke::new(1.6, color));
             }
             PointPreviewKind::OnLine | PointPreviewKind::OnConic => {
-                painter.circle_filled(screen, 4.0, accent);
-                painter.circle_stroke(screen, 8.0, Stroke::new(1.2, accent.gamma_multiply(0.55)));
+                painter.circle_filled(screen, 4.0, color);
+                painter.circle_stroke(screen, 8.0, Stroke::new(1.2, color.gamma_multiply(0.55)));
             }
             PointPreviewKind::FreeGrid => {
                 let rect = egui::Rect::from_center_size(screen, vec2(9.0, 9.0));
                 painter.rect_stroke(
                     rect,
                     CornerRadius::same(1),
-                    Stroke::new(1.4, accent),
+                    Stroke::new(1.4, color),
                     egui::StrokeKind::Inside,
                 );
                 painter.line_segment(
                     [screen + vec2(-7.0, 0.0), screen + vec2(7.0, 0.0)],
-                    Stroke::new(1.0, accent.gamma_multiply(0.65)),
+                    Stroke::new(1.0, color.gamma_multiply(0.65)),
                 );
                 painter.line_segment(
                     [screen + vec2(0.0, -7.0), screen + vec2(0.0, 7.0)],
-                    Stroke::new(1.0, accent.gamma_multiply(0.65)),
+                    Stroke::new(1.0, color.gamma_multiply(0.65)),
                 );
             }
             PointPreviewKind::Free => {
-                painter.circle_stroke(screen, 4.5, Stroke::new(1.2, weak));
+                painter.circle_stroke(screen, 4.5, Stroke::new(1.2, color));
             }
         }
     }

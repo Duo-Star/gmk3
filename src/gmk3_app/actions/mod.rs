@@ -944,20 +944,40 @@ impl ActionManager {
 
 /// 生成一个点（自由 / 线上参数 / 曲线参数），返回新对象 ID。
 fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) -> Option<ObjectId> {
-    let (method, args) = match choice {
+    let (method, args, source) = match choice {
         PointChoice::Existing(_) => return None,
-        PointChoice::Free { x, y } => ("d_xy_f_f", vec![Arg::Lit(x), Arg::Lit(y)]),
-        PointChoice::OnLine { line, t } => ("d_onl_l_f", vec![Arg::Id(line), Arg::Lit(t)]),
-        PointChoice::OnConic { conic, t } => ("d_param_c_f", vec![Arg::Id(conic), Arg::Lit(t)]),
+        PointChoice::Free { x, y } => ("d_xy_f_f", vec![Arg::Lit(x), Arg::Lit(y)], None),
+        PointChoice::OnLine { line, t } => (
+            "d_onl_l_f",
+            vec![Arg::Id(line), Arg::Lit(t)],
+            Some(line),
+        ),
+        PointChoice::OnConic { conic, t } => (
+            "d_param_c_f",
+            vec![Arg::Id(conic), Arg::Lit(t)],
+            Some(conic),
+        ),
     };
     let mid = method_by_name(method)?;
-    match name {
+    let id = match name {
         Some(name) => {
             let names = [name.to_owned()];
-            monkey.add_named(mid, args, &names).ok()?.into_iter().next()
+            monkey.add_named(mid, args, &names).ok()?.into_iter().next()?
         }
-        None => monkey.add(mid, args).into_iter().next(),
+        None => monkey.add(mid, args).into_iter().next()?,
+    };
+    // 吸附到对象生成的参数点：自动继承该对象的色板颜色。
+    if let Some(source) = source {
+        let color = monkey
+            .style_of(source)
+            .map(|s| s.color)
+            .unwrap_or_default();
+        if let Some(mut style) = monkey.style_of(id).copied() {
+            style.color = color;
+            let _ = monkey.set_style(id, style);
+        }
     }
+    Some(id)
 }
 
 #[cfg(test)]
@@ -1112,7 +1132,7 @@ mod tests {
     }
 
     #[test]
-    fn click_on_line_creates_param_helper() {
+    fn click_on_line_creates_param_helper_inherits_color() {
         let mut m = Monkey::new();
         let a = dot(&mut m, 0.0, 0.0);
         let b = dot(&mut m, 2.0, 0.0);
@@ -1120,6 +1140,9 @@ mod tests {
             method_by_name("l_join_d_d").unwrap(),
             vec![Arg::Id(a), Arg::Id(b)],
         )[0];
+        let mut line_style = *m.style_of(l).unwrap();
+        line_style.color = crate::monkey::theme::Palette::Red;
+        m.set_style(l, line_style).unwrap();
         let mut mgr = ActionManager::new();
         mgr.select(a);
         mgr.arm(&mut m, action(Some(GeoKind::Dot), "d_mid_d_d"));
@@ -1129,6 +1152,16 @@ mod tests {
         assert_eq!(names, vec!["d1", "d2", "l1", "d3", "d4"]);
         assert_eq!(m.stmts()[3].method.def().name, "d_onl_l_f");
         assert_eq!(m.stmts()[3].args, vec![Arg::Id(l), Arg::Lit(0.5)]);
+        assert_eq!(
+            m.stmts()[3].style.color,
+            crate::monkey::theme::Palette::Red,
+            "线上新点应继承直线颜色"
+        );
+        assert_eq!(
+            m.stmts()[4].style.color,
+            crate::monkey::theme::Palette::Atom,
+            "自由点仍用默认色"
+        );
     }
 
     #[test]

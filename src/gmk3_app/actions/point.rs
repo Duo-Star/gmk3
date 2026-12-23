@@ -129,6 +129,8 @@ pub enum PointPreviewKind {
 pub struct PointPreview {
     pub dot: Dot,
     pub kind: PointPreviewKind,
+    /// 吸附来源对象（已有点 / 直线 / 圆锥曲线）；自由点与网格吸附为 `None`。
+    pub source: Option<crate::monkey::ObjectId>,
 }
 
 /// 解析一次画布点击。
@@ -229,17 +231,22 @@ pub fn preview(
             Some(GeoObject::Dot(dot)) if !dot.is_zero() && dot.is_real() => Some(PointPreview {
                 dot: *dot,
                 kind: PointPreviewKind::Existing,
+                source: Some(id),
             }),
             _ => None,
         },
         PointResolution::OnLine { line, t } => match monkey.value_of(line) {
-            Some(GeoObject::Line(l)) => preview_dot(l.point_at(t), PointPreviewKind::OnLine),
+            Some(GeoObject::Line(l)) => {
+                preview_dot(l.point_at(t), PointPreviewKind::OnLine, Some(line))
+            }
             _ => None,
         },
         PointResolution::OnConic { conic, t } => match monkey.value_of(conic) {
-            Some(GeoObject::Conic(c)) => {
-                preview_dot(c.point_at_f64(t, 1e-12), PointPreviewKind::OnConic)
-            }
+            Some(GeoObject::Conic(c)) => preview_dot(
+                c.point_at_f64(t, 1e-12),
+                PointPreviewKind::OnConic,
+                Some(conic),
+            ),
             _ => None,
         },
         PointResolution::Free { x, y, grid_snapped } => {
@@ -251,6 +258,7 @@ pub fn preview(
                 } else {
                     PointPreviewKind::Free
                 },
+                source: None,
             })
         }
     }
@@ -277,7 +285,7 @@ pub fn preview_literal(
             };
             let t = l.param_of(&target);
             if t.is_finite() {
-                preview_dot(l.point_at(t), PointPreviewKind::OnLine)
+                preview_dot(l.point_at(t), PointPreviewKind::OnLine, Some(line_id))
             } else {
                 None
             }
@@ -288,14 +296,22 @@ pub fn preview_literal(
                 return None;
             };
             let t = c.nearest_param(&target, 1e-12)?;
-            preview_dot(c.point_at_f64(t, 1e-12), PointPreviewKind::OnConic)
+            preview_dot(
+                c.point_at_f64(t, 1e-12),
+                PointPreviewKind::OnConic,
+                Some(conic_id),
+            )
         }
         _ => None,
     }
 }
 
-fn preview_dot(dot: Dot, kind: PointPreviewKind) -> Option<PointPreview> {
-    (!dot.is_zero() && dot.is_real()).then_some(PointPreview { dot, kind })
+fn preview_dot(
+    dot: Dot,
+    kind: PointPreviewKind,
+    source: Option<crate::monkey::ObjectId>,
+) -> Option<PointPreview> {
+    (!dot.is_zero() && dot.is_real()).then_some(PointPreview { dot, kind, source })
 }
 
 /// NDC → 世界仿射坐标。
@@ -588,6 +604,7 @@ mod tests {
         let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
         let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("已有点应有预览");
         assert_eq!(p.kind, PointPreviewKind::Existing);
+        assert_eq!(p.source, Some(a));
         assert_eq!(p.dot.to_affine_f64(), Some((0.0, 0.0)));
         assert_eq!(
             resolve(&m, &plotter, ndc, aspect, vp, vp, true),
@@ -598,6 +615,7 @@ mod tests {
         let ndc = world_to_ndc(&plotter, 0.0, 1.0, aspect);
         let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnLine);
+        assert_eq!(p.source, Some(_l));
         let (x, y) = p.dot.to_affine_f64().expect("线上参数点应有限");
         assert!((y - 1.0).abs() < 1e-9, "预览点应落在直线上: {x}, {y}");
     }
@@ -630,6 +648,7 @@ mod tests {
         let ndc = world_to_ndc(&plotter, 0.5, 0.5, aspect);
         let p = preview_literal(&mgr, &m, &plotter, ndc, aspect).expect("直线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnLine);
+        assert_eq!(p.source, Some(l));
         let (x, y) = p.dot.to_affine_f64().expect("线上预览应有限");
         assert!((x - 0.5).abs() < 1e-9 && y.abs() < 1e-9);
 
@@ -645,6 +664,7 @@ mod tests {
         let ndc = world_to_ndc(&plotter, 2.2, 0.0, aspect);
         let p = preview_literal(&mgr, &m, &plotter, ndc, aspect).expect("曲线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnConic);
+        assert_eq!(p.source, Some(circle));
         let (x, y) = p.dot.to_affine_f64().expect("曲线上预览应有限");
         assert!((x.hypot(y) - 2.0).abs() < 1e-9);
         assert!(x > 1.9);
@@ -664,6 +684,7 @@ mod tests {
 
         let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("自由点应有预览");
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
+        assert_eq!(p.source, None);
         assert_eq!(
             p.dot.to_affine_f64(),
             Some((step * 2.0, step * 3.0))
@@ -671,5 +692,6 @@ mod tests {
 
         let p = preview(&m, &plotter, ndc, aspect, vp, vp, false).expect("关闭吸附仍有预览");
         assert_eq!(p.kind, PointPreviewKind::Free);
+        assert_eq!(p.source, None);
     }
 }
