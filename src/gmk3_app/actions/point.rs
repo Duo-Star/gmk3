@@ -256,6 +256,44 @@ pub fn preview(
     }
 }
 
+/// 构造字面量槽（直线上参数 / 曲线上参数）的实时预览。
+///
+/// 与 `handle_click` 中 `LiteralFill::OnLine` / `OnCurve` 的取值公式一致：
+/// 已绑定直线/曲线 + 鼠标投影位置 → 参数 → 曲线上的点。
+pub fn preview_literal(
+    mgr: &ActionManager,
+    monkey: &Monkey,
+    plotter: &Plotter,
+    ndc: [f64; 2],
+    aspect: f64,
+) -> Option<PointPreview> {
+    let (wx, wy) = world_of(plotter, ndc, aspect)?;
+    let target = Dot::from_affine_f64(wx, wy);
+    match mgr.awaiting() {
+        Awaiting::Literal(LiteralFill::OnLine { slot }) => {
+            let line_id = mgr.bound_slot(slot)?;
+            let Some(GeoObject::Line(l)) = monkey.value_of(line_id) else {
+                return None;
+            };
+            let t = l.param_of(&target);
+            if t.is_finite() {
+                preview_dot(l.point_at(t), PointPreviewKind::OnLine)
+            } else {
+                None
+            }
+        }
+        Awaiting::Literal(LiteralFill::OnCurve { slot }) => {
+            let conic_id = mgr.bound_slot(slot)?;
+            let Some(GeoObject::Conic(c)) = monkey.value_of(conic_id) else {
+                return None;
+            };
+            let t = c.nearest_param(&target, 1e-12)?;
+            preview_dot(c.point_at_f64(t, 1e-12), PointPreviewKind::OnConic)
+        }
+        _ => None,
+    }
+}
+
 fn preview_dot(dot: Dot, kind: PointPreviewKind) -> Option<PointPreview> {
     (!dot.is_zero() && dot.is_real()).then_some(PointPreview { dot, kind })
 }
@@ -562,6 +600,54 @@ mod tests {
         assert_eq!(p.kind, PointPreviewKind::OnLine);
         let (x, y) = p.dot.to_affine_f64().expect("线上参数点应有限");
         assert!((y - 1.0).abs() < 1e-9, "预览点应落在直线上: {x}, {y}");
+    }
+
+    #[test]
+    fn preview_literal_projects_on_bound_line_and_conic() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, -2.0, 0.0);
+        let b = dot(&mut m, 2.0, 0.0);
+        let l = line(&mut m, a, b);
+        let center = dot(&mut m, 0.0, 0.0);
+        let radius_pt = dot(&mut m, 2.0, 0.0);
+        let circle = m.add(
+            method_by_name("c_circle_cp_d_d").unwrap(),
+            vec![Arg::Id(center), Arg::Id(radius_pt)],
+        )[0];
+        m.solve();
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+
+        // 直线上取点：预览落在绑定直线与鼠标的最近点上。
+        let mut mgr = ActionManager::new();
+        mgr.select(l);
+        let action = action_for(Some(GeoKind::Line), "d_onl_l_f");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+        assert!(matches!(
+            mgr.awaiting(),
+            Awaiting::Literal(LiteralFill::OnLine { .. })
+        ));
+        let ndc = world_to_ndc(&plotter, 0.5, 0.5, aspect);
+        let p = preview_literal(&mgr, &m, &plotter, ndc, aspect).expect("直线上应有预览");
+        assert_eq!(p.kind, PointPreviewKind::OnLine);
+        let (x, y) = p.dot.to_affine_f64().expect("线上预览应有限");
+        assert!((x - 0.5).abs() < 1e-9 && y.abs() < 1e-9);
+
+        // 曲线上取点：预览落在绑定曲线最近点上。
+        let mut mgr = ActionManager::new();
+        mgr.select(circle);
+        let action = action_for(Some(GeoKind::Conic), "d_param_c_f");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+        assert!(matches!(
+            mgr.awaiting(),
+            Awaiting::Literal(LiteralFill::OnCurve { .. })
+        ));
+        let ndc = world_to_ndc(&plotter, 2.2, 0.0, aspect);
+        let p = preview_literal(&mgr, &m, &plotter, ndc, aspect).expect("曲线上应有预览");
+        assert_eq!(p.kind, PointPreviewKind::OnConic);
+        let (x, y) = p.dot.to_affine_f64().expect("曲线上预览应有限");
+        assert!((x.hypot(y) - 2.0).abs() < 1e-9);
+        assert!(x > 1.9);
     }
 
     #[test]

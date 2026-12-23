@@ -153,12 +153,15 @@ impl Gmk3App {
         viewport_px: [f32; 2],
         pointer_blocked: bool,
     ) {
+        use crate::gmk3_app::actions::{Awaiting, LiteralFill};
         let awaiting = self.actions.awaiting();
-        if !matches!(
+        let is_point_pick = matches!(awaiting, Awaiting::Point | Awaiting::Ref(GeoKind::Dot));
+        let is_literal_on_object = matches!(
             awaiting,
-            crate::gmk3_app::actions::Awaiting::Point
-                | crate::gmk3_app::actions::Awaiting::Ref(GeoKind::Dot)
-        ) {
+            Awaiting::Literal(LiteralFill::OnLine { .. })
+                | Awaiting::Literal(LiteralFill::OnCurve { .. })
+        );
+        if !is_point_pick && !is_literal_on_object {
             return;
         }
         if pointer_blocked {
@@ -174,15 +177,27 @@ impl Gmk3App {
             ((pos.x - canvas_rect.center().x) / (0.5 * canvas_rect.width())) as f64,
             (-(pos.y - canvas_rect.center().y) / (0.5 * canvas_rect.height())) as f64,
         ];
-        let Some(preview) = crate::gmk3_app::actions::point::preview(
-            self.session.doc.active_monkey(),
-            &self.plotter,
-            ndc,
-            aspect,
-            viewport_pt,
-            viewport_px,
-            self.runtime.snap_to_grid,
-        ) else {
+        let monkey = self.session.doc.active_monkey();
+        let preview = if is_point_pick {
+            crate::gmk3_app::actions::point::preview(
+                monkey,
+                &self.plotter,
+                ndc,
+                aspect,
+                viewport_pt,
+                viewport_px,
+                self.runtime.snap_to_grid,
+            )
+        } else {
+            crate::gmk3_app::actions::point::preview_literal(
+                &self.actions,
+                monkey,
+                &self.plotter,
+                ndc,
+                aspect,
+            )
+        };
+        let Some(preview) = preview else {
             return;
         };
         let Some(screen) = dot_to_canvas_pos(&self.plotter, canvas_rect, aspect, &preview.dot)
