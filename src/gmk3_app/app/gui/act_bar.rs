@@ -31,16 +31,37 @@ impl Gmk3App {
     }
 
     pub(crate) fn draw_act_bar(&mut self, ui: &mut egui::Ui) {
+        use crate::gmk3_app::actions::ActionTab;
+        use crate::gmk3_app::actions::render::{self, category_divider, category_tabs};
+
         ui.add_space(2.0);
-        let (_, tab) = self.action_tab_state();
-        let tab = tab.unwrap_or(crate::gmk3_app::actions::ActionTab::Construct);
-        if let Some(action) = crate::gmk3_app::actions::render::ribbon(
-            ui,
-            &self.actions,
-            self.session.doc.active_monkey(),
-            self.runtime.lang,
-            tab,
-        ) {
+        let (ctx, active) = self.action_tab_state();
+        let tabs = crate::gmk3_app::actions::layout::tabs_for(ctx);
+        let lang = self.runtime.lang;
+        let busy = self.actions.is_busy();
+        let mut picked_tab = None;
+        let mut clicked = None;
+
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            if let Some(active_tab) = active {
+                picked_tab = category_tabs(ui, tabs, active_tab, lang, busy);
+                category_divider(ui, tabs.len());
+                ui.add_space(8.0);
+            }
+            clicked = render::ribbon(
+                ui,
+                &self.actions,
+                self.session.doc.active_monkey(),
+                lang,
+                active.unwrap_or(ActionTab::Construct),
+            );
+        });
+
+        if let Some(tab) = picked_tab {
+            self.ui.action_tab = Some(tab);
+        }
+        if let Some(action) = clicked {
             if self.actions.is_busy() {
                 self.cancel_construction();
             } else {

@@ -19,6 +19,12 @@ const STACK_W: f32 = BIG * 1.5;
 const SMALL_H: f32 = 29.0;
 /// 按钮间距。
 const GAP: f32 = 4.0;
+/// 桌面操作栏左侧分类列：区域宽、标签宽高与间距。
+/// 三个分类（3×24 + 2×2 = 76）恰好放进 ribbon 现有高度，不增加竖向占用。
+const CAT_W: f32 = 60.0;
+const CAT_TAB_W: f32 = 56.0;
+const CAT_TAB_H: f32 = 24.0;
+const CAT_GAP: f32 = 2.0;
 /// 手机按钮尺寸。
 const MOBILE_W: f32 = 84.0;
 const MOBILE_H: f32 = 64.0;
@@ -26,6 +32,93 @@ const MOBILE_H: f32 = 64.0;
 const LABEL_BOTTOM_PAD: f32 = 5.0;
 /// 不可用按钮的虚色透明度。
 const DISABLED_TEXT_ALPHA: f32 = 0.55;
+
+/// 桌面操作栏最左侧的分类选择列。
+///
+/// 纵向排列、不带指示条，风格与画布上方的视图标签一致（选中半透明主题色底、
+/// 未选中淡化文字、悬停浅底）；busy 时禁用切换。返回本帧新选中的分类。
+pub fn category_tabs(
+    ui: &mut egui::Ui,
+    tabs: &'static [ActionTab],
+    active: ActionTab,
+    lang: Lang,
+    busy: bool,
+) -> Option<ActionTab> {
+    if tabs.is_empty() {
+        return None;
+    }
+    let height = tabs.len() as f32 * CAT_TAB_H + (tabs.len().saturating_sub(1)) as f32 * CAT_GAP;
+    let mut picked = None;
+    let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
+    let accent = pal.primary;
+    let active_text =
+        crate::gmk3_app::components::colors::mix(accent, pal.on_primary_container, 0.45);
+    let font = FontId::proportional(12.5);
+    ui.allocate_ui_with_layout(
+        vec2(CAT_W, height),
+        egui::Layout::top_down(egui::Align::Center),
+        |ui| {
+            ui.spacing_mut().item_spacing.y = CAT_GAP;
+            for tab in tabs {
+                let selected = *tab == active;
+                let sense = if busy { Sense::hover() } else { Sense::click() };
+                let (rect, resp) = ui.allocate_exact_size(vec2(CAT_TAB_W, CAT_TAB_H), sense);
+                let resp = if busy {
+                    resp
+                } else {
+                    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+                };
+                if ui.is_rect_visible(rect) {
+                    let painter = ui.painter();
+                    if selected {
+                        painter.rect_filled(
+                            rect,
+                            egui::CornerRadius::same(7),
+                            crate::gmk3_app::components::colors::with_alpha(accent, 0.18),
+                        );
+                    } else if !busy && resp.hovered() {
+                        painter.rect_filled(
+                            rect,
+                            egui::CornerRadius::same(7),
+                            ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
+                        );
+                    }
+                    painter.text(
+                        rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        tab.label(lang),
+                        font.clone(),
+                        if selected {
+                            active_text
+                        } else {
+                            ui.visuals().weak_text_color()
+                        },
+                    );
+                }
+                if !busy && resp.clicked() && !selected {
+                    picked = Some(*tab);
+                }
+            }
+        },
+    );
+    picked
+}
+
+/// 分类选择列与操作按钮区之间的竖分割线（固定高度，不撑满面板）。
+pub fn category_divider(ui: &mut egui::Ui, tabs: usize) {
+    if tabs == 0 {
+        return;
+    }
+    let height = tabs as f32 * CAT_TAB_H + (tabs.saturating_sub(1)) as f32 * CAT_GAP;
+    let (rect, _) = ui.allocate_exact_size(vec2(1.0, height), Sense::hover());
+    if ui.is_rect_visible(rect) {
+        ui.painter().vline(
+            rect.center().x,
+            rect.y_range(),
+            ui.visuals().widgets.noninteractive.bg_stroke,
+        );
+    }
+}
 
 /// 桌面 ribbon。返回被点击的操作（由应用层决定 arm 还是 cancel）。
 pub fn ribbon(
@@ -374,7 +467,13 @@ mod tests {
             let out = ctx.run_ui(Default::default(), |ui| {
                 let canvas_tab = layout::tabs_for(None)[0];
                 let panel = egui::Panel::top("act_test").show(ui, |ui| {
-                    let _ = ribbon(ui, &mgr, &m, lang, canvas_tab);
+                    ui.horizontal(|ui| {
+                        let tabs = layout::tabs_for(None);
+                        let _ = category_tabs(ui, tabs, canvas_tab, lang, false);
+                        category_divider(ui, tabs.len());
+                        ui.add_space(8.0);
+                        let _ = ribbon(ui, &mgr, &m, lang, canvas_tab);
+                    });
                 });
                 assert!(
                     panel.response.rect.height() < 160.0,

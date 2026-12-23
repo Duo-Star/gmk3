@@ -28,7 +28,7 @@ pub enum ActionCtx {
     Kind(GeoKind),
 }
 
-/// 操作栏一级分类（桌面顶栏 tabs / 竖屏操作页下拉）。
+/// 操作栏一级分类（桌面操作栏左侧分类列 / 竖屏操作页下拉）。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ActionTab {
     /// 对象上下文：只以当前对象为几何输入的属性/导出操作。
