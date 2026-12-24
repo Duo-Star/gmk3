@@ -140,13 +140,11 @@ impl Gmk3App {
     // 各面板：单一职责；`ui()` 只做组合
     // ------------------------------------------------------------------
 
-    /// 构造等待点时，在鼠标位置画点预览虚影。
-    ///
-    /// 与点击解析共用 `point::preview`，因此“看到的”就是“点下去会得到的”。
+    /// 构造等待点时解析鼠标位置的点预览（与点击解析共用 `point::preview`）。
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn draw_point_preview(
+    pub(crate) fn resolve_point_preview(
         &self,
-        ui: &mut egui::Ui,
+        ui: &egui::Ui,
         canvas_rect: egui::Rect,
         aspect: f64,
         viewport_pt: [f32; 2],
@@ -178,7 +176,7 @@ impl Gmk3App {
             (-(pos.y - canvas_rect.center().y) / (0.5 * canvas_rect.height())) as f64,
         ];
         let monkey = self.session.doc.active_monkey();
-        let preview = if is_point_pick {
+        if is_point_pick {
             crate::gmk3_app::actions::point::preview(
                 monkey,
                 &self.plotter,
@@ -196,14 +194,28 @@ impl Gmk3App {
                 ndc,
                 aspect,
             )
-        };
+        }
+    }
+
+    /// 在鼠标位置绘制点预览虚影（点参数 / 线上参数 / 曲线参数）。
+    pub(crate) fn draw_point_preview(
+        &self,
+        ui: &mut egui::Ui,
+        canvas_rect: egui::Rect,
+        aspect: f64,
+        preview: Option<crate::gmk3_app::actions::point::PointPreview>,
+    ) {
         let Some(preview) = preview else {
-            return None;
+            return;
         };
         let Some(screen) = dot_to_canvas_pos(&self.plotter, canvas_rect, aspect, &preview.dot)
         else {
-            return None;
+            return;
         };
+        let pos = ui
+            .input(|i| i.pointer.hover_pos())
+            .unwrap_or(screen);
+        let monkey = self.session.doc.active_monkey();
 
         use crate::gmk3_app::actions::point::PointPreviewKind;
 
@@ -271,7 +283,6 @@ impl Gmk3App {
                 painter.circle_stroke(screen, 4.5, Stroke::new(1.2, color));
             }
         }
-        Some(preview)
     }
     /// 5. 中间画布区域（桌面端保留 16px 边距；竖屏无空隙贴合边缘）
     pub(crate) fn draw_canvas(
@@ -481,13 +492,55 @@ impl Gmk3App {
         // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题家族与亮暗
         self.plotter.set_colors(self.runtime.theme.canvas_colors());
         let t = self.runtime.time_sec;
-        let view = self.actions.view_state();
+
+        // 点参数 / 线上参数的实时点预览（供待定条与临时预览对象共用）。
+        let point_preview = self.resolve_point_preview(
+            ui,
+            canvas_rect,
+            aspect,
+            viewport_pt,
+            viewport_px,
+            pointer_blocked,
+        );
+        self.ui.pending_point = point_preview;
+
+        // 等待非点对象参数时：鼠标贴近候选对象按选中高亮（与点击同一拾取规则）。
+        let hovered_candidate = if multi_touch_active
+            || pointer_blocked
+            || self.ui.drag.is_some()
+            || !response.hovered()
+            || ui.input(|i| i.pointer.any_down())
+        {
+            None
+        } else {
+            ui.input(|i| i.pointer.hover_pos())
+                .filter(|pos| canvas_rect.contains(*pos))
+                .and_then(|pos| {
+                    let ndc = pos_to_ndc(pos);
+                    self.actions.hover_candidate(
+                        self.session.doc.active_monkey(),
+                        &self.plotter,
+                        viewport_pt,
+                        ndc,
+                    )
+                })
+        };
+        // 只剩最后一个参数时：用实时预览值求值临时预览对象（不写 IR）。
+        let pending_preview = self.actions.pending_preview(
+            self.session.doc.active_monkey(),
+            point_preview,
+            hovered_candidate,
+        );
+        let view = self.actions.view_state_with_hover(hovered_candidate);
         let monkey = self.session.doc.active_monkey_mut();
         #[cfg(target_os = "android")]
         let solve_start = Instant::now();
         self.plotter.update(t, |p| {
             monkey.solve();
             monkey.draw_into(p, dark, &view);
+            if let Some(objects) = pending_preview.as_deref() {
+                Monkey::draw_preview_objects(p, dark, objects);
+            }
         });
         #[cfg(target_os = "android")]
         {
@@ -527,14 +580,7 @@ impl Gmk3App {
         draw_canvas_labels(&painter, canvas_rect, &self.ui.canvas_labels);
 
         // 构造等待点时：鼠标位置的预览虚影（吸附对象 / 网格的视觉反馈）。
-        self.ui.pending_point = self.draw_point_preview(
-            ui,
-            canvas_rect,
-            aspect,
-            viewport_pt,
-            viewport_px,
-            pointer_blocked,
-        );
+        self.draw_point_preview(ui, canvas_rect, aspect, point_preview);
 
         if !is_portrait {
             painter.rect_stroke(

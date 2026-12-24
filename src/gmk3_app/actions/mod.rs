@@ -17,9 +17,9 @@ pub mod render;
 
 use crate::i18n::Text;
 use crate::lang::Lang;
-use crate::monkey::method::{MethodId, ParamKind, method_by_name};
+use crate::monkey::method::{ArgValue, MethodId, ParamKind, method_by_name};
 use crate::monkey::view::{KindMask, ViewState};
-use crate::monkey::{Arg, GeoKind, Monkey, NameError, ObjectId};
+use crate::monkey::{Arg, GeoKind, GeoObject, Monkey, NameError, ObjectId};
 
 /// 操作栏上下文：画布（无选中）或某类型的单个选中对象。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -792,7 +792,113 @@ impl ActionManager {
         }
     }
 
+    /// 等待对象参数时，鼠标贴近的候选对象。
+    ///
+    /// 使用与 `handle_click` 完全相同的 `pick_filtered` + `KindMask::of(kind)`，
+    /// 因此高亮的对象就是点击会选中的对象。点参数走实时点预览，不返回候选。
+    pub fn hover_candidate(
+        &self,
+        monkey: &Monkey,
+        plotter: &crate::canvas::plotter::Plotter,
+        viewport_pt: [f32; 2],
+        ndc: [f64; 2],
+    ) -> Option<ObjectId> {
+        match self.awaiting() {
+            Awaiting::Ref(kind) if kind != GeoKind::Dot => monkey.pick_filtered(
+                plotter,
+                viewport_pt,
+                ndc,
+                KindMask::of(kind),
+            ),
+            _ => None,
+        }
+    }
+
+    /// 只剩最后一个参数时，用实时预览值构造临时预览对象（不写回 Monkey）。
+    ///
+    /// 已填参数与数值槽按当前待定状态解析；唯一未填槽取：
+    /// - `Ref(kind != Dot)`：鼠标贴近的候选对象 `hovered`；
+    /// - `Ref(Dot)`：实时点预览 `live_point.dot`；
+    /// - `LiteralFill::OnLine` / `OnCurve`：实时预览参数 `live_point.param`。
+    ///
+    /// 通过方法表的纯函数 `MethodDef::eval` 求值，返回与正式构造相同的输出几何。
+    pub fn pending_preview(
+        &self,
+        monkey: &Monkey,
+        live_point: Option<crate::gmk3_app::actions::point::PointPreview>,
+        hovered: Option<ObjectId>,
+    ) -> Option<Vec<GeoObject>> {
+        #[derive(Clone, Copy)]
+        enum PreviewArg {
+            Ref(GeoObject),
+            Lit(f64),
+        }
+
+        let p = self.pending.as_ref()?;
+        let method = p.method?;
+        let mut preview_args: Vec<Option<PreviewArg>> = vec![None; p.ins.len()];
+        let mut missing: Vec<usize> = Vec::new();
+        for i in 0..p.ins.len() {
+            if let Some(arg) = p.args[i] {
+                preview_args[i] = Some(match arg {
+                    Arg::Id(id) => PreviewArg::Ref(*monkey.value_of(id)?),
+                    Arg::Lit(x) => PreviewArg::Lit(x),
+                });
+            } else if matches!(p.ins[i], ParamKind::Lit)
+                && matches!(p.literal, LiteralFill::Number { .. })
+                && let Some((_, value)) = p.numbers.iter().find(|(slot, _)| *slot == i as u8)
+            {
+                preview_args[i] = Some(PreviewArg::Lit(*value));
+            } else {
+                missing.push(i);
+            }
+        }
+        if missing.len() > 1 {
+            return None;
+        }
+        if let Some(&slot) = missing.first() {
+            let arg = match p.ins[slot] {
+                ParamKind::Ref(GeoKind::Dot) => {
+                    let preview = live_point?;
+                    PreviewArg::Ref(GeoObject::Dot(preview.dot))
+                }
+                ParamKind::Ref(kind) => {
+                    let id = hovered?;
+                    if monkey.kind_of(id) != Some(kind) {
+                        return None;
+                    }
+                    PreviewArg::Ref(*monkey.value_of(id)?)
+                }
+                ParamKind::Lit => match p.literal {
+                    LiteralFill::OnLine { slot: target }
+                    | LiteralFill::OnCurve { slot: target }
+                        if target as usize == slot =>
+                    {
+                        PreviewArg::Lit(live_point?.param?)
+                    }
+                    _ => return None,
+                },
+            };
+            preview_args[slot] = Some(arg);
+        }
+        let values: Vec<ArgValue<'_>> = preview_args
+            .iter()
+            .map(|arg| {
+                Some(match arg.as_ref()? {
+                    PreviewArg::Ref(object) => ArgValue::Ref(object),
+                    PreviewArg::Lit(x) => ArgValue::Lit(*x),
+                })
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some((method.def().eval)(&values))
+    }
+
     pub fn view_state(&self) -> ViewState<'_> {
+        self.view_state_with_hover(None)
+    }
+
+    /// 画布视图态：额外带上鼠标贴近的等待参数候选对象。
+    pub fn view_state_with_hover(&self, hovered: Option<ObjectId>) -> ViewState<'_> {
         ViewState {
             selected: self.selected,
             highlighted: self
@@ -800,6 +906,7 @@ impl ActionManager {
                 .as_ref()
                 .map(|p| p.filled.as_slice())
                 .unwrap_or(&[]),
+            hovered,
             focus: self.canvas_focus(),
         }
     }
@@ -813,6 +920,7 @@ impl ActionManager {
                 .as_ref()
                 .map(|p| p.filled.as_slice())
                 .unwrap_or(&[]),
+            hovered: None,
             focus: self.list_focus(),
         }
     }
@@ -1413,6 +1521,178 @@ mod tests {
         mgr.cancel(&mut m);
         assert_eq!(mgr.selected(), Some(a), "取消后保留构造前的选中");
         assert_eq!(m.stmts().len(), 1);
+    }
+
+    #[test]
+    fn hover_candidate_matches_click_pick_for_awaited_kind() {
+        use crate::canvas::plotter::Plotter;
+        use crate::pakoo_forest::geo::Dot;
+
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let b = dot(&mut m, 4.0, 0.0);
+        let c = dot(&mut m, 1.0, 3.0);
+        let line = m.add(
+            method_by_name("l_join_d_d").unwrap(),
+            vec![Arg::Id(a), Arg::Id(b)],
+        )[0];
+        m.solve();
+
+        let mut mgr = ActionManager::new();
+        let plotter = Plotter::new();
+        let viewport = [800.0, 600.0];
+        let ndc_at = |x, y| {
+            plotter
+                .world_dot_to_ndc(&Dot::from_affine_f64(x, y), 800.0 / 600.0)
+                .unwrap()
+        };
+
+        // 空闲态没有候选。
+        assert_eq!(
+            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(2.0, 0.0)),
+            None
+        );
+
+        // 等待直线：贴近直线时高亮直线，贴近其它类型不匹配。
+        mgr.select(line);
+        assert_eq!(
+            mgr.arm(&mut m, action(Some(GeoKind::Line), "d_meet_l_l")),
+            Outcome::Armed
+        );
+        assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Line));
+        assert_eq!(
+            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(2.0, 0.0)),
+            Some(line)
+        );
+        assert_eq!(
+            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(1.0, 3.0)),
+            None
+        );
+        let _ = c;
+
+        // 命中结果与点击拾取一致。
+        let click = m.pick_filtered(
+            &plotter,
+            viewport,
+            ndc_at(2.0, 0.0),
+            KindMask::of(GeoKind::Line),
+        );
+        assert_eq!(click, Some(line));
+        let view = mgr.view_state_with_hover(Some(line));
+        assert_eq!(view.emphasis(line, GeoKind::Line), Emphasis::Highlighted);
+
+        // 点参数走实时点预览，不走通用候选高亮。
+        mgr.cancel(&mut m);
+        mgr.reset();
+        mgr.select(a);
+        assert_eq!(
+            mgr.arm(&mut m, action(Some(GeoKind::Dot), "d_mid_d_d")),
+            Outcome::Armed
+        );
+        assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Dot));
+        assert_eq!(
+            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(4.0, 0.0)),
+            None
+        );
+    }
+
+    #[test]
+    fn pending_preview_evaluates_last_point_and_hovered_object() {
+        use crate::gmk3_app::actions::point::{PointPreview, PointPreviewKind};
+        use crate::pakoo_forest::geo::Dot;
+
+        // 五点圆锥曲线：填完前四点后，用第五点的实时预览求值。
+        let mut m = Monkey::new();
+        let dot4 = [
+            (1.0, 0.0),
+            (0.0, 1.0),
+            (-1.0, 0.0),
+            (0.0, -1.0),
+        ]
+        .map(|(x, y)| dot(&mut m, x, y));
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let act = action(None, "c_conic5d_d_d_d_d_d");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert_eq!(mgr.pending_preview(&m, None, None), None, "缺多个参数不预览");
+        for id in dot4[..3].iter().copied() {
+            assert_eq!(mgr.pick_object(&mut m, id), Outcome::Filled);
+        }
+        assert_eq!(
+            mgr.pending_preview(&m, None, None),
+            None,
+            "还缺两个参数时不预览"
+        );
+        assert_eq!(mgr.pick_object(&mut m, dot4[3]), Outcome::Filled);
+        let fifth = Dot::from_affine_f64(0.70710678, 0.70710678);
+        let preview = PointPreview {
+            dot: fifth,
+            kind: PointPreviewKind::Free,
+            source: None,
+            param: None,
+        };
+        let objects = mgr
+            .pending_preview(&m, Some(preview), None)
+            .expect("最后一点有预览时应生成临时圆锥曲线");
+        assert_eq!(objects.len(), 1);
+        assert!(matches!(objects[0], GeoObject::Conic(c) if !c.is_zero()));
+
+        // 实际用同一坐标提交后，解算结果与预览一致。
+        let Outcome::Committed(ids) = mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 0.70710678,
+                y: 0.70710678,
+            },
+        ) else {
+            panic!("应完成构造");
+        };
+        m.solve();
+        assert_eq!(m.value_of(ids[0]).unwrap(), &objects[0]);
+
+        // 焦点准线抛物线：焦点已填，悬停准线直线时预览抛物线。
+        let mut m = Monkey::new();
+        let focus = dot(&mut m, 0.0, 1.0);
+        let p1 = dot(&mut m, -2.0, 0.0);
+        let p2 = dot(&mut m, 2.0, 0.0);
+        let directrix = m.add(
+            method_by_name("l_join_d_d").unwrap(),
+            vec![Arg::Id(p1), Arg::Id(p2)],
+        )[0];
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let act = action(None, "c_parab_fd_d_l");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert_eq!(mgr.pick_object(&mut m, focus), Outcome::Filled);
+        assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Line));
+        assert_eq!(
+            mgr.pending_preview(&m, None, None),
+            None,
+            "没有悬停候选不预览"
+        );
+        let objects = mgr
+            .pending_preview(&m, None, Some(directrix))
+            .expect("悬停准线时应生成临时抛物线");
+        assert_eq!(objects.len(), 1);
+        assert!(matches!(objects[0], GeoObject::Conic(c) if !c.is_zero()));
+        let Outcome::Committed(ids) = mgr.pick_object(&mut m, directrix) else {
+            panic!("应完成构造");
+        };
+        m.solve();
+        assert_eq!(m.value_of(ids[0]).unwrap(), &objects[0]);
+
+        // 数值槽已由默认值就绪时也可预览（圆心 + 默认半径圆）。
+        let mut m = Monkey::new();
+        let center = dot(&mut m, 0.0, 0.0);
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(center);
+        let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        let objects = mgr
+            .pending_preview(&m, None, None)
+            .expect("数值默认值就绪时可预览");
+        assert!(matches!(objects[0], GeoObject::Conic(c) if !c.is_zero()));
     }
 
     #[test]

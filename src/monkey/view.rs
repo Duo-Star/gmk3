@@ -66,15 +66,19 @@ pub struct ViewState<'a> {
     pub selected: Option<ObjectId>,
     /// 构造中已填参数（含锚点），只影响视觉，不写回几何。
     pub highlighted: &'a [ObjectId],
+    /// 等待对象参数时，鼠标贴近的候选对象（与点击拾取同一规则）。
+    pub hovered: Option<ObjectId>,
     /// 画布上"亮着"的类型；`None` = 全部正常。
     pub focus: Option<KindMask>,
 }
 
 impl ViewState<'_> {
-    /// 是否高亮（选中或构造参数）。
+    /// 是否高亮（选中、构造参数或等待参数时的鼠标候选）。
     #[inline]
     pub fn is_highlighted(&self, id: ObjectId) -> bool {
-        self.selected == Some(id) || self.highlighted.contains(&id)
+        self.selected == Some(id)
+            || self.hovered == Some(id)
+            || self.highlighted.contains(&id)
     }
 
     /// 某对象的强调级别（高亮优先于淡化）。
@@ -124,6 +128,13 @@ mod tests {
         // 高亮优先于淡化：锚点即使类型不在 focus 里也保持高亮。
         view.selected = Some(id);
         assert_eq!(view.emphasis(id, GeoKind::Dot), Emphasis::Highlighted);
+
+        // 构造中鼠标贴近的候选对象使用同样的选中高亮。
+        view.selected = None;
+        view.hovered = Some(id);
+        assert_eq!(view.emphasis(id, GeoKind::Dot), Emphasis::Highlighted);
+        assert_eq!(view.emphasis(other, GeoKind::Dot), Emphasis::Dimmed);
+        view.hovered = None;
 
         view.selected = None;
         let highlighted = [id];

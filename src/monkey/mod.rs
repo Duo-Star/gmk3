@@ -459,6 +459,15 @@ impl Monkey {
         solve::draw_into(self, plotter, dark, view);
     }
 
+    /// 把待定构造的临时预览输出画到绘图器上（幽灵样式、无标签、不参与拾取）。
+    pub fn draw_preview_objects(
+        plotter: &mut crate::canvas::plotter::Plotter,
+        dark: bool,
+        objects: &[GeoObject],
+    ) {
+        solve::draw_preview_objects(plotter, dark, objects);
+    }
+
     /// 生成对象名标签（本轮仅点），与坐标轴标签合并进同一缓冲。
     pub fn collect_labels(
         &self,

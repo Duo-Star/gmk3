@@ -92,17 +92,25 @@ fn line_shape(s: Shape) -> LineShape {
 const DIM_ALPHA: f32 = 0.28;
 
 /// 按强调级别调整 RGBA（淡化只改 alpha）。
-fn dimmed(mut color: [f32; 4], dim: bool) -> [f32; 4] {
+fn dimmed(mut color: [f32; 4], dim: bool, alpha_scale: f32) -> [f32; 4] {
     if dim {
         color[3] *= DIM_ALPHA;
     }
+    color[3] *= alpha_scale;
     color
 }
 
 /// 点类样式。
-fn dot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool) -> DotStyle {
+fn dot_style(
+    s: &StyleSpec,
+    dark: bool,
+    label: String,
+    selected: bool,
+    dim: bool,
+    alpha_scale: f32,
+) -> DotStyle {
     DotStyle {
-        color: dimmed(s.color.resolve(dark), dim),
+        color: dimmed(s.color.resolve(dark), dim, alpha_scale),
         radius_px: DOT_BASE_RADIUS_PX * s.width,
         shape: dot_shape(s.shape),
         label,
@@ -113,9 +121,16 @@ fn dot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool
 }
 
 /// 骈点样式（本轮骈点绘制不变：仍为实心圆，形状/选中暂不生效）。
-fn ddot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool) -> DdotStyle {
+fn ddot_style(
+    s: &StyleSpec,
+    dark: bool,
+    label: String,
+    selected: bool,
+    dim: bool,
+    alpha_scale: f32,
+) -> DdotStyle {
     DdotStyle {
-        color: dimmed(s.color.resolve(dark), dim),
+        color: dimmed(s.color.resolve(dark), dim, alpha_scale),
         radius_px: DOT_BASE_RADIUS_PX * s.width,
         shape: DotShape::Solid,
         label,
@@ -128,9 +143,16 @@ fn ddot_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: boo
 }
 
 /// 直线样式（dashed/dotted/hollow 渲染下一轮落地，数据先行）。
-fn line_style(s: &StyleSpec, dark: bool, label: String, selected: bool, dim: bool) -> LineStyle {
+fn line_style(
+    s: &StyleSpec,
+    dark: bool,
+    label: String,
+    selected: bool,
+    dim: bool,
+    alpha_scale: f32,
+) -> LineStyle {
     LineStyle {
-        color: dimmed(s.color.resolve(dark), dim),
+        color: dimmed(s.color.resolve(dark), dim, alpha_scale),
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
         label,
@@ -147,9 +169,10 @@ fn conic_style(
     label: String,
     selected: bool,
     dim: bool,
+    alpha_scale: f32,
 ) -> ConicStyle {
     ConicStyle {
-        color: dimmed(s.color.resolve(dark), dim),
+        color: dimmed(s.color.resolve(dark), dim, alpha_scale),
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
         label,
@@ -192,132 +215,243 @@ pub(crate) fn draw_into(
         let emphasis = view.emphasis(stmt.id, object.kind());
         let selected = emphasis == Emphasis::Highlighted;
         let dim = emphasis == Emphasis::Dimmed;
-        let style = &stmt.style;
-        match object {
-            GeoObject::Dot(d) => {
-                plotter.draw_dot_with(*d, dot_style(style, dark, label, selected, dim));
-            }
-            GeoObject::Ddot(dd) => {
-                let ds = ddot_style(style, dark, label, selected, dim);
-                plotter.draw_d_dot_with(*dd, ds.clone());
-                if selected {
-                    plotter.draw_d_dot_wave_with(*dd, ds);
-                }
-            }
-            GeoObject::Line(l) => {
-                if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false, false);
-                    halo.color = style.color.halo(dark);
-                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    plotter.draw_line_with(*l, halo);
-                }
-                plotter.draw_line_with(*l, line_style(style, dark, label, selected, dim));
-            }
-            GeoObject::Conic(c) => {
-                if selected {
-                    let mut halo = conic_style(style, dark, label.clone(), false, false);
-                    halo.color = style.color.halo(dark);
-                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    plotter.draw_conic_with(*c, halo);
-                }
-                plotter.draw_conic_with(*c, conic_style(style, dark, label, selected, dim));
-            }
-            GeoObject::XLine(xl) => {
-                // 交叉直线 = 两条直线；选中时先画光晕再画本体（同直线/曲线）
-                if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false, false);
-                    halo.color = style.color.halo(dark);
-                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    plotter.draw_line_with(xl.lm(), halo.clone());
-                    plotter.draw_line_with(xl.ln(), halo);
-                }
-                let ls = line_style(style, dark, label, selected, dim);
-                plotter.draw_line_with(xl.lm(), ls.clone());
-                plotter.draw_line_with(xl.ln(), ls);
-            }
-            GeoObject::DXLine(dxl) => {
-                let lines = [
-                    dxl.xlm().lm(),
-                    dxl.xlm().ln(),
-                    dxl.xln().lm(),
-                    dxl.xln().ln(),
-                ];
-                if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false, false);
-                    halo.color = style.color.halo(dark);
-                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    for l in lines {
-                        plotter.draw_line_with(l, halo.clone());
-                    }
-                }
-                let ls = line_style(style, dark, label, selected, dim);
-                for l in lines {
-                    plotter.draw_line_with(l, ls.clone());
-                }
-            }
-            GeoObject::Qdot(q) => {
-                // 合点 = 一对骈点（四个点）；选中时每个骈点各画一条波浪
-                let ds = dot_style(style, dark, label.clone(), selected, dim);
-                let d1 = q.ddot_1();
-                let d2 = q.ddot_2();
-                for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
-                    plotter.draw_dot_with(p, ds.clone());
-                }
-                if selected {
-                    let wave = ddot_style(style, dark, label, selected, dim);
-                    plotter.draw_d_dot_wave_with(d1, wave.clone());
-                    plotter.draw_d_dot_wave_with(d2, wave);
-                }
-            }
-            GeoObject::Tdot(t) => {
-                // 汆点 = 三个顶点；选中时三边互相以波浪连接
-                let ds = dot_style(style, dark, label.clone(), selected, dim);
-                let [p, q, r] = t.dots();
-                for dot in [p, q, r] {
-                    plotter.draw_dot_with(dot, ds.clone());
-                }
-                if selected {
-                    let wave = ddot_style(style, dark, label, selected, dim);
-                    for (a, b) in [(p, q), (q, r), (r, p)] {
-                        plotter.draw_d_dot_wave_with(Ddot::new(a, b), wave.clone());
-                    }
-                }
-            }
-            GeoObject::TLine(tl) => {
-                // 汆线 = 三条直线；选中时先光晕再本体
-                let lines = tl.lines();
-                if selected {
-                    let mut halo = line_style(style, dark, label.clone(), false, false);
-                    halo.color = style.color.halo(dark);
-                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    for l in lines {
-                        plotter.draw_line_with(l, halo.clone());
-                    }
-                }
-                let ls = line_style(style, dark, label, selected, dim);
-                for l in lines {
-                    plotter.draw_line_with(l, ls.clone());
-                }
-            }
-            GeoObject::Tcir(tc) => {
-                // 汆圆 = 三条圆锥曲线；选中时先光晕再本体
-                let circles = tc.circles();
-                if selected {
-                    let mut halo = conic_style(style, dark, label.clone(), false, false);
-                    halo.color = style.color.halo(dark);
-                    halo.width_px *= SELECTED_HALO_WIDTH_MULT;
-                    for c in circles {
-                        plotter.draw_conic_with(c, halo.clone());
-                    }
-                }
-                let cs = conic_style(style, dark, label, selected, dim);
-                for c in circles {
-                    plotter.draw_conic_with(c, cs.clone());
-                }
-            }
-            // 布尔是谓词结果，不是画布几何对象。
-            GeoObject::Bool(_) => {}
+        draw_object(
+            plotter,
+            dark,
+            object,
+            &stmt.style,
+            label,
+            selected,
+            dim,
+            1.0,
+        );
+    }
+}
+
+/// 临时预览对象的不透明度：与正式对象同形但明显更淡，且无标签、不可拾取。
+const PREVIEW_ALPHA: f32 = 0.55;
+
+/// 把待定构造的临时预览输出画进绘图器（追加在正式对象之后）。
+pub(crate) fn draw_preview_objects(
+    plotter: &mut Plotter,
+    dark: bool,
+    objects: &[GeoObject],
+) {
+    for object in objects {
+        if object.is_zero() || !object.is_real() || matches!(object, GeoObject::Bool(_)) {
+            continue;
         }
+        let mut style = StyleSpec::default_for(object.kind());
+        style.label_visible = false;
+        draw_object(
+            plotter,
+            dark,
+            object,
+            &style,
+            String::new(),
+            false,
+            false,
+            PREVIEW_ALPHA,
+        );
+    }
+}
+
+/// 绘制单个解算结果（正式对象与临时预览共用）。
+#[allow(clippy::too_many_arguments)]
+fn draw_object(
+    plotter: &mut Plotter,
+    dark: bool,
+    object: &GeoObject,
+    style: &StyleSpec,
+    label: String,
+    selected: bool,
+    dim: bool,
+    alpha_scale: f32,
+) {
+    match object {
+        GeoObject::Dot(d) => {
+            plotter.draw_dot_with(
+                *d,
+                dot_style(style, dark, label, selected, dim, alpha_scale),
+            );
+        }
+        GeoObject::Ddot(dd) => {
+            let ds = ddot_style(style, dark, label, selected, dim, alpha_scale);
+            plotter.draw_d_dot_with(*dd, ds.clone());
+            if selected {
+                plotter.draw_d_dot_wave_with(*dd, ds);
+            }
+        }
+        GeoObject::Line(l) => {
+            if selected {
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                );
+                halo.color = style.color.halo(dark);
+                halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                plotter.draw_line_with(*l, halo);
+            }
+            plotter.draw_line_with(
+                *l,
+                line_style(style, dark, label, selected, dim, alpha_scale),
+            );
+        }
+        GeoObject::Conic(c) => {
+            if selected {
+                let mut halo = conic_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                );
+                halo.color = style.color.halo(dark);
+                halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                plotter.draw_conic_with(*c, halo);
+            }
+            plotter.draw_conic_with(
+                *c,
+                conic_style(style, dark, label, selected, dim, alpha_scale),
+            );
+        }
+        GeoObject::XLine(xl) => {
+            if selected {
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                );
+                halo.color = style.color.halo(dark);
+                halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                plotter.draw_line_with(xl.lm(), halo.clone());
+                plotter.draw_line_with(xl.ln(), halo);
+            }
+            let ls = line_style(style, dark, label, selected, dim, alpha_scale);
+            plotter.draw_line_with(xl.lm(), ls.clone());
+            plotter.draw_line_with(xl.ln(), ls);
+        }
+        GeoObject::DXLine(dxl) => {
+            let lines = [
+                dxl.xlm().lm(),
+                dxl.xlm().ln(),
+                dxl.xln().lm(),
+                dxl.xln().ln(),
+            ];
+            if selected {
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                );
+                halo.color = style.color.halo(dark);
+                halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                for l in lines {
+                    plotter.draw_line_with(l, halo.clone());
+                }
+            }
+            let ls = line_style(style, dark, label, selected, dim, alpha_scale);
+            for l in lines {
+                plotter.draw_line_with(l, ls.clone());
+            }
+        }
+        GeoObject::Qdot(q) => {
+            let ds = dot_style(
+                style,
+                dark,
+                label.clone(),
+                selected,
+                dim,
+                alpha_scale,
+            );
+            let d1 = q.ddot_1();
+            let d2 = q.ddot_2();
+            for p in [d1.p(), d1.q(), d2.p(), d2.q()] {
+                plotter.draw_dot_with(p, ds.clone());
+            }
+            if selected {
+                let wave = ddot_style(style, dark, label, selected, dim, alpha_scale);
+                plotter.draw_d_dot_wave_with(d1, wave.clone());
+                plotter.draw_d_dot_wave_with(d2, wave);
+            }
+        }
+        GeoObject::Tdot(t) => {
+            let ds = dot_style(
+                style,
+                dark,
+                label.clone(),
+                selected,
+                dim,
+                alpha_scale,
+            );
+            let [p, q, r] = t.dots();
+            for dot in [p, q, r] {
+                plotter.draw_dot_with(dot, ds.clone());
+            }
+            if selected {
+                let wave = ddot_style(style, dark, label, selected, dim, alpha_scale);
+                for (a, b) in [(p, q), (q, r), (r, p)] {
+                    plotter.draw_d_dot_wave_with(Ddot::new(a, b), wave.clone());
+                }
+            }
+        }
+        GeoObject::TLine(tl) => {
+            let lines = tl.lines();
+            if selected {
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                );
+                halo.color = style.color.halo(dark);
+                halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                for l in lines {
+                    plotter.draw_line_with(l, halo.clone());
+                }
+            }
+            let ls = line_style(style, dark, label, selected, dim, alpha_scale);
+            for l in lines {
+                plotter.draw_line_with(l, ls.clone());
+            }
+        }
+        GeoObject::Tcir(tc) => {
+            let circles = tc.circles();
+            if selected {
+                let mut halo = conic_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                );
+                halo.color = style.color.halo(dark);
+                halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                for c in circles {
+                    plotter.draw_conic_with(c, halo.clone());
+                }
+            }
+            let cs = conic_style(style, dark, label, selected, dim, alpha_scale);
+            for c in circles {
+                plotter.draw_conic_with(c, cs.clone());
+            }
+        }
+        // 布尔是谓词结果，不是画布几何对象。
+        GeoObject::Bool(_) => {}
     }
 }
 
@@ -747,6 +881,7 @@ mod tests {
         crate::monkey::view::ViewState {
             selected,
             highlighted: &[],
+            hovered: None,
             focus: None,
         }
     }
