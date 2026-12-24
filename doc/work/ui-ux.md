@@ -57,7 +57,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 ┌ top_bar: 文件 编辑 设置 帮助 ─────────────────────────────┐
 ├ act_bar: 关联/属性/谓词 │ ribbon（当前分类分组 / 大按钮 / Stack2）┤
 │ object list │              canvas                 │ props │ docs │
-│  (440)      │                                     │ (可调) │(120) │
+│  (352)      │                                     │ (可调) │(120) │
 └─────────────┴─────────────────────────────────────┴───────┴──────┘
 ```
 
@@ -71,7 +71,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
   桌面视图标签上下留白一致；选中标签用半透明主题主色底 + 主题主色文字，
   未选中文字更淡；新建视图 `+` 为无边框按钮。
 - 操作栏：顶部 `Panel::top("act_bar")`，左侧固定分类列 + 竖分割线 + 横向可滚动 ribbon；滚轮在 ribbon 内横向滚动。
-- 左侧对象列表：`default_size(440)`，telescope 名牌流式布局；
+- 左侧对象列表：`default_size(352)`（原 440 缩小 1/5），telescope 名牌流式布局；
   构造行上方/行末可显示注释块（`comments.md`）。
 - 右侧属性栏：可自由调节宽度（不设基于内容的最窄宽度），内容纵向滚动（英文/解释较长）。
 - 画布：`CentralPanel`，四周 16px 留白；边框细灰线。

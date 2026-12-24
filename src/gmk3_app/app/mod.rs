@@ -417,7 +417,7 @@ impl eframe::App for Gmk3App {
                         .show(ui, |ui| self.draw_properties_panel(ui));
 
                     egui::Panel::left("object_list")
-                        .default_size(440.0)
+                        .default_size(352.0)
                         .show(ui, |ui| self.draw_object_list(ui));
                 }
 
