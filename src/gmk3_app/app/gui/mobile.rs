@@ -437,11 +437,11 @@ impl Gmk3App {
         // 左上：上下文标题（如「构造」或「对「直线 l1」」）。
         let title_rect = egui::Rect::from_min_max(
             rect.min,
-            pos2(rect.right().max(rect.left() + 2.0), rect.top() + 24.0),
+            pos2(rect.right().max(rect.left() + 2.0), rect.bottom() - 2.0),
         );
         let painter = ui.painter().with_clip_rect(title_rect);
         painter.text(
-            pos2(rect.left() + 2.0, rect.top() + 5.0),
+            pos2(rect.left() + 2.0, rect.top() + 3.0),
             egui::Align2::LEFT_TOP,
             title,
             egui::FontId::proportional(16.0),
@@ -449,9 +449,10 @@ impl Gmk3App {
         );
 
         // 右下：水平铺开紧凑 M3 filter chips（选中项 secondary-container 底、无对勾）。
+        // 外边距收紧到 2，允许与左上标题在竖直方向重叠（水平错开）。
         let chips_rect = egui::Rect::from_min_max(
-            pos2(rect.left() + 2.0, rect.bottom() - 26.0 - 5.0),
-            pos2(rect.right() - 2.0, rect.bottom() - 5.0),
+            pos2(rect.left() + 2.0, rect.bottom() - 30.0 - 2.0),
+            pos2(rect.right() - 2.0, rect.bottom() - 2.0),
         );
         let mut chips = ui.new_child(
             egui::UiBuilder::new()

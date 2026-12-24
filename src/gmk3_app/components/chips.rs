@@ -30,10 +30,10 @@ const RADIUS: u8 = 8;
 /// 字号（pt）。
 const FONT_SIZE: f32 = 14.0;
 /// 紧凑尺寸（竖屏分类按钮等空间受限处）。
-const COMPACT_HEIGHT: f32 = 26.0;
-const COMPACT_PAD_X: f32 = 10.0;
-const COMPACT_RADIUS: u8 = 7;
-const COMPACT_FONT_SIZE: f32 = 12.0;
+const COMPACT_HEIGHT: f32 = 30.0;
+const COMPACT_PAD_X: f32 = 12.0;
+const COMPACT_RADIUS: u8 = 8;
+const COMPACT_FONT_SIZE: f32 = 13.0;
 
 /// Chip 视觉样式。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -96,7 +96,7 @@ impl<'a> Chip<'a> {
         self
     }
 
-    /// 紧凑尺寸：高 26、左右内边距 10、圆角 7、字号 12。
+    /// 紧凑尺寸：高 30、左右内边距 12、圆角 8、字号 13。
     pub fn compact(mut self) -> Self {
         self.compact = true;
         self

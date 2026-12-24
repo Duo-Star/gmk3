@@ -299,9 +299,11 @@ pub fn mobile_actions(
         if actions.is_empty() {
             continue;
         }
+        // 组与组之间留出明显上下空隙。
+        ui.add_space(if any { 14.0 } else { 4.0 });
         any = true;
-        ui.add_space(2.0);
         ui.label(RichText::new(group.title.text(lang)).strong().size(13.0));
+        ui.add_space(2.0);
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(GAP, GAP);
             for action in actions {
@@ -312,7 +314,9 @@ pub fn mobile_actions(
                 }
             }
         });
-        ui.add_space(2.0);
+    }
+    if any {
+        ui.add_space(4.0);
     }
     if !any {
         ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
