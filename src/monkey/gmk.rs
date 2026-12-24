@@ -1745,6 +1745,37 @@ a: d_xy_f_f 1 1
     }
 
     #[test]
+    fn float_methods_and_variables_parse_solve_and_round_trip() {
+        let src = "// gmk3 0.0.5\n[geometry]\na: f_sin_f T!\nb: f_add_f_f a 1\nP: d_xy_f_f b 0\n";
+        let mut program = Monkey::from_dsl(src).expect("浮点方法链应解析成功");
+        assert_eq!(program.kind_of(ObjectId(5)), Some(GeoKind::Float));
+        assert_eq!(program.kind_of(ObjectId(6)), Some(GeoKind::Float));
+        assert_eq!(program.kind_of(ObjectId(7)), Some(GeoKind::Dot));
+        assert_eq!(
+            program.stmts()[1].args,
+            vec![Arg::Id(ObjectId(5)), Arg::Lit(1.0)]
+        );
+        let dsl = program.export_dsl();
+        assert!(dsl.contains("a : f_sin_f T!"), "{dsl}");
+        assert!(dsl.contains("b : f_add_f_f a 1"), "{dsl}");
+        assert!(dsl.contains("P : d_xy_f_f b 0"), "{dsl}");
+        program.solve_at(0.5);
+        let Some(crate::monkey::GeoObject::Float(a)) = program.value_of(ObjectId(5)).copied() else {
+            panic!("a 应为 Float");
+        };
+        let Some(crate::monkey::GeoObject::Dot(p)) = program.value_of(ObjectId(7)).copied() else {
+            panic!("P 应为点");
+        };
+        assert!((a - 0.5_f64.sin()).abs() < 1e-12);
+        let (x, y) = p.to_affine_f64().expect("有限点");
+        assert!((x - (0.5_f64.sin() + 1.0)).abs() < 1e-12);
+        assert_eq!(y, 0.0);
+        // 重新解析导出文本保持一致
+        let reparsed = Monkey::from_dsl(&dsl).expect("往返解析成功");
+        assert_eq!(reparsed.stmts(), program.stmts());
+    }
+
+    #[test]
     fn bang_builtin_constants_parse_and_export() {
         let src = "a: d_xy_f_f 1 1\nb: d_meet_l_l XA! YA!\n";
         let program = parse(src).expect("带叹号常量可解析");

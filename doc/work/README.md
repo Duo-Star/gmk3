@@ -62,7 +62,7 @@
 
 - 射影画布：平移/缩放/倾斜、前视/俯视/侧视/镜像侧视、绕鼠标旋转、主网格吸附；
 - DSL ⇄ 图形双向：解析、诊断、序列化、导入/导出、语法高亮编辑器；
-- 219 个注册方法（205 个独立语义：131 构造 + 74 谓词/布尔运算；另有 14 组同义/参数顺序变体）；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线 + 布尔值；
+- 243 个注册方法（229 个独立语义：131 构造 + 24 浮点 + 74 谓词/布尔运算；另有 14 组同义/参数顺序变体）；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线 + 布尔值 + 浮点标量；
 - 谓词与布尔运算 `b_*`：Bool 输出、谓词固定容差 `1e-9`，8 个布尔运算（非/与/或/异或/与非/或非/同或/蕴含），telescope 图标显示 T/F，属性栏仅保留信息/颜色/注释；
 - 操作栏：按选中类型手排布局，支持多步构造、自动建点、取消回滚；
 - 构造待定条：输出命名、参数槽 telescope、点击退回、数值拖动；
@@ -111,7 +111,7 @@ python3 tools/gen_method_catalog.py --check # CI 漂移检查
 
 # 官网 / 维基（在 site/ 目录下；或 VS Code "Site: npx serve ." / winc "site"）
 cd site
-python3 scripts/gen_method_wiki.py   # 从共享 catalog 生成 205 个方法条目
+python3 scripts/gen_method_wiki.py   # 从共享 catalog 生成 229 个方法条目
 python3 scripts/validate_wiki_dsl.py # 校验所有嵌入 DSL
 python3 scripts/build_wiki.py        # 生成 wiki/ 静态页面与搜索索引
 python3 scripts/gen_sitemap.py       # 生成 sitemap.xml 并同步 llms.txt 维基索引

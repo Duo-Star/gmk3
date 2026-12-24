@@ -1292,6 +1292,7 @@ pub fn tabs_for(ctx: Option<GeoKind>) -> &'static [ActionTab] {
     match ctx {
         None => TABS_CANVAS,
         Some(GeoKind::Bool) => TABS_BOOL,
+        Some(GeoKind::Float) => &[],
         Some(GeoKind::TLine) | Some(GeoKind::Tdot) | Some(GeoKind::Tcir) => TABS_OBJECT_SELF,
         Some(_) => TABS_OBJECT_FULL,
     }
@@ -1366,6 +1367,9 @@ pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
     }
 }
 
+/// 浮点对象暂无操作栏按钮（方法可通过 DSL / 后续数值面板调用）。
+static FLOAT_EMPTY: Layout = Layout { groups: &[] };
+
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (None, &CANVAS),
@@ -1380,6 +1384,7 @@ pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (Some(GeoKind::TLine), &TLINE),
     (Some(GeoKind::Tcir), &TCIR),
     (Some(GeoKind::Bool), &BOOL),
+    (Some(GeoKind::Float), &FLOAT_EMPTY),
 ];
 
 /// 由选中对象类型取布局。
@@ -1502,6 +1507,7 @@ mod tests {
             // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
             //   参数顺序变体，操作栏只显示 canonical 版本。
             if m.name == "d_xy_f_f"
+                || m.name.starts_with("f_")
                 || m.name == "c_parab_tangents_d_d_d_d"
                 || m.name == "c_ellip_fp_d_dd"
                 || m.name == "c_hyper_fp_d_dd"
@@ -1715,6 +1721,7 @@ mod tests {
             GeoKind::TLine,
             GeoKind::Tcir,
             GeoKind::Bool,
+            GeoKind::Float,
         ] {
             let _ = for_selected(Some(kind));
         }

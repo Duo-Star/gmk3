@@ -10864,6 +10864,975 @@ pub static CATALOG: &[CatalogMethod] = &[
             },
         ],
     },
+    CatalogMethod {
+        name: "f_abs_f",
+        title: "浮点绝对值",
+        category: "浮点方法",
+        summary: "浮点绝对值，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_abs_f 0",
+        aliases_zh: "绝对值",
+        aliases_en: "Abs",
+        explain_zh: "[out 0] 是 [in 0] 的绝对值",
+        explain_en: "[out 0] is the absolute value of [in 0]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "绝对值",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>绝对值 \\(|a|\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_abs_f -1.2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_abs_f 浮点绝对值 绝对值 Abs 浮点绝对值，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_abs_f -1.2 P : d_xy_f_f v 0 # sun 绝对值 |a| 。 [out 0] 是 [in 0] 的绝对值 [out 0] is the absolute value of [in 0] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_abs_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2923,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).abs()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_acos_f",
+        title: "浮点反余弦",
+        category: "浮点方法",
+        summary: "浮点反余弦，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_acos_f 0",
+        aliases_zh: "反余弦",
+        aliases_en: "Acos",
+        explain_zh: "[out 0] 是 [in 0] 的反余弦（弧度）",
+        explain_en: "[out 0] is the arccosine of [in 0] (radians)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "反余弦",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>反余弦 \\(\\arccos a\\)，值域 \\([0,\\pi]\\)；\\(|a|&gt;1\\) 时为 NaN。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_acos_f 0.5\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_acos_f 浮点反余弦 反余弦 Acos 浮点反余弦，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_acos_f 0.5 P : d_xy_f_f v 0 # sun 反余弦 a ，值域 [0, ] ； |a|>1 时为 NaN。 [out 0] 是 [in 0] 的反余弦（弧度） [out 0] is the arccosine of [in 0] (radians) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_acos_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 3013,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).acos()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_add_f_f",
+        title: "浮点加法",
+        category: "浮点方法",
+        summary: "浮点加法，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_add_f_f 0 0",
+        aliases_zh: "加",
+        aliases_en: "Add",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的和",
+        explain_en: "[out 0] is the sum of [in 0] and [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "加",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>浮点加法 \\(a+b\\)，按 IEEE-754 f64 计算。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_add_f_f 1.2 0.5\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_add_f_f 浮点加法 加 Add 浮点加法，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_add_f_f 1.2 0.5 P : d_xy_f_f v 0 # sun 浮点加法 a+b ，按 IEEE-754 f64 计算。 [out 0] 是 [in 0] 与 [in 1] 的和 [out 0] is the sum of [in 0] and [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_add_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2823,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0) + lit(args, 1)))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_asin_f",
+        title: "浮点反正弦",
+        category: "浮点方法",
+        summary: "浮点反正弦，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_asin_f 0",
+        aliases_zh: "反正弦",
+        aliases_en: "Asin",
+        explain_zh: "[out 0] 是 [in 0] 的反正弦（弧度）",
+        explain_en: "[out 0] is the arcsine of [in 0] (radians)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "反正弦",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>反正弦 \\(\\arcsin a\\)，值域 \\([-\\pi/2,\\pi/2]\\)；\\(|a|&gt;1\\) 时为 NaN。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_asin_f 0.5\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_asin_f 浮点反正弦 反正弦 Asin 浮点反正弦，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_asin_f 0.5 P : d_xy_f_f v 0 # sun 反正弦 a ，值域 [- /2, /2] ； |a|>1 时为 NaN。 [out 0] 是 [in 0] 的反正弦（弧度） [out 0] is the arcsine of [in 0] (radians) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_asin_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 3003,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).asin()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_atan2_f_f",
+        title: "浮点两参数反正切",
+        category: "浮点方法",
+        summary: "浮点两参数反正切，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_atan2_f_f 0 0",
+        aliases_zh: "反正切2",
+        aliases_en: "Atan2",
+        explain_zh: "[out 0] 是 [in 0] / [in 1] 的反正切（弧度）",
+        explain_en: "[out 0] is atan2([in 0], [in 1]) in radians",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "反正切2",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>按 <code>atan2(y, x)</code> 计算方位角，单位弧度，值域 \\((-\\pi,\\pi]\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_atan2_f_f 1 1\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_atan2_f_f 浮点两参数反正切 反正切2 Atan2 浮点两参数反正切，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_atan2_f_f 1 1 P : d_xy_f_f v 0 # sun 按 atan2(y, x) 计算方位角，单位弧度，值域 (- , ] 。 [out 0] 是 [in 0] / [in 1] 的反正切（弧度） [out 0] is atan2([in 0], [in 1]) in radians d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_atan2_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2903,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).atan2(lit(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_atan_f",
+        title: "浮点反正切",
+        category: "浮点方法",
+        summary: "浮点反正切，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_atan_f 0",
+        aliases_zh: "反正切",
+        aliases_en: "Atan",
+        explain_zh: "[out 0] 是 [in 0] 的反正切（弧度）",
+        explain_en: "[out 0] is the arctangent of [in 0] (radians)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "反正切",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>反正切 \\(\\arctan a\\)，值域 \\((-\\pi/2,\\pi/2)\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_atan_f 1\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_atan_f 浮点反正切 反正切 Atan 浮点反正切，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_atan_f 1 P : d_xy_f_f v 0 # sun 反正切 a ，值域 (- /2, /2) 。 [out 0] 是 [in 0] 的反正切（弧度） [out 0] is the arctangent of [in 0] (radians) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_atan_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 3023,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).atan()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_ceil_f",
+        title: "浮点向上取整",
+        category: "浮点方法",
+        summary: "浮点向上取整，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_ceil_f 0",
+        aliases_zh: "向上取整",
+        aliases_en: "Ceil",
+        explain_zh: "[out 0] 是 [in 0] 向上取整的值",
+        explain_en: "[out 0] is [in 0] rounded up",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "向上取整",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>向上取整 \\(\\lceil a\\rceil\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_ceil_f 1.2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_ceil_f 浮点向上取整 向上取整 Ceil 浮点向上取整，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_ceil_f 1.2 P : d_xy_f_f v 0 # sun 向上取整 a 。 [out 0] 是 [in 0] 向上取整的值 [out 0] is [in 0] rounded up d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_ceil_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 3043,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).ceil()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_cos_f",
+        title: "浮点余弦",
+        category: "浮点方法",
+        summary: "浮点余弦，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_cos_f 0",
+        aliases_zh: "余弦",
+        aliases_en: "Cos",
+        explain_zh: "[out 0] 是 [in 0] 的余弦（弧度）",
+        explain_en: "[out 0] is the cosine of [in 0] (radians)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "余弦",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>余弦 \\(\\cos a\\)，参数为弧度。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_cos_f 0.7\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_cos_f 浮点余弦 余弦 Cos 浮点余弦，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_cos_f 0.7 P : d_xy_f_f v 0 # sun 余弦 a ，参数为弧度。 [out 0] 是 [in 0] 的余弦（弧度） [out 0] is the cosine of [in 0] (radians) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_cos_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2983,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).cos()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_div_f_f",
+        title: "浮点除法",
+        category: "浮点方法",
+        summary: "浮点除法，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_div_f_f 0 0",
+        aliases_zh: "除",
+        aliases_en: "Divide",
+        explain_zh: "[out 0] 是 [in 0] 除以 [in 1] 的商",
+        explain_en: "[out 0] is [in 0] divided by [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "除",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>浮点除法 \\(a/b\\)。除数为 0 时保留 IEEE-754 结果（\\(\\pm\\infty\\) 或 NaN）。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_div_f_f 1.2 0.8\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_div_f_f 浮点除法 除 Divide 浮点除法，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_div_f_f 1.2 0.8 P : d_xy_f_f v 0 # sun 浮点除法 a/b 。除数为 0 时保留 IEEE-754 结果（ ∈fty 或 NaN）。 [out 0] 是 [in 0] 除以 [in 1] 的商 [out 0] is [in 0] divided by [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_div_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2853,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0) / lit(args, 1)))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_exp_f",
+        title: "浮点指数函数",
+        category: "浮点方法",
+        summary: "浮点指数函数，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_exp_f 0",
+        aliases_zh: "指数",
+        aliases_en: "Exp",
+        explain_zh: "[out 0] 是 e 的 [in 0] 次幂",
+        explain_en: "[out 0] is e raised to [in 0]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "指数",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>自然指数 \\(e^a\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_exp_f 0.4\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_exp_f 浮点指数函数 指数 Exp 浮点指数函数，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_exp_f 0.4 P : d_xy_f_f v 0 # sun 自然指数 e^a 。 [out 0] 是 e 的 [in 0] 次幂 [out 0] is e raised to [in 0] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_exp_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2953,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).exp()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_floor_f",
+        title: "浮点向下取整",
+        category: "浮点方法",
+        summary: "浮点向下取整，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_floor_f 0",
+        aliases_zh: "向下取整",
+        aliases_en: "Floor",
+        explain_zh: "[out 0] 是 [in 0] 向下取整的值",
+        explain_en: "[out 0] is [in 0] rounded down",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "向下取整",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>向下取整 \\(\\lfloor a\\rfloor\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_floor_f 1.7\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_floor_f 浮点向下取整 向下取整 Floor 浮点向下取整，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_floor_f 1.7 P : d_xy_f_f v 0 # sun 向下取整 a 。 [out 0] 是 [in 0] 向下取整的值 [out 0] is [in 0] rounded down d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_floor_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 3033,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).floor()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_hypot_f_f",
+        title: "浮点斜边",
+        category: "浮点方法",
+        summary: "浮点斜边，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_hypot_f_f 0 0",
+        aliases_zh: "斜边",
+        aliases_en: "Hypot",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的斜边长度",
+        explain_en: "[out 0] is the hypotenuse of [in 0] and [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "斜边",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>欧氏长度 \\(\\sqrt{a^2+b^2}\\)，由 <code>f64::hypot</code> 避免中间溢出。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_hypot_f_f 0.8 0.6\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_hypot_f_f 浮点斜边 斜边 Hypot 浮点斜边，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_hypot_f_f 0.8 0.6 P : d_xy_f_f v 0 # sun 欧氏长度 a^2+b^2 ，由 f64::hypot 避免中间溢出。 [out 0] 是 [in 0] 与 [in 1] 的斜边长度 [out 0] is the hypotenuse of [in 0] and [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_hypot_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2893,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).hypot(lit(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_ln_f",
+        title: "浮点自然对数",
+        category: "浮点方法",
+        summary: "浮点自然对数，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_ln_f 0",
+        aliases_zh: "自然对数",
+        aliases_en: "Ln",
+        explain_zh: "[out 0] 是 [in 0] 的自然对数",
+        explain_en: "[out 0] is the natural logarithm of [in 0]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "自然对数",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>自然对数 \\(\\ln a\\)；\\(a\\le 0\\) 时按 f64 产生 NaN 或 \\(-\\infty\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_ln_f 2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_ln_f 浮点自然对数 自然对数 Ln 浮点自然对数，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_ln_f 2 P : d_xy_f_f v 0 # sun 自然对数 a ； a≤ 0 时按 f64 产生 NaN 或 -∈fty 。 [out 0] 是 [in 0] 的自然对数 [out 0] is the natural logarithm of [in 0] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_ln_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2963,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).ln()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_max_f_f",
+        title: "浮点最大值",
+        category: "浮点方法",
+        summary: "浮点最大值，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_max_f_f 0 0",
+        aliases_zh: "最大值",
+        aliases_en: "Max",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 中较大的值",
+        explain_en: "[out 0] is the larger of [in 0] and [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "最大值",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>取较大值，语义同 Rust <code>f64::max</code>。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_max_f_f 0.8 1.2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_max_f_f 浮点最大值 最大值 Max 浮点最大值，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_max_f_f 0.8 1.2 P : d_xy_f_f v 0 # sun 取较大值，语义同 Rust f64::max 。 [out 0] 是 [in 0] 与 [in 1] 中较大的值 [out 0] is the larger of [in 0] and [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_max_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2883,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).max(lit(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_min_f_f",
+        title: "浮点最小值",
+        category: "浮点方法",
+        summary: "浮点最小值，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_min_f_f 0 0",
+        aliases_zh: "最小值",
+        aliases_en: "Min",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 中较小的值",
+        explain_en: "[out 0] is the smaller of [in 0] and [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "最小值",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>取较小值，语义同 Rust <code>f64::min</code>：只有一个 NaN 时返回另一个数。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_min_f_f 1.2 0.8\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_min_f_f 浮点最小值 最小值 Min 浮点最小值，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_min_f_f 1.2 0.8 P : d_xy_f_f v 0 # sun 取较小值，语义同 Rust f64::min ：只有一个 NaN 时返回另一个数。 [out 0] 是 [in 0] 与 [in 1] 中较小的值 [out 0] is the smaller of [in 0] and [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_min_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2873,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).min(lit(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_mul_f_f",
+        title: "浮点乘法",
+        category: "浮点方法",
+        summary: "浮点乘法，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_mul_f_f 0 0",
+        aliases_zh: "乘",
+        aliases_en: "Multiply",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的积",
+        explain_en: "[out 0] is the product of [in 0] and [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "乘",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>浮点乘法 \\(a\\cdot b\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_mul_f_f 1.5 0.8\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_mul_f_f 浮点乘法 乘 Multiply 浮点乘法，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_mul_f_f 1.5 0.8 P : d_xy_f_f v 0 # sun 浮点乘法 a· b 。 [out 0] 是 [in 0] 与 [in 1] 的积 [out 0] is the product of [in 0] and [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_mul_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2843,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0) * lit(args, 1)))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_neg_f",
+        title: "浮点取负",
+        category: "浮点方法",
+        summary: "浮点取负，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_neg_f 0",
+        aliases_zh: "取负",
+        aliases_en: "Negate",
+        explain_zh: "[out 0] 是 [in 0] 的相反数",
+        explain_en: "[out 0] is the negation of [in 0]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "取负",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>一元取负 \\(-a\\)。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_neg_f -1.2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_neg_f 浮点取负 取负 Negate 浮点取负，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_neg_f -1.2 P : d_xy_f_f v 0 # sun 一元取负 -a 。 [out 0] 是 [in 0] 的相反数 [out 0] is the negation of [in 0] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_neg_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2913,
+        rust_eval_source: "|args| one(GeoObject::Float(-lit(args, 0)))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_pow_f_f",
+        title: "浮点幂",
+        category: "浮点方法",
+        summary: "浮点幂，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_pow_f_f 0 0",
+        aliases_zh: "幂",
+        aliases_en: "Power",
+        explain_zh: "[out 0] 是 [in 0] 的 [in 1] 次幂",
+        explain_en: "[out 0] is [in 0] raised to [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "幂",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>幂运算 \\(a^b = a.\\mathrm{powf}(b)\\)，负底数与非整数指数时按 f64 产生 NaN。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_pow_f_f 1.2 2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_pow_f_f 浮点幂 幂 Power 浮点幂，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_pow_f_f 1.2 2 P : d_xy_f_f v 0 # sun 幂运算 a^b = a.powf(b) ，负底数与非整数指数时按 f64 产生 NaN。 [out 0] 是 [in 0] 的 [in 1] 次幂 [out 0] is [in 0] raised to [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_pow_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2863,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).powf(lit(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_round_f",
+        title: "浮点四舍五入",
+        category: "浮点方法",
+        summary: "浮点四舍五入，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_round_f 0",
+        aliases_zh: "四舍五入",
+        aliases_en: "Round",
+        explain_zh: "[out 0] 是 [in 0] 四舍五入的值",
+        explain_en: "[out 0] is [in 0] rounded to nearest",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "四舍五入",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>四舍五入到最近整数（<code>f64::round</code>，半值远离 0）。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_round_f 1.6\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_round_f 浮点四舍五入 四舍五入 Round 浮点四舍五入，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_round_f 1.6 P : d_xy_f_f v 0 # sun 四舍五入到最近整数（ f64::round ，半值远离 0）。 [out 0] 是 [in 0] 四舍五入的值 [out 0] is [in 0] rounded to nearest d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_round_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 3053,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).round()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_sgn_f",
+        title: "浮点符号函数",
+        category: "浮点方法",
+        summary: "浮点符号函数，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_sgn_f 0",
+        aliases_zh: "符号",
+        aliases_en: "Sign",
+        explain_zh: "[out 0] 是 [in 0] 的符号（-1 / 0 / 1）",
+        explain_en: "[out 0] is the sign of [in 0] (-1 / 0 / 1)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "符号",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>符号函数：\\(x&gt;0\\) 返回 1，\\(x&lt;0\\) 返回 -1，\\(\\pm 0\\) 返回 0；NaN 返回 NaN。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_sgn_f -1.2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_sgn_f 浮点符号函数 符号 Sign 浮点符号函数，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_sgn_f -1.2 P : d_xy_f_f v 0 # sun 符号函数： x>0 返回 1， x<0 返回 -1， 0 返回 0；NaN 返回 NaN。 [out 0] 是 [in 0] 的符号（-1 / 0 / 1） [out 0] is the sign of [in 0] (-1 / 0 / 1) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_sgn_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2933,
+        rust_eval_source: "|args| one(GeoObject::Float({ let x = lit(args, 0); if x.is_nan() { f64::NAN } else if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 } }))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_sin_f",
+        title: "浮点正弦",
+        category: "浮点方法",
+        summary: "浮点正弦，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_sin_f 0",
+        aliases_zh: "正弦",
+        aliases_en: "Sin",
+        explain_zh: "[out 0] 是 [in 0] 的正弦（弧度）",
+        explain_en: "[out 0] is the sine of [in 0] (radians)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "正弦",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>正弦 \\(\\sin a\\)，参数为弧度。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_sin_f 0.7\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_sin_f 浮点正弦 正弦 Sin 浮点正弦，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_sin_f 0.7 P : d_xy_f_f v 0 # sun 正弦 a ，参数为弧度。 [out 0] 是 [in 0] 的正弦（弧度） [out 0] is the sine of [in 0] (radians) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_sin_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2973,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).sin()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_sqrt_f",
+        title: "浮点平方根",
+        category: "浮点方法",
+        summary: "浮点平方根，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_sqrt_f 0",
+        aliases_zh: "平方根",
+        aliases_en: "Sqrt",
+        explain_zh: "[out 0] 是 [in 0] 的平方根",
+        explain_en: "[out 0] is the square root of [in 0]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "平方根",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>平方根 \\(\\sqrt{a}\\)；负数按 f64 产生 NaN。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_sqrt_f 2\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_sqrt_f 浮点平方根 平方根 Sqrt 浮点平方根，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_sqrt_f 2 P : d_xy_f_f v 0 # sun 平方根 a ；负数按 f64 产生 NaN。 [out 0] 是 [in 0] 的平方根 [out 0] is the square root of [in 0] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_sqrt_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2943,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).sqrt()))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_sub_f_f",
+        title: "浮点减法",
+        category: "浮点方法",
+        summary: "浮点减法，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_sub_f_f 0 0",
+        aliases_zh: "减",
+        aliases_en: "Subtract",
+        explain_zh: "[out 0] 是 [in 0] 减 [in 1] 的差",
+        explain_en: "[out 0] is [in 0] minus [in 1]",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "减",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>浮点减法 \\(a-b\\)，按 IEEE-754 f64 计算。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_sub_f_f 1.5 0.4\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_sub_f_f 浮点减法 减 Subtract 浮点减法，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_sub_f_f 1.5 0.4 P : d_xy_f_f v 0 # sun 浮点减法 a-b ，按 IEEE-754 f64 计算。 [out 0] 是 [in 0] 减 [in 1] 的差 [out 0] is [in 0] minus [in 1] d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_sub_f_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2833,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0) - lit(args, 1)))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "f_tan_f",
+        title: "浮点正切",
+        category: "浮点方法",
+        summary: "浮点正切，输出 Float 标量，可作为任意 f 参数引用。",
+        signature: "out : f_tan_f 0",
+        aliases_zh: "正切",
+        aliases_en: "Tan",
+        explain_zh: "[out 0] 是 [in 0] 的正切（弧度）",
+        explain_en: "[out 0] is the tangent of [in 0] (radians)",
+        outputs: &[
+            ("f", "Float"),
+        ],
+        inputs: &[
+            CatalogInput::Lit,
+        ],
+        tags: &[
+            "浮点方法",
+            "浮点",
+            "正切",
+        ],
+        related: &[
+            "d_xy_f_f",
+        ],
+        variants: &[
+        ],
+        math: "<p>正切 \\(\\tan a\\)，参数为弧度。</p>",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nO : d_xy_f_f 0 0 # hidden\nv : f_tan_f 0.5\nP : d_xy_f_f v 0 # sun\n",
+        notes: &[
+            "浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。",
+            "运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。",
+        ],
+        search_text: "f_tan_f 浮点正切 正切 Tan 浮点正切，输出 Float 标量，可作为任意 f 参数引用。 浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。 运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。 O : d_xy_f_f 0 0 # hidden v : f_tan_f 0.5 P : d_xy_f_f v 0 # sun 正切 a ，参数为弧度。 [out 0] 是 [in 0] 的正切（弧度） [out 0] is the tangent of [in 0] (radians) d_xy_f_f",
+        wiki_url: "https://geomky.cloud/wiki/f_tan_f/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2993,
+        rust_eval_source: "|args| one(GeoObject::Float(lit(args, 0).tan()))",
+        rust_cores: &[
+        ],
+    },
 ];
 
 #[rustfmt::skip]

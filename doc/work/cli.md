@@ -192,7 +192,7 @@ B. 编辑内容事实源：data/methods/<canonical>.json
                  └─ 编译进 gmk3-cli CLI：离线搜索，零运行时文件依赖
 ```
 
-- 当前 205 个规范方法文件（131 构造 + 74 谓词/布尔运算）、14 个变体（共 219 个注册名）；
+- 当前 229 个规范方法文件（131 构造 + 24 浮点 + 74 谓词/布尔运算）、14 个变体（共 243 个注册名）；
 - 中立文件不写签名/路径/行号/源码；变体关系写在规范文件的 `variants`；
 - `site/scripts/wiki_methods/`（旧 Python 数据）与 `meta.json` 快照已删除，不再维护第二份；
 - `tools/gen_method_catalog.py --check` 在 CI 中校验生成产物是否过期。
@@ -230,7 +230,7 @@ B. 编辑内容事实源：data/methods/<canonical>.json
 
 - 调用 `cargo run --quiet --features dev-tools --bin gmk3-method-export` 获取注册表和源码片段；
 - 校验：文件名 == `name`、必填字段非空、每规范方法有文档、每变体存在且唯一、覆盖集合等于
-  Rust 注册表（205 canonical + 14 variants）、`related` 存在（方法或 wiki 概念 slug）、
+  Rust 注册表（229 canonical + 14 variants）、`related` 存在（方法或 wiki 概念 slug）、
   `demo` 至少一行调用自身方法；
 - 生成派生字段：`category/order/tags/signature/example_dsl/page_aliases/search_text/wiki_url`；
 - 输出：
@@ -294,11 +294,11 @@ gmk3-cli search                        # 列出全部规范方法
 | `src/bin/gmk3-cli/generated_method_catalog.rs` | 生成的编译期方法目录（勿手改） |
 | `src/export/png.rs` / `labels.rs` | 共享无头 PNG 后端 / 画布标签绘制 |
 | `src/export/mod.rs` | `ExportFrame` / 导出 API / PNG 编码 |
-| `data/methods/*.json` | 205 个方法编辑内容源（131 构造 + 74 谓词/布尔运算） |
+| `data/methods/*.json` | 229 个方法编辑内容源（131 构造 + 24 浮点 + 74 谓词/布尔运算） |
 | `data/methods.catalog.json` | 统一方法目录（生成产物） |
 | `tools/method_export.rs` | Rust 注册表 + AST 源码片段导出工具（`dev-tools`） |
 | `tools/gen_method_catalog.py` | 合并/校验/生成器（支持 `--check`） |
-| `site/scripts/gen_method_wiki.py` | 从 catalog 渲染 205 个方法条目 + 总览 |
+| `site/scripts/gen_method_wiki.py` | 从 catalog 渲染 229 个方法条目 + 总览 |
 | `site/scripts/validate_wiki_dsl.py` | 用 catalog 元数据静态校验嵌入 DSL |
 | `site/scripts/build_wiki.py` | 生成官网 wiki 页面、搜索页与 `search-index.json` |
 | `tests/cli.rs` | CLI 端到端测试（check/solve/search/render） |

@@ -9,8 +9,8 @@ Canonical: https://geomky.cloud/
 
 - [首页](https://geomky.cloud/): GeoMKY 3 定位、示例图书馆显著入口与截图流水线橱窗、核心能力、当前边界、分发入口、常见问题与 English Quick Facts。
 - [Home (English)](https://geomky.cloud/en/): English homepage with GeoMKY 3 overview, example showcase, capabilities, boundaries, FAQ and author links.
-- [GMK3 文档](https://geomky.cloud/gmk3_doc/): 复射影几何模型、219 个注册方法、对偶对象、.gmk3 文档、架构与工程、教育 / 科普 / AI 协作意义、竞品对比与路线图。
-- [GMK3 Docs (English)](https://geomky.cloud/en/gmk3_doc/): English docs covering the complex projective model, 219 methods, dual objects, .gmk3 DSL, architecture, comparison and roadmap.
+- [GMK3 文档](https://geomky.cloud/gmk3_doc/): 复射影几何模型、243 个注册方法、对偶对象、.gmk3 文档、架构与工程、教育 / 科普 / AI 协作意义、竞品对比与路线图。
+- [GMK3 Docs (English)](https://geomky.cloud/en/gmk3_doc/): English docs covering the complex projective model, 243 methods, dual objects, .gmk3 DSL, architecture, comparison and roadmap.
 - [示例库](https://geomky.cloud/examples/): GMK3 仓库 `examples/` 中现有全部 18 个 `.gmk3` 示例的总览；每个示例有独立页面、完整源码、静态语法高亮、在线预览与结构统计。
 - [Examples (English)](https://geomky.cloud/en/examples/): English overview of all 18 `.gmk3` examples, each with its own page, live preview, complete source and static syntax highlighting.
 - [历史画廊](https://geomky.cloud/gallery/): GMK1 → GMK2 → GMK3 演进、三代对照、归档入口与历史 FAQ，并整合三代展品画廊（GMK1 界面/手稿、GMK2 海报/演示、GMK3 主题/配色/DSL/几何定理）。
@@ -40,7 +40,7 @@ Canonical: https://geomky.cloud/
 - [无聊：大规模构图压力示例](https://geomky.cloud/examples/boring/): 压力与图案测试示例：包含“线线”“星星”“坏苹果”三个几何图表与七千余条构造语句，用来展示大规模圆锥曲线与点线场景的加载和绘制。（3 个图表、7434 条构造语句） · [English](https://geomky.cloud/en/examples/boring/)
 ## GeoMKY Wiki (Chinese)
 
-- [维基首页](https://geomky.cloud/wiki/): 可搜索资料库，当前收录 218 个中文条目（4 个基础概念、复生量概念、总览与 131 个构造方法及 74 个谓词与布尔运算方法条目）。
+- [维基首页](https://geomky.cloud/wiki/): 可搜索资料库，当前收录 242 个中文条目（4 个基础概念、复生量概念、总览与 131 个构造方法、24 个浮点方法及 74 个谓词与布尔运算方法条目）。
 - [搜索](https://geomky.cloud/wiki/search/): 客户端全文搜索入口（标题、摘要、标签、小标题与正文）。
 - [射影几何](https://geomky.cloud/wiki/projective-geometry/): 射影几何研究在射影变换下保持不变的关联关系，用齐次坐标把无穷远点、平行、相切与复交点统一到同一个平面模型中。
 - [扩展欧几里得平面](https://geomky.cloud/wiki/extended-euclidean-plane/): 扩展欧几里得平面在普通欧氏平面的基础上加入无穷远点与无穷远直线，使平行线相交、直线的方向成为可操作的对象。
@@ -260,18 +260,42 @@ Canonical: https://geomky.cloud/
 - [零对象判定 · b_zero_td](https://geomky.cloud/wiki/b_zero_td/): 判定对象是否为零对象（全部分量消失）。
 - [零对象判定 · b_zero_tl](https://geomky.cloud/wiki/b_zero_tl/): 判定对象是否为零对象（全部分量消失）。
 - [零对象判定 · b_zero_x](https://geomky.cloud/wiki/b_zero_x/): 判定对象是否为零对象（全部分量消失）。
+- [浮点绝对值 · f_abs_f](https://geomky.cloud/wiki/f_abs_f/): 浮点绝对值，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点反余弦 · f_acos_f](https://geomky.cloud/wiki/f_acos_f/): 浮点反余弦，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点加法 · f_add_f_f](https://geomky.cloud/wiki/f_add_f_f/): 浮点加法，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点反正弦 · f_asin_f](https://geomky.cloud/wiki/f_asin_f/): 浮点反正弦，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点两参数反正切 · f_atan2_f_f](https://geomky.cloud/wiki/f_atan2_f_f/): 浮点两参数反正切，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点反正切 · f_atan_f](https://geomky.cloud/wiki/f_atan_f/): 浮点反正切，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点向上取整 · f_ceil_f](https://geomky.cloud/wiki/f_ceil_f/): 浮点向上取整，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点余弦 · f_cos_f](https://geomky.cloud/wiki/f_cos_f/): 浮点余弦，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点除法 · f_div_f_f](https://geomky.cloud/wiki/f_div_f_f/): 浮点除法，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点指数函数 · f_exp_f](https://geomky.cloud/wiki/f_exp_f/): 浮点指数函数，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点向下取整 · f_floor_f](https://geomky.cloud/wiki/f_floor_f/): 浮点向下取整，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点斜边 · f_hypot_f_f](https://geomky.cloud/wiki/f_hypot_f_f/): 浮点斜边，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点自然对数 · f_ln_f](https://geomky.cloud/wiki/f_ln_f/): 浮点自然对数，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点最大值 · f_max_f_f](https://geomky.cloud/wiki/f_max_f_f/): 浮点最大值，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点最小值 · f_min_f_f](https://geomky.cloud/wiki/f_min_f_f/): 浮点最小值，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点乘法 · f_mul_f_f](https://geomky.cloud/wiki/f_mul_f_f/): 浮点乘法，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点取负 · f_neg_f](https://geomky.cloud/wiki/f_neg_f/): 浮点取负，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点幂 · f_pow_f_f](https://geomky.cloud/wiki/f_pow_f_f/): 浮点幂，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点四舍五入 · f_round_f](https://geomky.cloud/wiki/f_round_f/): 浮点四舍五入，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点符号函数 · f_sgn_f](https://geomky.cloud/wiki/f_sgn_f/): 浮点符号函数，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点正弦 · f_sin_f](https://geomky.cloud/wiki/f_sin_f/): 浮点正弦，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点平方根 · f_sqrt_f](https://geomky.cloud/wiki/f_sqrt_f/): 浮点平方根，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点减法 · f_sub_f_f](https://geomky.cloud/wiki/f_sub_f_f/): 浮点减法，输出 Float 标量，可作为任意 f 参数引用。
+- [浮点正切 · f_tan_f](https://geomky.cloud/wiki/f_tan_f/): 浮点正切，输出 Float 标量，可作为任意 f 参数引用。
 
 ## Key facts — GeoMKY 3 (GMK3)
 
 - Definition: 基于复齐次坐标与射影视角的交互式几何构造与可视化软件，专为圆锥曲线、射影几何与经典几何设计。
 - Status: 当前主线，持续开发中；不是几何定理证明器，几何推理是后续 GMK4 方向。
-- Math model: 复射影平面 CP²、齐次坐标、无穷远直线、虚圆点 I/J、f64 复数；11 类对象：Dot、Line、Conic、Ddot、XLine、Tdot、TLine、Tcir、Qdot、DXLine、Bool。
-- Methods: 219 个注册方法（131 个构造方法 + 74 个谓词/布尔运算方法；含 14 组同义/参数顺序变体）。
+- Math model: 复射影平面 CP²、齐次坐标、无穷远直线、虚圆点 I/J、f64 复数；12 类对象：Dot、Line、Conic、Ddot、XLine、Tdot、TLine、Tcir、Qdot、DXLine、Bool、Float。
+- Methods: 243 个注册方法（131 个构造方法 + 24 个浮点方法 + 74 个谓词/布尔运算方法；含 14 组同义/参数顺序变体）。
 - Document format: `.gmk3` 文本 DSL，支持多几何图表、每图表多视图、标题/副标题/注解、注释（`//`、`/* */`、整行 `#`）、样式属性与可选导出预设；是画布、对象列表、操作栏与代码页的唯一事实源。
 - Examples: GMK3 仓库 `examples/` 中现有全部 18 个 `.gmk3` 示例已收录于 https://geomky.cloud/examples/ ，逐示例提供完整源码与静态语法高亮。
 - Implementation: Rust 2024、egui/eframe/egui-wgpu 0.38、wgpu 30；源码面向桌面（Linux / Windows / macOS）、Web（wasm / Trunk）与 Android。
 - UI: 中文 / 英文；四主题（Gruvbox / Atom × 亮暗）；单选；多几何与多视图；总览、代码、AI（占位）全局页。
-- Current limits: 无内置 AI 助手（AI 页为占位）；无自动定理证明；无用户级动画时间轴；直线/曲线标签未绘制；Markdown 文档面板未实现；PNG 离屏渲染已用于总览缩略图，但 PNG / SVG / PDF 文件导出与保存/下载入口尚未接入。
+- Current limits: 无内置 AI 助手（AI 页为占位）；无自动定理证明；全局时间 T! 可驱动参数动画（无时间轴 UI）；直线/曲线标签未绘制；Markdown 文档面板未实现；PNG 离屏渲染已用于总览缩略图，但 PNG / SVG / PDF 文件导出与保存/下载入口尚未接入。
 - License: MIT（以 https://github.com/Duo-Star/gmk3/blob/master/LICENSE 为准）。
 
 ## Series history

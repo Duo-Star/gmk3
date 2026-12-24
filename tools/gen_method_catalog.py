@@ -68,6 +68,7 @@ GROUP_ORDER = {
     "构造方法 · 合点与骈叉线": 2400,
     "构造方法 · 汆点、汆线与汆圆": 2500,
     "谓词方法": 2600,
+    "浮点方法": 2700,
 }
 
 CONCEPT_SLUGS = {
@@ -307,6 +308,8 @@ def build_catalog(export: dict) -> dict:
         variants = [v for v in variants if v]
         if out_code == "b":
             tags = ["谓词方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
+        elif out_code == "f":
+            tags = ["浮点方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
         else:
             tags = ["构造方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
             if out_code in COMPOSITE_CODES:

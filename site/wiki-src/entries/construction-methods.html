@@ -9,7 +9,7 @@ updated: 2026-12-19
 order: 10
 related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cross-line, du-cross-line, tri-dot, tri-line, tri-circle
 ---
-<p>本页按输出类型汇总 GMK3 的全部注册构造方法与谓词方法：每个独立语义对应一个条目，同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进代码页运行，并在条目内通过 iframe 实时显示。</p>
+<p>本页按输出类型汇总 GMK3 的全部注册方法（构造 / 谓词 / 浮点）：每个独立语义对应一个条目，同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进代码页运行，并在条目内通过 iframe 实时显示。</p>
 <h2 id="concepts">复生量与相关概念</h2>
 <ul>
 <li><a href="../composite-objects/"><strong>复生量总览</strong></a>：骈点、合点、叉线、骈叉线、汆点、汆线与汆圆的统一模型。</li>
@@ -266,5 +266,35 @@ related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cro
 <tr><td><a href="../b_zero_td/"><code>b_zero_td</code></a></td><td>零对象判定</td><td>零对象判定：汆点</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
 <tr><td><a href="../b_zero_tl/"><code>b_zero_tl</code></a></td><td>零对象判定</td><td>零对象判定：汆线</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
 <tr><td><a href="../b_zero_x/"><code>b_zero_x</code></a></td><td>零对象判定</td><td>零对象判定：叉线</td><td>判定对象是否为零对象（全部分量消失）。</td></tr>
+</tbody>
+</table></div>
+<h2 id="浮点方法">浮点方法 <span class="muted">（24 个）</span></h2>
+<div class="wiki-table-wrap"><table class="wiki-table">
+<thead><tr><th>方法</th><th>名称</th><th>界面别名</th><th>摘要</th></tr></thead>
+<tbody>
+<tr><td><a href="../f_abs_f/"><code>f_abs_f</code></a></td><td>浮点绝对值</td><td>绝对值</td><td>浮点绝对值，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_acos_f/"><code>f_acos_f</code></a></td><td>浮点反余弦</td><td>反余弦</td><td>浮点反余弦，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_add_f_f/"><code>f_add_f_f</code></a></td><td>浮点加法</td><td>加</td><td>浮点加法，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_asin_f/"><code>f_asin_f</code></a></td><td>浮点反正弦</td><td>反正弦</td><td>浮点反正弦，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_atan2_f_f/"><code>f_atan2_f_f</code></a></td><td>浮点两参数反正切</td><td>反正切2</td><td>浮点两参数反正切，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_atan_f/"><code>f_atan_f</code></a></td><td>浮点反正切</td><td>反正切</td><td>浮点反正切，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_ceil_f/"><code>f_ceil_f</code></a></td><td>浮点向上取整</td><td>向上取整</td><td>浮点向上取整，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_cos_f/"><code>f_cos_f</code></a></td><td>浮点余弦</td><td>余弦</td><td>浮点余弦，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_div_f_f/"><code>f_div_f_f</code></a></td><td>浮点除法</td><td>除</td><td>浮点除法，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_exp_f/"><code>f_exp_f</code></a></td><td>浮点指数函数</td><td>指数</td><td>浮点指数函数，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_floor_f/"><code>f_floor_f</code></a></td><td>浮点向下取整</td><td>向下取整</td><td>浮点向下取整，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_hypot_f_f/"><code>f_hypot_f_f</code></a></td><td>浮点斜边</td><td>斜边</td><td>浮点斜边，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_ln_f/"><code>f_ln_f</code></a></td><td>浮点自然对数</td><td>自然对数</td><td>浮点自然对数，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_max_f_f/"><code>f_max_f_f</code></a></td><td>浮点最大值</td><td>最大值</td><td>浮点最大值，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_min_f_f/"><code>f_min_f_f</code></a></td><td>浮点最小值</td><td>最小值</td><td>浮点最小值，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_mul_f_f/"><code>f_mul_f_f</code></a></td><td>浮点乘法</td><td>乘</td><td>浮点乘法，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_neg_f/"><code>f_neg_f</code></a></td><td>浮点取负</td><td>取负</td><td>浮点取负，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_pow_f_f/"><code>f_pow_f_f</code></a></td><td>浮点幂</td><td>幂</td><td>浮点幂，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_round_f/"><code>f_round_f</code></a></td><td>浮点四舍五入</td><td>四舍五入</td><td>浮点四舍五入，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_sgn_f/"><code>f_sgn_f</code></a></td><td>浮点符号函数</td><td>符号</td><td>浮点符号函数，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_sin_f/"><code>f_sin_f</code></a></td><td>浮点正弦</td><td>正弦</td><td>浮点正弦，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_sqrt_f/"><code>f_sqrt_f</code></a></td><td>浮点平方根</td><td>平方根</td><td>浮点平方根，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_sub_f_f/"><code>f_sub_f_f</code></a></td><td>浮点减法</td><td>减</td><td>浮点减法，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
+<tr><td><a href="../f_tan_f/"><code>f_tan_f</code></a></td><td>浮点正切</td><td>正切</td><td>浮点正切，输出 Float 标量，可作为任意 f 参数引用。</td></tr>
 </tbody>
 </table></div>

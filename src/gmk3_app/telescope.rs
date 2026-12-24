@@ -1027,7 +1027,7 @@ fn paint_plan(painter: &egui::Painter, icon_rect: Rect, plan: &IconPlan, content
                     m([0.0, 0.0]),
                     Align2::CENTER_CENTER,
                     s,
-                    FontId::proportional(side * 0.5),
+                    FontId::proportional(side * 0.58),
                     color,
                 );
             }
@@ -1390,6 +1390,7 @@ mod tests {
                 GeoKind::Tcir,
             ),
             (GeoObject::Bool(true), GeoKind::Bool),
+            (GeoObject::Float(1.5), GeoKind::Float),
         ];
         for (obj, kind) in cases {
             let plan = icon_plan(&obj);
@@ -1398,6 +1399,14 @@ mod tests {
             assert!(all_finite(&plan), "{kind:?} 图元坐标有限");
             assert!(!plan.faded, "{kind:?} 实对象不淡化");
         }
+    }
+
+    #[test]
+    fn float_telescope_uses_f_glyph() {
+        let plan = icon_plan(&GeoObject::Float(1.5));
+        assert_eq!(plan.prims, vec![Prim::Text { s: "f" }]);
+        assert!(!plan.faded);
+        assert_eq!(kind_icon_plan(GeoKind::Float).prims, vec![Prim::Text { s: "f" }]);
     }
 
     #[test]

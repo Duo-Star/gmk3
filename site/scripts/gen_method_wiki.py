@@ -195,6 +195,7 @@ OUT_KIND_ZH = {
     "td": "汆点",
     "tl": "汆线",
     "tc": "汆圆",
+    "f": "浮点",
 }
 
 
@@ -306,7 +307,7 @@ def overview_html(entries: list[dict]) -> str:
             f"<tbody>\n{rows}\n</tbody>\n</table></div>"
         )
     body = (
-        "<p>本页按输出类型汇总 GMK3 的全部注册构造方法与谓词方法：每个独立语义对应一个条目，"
+        "<p>本页按输出类型汇总 GMK3 的全部注册方法（构造 / 谓词 / 浮点）：每个独立语义对应一个条目，"
         "同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进"
         "代码页运行，并在条目内通过 iframe 实时显示。</p>\n"
         "<h2 id=\"concepts\">复生量与相关概念</h2>\n"
@@ -337,7 +338,11 @@ def cleanup_stale_generated_entries(current_names: set[str]) -> int:
         text = path.read_text(encoding="utf-8")
         m = re.search(r"^category:\s*(.+)$", text, flags=re.M)
         category = m.group(1).strip() if m else ""
-        if category.startswith("构造方法") or category.startswith("谓词方法"):
+        if (
+            category.startswith("构造方法")
+            or category.startswith("谓词方法")
+            or category.startswith("浮点方法")
+        ):
             path.unlink()
             removed += 1
     return removed

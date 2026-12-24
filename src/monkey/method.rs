@@ -217,8 +217,8 @@ fn bool_arg(args: &[ArgValue<'_>], i: usize) -> bool {
 }
 
 use GeoKind::{
-    Bool as KB, Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ,
-    TLine as KTL, Tcir as KTC, Tdot as KTD, XLine as KXL,
+    Bool as KB, Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Float as KF, Line as KL,
+    Qdot as KQ, TLine as KTL, Tcir as KTC, Tdot as KTD, XLine as KXL,
 };
 use ParamKind::{Float as PLit, Ref as PRef};
 
@@ -2811,6 +2811,248 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the logical implication [in 0] implies [in 1]",
         eval: |args| one(GeoObject::Bool(!bool_arg(args, 0) || bool_arg(args, 1))),
     },
+    // ---- 浮点 ----
+    MethodDef {
+        name: "f_add_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "加",
+        alias_en: "Add",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的和",
+        explain_en: "[out 0] is the sum of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0) + lit(args, 1))),
+    },
+    MethodDef {
+        name: "f_sub_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "减",
+        alias_en: "Subtract",
+        explain_zh: "[out 0] 是 [in 0] 减 [in 1] 的差",
+        explain_en: "[out 0] is [in 0] minus [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0) - lit(args, 1))),
+    },
+    MethodDef {
+        name: "f_mul_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "乘",
+        alias_en: "Multiply",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的积",
+        explain_en: "[out 0] is the product of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0) * lit(args, 1))),
+    },
+    MethodDef {
+        name: "f_div_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "除",
+        alias_en: "Divide",
+        explain_zh: "[out 0] 是 [in 0] 除以 [in 1] 的商",
+        explain_en: "[out 0] is [in 0] divided by [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0) / lit(args, 1))),
+    },
+    MethodDef {
+        name: "f_pow_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "幂",
+        alias_en: "Power",
+        explain_zh: "[out 0] 是 [in 0] 的 [in 1] 次幂",
+        explain_en: "[out 0] is [in 0] raised to [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).powf(lit(args, 1)))),
+    },
+    MethodDef {
+        name: "f_min_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "最小值",
+        alias_en: "Min",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 中较小的值",
+        explain_en: "[out 0] is the smaller of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).min(lit(args, 1)))),
+    },
+    MethodDef {
+        name: "f_max_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "最大值",
+        alias_en: "Max",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 中较大的值",
+        explain_en: "[out 0] is the larger of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).max(lit(args, 1)))),
+    },
+    MethodDef {
+        name: "f_hypot_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "斜边",
+        alias_en: "Hypot",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的斜边长度",
+        explain_en: "[out 0] is the hypotenuse of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).hypot(lit(args, 1)))),
+    },
+    MethodDef {
+        name: "f_atan2_f_f",
+        outs: &[KF],
+        ins: &[PLit, PLit],
+        alias_zh: "反正切2",
+        alias_en: "Atan2",
+        explain_zh: "[out 0] 是 [in 0] / [in 1] 的反正切（弧度）",
+        explain_en: "[out 0] is atan2([in 0], [in 1]) in radians",
+        eval: |args| one(GeoObject::Float(lit(args, 0).atan2(lit(args, 1)))),
+    },
+    MethodDef {
+        name: "f_neg_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "取负",
+        alias_en: "Negate",
+        explain_zh: "[out 0] 是 [in 0] 的相反数",
+        explain_en: "[out 0] is the negation of [in 0]",
+        eval: |args| one(GeoObject::Float(-lit(args, 0))),
+    },
+    MethodDef {
+        name: "f_abs_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "绝对值",
+        alias_en: "Abs",
+        explain_zh: "[out 0] 是 [in 0] 的绝对值",
+        explain_en: "[out 0] is the absolute value of [in 0]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).abs())),
+    },
+    MethodDef {
+        name: "f_sgn_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "符号",
+        alias_en: "Sign",
+        explain_zh: "[out 0] 是 [in 0] 的符号（-1 / 0 / 1）",
+        explain_en: "[out 0] is the sign of [in 0] (-1 / 0 / 1)",
+        eval: |args| one(GeoObject::Float({ let x = lit(args, 0); if x.is_nan() { f64::NAN } else if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 } })),
+    },
+    MethodDef {
+        name: "f_sqrt_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "平方根",
+        alias_en: "Sqrt",
+        explain_zh: "[out 0] 是 [in 0] 的平方根",
+        explain_en: "[out 0] is the square root of [in 0]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).sqrt())),
+    },
+    MethodDef {
+        name: "f_exp_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "指数",
+        alias_en: "Exp",
+        explain_zh: "[out 0] 是 e 的 [in 0] 次幂",
+        explain_en: "[out 0] is e raised to [in 0]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).exp())),
+    },
+    MethodDef {
+        name: "f_ln_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "自然对数",
+        alias_en: "Ln",
+        explain_zh: "[out 0] 是 [in 0] 的自然对数",
+        explain_en: "[out 0] is the natural logarithm of [in 0]",
+        eval: |args| one(GeoObject::Float(lit(args, 0).ln())),
+    },
+    MethodDef {
+        name: "f_sin_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "正弦",
+        alias_en: "Sin",
+        explain_zh: "[out 0] 是 [in 0] 的正弦（弧度）",
+        explain_en: "[out 0] is the sine of [in 0] (radians)",
+        eval: |args| one(GeoObject::Float(lit(args, 0).sin())),
+    },
+    MethodDef {
+        name: "f_cos_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "余弦",
+        alias_en: "Cos",
+        explain_zh: "[out 0] 是 [in 0] 的余弦（弧度）",
+        explain_en: "[out 0] is the cosine of [in 0] (radians)",
+        eval: |args| one(GeoObject::Float(lit(args, 0).cos())),
+    },
+    MethodDef {
+        name: "f_tan_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "正切",
+        alias_en: "Tan",
+        explain_zh: "[out 0] 是 [in 0] 的正切（弧度）",
+        explain_en: "[out 0] is the tangent of [in 0] (radians)",
+        eval: |args| one(GeoObject::Float(lit(args, 0).tan())),
+    },
+    MethodDef {
+        name: "f_asin_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "反正弦",
+        alias_en: "Asin",
+        explain_zh: "[out 0] 是 [in 0] 的反正弦（弧度）",
+        explain_en: "[out 0] is the arcsine of [in 0] (radians)",
+        eval: |args| one(GeoObject::Float(lit(args, 0).asin())),
+    },
+    MethodDef {
+        name: "f_acos_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "反余弦",
+        alias_en: "Acos",
+        explain_zh: "[out 0] 是 [in 0] 的反余弦（弧度）",
+        explain_en: "[out 0] is the arccosine of [in 0] (radians)",
+        eval: |args| one(GeoObject::Float(lit(args, 0).acos())),
+    },
+    MethodDef {
+        name: "f_atan_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "反正切",
+        alias_en: "Atan",
+        explain_zh: "[out 0] 是 [in 0] 的反正切（弧度）",
+        explain_en: "[out 0] is the arctangent of [in 0] (radians)",
+        eval: |args| one(GeoObject::Float(lit(args, 0).atan())),
+    },
+    MethodDef {
+        name: "f_floor_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "向下取整",
+        alias_en: "Floor",
+        explain_zh: "[out 0] 是 [in 0] 向下取整的值",
+        explain_en: "[out 0] is [in 0] rounded down",
+        eval: |args| one(GeoObject::Float(lit(args, 0).floor())),
+    },
+    MethodDef {
+        name: "f_ceil_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "向上取整",
+        alias_en: "Ceil",
+        explain_zh: "[out 0] 是 [in 0] 向上取整的值",
+        explain_en: "[out 0] is [in 0] rounded up",
+        eval: |args| one(GeoObject::Float(lit(args, 0).ceil())),
+    },
+    MethodDef {
+        name: "f_round_f",
+        outs: &[KF],
+        ins: &[PLit],
+        alias_zh: "四舍五入",
+        alias_en: "Round",
+        explain_zh: "[out 0] 是 [in 0] 四舍五入的值",
+        explain_en: "[out 0] is [in 0] rounded to nearest",
+        eval: |args| one(GeoObject::Float(lit(args, 0).round())),
+    },
+
 ];
 
 #[cfg(test)]
@@ -2894,6 +3136,47 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn float_methods_eval_and_accept_float_refs() {
+        let eval = |name: &str, args: &[ArgValue<'_>]| {
+            let def = method_by_name(name).unwrap_or_else(|| panic!("缺少方法 {name}")).def();
+            assert_eq!(def.outs, &[GeoKind::Float], "{name}");
+            match (def.eval)(args).as_slice() {
+                [GeoObject::Float(x)] => *x,
+                other => panic!("{name} 应返回 Float，实际 {other:?}"),
+            }
+        };
+        let two = GeoObject::Float(2.0);
+        let half = GeoObject::Float(0.5);
+        assert_eq!(eval("f_add_f_f", &[ArgValue::Lit(1.5), ArgValue::Ref(&two)]), 3.5);
+        assert_eq!(eval("f_sub_f_f", &[ArgValue::Ref(&two), ArgValue::Lit(0.5)]), 1.5);
+        assert_eq!(eval("f_mul_f_f", &[ArgValue::Lit(3.0), ArgValue::Ref(&two)]), 6.0);
+        assert_eq!(eval("f_div_f_f", &[ArgValue::Lit(3.0), ArgValue::Ref(&two)]), 1.5);
+        assert_eq!(eval("f_pow_f_f", &[ArgValue::Ref(&two), ArgValue::Lit(3.0)]), 8.0);
+        assert_eq!(eval("f_min_f_f", &[ArgValue::Ref(&two), ArgValue::Ref(&half)]), 0.5);
+        assert_eq!(eval("f_max_f_f", &[ArgValue::Ref(&two), ArgValue::Ref(&half)]), 2.0);
+        assert_eq!(eval("f_hypot_f_f", &[ArgValue::Lit(3.0), ArgValue::Lit(4.0)]), 5.0);
+        assert!((eval("f_atan2_f_f", &[ArgValue::Lit(1.0), ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_4).abs() < 1e-12);
+        assert_eq!(eval("f_neg_f", &[ArgValue::Ref(&two)]), -2.0);
+        assert_eq!(eval("f_abs_f", &[ArgValue::Lit(-2.0)]), 2.0);
+        assert_eq!(eval("f_sgn_f", &[ArgValue::Lit(-2.0)]), -1.0);
+        assert_eq!(eval("f_sgn_f", &[ArgValue::Lit(0.0)]), 0.0);
+        assert_eq!(eval("f_sgn_f", &[ArgValue::Lit(2.0)]), 1.0);
+        assert!(eval("f_sgn_f", &[ArgValue::Lit(f64::NAN)]).is_nan());
+        assert_eq!(eval("f_sqrt_f", &[ArgValue::Lit(9.0)]), 3.0);
+        assert!((eval("f_exp_f", &[ArgValue::Lit(0.0)]) - 1.0).abs() < 1e-12);
+        assert!((eval("f_ln_f", &[ArgValue::Lit(1.0)])).abs() < 1e-12);
+        assert!((eval("f_sin_f", &[ArgValue::Lit(std::f64::consts::FRAC_PI_2)]) - 1.0).abs() < 1e-12);
+        assert!((eval("f_cos_f", &[ArgValue::Lit(0.0)]) - 1.0).abs() < 1e-12);
+        assert!((eval("f_tan_f", &[ArgValue::Lit(std::f64::consts::FRAC_PI_4)]) - 1.0).abs() < 1e-12);
+        assert!((eval("f_asin_f", &[ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_2).abs() < 1e-12);
+        assert!((eval("f_acos_f", &[ArgValue::Lit(1.0)])).abs() < 1e-12);
+        assert!((eval("f_atan_f", &[ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_4).abs() < 1e-12);
+        assert_eq!(eval("f_floor_f", &[ArgValue::Lit(1.7)]), 1.0);
+        assert_eq!(eval("f_ceil_f", &[ArgValue::Lit(1.2)]), 2.0);
+        assert_eq!(eval("f_round_f", &[ArgValue::Lit(1.6)]), 2.0);
     }
 
     #[test]

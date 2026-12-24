@@ -1,0 +1,49 @@
+---
+title: 浮点除法 · f_div_f_f
+slug: f_div_f_f
+category: 浮点方法
+aliases: f_div_f_f, Divide, 除
+tags: 浮点方法, 浮点, 除
+summary: 浮点除法，输出 Float 标量，可作为任意 f 参数引用。
+updated: 2026-12-19
+order: 2700
+related: construction-methods, d_xy_f_f
+---
+<p><strong>浮点除法</strong>（<code>f_div_f_f</code>）：浮点除法，输出 Float 标量，可作为任意 f 参数引用。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+<p>浮点除法 \(a/b\)。除数为 0 时保留 IEEE-754 结果（\(\pm\infty\) 或 NaN）。</p>
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>f_div_f_f</code>，输出 <code>浮点</code>；输入 <code>实数</code>、<code>实数</code>。</p>
+<pre><code class="language-gmk3">out : f_div_f_f 0 0</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">v : f_div_f_f 1.2 0.8</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+O : d_xy_f_f 0 0 # hidden
+v : f_div_f_f 1.2 0.8
+P : d_xy_f_f v 0 # sun
+</code></pre>
+<gmk3-embed title="浮点除法 f_div_f_f 交互示例">
+// gmk3 0.0.5
+[geometry]
+O : d_xy_f_f 0 0 # hidden
+v : f_div_f_f 1.2 0.8
+P : d_xy_f_f v 0 # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Float(lit(args, 0) / lit(args, 1)))</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。</li>
+<li>运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。</li>
+</ul>
+<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>

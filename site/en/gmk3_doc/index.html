@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GeoMKY 3 Docs | Capabilities, Architecture &amp; Roadmap</title>
-  <meta name="description" content="Explore GeoMKY 3&#x27;s complex projective kernel, 219 registered methods (131 construction + 74 predicate/boolean methods), dual objects, .gmk3 DSL and views, with comparisons and roadmap.">
+  <meta name="description" content="Explore GeoMKY 3&#x27;s complex projective kernel, 243 registered methods (131 construction + 24 float + 74 predicate/boolean methods), dual objects, .gmk3 DSL and views, with comparisons and roadmap.">
   <link rel="canonical" href="https://geomky.cloud/en/gmk3_doc/">
   <link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/gmk3_doc/">
   <link rel="alternate" hreflang="en" href="https://geomky.cloud/en/gmk3_doc/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:title" content="GeoMKY 3 Docs | Capabilities, Architecture &amp; Roadmap">
-  <meta property="og:description" content="Explore GeoMKY 3&#x27;s complex projective kernel, 219 registered methods (131 construction + 74 predicate/boolean methods), dual objects, .gmk3 DSL and views, with comparisons and roadmap.">
+  <meta property="og:description" content="Explore GeoMKY 3&#x27;s complex projective kernel, 243 registered methods (131 construction + 24 float + 74 predicate/boolean methods), dual objects, .gmk3 DSL and views, with comparisons and roadmap.">
   <meta property="og:url" content="https://geomky.cloud/en/gmk3_doc/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="GeoMKY 3 Docs | Capabilities, Architecture &amp; Roadmap">
-  <meta name="twitter:description" content="Complex projective geometry kernel, 219 registered methods (131 construction + 74 predicate/boolean), dual objects, the .gmk3 text DSL, projective views and multi-views, plus GeoMKY 3 boundaries and progress.">
+  <meta name="twitter:description" content="Complex projective geometry kernel, 243 registered methods (131 construction + 24 float + 74 predicate/boolean), dual objects, the .gmk3 text DSL, projective views and multi-views, plus GeoMKY 3 boundaries and progress.">
   <link rel="stylesheet" href="../../assets/style.css">
   <script type="application/ld+json">
 {
@@ -118,7 +118,7 @@
           </tr>
           <tr>
             <th scope="row">Method scale</th>
-            <td>219 registered methods (131 construction + 74 predicate/boolean methods; including 14 synonym/argument-order variant groups)</td>
+            <td>243 registered methods (131 construction + 24 float + 74 predicate/boolean methods; including 14 synonym/argument-order variant groups)</td>
           </tr>
           <tr>
             <th scope="row">Interface</th>
@@ -195,7 +195,7 @@
     <p>GMK3 directly returns a DuDot, and downstream constructions reference the whole DuDot. Focus pairs, circle–circle intersections, tangent pairs and similar structures follow the same pattern. DuDots are dual to CrossLines, TriDots to TriLines, QuDots connect to DuCrossLines, forming a hierarchy from two to four elements.</p>
 
     <h2 id="methods">Geometric Construction Capabilities</h2>
-    <p>The current method registry contains <strong>219 registered methods (131 construction + 74 predicate/boolean methods)</strong>. Of these, 14 groups are synonym/argument-order variants with the same semantics as their corresponding methods, only changing argument order so that the order of operations on the canvas matches the order of the command. Predicate and Boolean-operation methods start with <code>b_</code> and return Boolean objects: geometric predicates use a fixed tolerance of 1e-9, and 8 common Boolean operations (NOT, AND, OR, XOR, NAND, NOR, XNOR, IMPLIES) are available in the action bar's Logic category when a Boolean object is selected; Boolean telescopes show a T / F glyph and keep only info, color and comment controls in the properties panel. Each method declares at registration:</p>
+    <p>The current method registry contains <strong>243 registered methods (131 construction + 24 float + 74 predicate/boolean methods)</strong>. Of these, 14 groups are synonym/argument-order variants with the same semantics as their corresponding methods, only changing argument order so that the order of operations on the canvas matches the order of the command. Predicate and Boolean-operation methods start with <code>b_</code> and return Boolean objects: geometric predicates use a fixed tolerance of 1e-9, and 8 common Boolean operations (NOT, AND, OR, XOR, NAND, NOR, XNOR, IMPLIES) are available in the action bar's Logic category when a Boolean object is selected; Boolean telescopes show a T / F glyph and keep only info, color and comment controls in the properties panel. Each method declares at registration:</p>
     <ul>
       <li>Canonical name: output type code + verb + argument type codes;</li>
       <li>Output and input types;</li>
@@ -379,7 +379,7 @@
 
     <h3>Already in Place</h3>
     <ul>
-      <li>Complex projective geometry kernel, 11 object types (including Boolean), 219 registered methods (131 construction + 74 predicate/boolean methods; including 14 synonym/argument-order variant groups);</li>
+      <li>Complex projective geometry kernel, 12 object types (including Boolean), 243 registered methods (131 construction + 24 float + 74 predicate/boolean methods; including 14 synonym/argument-order variant groups);</li>
       <li>Total constructions and handling of complex / degenerate objects;</li>
       <li>Projective-view canvas and compact view;</li>
       <li>Multiple geometry sheets, multi-view tabs and overview;</li>
