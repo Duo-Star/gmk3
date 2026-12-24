@@ -18,8 +18,8 @@
 
 ```
 src/
-├── main.rs                 桌面 / wasm GUI 入口；启动示例
-├── bin/gmk3/               桌面 CLI：check / solve / render / search + 生成的编译期方法目录
+├── main.rs                 gmk3-gui：桌面 / wasm GUI 入口；启动示例
+├── bin/gmk3-cli/           gmk3-cli：桌面 CLI check / solve / render / search + 生成的编译期方法目录
 ├── lib.rs                  库入口；导出 gmk3_app/canvas/document/monkey/export/pakoo_forest/i18n/lang
 ├── document.rs             Document/Geometry：多几何图表 + 标题/副标题/注解 + 每图表视图
 ├── export/                 纯导出帧 + 共享无头 PNG 后端（mod.rs / png.rs / labels.rs）

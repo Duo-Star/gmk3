@@ -37,7 +37,7 @@ pub fn write_output(path: &Path, bytes: &[u8]) -> Result<(), CliError> {
     fs::write(path, bytes).map_err(|e| CliError(format!("写入 {} 失败：{e}", path.display())))
 }
 
-/// 输出到 stdout；忽略 BrokenPipe（例如 `gmk3 solve ... | head`）。
+/// 输出到 stdout；忽略 BrokenPipe（例如 `gmk3-cli solve ... | head`）。
 pub fn stdout_text(text: &str) -> bool {
     let mut out = std::io::stdout().lock();
     let ok = out

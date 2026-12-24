@@ -226,14 +226,15 @@ jobs:
             libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
             libxkbcommon-dev libwayland-dev libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev
 
-      - name: 编译 Linux 桌面版（dist）
-        run: cargo build --locked --profile dist --bin gmk3-web
+      - name: 编译 Linux 桌面版与 CLI（dist）
+        run: cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli
 
       - name: 打包 tar.gz
         run: |
           mkdir -p package/gmk3-linux-x86_64
-          cp target/dist/gmk3-web package/gmk3-linux-x86_64/gmk3
-          chmod +x package/gmk3-linux-x86_64/gmk3
+          cp target/dist/gmk3-gui package/gmk3-linux-x86_64/gmk3-gui
+          cp target/dist/gmk3-cli package/gmk3-linux-x86_64/gmk3-cli
+          chmod +x package/gmk3-linux-x86_64/gmk3-gui package/gmk3-linux-x86_64/gmk3-cli
           tar -C package -czf gmk3-linux-x86_64.tar.gz gmk3-linux-x86_64
 
       - name: 上传 Linux 产物
@@ -259,14 +260,15 @@ jobs:
         with:
           key: release-windows
 
-      - name: 编译 Windows 桌面版（dist）
-        run: cargo build --locked --profile dist --bin gmk3-web
+      - name: 编译 Windows 桌面版与 CLI（dist）
+        run: cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli
 
       - name: 打包 zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package/gmk3-windows-x86_64 | Out-Null
-          Copy-Item target/dist/gmk3-web.exe package/gmk3-windows-x86_64/gmk3.exe
+          Copy-Item target/dist/gmk3-gui.exe package/gmk3-windows-x86_64/gmk3-gui.exe
+          Copy-Item target/dist/gmk3-cli.exe package/gmk3-windows-x86_64/gmk3-cli.exe
           Compress-Archive -Path package/gmk3-windows-x86_64 -DestinationPath gmk3-windows-x86_64.zip -Force
 
       - name: 上传 Windows 产物
@@ -324,14 +326,16 @@ jobs:
 
           - gmk3-linux-x86_64.tar.gz
           
-          > 解压后运行 `./gmk3`
+          > GUI：解压后运行 `./gmk3-gui`
+          > CLI：`./gmk3-cli check|solve|render|search`
           > 需要系统提供 Vulkan/OpenGL 与 X11/Wayland 图形库
 
           ## Windows (x86_64)
 
           - gmk3-windows-x86_64.zip
           
-          > 解压后运行 `gmk3.exe`
+          > GUI：解压后运行 `gmk3-gui.exe`
+          > CLI：`gmk3-cli.exe check|solve|render|search`
           
           EOF
           printf '\n提交: %s\n\n## SHA-256 校验\n\n```\n' "$GITHUB_SHA" >> release-notes.md

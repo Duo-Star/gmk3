@@ -7,19 +7,19 @@
 ## 1. 命令总览
 
 ```bash
-gmk3 check  <file...>                 # 语法/语义检查
-gmk3 solve  <file>                    # 结构化解算数据（JSON）
-gmk3 render <file> -o out.png         # 无头 wgpu + 无头 egui 标签 PNG
-gmk3 search [query]                   # 查询共享方法目录
+gmk3-cli check  <file...>                 # 语法/语义检查
+gmk3-cli solve  <file>                    # 结构化解算数据（JSON）
+gmk3-cli render <file> -o out.png         # 无头 wgpu + 无头 egui 标签 PNG
+gmk3-cli search [query]                   # 查询共享方法目录
 ```
 
-- 桌面专用：`src/bin/gmk3/` 用 `cfg` 排除 Android / wasm；保留 `gmk3-web` 作为 GUI / wasm / Android 入口，
-  `default-run = "gmk3-web"` 让 `cargo run` 仍启动 GUI；
+- 桌面专用：`src/bin/gmk3-cli/` 用 `cfg` 排除 Android / wasm；GUI / wasm / Android 入口为 `gmk3-gui`，
+  `default-run = "gmk3-gui"` 让 `cargo run` 仍启动 GUI；
 - CLI 不初始化 winit / eframe / GUI 状态，不依赖 `Gmk3App` 运行时；
 - 所有命令支持 `-` 作为输入表示 stdin；`check` 支持多文件；
-- 全局/子命令帮助：`gmk3 --help`、`gmk3 <command> --help`；`gmk3 --version`；
+- 全局/子命令帮助：`gmk3-cli --help`、`gmk3-cli <command> --help`；`gmk3-cli --version`；
 - 参数解析和 JSON 输出均手写，不引入 `clap` / `serde_json` 运行时依赖；
-  stdout 写入忽略 BrokenPipe（`gmk3 solve ... | head` 不会 panic）。
+  stdout 写入忽略 BrokenPipe（`gmk3-cli solve ... | head` 不会 panic）。
 
 ### 1.1 退出码
 
@@ -38,16 +38,16 @@ gmk3 search [query]                   # 查询共享方法目录
 - 成功文档带独立 schema 版本（`gmk3.check.v1` / `gmk3.solve.v1` / `gmk3.search.v1`）；
 - 失败文档为 `gmk3.error.v1`，含 `diagnostics` 数组，退出码仍按上表（内容错误 1、IO 错误 2）；
 - 诊断字段：`file`、`line`、`column`、`severity`、`code`（稳定英文机器码）、`message`（按 `--lang` 本地化纯消息）、`params`；
-- `DiagKind → code/params` 映射在 `src/bin/gmk3/diag.rs`；不依赖 `Debug` 字符串或本地化文本解析；
+- `DiagKind → code/params` 映射在 `src/bin/gmk3-cli/diag.rs`；不依赖 `Debug` 字符串或本地化文本解析；
 - 文本模式：`check` 成功静默，失败输出 `<file>:<line>:<col>: error: <message> [<code>]` 到 stderr；
 - `--lang zh|en` 可选，默认 `en`；JSON 结构字段不随语言变化。
 
-## 2. `gmk3 check`
+## 2. `gmk3-cli check`
 
 ```bash
-gmk3 check a.gmk3 b.gmk3
-gmk3 check a.gmk3 --json
-echo '...' | gmk3 check -
+gmk3-cli check a.gmk3 b.gmk3
+gmk3-cli check a.gmk3 --json
+echo '...' | gmk3-cli check -
 ```
 
 - 使用 `Document::from_dsl` 校验分区结构、文件头、方法名、输出名个数、实参类型/引用、视图与导出预设；
@@ -56,13 +56,13 @@ echo '...' | gmk3 check -
 - `--json` 成功：`{"schema":"gmk3.check.v1","diagnostics":[]}`；
 - `--json` 失败：`gmk3.error.v1` + 诊断数组，stdout，退出码 1；IO 错误退出码 2。
 
-## 3. `gmk3 solve`
+## 3. `gmk3-cli solve`
 
 ```bash
-gmk3 solve a.gmk3
-gmk3 solve a.gmk3 --geometry main
-gmk3 solve a.gmk3 --pretty
-gmk3 solve - -o result.json
+gmk3-cli solve a.gmk3
+gmk3-cli solve a.gmk3 --geometry main
+gmk3-cli solve a.gmk3 --pretty
+gmk3-cli solve - -o result.json
 ```
 
 参数：`--geometry <name>` 过滤指定几何图表；`--pretty` 2 空格缩进（默认紧凑单行）；
@@ -128,13 +128,13 @@ gmk3 solve - -o result.json
   - `Tdot`: `points` 3 点；`TLine`: `lines` 3 线；`Tcir`: `conics` 3 矩阵；
 - `views` 摘要含 `index`、`kind`（`projective|compact`）、`name`、`active`、`export`（`canvas{width_px,height_px,scale}` 或 null、`theme` 或 null）。
 
-## 4. `gmk3 render`
+## 4. `gmk3-cli render`
 
 ```bash
-gmk3 render a.gmk3 -o a.png
-gmk3 render a.gmk3 -o a.png --geometry 甲 --view 0
-gmk3 render a.gmk3 -o a.png --size 1600x1200@2 --theme gruvbox-night
-gmk3 render a.gmk3 --size 1600x1200@2 --font /path/font.ttf
+gmk3-cli render a.gmk3 -o a.png
+gmk3-cli render a.gmk3 -o a.png --geometry 甲 --view 0
+gmk3-cli render a.gmk3 -o a.png --size 1600x1200@2 --theme gruvbox-night
+gmk3-cli render a.gmk3 --size 1600x1200@2 --font /path/font.ttf
 ```
 
 参数：
@@ -168,7 +168,7 @@ gmk3 render a.gmk3 --size 1600x1200@2 --font /path/font.ttf
   不能把 `PreparedDrawData` 假装转成矢量），留待后续阶段；
 - 批量一次渲染多图、`-o -` 二进制 stdout、`render --json` 摘要尚未加入。
 
-## 5. `gmk3 search` 与共享方法目录
+## 5. `gmk3-cli search` 与共享方法目录
 
 ### 5.1 单一数据架构
 
@@ -186,8 +186,8 @@ B. 编辑内容事实源：data/methods/<canonical>.json
         ▼
    data/methods.catalog.json（提交入库，schema gmk3.methods.catalog.v1）
         ├──▶ site/scripts/gen_method_wiki.py + build_wiki.py → 官网方法页 + search-index.json
-        └──▶ src/bin/gmk3/generated_method_catalog.rs（生成后提交）
-                 └─ 编译进 gmk3 CLI：离线搜索，零运行时文件依赖
+        └──▶ src/bin/gmk3-cli/generated_method_catalog.rs（生成后提交）
+                 └─ 编译进 gmk3-cli CLI：离线搜索，零运行时文件依赖
 ```
 
 - 当前 197 个规范方法文件（131 构造 + 66 谓词）、14 个变体（共 211 个注册名）；
@@ -233,18 +233,18 @@ B. 编辑内容事实源：data/methods/<canonical>.json
 - 生成派生字段：`category/order/tags/signature/example_dsl/page_aliases/search_text/wiki_url`；
 - 输出：
   - `data/methods.catalog.json`（人类可读、中文不转义、2 空格缩进）；
-  - `src/bin/gmk3/generated_method_catalog.rs`（CLI 静态数组；只编进 `gmk3` bin）；
+  - `src/bin/gmk3-cli/generated_method_catalog.rs`（CLI 静态数组；只编进 `gmk3-cli` bin）；
 - `--check` 模式不写文件，只比较，过期退出 1；CI 与 `site` 构建依赖此约束。
 
-### 5.4 `gmk3 search`
+### 5.4 `gmk3-cli search`
 
 ```bash
-gmk3 search 交点
-gmk3 search d_meet_l_l
-gmk3 search d_meet_l_l --json --full
-gmk3 search l_par_l_d --json       # 命中变体，返回规范方法并附 matched_variant
-gmk3 search --kind l --limit 20
-gmk3 search                        # 列出全部规范方法
+gmk3-cli search 交点
+gmk3-cli search d_meet_l_l
+gmk3-cli search d_meet_l_l --json --full
+gmk3-cli search l_par_l_d --json       # 命中变体，返回规范方法并附 matched_variant
+gmk3-cli search --kind l --limit 20
+gmk3-cli search                        # 列出全部规范方法
 ```
 
 参数：`--kind <type_code>` 按输出类型码过滤；`--limit <n>`（必须 >0；有查询默认 20，无查询默认全部）；
@@ -286,10 +286,10 @@ gmk3 search                        # 列出全部规范方法
 
 | 文件 | 职责 |
 |---|---|
-| `src/bin/gmk3/main.rs` | CLI 入口与参数解析 |
-| `src/bin/gmk3/{check,solve,render,search}.rs` | 四个子命令 |
-| `src/bin/gmk3/{json,diag,util}.rs` | 手写 JSON writer、诊断映射/错误协议、IO/退出工具 |
-| `src/bin/gmk3/generated_method_catalog.rs` | 生成的编译期方法目录（勿手改） |
+| `src/bin/gmk3-cli/main.rs` | CLI 入口与参数解析 |
+| `src/bin/gmk3-cli/{check,solve,render,search}.rs` | 四个子命令 |
+| `src/bin/gmk3-cli/{json,diag,util}.rs` | 手写 JSON writer、诊断映射/错误协议、IO/退出工具 |
+| `src/bin/gmk3-cli/generated_method_catalog.rs` | 生成的编译期方法目录（勿手改） |
 | `src/export/png.rs` / `labels.rs` | 共享无头 PNG 后端 / 画布标签绘制 |
 | `src/export/mod.rs` | `ExportFrame` / 导出 API / PNG 编码 |
 | `data/methods/*.json` | 197 个方法编辑内容源（131 构造 + 66 谓词） |
@@ -303,7 +303,7 @@ gmk3 search                        # 列出全部规范方法
 
 验证：
 
-- `cargo check --offline --bin gmk3` / `cargo test --bin gmk3` / `cargo test --test cli`；
+- `cargo check --offline --bin gmk3-cli` / `cargo test --bin gmk3-cli` / `cargo test --test cli`；
 - `cargo test --lib export::png` 覆盖共享离屏渲染（无适配器跳过）；
 - `python3 tools/gen_method_catalog.py --check`；
 - `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py`；
@@ -314,7 +314,7 @@ gmk3 search                        # 列出全部规范方法
 
 以下流程适用于手动修改 `src/monkey/method.rs`、`src/pakoo_forest/geo/**` 或
 `data/methods/*.json` 之后。**不要手改生成产物**（`data/methods.catalog.json`、
-`src/bin/gmk3/generated_method_catalog.rs`、`site/wiki-src/entries/` 下的方法页、`site/wiki/`）。
+`src/bin/gmk3-cli/generated_method_catalog.rs`、`site/wiki-src/entries/` 下的方法页、`site/wiki/`）。
 
 ### 只改了方法实现、别名、解释或几何内核源码（方法名/签名不变）
 
@@ -368,7 +368,7 @@ python3 tools/gen_method_catalog.py --check
 
 # 2) CLI / 共享目录 / 渲染测试
 cargo check --locked
-cargo test --locked --bin gmk3
+cargo test --locked --bin gmk3-cli
 cargo test --locked --test cli
 cargo test --locked --lib export::png   # 无 GPU 会跳过
 

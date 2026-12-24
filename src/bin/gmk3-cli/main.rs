@@ -1,4 +1,4 @@
-//! gmk3 命令行入口（桌面专用；不初始化 GUI/winit/eframe）。
+//! gmk3-cli 命令行入口（桌面专用；不初始化 GUI/winit/eframe）。
 
 #[cfg(any(target_os = "android", target_arch = "wasm32"))]
 fn main() {}
@@ -29,10 +29,10 @@ fn main() {
 #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
 fn print_main_help() {
     println!(
-        "gmk3 {} — GeoMKY 3 headless CLI\n\
+        "gmk3-cli {} — GeoMKY 3 headless CLI\n\
 \n\
 USAGE:\n\
-    gmk3 <command> [options]\n\
+    gmk3-cli <command> [options]\n\
 \n\
 COMMANDS:\n\
     check <file...>               检查 .gmk3 语法/语义错误\n\
@@ -52,7 +52,7 @@ Exit codes: 0=成功, 1=内容错误, 2=用法/IO, 3=渲染后端错误",
 #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
 fn print_check_help() {
     println!(
-        "USAGE: gmk3 check <file...> [--json] [--lang zh|en]\n\
+        "USAGE: gmk3-cli check <file...> [--json] [--lang zh|en]\n\
 文件可为 - 表示 stdin。成功安静退出；失败诊断输出到 stderr（--json 输出 gmk3.error.v1 到 stdout）。"
     );
 }
@@ -60,7 +60,7 @@ fn print_check_help() {
 #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
 fn print_solve_help() {
     println!(
-        "USAGE: gmk3 solve <file> [--geometry <name>] [--pretty] [-o <file>] [--lang zh|en]\n\
+        "USAGE: gmk3-cli solve <file> [--geometry <name>] [--pretty] [-o <file>] [--lang zh|en]\n\
 输出 gmk3.solve.v1 JSON；失败时输出 gmk3.error.v1 JSON 到 stdout。"
     );
 }
@@ -68,7 +68,7 @@ fn print_solve_help() {
 #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
 fn print_search_help() {
     println!(
-        "USAGE: gmk3 search [query] [--kind <type_code>] [--limit <n>] [--full] [--json] [--lang zh|en]\n\
+        "USAGE: gmk3-cli search [query] [--kind <type_code>] [--limit <n>] [--full] [--json] [--lang zh|en]\n\
 查询共享方法目录；--full 返回数学说明、示例 DSL、注意事项与 Rust 源码片段。"
     );
 }
@@ -76,7 +76,7 @@ fn print_search_help() {
 #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
 fn print_render_help() {
     println!(
-        "USAGE: gmk3 render <file> [-o <output.png>] [--geometry <name>] [--view <index>]\n\
+        "USAGE: gmk3-cli render <file> [-o <output.png>] [--geometry <name>] [--view <index>]\n\
        [--size <WxH[@scale]>] [--theme <id>] [--format png] [--font <path>]... [--lang zh|en]\n\
 默认输出与输入同基名的 .png；主题/尺寸覆写优先于视图 DSL 预设。"
     );
@@ -111,7 +111,7 @@ fn real_main(args: &[String]) -> i32 {
             0
         }
         "-V" | "--version" | "version" => {
-            println!("gmk3 {}", env!("CARGO_PKG_VERSION"));
+            println!("gmk3-cli {}", env!("CARGO_PKG_VERSION"));
             0
         }
         "check" => run_check(&args[1..]),
@@ -119,7 +119,7 @@ fn real_main(args: &[String]) -> i32 {
         "render" => run_render(&args[1..]),
         "search" => run_search(&args[1..]),
         other => {
-            eprintln!("gmk3: 未知命令 \"{other}\"（运行 gmk3 --help 查看帮助）");
+            eprintln!("gmk3-cli: 未知命令 \"{other}\"（运行 gmk3-cli --help 查看帮助）");
             2
         }
     }
@@ -141,12 +141,12 @@ fn run_check(args: &[String]) -> i32 {
             "--lang" => match need_value(args, &mut i, "--lang").and_then(|s| parse_lang(&s)) {
                 Ok(l) => lang = l,
                 Err(e) => {
-                    eprintln!("gmk3 check: {e}");
+                    eprintln!("gmk3-cli check: {e}");
                     return 2;
                 }
             },
             s if s.starts_with('-') && s != "-" => {
-                eprintln!("gmk3 check: 未知选项 {s}");
+                eprintln!("gmk3-cli check: 未知选项 {s}");
                 return 2;
             }
             s => files.push(s.to_owned()),
@@ -175,31 +175,31 @@ fn run_solve(args: &[String]) -> i32 {
             "--geometry" => match need_value(args, &mut i, "--geometry") {
                 Ok(s) => geometry = Some(s),
                 Err(e) => {
-                    eprintln!("gmk3 solve: {e}");
+                    eprintln!("gmk3-cli solve: {e}");
                     return 2;
                 }
             },
             "-o" | "--output" => match need_value(args, &mut i, "--output") {
                 Ok(s) => output = Some(std::path::PathBuf::from(s)),
                 Err(e) => {
-                    eprintln!("gmk3 solve: {e}");
+                    eprintln!("gmk3-cli solve: {e}");
                     return 2;
                 }
             },
             "--lang" => match need_value(args, &mut i, "--lang").and_then(|s| parse_lang(&s)) {
                 Ok(l) => lang = l,
                 Err(e) => {
-                    eprintln!("gmk3 solve: {e}");
+                    eprintln!("gmk3-cli solve: {e}");
                     return 2;
                 }
             },
             s if s.starts_with('-') && s != "-" => {
-                eprintln!("gmk3 solve: 未知选项 {s}");
+                eprintln!("gmk3-cli solve: 未知选项 {s}");
                 return 2;
             }
             s => {
                 if input.is_some() {
-                    eprintln!("gmk3 solve: 只能指定一个输入文件");
+                    eprintln!("gmk3-cli solve: 只能指定一个输入文件");
                     return 2;
                 }
                 input = Some(s.to_owned());
@@ -208,7 +208,7 @@ fn run_solve(args: &[String]) -> i32 {
         i += 1;
     }
     let Some(input) = input else {
-        eprintln!("gmk3 solve: 缺少输入文件");
+        eprintln!("gmk3-cli solve: 缺少输入文件");
         return 2;
     };
     solve::run(solve::SolveOptions {
@@ -240,7 +240,7 @@ fn run_search(args: &[String]) -> i32 {
             "--kind" => match need_value(args, &mut i, "--kind") {
                 Ok(s) => kind = Some(s),
                 Err(e) => {
-                    eprintln!("gmk3 search: {e}");
+                    eprintln!("gmk3-cli search: {e}");
                     return 2;
                 }
             },
@@ -252,19 +252,19 @@ fn run_search(args: &[String]) -> i32 {
             }) {
                 Ok(n) => limit = Some(n),
                 Err(e) => {
-                    eprintln!("gmk3 search: {e}");
+                    eprintln!("gmk3-cli search: {e}");
                     return 2;
                 }
             },
             "--lang" => match need_value(args, &mut i, "--lang").and_then(|s| parse_lang(&s)) {
                 Ok(l) => lang = l,
                 Err(e) => {
-                    eprintln!("gmk3 search: {e}");
+                    eprintln!("gmk3-cli search: {e}");
                     return 2;
                 }
             },
             s if s.starts_with('-') && s != "-" => {
-                eprintln!("gmk3 search: 未知选项 {s}");
+                eprintln!("gmk3-cli search: 未知选项 {s}");
                 return 2;
             }
             s => query_parts.push(s.to_owned()),
@@ -307,7 +307,7 @@ fn run_render(args: &[String]) -> i32 {
             "--geometry" => match need_value(args, &mut i, "--geometry") {
                 Ok(s) => geometry = Some(s),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
@@ -316,59 +316,59 @@ fn run_render(args: &[String]) -> i32 {
             {
                 Ok(v) => view = Some(v),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             "--size" => match need_value(args, &mut i, "--size") {
                 Ok(s) => size = Some(s),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             "--theme" => match need_value(args, &mut i, "--theme") {
                 Ok(s) => theme = Some(s),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             "--format" => match need_value(args, &mut i, "--format") {
                 Ok(s) => format = Some(s),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             "--font" => match need_value(args, &mut i, "--font") {
                 Ok(s) => fonts.push(s),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             "-o" | "--output" => match need_value(args, &mut i, "--output") {
                 Ok(s) => output = Some(std::path::PathBuf::from(s)),
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             "--lang" => match need_value(args, &mut i, "--lang").and_then(|s| parse_lang(&s)) {
                 Ok(l) => lang = l,
                 Err(e) => {
-                    eprintln!("gmk3 render: {e}");
+                    eprintln!("gmk3-cli render: {e}");
                     return 2;
                 }
             },
             s if s.starts_with('-') && s != "-" => {
-                eprintln!("gmk3 render: 未知选项 {s}");
+                eprintln!("gmk3-cli render: 未知选项 {s}");
                 return 2;
             }
             s => {
                 if input.is_some() {
-                    eprintln!("gmk3 render: 只能指定一个输入文件");
+                    eprintln!("gmk3-cli render: 只能指定一个输入文件");
                     return 2;
                 }
                 input = Some(s.to_owned());
@@ -377,7 +377,7 @@ fn run_render(args: &[String]) -> i32 {
         i += 1;
     }
     let Some(input) = input else {
-        eprintln!("gmk3 render: 缺少输入文件");
+        eprintln!("gmk3-cli render: 缺少输入文件");
         return 2;
     };
     render::run(render::RenderOptions {

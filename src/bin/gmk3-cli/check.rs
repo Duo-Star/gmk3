@@ -1,4 +1,4 @@
-//! `gmk3 check`：解析/语义诊断检查。
+//! `gmk3-cli check`：解析/语义诊断检查。
 
 use gmk3::document::Document;
 use gmk3::lang::Lang;
@@ -15,7 +15,7 @@ pub struct CheckOptions {
 
 pub fn run(opts: CheckOptions) -> i32 {
     if opts.files.is_empty() {
-        eprintln!("gmk3 check: missing input file");
+        eprintln!("gmk3-cli check: missing input file");
         return 2;
     }
     let mut diagnostics_json = Vec::new();
@@ -41,7 +41,7 @@ pub fn run(opts: CheckOptions) -> i32 {
                         Json::Obj(Vec::new()),
                     ));
                 } else {
-                    eprintln!("gmk3 check: {display}: {err}");
+                    eprintln!("gmk3-cli check: {display}: {err}");
                 }
                 continue;
             }

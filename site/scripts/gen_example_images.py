@@ -2,17 +2,17 @@
 """Generate representative + per-geometry example screenshots via the gmk3 CLI.
 
 For every `examples/*.gmk3`:
-  - run `gmk3 solve` to enumerate geometries and views;
+  - run `gmk3-cli solve` to enumerate geometries and views;
   - pick one active/primary view per geometry (the geometry's `views.active`,
     falling back to view 0);
-  - render each geometry twice via `gmk3 render` (gruvbox-day / gruvbox-night PNG)
+  - render each geometry twice via `gmk3-cli render` (gruvbox-day / gruvbox-night PNG)
     and optimize to `site/assets/examples/<slug>/geometry-<index>-<theme>.webp`;
   - mark the document's active geometry (or first geometry) as the example's
     main representative image;
   - write `site/assets/examples/manifest.json` for site/docs tooling.
 
 Usage:
-  cargo build --bin gmk3
+  cargo build --bin gmk3-cli
   python3 site/scripts/gen_example_images.py
   python3 site/scripts/gen_example_images.py --size 960x540@1
 """
@@ -53,15 +53,15 @@ def resolve_bin(arg: str | None) -> Path:
         candidates.append(Path(env_bin))
     candidates.extend(
         [
-            REPO / "target" / "debug" / "gmk3",
-            REPO / "target" / "release" / "gmk3",
+            REPO / "target" / "debug" / "gmk3-cli",
+            REPO / "target" / "release" / "gmk3-cli",
         ]
     )
     for cand in candidates:
         if cand.is_file() and os.access(cand, os.X_OK):
             return cand
     raise SystemExit(
-        "找不到 gmk3 CLI；先运行 `cargo build --bin gmk3`，或用 --bin / GMK3_BIN 指定路径"
+        "找不到 gmk3-cli CLI；先运行 `cargo build --bin gmk3-cli`，或用 --bin / GMK3_BIN 指定路径"
     )
 
 
@@ -85,7 +85,7 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--bin", help="gmk3 CLI path (default: target/debug/gmk3 or release)")
+    parser.add_argument("--bin", help="gmk3-cli path (default: target/debug/gmk3-cli or release)")
     parser.add_argument("--size", default=DEFAULT_SIZE)
     args = parser.parse_args()
 

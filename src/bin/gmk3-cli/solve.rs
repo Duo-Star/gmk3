@@ -1,4 +1,4 @@
-//! `gmk3 solve`：输出结构化几何解算数据（gmk3.solve.v1）。
+//! `gmk3-cli solve`：输出结构化几何解算数据（gmk3.solve.v1）。
 
 use std::path::PathBuf;
 
@@ -112,7 +112,7 @@ pub fn run(opts: SolveOptions) -> i32 {
     text.push('\n');
     if let Some(path) = &opts.output {
         if let Err(err) = write_output(path, text.as_bytes()) {
-            eprintln!("gmk3 solve: {err}");
+            eprintln!("gmk3-cli solve: {err}");
             return 2;
         }
     } else {

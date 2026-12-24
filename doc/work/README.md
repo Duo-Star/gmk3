@@ -50,7 +50,7 @@
 
 ## 仓库结构与技术栈
 
-- 顶层：`src/`（Rust 应用/几何内核、`src/bin/gmk3/` 桌面 CLI、`src/export/png.rs` 共享无头 PNG）、`data/`（方法编辑内容与生成的统一方法目录）、`tools/`（Rust 注册表/源码 AST 导出与 catalog 生成器）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
+- 顶层：`src/`（Rust 应用/几何内核、`src/bin/gmk3-cli/` 桌面 CLI、`src/export/png.rs` 共享无头 PNG）、`data/`（方法编辑内容与生成的统一方法目录）、`tools/`（Rust 注册表/源码 AST 导出与 catalog 生成器）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
 - Rust 2024，`egui` / `eframe` / `egui-wgpu` **0.38**，`wgpu` 30；
 - 自定义 Material 3 风格组件 + 自绘 wgpu 画布；
 - 桌面（Linux/Windows/macOS）、网页（wasm/Trunk）、Android（NativeActivity + Gradle）；
@@ -84,10 +84,10 @@
   纯 `ExportFrame` API（指定视图/活动视图 + 覆写）、离屏 wgpu + 无头 egui 标签渲染、
   总览预览矩阵（4:3、标题在下方、点击打开图表）；
 - 无头 CLI（桌面 `gmk3` bin）：
-  - `gmk3 check` 语法/语义诊断（文本/JSON）；
-  - `gmk3 solve` 输出 `gmk3.solve.v1` 结构化几何解算数据（多 geometry、style/notes/views、复齐次坐标）；
-  - `gmk3 render` 无头 PNG（尺寸/主题/geometry/view/字体覆写，复用共享 `src/export/png.rs`）；
-  - `gmk3 search` 查询与官网方法维基共享的 `data/methods.catalog.json`（含 `--full` 数学说明/示例/Rust 源码片段）；
+  - `gmk3-cli check` 语法/语义诊断（文本/JSON）；
+  - `gmk3-cli solve` 输出 `gmk3.solve.v1` 结构化几何解算数据（多 geometry、style/notes/views、复齐次坐标）；
+  - `gmk3-cli render` 无头 PNG（尺寸/主题/geometry/view/字体覆写，复用共享 `src/export/png.rs`）；
+  - `gmk3-cli search` 查询与官网方法维基共享的 `data/methods.catalog.json`（含 `--full` 数学说明/示例/Rust 源码片段）；
 - 共享方法目录：`data/methods/*.json` 编辑内容 + Rust `METHODS` 注册表 → `tools/gen_method_catalog.py` 生成统一目录与 CLI 编译期数据；Rust eval/geo 核心源码片段由 `tools/method_export.rs` 用 `syn` 机械捕获。
 
 ## 快速开始
@@ -100,10 +100,10 @@ trunk build --release         # 网页打包
 cargo build --release         # 桌面发布
 
 # 桌面 CLI（无头）
-cargo run --bin gmk3 -- check examples/pakoo.gmk3
-cargo run --bin gmk3 -- solve examples/pakoo.gmk3 --pretty
-cargo run --bin gmk3 -- search 交点 --json --full
-cargo run --bin gmk3 -- render examples/pakoo.gmk3 -o /tmp/pakoo.png
+cargo run --bin gmk3-cli -- check examples/pakoo.gmk3
+cargo run --bin gmk3-cli -- solve examples/pakoo.gmk3 --pretty
+cargo run --bin gmk3-cli -- search 交点 --json --full
+cargo run --bin gmk3-cli -- render examples/pakoo.gmk3 -o /tmp/pakoo.png
 
 # 方法目录（修改 method.rs 或 data/methods/*.json 后）
 python3 tools/gen_method_catalog.py         # 生成 data/methods.catalog.json + CLI 编译期数据

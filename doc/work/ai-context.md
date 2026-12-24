@@ -79,7 +79,7 @@
 | 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
 | 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs`、`canvas/theme.rs` |
 | 改图片导出/总览预览/导出 DSL | `doc/work/export.md`、`src/export/mod.rs`、`src/export/png.rs`、`src/export/labels.rs`、`src/canvas/export.rs`、`src/gmk3_app/app/export_state.rs`、`src/gmk3_app/app/gui/overview.rs` |
-| 改 CLI / 方法搜索 / 方法目录 | `doc/work/cli.md`、`src/bin/gmk3/`、`data/methods/`、`tools/` |
+| 改 CLI / 方法搜索 / 方法目录 | `doc/work/cli.md`、`src/bin/gmk3-cli/`、`data/methods/`、`tools/` |
 | 改组件/菜单 | `gmk3_app/components/` |
 | 改快捷键/面板/对话框 | `src/gmk3_app/app/shortcuts.rs`、`src/gmk3_app/app/gui/` |
 | 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
@@ -95,7 +95,7 @@ cargo test
 cargo build --release
 cargo check --target wasm32-unknown-unknown
 # CLI / 方法目录
-cargo test --bin gmk3 && cargo test --test cli
+cargo test --bin gmk3-cli && cargo test --test cli
 python3 tools/gen_method_catalog.py --check
 # 官网/维基
 cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
@@ -130,7 +130,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   `shortcuts.rs`：快捷键；`export_state.rs`：总览预览缓存/异步导出。
 - `src/export/mod.rs`：纯导出帧入口 `export_geometry_view` /
   `export_geometry_active_view`；`src/export/png.rs`：共享离屏 wgpu + 无头 egui
-  （`gmk3_app/export.rs` 仅 re-export）；`src/bin/gmk3/`：CLI check/solve/render/search；
+  （`gmk3_app/export.rs` 仅 re-export）；`src/bin/gmk3-cli/`：CLI check/solve/render/search；
   `data/methods/` + `tools/`：共享方法目录与机械源码片段生成
   标签 + 读回；`src/gmk3_app/app/gui/overview.rs`：4:3 预览矩阵。
 - `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`。

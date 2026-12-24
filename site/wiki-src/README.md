@@ -42,10 +42,10 @@ python3 scripts/build_wiki.py
 ```
 
 - 编辑内容源在仓库根 `data/methods/<canonical>.json`（标题、摘要、数学说明、DSL 示例、注意项、相关条目、变体关系、可选视图）；不再把数据写在 Python 代码里。
-- Rust 可执行签名、别名/解释来自 `src/monkey/method.rs` 的 `METHODS`；`tools/method_export.rs`（`dev-tools` feature）用 `syn` 解析 AST 机械捕获每个方法的 eval 闭包与 `pakoo_forest/geo` 核心函数源码片段；`tools/gen_method_catalog.py` 合并校验生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3/generated_method_catalog.rs`（`--check` 用于 CI 漂移检查）。
+- Rust 可执行签名、别名/解释来自 `src/monkey/method.rs` 的 `METHODS`；`tools/method_export.rs`（`dev-tools` feature）用 `syn` 解析 AST 机械捕获每个方法的 eval 闭包与 `pakoo_forest/geo` 核心函数源码片段；`tools/gen_method_catalog.py` 合并校验生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3-cli/generated_method_catalog.rs`（`--check` 用于 CI 漂移检查）。
 - 每个方法条目包含：数学原理、规范签名与等价变体、完整可运行 `.gmk3` 示例、iframe 交互图、自动捕获的 `method.rs` 接口与 `pakoo_forest` 核心计算源码片段、退化与数值注意。
 - 修改 `method.rs`、`pakoo_forest/geo` 或 `data/methods/*.json` 后，运行 `python3 tools/gen_method_catalog.py` 再重新生成站点；新增方法需新建 `data/methods/<name>.json`（文件名 == 规范方法名，demo 至少调用自身），删除/重命名方法同步删改 JSON 与相关 `related`/`variants` 引用；`gen_method_wiki.py` 会自动清理已删除的旧生成方法页并重建目录。不要直接手改生成出来的方法条目。完整检查清单见 `doc/work/workflow.md §3.2` 与 `doc/work/cli.md §6.1`。概念条目（`composite-objects`、`du-dot`、`cross-line`、`qu-dot`、`du-cross-line`、`tri-dot`、`tri-line`、`tri-circle`、基础概念等）仍直接维护在 `wiki-src/entries/` 中。
-- 共享目录同时供桌面 CLI `gmk3 search` 使用；官网与 CLI 搜索字段同源。
+- 共享目录同时供桌面 CLI `gmk3-cli search` 使用；官网与 CLI 搜索字段同源。
 - 所有嵌入的 DSL 示例可运行 `python3 scripts/validate_wiki_dsl.py` 做静态语法/类型校验。
 - 交互示例风格约定：辅助对象尽量 `hidden` 或保持默认色，只有方法输出/关键结果使用 `sun` 等少数强调色，避免五颜六色；自由点使用自然非整数、非原点对称/非轴对齐的坐标，避免特殊位置。
 

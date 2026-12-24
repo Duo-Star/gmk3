@@ -18,7 +18,7 @@
 
 ## 2026-12-19
 
-- **示例预览图 CLI 生成**：新增 `site/scripts/gen_example_images.py`，用 `gmk3 solve` 枚举每个 `.gmk3` 的 geometry 与 active view，再用 `gmk3 render --size 960x540@1 --theme gruvbox-day` 渲染并用 Pillow 优化为 WebP：共 19 个示例、51 个 geometry（每个 geometry 取一个 active/primary view），输出在 `site/assets/examples/<slug>/geometry-<index>.webp` 与 `manifest.json`；每个示例选文档 active geometry 为主代表，`/examples/` 中文与英文总览每张卡片显示主代表图，首页中英文滚动橱窗改为展示全部 19 个主代表，旧 6 张手选 `assets/examples/*.jpg` 已移除。
+- **示例预览图 CLI 生成**：新增 `site/scripts/gen_example_images.py`，用 `gmk3-cli solve` 枚举每个 `.gmk3` 的 geometry 与 active view，再用 `gmk3-cli render --size 960x540@1 --theme gruvbox-day` 渲染并用 Pillow 优化为 WebP：共 19 个示例、51 个 geometry（每个 geometry 取一个 active/primary view），输出在 `site/assets/examples/<slug>/geometry-<index>.webp` 与 `manifest.json`；每个示例选文档 active geometry 为主代表，`/examples/` 中文与英文总览每张卡片显示主代表图，首页中英文滚动橱窗改为展示全部 19 个主代表，旧 6 张手选 `assets/examples/*.jpg` 已移除。
 - **无头 CLI 与共享方法目录**：新增桌面 `gmk3` CLI（`check` / `solve` / `render` / `search`）。`render` 复用下沉到 `src/export/png.rs` 的共享无头 wgpu + 无头 egui 标签后端；`search` 与官网方法维基同源：方法编辑内容迁至根目录 `data/methods/*.json`，`tools/method_export.rs`（`syn` AST）机械提取 `method.rs` eval 与 `pakoo_forest` 核心源码片段，`tools/gen_method_catalog.py` 合并生成 `data/methods.catalog.json` 与 CLI 编译期数据；官网 `gen_method_wiki.py` 改为读取共享目录，旧 `scripts/wiki_methods/` 与 `meta.json` 快照删除。
 - **并入 gmk3**：原独立 `geomky` 仓库并入 `gmk3/site/`；根仓库新增 `.github/workflows/deploy-site.yml`，在 release gate 通过后构建维基并部署 geomky.cloud（Vercel 项目使用 `VERCEL_GMK_SITE_PROJECT_ID`），现有 gmk3 网页部署（`VERCEL_PROJECT_ID`）保持不变；旧 `geomky` 仓库的 GitHub Pages/Vercel 独立工作流不再作为主发布路径。
 - **历史画廊展品档案整合**：将 GMK1 `media/` 的界面、GPL 验证、电视机运行、纪念碑谷灵感与手稿照片，以及 GMK2 海报与演示截图转为 WebP 整合进 `/history/` 与 `/en/history/`，配展签引文、画廊网格、GMK 语言速写和 13 个内置示例标签。

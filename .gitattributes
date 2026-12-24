@@ -2,7 +2,7 @@
 site/wiki/** linguist-generated=true
 site/wiki-src/entries/*_*.html linguist-generated=true
 site/wiki-src/entries/construction-methods.html linguist-generated=true
-src/bin/gmk3/generated_method_catalog.rs linguist-generated=true
+src/bin/gmk3-cli/generated_method_catalog.rs linguist-generated=true
 data/methods.catalog.json linguist-generated=true
 site/assets/examples/manifest.json linguist-generated=true
 

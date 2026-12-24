@@ -1,4 +1,4 @@
-//! `gmk3 render`：无头 wgpu + 无头 egui 标签 PNG 渲染。
+//! `gmk3-cli render`：无头 wgpu + 无头 egui 标签 PNG 渲染。
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -42,7 +42,7 @@ pub fn run(opts: RenderOptions) -> i32 {
         Some(p) => p.clone(),
         None => {
             if opts.input == "-" {
-                eprintln!("gmk3 render: 从 stdin 读取时必须指定 -o");
+                eprintln!("gmk3-cli render: 从 stdin 读取时必须指定 -o");
                 return 2;
             }
             Path::new(&opts.input).with_extension("png")
@@ -50,17 +50,17 @@ pub fn run(opts: RenderOptions) -> i32 {
     };
     if let Some(fmt) = &opts.format {
         if !fmt.eq_ignore_ascii_case("png") {
-            eprintln!("gmk3 render: 仅支持 png 格式，得到 {fmt}");
+            eprintln!("gmk3-cli render: 仅支持 png 格式，得到 {fmt}");
             return 2;
         }
     }
     if let Some(ext) = out_path.extension().and_then(|e| e.to_str()) {
         if !ext.eq_ignore_ascii_case("png") && opts.format.is_none() {
-            eprintln!("gmk3 render: 输出扩展名必须为 .png（得到 .{ext}）");
+            eprintln!("gmk3-cli render: 输出扩展名必须为 .png（得到 .{ext}）");
             return 2;
         }
         if !ext.eq_ignore_ascii_case("png") && opts.format.is_some() {
-            eprintln!("gmk3 render: 输出扩展名 .{ext} 与 --format png 不一致");
+            eprintln!("gmk3-cli render: 输出扩展名 .{ext} 与 --format png 不一致");
             return 2;
         }
     }
@@ -70,7 +70,7 @@ pub fn run(opts: RenderOptions) -> i32 {
         Some(s) => match CanvasSpec::parse_token(s) {
             Some(c) => Some(c),
             None => {
-                eprintln!("gmk3 render: 无效 --size：{s}");
+                eprintln!("gmk3-cli render: 无效 --size：{s}");
                 return 2;
             }
         },
@@ -80,7 +80,7 @@ pub fn run(opts: RenderOptions) -> i32 {
         Some(s) => match ThemeId::from_dsl_name(s) {
             Some(t) => Some(t),
             None => {
-                eprintln!("gmk3 render: 无效 --theme：{s}");
+                eprintln!("gmk3-cli render: 无效 --theme：{s}");
                 return 2;
             }
         },
@@ -91,7 +91,7 @@ pub fn run(opts: RenderOptions) -> i32 {
         match fs::read(path) {
             Ok(bytes) => font_blobs.push((path.clone(), bytes)),
             Err(e) => {
-                eprintln!("gmk3 render: 读取字体 {path} 失败：{e}");
+                eprintln!("gmk3-cli render: 读取字体 {path} 失败：{e}");
                 return 2;
             }
         }
@@ -101,7 +101,7 @@ pub fn run(opts: RenderOptions) -> i32 {
     let text = match read_input(&opts.input) {
         Ok(t) => t,
         Err(err) => {
-            eprintln!("gmk3 render: {display}: {err}");
+            eprintln!("gmk3-cli render: {display}: {err}");
             return 2;
         }
     };
@@ -118,7 +118,7 @@ pub fn run(opts: RenderOptions) -> i32 {
         Some(name) => match doc.geometries().iter().position(|g| g.name == *name) {
             Some(i) => i,
             None => {
-                eprintln!("gmk3 render: 几何图表 {name} 不存在");
+                eprintln!("gmk3-cli render: 几何图表 {name} 不存在");
                 return 1;
             }
         },
@@ -132,7 +132,7 @@ pub fn run(opts: RenderOptions) -> i32 {
     let frame = match frame {
         Ok(f) => f,
         Err(err) => {
-            eprintln!("gmk3 render: {err}");
+            eprintln!("gmk3-cli render: {err}");
             return 1;
         }
     };
@@ -141,7 +141,7 @@ pub fn run(opts: RenderOptions) -> i32 {
     let (device, queue) = match gmk3::export::png::request_headless_device() {
         Ok(dq) => dq,
         Err(err) => {
-            eprintln!("gmk3 render: {err}");
+            eprintln!("gmk3-cli render: {err}");
             return 3;
         }
     };
@@ -167,7 +167,7 @@ pub fn run(opts: RenderOptions) -> i32 {
     // 5. 离屏渲染
     let mut gpu = ExportGpu::new(Some(device), Some(queue));
     if let Err(err) = gpu.start(&frame, || font_defs) {
-        eprintln!("gmk3 render: {err}");
+        eprintln!("gmk3-cli render: {err}");
         return 3;
     }
     let deadline = Instant::now() + Duration::from_secs(60);
@@ -176,13 +176,13 @@ pub fn run(opts: RenderOptions) -> i32 {
             match result {
                 Ok(img) => break img,
                 Err(err) => {
-                    eprintln!("gmk3 render: {err}");
+                    eprintln!("gmk3-cli render: {err}");
                     return 3;
                 }
             }
         }
         if Instant::now() >= deadline {
-            eprintln!("gmk3 render: {}", RenderError::Gpu("渲染超时".to_owned()));
+            eprintln!("gmk3-cli render: {}", RenderError::Gpu("渲染超时".to_owned()));
             return 3;
         }
         std::thread::sleep(Duration::from_millis(2));
@@ -191,12 +191,12 @@ pub fn run(opts: RenderOptions) -> i32 {
     let png = match image.encode_png() {
         Ok(bytes) => bytes,
         Err(err) => {
-            eprintln!("gmk3 render: {err}");
+            eprintln!("gmk3-cli render: {err}");
             return 3;
         }
     };
     if let Err(err) = write_output(&out_path, &png) {
-        eprintln!("gmk3 render: {err}");
+        eprintln!("gmk3-cli render: {err}");
         return 2;
     }
     0

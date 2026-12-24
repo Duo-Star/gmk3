@@ -52,7 +52,7 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
 
 ## 4. 离屏 PNG 后端（`src/export/png.rs`）
 
-- 实现位于 `src/export/png.rs`，GUI 总览预览与桌面 CLI `gmk3 render` 共用；
+- 实现位于 `src/export/png.rs`，GUI 总览预览与桌面 CLI `gmk3-cli render` 共用；
   `src/gmk3_app/export.rs` 仅保留兼容 re-export，`src/export/labels.rs` 提供共享的
   `draw_canvas_labels`。
 - 懒创建独立 `CanvasGpuResources`（`Rgba8Unorm` 伽马空间，与 egui 主帧缓冲一致）

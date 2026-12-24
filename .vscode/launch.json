@@ -8,11 +8,11 @@
       "cargo": {
         "args": [
           "build",
-          "--bin=gmk3-web",
+          "--bin=gmk3-gui",
           "--package=gmk3"
         ],
         "filter": {
-          "name": "gmk3-web",
+          "name": "gmk3-gui",
           "kind": "bin"
         }
       },

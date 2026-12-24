@@ -1,6 +1,6 @@
 //! 共享的无头 PNG 导出后端：wgpu 画布 + 离屏 egui 标签 + 异步读回。
 //!
-//! GUI 总览预览与 CLI `gmk3 render` 共用这一实现；交互画布不经过这里。
+//! GUI 总览预览与 CLI `gmk3-cli render` 共用这一实现；交互画布不经过这里。
 
 use std::sync::{Arc, Mutex};
 

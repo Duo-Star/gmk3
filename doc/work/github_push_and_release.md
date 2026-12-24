@@ -95,8 +95,8 @@ git push origin v2026.12.18
 | job | Runner | 构建命令 | Release 资产 |
 |---|---|---|---|
 | `android` | `ubuntu-latest` | 原有 `cargo ndk ... --profile dist --lib` + Gradle | `gmk3-android-arm64-v8a.apk`、`gmk3-android-x86_64.apk`、`gmk3-android-universal.apk` |
-| `linux` | `ubuntu-22.04` | `cargo build --locked --profile dist --bin gmk3-web` | `gmk3-linux-x86_64.tar.gz`（内含目录 `gmk3-linux-x86_64/gmk3`） |
-| `windows` | `windows-latest` | `cargo build --locked --profile dist --bin gmk3-web` | `gmk3-windows-x86_64.zip`（内含目录 `gmk3-windows-x86_64/gmk3.exe`） |
+| `linux` | `ubuntu-22.04` | `cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli` | `gmk3-linux-x86_64.tar.gz`（内含目录 `gmk3-linux-x86_64/gmk3-gui`、`gmk3-linux-x86_64/gmk3-cli`） |
+| `windows` | `windows-latest` | `cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli` | `gmk3-windows-x86_64.zip`（内含目录 `gmk3-windows-x86_64/gmk3-gui.exe`、`gmk3-windows-x86_64/gmk3-cli.exe`） |
 
 说明：
 
@@ -106,7 +106,7 @@ git push origin v2026.12.18
 - Windows 版在 `src/main.rs` 加了
   `#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]`，
   发布版运行时不弹黑色控制台窗口，调试构建仍保留控制台便于看日志。
-- Windows 产物里的二进制改名为 `gmk3.exe`（Cargo 目标名仍是 `gmk3-web`），Linux 同理改为 `gmk3`。
+- 发布包直接使用 Cargo 目标名：`gmk3-gui`（桌面 GUI）与 `gmk3-cli`（无头 CLI）；Windows 追加 `.exe`。
 
 `publish` job 依赖三个构建 job：
 

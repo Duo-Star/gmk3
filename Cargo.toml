@@ -2,7 +2,7 @@
 name = "gmk3"
 version = "0.1.0"
 edition = "2024"
-default-run = "gmk3-web"
+default-run = "gmk3-gui"
 
 # cdylib：Android 端导出 libgmk3.so（NativeActivity 加载的入口库）
 [lib]
@@ -11,13 +11,13 @@ crate-type = ["cdylib", "rlib"]
 
 # bin 与 lib 不能同名（trunk 的 wasm 构建会被两个同名产物搞混），bin 改名
 [[bin]]
-name = "gmk3-web"
+name = "gmk3-gui"
 path = "src/main.rs"
 
-# 用户命令行入口（桌面专用；保留 gmk3-web 作为 GUI / wasm / Android 入口）
+# 用户命令行入口（桌面专用；gmk3-gui 作为桌面 / wasm / Android GUI 入口）
 [[bin]]
-name = "gmk3"
-path = "src/bin/gmk3/main.rs"
+name = "gmk3-cli"
+path = "src/bin/gmk3-cli/main.rs"
 
 # 开发时生成方法目录的源码/注册表导出工具（不进入默认/发布构建）
 [[bin]]

@@ -1,4 +1,4 @@
-//! `gmk3 search`：查询与官网方法维基共享的方法目录。
+//! `gmk3-cli search`：查询与官网方法维基共享的方法目录。
 
 use gmk3::lang::Lang;
 

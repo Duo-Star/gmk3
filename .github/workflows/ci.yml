@@ -50,7 +50,7 @@ jobs:
           cd ..
           git diff --exit-code -- \
             data/methods.catalog.json \
-            src/bin/gmk3/generated_method_catalog.rs \
+            src/bin/gmk3-cli/generated_method_catalog.rs \
             site/wiki-src/entries \
             site/wiki \
             site/sitemap.xml \

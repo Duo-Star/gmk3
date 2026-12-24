@@ -23,7 +23,7 @@
 | Android 发布版 | `android/dev.sh coooool` |
 | 官网/维基本地预览 | `cd site && npx serve .` |
 | 方法目录生成/校验 | `python3 tools/gen_method_catalog.py`；`python3 tools/gen_method_catalog.py --check` |
-| 桌面 CLI | `cargo run --bin gmk3 -- --help`（`check` / `solve` / `render` / `search`） |
+| 桌面 CLI | `cargo run --bin gmk3-cli -- --help`（`check` / `solve` / `render` / `search`） |
 | 开发生成/校验/构建维基 | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py` |
 | 校验 sitemap/llms/robots | `cd site && python3 scripts/gen_sitemap.py --check` |
 
@@ -72,7 +72,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 - 启动示例在 `src/main.rs`：`conic_directrix.gmk3`。
 - Android 启动示例在 `src/android.rs`：`pakoo.gmk3`。
 - 示例选择弹窗会显示文件名 + 文件内第一条非版本头 `//` 注释作为简介。
-- 网站示例预览图：`cargo build --bin gmk3` 后运行 `python3 site/scripts/gen_example_images.py`，
+- 网站示例预览图：`cargo build --bin gmk3-cli` 后运行 `python3 site/scripts/gen_example_images.py`，
   使用 CLI `solve` + `render` 为每个示例的全部 geometry 生成一个 active view 的
   Gruvbox Day / Night 两张图：`site/assets/examples/<slug>/geometry-<index>-{day,night}.webp`
   （960×540，Pillow WebP 优化）并写 v2 `manifest.json`；每个示例的文档 active geometry 作为主代表，
@@ -91,7 +91,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 用户可见能力、对象类型/方法数量、平台或导出边界、路线图状态；
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
-- 方法编辑数据位于 `data/methods/*.json`；`python3 tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 Rust 源码 AST 片段，生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3/generated_method_catalog.rs`；`site/scripts/gen_method_wiki.py` 从该目录渲染 197 个方法条目（131 构造 + 66 谓词），`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。（旧 `site/scripts/wiki_methods/` / `meta.json` 已删除。）
+- 方法编辑数据位于 `data/methods/*.json`；`python3 tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 Rust 源码 AST 片段，生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3-cli/generated_method_catalog.rs`；`site/scripts/gen_method_wiki.py` 从该目录渲染 197 个方法条目（131 构造 + 66 谓词），`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。（旧 `site/scripts/wiki_methods/` / `meta.json` 已删除。）
 - 站点检索索引：`site/scripts/gen_sitemap.py` 扫描实际可索引 HTML（排除 `noindex` 重定向/搜索页）生成 `site/sitemap.xml`（当前 257 URL，含全部 210 个维基条目与中英文 46 页），同步 `site/llms.txt` 的维基条目索引并校验 `robots.txt` 的 sitemap 声明；`gen_sitemap.py --check` 可用于 CI。
 - 本地预览：`cd site && npx serve .`（VS Code launch 配置 `Site: npx serve .`，winc 配置 `site`）；嵌入 iframe 联调可用 `GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py`。
 - 部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行（`VERCEL_GMK_SITE_PROJECT_ID`，与 gmk3 网页的 `VERCEL_PROJECT_ID` 区分）；完整说明见 `site/doc/README.md`。
@@ -150,10 +150,10 @@ iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑�
 3. **删除/重命名方法**：同步删/改 `method.rs` 与 `data/methods/<name>.json`（含其他 JSON 的
    `related`/`variants` 引用）→ 运行生成器；`gen_method_wiki.py` 会自动清理旧的生成方法页，
    再重建站点。生成器的 coverage mismatch 会报缺失/多余的规范方法名。
-4. **提交前检查**：`python3 tools/gen_method_catalog.py --check`、`cargo test --bin gmk3`、
+4. **提交前检查**：`python3 tools/gen_method_catalog.py --check`、`cargo test --bin gmk3-cli`、
    `cargo test --test cli`、`cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py`、`git diff --check`。
    需要提交的产物：`data/methods/*.json`、`data/methods.catalog.json`、
-   `src/bin/gmk3/generated_method_catalog.rs`、`site/wiki-src/entries`（方法与总览）、`site/wiki` 及 `search-index.json`。
+   `src/bin/gmk3-cli/generated_method_catalog.rs`、`site/wiki-src/entries`（方法与总览）、`site/wiki` 及 `search-index.json`。
    不要手改生成产物；CI 会检查漂移。
 
 ## 4. 代码约定
@@ -174,7 +174,7 @@ iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑�
 仓库根的 `.gitattributes` 约定：
 
 - `site/wiki/**`、`site/wiki-src/entries/*_*.html`、`construction-methods.html`、
-  `src/bin/gmk3/generated_method_catalog.rs`、`data/methods.catalog.json`、
+  `src/bin/gmk3-cli/generated_method_catalog.rs`、`data/methods.catalog.json`、
   `site/assets/examples/manifest.json`：`linguist-generated=true`（PR diff 折叠、不计语言统计）；
 - `site/assets/katex/**`：`linguist-vendored=true`（第三方资源）；
 - `site/**/*.html`：`-linguist-detectable`（仅从语言统计排除，手写站点页面仍正常显示 diff）。
@@ -199,7 +199,7 @@ iframe 交互图与由 Rust 源码机械提取的 eval/core 片段）；编辑�
 
 ```bash
 date
-stat -c '%y %n' src/gmk3_app/app/mod.rs target/debug/gmk3-web
+stat -c '%y %n' src/gmk3_app/app/mod.rs target/debug/gmk3-gui
 ```
 
 处理：
@@ -208,7 +208,7 @@ stat -c '%y %n' src/gmk3_app/app/mod.rs target/debug/gmk3-web
 cargo clean -p gmk3
 # release 另加：
 cargo clean --release -p gmk3
-rm -f target/release/gmk3-web
+rm -f target/release/gmk3-gui target/release/gmk3-cli
 ```
 
 ### 6.2 egui / eframe / egui-wgpu 版本必须一致
@@ -265,7 +265,7 @@ cargo build --release
 cargo check --target wasm32-unknown-unknown
 # Android：cargo build --target aarch64-linux-android（或 android/dev.sh build）
 # CLI / 方法目录（若修改 CLI、method.rs、Rust 源码或 data/methods）
-cargo test --bin gmk3
+cargo test --bin gmk3-cli
 cargo test --test cli
 python3 tools/gen_method_catalog.py --check
 # 官网/维基（若修改 site/ 或方法元数据）

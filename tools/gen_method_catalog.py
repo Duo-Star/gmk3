@@ -8,7 +8,7 @@ Inputs:
 
 Outputs:
   - data/methods.catalog.json
-  - src/bin/gmk3/generated_method_catalog.rs (CLI-only compile-time data)
+  - src/bin/gmk3-cli/generated_method_catalog.rs (CLI-only compile-time data)
 
 Usage:
   python3 tools/gen_method_catalog.py
@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 METHODS_DIR = ROOT / "data" / "methods"
 CATALOG_PATH = ROOT / "data" / "methods.catalog.json"
-GENERATED_RS = ROOT / "src" / "bin" / "gmk3" / "generated_method_catalog.rs"
+GENERATED_RS = ROOT / "src" / "bin" / "gmk3-cli" / "generated_method_catalog.rs"
 
 CATEGORY_BY_CODE = {
     "b": "谓词方法",

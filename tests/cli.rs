@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_gmk3"))
+    Command::new(env!("CARGO_BIN_EXE_gmk3-cli"))
 }
 
 fn manifest(path: &str) -> PathBuf {
