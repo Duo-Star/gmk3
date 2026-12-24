@@ -253,7 +253,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 - **导入/导出**：竖屏 BottomSheet（55% 高），横屏加宽 Modal；
   底部按钮确定/复制/粘贴/取消；编辑器带语法高亮。
-- **删除确认**：Modal，级联对象清单，取消/删除。
+- **删除确认**：Modal，级联删除对象清单用对象 telescope 名牌展示（文档序），取消/删除。
 - **加载示例**：Modal 列表，显示文件名 + 第一条注释简介，
   点击载入；Esc / 取消 / 点外部关闭。
 - **文件菜单**：新建 / 导入 / 导出 / 加载示例。

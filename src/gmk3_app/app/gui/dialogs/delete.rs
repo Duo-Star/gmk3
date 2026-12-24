@@ -2,25 +2,6 @@
 
 use super::super::super::*;
 
-pub(crate) fn delete_tag(ui: &mut egui::Ui, text: &str, pal: &crate::gmk3_app::components::colors::M3Colors) {
-    let font = egui::FontId::proportional(12.0);
-    let w = ui
-        .painter()
-        .layout_no_wrap(text.to_owned(), font.clone(), egui::Color32::WHITE)
-        .size()
-        .x;
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(w + 14.0, 22.0), egui::Sense::hover());
-    ui.painter()
-        .rect_filled(rect, egui::CornerRadius::same(6), pal.error_container);
-    ui.painter().text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        text,
-        font,
-        pal.on_error_container,
-    );
-}
-
 impl Gmk3App {
     /// 删除确认弹窗（Material 风格）：圆角表面、破坏性配色标签、Chips 按钮。
     #[allow(deprecated)] // egui::Id::new：Modal 稳定 ID
@@ -31,7 +12,7 @@ impl Gmk3App {
         let preview = self
             .session.doc
             .active_monkey()
-            .remove_preview(id)
+            .remove_preview_ids(id)
             .unwrap_or_default();
         let mut open = true;
         let mut confirmed = false;
@@ -80,8 +61,16 @@ impl Gmk3App {
                         .show(ui, |ui| {
                             ui.horizontal_wrapped(|ui| {
                                 ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
-                                for name in &preview {
-                                    delete_tag(ui, name, pal);
+                                let monkey = self.session.doc.active_monkey();
+                                for oid in &preview {
+                                    let spec = Self::telescope_spec(
+                                        monkey,
+                                        &self.actions,
+                                        self.runtime.lang,
+                                        *oid,
+                                        dark,
+                                    );
+                                    let _ = crate::gmk3_app::telescope::telescope(ui, &spec);
                                 }
                             });
                         });

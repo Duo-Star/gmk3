@@ -891,15 +891,24 @@ impl Monkey {
         Ok(removed_list)
     }
 
-    /// 预览删除：返回将被删除（含级联依赖者）的对象名（文档序），不实际删除。
-    pub fn remove_preview(&self, id: ObjectId) -> Result<Vec<String>, &'static str> {
+    /// 预览删除：返回将被删除（含级联依赖者）的对象 ID（文档序），不实际删除。
+    pub fn remove_preview_ids(&self, id: ObjectId) -> Result<Vec<ObjectId>, &'static str> {
         let removed = self.removal_set(id)?;
         Ok(self
             .stmts
             .iter()
             .enumerate()
             .filter(|(i, _)| removed[*i])
-            .map(|(_, s)| s.name.clone())
+            .map(|(_, s)| s.id)
+            .collect())
+    }
+
+    /// 预览删除：返回将被删除（含级联依赖者）的对象名（文档序），不实际删除。
+    pub fn remove_preview(&self, id: ObjectId) -> Result<Vec<String>, &'static str> {
+        Ok(self
+            .remove_preview_ids(id)?
+            .into_iter()
+            .map(|oid| self.name_of(oid).to_owned())
             .collect())
     }
 
@@ -1461,6 +1470,10 @@ mod tests {
             program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
         // 预览删 a：级联 a、l、x
         assert_eq!(m.remove_preview(ObjectId(5)).unwrap(), vec!["a", "l", "x"]);
+        assert_eq!(
+            m.remove_preview_ids(ObjectId(5)).unwrap(),
+            vec![ObjectId(5), ObjectId(7), ObjectId(8)]
+        );
         // 未实际删除
         assert_eq!(m.len(), 4);
         // 无后依赖（x 不被任何对象引用）：只删自己
