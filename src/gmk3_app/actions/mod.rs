@@ -35,8 +35,10 @@ pub enum ActionTab {
     Properties,
     /// 对象上下文：需要其他对象或额外参数参与的关联操作。
     Relations,
-    /// 对象上下文：返回 Bool 的谓词方法。
+    /// 对象上下文：返回 Bool 的几何谓词方法。
     Predicates,
+    /// Bool 对象上下文：布尔运算（与 / 或 / 非 / 异或等）。
+    Logic,
     /// 画布上下文：一般构造。
     Construct,
     /// 画布上下文：复合对象构造。
@@ -49,6 +51,7 @@ impl ActionTab {
             ActionTab::Properties => Text::ActTabProperties.text(lang),
             ActionTab::Relations => Text::ActTabRelations.text(lang),
             ActionTab::Predicates => Text::ActTabPredicates.text(lang),
+            ActionTab::Logic => Text::ActTabLogic.text(lang),
             ActionTab::Construct => Text::ActTabConstruct.text(lang),
             ActionTab::Composites => Text::ActGroupComposites.text(lang),
         }
@@ -1162,6 +1165,63 @@ mod tests {
             crate::monkey::theme::Palette::Atom,
             "自由点仍用默认色"
         );
+    }
+
+    #[test]
+    fn bool_operations_arm_and_commit_from_selected_bool() {
+        let mut m = Monkey::new();
+        let a = dot(&mut m, 0.0, 0.0);
+        let b = dot(&mut m, 2.0, 0.0);
+        let c = dot(&mut m, 0.0, 2.0);
+        let l = m.add(
+            method_by_name("l_join_d_d").unwrap(),
+            vec![Arg::Id(a), Arg::Id(b)],
+        )[0];
+        let p = m.add(
+            method_by_name("b_on_d_l").unwrap(),
+            vec![Arg::Id(a), Arg::Id(l)],
+        )[0];
+        let q = m.add(
+            method_by_name("b_on_d_l").unwrap(),
+            vec![Arg::Id(c), Arg::Id(l)],
+        )[0];
+        m.solve();
+        let bool_value = |m: &Monkey, id: ObjectId| match m.value_of(id) {
+            Some(crate::monkey::GeoObject::Bool(v)) => *v,
+            other => panic!("应为布尔，实际 {other:?}"),
+        };
+        assert!(bool_value(&m, p));
+        assert!(!bool_value(&m, q));
+
+        let bool_action = |name: &'static str| {
+            layout::for_selected(Some(GeoKind::Bool))
+                .groups
+                .iter()
+                .flat_map(Group::actions)
+                .find(|a| a.method_name() == name)
+                .unwrap_or_else(|| panic!("Bool 布局缺少 {name}"))
+        };
+        let mut mgr = ActionManager::new();
+        mgr.select(p);
+        let not_out = mgr.arm(&mut m, bool_action("b_not_b"));
+        let Outcome::Committed(not_ids) = not_out else {
+            panic!("一元布尔运算应在 arm 时直接提交：{not_out:?}");
+        };
+        m.solve();
+        assert!(!bool_value(&m, not_ids[0]));
+
+        mgr.select(p);
+        assert_eq!(
+            mgr.arm(&mut m, bool_action("b_and_b_b")),
+            Outcome::Armed
+        );
+        assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Bool));
+        let out = mgr.pick_object(&mut m, q);
+        let Outcome::Committed(and_ids) = out else {
+            panic!("二元布尔运算应提交：{out:?}");
+        };
+        m.solve();
+        assert!(!bool_value(&m, and_ids[0]));
     }
 
     #[test]

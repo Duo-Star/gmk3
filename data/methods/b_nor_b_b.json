@@ -1,0 +1,26 @@
+{
+  "name": "b_nor_b_b",
+  "title": "逻辑或非",
+  "summary": "逻辑或的结果取反：仅当两者都为假时结果为真。",
+  "math": "二元布尔运算：\\(R=\\lnot(P\\lor Q)\\)。真值表中仅 \\((\\mathrm{F},\\mathrm{F})\\mapsto\\mathrm{T}\\)，其余三种组合均为 \\(\\mathrm{F}\\)。",
+  "notes": [
+    "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+    "或非是或运算加逻辑非的复合结果。"
+  ],
+  "related": [
+    "b_or_b_b",
+    "b_not_b",
+    "b_nand_b_b"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "P : b_on_d_l O l",
+    "Q : b_on_d_l C l",
+    "R : b_nor_b_b P Q # sun"
+  ],
+  "variants": []
+}

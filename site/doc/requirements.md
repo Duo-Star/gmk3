@@ -41,7 +41,7 @@ GeoMKY 系列已经历三代：
 
 ## 3. 信息架构与导航
 
-站点目前包含中英文主站 46 页（中文 23 + 英文镜像 23，历史页整合三代展品画廊）+ 中文维基中心（首页、搜索页与 210 个条目页），已全部实现；任意页面可通过主导航、面包屑或正文在两次点击内到达。中文位于根路径，英文位于 `/en/` 下对应路径，维基目前仅中文位于 `/wiki/`；语言切换由右上角“中文 / EN”链接完成（维基页 EN 暂链到英文首页），不按浏览器语言自动跳转：
+站点目前包含中英文主站 46 页（中文 23 + 英文镜像 23，历史页整合三代展品画廊）+ 中文维基中心（首页、搜索页与 218 个条目页），已全部实现；任意页面可通过主导航、面包屑或正文在两次点击内到达。中文位于根路径，英文位于 `/en/` 下对应路径，维基目前仅中文位于 `/wiki/`；语言切换由右上角“中文 / EN”链接完成（维基页 EN 暂链到英文首页），不按浏览器语言自动跳转：
 
 ```
 /                       首页：定位、速览、示例橱窗、核心能力、进展与边界、历史入口、分发入口、作者卡片、FAQ、English Quick Facts
@@ -92,7 +92,7 @@ GeoMKY 系列已经历三代：
 
 ### 5.2 事实基准（2026-12-18 核对）
 
-- **GMK3**：复射影平面 CP² 上的齐次坐标几何；11 类对象（含布尔值：Dot / Line / Conic / Ddot / XLine / Tdot / TLine / Tcir / Qdot / DXLine / Bool）；211 个注册方法（131 个构造方法 + 66 个谓词方法；含 14 组同义/参数顺序变体）；全函数构造；4 主题（Gruvbox / Atom × 亮暗）；中英双语；Rust 2024 + egui/eframe/egui-wgpu 0.38 + wgpu 30；源码面向桌面 Linux/Windows/macOS、Web（wasm / Trunk）与 Android。
+- **GMK3**：复射影平面 CP² 上的齐次坐标几何；11 类对象（含布尔值：Dot / Line / Conic / Ddot / XLine / Tdot / TLine / Tcir / Qdot / DXLine / Bool）；219 个注册方法（131 个构造方法 + 74 个谓词与布尔运算方法；含 14 组同义/参数顺序变体）；全函数构造；4 主题（Gruvbox / Atom × 亮暗）；中英双语；Rust 2024 + egui/eframe/egui-wgpu 0.38 + wgpu 30；源码面向桌面 Linux/Windows/macOS、Web（wasm / Trunk）与 Android。
 - **GMK3 边界**：不是定理证明器（GMK4 为探索方向）；AI 页为占位，无内置 AI 助手；无用户级动画时间轴，仅有局部镜头动效；未继承 GPL 随机模型验证；直线/曲线标签未绘制；Markdown 文档面板未实现；右键“构造详情”弹窗为占位（属性栏构造解释可用）；PNG 离屏渲染与编码用于总览缩略图，PNG / SVG / PDF 文件导出与保存/下载入口尚未接入；SVG / PDF 导出在路线图；数值基于 `f64`，极端退化与容差仍需判断。
 - **GMK1**：2024，Android + AndroLua/Lua + 原生 Canvas；实数平面解析几何；JSON 构造表；参数索引稳定交点分支（实交点按 θ/λ 排序，相切/无实交点/跨周期仍有限制）；GPL 随机模型验证（`$ @ ! ?` 统计结论成立比例，经验验证，不是形式化证明，也不输出具体反例生成器）；Lua 编程画布；MathForest；Sun 计算器；工具完整度不均；已归档历史原型。
 - **GMK2**：Flutter / Dart + CustomPainter 原型；文本语言 `@标签 is 方法 of 参数`；60 个注册方法；13 个内置 demo；18 种命名色；12 套已实现主题（不是 13 套；文档中的 `sky` 未实现并落入默认 `banana`）；复生对象 DPoint / QPoint / XLine、复生数字 DNum / TNum / QNum、基础 TPoint；全局 `time`、几何化滑块、`fertileWaveLink`；C1 抛物线不完整且求交为占位；已归档。
@@ -126,7 +126,7 @@ GeoMKY 系列已经历三代：
 - 搜索为纯前端静态索引搜索，覆盖标题、别名、标签、小标题、摘要与正文，支持多关键词、结果排序、高亮、URL `?q=` 分享、空结果提示与索引加载失败提示；搜索页设置 `noindex,follow`。
 - 维基条目与首页可被搜索引擎收录：独立 `title` / `description` / `canonical`、`Article` / `CollectionPage` + `ItemList` / `BreadcrumbList` JSON-LD，维基首页含 `WebSite` + `SearchAction`。
 - 维基条目支持 `<gmk3-embed>` 嵌入 GMK3 交互图：构建脚本展开为 `<template>`（`.gmk3` 源码）+ 延迟加载 iframe + 错误占位，`assets/gmk3-embed.js` 用 `postMessage` 与 `https://gmk3.mduo.cloud/` 握手并发送 DSL；默认显示画布，可选 `display="overview"`、`geometry`、`view`、`height`、`title`。构建时可用环境变量 `GMK3_EMBED_URL` 指向本地 GMK3 开发服务器进行联调（生产构建保持默认线上地址）。
-- GMK3 每个独立语义的构造方法（131 个构造方法 + 66 个谓词方法，等价/参数顺序变体合并说明）及复生量概念都有中文维基条目：条目包含数学原理/模型解释、DSL 写法、可交互 iframe 示例、对应 `method.rs` 与 `pakoo_forest` 的 Rust 计算源码片段以及退化/分支/数值注意；方法编辑内容位于 `data/methods/*.json`，与 Rust 注册表及 `syn` 机械提取的源码片段合并为共享 `data/methods.catalog.json`，`scripts/gen_method_wiki.py` 据此渲染条目，`scripts/validate_wiki_dsl.py` 校验所有嵌入 DSL 的方法名、参数个数与类型；同一目录同时供桌面 CLI `gmk3-cli search` 使用。
+- GMK3 每个独立语义的构造方法（131 个构造方法 + 74 个谓词与布尔运算方法，等价/参数顺序变体合并说明）及复生量概念都有中文维基条目：条目包含数学原理/模型解释、DSL 写法、可交互 iframe 示例、对应 `method.rs` 与 `pakoo_forest` 的 Rust 计算源码片段以及退化/分支/数值注意；方法编辑内容位于 `data/methods/*.json`，与 Rust 注册表及 `syn` 机械提取的源码片段合并为共享 `data/methods.catalog.json`，`scripts/gen_method_wiki.py` 据此渲染条目，`scripts/validate_wiki_dsl.py` 校验所有嵌入 DSL 的方法名、参数个数与类型；同一目录同时供桌面 CLI `gmk3-cli search` 使用。
 
 ## 6. 搜索引擎与 AI 检索要求
 
@@ -149,7 +149,7 @@ GeoMKY 系列已经历三代：
 ### 6.3 站点级要求（已实现）
 
 - `robots.txt`：允许所有搜索与 AI 抓取器访问公开内容（显式允许常见 AI 抓取器并保留通配允许），不使用 `noai`；声明 sitemap 地址；`scripts/gen_sitemap.py --check` 校验该声明。
-- `sitemap.xml`：由 `scripts/gen_sitemap.py` 扫描实际可索引公开页面生成，当前覆盖 257 个可索引页面（46 个中英文主站页面带 `xhtml:link` 中英文 `hreflang` alternate + 维基首页与全部 210 个条目），每页使用页面更新日期作为 `lastmod`；`noindex` 的维基搜索页与 `/history/` 重定向页排除；`llms.txt` 的维基索引同步全部 210 个条目。
+- `sitemap.xml`：由 `scripts/gen_sitemap.py` 扫描实际可索引公开页面生成，当前覆盖 265 个可索引页面（46 个中英文主站页面带 `xhtml:link` 中英文 `hreflang` alternate + 维基首页与全部 218 个条目），每页使用页面更新日期作为 `lastmod`；`noindex` 的维基搜索页与 `/history/` 重定向页排除；`llms.txt` 的维基索引同步全部 218 个条目。
 - JSON-LD：
   - `WebSite`：站点名、URL、描述；
   - `SoftwareApplication`（GMK3）：名称、类别、操作系统、URL、`applicationUrl`、GitHub `sameAs`、MIT 许可证、版本；
@@ -183,7 +183,7 @@ GeoMKY 系列已经历三代：
 
 - [x] 22 个中文页面与 22 个英文镜像页面均有可见正文、唯一 H1、摘要段、最后更新日期。
 - [x] 首屏能回答“是什么 / 不是什么 / 去哪用”。
-- [x] GMK3 能力按组覆盖，包含 211 个注册方法（131 个构造方法 + 66 个谓词方法；含 14 组同义/参数顺序变体）、复射影模型、对偶对象、DSL、多视图、三端构建、PNG 离屏/总览预览与文件导出边界等，并注明核对日期。
+- [x] GMK3 能力按组覆盖，包含 219 个注册方法（131 个构造方法 + 74 个谓词与布尔运算方法；含 14 组同义/参数顺序变体）、复射影模型、对偶对象、DSL、多视图、三端构建、PNG 离屏/总览预览与文件导出边界等，并注明核对日期。
 - [x] AI 页占位、非定理证明器、无用户级动画、图片文件导出未接入等边界清晰可见。
 - [x] 历史页覆盖 GMK1/GMK2/GMK3，前两代明确归档；GMK2 主题数写为 12 套。
 - [x] 对比表只讲定位与边界，不贬损竞品。
@@ -201,7 +201,7 @@ GeoMKY 系列已经历三代：
 
 - [x] 非维基页面无 JavaScript；维基仅本地原生 JS（搜索 + KaTeX）并提供 noscript 提示；禁用 CSS / JS 后核心内容完整可读。
 - [x] 每页 title / description / canonical / OG / Twitter 字段完成。
-- [x] `robots.txt`、`sitemap.xml`（当前 257 URL，含全部维基条目，`gen_sitemap.py --check` 通过）、JSON-LD 本地校验通过，FAQ 文本与 JSON-LD 一致；`llms.txt` 覆盖中英文主站、示例与全部 210 个维基条目。
+- [x] `robots.txt`、`sitemap.xml`（当前 265 URL，含全部维基条目，`gen_sitemap.py --check` 通过）、JSON-LD 本地校验通过，FAQ 文本与 JSON-LD 一致；`llms.txt` 覆盖中英文主站、示例与全部 218 个维基条目。
 - [x] 初始 HTML（纯静态）包含全部核心事实与 19 个示例完整源码。
 - [x] 响应式排版，宽表格与代码块可横向滚动。
 - [ ] 部署后运行 Lighthouse（移动端）复测 SEO / 无障碍 / 最佳实践 / 性能。
@@ -228,4 +228,4 @@ GeoMKY 系列已经历三代：
 
 ## 10. 当前范围
 
-静态站点已实现：中英文主站 46 页与中文维基中心（210 个条目页 + 首页/搜索页）、`assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`，并通过本地一致性校验。仍不引入前端框架、数据库或服务端运行时；维基由 `site/scripts/build_wiki.py` 离线生成静态页面与搜索索引。
+静态站点已实现：中英文主站 46 页与中文维基中心（218 个条目页 + 首页/搜索页）、`assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`，并通过本地一致性校验。仍不引入前端框架、数据库或服务端运行时；维基由 `site/scripts/build_wiki.py` 离线生成静态页面与搜索索引。

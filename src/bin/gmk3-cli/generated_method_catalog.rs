@@ -43,7 +43,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_asdot_c 退化曲线奇异点 曲线退化为点 Degenerate point 从秩 2 退化圆锥曲线提取唯一奇异点（点圆/两直线交点）。 数学前提是 \\(Q\\) 为秩 2 退化曲线；接口不校验，对非退化曲线会返回伴随矩阵某列的代数值，并非几何点。 对秩 1 二重直线，伴随矩阵为零矩阵，输出零点。 A : d_xy_f_f 0.6633 0.9106 C : c_asconic_d A # hidden P : d_asdot_c C # sun 若退化圆锥曲线 Q 秩为 2，则其伴随矩阵秩为 1，且可写为 adj(Q)∝ p p^T, 其中 p 是 Q 的核向量（ Q p=0 ），即点圆的圆心或两条退化直线的交点。实现取伴随矩阵模长最大的列并归一化，得到 p 。 [out 0] 是被视为退化曲线 [in 0] 的点 [out 0] is the degenerate point of conic [in 0] c_asconic_d l_asline_c x_asxline_c",
         wiki_url: "https://geomky.cloud/wiki/d_asdot_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 366,
+        rust_eval_line: 374,
         rust_eval_source: "|args| one(GeoObject::Dot(conic(args, 0).as_dot()))",
         rust_cores: &[
             RustCore {
@@ -91,7 +91,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_center_c 曲线中心 曲线中心 Center of conic 求圆锥曲线的中心（无穷远直线关于曲线的极点）。 抛物线没有有限中心，输出轴方向的无穷远点，这是合法点而非零对象。 退化圆锥曲线的“中心”可能落在奇异点、整条线或零对象上，取决于矩阵秩与伴随矩阵。 A : d_xy_f_f -1.9653 -0.3395 B : d_xy_f_f 0.4815 1.2458 C1 : d_xy_f_f 0.7289 -1.6592 D : d_xy_f_f 2.0577 -0.0831 E : d_xy_f_f -0.1966 2.1347 C : c_conic5d_d_d_d_d_d A B C1 D E O : d_center_c C # sun 中心是无穷远直线 l_∈fty=(0:0:1) 关于圆锥曲线 Q 的极点： O∝ Q^-1 l_∈fty∝ adj(Q) l_∈fty . 对椭圆、双曲线和圆得到有限仿射中心；对抛物线，中心落在无穷远处，正好是轴方向的无穷远点（也是抛物线与无穷远直线的切点）。用伴随矩阵避免除零，退化曲线自然给出零/退化结果。 [out 0] 是曲线 [in 0] 的中心 [out 0] is the center of conic [in 0] conic-sections d_polar_l_c",
         wiki_url: "https://geomky.cloud/wiki/d_center_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 302,
+        rust_eval_line: 310,
         rust_eval_source: "|args| one(GeoObject::Dot(conic(args, 0).conic_center()))",
         rust_cores: &[
             RustCore {
@@ -140,7 +140,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_center_dd 骈点中点 骈点中心 Center of DuDot 骈点两个分点的仿射中点，也用于直线∩垂线等构造。 “中心”在这里是仿射中点（依赖无穷远直线），不是一般射影变换下的不变量。 两分点重合或位于无穷远时按中点齐次公式自然退化。 A : d_xy_f_f -1.7386 -0.002 B : d_xy_f_f 2.0691 0.0301 DD : dd_pair_d_d A B # hidden M : d_center_dd DD # sun 对骈点 D=\\P,Q\\ ，中心是两分点的仿射中点： C(D)=P+Q/2, 实现为 Ddot::center() → p.mid(q) ，与点中点使用同一套齐次多项式，因此与两分点尺度及次序无关。 [out 0] 是骈点 [in 0] 的中心 [out 0] is the center of DuDot [in 0] d_mid_d_d du-dot dd_mid_d_dd",
         wiki_url: "https://geomky.cloud/wiki/d_center_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 312,
+        rust_eval_line: 320,
         rust_eval_source: "|args| one(GeoObject::Dot(ddot(args, 0).center()))",
         rust_cores: &[
             RustCore {
@@ -189,7 +189,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_center_qd 合点心点 合点中心 Center of QuDot 合点两骈点的自连线交点，依赖合点的配对约定。 心点依赖配对： qd_d4_d_d_d_d(A,B,C,D) 取 \\(\\{A,B\\}\\) 与 \\(\\{C,D\\}\\)；换成 \\(\\{A,C\\},\\{B,D\\}\\) 通常得到另一个对角点。 两对顶点连线平行时输出无穷远点，退化/重合时为零点。 A : d_xy_f_f -2.3607 -0.2525 B : d_xy_f_f 2.0507 0.4819 C : d_xy_f_f -1.7722 1.6589 D : d_xy_f_f 1.4622 -1.4295 l1 : l_join_d_d A B l2 : l_join_d_d C D Q : qd_d4_d_d_d_d A B C D # hidden O : d_center_qd Q # sun 合点 Q=\\\\p,q\\,\\m,n\\\\ 按存储约定分成两个骈点；两骈点各自连线为 l_1=p× q, l_2=m× n, 心点是这两条对顶点连线的交点 C(Q)=l_1× l_2. 对四点完全四点形，四种点配对会产生三个对角点之一；因此心点取决于合点的初始配对约定，而不是四点集合的无序函数。 [out 0] 是合点 [in 0] 的中心 [out 0] is the center of QuDot [in 0] qu-dot qd_d4_d_d_d_d dd_deriv_qd",
         wiki_url: "https://geomky.cloud/wiki/d_center_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 332,
+        rust_eval_line: 340,
         rust_eval_source: "|args| one(GeoObject::Dot(qdot(args, 0).center()))",
         rust_cores: &[
             RustCore {
@@ -258,7 +258,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_center_x 叉线中心 交叉直线中心 Center of CrossLine 叉线两条成员直线的交点（自交点）。 成员直线平行时输出无穷远点；成员直线重合时输出零点。 A : d_xy_f_f -1.3648 -1.7411 B : d_xy_f_f 1.6541 1.5583 C : d_xy_f_f -2.0808 0.1263 D : d_xy_f_f 2.3701 -0.3091 l : l_join_d_d A B m : l_join_d_d C D X : x_pair_l_l l m # hidden O : d_center_x X # sun 对叉线 X=\\l,m\\ ，中心是成员直线交点 C(X)=l× m. 叉线的成员无序，交换 l,m 只会让交点相差非零比例，射影意义下是同一点。两成员直线平行时中心为方向无穷远点；成员重合时为零点。 [out 0] 是交叉直线 [in 0] 的自交点 [out 0] is the intersection of CrossLine [in 0] cross-line d_meet_l_l x_pair_l_l",
         wiki_url: "https://geomky.cloud/wiki/d_center_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 322,
+        rust_eval_line: 330,
         rust_eval_source: "|args| one(GeoObject::Dot(xline(args, 0).center()))",
         rust_cores: &[
             RustCore {
@@ -305,7 +305,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_centroid_td 汆点重心 汆点·重心 Centroid of TriDot 三角形三个顶点的仿射重心 (P+Q+R)/3。 顶点位于无穷远或点重复时，齐次公式自然落到无穷远或零对象。 A : d_xy_f_f -0.1848 -0.1045 B : d_xy_f_f 1.6522 0.6865 C : d_xy_f_f -0.3188 1.471 T : td_d_d_d A B C # hidden G : d_centroid_td T # sun 对汆点 T=\\P,Q,R\\ ，重心是三点等权仿射组合： G=P+Q+R/3, 实现沿用齐次消去代表元缩放的 affine_combo ： G= (P_xQ_zR_z+Q_xP_zR_z+R_xP_zQ_z:·s:3P_zQ_zR_z ). 它是仿射概念，只依赖无穷远直线，对三点置换对称。 [out 0] 是汆点 [in 0] 的重心 [out 0] is the centroid of TriDot [in 0] tri-dot td_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/d_centroid_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1596,
+        rust_eval_line: 1604,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).centroid()))",
         rust_cores: &[
             RustCore {
@@ -353,7 +353,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_circumcenter_td 汆点外心 汆点·外心 Circumcenter of TriDot 两条边中垂线的交点（欧氏外接圆圆心）。 三点共线时输出法向无穷远点而不是失败；三点中有复点时中垂线使用复度量公式。 A : d_xy_f_f 0.1684 0.1066 B : d_xy_f_f 2.0334 -0.6157 C : d_xy_f_f 1.1764 1.3248 T : td_d_d_d A B C # hidden O : d_circumcenter_td T # sun 外心是到三个顶点距离相等的点。内核不通过坐标公式，而是作两条边的中垂线并求交： O = perp\\_bisector(P,Q)∩ perp\\_bisector(Q,R). 中垂线由边中点与垂直方向构造；三点共线时两条中垂线平行，交点自然落在法向无穷远点。 [out 0] 是汆点 [in 0] 的外心 [out 0] is the circumcenter of TriDot [in 0] tri-dot c_circumcircle_td d_orthocenter_td",
         wiki_url: "https://geomky.cloud/wiki/d_circumcenter_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1606,
+        rust_eval_line: 1614,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).circumcenter()))",
         rust_cores: &[
             RustCore {
@@ -402,7 +402,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_conj_d 点复共轭 点共轭点 Conjugate point 逐分量取复共轭，把虚圆点 I 与 J 互换。 实点作为射影点固定；演示中两者位置重合，说明共轭不改变实几何。 共轭不是射影变换，而是反全纯映射；它与复曲线上的虚点、焦点对密切相关。 A : d_xy_f_f 1.4526 0.3759 Ac : d_conj_d A # sun 复共轭对点 p=(x:y:z) 的作用是 p=( x: y: z). 它是射影平面上的反全纯对合： p= p ，并把 I=(1:i:0) 与 J=(1:-i:0) 互换。实点（允许整体带非零复相位）在射影意义下是共轭不动点。 [out 0] 是点 [in 0] 的共轭点 [out 0] is the conjugate of point [in 0] l_conj_l c_conj_c circular-points",
         wiki_url: "https://geomky.cloud/wiki/d_conj_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 376,
+        rust_eval_line: 384,
         rust_eval_source: "|args| one(GeoObject::Dot(dot(args, 0).conj()))",
         rust_cores: &[
             RustCore {
@@ -453,7 +453,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_d_d_td 汆点三顶点解构 汆点·三顶点 Vertices of TriDot 按存储顺序拆出汆点的三个点。 输出顺序是存储顺序，而不是按坐标排序；交换构造实参会重排三个名字。 重复点名不合法；三个输出放在同一行以保持一组多输出。 A : d_xy_f_f -0.1787 0.0956 B : d_xy_f_f 1.7452 0.6421 C : d_xy_f_f -0.1076 1.6752 T : td_d_d_d A B C # hidden P Q R : d_d_d_td T # sun 汆点 T=\\P,Q,R\\ 在几何上无序，但内部按构造时的输入顺序保存三个点。本方法返回三元组 (T_0,T_1,T_2)=(P,Q,R), 对应输出名依次为三个点。存储顺序与构造输入一致；几何上交换名字不影响三角形本身。 [out 0]、[out 1]、[out 2] 是汆点 [in 0] 的三个顶点 [out 0], [out 1] and [out 2] are the vertices of TriDot [in 0] tri-dot td_d_d_d tl_sides_td",
         wiki_url: "https://geomky.cloud/wiki/d_d_d_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1550,
+        rust_eval_line: 1558,
         rust_eval_source: "|args| {\n            let [p, q, r] = tdot(args, 0).dots();\n            vec![GeoObject::Dot(p), GeoObject::Dot(q), GeoObject::Dot(r)]\n        }",
         rust_cores: &[
         ],
@@ -496,7 +496,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_d_dissoc_dd 骈点解构 骈点解构 Dissociate DuDot 把骈点按存储顺序拆成两个单点。 两个输出的几何对应关系没有射影/拓扑意义；不要在拖拽场景中假设 P 始终对应同一支交点。 需要“排除已知点”的确定性选择请用 d_dissocExcl_dd_d 。 O : d_xy_f_f 0.174 -0.1052 # hidden U : d_xy_f_f 2.0932 0.4575 # hidden V : d_xy_f_f -0.248 1.3342 # hidden C : c_conic_cde_d_d_d O U V L1 : d_xy_f_f -1.8578 -0.284 # hidden L2 : d_xy_f_f 1.9807 0.8413 # hidden l : l_join_d_d L1 L2 DD : dd_ins_c_l C l # hidden P Q : d_d_dissoc_dd DD # sun 骈点 D=\\P,Q\\ 无序，解构返回存储顺序下的两个分点 (P,Q) 。没有几何选择条件时，输出顺序只是代数表示顺序；同一个骈点可由不同分解得到不同存储顺序。 [out 0]、[out 1] 是骈点 [in 0] 的两个分点 [out 0] and [out 1] are the two dots of DuDot [in 0] du-dot d_d_ins_c_l d_dissocExcl_dd_d",
         wiki_url: "https://geomky.cloud/wiki/d_d_dissoc_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1834,
+        rust_eval_line: 1842,
         rust_eval_source: "|args| {\n            let (p, q) = ddot(args, 0).dissoc();\n            vec![GeoObject::Dot(p), GeoObject::Dot(q)]\n        }",
         rust_cores: &[
             RustCore {
@@ -548,7 +548,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_d_ins_c_l 曲线与直线两交点解构 交点·两点 Intersection points d_d_ins_l_c d_d_ins_l_c Intersection points 交点·两点 把直线∩圆锥曲线的骈点按存储顺序拆成两个点。 两输出顺序不保证随拖动连续：若需要无序整体用 dd_ins_c_l ；若已知其中一点，用 d_dissocExcl_dd_d 。 相切时两点重合；相离时两点为共轭复点（不绘制）；零曲线/零直线输出两个零点。 O : d_xy_f_f -0.1529 0.1129 # hidden U : d_xy_f_f 1.6312 -0.791 # hidden V : d_xy_f_f 0.5251 1.451 # hidden C : c_conic_cde_d_d_d O U V L1 : d_xy_f_f -1.7561 1.3737 # hidden L2 : d_xy_f_f 1.812 -0.4342 # hidden l : l_join_d_d L1 L2 P Q : d_d_ins_c_l C l # sun 先求曲线 C 与直线 l 的交点骈点 \\P,Q\\ ，再按存储顺序输出两个点。底层用对称矩阵与反对称叉乘矩阵 ([l]_×^TQ[l]_×) 的秩 1 分解得到两条直线、读出两点，完全在复数域上工作。 由于两个交点作为骈点在几何上无序，拆开后“第一个/第二个”只是当前代数分解的存储顺序；跨过相切或进入复域再返回时，两个输出名可能交换。 [out 0]、[out 1] 是曲线 [in 0] 与直线 [in 1] 的交点 [out 0] and [out 1] are the intersections of conic [in 0] and line [in 1] dd_ins_c_l du-dot d_dissocExcl_dd_d",
         wiki_url: "https://geomky.cloud/wiki/d_d_ins_c_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1820,
+        rust_eval_line: 1828,
         rust_eval_source: "|args| {\n            let dd = conic(args, 0).intersect_line(&line(args, 1));\n            vec![GeoObject::Dot(dd.p()), GeoObject::Dot(dd.q())]\n        }",
         rust_cores: &[
             RustCore {
@@ -599,7 +599,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_dissocExcl_dd_d 消骈·排除已知点 消骈·排除 Dissociate 从骈点中排除离已知点较近的分点，输出另一个分点。 该方法本质上使用欧氏距离，不是射影不变构造；拖动使已知点跨越中垂线时输出会切换到另一分点。 无穷远点或复点的距离不是有限实数，比较按非有限值的确定性顺序进行，不做额外回退。 若只想完整保留一对交点，应直接使用骈点；若已经知道其中一个交点，可用本方法提取另一个。 O : d_xy_f_f -0.1511 -0.1129 # hidden U : d_xy_f_f 1.7642 -0.6885 # hidden V : d_xy_f_f 0.2806 1.3236 # hidden C : c_conic_cde_d_d_d O U V L1 : d_xy_f_f -2.0665 0.4626 # hidden L2 : d_xy_f_f 1.7642 -0.6885 # hidden l : l_join_d_d L1 L2 DD : dd_ins_c_l C l # hidden R : d_xy_f_f 1.2854 -0.5446 P : d_dissocExcl_dd_d DD R # sun 骈点 \\P,Q\\ 本身不区分两分点。给定已知点 R ，比较欧氏仿射距离 d_P=\\|P-R\\|, d_Q=\\|Q-R\\|, 排除较近者（视为与 R 重合的那个分点），返回较远者；当 d_P=d_Q 时固定排除存储中的第一个分点 P ，返回 Q ，以保证确定性。 [out 0] 是骈点 [in 0] 除了 [in 1] 的另外那个点 [out 0] is the other point of DuDot [in 0] besides [in 1] du-dot d_d_dissoc_dd dd_ins_c_l",
         wiki_url: "https://geomky.cloud/wiki/d_dissocExcl_dd_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1078,
+        rust_eval_line: 1086,
         rust_eval_source: "|args| one(GeoObject::Dot(ddot(args, 0).dissoc_excl(&dot(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -655,7 +655,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_gergonne_td 汆点热尔冈点 汆点·热尔冈点 Gergonne point of TriDot 顶点与内切圆对边切点连线的交点（塞瓦共点）。 退化三角形（共线或重合点）会使切点/塞瓦线退化，交点可能为零或重合点。 复三角形沿用同一分支，内切点与热尔冈点随之一起连续/分支变化。 A : d_xy_f_f -0.1589 -0.1327 B : d_xy_f_f 1.7565 0.4429 C : d_xy_f_f -0.1117 1.4477 T : td_d_d_d A B C # hidden CI : c_incircle_td T G : d_gergonne_td T # sun 记内切圆在三边 QR,RP,PQ 上的切点为 T_P,T_Q,T_R 。由热尔冈定理，三条塞瓦线 PT_P,QT_Q,RT_R 共点，该点即热尔冈点： G_e = (P T_P)∩(Q T_Q)∩(R T_R). 内核用 intouch 求三切点，再取前两条塞瓦线求交。 [out 0] 是汆点 [in 0] 的热尔冈点 [out 0] is the Gergonne point of TriDot [in 0] tri-dot td_intouch_td d_nagel_td",
         wiki_url: "https://geomky.cloud/wiki/d_gergonne_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1706,
+        rust_eval_line: 1714,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).gergonne()))",
         rust_cores: &[
             RustCore {
@@ -711,7 +711,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_incenter_td 汆点内心 汆点·内心 Incenter of TriDot 用带正实边长重心坐标求内心 (aP+bQ+cR)/(a+b+c)。 实三角形的结果与顶点排列、边与顶点存储顺序无关。 复三角形沿同一代数分支；拖动经过分支切割时可能在四个等距圆心之间跳变。 A : d_xy_f_f -0.1365 0.1066 B : d_xy_f_f 1.7273 -0.6188 C : d_xy_f_f 0.8735 1.3231 T : td_d_d_d A B C # hidden In : d_incenter_td T # sun 设三角顶点为 P,Q,R ，对边长度为 a=|QR|, b=|RP|, c=|PQ| ，内心用边长加权仿射组合： I=aP+bQ+cR/a+b+c. 实数非退化三角形中这正是三条内角平分线的交点，即三个内/旁切圆中唯一的内部圆心。复三角形中距离取复数主值平方根，结果会落在四个内/旁心之一。 [out 0] 是汆点 [in 0] 的内心 [out 0] is the incenter of TriDot [in 0] tri-dot c_incircle_td td_intouch_td",
         wiki_url: "https://geomky.cloud/wiki/d_incenter_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1626,
+        rust_eval_line: 1634,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).incenter()))",
         rust_cores: &[
             RustCore {
@@ -759,7 +759,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_inf_l 直线无穷远点 直线无穷远点 Point at infinity of line 取直线方向对应的无穷远点 (b:-a:0)。 无穷远点在默认仿射视图中不绘制，可切换到射影透视/压缩视图观察；它仍可被引用和计算。 零直线的 \\(a=b=0\\)，输出零向量点。 A : d_xy_f_f -1.5446 -1.8736 B : d_xy_f_f 1.2095 1.6498 l : l_join_d_d A B D : d_inf_l l # sun 直线 l=(a:b:c) 的法向量是 (a,b) ，方向向量是 (-b,a) 或等价地 (b,-a) ，其无穷远点为 P_∈fty(l)=(b:-a:0). 它满足 l· P_∈fty=ab+(-a)b=0 ，因此位于该直线与无穷远直线 z=0 的交点处。平行直线共享同一个无穷远点，这是“平行线相交于无穷远”的代数表达。 [out 0] 是直线 [in 0] 的方向无穷远点 [out 0] is the point at infinity in the direction of line [in 0] d_meet_l_l d_onl_l_f",
         wiki_url: "https://geomky.cloud/wiki/d_inf_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 292,
+        rust_eval_line: 300,
         rust_eval_source: "|args| one(GeoObject::Dot(line(args, 0).inf_point()))",
         rust_cores: &[
             RustCore {
@@ -810,7 +810,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_invert_d_c 点关于圆反演 反演点 Invert point 圆反演：P' = O + r²/|P−O|² · (P−O)，广义直线圆退化为镜像。 圆内部的点反演到圆外，反之亦然；圆心是反演的基点，映射到零对象 (0:0:0)。 接口不校验第二个实参一定是圆；对任意圆锥曲线只按圆系数公式做代数延拓，未必是几何反演。 反演由圆/广义直线系数定义，对复点同样成立；圆上点数值上可能不严格不动，需容差比较。 O : d_xy_f_f 0.1649 0.1267 # hidden C : c_circle_cr_d_f O 1.5 P : d_xy_f_f 0.6825 0.8647 Q : d_invert_d_c P C # sun 设圆 C 的齐次矩阵为圆系数形式 A(x^2+y^2)+2Dxz+2Eyz+Fz^2=0 。实现用中心化齐次多项式构造反演像：圆心映射为零点，非 I,J 的无穷远点映射回圆心，圆上点固定。 当 A=0 时圆退化为广义直线，公式自动变为关于该直线的镜像反射。这是射影平面上的标准 Cremona 二次变换在圆上的限制。 [out 0] 是点 [in 0] 关于圆 [in 1] 的反演点 [out 0] is the inverse of point [in 0] with respect to circle [in 1] c_invert_c_c c_invert_l_c c_circle_cr_d_f",
         wiki_url: "https://geomky.cloud/wiki/d_invert_d_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1861,
+        rust_eval_line: 1869,
         rust_eval_source: "|args| {\n            one(GeoObject::Dot(\n                conic(args, 1).circle_invert_dot(&dot(args, 0)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -859,7 +859,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_meet_l_l 两线交点 两线交点 Intersection of two lines 两直线叉积得到射影交点，平行线自然交于无穷远点。 两线平行时输出无穷远点：它仍是合法、可继续参与构造的点，只是默认仿射视图不绘制。 两线重合（同一直线）时叉积为零点，输出零对象。 A : d_xy_f_f -2.0689 -0.1042 B : d_xy_f_f 2.4031 -0.0828 C : d_xy_f_f -1.1831 1.6889 D : d_xy_f_f 1.5173 -1.8759 l : l_join_d_d A B m : l_join_d_d C D P : d_meet_l_l l m # sun 在齐次坐标下，直线 l=(a:b:c) 与 m=(a':b':c') 的交点为 p= l× m. 这自动覆盖所有情形：不平行时得到有限交点；平行时 z=0 ，得到同一方向无穷远点；两线重合时叉积为零向量 (0:0:0) ，即零对象。 [out 0] 是 [in 0] 与 [in 1] 的交点 [out 0] is the intersection of [in 0] and [in 1] l_join_d_d d_inf_l",
         wiki_url: "https://geomky.cloud/wiki/d_meet_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 248,
+        rust_eval_line: 256,
         rust_eval_source: "|args| one(GeoObject::Dot(line(args, 0).meet(line(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -908,7 +908,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_mid_d_d 中点 中点 Midpoint 两点的仿射中点，用齐次坐标多项式消去代表元缩放。 中点是仿射概念而非射影不变量：射影变换后一般不再是中点（除非保持无穷远直线）。 某点为无穷远点（\\(Z=0\\)）或两点位于无穷远时，公式自然退化到无穷远或零对象。 A : d_xy_f_f -2.0754 -0.4844 B : d_xy_f_f 1.4205 1.7016 M : d_mid_d_d A B # sun 设 P=(X_1:Y_1:Z_1) 、 Q=(X_2:Y_2:Z_2) ，中点为 M=≤ft(X_1Z_2+X_2Z_1: Y_1Z_2+Y_2Z_1: 2Z_1Z_2). 它只使用无穷远直线 z=0 定义，不使用虚圆点或角度长度，因此在仿射坐标中就是 (P+Q)/2 ，且与两点代表性缩放无关。 [out 0] 是 [in 0] 与 [in 1] 的中点 [out 0] is the midpoint of [in 0] and [in 1] d_center_dd d_symm_d_d",
         wiki_url: "https://geomky.cloud/wiki/d_mid_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 258,
+        rust_eval_line: 266,
         rust_eval_source: "|args| one(GeoObject::Dot(dot(args, 0).mid(&dot(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -957,7 +957,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_nagel_td 汆点奈格尔点 汆点·奈格尔点 Nagel point of TriDot 顶点与旁切圆对应边切点连线的交点。 复三角形按主值边长分支给出，与热尔冈点共用同一套内/旁切分支。 退化输入自然传播为零/退化交点。 A : d_xy_f_f -0.174 0.1066 B : d_xy_f_f 1.6161 -0.7853 C : d_xy_f_f 0.9425 1.2262 T : td_d_d_d A B C # hidden N : d_nagel_td T # sun 三个旁切圆与对应边（或延长线）的切点组成旁切点汆点。奈格尔点是三条塞瓦线 P E_P, Q E_Q, R E_R 的共点： N = (P E_P)∩(Q E_Q), 内核通过 extouch() 得到三个旁切接触点后求交，是热尔冈点的等角/对偶伴随结构。 [out 0] 是汆点 [in 0] 的奈格尔点 [out 0] is the Nagel point of TriDot [in 0] tri-dot td_extouch_td d_gergonne_td",
         wiki_url: "https://geomky.cloud/wiki/d_nagel_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1716,
+        rust_eval_line: 1724,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).nagel()))",
         rust_cores: &[
             RustCore {
@@ -1013,7 +1013,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_ninecenter_td 汆点九点圆心 汆点·九点圆心 Nine-point center of TriDot 外心与垂心的中点，九点圆圆心。 对直角三角形，外心与垂心/重心等共点关系由齐次中点公式自然处理。 共线三角形时外心与垂心都在法向无穷远方向，中点落在无穷远或零对象。 A : d_xy_f_f -0.158 -0.126 B : d_xy_f_f 1.7058 0.5994 C : d_xy_f_f -0.2362 1.4532 T : td_d_d_d A B C # hidden N : d_ninecenter_td T # sun 九点圆心是外心 O 与垂心 H 的中点： N=O+H/2. 它同时也是外接圆与九点圆位似中心关系的体现。实现直接取 circumcenter().mid(&orthocenter()) ，无需先构造九点圆。 [out 0] 是汆点 [in 0] 的九点圆心 [out 0] is the nine-point center of TriDot [in 0] tri-dot c_ninepoint_td l_euler_td",
         wiki_url: "https://geomky.cloud/wiki/d_ninecenter_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1746,
+        rust_eval_line: 1754,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).ninepoint_center()))",
         rust_cores: &[
             RustCore {
@@ -1083,7 +1083,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_onl_l_f 直线上参数点 直线上点 Point on line by parameter 按直线方程的垂足基点与方向无穷远点取射影线性参数点。 基点固定为原点垂足而非构造起点；拖动定义直线的点时，固定参数 \\(t\\) 对应的点相对原两点没有稳定对应。 无穷远直线（\\(a=b=0\\)）没有方向无穷远点，输出零方向点。 A : d_xy_f_f -2.375 -0.0992 B : d_xy_f_f 2.0969 -0.1457 l : l_join_d_d A B P : d_onl_l_f l 1 # sun 对直线 l:ax+by+cz=0 ，直线模块选取原点到直线的垂足作为基点、方向无穷远点 D=(b:-a:0) 作为方向，定义 P(t)= (-ac+tb: -bc-ta: a^2+b^2 ). 在仿射坐标中这是垂足加上 t 倍单位化方向， t= ∈fty 时精确返回方向无穷远点。由于直线只存方程，基点不是“由两点构造时传入的第一个点”，而是坐标系中的垂足。 [out 0] 是直线 [in 0] 上的参数点 [out 0] is a parametric point on line [in 0] d_param_c_f line-foundation",
         wiki_url: "https://geomky.cloud/wiki/d_onl_l_f/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 282,
+        rust_eval_line: 290,
         rust_eval_source: "|args| one(GeoObject::Dot(line(args, 0).point_at(lit(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -1152,7 +1152,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_orthocenter_td 汆点垂心 汆点·垂心 Orthocenter of TriDot 两条高线的交点。 共线三点时输出法向无穷远点；重复点时高线可能退化为零直线，交点为零点。 A : d_xy_f_f -0.1775 -0.1232 B : d_xy_f_f 1.6051 -1.0301 C : d_xy_f_f 0.9484 0.987 T : td_d_d_d A B C # hidden H : d_orthocenter_td T # sun 垂心是三条高线的公共交点。内核取两条高线求交： H = (过 P QR )∩ (过 Q RP ). 高线通过 Line::perpendicular_through 构造，共线三角形时高线平行，垂心落在法向无穷远点。 [out 0] 是汆点 [in 0] 的垂心 [out 0] is the orthocenter of TriDot [in 0] tri-dot d_circumcenter_td l_euler_td",
         wiki_url: "https://geomky.cloud/wiki/d_orthocenter_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1616,
+        rust_eval_line: 1624,
         rust_eval_source: "|args| one(GeoObject::Dot(tdot(args, 0).orthocenter()))",
         rust_cores: &[
             RustCore {
@@ -1201,7 +1201,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_param_c_f 曲线上参数点 曲线上点 Point on conic by parameter 按圆锥曲线自身的典范参数化取曲线上的点。 参数 \\(t\\) 绑定的是内核从当前二次型导出的典范标架，不是某个构造基点；同一几何点在不同位置/旋转下对应的 \\(t\\) 会变化，拖动时输出点可能跳变。 无效/零曲线或 NaN 参数返回零点；\\(t=\\pm\\infty\\) 表示无穷远参数点。 O : d_xy_f_f -0.1649 0.0995 # hidden U : d_xy_f_f 1.7363 -0.5211 # hidden V : d_xy_f_f 0.3005 1.5255 # hidden C : c_conic_cde_d_d_d O U V P : d_param_c_f C 0.7 # sun 对非退化圆锥曲线 Q ，内核先求一组满足 Q=对称化(v_0s^2+v_1st+v_2t^2) 的 Veronese 标架，再用齐次参数 (s:t)∈CP^1 取点： P(t)=v_0+v_1t+v_2t^2 (t=(1:t)), P(∈fty)=v_2. 退化情形分别处理：两条相异直线用分段有理参数覆盖两支；二重直线使用线性参数化。实参数 t 先按是否 |t|≤ 1 选择 (1:t) 或 (1/t:1) ，避免数值上溢。 [out 0] 是曲线 [in 0] 上的参数点 [out 0] is a parametric point on conic [in 0] d_onl_l_f conic-sections",
         wiki_url: "https://geomky.cloud/wiki/d_param_c_f/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 268,
+        rust_eval_line: 276,
         rust_eval_source: "|args| {\n            one(GeoObject::Dot(\n                conic(args, 0).point_at_f64(lit(args, 1), 1e-12),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -1265,7 +1265,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_polar_l_c 直线的极点 极点 Pole of line 直线关于圆锥曲线的极点 p ∝ adj(Q) l。 零直线关于非退化曲线的极点为零点；退化曲线的极点可能为零或非唯一，取决于伴随矩阵的秩。 直线过中心时极点落在无穷远直线上。 O : d_xy_f_f -0.1839 0.1211 # hidden U : d_xy_f_f 1.7418 0.661 # hidden V : d_xy_f_f -0.5889 1.5654 # hidden C : c_conic_cde_d_d_d O U V L1 : d_xy_f_f 2.2818 -1.2647 L2 : d_xy_f_f 1.2018 2.5868 l : l_join_d_d L1 L2 P : d_polar_l_c l C # sun 对圆锥曲线 Q 与直线 l ，极点满足 l∝ Q p ，即 p∝ Q^-1 l∝ adj(Q) l. 当直线与曲线相切时，极点就是切点；当直线是无穷远直线时，极点是曲线中心。使用伴随矩阵使退化曲线也保持全函数。 [out 0] 是直线 [in 0] 关于曲线 [in 1] 的极点 [out 0] is the pole of line [in 0] with respect to conic [in 1] l_polar_d_c conic-sections d_center_c",
         wiki_url: "https://geomky.cloud/wiki/d_polar_l_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 465,
+        rust_eval_line: 473,
         rust_eval_source: "|args| one(GeoObject::Dot(conic(args, 1).pole(&line(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -1323,7 +1323,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_radcenter_c_c_c 三圆根心 三圆根心 Radical center 三个圆的等幂点：两两根轴的交点。 公式按圆的系数空间（\\(A=C,\\ B=0\\) 的广义圆）推导，接口不检查成员是否为圆；非圆一般曲线只是代数延拓，不具备根心几何意义。 三圆两两同心或退化时根轴可能为无穷远直线或零直线，交点随之退化。 O1 : d_xy_f_f -0.7437 -0.5899 # hidden O2 : d_xy_f_f 0.9332 0.736 # hidden O3 : d_xy_f_f 0.6941 -0.9678 # hidden C1 : c_circle_cr_d_f O1 1.2 C2 : c_circle_cr_d_f O2 1.3 C3 : c_circle_cr_d_f O3 1.4 R : d_radcenter_c_c_c C1 C2 C3 # sun 圆 Q_i 的圆幂正比于 p^TQ_i p 。令两两等幂条件相减，得到线性根轴；三圆根心是两条根轴的交点： R = axis(C_1,C_2)× axis(C_1,C_3). 实现对圆矩阵先归一化，再用齐次线性组合消去 x^2+y^2 项得到根轴；一般实圆给出唯一有限根心。若三圆同心，根轴都退化为无穷远直线，交点为无穷远/零对象。 [out 0] 是三圆 [in 0]、[in 1]、[in 2] 的根心 [out 0] is the radical center of the three circles [in 0], [in 1], [in 2] l_radaxis_c_c tri-circle d_radcenter_tc",
         wiki_url: "https://geomky.cloud/wiki/d_radcenter_c_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 352,
+        rust_eval_line: 360,
         rust_eval_source: "|args| {\n            one(GeoObject::Dot(\n                conic(args, 0).circle_radical_center(&conic(args, 1), &conic(args, 2)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -1386,7 +1386,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_radcenter_tc 汆圆根心 汆圆·根心 Radical center of TriCircle 汆圆三个圆的根心（两两根轴交点）。 tc_c_c_c 不校验成员必须是圆；非圆成员只按圆的系数公式产生代数结果。 三圆同心且相异时根轴退化为无穷远直线，交点随之为无穷远/零对象。 O1 : d_xy_f_f -0.7668 -0.2935 # hidden O2 : d_xy_f_f 0.975 0.9458 # hidden O3 : d_xy_f_f 0.65 -0.7436 # hidden C1 : c_circle_cr_d_f O1 1.2 C2 : c_circle_cr_d_f O2 1.3 C3 : c_circle_cr_d_f O3 1.4 TC : tc_c_c_c C1 C2 C3 # hidden R : d_radcenter_tc TC # sun 对汆圆 TC=\\C_1,C_2,C_3\\ ，根心是 R = axis(C_1,C_2)∩axis(C_1,C_3), 实现直接复用 Conic::circle_radical_center ；若成员为广义圆或退化，根轴公式仍代数成立。 [out 0] 是汆圆 [in 0] 三个圆的根心 [out 0] is the radical center of the three circles of TriCircle [in 0] tri-circle d_radcenter_c_c_c tc_c_c_c",
         wiki_url: "https://geomky.cloud/wiki/d_radcenter_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1776,
+        rust_eval_line: 1784,
         rust_eval_source: "|args| one(GeoObject::Dot(tcir(args, 0).radical_center()))",
         rust_cores: &[
             RustCore {
@@ -1435,7 +1435,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_symm_d_d 点关于点对称 点对点对称点 Reflect point in point 以另一为中心的仿射中心对称 x' = 2C − x。 中心在无穷远（\\(c_z=0\\)）时矩阵奇异，点被自然压到无穷远/零对象，不做回退。 A : d_xy_f_f 1.9315 0.8845 O : d_xy_f_f -0.3161 0.2615 B : d_symm_d_d A O # sun 关于中心 C=(c_x:c_y:c_z) 的中心对称为齐次线性变换 H_C= -c_z&0&2c_x 0&-c_z&2c_y 0&0&c_z , p' = H_C p . 在仿射坐标 c_z=1 下即 p'=2C- p 。矩阵形式与各点代表性缩放无关，可直接作用于点、线和圆锥曲线。 [out 0] 是点 [in 0] 关于点 [in 1] 的对称点 [out 0] is the reflection of point [in 0] in point [in 1] l_symm_l_d c_symm_c_d d_mid_d_d",
         wiki_url: "https://geomky.cloud/wiki/d_symm_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 386,
+        rust_eval_line: 394,
         rust_eval_source: "|args| {\n            one(GeoObject::Dot(symmetry::point_about_point(\n                dot(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -1485,7 +1485,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_symm_d_l 点关于直线对称 点对线对称点 Reflect point in line 关于直线的镜像反射（欧氏垂直平分结构）。 轴为无穷远直线或零直线时反射矩阵为零/奇异，输出零对象。 直线在无穷远、点在轴上等情形由公式自然处理，不做特殊分支。 A : d_xy_f_f 1.9127 0.2114 L1 : d_xy_f_f -2.0905 -0.2616 # hidden L2 : d_xy_f_f 2.373 0.016 # hidden l : l_join_d_d L1 L2 B : d_symm_d_l A l # sun 直线 l=(a:b:c) 的反射矩阵为 H_l= a^2+b^2-2a^2&-2ab&-2ac\\ -2ab&a^2+b^2-2b^2&-2bc\\ 0&0&a^2+b^2 , p'=H_l p, 在仿射坐标中即 p'= p-2ax+by+c/a^2+b^2(a,b) 。这个公式由虚圆点绝对二次曲线诱导的垂直结构定义，因此对复系数直线同样成立。 [out 0] 是点 [in 0] 关于直线 [in 1] 的对称点 [out 0] is the reflection of point [in 0] in line [in 1] l_symm_l_l c_symm_c_l d_symm_d_d",
         wiki_url: "https://geomky.cloud/wiki/d_symm_d_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 401,
+        rust_eval_line: 409,
         rust_eval_source: "|args| {\n            one(GeoObject::Dot(symmetry::point_about_line(\n                dot(args, 0),\n                line(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -1532,7 +1532,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "d_xy_f_f 自由点 点 Point 由两个实数字面量构造仿射点 (x:y:1)。 只接受两个实数字面量，不接受对象引用；在界面中自由点默认可拖动。 坐标是实数；虚点由曲线求交等复代数构造产生，不能直接用此方法输入。 A : d_xy_f_f -0.9677 1.1729 # sun B : d_xy_f_f 1.8182 -1.3128 # sun 方法把平面上的实数坐标 (x,y) 嵌入复射影平面： (x,y) p=(x:y:1). 自由点是仅有的两个“纯数值”基本对象之一（另一个是六系数圆锥曲线），也是所有拖拽交互的起点。输出坐标不再归一化，点到无穷远时 z=0 。 [out 0] 是点 [out 0] is a point l_join_d_d",
         wiki_url: "https://geomky.cloud/wiki/d_xy_f_f/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 233,
+        rust_eval_line: 241,
         rust_eval_source: "|args| {\n            one(GeoObject::Dot(Dot::from_affine_f64(\n                lit(args, 0),\n                lit(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -1581,7 +1581,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_asline_c 退化曲线提取直线 曲线退化为直线 Degenerate line 从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。 数学前提是矩阵秩为 1；接口不校验，对秩 2/3 矩阵只按最大行系数返回，并不代表退化直线。 注意 c_asconic_l 构造的是 \\(l^2\\) 二次型，而不是广义圆空间中的 \\(l\\cup l_\\infty\\)。 A : d_xy_f_f -1.4818 -1.615 # hidden B : d_xy_f_f 1.8246 1.3962 # hidden l : l_join_d_d A B C : c_asconic_l l # hidden m : l_asline_c C # sun 二重直线圆锥曲线的矩阵为秩 1 对称矩阵 Q= l l^T, l( x)=0, 其方程等价于 l(x)^2=0 。实现直接取矩阵模长最大的一行并归一化，恢复直线 l （与整体符号无关）。 [out 0] 是被视为退化曲线 [in 0] 的直线 [out 0] is the line of degenerate conic [in 0] c_asconic_l d_asdot_c x_asxline_c",
         wiki_url: "https://geomky.cloud/wiki/l_asline_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 499,
+        rust_eval_line: 507,
         rust_eval_source: "|args| one(GeoObject::Line(conic(args, 0).as_line()))",
         rust_cores: &[
             RustCore {
@@ -1635,7 +1635,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_conj_l 直线复共轭 共轭直线 Conjugate line 逐分量取复共轭，实直线固定、复直线变为共轭直线。 实直线作为射影直线固定；演示中两直线重合，用于说明实几何在共轭下不变。 A : d_xy_f_f -1.1313 0.7339 B : d_xy_f_f 1.3932 1.0898 l : l_join_d_d A B m : l_conj_l l # sun 直线的共轭按系数逐分量进行： l=( a: b: c). 它把点在 l 上等价地映射到共轭点在共轭直线上；实直线（允许整体复相位）是共轭不动点。双曲线渐近线、虚焦点对应极线等共轭成对出现。 [out 0] 是直线 [in 0] 的共轭直线 [out 0] is the conjugate line of line [in 0] d_conj_d c_conj_c",
         wiki_url: "https://geomky.cloud/wiki/l_conj_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 509,
+        rust_eval_line: 517,
         rust_eval_source: "|args| one(GeoObject::Line(line(args, 0).conj()))",
         rust_cores: &[
             RustCore {
@@ -1692,7 +1692,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_conjdiam_c_l 共轭直径 共轭直径 Conjugate diameter l_conjdiam_l_c l_conjdiam_l_c Conjugate diameter 共轭直径 方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。 结果只依赖 l 的方向：平移 l 不改变输出。 等价变体 l_conjdiam_l_c 实参顺序为“直线、圆锥曲线”。 O : d_xy_f_f 0.1835 0.1076 # hidden U : d_xy_f_f 2.0627 0.792 # hidden V : d_xy_f_f -0.3298 1.5171 # hidden C : c_conic_cde_d_d_d O U V D : d_xy_f_f 2.0627 0.792 l : l_join_d_d O D m : l_conjdiam_c_l C l # sun 只由直线方向决定：取 l 的方向无穷远点 D_∈fty=(b:-a:0) ，关于曲线作极线： l^* = Q D_∈fty. 几何上若 l 是中心二次曲线的一条直径方向，则 l^* 是平分所有平行于 l 的弦的共轭直径；对椭圆/双曲线这是过中心的直线，对抛物线给出轴方向相关的无穷远/退化结果。平行于 l 的任意直线得到同一条共轭直径。 [out 0] 是直线 [in 1] 关于曲线 [in 0] 的共轭直径 [out 0] is the conjugate diameter of line [in 1] with respect to conic [in 0] conic-sections l_polar_d_c",
         wiki_url: "https://geomky.cloud/wiki/l_conjdiam_c_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 549,
+        rust_eval_line: 557,
         rust_eval_source: "|args| {\n            one(GeoObject::Line(\n                conic(args, 0).conic_conjugate_diameter(&line(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -1755,7 +1755,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_deriv_qd 合点衍线 衍线 Derived line 合点的两个衍骈分点连线，依赖合点配对约定。 衍线依赖合点配对： qd_ins_x_x 使用交错配对； qd_d4 使用输入顺序配对。 配对不同可能得到不同的对角点连线；交换两骈点或骈点内部次序不改变几何结果。 L1 : d_xy_f_f -1.0197 -1.9005 # hidden L2 : d_xy_f_f 0.7096 1.7064 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -1.9585 0.7676 # hidden L4 : d_xy_f_f 1.6484 -0.9617 # hidden xm : l_join_d_d L3 L4 # hidden xa : x_pair_l_l ym xm # hidden M1 : d_xy_f_f 0.2773 0.8047 # hidden M2 : d_xy_f_f 0.7467 -0.5294 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 0.3144 -1.4311 # hidden M4 : d_xy_f_f 2.9825 -0.4923 # hidden lb : l_join_d_d M3 M4 # hidden xb : x_pair_l_l la lb # hidden Q : qd_ins_x_x xa xb l : l_deriv_qd Q # sun 对合点 Q=\\\\p,q\\,\\m,n\\\\ ，两个衍点为 X_1=(p× n)∩(m× q), X_2=(p× m)∩(n× q), 衍线就是 X_1X_2 。它也可看作完全四点形由该配对确定的第三条对角线的极线/调和共轭结构。配对改变时衍线会改变。 [out 0] 是合点 [in 0] 的衍线 [out 0] is the derived line of QuDot [in 0] qu-dot dd_deriv_qd d_center_qd",
         wiki_url: "https://geomky.cloud/wiki/l_deriv_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 563,
+        rust_eval_line: 571,
         rust_eval_source: "|args| one(GeoObject::Line(qdot(args, 0).line()))",
         rust_cores: &[
             RustCore {
@@ -1819,7 +1819,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_euler_td 汆点欧拉线 汆点·欧拉线 Euler line of TriDot 三角形外心与垂心的连线，非退化时也过重心与九点圆心。 等边三角形或某些退化情形中外心与垂心重合，连线叉积为零直线（欧拉线不唯一/未定义）。 三点共线时外心与垂心都在法向无穷远方向，也可能退化为零直线或无穷远直线。 A : d_xy_f_f -0.1442 0.1348 B : d_xy_f_f 1.7474 0.7842 C : d_xy_f_f -0.1584 1.7159 T : td_d_d_d A B C # hidden O : d_circumcenter_td T H : d_orthocenter_td T e : l_euler_td T # sun 对三角形 T=\\P,Q,R\\ ，欧拉线为 e=O∪ H, 其中 O 为外心， H 为垂心。非退化实三角形中重心 G 与九点圆心 N 也位于 e 上，并满足 O,G,H 成比例分割。 [out 0] 是汆点 [in 0] 的欧拉线 [out 0] is the Euler line of TriDot [in 0] tri-dot d_circumcenter_td d_orthocenter_td d_ninecenter_td",
         wiki_url: "https://geomky.cloud/wiki/l_euler_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1756,
+        rust_eval_line: 1764,
         rust_eval_source: "|args| one(GeoObject::Line(tdot(args, 0).euler_line()))",
         rust_cores: &[
             RustCore {
@@ -1887,7 +1887,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_join_d_d 两点连线 两点连线 Line through two points 两齐次点叉积得到过两点的直线。 两点重合时输出零直线 (0:0:0)，不定义唯一几何直线，但可作为下游零对象。 A : d_xy_f_f -1.2265 -1.8726 B : d_xy_f_f 1.5158 1.6601 l : l_join_d_d A B # sun 两点 p=(x_1:y_1:z_1) 、 q=(x_2:y_2:z_2) 的连线为 l= p× q. 直线坐标 (a:b:c) 表示 ax+by+cz=0 ，满足 l^T p= l^T q=0 。两点重合时叉积为零直线。 [out 0] 是过 [in 0] 与 [in 1] 的直线 [out 0] is the line through [in 0] and [in 1] d_meet_l_l",
         wiki_url: "https://geomky.cloud/wiki/l_join_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 417,
+        rust_eval_line: 425,
         rust_eval_source: "|args| one(GeoObject::Line(dot(args, 0).join(dot(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -1936,7 +1936,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_l_dissoc_x 叉线解构 叉线解构 Dissociate CrossLine 按存储顺序把叉线拆成两条直线。 若需要无序整体请保留叉线；拆开后不要依赖 l1/l2 与某个几何分支的固定对应。 A : d_xy_f_f -1.4224 -1.6924 # hidden B : d_xy_f_f 1.7489 1.4609 # hidden C : d_xy_f_f -2.0495 0.2068 # hidden D : d_xy_f_f 2.3759 -0.4383 # hidden l : l_join_d_d A B # hidden m : l_join_d_d C D # hidden X : x_pair_l_l l m # hidden l1 l2 : l_l_dissoc_x X # sun 叉线 X=\\l,m\\ 几何上无序，解构返回存储顺序下的两个成员直线 (l,m) 。输出顺序来自构造/分解过程，交换成员不改变叉线本身。 [out 0]、[out 1] 是叉线 [in 0] 的两条直线 [out 0] and [out 1] are the two lines of CrossLine [in 0] cross-line x_pair_l_l c_asconic_x",
         wiki_url: "https://geomky.cloud/wiki/l_l_dissoc_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1847,
+        rust_eval_line: 1855,
         rust_eval_source: "|args| {\n            let (lm, ln) = xline(args, 0).dissoc();\n            vec![GeoObject::Line(lm), GeoObject::Line(ln)]\n        }",
         rust_cores: &[
             RustCore {
@@ -1987,7 +1987,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_l_l_tl 汆线三边解构 汆线·三边 Sides of TriLine 按存储顺序拆出汆线的三条直线。 输出顺序等于构造实参顺序；几何对象本身对三条线的排列不敏感。 需要顶点请用 td_vertices_tl 。 A : d_xy_f_f -0.1391 -0.0995 # hidden B : d_xy_f_f 1.7848 0.4469 # hidden C : d_xy_f_f -0.0679 1.48 # hidden l1 : l_join_d_d A B # hidden l2 : l_join_d_d B C # hidden l3 : l_join_d_d C A # hidden TL : tl_l_l_l l1 l2 l3 # hidden m1 m2 m3 : l_l_l_tl TL # sun 汆线是三条直线的无序三元组，但内部按构造输入保存顺序。本方法返回 (l,m,n) ，三个输出名与存储顺序一一对应。 [out 0]、[out 1]、[out 2] 是汆线 [in 0] 的三条边 [out 0], [out 1] and [out 2] are the sides of TriLine [in 0] tri-line tl_l_l_l td_vertices_tl",
         wiki_url: "https://geomky.cloud/wiki/l_l_l_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1563,
+        rust_eval_line: 1571,
         rust_eval_source: "|args| {\n            let [l, m, n] = tline(args, 0).lines();\n            vec![GeoObject::Line(l), GeoObject::Line(m), GeoObject::Line(n)]\n        }",
         rust_cores: &[
         ],
@@ -2027,7 +2027,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_line_dd 骈点连线 骈点自连线 Line through DuDot 骈点两个分点的连线，是无序点对的载线。 两分点重合或为零对象时输出零直线。 A : d_xy_f_f -1.4135 0.2214 B : d_xy_f_f 1.7399 -0.0146 DD : dd_pair_d_d A B # hidden l : l_line_dd DD # sun 对骈点 D=\\P,Q\\ ，其自连线为 l_D=P× Q. 骈点无序，交换 P,Q 只改变叉积符号，不改变射影直线。若两分点重合，连线为零直线。 [out 0] 是骈点 [in 0] 的连线 [out 0] is the line through DuDot [in 0] du-dot dd_pair_d_d",
         wiki_url: "https://geomky.cloud/wiki/l_line_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 475,
+        rust_eval_line: 483,
         rust_eval_source: "|args| one(GeoObject::Line(ddot(args, 0).line()))",
         rust_cores: &[
             RustCore {
@@ -2084,7 +2084,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_par_d_l 过点平行线 过点平行线 Parallel line through point l_par_l_d l_par_l_d Parallel line through point 过点平行线 过点 P 且平行于直线 l 的直线：连接 P 与 l 的无穷远点。 若 \\(l\\) 为无穷远直线，方向部分为零， parallel_through 返回零直线；P 恰在方向无穷远点时构造点重合，也返回零直线。 调用形式为“点、直线”；等价变体 l_par_l_d 为“直线、点”。 A : d_xy_f_f -1.7566 0.779 # hidden B : d_xy_f_f 2.3495 0.4052 # hidden l : l_join_d_d A B P : d_xy_f_f 0.1539 1.701 m : l_par_d_l P l # sun 直线 l 的方向无穷远点为 P_∈fty(l)=(b:-a:0) 。过点 P 且与 l 平行的直线就是 m = P× P_∈fty(l). 两条直线平行等价于它们共享同一个方向无穷远点，因此“平行”不需要例外分支；对复系数直线同样按线性公式定义。 [out 0] 是过点 [in 0] 且平行于直线 [in 1] 的直线 [out 0] is the line through point [in 0] parallel to line [in 1] l_perp_d_l d_inf_l",
         wiki_url: "https://geomky.cloud/wiki/l_par_d_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 427,
+        rust_eval_line: 435,
         rust_eval_source: "|args| {\n            one(GeoObject::Line(\n                line(args, 1).parallel_through(&dot(args, 0)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -2148,7 +2148,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_perp_d_l 过点垂线 过点垂线 Perpendicular line through point l_perp_l_d l_perp_l_d Perpendicular line through point 过点垂线 过点 P 且垂直于直线 l 的直线：连接 P 与 l 的法向无穷远点 (a:b:0)。 对无穷远直线（\\(a=b=0\\)）返回零直线；对复系数直线同样按线性公式定义“垂直”。 调用形式为“点、直线”；等价变体 l_perp_l_d 为“直线、点”。 A : d_xy_f_f -1.6929 -0.8001 # hidden B : d_xy_f_f 2.0539 0.6003 # hidden l : l_join_d_d A B P : d_xy_f_f 0.1237 1.4802 m : l_perp_d_l P l # sun 欧氏正交由虚圆点定义的绝对度量给出：直线 l=(a:b:c) 的法向为 (a,b) ，其在无穷远处的点为 (a:b:0) 。过 P 的垂线为 m=P×(a:b:0). 两条直线垂直的判据是方向部分正交 aa'+bb'=0 ，等价于无穷远点与 I,J 构成调和四点。 [out 0] 是过点 [in 0] 且垂直于直线 [in 1] 的直线 [out 0] is the line through point [in 0] perpendicular to line [in 1] l_par_d_l circular-points",
         wiki_url: "https://geomky.cloud/wiki/l_perp_d_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 441,
+        rust_eval_line: 449,
         rust_eval_source: "|args| {\n            one(GeoObject::Line(\n                line(args, 1).perpendicular_through(&dot(args, 0)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -2206,7 +2206,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_polar_d_c 点的极线 极线 Polar l_polar_c_d l_polar_c_d Polar 极线 点关于圆锥曲线的极线 l = Q p。 极线与点的代表元缩放无关；零曲线时极线为零直线。 点在虚圆点上或极线退化时仍是合法直线/零对象，不做特殊失败。 O : d_xy_f_f 0.1576 0.1175 # hidden U : d_xy_f_f 2.0525 0.7574 # hidden V : d_xy_f_f -0.3223 1.5387 # hidden C : c_conic_cde_d_d_d O U V P : d_xy_f_f -0.3223 1.5387 l : l_polar_d_c P C # sun 对圆锥曲线 Q 及点 p ，极线为 l=Q p （对称矩阵使极线协变向量可直接用矩阵乘点得到）。当 p 在曲线上时，极线就是该点处的切线；点在曲线外时得到两条切线的切点弦；点在曲线内时得到外部一条实/复极线。 [out 0] 是点 [in 0] 关于曲线 [in 1] 的极线 [out 0] is the polar of point [in 0] with respect to conic [in 1] d_polar_l_c conic-sections x_tangent_d_c",
         wiki_url: "https://geomky.cloud/wiki/l_polar_d_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 455,
+        rust_eval_line: 463,
         rust_eval_source: "|args| one(GeoObject::Line(conic(args, 1).polar(&dot(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -2263,7 +2263,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_radaxis_c_c 两圆根轴 两圆根轴 Radical axis 两圆等幂点轨迹：从圆方程消去二次项得到的一次直线。 公式按圆的系数形式推导，接口不检查成员为圆；任意圆锥曲线的结果只是代数延拓。 两圆相离、相交或内含都得到同一条垂直连心线的根轴；同心时得到无穷远直线。 O1 : d_xy_f_f -0.5916 -0.4285 # hidden O2 : d_xy_f_f 0.8904 0.1744 # hidden C1 : c_circle_cr_d_f O1 1.5 C2 : c_circle_cr_d_f O2 1.5 l : l_radaxis_c_c C1 C2 # sun 把两圆写成广义圆形式 Q_i=A_i(x^2+y^2)+2D_ixz+2E_iyz+F_iz^2 。两圆等幂条件 Q_1/A_1=Q_2/A_2 相减消去 x^2+y^2 ，得到根轴 (2(A_2D_1-A_1D_2))x+2(A_2E_1-A_1E_2)y+(A_2F_1-A_1F_2)z=0. 同心相异两圆给出无穷远直线；重合两圆给出零直线；其中一个成员是广义直线 z(ax+by+cz)=0 时，根轴自动退化为该直线。 [out 0] 是两圆 [in 0] 与 [in 1] 的根轴 [out 0] is the radical axis of circles [in 0] and [in 1] d_radcenter_c_c_c tri-circle c_circle_cr_d_f",
         wiki_url: "https://geomky.cloud/wiki/l_radaxis_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 485,
+        rust_eval_line: 493,
         rust_eval_source: "|args| {\n            one(GeoObject::Line(\n                conic(args, 0).circle_radical_axis(&conic(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -2312,7 +2312,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_symm_l_d 直线关于点对称 线对点对称线 Reflect line in point 直线在中心对称下的像：用伴随矩阵变换协变直线坐标。 中心在无穷远时伴随矩阵退化，结果可能为零直线。 A : d_xy_f_f -1.2347 -1.5389 # hidden B : d_xy_f_f 1.1076 0.8619 # hidden l : l_join_d_d A B O : d_xy_f_f 0.3268 0.0616 m : l_symm_l_d l O # sun 中心对称矩阵 H_C 把点变为 p'=H_C p 。直线是协变向量，按逆置变换 l' = H_C^- T l ∝ adj(H_C)^T l . 用伴随矩阵替代真逆，使中心在无穷远或退化时自动传播为零/退化直线。 [out 0] 是直线 [in 0] 关于点 [in 1] 的对称直线 [out 0] is the reflection of line [in 0] in point [in 1] l_symm_l_l d_symm_d_d c_symm_c_d",
         wiki_url: "https://geomky.cloud/wiki/l_symm_l_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 519,
+        rust_eval_line: 527,
         rust_eval_source: "|args| {\n            one(GeoObject::Line(symmetry::line_about_point(\n                line(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -2361,7 +2361,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "l_symm_l_l 直线关于直线对称 线对线对称线 Reflect line in line 直线关于另一条轴的镜像反射。 轴为无穷远直线或零直线时矩阵退化，结果为非有限/零对象。 A : d_xy_f_f -0.7806 1.3682 # hidden B : d_xy_f_f 2.2288 0.9277 # hidden l : l_join_d_d A B S1 : d_xy_f_f -2.0383 0.7215 # hidden S2 : d_xy_f_f 1.7705 -0.5005 # hidden s : l_join_d_d S1 S2 # dashed m : l_symm_l_l l s # sun 轴直线 s=(a:b:c) 的反射矩阵为 H_s （见点关于直线对称）。协变直线按 l' ∝ adj(H_s)^T l 变换，等价于「 l 与 l' 关于轴 s 镜像」。若 l 与 s 重合则输出自身；若 l 平行于 s ，像仍平行于 s 。 [out 0] 是直线 [in 0] 关于直线 [in 1] 的对称直线 [out 0] is the reflection of line [in 0] in line [in 1] l_symm_l_d d_symm_d_l c_symm_c_l",
         wiki_url: "https://geomky.cloud/wiki/l_symm_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 534,
+        rust_eval_line: 542,
         rust_eval_source: "|args| {\n            one(GeoObject::Line(symmetry::line_about_line(\n                line(args, 0),\n                line(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -2410,7 +2410,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_asconic_d 点圆 点圆 Point circle 以点为圆心的半径 0 退化圆锥曲线（两条迷向直线）。 点圆是秩 2 退化曲线，不是零对象； d_asdot_c 可提取其奇异点 P。 在实平面绘制中可能只表现为一个孤立点/不绘制，取决于退化曲线绘制处理。 P : d_xy_f_f 1.2785 -0.0935 C : c_asconic_d P # sun 点圆方程要求只有在 X=O 时为零且为圆，齐次形式为 (x z_0-x_0 z)^2+(y z_0-y_0 z)^2=0, 矩阵秩为 2，其唯一实轨迹是点 O ；它对应两条过 O 的迷向复直线 x-x_0= i(y-y_0) ，全部经过 I,J 。 [out 0] 是点 [in 0] 位置的点圆 [out 0] is the point circle of point [in 0] conic-sections d_asdot_c c_asconic_l",
         wiki_url: "https://geomky.cloud/wiki/c_asconic_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1023,
+        rust_eval_line: 1031,
         rust_eval_source: "|args| one(GeoObject::Conic(dot(args, 0).as_conic()))",
         rust_cores: &[
             RustCore {
@@ -2459,7 +2459,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_asconic_l 直线二次型 直线二次型 Line quadratic 直线的二重线二次型 Q = l lᵀ（方程 l(x)²=0）。 它与广义圆空间中的直线 line_as_generalized_circle （\\(l\\cup l_\\infty\\)）不同：这里没有无穷远直线因子。 零直线给出零矩阵。 A : d_xy_f_f -2.3547 -0.2748 # hidden B : d_xy_f_f 2.049 0.5042 # hidden l : l_join_d_d A B C : c_asconic_l l # sun 把直线 l=(a:b:c) 嵌入对称矩阵： Q= l l^T, 方程 (ax+by+cz)^2=0. 这是秩 1 退化圆锥曲线，几何上可视为二重直线； l_asline_c 可从矩阵提取原直线。 [out 0] 是直线 [in 0] 位置的二次型 [out 0] is the quadratic form of line [in 0] conic-sections l_asline_c c_asconic_x",
         wiki_url: "https://geomky.cloud/wiki/c_asconic_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1033,
+        rust_eval_line: 1041,
         rust_eval_source: "|args| one(GeoObject::Conic(line(args, 0).as_conic()))",
         rust_cores: &[
             RustCore {
@@ -2508,7 +2508,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_asconic_x 叉线退化二次曲线 交叉直线二次型 CrossLine quadratic 两条直线的并：Q = ½(l mᵀ + m lᵀ)，方程 l(x)m(x)=0。 平行直线对的交叉点在无穷远，仍是合法秩 2 退化曲线（其奇异点在无穷远）。 两成员直线重合时退化为秩 1 二重直线。 A1 : d_xy_f_f -1.0627 -2.6851 # hidden A2 : d_xy_f_f 1.3702 2.4218 # hidden l1 : l_join_d_d A1 A2 B1 : d_xy_f_f -2.3998 1.0848 # hidden B2 : d_xy_f_f 2.7072 -1.3481 # hidden l2 : l_join_d_d B1 B2 X : x_pair_l_l l1 l2 # hidden C : c_asconic_x X # sun 对叉线 X=\\l,m\\ 构造对称矩阵 Q= 12( l m^T+ m l^T), 其二次方程为 l( x) m( x)=0 ，恰好是两条成员直线的并。两直线不重合时矩阵秩为 2；公共交点是唯一奇异点。 [out 0] 是交叉直线 [in 0] 的二次型 [out 0] is the quadratic form of CrossLine [in 0] conic-sections cross-line x_asxline_c",
         wiki_url: "https://geomky.cloud/wiki/c_asconic_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1043,
+        rust_eval_line: 1051,
         rust_eval_source: "|args| one(GeoObject::Conic(xline(args, 0).as_conic()))",
         rust_cores: &[
             RustCore {
@@ -2559,7 +2559,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_c_c_tc 汆圆解构三圆 汆圆·三圆 Circles of TriCircle 按存储顺序拆出汆圆的三个成员圆锥曲线。 输出顺序等于构造实参顺序；几何汆圆本身对三成员排列不敏感。 成员可以是任意圆锥曲线（ tc_c_c_c 不校验是否为圆）。 O1 : d_xy_f_f -1.1213 -0.411 # hidden O2 : d_xy_f_f 0.7629 0.5988 # hidden O3 : d_xy_f_f 0.2274 -1.0362 # hidden C1 : c_circle_cr_d_f O1 1.2 # hidden C2 : c_circle_cr_d_f O2 1.3 # hidden C3 : c_circle_cr_d_f O3 1.4 # hidden TC : tc_c_c_c C1 C2 C3 # hidden K1 K2 K3 : c_c_c_tc TC # sun 汆圆 TC=\\C_1,C_2,C_3\\ 几何上无序，内部按构造输入顺序存储。本方法返回三个成员圆锥曲线 (C_1,C_2,C_3) ，与三个输出名依次对应。 [out 0]、[out 1]、[out 2] 是汆圆 [in 0] 的三个圆 [out 0], [out 1] and [out 2] are the three circles of TriCircle [in 0] tri-circle tc_c_c_c td_centers_tc",
         wiki_url: "https://geomky.cloud/wiki/c_c_c_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1802,
+        rust_eval_line: 1810,
         rust_eval_source: "|args| {\n            let [c1, c2, c3] = tcir(args, 0).circles();\n            vec![\n                GeoObject::Conic(c1),\n                GeoObject::Conic(c2),\n                GeoObject::Conic(c3),\n            ]\n        }",
         rust_cores: &[
         ],
@@ -2603,7 +2603,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_circle_3d_d_d_d 三点定圆 三点圆 Circle through 3 points 过三个非共线点的圆，齐次 4×4 行列式闭式解。 三点共线时输出广义直线（\\(A=0\\)，即直线 ∪ 无穷远直线），不会失败。 重合点导致零曲线。 A : d_xy_f_f -1.699 0.3437 B : d_xy_f_f 0.9586 -1.0482 C : d_xy_f_f 1.0007 1.1875 Circ : c_circle_3d_d_d_d A B C # sun 圆要求二次项满足 A=C, B=0 ，即只含 x^2+y^2 二次项。代入三个点并列出行列式条件 x_i^2+y_i^2 & x_i z_i & y_i z_i & z_i^2 _i=1..3, 附加点=0, 展开即得圆系数 (A,D,E,F) 。三点共线时二次项系数 A=0 ，退化直线与 l_∈fty 的并；存在重合点时行列式全零，返回零曲线。 [out 0] 是过 [in 0]、[in 1]、[in 2] 的圆 [out 0] is the circle through [in 0], [in 1], [in 2] c_circle_cp_d_d c_circle_3l_l_l_l c_circumcircle_td",
         wiki_url: "https://geomky.cloud/wiki/c_circle_3d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 589,
+        rust_eval_line: 597,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::circle_from_3_dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -2655,7 +2655,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_circle_3l_l_l_l 三线内切圆 三线内切圆 Incircle of 3 lines 由三条直线两两交点构成三角形，再按内心 + 垂足构造内切圆。 三条直线一般定义四个相切圆（内心 + 三个旁心）；在实数三角形中本方法固定选内部内心分支。 直线顺序改变几何内切圆不变（实三角形边长取正）；复三角形依赖平方根主值分支。 三线共点或两线平行时顶点出现重复/无穷远，圆可能退化或为零对象。 A : d_xy_f_f -1.7522 -0.7857 # hidden B : d_xy_f_f 2.02 0.545 # hidden l1 : l_join_d_d A B C1 : d_xy_f_f 0.7992 -2.0064 # hidden D1 : d_xy_f_f -0.5315 1.7657 # hidden l2 : l_join_d_d C1 D1 E1 : d_xy_f_f 2.02 0.545 # hidden F1 : d_xy_f_f -0.5315 1.7657 # hidden l3 : l_join_d_d E1 F1 C : c_circle_3l_l_l_l l1 l2 l3 # sun 三线两两相交得到三个顶点 V_1=l_2∩ l_3, V_2=l_3∩ l_1, V_3=l_1∩ l_2 ，组成汆点三角形 T 。内核调用 Tdot::incircle ： I=aV_1+bV_2+cV_3/a+b+c, C=circle(I, foot(I, l_2l_3)). 对实数非退化三角形，这给出唯一的内切圆；复三角形沿用同一主值长度分支。三线共点、两线平行等退化情形自然传播为零/退化对象。 [out 0] 是与直线 [in 0]、[in 1]、[in 2] 都相切的内切圆 [out 0] is the incircle tangent to lines [in 0], [in 1] and [in 2] tri-dot c_incircle_td d_incenter_td",
         wiki_url: "https://geomky.cloud/wiki/c_circle_3l_l_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 605,
+        rust_eval_line: 613,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(\n                TLine::new(line(args, 0), line(args, 1), line(args, 2)).incircle(),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -2719,7 +2719,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_circle_cp_d_d 圆·圆心+圆上一点 圆·圆心+点 Circle by center & point 以给定圆心与圆上一点确定圆，等价于过该点的等距轨迹。 圆心在无穷远（\\(z_0=0\\)）时退化为过 P 且法向为 \\((x_0,y_0)\\) 的广义直线。 两点重合时得到点圆（半径 0，退化过圆心的两条迷向直线）。 O : d_xy_f_f 0.168 0.1009 P : d_xy_f_f 2.0125 -0.1953 C : c_circle_cp_d_d O P # sun 设圆心 O=(x_0:y_0:z_0) 、圆上一点 P=(x_1:y_1:z_1) 。圆是过虚圆点 I,J 且过 P 的广义圆，系数由齐次闭式给出： A=C=z_0z_1^2, D=-x_0z_1^2, E=-y_0z_1^2, F=2(x_0x_1+y_0y_1)z_1-z_0(x_1^2+y_1^2), 对应方程 A(x^2+y^2)+2Dxz+2Eyz+Fz^2=0 。取仿射代表元 z_0=z_1=1 时就是通常的 (x-x_0)^2+(y-y_0)^2=(x_1-x_0)^2+(y_1-y_0)^2 。圆心在无穷远（ z_0=0 ）时平滑退化为广义直线。 [out 0] 是以 [in 0] 为圆心、过 [in 1] 的圆 [out 0] is the circle centered at [in 0] through [in 1] circular-points c_circle_cr_d_f c_circle_3d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_circle_cp_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 574,
+        rust_eval_line: 582,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::circle_from_center_point(\n                dot(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -2768,7 +2768,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_circle_cr_d_f 圆·圆心+半径 圆·圆心+半径 Circle by center & radius 以圆心与实半径 r 构造圆（半径平方参与方程）。 半径以字面量给出且只通过 \\(r^2\\) 进入，负半径与正半径等价；r=0 为点圆。 圆心在无穷远时退化为二重无穷远直线（系数形式）。 O : d_xy_f_f 0.7056 0.153 C : c_circle_cr_d_f O 1.5 # sun 圆方程为 (x z_0-x_0 z)^2+(y z_0-y_0 z)^2=r^2 z_0^2 z^2. 按齐次展开即 z_0^2(x^2+y^2)-2x_0z_0xz-2y_0z_0yz+(x_0^2+y_0^2-r^2z_0^2)z^2=0. 内核用 r^2 进入系数，因此 r 与 -r 给出同一个圆； z_0=0 时退化为 (x_0^2+y_0^2)z^2=0 。 [out 0] 是以 [in 0] 为圆心、半径为 [in 1] 的圆 [out 0] is the circle centered at [in 0] with radius [in 1] c_circle_cp_d_d c_asconic_d",
         wiki_url: "https://geomky.cloud/wiki/c_circle_cr_d_f/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 629,
+        rust_eval_line: 637,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::circle_from_center_r_f64(\n                dot(args, 0),\n                lit(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -2823,7 +2823,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_circle_dia_dd 圆·骈点直径 圆·骈点直径 Circle by diameter 以骈点两个分点为直径端点的泰勒斯圆。 两个端点重合时得到点圆；端点含无穷远/复点时按圆系数公式代数延拓。 A : d_xy_f_f -1.2485 -0.6716 B : d_xy_f_f 1.1673 1.3689 DD : dd_pair_d_d A B # hidden C : c_circle_dia_dd DD # sun 设直径端点为 P_1=(x_1:y_1:z_1) 、 P_2=(x_2:y_2:z_2) 。圆上点 X=(x:y:z) 满足 P_1XP_2=90^，即两向量垂直；齐次圆方程为 z_1z_2(x^2+y^2)-(x_1z_2+x_2z_1)xz-(y_1z_2+y_2z_1)yz+(x_1x_2+y_1y_2)z^2=0. 在仿射代表元下等价于 (X-P_1)·(X-P_2)=0 ；圆心是两端点中点、半径是 \\|P_1-P_2\\|/2 。表达式对两端点严格对称，端点重合时得到点圆。 [out 0] 是以骈点 [in 0] 为直径的圆 [out 0] is the circle with diameter DuDot [in 0] du-dot c_circle_cp_d_d c_circle_cr_d_f",
         wiki_url: "https://geomky.cloud/wiki/c_circle_dia_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 619,
+        rust_eval_line: 627,
         rust_eval_source: "|args| one(GeoObject::Conic(Conic::circle_from_diameter(ddot(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -2873,7 +2873,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_circumcircle_td 汆点外接圆 汆点·外接圆 Circumcircle of TriDot 过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。 三点共线时得到广义直线 \\(ABC\\cup l_\\infty\\)，仍过 I,J；存在重合点时为零曲线。 复三角形沿用同一构造，圆可能为虚圆/点圆。 A : d_xy_f_f 0.1822 0.1066 B : d_xy_f_f 2.0335 -0.6502 C1 : d_xy_f_f 1.2126 1.3059 T : td_d_d_d A B C1 # hidden Circ : c_circumcircle_td T # sun 三角形外接圆是过三顶点与两个虚圆点 I=(1:i:0),J=(1:-i:0) 的圆锥曲线： Q=conic5p(A,B,C,I,J). 任何过 I,J 的圆锥曲线都是圆（或广义直线）；因此无需先求圆心再定半径，也无需区分坐标轴旋转。三点共线时五点构造退化为「直线 ABC ∪ 无穷远直线」。 [out 0] 是汆点 [in 0] 的外接圆 [out 0] is the circumcircle of TriDot [in 0] tri-dot circular-points c_circle_3d_d_d_d d_circumcenter_td",
         wiki_url: "https://geomky.cloud/wiki/c_circumcircle_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1636,
+        rust_eval_line: 1644,
         rust_eval_source: "|args| one(GeoObject::Conic(tdot(args, 0).circumcircle()))",
         rust_cores: &[
             RustCore {
@@ -2932,7 +2932,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic5d_d_d_d_d_d 圆锥曲线·五点 圆锥曲线·五点 Conic through 5 points 过五个一般位置点的圆锥曲线，用四点退化圆锥铅笔闭式求解。 若四点共线或存在重合点，铅笔退化或行列式为零，结果为退化圆锥曲线或零对象。 五点唯一确定圆锥曲线的前提是一般位置（无三点共线等）；退化时仍返回合法代数对象。 A : d_xy_f_f 1.9635 -1.0333 B : d_xy_f_f 0.8536 1.2068 C1 : d_xy_f_f -1.6077 0.7686 D : d_xy_f_f -0.4978 -1.4715 E : d_xy_f_f 1.7898 0.3984 C : c_conic5d_d_d_d_d_d A B C1 D E # sun 取前四点构造两个过四点的退化二次曲线： Q_1=(P_0∪ P_1)(P_2∪ P_3), Q_2=(P_0∪ P_2)(P_1∪ P_3), 所有过这四点的二次曲线组成铅笔 Q_1+ Q_2 。代入第五点 P_4 并消去比例得到无除法闭式： Q=(P_4^TQ_2P_4) Q_1-(P_4^TQ_1P_4) Q_2. 最后做 Frobenius 归一化。全程仅叉积、外积与求值，不需解 6×6 线性方程组。 [out 0] 是过五个给定点的圆锥曲线 [out 0] is the conic through the five given points conic-sections c_conic5l_l_l_l_l_l",
         wiki_url: "https://geomky.cloud/wiki/c_conic5d_d_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 644,
+        rust_eval_line: 652,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_5_dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3005,7 +3005,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic5l_l_l_l_l_l 圆锥曲线·五切线 圆锥曲线·五切线 Conic tangent to 5 lines 与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。 五条切线存在三点共点/重复等退化时对偶曲线退化，伴随矩阵可能再次退化或为零，由全函数约定自然传播。 返回的曲线可能为虚圆锥曲线或点圆等退化类型；本方法不限制实数域。 A1 : d_xy_f_f 2.863 -0.9559 # hidden A2 : d_xy_f_f 1.0191 2.5937 # hidden l1 : l_join_d_d A1 A2 B1 : d_xy_f_f -0.6866 -2.7998 # hidden B2 : d_xy_f_f -2.5305 0.7498 # hidden l2 : l_join_d_d B1 B2 C1 : d_xy_f_f -2.3001 0.3061 # hidden C2 : d_xy_f_f 1.2496 2.15 # hidden l3 : l_join_d_d C1 C2 D1 : d_xy_f_f -0.9171 -2.3561 # hidden D2 : d_xy_f_f 2.6325 -0.5122 # hidden l4 : l_join_d_d D1 D2 E1 : d_xy_f_f -0.6981 1.5608 # hidden E2 : d_xy_f_f 1.5953 1.4845 # hidden l5 : l_join_d_d E1 E2 C : c_conic5l_l_l_l_l_l l1 l2 l3 l4 l5 # sun 把直线 l_i 看作对偶平面上的点，用五点定曲线公式求出过五个“对偶点”的对偶圆锥曲线 Q^* ，再取伴随矩阵回到原平面： Q^* = conic5p( l_0,…, l_4), Q=adj(Q^*). 这样 l_i^TQ^-1 l_i=0 等价于对偶点在对偶曲线上，即原曲线与五条直线相切。与五点构造严格射影对偶，无需解线性方程组。 [out 0] 是五条给定切线的包络圆锥曲线 [out 0] is the conic enveloped by the five given tangent lines conic-sections c_conic5d_d_d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_conic5l_l_l_l_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 662,
+        rust_eval_line: 670,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_5_lines(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n                line(args, 3),\n                line(args, 4),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3063,7 +3063,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_3pt_2tangent_d_d_d_d_d 圆锥曲线·三点+两切线点 圆锥曲线·三点+两切线点 Conic by 3 points & 2 tangent points 过三点并在两点处分别具有给定切线的圆锥曲线。 \\(A=T_A\\) 或 \\(B=T_B\\) 会使对应切线为零直线，结果退化或为零对象。 A : d_xy_f_f 1.9977 0.6439 B : d_xy_f_f -1.71 -0.8571 C1 : d_xy_f_f -0.4191 1.2838 TA : d_xy_f_f 1.6224 1.5708 TB : d_xy_f_f -2.0853 0.0698 C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun 设 A,B,C 在曲线上， T_A,T_B 分别为 A、B 处切线上的点，令 t_A=A× T_A, t_B=B× T_B 。双切圆锥铅笔 q_1=t_A t_B^T+t_B t_A^T, q_2=l_ABl_AB^T, 代入第三点 C ： s_1=l_AB· C, s_2=(t_A· C)(t_B· C), Q=s_1^2q_1-2s_2q_2. 与四点+切线方法共享退化处理：切线与点配置退化时输出退化曲线或零对象。 [out 0] 是过 [in 0]–[in 2]，且在 [in 0] 处切于 [in 0]、[in 3] 连线、在 [in 1] 处切于 [in 1]、[in 4] 连线的圆锥曲线 [out 0] is the conic through [in 0]–[in 2], tangent at [in 0] to [in 0][in 3] and at [in 1] to [in 1][in 4] conic-sections c_conic_4pt_tangent_d_d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_conic_3pt_2tangent_d_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 715,
+        rust_eval_line: 723,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_3dots_2tangent_points(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3129,7 +3129,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_4l_contact_l_l_l_l_d 圆锥曲线·四切线+切点 圆锥曲线·四切线+切点 Conic by 4 tangents & contact point 与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。 接口不检查 T 是否落在 l1 上；违背前提时仍按对偶公式给出某个代数圆锥曲线。 四条切线中三条共点或重复时结果退化为退化曲线或零对象。 A1 : d_xy_f_f 2.6562 -1.3854 # hidden A2 : d_xy_f_f 1.4085 2.415 # hidden l1 : l_join_d_d A1 A2 B1 : d_xy_f_f -1.1442 -2.6331 # hidden B2 : d_xy_f_f -2.3919 1.1673 # hidden l2 : l_join_d_d B1 B2 C1 : d_xy_f_f -2.2359 0.6923 # hidden C2 : d_xy_f_f 1.5645 1.9399 # hidden l3 : l_join_d_d C1 C2 D1 : d_xy_f_f -1.3002 -2.1581 # hidden D2 : d_xy_f_f 2.5003 -0.9104 # hidden l4 : l_join_d_d D1 D2 T : d_xy_f_f 2.0324 0.5148 C : c_conic_4l_contact_l_l_l_l_d l1 l2 l3 l4 T # sun 这是“四点+切线”的射影对偶：把四条切线 l_i 视为对偶平面上的四个点，把切点 T∈ l_1 视为对偶直线 T^* ，先求对偶圆锥曲线 Q^*=conic_4pt+tangent( l_1, l_2, l_3, l_4, T^*), 再取伴随矩阵 Q=adj(Q^*) 回到原平面。 [out 0] 是与 [in 0]–[in 3] 相切、且在 [in 4] 处与 [in 0] 相切的圆锥曲线 [out 0] is the conic tangent to [in 0]–[in 3], with contact point [in 4] on [in 0] conic-sections c_conic_4pt_tangent_d_d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_conic_4l_contact_l_l_l_l_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 750,
+        rust_eval_line: 758,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_4lines_contact(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n                line(args, 3),\n                dot(args, 4),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3189,7 +3189,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_4pt_tangent_d_d_d_d_d 圆锥曲线·四点+切线点 圆锥曲线·四点+切线点 Conic by 4 points & tangent point 过四点且在一点处沿指定切线方向的圆锥曲线。 点的顺序很重要： in4 是与 A 连成切线的点；四点中如有重合/三点共线可能退化或为零。 不校验切线点不等于 A；T=A 时切线退化为零，结果通常为零对象。 A : d_xy_f_f 2.0541 0.7137 B : d_xy_f_f -0.2973 1.5628 C1 : d_xy_f_f -1.7708 -0.4568 D : d_xy_f_f 0.5806 -1.3059 T : d_xy_f_f 1.7615 1.67 C : c_conic_4pt_tangent_d_d_d_d_d A B C1 D T # sun 设 A,B,C,D 在曲线上，切线点为 T_A ，则 t_A=A× T_A 是 A 处切线。所有过 A,B,C 且 A 处切于 t_A 的圆锥曲线构成铅笔 Q( )=q_1+ q_2, q_1=t_A l_BC^T+l_BCt_A^T, q_2=l_ABl_AC^T+l_ACl_AB^T. 代入 D 得无分母组合 s_1=(l_AB· D)(l_AC· D), s_2=(t_A· D)(l_BC· D), Q=s_1q_1-s_2q_2. 输出归一化；对偶形式是四切线+切点。 [out 0] 是过 [in 0]–[in 3]，且在 [in 0] 处切于 [in 0]、[in 4] 连线的圆锥曲线 [out 0] is the conic through [in 0]–[in 3], tangent at [in 0] to the line through [in 0] and [in 4] conic-sections c_conic_4l_contact_l_l_l_l_d c_conic_3pt_2tangent_d_d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_conic_4pt_tangent_d_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 697,
+        rust_eval_line: 705,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_4dots_tangent_point(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3254,7 +3254,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_cde_d_d_d 椭圆·中心+共轭定点 椭圆·中心+共轭定点 Ellipse by center & conjugate points 以中心 O 和两条共轭半直径端点 P1、P2 确定的中心椭圆。 若 O、P1、P2 共线或重合，变换矩阵奇异，结果退化为两条直线/二重线或零曲线。 P1、P2 是共轭半直径端点而非任意两点：它们不要求正交或等长。 O : d_xy_f_f -0.1632 -0.1165 # hidden P1 : d_xy_f_f 1.4586 0.6644 P2 : d_xy_f_f -0.6838 0.9647 C : c_conic_cde_d_d_d O P1 P2 # sun 取仿射基 M=[u v o] ，其中 u=P_1-O, v=P_2-O, o=O （按齐次归一化构造）。在以 O 为原点、 u,v 为基的仿射坐标 ( , ) 下，过两个基向量端点的中心椭圆方程为 ^2+ ^2=1. 换回齐次坐标： Q=adj(M)^Tdiag(1,1,-1)adj(M). P_1,P_2 都在结果椭圆上，且 OP_1,OP_2 是一对共轭半直径方向。 [out 0] 是以 [in 0] 为中心、以 [in 1] 与 [in 2] 为共轭直径端点的椭圆 [out 0] is the ellipse determined by center [in 0] and conjugate diameter endpoints [in 1] and [in 2] conic-sections c_conic_cdh_d_d_d l_conjdiam_c_l",
         wiki_url: "https://geomky.cloud/wiki/c_conic_cde_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 768,
+        rust_eval_line: 776,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_center_conjugate_ellipse(\n                    dot(args, 0),\n                    dot(args, 1),\n                    dot(args, 2),\n                ),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -3312,7 +3312,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_cdh_d_d_d 双曲线·中心+共轭定点 双曲线·中心+共轭定点 Hyperbola by center & conjugate points 由中心 O、主双曲线上的半直径端点 P1 与共轭半直径端点 P2 确定双曲线。 重要：P2 不是结果双曲线上的点，而是共轭半直径端点（位于共轭双曲线上）；别把它当成普通曲线上一点。 O、P1、P2 共线/重合时矩阵奇异，自然退化为退化曲线或零对象。 O : d_xy_f_f -0.1636 -0.1062 # hidden P1 : d_xy_f_f 1.2779 -0.5209 P2 : d_xy_f_f 0.1128 0.8548 C : c_conic_cdh_d_d_d O P1 P2 # sun 使用同一仿射基 M=[u v o] （ u=P_1-O, v=P_2-O, o=O ），但二次型符号取 (+1,-1) ： ^2- ^2=1, Q=adj(M)^Tdiag(1,-1,-1)adj(M). 因此在基坐标中 P_1 对应 (1,0) ，位于主双曲线上； P_2 对应 (0,1) ，代入得 -1 ，所以它落在共轭双曲线 ^2- ^2=-1 上。等价地， O+i(P_2-O) 位于原复双曲线上。 [out 0] 是以 [in 0] 为中心、过 [in 1]、以 [in 2] 为共轭半直径端点的双曲线（[in 2] 落在共轭双曲线上） [out 0] is the hyperbola centered at [in 0], through [in 1], with [in 2] the endpoint of a conjugate semi-diameter (so [in 2] lies on the conjugate hyperbola) conic-sections c_conic_cde_d_d_d c_conjhyper_c",
         wiki_url: "https://geomky.cloud/wiki/c_conic_cdh_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 786,
+        rust_eval_line: 794,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_center_conjugate_hyperbola(\n                    dot(args, 0),\n                    dot(args, 1),\n                    dot(args, 2),\n                ),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -3370,7 +3370,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_center3_d_d_d_d 圆锥曲线·中心+三点 圆锥曲线·中心+三点 Conic by center & 3 points 以给定中心且过三个点的唯一有心圆锥曲线。 如果 A、B、O 共线或 C 落在退化直线上，矩阵可能退化或为零。 中心为无穷远时自然退化为抛物线型一般圆锥曲线。 O : d_xy_f_f 0.1736 -0.1313 A : d_xy_f_f 2.0909 -0.7004 B : d_xy_f_f 0.6004 1.3067 C1 : d_xy_f_f 1.6654 0.6776 C : c_conic_center3_d_d_d_d O A B C1 # sun 由中心 O 的中心对称得到 A'=2· O-A, B'=2· O-B 。四点 A,B,A',B' 构成中心对称四边形，两对对边给出退化圆锥曲线： q_1=(AB)∪(A'B'), q_2=(AB')∪(A'B). 所有以 O 为中心且过 A、B 的圆锥曲线在铅笔 q_1,q_2 中；代入 C 得 s_1=(l_AB· C)(l_A'B'· C), s_2=(l_AB'· C)(l_A'B· C), Q=s_2q_1-s_1q_2. 其中 Q 的二次项满足中心条件，输出归一化。 [out 0] 是以 [in 0] 为中心、过 [in 1]、[in 2]、[in 3] 的圆锥曲线 [out 0] is the central conic with center [in 0] through [in 1], [in 2] and [in 3] conic-sections c_conic_center_tangent_d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_conic_center3_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 733,
+        rust_eval_line: 741,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_center_3dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3435,7 +3435,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_center_tangent_d_d_d_d 圆锥曲线·中心+切点+切线点+点 圆锥曲线·中心+切点+切线点+点 Conic by center & tangent 给定中心 O、曲线上点 A、切线方向点 T（AT 在 A 处切线）与另一点 B 的唯一中心圆锥曲线。 B 落在直径 AO 上时退化为二重直径线；B 落在切线 AT 上时退化为平行切线对；B=A 时为零对象。 中心 O 在无穷远时自然得到抛物线型退化，不额外分支。 O : d_xy_f_f -0.1796 0.1084 A : d_xy_f_f 1.7227 0.7258 T : d_xy_f_f 1.414 1.6769 # hidden B : d_xy_f_f -0.6427 1.5351 l : l_join_d_d A T # dashed C : c_conic_center_tangent_d_d_d_d O A T B # sun 利用中心对称得到 A'=2(l_∈fty^TA)O-(l_∈fty^TO)A ，作直径 l=A× O 、切线 t=A× T ，取方向无穷远点并平移得到 t'=A'×(t× l_∈fty) 。所有以 O 为中心、在 A 处切于 t 的圆锥曲线构成双切铅笔；代入另一点 B 得到无除法组合 Q=(l· B)^2≤ft(t t'^T+t' t^T) -2 (t· B)(t'· B) (l l^T), 最后做 Frobenius 归一化。当 B 从曲线内部扫过时结果可在椭圆与双曲线之间连续过渡。 [out 0] 是以 [in 0] 为中心、过 [in 1] 与 [in 3]，且在 [in 1] 处切于 [in 1]、[in 2] 连线的圆锥曲线 [out 0] is the central conic with center [in 0], through [in 1] and [in 3], tangent at [in 1] to the line through [in 1] and [in 2] conic-sections c_conic_center3_d_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_conic_center_tangent_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 680,
+        rust_eval_line: 688,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_center_tangent(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3507,7 +3507,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conic_fde_d_l_f 圆锥曲线·焦点+准线+离心率 圆锥曲线·焦点+准线+离心率 Conic by focus, directrix & eccentricity 由焦点 F、准线 l 与离心率 e 确定的圆锥曲线（e 1 双曲线）。 e 以实数字面量传入，只依赖 e²；负 e 与正 e 给出同一曲线。 e=0 时退化为焦点处的点圆；e=1 为抛物线；e>1 为双曲线；焦点落在准线上时二次型退化。 F : d_xy_f_f -0.0237 0.3531 L1 : d_xy_f_f -1.2307 -1.8362 # hidden L2 : d_xy_f_f 2.416 -0.1926 # hidden l : l_join_d_d L1 L2 # dashed C : c_conic_fde_d_l_f F l 0.5 # sun 焦点—准线定义是“到焦点距离等于离心率乘以到准线距离”： \\|X-F\\|=|e|· d(X,l). 平方并把焦点嵌入点圆、准线嵌入二重直线二次型（ focus.as_conic() 与 directrix.as_conic() ）得到齐次闭式： Q=(a^2+b^2) Q_focus-point-e^2 z_F^2 (l l^T), 其中 l=(a:b:c) 。整个构造无须开方或除零， e 仅通过 e^2 进入。 [out 0] 是以 [in 0] 为焦点、[in 1] 为准线、[in 2] 为离心率的圆锥曲线 [out 0] is the conic with focus [in 0], directrix [in 1] and eccentricity [in 2] conic-sections c_parab_fd_d_l circular-points",
         wiki_url: "https://geomky.cloud/wiki/c_conic_fde_d_l_f/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 804,
+        rust_eval_line: 812,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_focus_directrix_ecc_f64(\n                dot(args, 0),\n                line(args, 1),\n                lit(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3563,7 +3563,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conj_c 共轭圆锥曲线 共轭曲线 Conjugate conic 逐系数取复共轭，实圆锥曲线固定，复曲线与其共轭成对。 实圆锥曲线作为射影曲线固定；演示中两条曲线重合，用于说明实几何在共轭下不变。 O : d_xy_f_f -0.1542 -0.0907 # hidden U : d_xy_f_f 1.7543 0.5074 # hidden V : d_xy_f_f -0.6028 1.3406 # hidden C : c_conic_cde_d_d_d O U V Cc : c_conj_c C # sun 二次型矩阵逐元素共轭： Q=( Q_ij). 曲线 Q 的复共轭曲线 Q 与点共轭、线共轭相容；实系数圆锥曲线在射影意义下固定。它把虚圆点、共轭虚焦点对、共轭虚交点等结构成对对应。 [out 0] 是曲线 [in 0] 的共轭曲线 [out 0] is the conjugate conic of conic [in 0] conic-sections d_conj_d l_conj_l circular-points",
         wiki_url: "https://geomky.cloud/wiki/c_conj_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 954,
+        rust_eval_line: 962,
         rust_eval_source: "|args| one(GeoObject::Conic(conic(args, 0).conj()))",
         rust_cores: &[
             RustCore {
@@ -3612,7 +3612,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_conjhyper_c 共轭双曲线 共轭双曲线 Conjugate hyperbola 与给定中心二次曲线共渐近线、互换主轴方向的双曲线。 曲线中心在无穷远（抛物线）或零/退化时，公式仍给出代数结果，但未必是经典共轭双曲线。 椭圆经此操作得到无实轨迹的虚圆锥曲线，绘制时被跳过。 O : d_xy_f_f -0.1714 -0.114 # hidden U : d_xy_f_f 1.2227 0.4395 # hidden V : d_xy_f_f -0.4666 0.6295 # hidden C : c_conic_cdh_d_d_d O U V Cc : c_conjhyper_c C # sun 设中心为 O=Q^* l_∈fty 。与 Q 共渐近线且共轭的曲线由翻转载荷得到： Q_conj=O_z^2 Q-2 (O^TQO) L_∈fty^2. 对标准双曲线 x^2/a^2-y^2/b^2=1 ，结果变为 y^2/b^2-x^2/a^2=1 ，两支沿虚轴方向；若原曲线是椭圆，结果变成虚椭圆（无实轨迹）。 [out 0] 是曲线 [in 0] 的共轭双曲线 [out 0] is the conjugate hyperbola of conic [in 0] conic-sections c_conic_cdh_d_d_d l_conjdiam_c_l",
         wiki_url: "https://geomky.cloud/wiki/c_conjhyper_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 994,
+        rust_eval_line: 1002,
         rust_eval_source: "|args| one(GeoObject::Conic(conic(args, 0).conic_conjugate_hyperbola()))",
         rust_cores: &[
             RustCore {
@@ -3674,7 +3674,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_dual_c 对偶圆锥曲线 对偶曲线 Dual conic 圆锥曲线矩阵的伴随矩阵，描述切线族的对偶二次曲线。 零曲线/奇异曲线经伴随矩阵可能变为零、直线或点；对偶只是同一线性代数在不同空间中的读法。 O : d_xy_f_f 0.1494 -0.1038 # hidden U : d_xy_f_f 2.0263 0.587 # hidden V : d_xy_f_f -0.3686 1.3039 # hidden C : c_conic_cde_d_d_d O U V Cd : c_dual_c C # sun 原曲线 Q 上点的极线构成对偶平面中的二次曲线，其矩阵为 Q^*=adj(Q) （非退化时等价于 Q^-1 乘行列式）。直线 l 是原曲线切线的条件为 l^TQ^* l=0 。点—线对偶把“过点的曲线”变成“切于线的包络”；退化时伴随矩阵可能降秩。 [out 0] 是曲线 [in 0] 的对偶曲线 [out 0] is the dual conic of conic [in 0] conic-sections l_polar_d_c d_polar_l_c",
         wiki_url: "https://geomky.cloud/wiki/c_dual_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 944,
+        rust_eval_line: 952,
         rust_eval_source: "|args| one(GeoObject::Conic(conic(args, 0).dual()))",
         rust_cores: &[
             RustCore {
@@ -3724,7 +3724,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_ellip_f2p_d_d_d 椭圆·两焦点+点 椭圆·两焦点+点 Ellipse by two foci & point 两个独立点作焦点、过一点的椭圆，是骈焦点版本的参数展开口令。 焦点顺序无关；两焦点重合时退化为圆。P 在两焦点连线上的退化位置可能导致退化曲线。 F1 : d_xy_f_f -1.5502 0.4265 F2 : d_xy_f_f 1.2635 -0.6143 P : d_xy_f_f 0.5505 1.7819 C : c_ellip_f2p_d_d_d F1 F2 P # sun 内部先构造骈点 \\F_1,F_2\\ ，再走椭圆骈焦点 + 点构造： = 14 ((\\|P-F_1\\|+\\|P-F_2\\|)^2-\\|F_1-F_2\\|^2 ), 由共焦对偶铅笔取伴随得到椭圆。 [out 0] 是以 [in 0]、[in 1] 为焦点、过 [in 2] 的椭圆 [out 0] is the ellipse with foci [in 0], [in 1] through [in 2] conic-sections c_ellip_fp_dd_d c_hyper_f2p_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_ellip_f2p_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 897,
+        rust_eval_line: 905,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_2_foci_point_ellipse(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3791,7 +3791,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_ellip_fp_dd_d 椭圆·骈焦点+点 椭圆·骈焦点+点 Ellipse by foci pair & point c_ellip_fp_d_dd c_ellip_fp_d_dd Ellipse by foci pair & point 椭圆·骈焦点+点 以骈点两分点为焦点、过给定点的椭圆。 P 落在两焦点连线上且不在允许位置时，椭圆退化为线段/退化二次曲线或零对象。 焦点对可以是共轭复点（由虚对象构造得到），仍返回椭圆；两焦点重合时退化为圆。 等价变体 c_ellip_fp_d_dd 实参顺序为“点、骈焦点”。 F1 : d_xy_f_f -1.5533 0.4428 F2 : d_xy_f_f 1.2312 -0.6736 FF : dd_pair_d_d F1 F2 # hidden P : d_xy_f_f 0.5832 1.741 C : c_ellip_fp_dd_d FF P # sun 设焦点为 F_1,F_2 ，曲线上一点 P 。椭圆条件为到两焦点距离之和为常数： 2a=d_1+d_2, d_i=\\|P-F_i\\|. 内核用共焦对偶铅笔重建二次曲线： Q^*( )=- 12(F_1F_2^T+F_2F_1^T)+ z_1z_2 C_∈fty^*, = 14 ((d_1+d_2)^2-d_12^2 ), 其中 C_∈fty^*=diag(1,1,0) ，最后取 Q=adj(Q^*) 。对复焦点与复点同样成立。 [out 0] 是以骈点 [in 0] 为焦点、过 [in 1] 的椭圆 [out 0] is the ellipse with DuDot [in 0] as foci through [in 1] conic-sections du-dot c_hyper_fp_dd_d c_ellip_f2p_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_ellip_fp_dd_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 867,
+        rust_eval_line: 875,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_foci_point_ellipse(\n                ddot(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3849,7 +3849,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_hyper_ad_x_d 双曲线·渐近线+点 双曲线·渐近线+点 Hyperbola by asymptotes & point c_hyper_ad_d_x c_hyper_ad_d_x Hyperbola by asymptotes & point 双曲线·渐近线+点 以叉线两条成员直线为渐近线、过给定点的圆锥曲线（实交叉线给双曲线）。 点 P 落在渐近线上（\\(P^{\\mathsf T}Q_{\\text{asy}}P=0\\)）时退化；两条渐近线重合时也退化。 等价变体 c_hyper_ad_d_x 实参顺序为“点、叉线”。 A1 : d_xy_f_f -1.0327 -2.7864 # hidden A2 : d_xy_f_f 0.6821 2.6043 # hidden l1 : l_join_d_d A1 A2 B1 : d_xy_f_f -2.8706 0.7664 # hidden B2 : d_xy_f_f 2.52 -0.9485 # hidden l2 : l_join_d_d B1 B2 X : x_pair_l_l l1 l2 # hidden P : d_xy_f_f 1.1416 1.7161 C : c_hyper_ad_x_d X P # sun 设渐近线为叉线 X=\\l,m\\ ，其退化二次型 Q_asy= 12(lm^T+ml^T) 。所有以 l∪ m 为渐近线的圆锥曲线在由 Q_asy 与二重无穷远直线 L_∈fty^2 张成的铅笔中，代入点 P ： Q=P_z^2 Q_asy-(P^TQ_asyP) L_∈fty^2. 实数交叉直线给出双曲线；共轭复交叉直线给出椭圆；一般复交叉直线给出复圆锥曲线。 [out 0] 是以 [in 0] 为渐近线、过 [in 1] 的双曲线 [out 0] is the hyperbola with asymptotes [in 0] through [in 1] conic-sections cross-line c_hyper_fp_dd_d",
         wiki_url: "https://geomky.cloud/wiki/c_hyper_ad_x_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 929,
+        rust_eval_line: 937,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_asymptotes_dot(\n                xline(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3913,7 +3913,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_hyper_f2p_d_d_d 双曲线·两焦点+点 双曲线·两焦点+点 Hyperbola by two foci & point 两个独立点作焦点、过给定点的双曲线。 焦点顺序无关；P 在两焦点中垂线上会退化为退化对象。 F1 : d_xy_f_f -1.2254 0.4547 F2 : d_xy_f_f 1.538 -0.7131 P : d_xy_f_f 2.0246 0.4383 C : c_hyper_f2p_d_d_d F1 F2 P # sun 先组成焦点骈点 \\F_1,F_2\\ ，再取距离差构造： = 14 ((\\|P-F_1\\|-\\|P-F_2\\|)^2-\\|F_1-F_2\\|^2 ), 用同一共焦对偶铅笔 Q^* 的伴随矩阵 Q=adj(Q^*) 得到双曲线。 [out 0] 是以 [in 0]、[in 1] 为焦点、过 [in 2] 的双曲线 [out 0] is the hyperbola with foci [in 0], [in 1] through [in 2] conic-sections c_hyper_fp_dd_d c_ellip_f2p_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_hyper_f2p_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 913,
+        rust_eval_line: 921,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_2_foci_point_hyperbola(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -3979,7 +3979,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_hyper_fp_dd_d 双曲线·骈焦点+点 双曲线·骈焦点+点 Hyperbola by foci pair & point c_hyper_fp_d_dd c_hyper_fp_d_dd Hyperbola by foci pair & point 双曲线·骈焦点+点 以骈点两分点为焦点、过给定点的双曲线。 P 到两焦点距离之差必须非零（P 不落在线段中垂线上）才能得到非退化双曲线；退化时由公式自然产生退化对象。 同一焦点对与点 P 唯一确定实分支过 P 的那条双曲线；等价变体 c_hyper_fp_d_dd 实参顺序相反。 F1 : d_xy_f_f -1.4871 0.7383 F2 : d_xy_f_f 1.2246 -0.5449 FF : dd_pair_d_d F1 F2 # hidden P : d_xy_f_f 1.7592 0.585 C : c_hyper_fp_dd_d FF P # sun 与椭圆共用共焦对偶铅笔，但取距离之差： 2a=|d_1-d_2|, = 14 ((d_1-d_2)^2-d_12^2 ), Q^*( )=- 12(F_1F_2^T+F_2F_1^T)+ z_1z_2 C_∈fty^*, Q=adj(Q^*). 复距离用主值平方根；构造对两焦点对称，支持复焦点与复点。 [out 0] 是以骈点 [in 0] 为焦点、过 [in 1] 的双曲线 [out 0] is the hyperbola with DuDot [in 0] as foci through [in 1] conic-sections du-dot c_ellip_fp_dd_d c_hyper_f2p_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_hyper_fp_dd_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 882,
+        rust_eval_line: 890,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_foci_point_hyperbola(\n                ddot(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -4036,7 +4036,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_incircle_td 汆点内切圆 汆点·内切圆 Incircle of TriDot 三角形内心为圆心、到任一边的垂足为圆上点的内切圆。 实三角形给出标准内切圆；复三角形沿用主值边长分支，可能对应内/旁切圆之一。 退化三角形（共线/重合点）时内心或垂足退化，圆可能退化为广义直线/零对象。 A : d_xy_f_f -0.1813 -0.1281 B : d_xy_f_f 1.6378 -0.9591 C1 : d_xy_f_f 0.8967 1.0285 T : td_d_d_d A B C1 # hidden CI : c_incircle_td T # sun 先由带长重心坐标求内心 I=aP+bQ+cR/a+b+c, 再取 I 到边 QR 的垂足 F ，构造圆 circle_from_center_point(I,F) 。由于 I 是内心， F 到三边距离相等，因此该圆与三边都相切；不显式取半径避免了额外的开方。 [out 0] 是汆点 [in 0] 的内切圆 [out 0] is the incircle of TriDot [in 0] tri-dot d_incenter_td td_intouch_td c_circle_3l_l_l_l",
         wiki_url: "https://geomky.cloud/wiki/c_incircle_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1666,
+        rust_eval_line: 1674,
         rust_eval_source: "|args| one(GeoObject::Conic(tdot(args, 0).incircle()))",
         rust_cores: &[
             RustCore {
@@ -4100,7 +4100,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_invert_c_c 反演曲线 反演曲线 Invert conic 广义圆（圆/广义直线）关于圆的反演，闭式多项式变换。 数学前提：目标曲线与反演基都属于广义圆空间（\\(A=C,\\ B=0\\)）。接口不校验；对一般椭圆等只是对系数做上述多项式延拓，不保形。 过反演中心 \\(A_0\\) 的圆反演后 \\(A'=0\\)，落入广义直线类（直线 ∪ 无穷远直线）；可用 generalized_circle_as_line 提取仿射直线。 O : d_xy_f_f 0.1848 -0.0928 # hidden Inv : c_circle_cr_d_f O 1.5 C0 : d_xy_f_f 1.1052 0.298 # hidden P0 : d_xy_f_f 1.4734 0.4543 # hidden C : c_circle_cp_d_d C0 P0 C2 : c_invert_c_c C Inv # sun 把目标广义圆写成 Q=A(x^2+y^2)+2Dxz+2Eyz+Fz^2 ，反演基圆写成同型系数 (A_0,D_0,E_0,F_0) 。令 s_0=D_0^2+E_0^2, k_0=s_0-A_0F_0, t=D_0D+E_0E ，反演像系数为 aligned A'&=s_0A-2A_0t+A_0^2F,\\ D'&=F_0D_0A+(k_0-2D_0^2)D-2D_0E_0E+A_0D_0F,\\ E'&=F_0E_0A-2D_0E_0D+(k_0-2E_0^2)E+A_0E_0F,\\ F'&=F_0^2A-2F_0t+s_0F . aligned 全程齐次多项式、零除法、零分支。典型情形：过反演中心的圆变为广义直线；不过中心的圆仍为圆；反演基退化为直线时变为关于该直线的镜像。 [out 0] 是曲线 [in 0] 关于圆 [in 1] 的反演 [out 0] is the inversion of conic [in 0] with respect to circle [in 1] c_invert_l_c d_invert_d_c c_circle_cr_d_f",
         wiki_url: "https://geomky.cloud/wiki/c_invert_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1053,
+        rust_eval_line: 1061,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(\n                conic(args, 1).circle_invert_conic_as_circle(&conic(args, 0)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -4150,7 +4150,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_invert_l_c 直线关于圆反演 反演直线 Invert line 直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。 反演基必须是圆或广义圆（按圆的系数公式处理）；接口不校验。 返回类型始终是 Conic ：过反演中心的直线对应广义直线类（直线 ∪ 无穷远直线），需要直线时用圆桥接方法提取。 O : d_xy_f_f -0.1736 0.0985 # hidden Inv : c_circle_cr_d_f O 1.5 L1 : d_xy_f_f 1.3404 -1.5471 # hidden L2 : d_xy_f_f 0.2345 2.297 # hidden l : l_join_d_d L1 L2 C : c_invert_l_c l Inv # sun 先把直线 l 嵌入广义圆空间（ A=0 ，表示 l∪ l_∈fty ），再调用广义圆反演公式。若直线到反演圆心距离为 d 0 ，反演像是过反演圆心、圆心在垂线上、半径 R^2/(2d) 的圆；若直线过反演圆心（ d=0 ），像退化为它自身所在的广义直线类（ A'=0 ）。 [out 0] 是直线 [in 0] 关于圆 [in 1] 的反演 [out 0] is the inversion of line [in 0] with respect to circle [in 1] c_invert_c_c d_invert_d_c c_circle_cr_d_f",
         wiki_url: "https://geomky.cloud/wiki/c_invert_l_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1962,
+        rust_eval_line: 1970,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(\n                conic(args, 1).circle_invert_line(&line(args, 0)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -4213,7 +4213,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_ninepoint_td 汆点九点圆 汆点·九点圆 Nine-point circle of TriDot 三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。 三角形退化（共线）时中点三角形仍共线，得到广义直线而非普通圆；重合点导致零曲线。 A : d_xy_f_f 0.1818 -0.1059 B : d_xy_f_f 2.0745 -0.7521 C1 : d_xy_f_f 1.1396 1.1521 T : td_d_d_d A B C1 # hidden NP : c_ninepoint_td T # sun 九点圆是三条边中点组成的中点三角形 T_med 的外接圆： N_circle=circumcircle(T_med). 它也经过三个垂足，以及顶点与垂心连线的三个中点，共九点；圆心是外心与垂心中点，半径是外接圆半径的一半。 [out 0] 是汆点 [in 0] 的九点圆 [out 0] is the nine-point circle of TriDot [in 0] tri-dot td_medial_td d_ninecenter_td l_euler_td",
         wiki_url: "https://geomky.cloud/wiki/c_ninepoint_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1736,
+        rust_eval_line: 1744,
         rust_eval_source: "|args| one(GeoObject::Conic(tdot(args, 0).ninepoint_circle()))",
         rust_cores: &[
             RustCore {
@@ -4276,7 +4276,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_parab_fd_d_l 抛物线·焦点+准线 抛物线·焦点+准线 Parabola by focus & directrix 焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。 F 落在 l 上时二次型退化为退化对象；这是全函数传播而不是报错。 F : d_xy_f_f -0.4442 0.8404 L1 : d_xy_f_f -1.805 -1.6391 # hidden L2 : d_xy_f_f 2.0354 -0.5203 # hidden l : l_join_d_d L1 L2 # dashed C : c_parab_fd_d_l F l # sun 抛物线是到焦点与到准线等距的轨迹 \\|X-F\\|=d(X,l) 。它是焦点—准线—离心率构造在 e=1 时的特例： Q=(a^2+b^2) Q_focus-point-z_F^2 l l^T. 顶点位于焦点到准线垂线段中点，轴过焦点且垂直于准线；这些性质可由二次曲线度量提取自动得到。 [out 0] 是以 [in 0] 为焦点、[in 1] 为准线的抛物线 [out 0] is the parabola with focus [in 0] and directrix [in 1] conic-sections c_conic_fde_d_l_f c_parab_tangent_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_parab_fd_d_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 853,
+        rust_eval_line: 861,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_parabola_focus_directrix(dot(args, 0), line(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -4334,7 +4334,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_parab_tangent_d_d_d 抛物线·两点+切线交点 抛物线·两点+切线交点 Parabola by 2 points & tangent intersection 过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。 A、B、P 共线（控制三角形退化）或 A=B 时返回零对象。 两条切线 AP、BP 平行时退化为平行切线对（退化抛物线）。 A : d_xy_f_f 2.0895 -0.0822 B : d_xy_f_f -1.5086 1.6653 P : d_xy_f_f -0.5833 -1.0075 C : c_parab_tangent_d_d_d A B P # sun 设 t_A=A× P, t_B=B× P, c=A× B 。所有过 A、B 且分别以 t_A,t_B 为切线的圆锥曲线组成铅笔 Q( )=T+ U, T=t_A t_B^T+t_B t_A^T, U=c c^T. 抛物线条件是与无穷远直线相切，即左上 2×2 块满足 Q_00Q_11-Q_01^2=0 。因 U 的左上块秩 1，该条件对 线性，得到无除法解 N=T_00T_11-T_01^2, D=T_00U_11+T_11U_00-2T_01U_01, Q=DT-NU. 输出归一化。 [out 0] 是过 [in 0]、[in 1]，且在 [in 0] 处切于 [in 0]、[in 2] 连线、在 [in 1] 处切于 [in 1]、[in 2] 连线的抛物线 [out 0] is the parabola through [in 0] and [in 1], tangent at [in 0] to [in 0][in 2] and at [in 1] to [in 1][in 2] conic-sections c_parab_tangents_d_d_d_d c_parab_fd_d_l",
         wiki_url: "https://geomky.cloud/wiki/c_parab_tangent_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 820,
+        rust_eval_line: 828,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_parabola_tangent(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -4391,7 +4391,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_parab_tangents_d_d_d_d 抛物线·两点+两切线点 抛物线·两点+两切线点 Parabola by 2 points & 2 tangents 由两点及它们处切线上的点确定两条切线，再构造抛物线。 两切线平行时 P 为无穷远点，构造进入“平行切线对/退化”分支；控制点共线时零对象。 A : d_xy_f_f 1.5974 1.8208 TA : d_xy_f_f 2.1381 3.1276 B : d_xy_f_f -2.0975 0.2886 TB : d_xy_f_f -3.4043 0.8292 C : c_parab_tangents_d_d_d_d A TA B TB # sun 输入 A,T_A,B,T_B ，先得到两条切线 t_A=A T_A, t_B=B T_B ，求交点 P=t_A∩ t_B, 再调用两点 + 切线交点构造：过 A、B、分别切于 AP,BP 的抛物线。因此它是 c_parab_tangent_d_d_d 的便捷包装，完全共享退化结果。 [out 0] 是过 [in 0]、[in 2]，且在 [in 0] 处切于 [in 0]、[in 1] 连线、在 [in 2] 处切于 [in 2]、[in 3] 连线的抛物线 [out 0] is the parabola through [in 0] and [in 2], tangent at [in 0] to [in 0][in 1] and at [in 2] to [in 2][in 3] conic-sections c_parab_tangent_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/c_parab_tangents_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 836,
+        rust_eval_line: 844,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::conic_from_parabola_tangents(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -4467,7 +4467,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_quad_f_f_f_f_f_f 六系数圆锥曲线 六系数圆锥曲线 Conic by coefficients 直接用六个实系数 (A,B,C,D,E,F) 给出对称矩阵二次型。 六系数全为零时为零曲线；任意实系数都合法输入，可表示椭圆、双曲线、抛物线、退化线对、点圆或空集（如 x²+y²+1=0 无实点）。 交叉项注意 2 倍因子。 C : c_quad_f_f_f_f_f_f 1 0 1 0 0 -1 # sun 参数顺序为 (A,B,C,D,E,F) ，对应 Q= A&B&D\\ B&C&E\\ D&E&F , A x^2+2Bxy+C y^2+2Dxz+2Eyz+F z^2=0 . 注意交叉项 xy,xz,yz 的系数在方程中分别是 2B,2D,2E ；若想用传统系数 B'xy 请传 B=B'/2 。 [out 0] 是由六个系数定义的圆锥曲线 [out 0] is the conic defined by six coefficients conic-sections c_asconic_d c_asconic_l c_asconic_x",
         wiki_url: "https://geomky.cloud/wiki/c_quad_f_f_f_f_f_f/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1004,
+        rust_eval_line: 1012,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(Conic::from_f64s(\n                lit(args, 0),\n                lit(args, 1),\n                lit(args, 2),\n                lit(args, 3),\n                lit(args, 4),\n                lit(args, 5),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -4517,7 +4517,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_symm_c_d 曲线关于点对称 曲线对点对称曲线 Reflect conic in point 圆锥曲线在中心对称下的像，用伴随矩阵变换二次型。 对称中心在无穷远时结果为像为零/退化对象。 O : d_xy_f_f -0.1805 0.1331 # hidden U : d_xy_f_f 1.3511 0.5961 # hidden V : d_xy_f_f -0.5278 1.2817 # hidden C : c_conic_cde_d_d_d O U V S : d_xy_f_f 0.632 0.9011 C2 : c_symm_c_d C S # sun 中心对称矩阵 H_C 满足点 p'=H_C p 。二次型曲线按逆置相似变换： Q' = H_C^- TQH_C^-1∝ adj(H_C)^TQadj(H_C). 用伴随矩阵避免真逆；中心在无穷远或矩阵奇异时自然得到零/退化曲线，不做回退。 [out 0] 是曲线 [in 0] 关于点 [in 1] 的对称曲线 [out 0] is the reflection of conic [in 0] in point [in 1] conic-sections d_symm_d_d l_symm_l_d c_symm_c_l",
         wiki_url: "https://geomky.cloud/wiki/c_symm_c_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 964,
+        rust_eval_line: 972,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(symmetry::conic_about_point(\n                conic(args, 0),\n                dot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -4567,7 +4567,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "c_symm_c_l 曲线关于直线对称 曲线对线对称曲线 Reflect conic in line 圆锥曲线关于直线的镜像，复用反射矩阵的伴随变换。 反射轴退化（无穷远/零直线）时输出零曲线；原曲线为退化曲线时同样按矩阵传播。 O : d_xy_f_f -1.3067 -0.3263 # hidden U : d_xy_f_f -0.3718 0.0286 # hidden V : d_xy_f_f -1.5906 0.4217 # hidden C : c_conic_cde_d_d_d O U V S1 : d_xy_f_f 0.5249 -1.7703 # hidden S2 : d_xy_f_f -0.8945 1.9694 # hidden axis : l_join_d_d S1 S2 # dashed C2 : c_symm_c_l C axis # sun 轴直线 l 定义反射矩阵 H_l 。曲线坐标变换为 Q' ∝ adj(H_l)^TQadj(H_l). 与点/直线反射共享同一矩阵，保持复系数代数全函数；轴为无穷远直线时伴随矩阵为零，曲线变为零对象。 [out 0] 是曲线 [in 0] 关于直线 [in 1] 的对称曲线 [out 0] is the reflection of conic [in 0] in line [in 1] conic-sections d_symm_d_l l_symm_l_l c_symm_c_d",
         wiki_url: "https://geomky.cloud/wiki/c_symm_c_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 979,
+        rust_eval_line: 987,
         rust_eval_source: "|args| {\n            one(GeoObject::Conic(symmetry::conic_about_line(\n                conic(args, 0),\n                line(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -4616,7 +4616,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_center_dx 骈叉线双中心 骈叉线骈中心 Center of DuCrossLine 骈叉线包含两条叉线，各自中心组成一个骈点。 每个叉线的成员直线平行时对应中心为无穷远点；某成员为零直线时零对象传播。 A1 : d_xy_f_f -2.3112 -1.4797 # hidden A2 : d_xy_f_f 2.648 1.2418 # hidden l1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f -1.1924 2.3606 # hidden B2 : d_xy_f_f 1.5291 -2.5985 # hidden l2 : l_join_d_d B1 B2 # hidden X1 : x_pair_l_l l1 l2 # hidden C1p : d_xy_f_f 0.5691 -2.3188 # hidden C2p : d_xy_f_f 1.6879 1.5215 # hidden m1 : l_join_d_d C1p C2p # hidden D1p : d_xy_f_f -1.4721 1.4006 # hidden D2p : d_xy_f_f 2.3683 0.2817 # hidden m2 : l_join_d_d D1p D2p # hidden X2 : x_pair_l_l m1 m2 # hidden DX : dx_pair_x_x X1 X2 # hidden DD : dd_center_dx DX # sun 骈叉线 DX=\\X_1,X_2\\ ，其中每个 X_i=\\l_i,m_i\\ 是叉线。各自中心为 C_i = l_i∩ m_i, 输出骈点 \\C_1,C_2\\ 。这是“叉线中心”操作在骈叉线上的提升。 [out 0] 是骈叉线 [in 0] 的两个中心组成的骈点 [out 0] is the pair of centers of DuCrossLine [in 0] du-cross-line d_center_x dx_pair_x_x",
         wiki_url: "https://geomky.cloud/wiki/dd_center_dx/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 342,
+        rust_eval_line: 350,
         rust_eval_source: "|args| one(GeoObject::Ddot(dxline(args, 0).center()))",
         rust_cores: &[
             RustCore {
@@ -4667,7 +4667,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_deriv_qd 合点衍骈点 衍骈点 Derived DuDot 由完全四点形对角线交叉配对得到的两个对角点，依赖合点配对约定。 合点换一种配对会得到完全四点形的另一个对角点对；本方法只使用合点内已确定的配对。 衍点可能落在无穷远（两连线平行）或与心点/原顶点重合，仍按公式返回合法骈点。 L1 : d_xy_f_f 0.3863 -1.7996 # hidden L2 : d_xy_f_f -0.7196 2.0445 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -2.0887 -0.4305 # hidden L4 : d_xy_f_f 1.7554 0.6754 # hidden xm : l_join_d_d L3 L4 # hidden xa : x_pair_l_l ym xm # hidden M1 : d_xy_f_f -0.4431 1.0835 # hidden M2 : d_xy_f_f 0.7944 0.3989 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 1.0708 -0.5621 # hidden M4 : d_xy_f_f 2.4399 1.9129 # hidden lb : l_join_d_d M3 M4 # hidden xb : x_pair_l_l la lb # hidden Q : qd_ins_x_x xa xb DD : dd_deriv_qd Q # sun 对合点 Q=\\\\p,q\\,\\m,n\\\\ ，定义两个交叉连线交点 X_1=(p∪ n)∩(m∪ q), X_2=(p∪ m)∩(n∪ q), 它们组成衍骈点 D_der=\\X_1,X_2\\ 。结合心点 C=(p∪ q)∩(m∪ n) ，三者是四点完全四点形的三个对角点。结果取决于合点的配对约定；交换合点内两骈点或骈点内两点不改变无序衍骈点。 [out 0] 是合点 [in 0] 的衍骈点 [out 0] is the derived DuDot of QuDot [in 0] qu-dot l_deriv_qd d_center_qd dx_cross_qd",
         wiki_url: "https://geomky.cloud/wiki/dd_deriv_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1166,
+        rust_eval_line: 1174,
         rust_eval_source: "|args| one(GeoObject::Ddot(qdot(args, 0).d_dot()))",
         rust_cores: &[
             RustCore {
@@ -4717,7 +4717,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_inf_c 曲线与无穷远线交骈点 曲线与灭线交骈点 Conic intersections with infinity 圆锥曲线与无穷远直线的两个交点，用于射影分类与渐近方向。 双曲线的无穷远点与渐近方向对应；默认仿射视图不绘制无穷远点，图中用渐近线辅助观察。 椭圆或抛物线的无穷远点可能为复点/二重点，仍然返回合法骈点；零曲线为零骈点。 O : d_xy_f_f 0.1658 -0.1274 # hidden U : d_xy_f_f 1.813 -0.8532 # hidden V : d_xy_f_f 0.569 0.7877 # hidden C : c_conic_cdh_d_d_d O U V DD : dd_inf_c C # sun ASY : x_asy_c C # dashed 与无穷远直线 l_∈fty=(0:0:1) 求交得到 D_∈fty(Q)=\\Q∩ l_∈fty\\. 交点类型决定仿射分类：椭圆给出一对共轭复无穷远点；双曲线给出两个相异实无穷远点（对应两条渐近方向）；抛物线给出一个二重实无穷远点（无穷远直线是它的切线）；退化曲线给出对应退化交点。 [out 0] 是曲线 [in 0] 的无穷远交点 [out 0] is an intersection of conic [in 0] with infinity du-dot x_asy_c conic-sections",
         wiki_url: "https://geomky.cloud/wiki/dd_inf_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1126,
+        rust_eval_line: 1134,
         rust_eval_source: "|args| one(GeoObject::Ddot(conic(args, 0).conic_inf_dots()))",
         rust_cores: &[
             RustCore {
@@ -4775,7 +4775,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_ins_c_c 两圆交骈点 两圆交骈点 Circle-circle intersections 两个圆的交点整体：先求根轴，再与第一个圆求交。 接口按圆的系数公式计算根轴，不检查成员真的是圆；非圆成员只是代数延拓。 同心相异两圆返回 \\(\\{I,J\\}\\)；两圆重合时根轴为零直线，返回零点骈点。 O1 : d_xy_f_f -0.8834 0.2555 # hidden O2 : d_xy_f_f 0.557 -0.4411 # hidden C1 : c_circle_cr_d_f O1 1.5 C2 : c_circle_cr_d_f O2 1.5 DD : dd_ins_c_c C1 C2 # sun 圆 C_1,C_2 的公共点必在根轴 l=axis(C_1,C_2) 上，因此 C_1∩ C_2 = C_1∩ l, 返回骈点。这样两圆相交、相切、相离与同心都统一处理：相离得到共轭复点；相切得到重根；同心相异两圆的根轴是无穷远直线 z=0 ，与圆交于虚圆点对 \\I,J\\ ；重合圆根轴为零直线，交点为双零点。 [out 0] 是两圆 [in 0] 与 [in 1] 的交点 [out 0] is an intersection of circles [in 0] and [in 1] du-dot dd_ins_c_l l_radaxis_c_c",
         wiki_url: "https://geomky.cloud/wiki/dd_ins_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1112,
+        rust_eval_line: 1120,
         rust_eval_source: "|args| {\n            one(GeoObject::Ddot(\n                conic(args, 0).circle_intersect_circle(&conic(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -4842,7 +4842,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_ins_c_l 曲线与直线交骈点 曲线与直线交骈点 Conic-line intersections dd_ins_l_c dd_ins_l_c Conic-line intersections 曲线与直线交骈点 直线与圆锥曲线的两个交点整体，实数、复共轭、相切重根统一返回骈点。 相切时两个分点重合（重根）；相离时得到一对共轭复点，整个骈点不绘制但下游仍可使用。 两交点在几何上无序，因此不要依赖输出骈点内部 p/q 顺序；需要拆成点时请看分支警告。 等价变体 dd_ins_l_c 实参顺序为“直线、曲线”。 O : d_xy_f_f -0.1468 0.1073 # hidden U : d_xy_f_f 1.6357 1.0143 # hidden V : d_xy_f_f -0.827 1.4442 # hidden C : c_conic_cde_d_d_d O U V L1 : d_xy_f_f -2.1107 -0.4432 # hidden L2 : d_xy_f_f 1.4543 1.3708 # hidden l : l_join_d_d L1 L2 DD : dd_ins_c_l C l # sun 直线 l 与圆锥曲线 Q 的交点由把 l 参数化代入二次型得到的二元齐次二次方程给出，在复射影直线上按重数计恰好两个交点。内核不显式解二次方程，而是构造矩阵 B=[l]_×^TQ[l]_×, 其中 [l]_× 是叉乘矩阵。可以验证 B l=0 且当 Q 对称时求得秩 1 矩阵 M=B+ [l]_× （ = -B_kk/l_k ）分解为两条直线之积，从而读出两个交点。全过程只用平方根与秩 1 分解，没有除零和分支。 [out 0] 是曲线 [in 0] 与直线 [in 1] 的交点 [out 0] is an intersection of conic [in 0] and line [in 1] du-dot d_d_ins_c_l dd_ins_c_c",
         wiki_url: "https://geomky.cloud/wiki/dd_ins_c_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1098,
+        rust_eval_line: 1106,
         rust_eval_source: "|args| {\n            one(GeoObject::Ddot(\n                conic(args, 0).intersect_line(&line(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -4894,7 +4894,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_meet_x_l 叉线与直线交骈点 叉线与直线交骈点 CrossLine-line intersections dd_meet_l_x dd_meet_l_x Line-CrossLine intersections 直线与叉线交骈点 叉线两条成员直线分别与一条直线相交，两个交点组成骈点。 交点骈点两个分点与叉线两成员直线一般无固定顺序；若两直线是平行线对，则两个交点分别落在两支上。 等价变体 dd_meet_l_x 实参顺序为“直线、叉线”。 A : d_xy_f_f -2.4115 -0.0241 # hidden B : d_xy_f_f 2.0506 0.2761 # hidden l1 : l_join_d_d A B C : d_xy_f_f -1.6392 1.8208 # hidden D : d_xy_f_f 1.2782 -1.5688 # hidden l2 : l_join_d_d C D X : x_pair_l_l l1 l2 # hidden E : d_xy_f_f -1.7164 1.6363 # hidden F : d_xy_f_f 1.9733 0.0916 # hidden s : l_join_d_d E F # dashed DD : dd_meet_x_l X s # sun 对叉线 X=\\l,m\\ 与直线 s ，返回 D=\\ l∩ s, m∩ s \\. 两个交点是骈点的两个分点，无序；当 s 经过叉线中心（自交点）时两交点重合于该中心；当 s 平行于某成员直线时对应交点为无穷远点。 [out 0] 是叉线 [in 0] 与直线 [in 1] 的交骈点 [out 0] is the pair of intersections of CrossLine [in 0] with line [in 1] du-dot cross-line dd_meet_l_x",
         wiki_url: "https://geomky.cloud/wiki/dd_meet_x_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1177,
+        rust_eval_line: 1185,
         rust_eval_source: "|args| one(GeoObject::Ddot(xline(args, 0).meet_line(line(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -4944,7 +4944,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_mid_d_dd 点与骈点的中点骈点 点与骈点的中点骈点 Midpoints with DuDot 给定点 P 分别与骈点的两个分点取中点，得到新的骈点。 两个中点重合（如 P 在某个分点上且 A=B）或出现无穷远/零点时按齐次中点自然退化。 A : d_xy_f_f -1.4648 -0.7648 B : d_xy_f_f 1.1358 1.0344 DD : dd_pair_d_d A B # hidden P : d_xy_f_f -0.5841 1.575 M : dd_mid_d_dd P DD # sun 对骈点 D=\\A,B\\ 与点 P ，构造 D'=≤ft\\P+A/2, P+B/2\\. 中点沿用齐次无缩放依赖公式；两个结果仍按骈点保存而不是两个有编号的单点，因此不会出现分支交换问题。 [out 0] 是点 [in 0] 与骈点 [in 1] 两个分点各自的中点组成的骈点 [out 0] is the DuDot of the midpoints of point [in 0] with each point of DuDot [in 1] du-dot d_mid_d_d d_center_dd",
         wiki_url: "https://geomky.cloud/wiki/dd_mid_d_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1088,
+        rust_eval_line: 1096,
         rust_eval_source: "|args| one(GeoObject::Ddot(ddot(args, 1).mid_with(&dot(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -5001,7 +5001,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_pair1_qd 合点第一骈点 消合·合点第一骈点 QuDot first DuDot 按合点存储约定取第一个骈点 {p,q}。 对合点求交/换构造方式可能交换两个骈点的存储槽；不要把“第一骈点”当成几何上唯一的分组。 需要无序访问两骈点时，可同时保留两个输出或直接使用合点整体。 L1 : d_xy_f_f 1.0123 -1.7263 # hidden L2 : d_xy_f_f -0.6436 1.9148 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -1.6362 -0.7337 # hidden L4 : d_xy_f_f 2.0049 0.9222 # hidden xm : l_join_d_d L3 L4 # hidden xa : x_pair_l_l ym xm # hidden M1 : d_xy_f_f -0.2296 1.0045 # hidden M2 : d_xy_f_f 1.0946 0.5082 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 1.5086 -0.4021 # hidden M4 : d_xy_f_f 2.5012 2.2465 # hidden lb : l_join_d_d M3 M4 # hidden xb : x_pair_l_l la lb # hidden Q : qd_ins_x_x xa xb # hidden D1 : dd_pair1_qd Q # sun 合点按存储保存两个骈点： D_1=\\p,q\\ 与 D_2=\\m,n\\ 。本方法返回第一个 D_1 。几何整体对两个骈点无序，但“第一/第二”是存储槽位概念；只有在配对确知（如 qd_dd2 或 qd_d4 的输入约定）时，名字才有明确对应。 [out 0] 是合点 [in 0] 的第一骈点 [out 0] is the first DuDot of QuDot [in 0] qu-dot dd_pair2_qd qd_dd2_dd_dd",
         wiki_url: "https://geomky.cloud/wiki/dd_pair1_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1146,
+        rust_eval_line: 1154,
         rust_eval_source: "|args| one(GeoObject::Ddot(qdot(args, 0).ddot_1()))",
         rust_cores: &[
         ],
@@ -5043,7 +5043,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_pair2_qd 合点第二骈点 消合·合点第二骈点 QuDot second DuDot 按合点存储约定取第二个骈点 {m,n}。 与第一骈点一样，输出槽位无几何排序意义；在配对契约明确时使用。 L1 : d_xy_f_f 0.9215 -1.739 # hidden L2 : d_xy_f_f -0.6045 1.9585 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -1.6903 -0.6532 # hidden L4 : d_xy_f_f 2.0072 0.8728 # hidden xm : l_join_d_d L3 L4 # hidden xa : x_pair_l_l ym xm # hidden M1 : d_xy_f_f -0.223 1.0341 # hidden M2 : d_xy_f_f 1.0828 0.4913 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 1.4643 -0.4331 # hidden M4 : d_xy_f_f 2.5501 2.1786 # hidden lb : l_join_d_d M3 M4 # hidden xb : x_pair_l_l la lb # hidden Q : qd_ins_x_x xa xb # hidden D2 : dd_pair2_qd Q # sun 返回合点 Q=\\\\p,q\\,\\m,n\\\\ 的第二个存储骈点 D_2=\\m,n\\ 。它与第一骈点一起构成完整合点；槽位依赖构造时的配对与存储顺序，而不是四点集合的几何不变量。 [out 0] 是合点 [in 0] 的第二骈点 [out 0] is the second DuDot of QuDot [in 0] qu-dot dd_pair1_qd qd_dd2_dd_dd",
         wiki_url: "https://geomky.cloud/wiki/dd_pair2_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1156,
+        rust_eval_line: 1164,
         rust_eval_source: "|args| one(GeoObject::Ddot(qdot(args, 0).ddot_2()))",
         rust_cores: &[
         ],
@@ -5087,7 +5087,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_pair_d_d 骈点·两点 骈点·点+点 DuDot from two points 把两个点组成一个无序骈点整体。 两点重合仍是合法骈点（重根情形）；两分点都为零对象时整个骈点绘制作零/跳过。 骈点默认绘制为两个相同的点；交换 A、B 不改变几何结果。 A : d_xy_f_f -1.761 -0.0666 B : d_xy_f_f 1.5712 0.3162 DD : dd_pair_d_d A B # sun 骈点 D=\\P,Q\\ 是两个射影点的无序对：交换两个分点不改变几何对象。它把“直线与圆锥曲线的两个交点”“两焦点对”“圆与圆的两个交点”等天然成对结构作为一等对象保存，不强行给两个点编号。 [out 0] 是由点 [in 0] 与 [in 1] 构成的骈点 [out 0] is the DuDot formed by points [in 0] and [in 1] du-dot l_line_dd d_center_dd",
         wiki_url: "https://geomky.cloud/wiki/dd_pair_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1068,
+        rust_eval_line: 1076,
         rust_eval_source: "|args| one(GeoObject::Ddot(Ddot::new(dot(args, 0), dot(args, 1))))",
         rust_cores: &[
         ],
@@ -5131,7 +5131,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_polar_x_c 叉线极点骈点 骈点·叉线极点 Poles of CrossLine 叉线两条成员直线分别关于圆锥曲线取极点，组成骈点。 零直线关于曲线的极点为零点；退化圆锥曲线使用伴随矩阵，可能产生零点/非唯一极点。 O : d_xy_f_f 0.146 -0.0939 # hidden U : d_xy_f_f 1.9552 0.7586 # hidden V : d_xy_f_f -0.4934 1.263 # hidden C : c_conic_cde_d_d_d O U V A1 : d_xy_f_f -0.8108 -2.7556 # hidden A2 : d_xy_f_f 1.1028 2.5678 # hidden l1 : l_join_d_d A1 A2 B1 : d_xy_f_f -2.5157 0.8629 # hidden B2 : d_xy_f_f 2.8076 -1.0507 # hidden l2 : l_join_d_d B1 B2 X : x_pair_l_l l1 l2 # hidden DD : dd_polar_x_c X C # sun 对叉线 X=\\l,m\\ 与圆锥曲线 Q ， D=\\ Q^-1l, Q^-1m \\∝\\adj(Q)l,adj(Q)m\\. 它是点极线操作的对偶提升，也是合点极线、骈叉线极点阶梯中的一层；两条极线可能重合、为无穷远或零点。 [out 0] 是交叉直线 [in 0] 的两条直线分别关于曲线 [in 1] 的极点组成的骈点 [out 0] is the DuDot of the poles of the two lines of CrossLine [in 0] with respect to conic [in 1] du-dot cross-line x_polar_c_dd conic-sections",
         wiki_url: "https://geomky.cloud/wiki/dd_polar_x_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2061,
+        rust_eval_line: 2069,
         rust_eval_source: "|args| one(GeoObject::Ddot(xline(args, 0).polar_points(conic(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -5189,7 +5189,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dd_rfoci_c 圆锥曲线实焦点对 实焦骈点 Real foci 由对偶焦点铅笔得到的主（实）焦点对；抛物线返回有限焦点与轴无穷远点。 抛物线返回的骈点含一个无穷远点，这是统一对偶束的结果而非错误；若只需有限焦点可用轴/顶点等提取配合。 圆的两个分点缩并到圆心（重根）；复曲线的“实焦点对”按代码中的非实数排序规则返回。 O : d_xy_f_f -0.1378 0.0971 # hidden U : d_xy_f_f 1.7084 0.8663 V : d_xy_f_f -0.7147 1.4817 C : c_conic_cde_d_d_d O U V FF : dd_rfoci_c C # sun 圆锥曲线的焦点由过虚圆点 I,J 的四条切线两两交点定义。等价地，在对偶平面求解铅笔 (Q^*- C_∈fty^*)=0, C_∈fty^*=diag(1,1,0). 两个齐次根各给出一个秩 2 对偶二次型，分解为两条直线后在线空间中读出两个“焦点”（直线坐标 ↔ 点坐标）。 conic_foci_pair 先按实性排序，本方法取第 0 个（实焦点对）： 椭圆/双曲线：两个实焦点 \\F_1,F_2\\ ； 抛物线： \\F, P_∈fty\\ ，其中 F 为有限焦点， P_∈fty 为与无穷远直线的切点/轴方向无穷远点； 圆：焦点对缩并为圆心重根对。 [out 0] 是曲线 [in 0] 的实焦点 [out 0] is a real focus of conic [in 0] du-dot qd_foci_c x_rdirectrix_c conic-sections",
         wiki_url: "https://geomky.cloud/wiki/dd_rfoci_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1136,
+        rust_eval_line: 1144,
         rust_eval_source: "|args| one(GeoObject::Ddot(conic(args, 0).conic_real_foci()))",
         rust_cores: &[
             RustCore {
@@ -5247,7 +5247,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_asxline_c 退化曲线分解为叉线 叉线·曲线退化 Degenerate CrossLine 把秩 2 退化圆锥曲线分解为两条直线的叉线，秩 1 时返回二重线。 数学前提是曲线退化（秩 ≤2）；对非退化曲线，分解过程可能失败并返回零叉线或代数值，不具几何分解意义。 秩 1 二重直线返回两条相同成员；复共轭线对同样可被分解为复直线。 A1 : d_xy_f_f -2.7612 -0.9906 # hidden A2 : d_xy_f_f 2.4659 1.1721 # hidden l1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f -1.229 2.7043 # hidden B2 : d_xy_f_f 0.9337 -2.5229 # hidden l2 : l_join_d_d B1 B2 # hidden X : x_pair_l_l l1 l2 # hidden C : c_asconic_x X # hidden Y : x_asxline_c C # sun 对退化圆锥曲线 Q 做对称合同对角化并清除交叉项，将二次型写成两线性因子乘积。秩 2 时得到两条相异直线 \\l,m\\ ；秩 1 时退化返回两条相同的二重直线 \\l,l\\ 。这是四点/四点形等退化曲线求组成线的核心步骤。 [out 0] 是退化曲线 [in 0] 的交叉直线 [out 0] is the CrossLine of degenerate conic [in 0] conic-sections cross-line c_asconic_x l_asline_c",
         wiki_url: "https://geomky.cloud/wiki/x_asxline_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1305,
+        rust_eval_line: 1313,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).as_xline()))",
         rust_cores: &[
             RustCore {
@@ -5297,7 +5297,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_asy_c 圆锥曲线渐近线 叉线·渐近线 Asymptotes 曲线与无穷远线交点的两条极线：双曲线给实渐近线，椭圆给共轭复渐近线，抛物线重合为无穷远直线。 椭圆与虚曲线的渐近线为复直线，默认不绘制；抛物线的渐近线退化为无穷远直线，仿射视图不可见。 退化圆锥曲线可能给出退化叉线或零对象。 O : d_xy_f_f 0.1718 -0.0985 # hidden U : d_xy_f_f 1.5211 -0.7538 # hidden V : d_xy_f_f 0.6087 0.8011 # hidden C : c_conic_cdh_d_d_d O U V X : x_asy_c C # sun 先求 D_∈fty=\\Q∩ l_∈fty\\=\\P_1,P_2\\ ，再取两点极线组成叉线： X_asy=\\QP_1, QP_2\\. 对双曲线，两个无穷远实点的极线就是两条渐近线；对椭圆，两个共轭复无穷远点的极线为共轭复渐近线；对抛物线，无穷远相切于二重实点 P_∈fty ，其极线为无穷远直线（两条成员线重合并落在无穷远）。 [out 0] 是曲线 [in 0] 的渐近线 [out 0] is the asymptote pair of conic [in 0] conic-sections cross-line dd_inf_c",
         wiki_url: "https://geomky.cloud/wiki/x_asy_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1275,
+        rust_eval_line: 1283,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).conic_asymptotes()))",
         rust_cores: &[
             RustCore {
@@ -5362,7 +5362,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_axes_c 圆锥曲线主轴对 叉线·主轴 Axes 中心二次曲线的两条对称轴；抛物线给出轴与无穷远直线；圆取过圆心的坐标轴。 圆具有旋转对称性，主轴不唯一；实现选择与坐标轴平行的两条直径，这是坐标约定的破缺。 复圆锥曲线/退化曲线的主轴公式继续成立，但可能为复直线对或退化叉线。 O : d_xy_f_f 0.1559 -0.1073 # hidden P1 : d_xy_f_f 1.5416 1.1887 P2 : d_xy_f_f -0.799 0.7748 C : c_conic_cde_d_d_d O P1 P2 X : x_axes_c C # sun 主轴方向是满足“相互正交且关于曲线共轭”的两个方向。对轴对齐坐标下的二次型 A x^2+2Bxy+C y^2+·s ，主方向由正交条件与共轭条件联立得到 B dx^2-(A-C) dx dy-B dy^2=0. 解出两个方向无穷远点 d_1,d_2 ，主轴就是它们的极线 l_i=Qd_i ： X_axes=\\Qd_1, Qd_2\\. 抛物线因中心在无穷远，自动得到有限对称轴与 l_∈fty ；圆因任意方向皆共轭，代码固定取过圆心的 x=0 与 y=0 两条坐标轴方向。 [out 0] 是曲线 [in 0] 的主轴 [out 0] is the axis pair of conic [in 0] conic-sections cross-line l_conjdiam_c_l circular-points",
         wiki_url: "https://geomky.cloud/wiki/x_axes_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1285,
+        rust_eval_line: 1293,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).conic_axes()))",
         rust_cores: &[
             RustCore {
@@ -5420,7 +5420,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_d3_d_d_d 叉线·三点 叉线·三点 CrossLine from center and two points 以第一点为中心、分别过第二与第三点的两条直线组成叉线。 第一点同时是叉线中心；若第二/第三点与第一点重合，对应直线为零直线。 O : d_xy_f_f -0.1473 -0.1228 P : d_xy_f_f 1.4881 1.4022 Q : d_xy_f_f -1.6723 1.5125 X : x_d3_d_d_d O P Q # sun 给定中心点 O 与两个点 P,Q ，构造 X=\\O P, O Q\\=\\O× P, O× Q\\. 两条成员直线天然共点于 O ，即叉线中心就是第一点 O 。若 P=O 或 Q=O ，对应成员直线为零直线。 [out 0] 是以点 [in 0] 为中心、分别过点 [in 1] 与 [in 2] 的两条直线构成的叉线 [out 0] is the CrossLine centered at [in 0], with its two lines through [in 1] and [in 2] cross-line x_d4_d_d_d_d x_join_d_dd",
         wiki_url: "https://geomky.cloud/wiki/x_d3_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1224,
+        rust_eval_line: 1232,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(XLine::from_d_d_d(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -5479,7 +5479,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_d4_d_d_d_d 叉线·四点 叉线·四点 CrossLine from four points 由两组点各自连线得到叉线：{P0P1, P2P3}。 同组两点重合时对应成员为零直线，整个叉线绘制为退化/零对象；两直线平行时中心在无穷远。 A : d_xy_f_f -1.3989 -1.5273 B : d_xy_f_f 1.6753 1.7207 C1 : d_xy_f_f -2.0833 0.3519 D : d_xy_f_f 2.3596 -0.1585 X : x_d4_d_d_d_d A B C1 D # sun 对四个点 P_0,P_1,P_2,P_3 ，构造两条直线 l=P_0× P_1, m=P_2× P_3, 返回叉线 \\l,m\\ 。这是给定四点时最直接的叉线构造；交换同组两点不改变直线，交换两组只改变叉线存储成员顺序。 [out 0] 是由点 [in 0]、[in 1] 与点 [in 2]、[in 3] 各自连线构成的叉线 [out 0] is the CrossLine of the lines through [in 0]-[in 1] and [in 2]-[in 3] cross-line x_pair_l_l x_d3_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/x_d4_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1207,
+        rust_eval_line: 1215,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(XLine::from_d4(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -5536,7 +5536,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_join_d_dd 叉线·点与骈点连线 叉线·点+骈点连线 CrossLine from point and DuDot 点 P 与骈点两个分点分别连线组成叉线。 P 等于 A 或 B 时对应成员直线为零直线；两成员线重合（P 与 D 共线）时叉线退化为二重线结构。 A : d_xy_f_f -1.7231 0.003 # hidden B : d_xy_f_f 1.4303 -0.2331 # hidden DD : dd_pair_d_d A B # hidden P : d_xy_f_f 0.4329 1.2686 X : x_join_d_dd P DD # sun 对点 P 与骈点 D=\\A,B\\ ，构造 X=\\P A, P B\\. 若 P 不在 AB 上，这两条直线以 P 为叉线中心；是“过一点作向骈点两端的线对”的自然整体。 [out 0] 是点 [in 0] 与骈点 [in 1] 两点分别连线构成的叉线 [out 0] is the CrossLine joining point [in 0] to the two points of DuDot [in 1] cross-line du-dot x_d3_d_d_d",
         wiki_url: "https://geomky.cloud/wiki/x_join_d_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1240,
+        rust_eval_line: 1248,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(XLine::from_d_dd(\n                dot(args, 0),\n                ddot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -5593,7 +5593,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_pair_l_l 叉线·两线 叉线·两线 CrossLine from two lines 把两条直线组成无序叉线整体。 不要求两条成员直线相异：两成员相同时中心为线上任意点/零点；叉线仍按存储两条直线保存。 A : d_xy_f_f -1.7108 -1.7209 # hidden B : d_xy_f_f 1.3852 1.5063 # hidden l : l_join_d_d A B C : d_xy_f_f -2.3825 0.1629 # hidden D : d_xy_f_f 2.0569 -0.3775 # hidden m : l_join_d_d C D X : x_pair_l_l l m # sun 叉线 X=\\l,m\\ 是两条射影直线的无序对。它是骈点 \\P,Q\\ 的射影对偶：点↔线、连线↔交点。两条直线不必相交于有限点；平行线对仍是合法叉线，中心在无穷远。 [out 0] 是由直线 [in 0] 与 [in 1] 构成的叉线 [out 0] is the CrossLine formed by lines [in 0] and [in 1] cross-line x_d4_d_d_d_d l_l_dissoc_x",
         wiki_url: "https://geomky.cloud/wiki/x_pair_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1197,
+        rust_eval_line: 1205,
         rust_eval_source: "|args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1))))",
         rust_cores: &[
         ],
@@ -5636,7 +5636,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_par_dd_l 过骈点两分点的平行线对 叉线·骈点平行线 Parallels through DuDot 骈点两个分点分别作给定直线的平行线，组成叉线。 与平行线构造共享退化：l 为无穷远直线或分点在其方向无穷远点时产生零直线。 A : d_xy_f_f -1.4304 -1.0796 B : d_xy_f_f 1.066 0.8615 DD : dd_pair_d_d A B # hidden L1 : d_xy_f_f -2.0683 -0.7744 # hidden L2 : d_xy_f_f 1.3712 1.4993 # hidden l : l_join_d_d L1 L2 # dashed X : x_par_dd_l DD l # sun 对骈点 D=\\P,Q\\ 与直线 l ，构造 X=\\l_(P), l_(Q)\\. 每条成员直线连接分点与 l 的方向无穷点，因此两条直线平行，中心为 l 的方向无穷远点。它们与 l 的平行方向共同形成仿射平行线束。 [out 0] 是骈点 [in 0] 的两个分点分别作直线 [in 1] 的平行线组成的交叉直线 [out 0] is the CrossLine of the parallels to line [in 1] through the two points of DuDot [in 0] cross-line du-dot x_perp_dd_l",
         wiki_url: "https://geomky.cloud/wiki/x_par_dd_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2047,
+        rust_eval_line: 2055,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(\n                ddot(args, 0).parallel_lines(&line(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -5693,7 +5693,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_perp_dd_l 过骈点两分点的垂线对 叉线·骈点垂线 Perpendiculars through DuDot 骈点两个分点分别作给定直线的垂线，组成叉线。 若 l 为无穷远直线或骈点分点在无穷远，按垂线构造自然得到零/退化直线。 A : d_xy_f_f -1.0006 -1.1807 B : d_xy_f_f 1.3451 0.94 DD : dd_pair_d_d A B # hidden L1 : d_xy_f_f -2.061 -0.0079 # hidden L2 : d_xy_f_f 1.6022 1.5988 # hidden l : l_join_d_d L1 L2 # dashed X : x_perp_dd_l DD l # sun 对骈点 D=\\P,Q\\ 与直线 l ，构造 X=\\l_(P), l_(Q)\\. 其中 l_(P) 是过 P 且垂直于 l 的直线。两条结果直线彼此平行（共享 l 的法向），因此叉线中心落在 l 的法向无穷远点。 [out 0] 是骈点 [in 0] 的两个分点分别作直线 [in 1] 的垂线组成的交叉直线 [out 0] is the CrossLine of the perpendiculars to line [in 1] through the two points of DuDot [in 0] cross-line du-dot x_par_dd_l",
         wiki_url: "https://geomky.cloud/wiki/x_perp_dd_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2033,
+        rust_eval_line: 2041,
         rust_eval_source: "|args| {\n            one(GeoObject::XLine(\n                ddot(args, 0).perpendicular_lines(&line(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -5753,7 +5753,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_polar_c_dd 骈点的极线叉线 叉线·骈点极线 Polars of DuDot x_polar_dd_c x_polar_dd_c Polars of DuDot 叉线·骈点极线 骈点两个分点分别关于圆锥曲线取极线，组成叉线。 骈点含复点或无穷远点时，两条极线仍按复/射影直线计算；实性由成员直线共同决定。 等价变体 x_polar_dd_c 实参顺序为“骈点、圆锥曲线”。 O : d_xy_f_f -0.1352 0.1348 # hidden U : d_xy_f_f 1.6579 1.0207 # hidden V : d_xy_f_f -0.7996 1.4797 # hidden C : c_conic_cde_d_d_d O U V A : d_xy_f_f -2.1498 -0.3028 # hidden B : d_xy_f_f 1.4365 1.469 # hidden l : l_join_d_d A B DD : dd_ins_c_l C l X : x_polar_c_dd C DD # sun 对圆锥曲线 Q 与骈点 D=\\P_1,P_2\\ ， X=\\Q P_1, Q P_2\\. 若骈点是直线∩曲线的交点对，则得到两条对应极线组成的叉线；它和极点/极线对偶及合点极线构造相连。 [out 0] 是骈点 [in 1] 关于曲线 [in 0] 的极线 [out 0] is the polar pair of DuDot [in 1] with respect to conic [in 0] cross-line du-dot conic-sections x_polar_dd_c",
         wiki_url: "https://geomky.cloud/wiki/x_polar_c_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1265,
+        rust_eval_line: 1273,
         rust_eval_source: "|args| one(GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -5810,7 +5810,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_rdirectrix_c 圆锥曲线实准线对 叉线·实准线 Real directrices 实焦点对的两点极线组成叉线；抛物线返回 {准线, 无穷远直线}。 抛物线返回的叉线含无穷远直线（不可见），另一条成员是实际准线。 椭圆/双曲线以外或复曲线仍按实焦点对极线返回，可能含复直线或退化。 O : d_xy_f_f 0.1736 0.1115 # hidden U : d_xy_f_f 1.8045 0.8732 V : d_xy_f_f -0.4189 1.38 C : c_conic_cde_d_d_d O U V X : x_rdirectrix_c C # sun 准线是焦点的极线：若实焦点对为 D=\\F_1,F_2\\ ，则 X_dir=\\QF_1, QF_2\\. 椭圆与双曲线有两个有限实焦点，得到两条实准线；抛物线实焦点对为 \\F,P_∈fty\\ ，其极线分别为有限准线与 l_∈fty （因为 P_∈fty 在曲线上，极线是该点切线 l_∈fty ）。 [out 0] 是曲线 [in 0] 的实准线 [out 0] is the real directrix pair of conic [in 0] conic-sections dd_rfoci_c dx_directrix_c",
         wiki_url: "https://geomky.cloud/wiki/x_rdirectrix_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1295,
+        rust_eval_line: 1303,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices()))",
         rust_cores: &[
             RustCore {
@@ -5877,7 +5877,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "x_tangent_d_c 过点作曲线切线对 叉线·切线对 Tangent pair x_tangent_c_d x_tangent_c_d Tangent pair 叉线·切线对 过点 P 向圆锥曲线作两条切线，组成叉线（实数、复切线、重切线统一）。 点 P 在曲线上时两条切线重合为该点的二重切线；在实椭圆内部时两条切线为共轭复直线，整个叉线不绘制。 等价变体 x_tangent_c_d 实参顺序为“曲线、点”。 O : d_xy_f_f 0.1386 -0.1189 # hidden U : d_xy_f_f 2.0132 0.5781 # hidden V : d_xy_f_f -0.3842 1.287 # hidden C : c_conic_cde_d_d_d O U V P : d_xy_f_f 1.3162 2.4527 X : x_tangent_d_c P C # sun 过点 P 的切线 l 满足切点在曲线上且过 P ，即 l^TQ^-1 l=0 且 l^TP=0 。消元后得到退化二次型 D_Q(P)=(P^TQP) Q-(QP)(QP)^T, 其秩 2 分解给出两条切线组成的叉线。点 P 在曲线外时得到两条实切线；在曲线内时得到共轭复切线（不绘制）；在曲线上时得到该点切线的二重线。 [out 0] 是过点 [in 0] 到曲线 [in 1] 的切线对 [out 0] is the tangent pair from point [in 0] to conic [in 1] cross-line conic-sections l_polar_d_c qd_vertices_c",
         wiki_url: "https://geomky.cloud/wiki/x_tangent_d_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1255,
+        rust_eval_line: 1263,
         rust_eval_source: "|args| one(GeoObject::XLine(conic(args, 1).tangents(&dot(args, 0))))",
         rust_cores: &[
             RustCore {
@@ -5949,7 +5949,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dx_cross_qd 合点的骈叉线 骈叉线·合点的骈交叉直线 DuCrossLine 把合点的四点按另两种交叉配对比作两条叉线，得到骈叉线。 结果依赖合点配对约定；配对改变时得到的是同一四点集合的另一种对角叉线结构。 若某些交叉线平行则对应叉线中心为无穷远点；成员线重合/点重时自然退化。 L1 : d_xy_f_f -0.7636 -2.0089 # hidden L2 : d_xy_f_f 0.4648 1.7978 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -2.0528 0.5087 # hidden L4 : d_xy_f_f 1.7539 -0.7198 # hidden xm : l_join_d_d L3 L4 # hidden M1 : d_xy_f_f 0.1577 0.8461 # hidden M2 : d_xy_f_f 0.8023 -0.4126 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 0.4951 -1.3643 # hidden M4 : d_xy_f_f 3.0127 -0.0752 # hidden lb : l_join_d_d M3 M4 # hidden xa : x_pair_l_l ym xm # hidden xb : x_pair_l_l la lb # hidden Q : qd_ins_x_x xa xb DX : dx_cross_qd Q # sun 对合点 Q=\\\\p,q\\,\\m,n\\\\ ，构造 X_1=\\p∪ n, m∪ q\\, X_2=\\p∪ m, n∪ q\\, 骈叉线 DX=\\X_1,X_2\\ 。两条叉线的中心分别是合点的两个衍骈分点，因此它与衍骈点、衍线和心点一起构成完全四点形的对角结构。 [out 0] 是合点 [in 0] 的骈交叉直线 [out 0] is the DuCrossLine of QuDot [in 0] du-cross-line qu-dot dx_join_dd_dd dd_deriv_qd",
         wiki_url: "https://geomky.cloud/wiki/dx_cross_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1473,
+        rust_eval_line: 1481,
         rust_eval_source: "|args| one(GeoObject::DXLine(qdot(args, 0).dxl()))",
         rust_cores: &[
             RustCore {
@@ -6007,7 +6007,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dx_directrix_c 骈叉线·全部准线 骈叉线·虚实准线 Directrices 实焦点对与虚焦点对分别取极线，得到包含四条准线（含复准线）的骈叉线。 对椭圆的虚焦点极线为共轭复直线，整个骈叉线含非实成员，因此默认不绘制；图中用 x_rdirectrix_c 单独显示两条实准线。 抛物线含无穷远直线，实准线对为 {directrix, l∞}。 O : d_xy_f_f -0.136 -0.1066 # hidden U : d_xy_f_f 1.5834 -0.6391 # hidden V : d_xy_f_f 0.2782 1.2307 # hidden C : c_conic_cde_d_d_d O U V DX : dx_directrix_c C # sun RD : x_rdirectrix_c C # sun 对两对焦点骈点 \\D_real,D_imag\\ ，每条焦点取极线成叉线： X_i=\\Q F_i,1, Q F_i,2\\, DX=\\X_real,X_imag\\. 椭圆/双曲线给出两条实准线与两条复准线；抛物线给出 \\d,l_∈fty\\ 与一组复准线。全部四条构成骈叉线，是对偶焦点铅笔的完整产物。 [out 0] 是曲线 [in 0] 的准线 [out 0] is the directrix DuCrossLine of conic [in 0] du-cross-line qu-dot qd_foci_c x_rdirectrix_c",
         wiki_url: "https://geomky.cloud/wiki/dx_directrix_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1463,
+        rust_eval_line: 1471,
         rust_eval_source: "|args| one(GeoObject::DXLine(conic(args, 0).conic_directrices()))",
         rust_cores: &[
             RustCore {
@@ -6072,7 +6072,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dx_join_dd_dd 骈叉线·两骈点连线 骈叉线·两骈点连线 DuCrossLine joining two DuDots 两个骈点两两连线，按对应/交叉配对各组成一条叉线，得到骈叉线。 若某两点重合则对应连线为零直线；四个点共线时四条连线退化为同一直线/二重结构。 A : d_xy_f_f -1.7474 0.4984 B : d_xy_f_f 0.9241 1.8633 C1 : d_xy_f_f -0.2102 -1.4113 D : d_xy_f_f 1.5708 -0.5014 DD1 : dd_pair_d_d A B # hidden DD2 : dd_pair_d_d C1 D # hidden DX : dx_join_dd_dd DD1 DD2 # sun 设两骈点 D_a=\\p,q\\ 、 D_b=\\r,s\\ ，构造四条连线 l_11=pr, l_22=qs, l_12=ps, l_21=qr, 再组成骈叉线 DX= \\\\l_11,l_22\\, \\l_12,l_21\\ \\. 每条叉线的两条直线对应一种配对方式；与“两骈点连线的完全四边形”结构相连。 [out 0] 是由骈点 [in 0] 与 [in 1] 两两连线构成的骈叉线 [out 0] is the DuCrossLine joining DuDots [in 0] and [in 1] du-cross-line du-dot dx_pair_x_x dx_cross_qd",
         wiki_url: "https://geomky.cloud/wiki/dx_join_dd_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1448,
+        rust_eval_line: 1456,
         rust_eval_source: "|args| {\n            one(GeoObject::DXLine(DXLine::from_ddot2_join(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6131,7 +6131,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dx_pair_x_x 骈叉线·两叉线 骈叉线·两叉线 DuCrossLine from two CrossLines dx_x2_x_x dx_x2_x_x DuCrossLine from two CrossLines 骈叉线·两叉线 把两条叉线组成无序骈叉线整体（共四条成员直线）。 两成员叉线可共享直线或相同；整体仍保存两个叉线槽位，几何无序。 同义名 dx_x2_x_x 与 dx_pair_x_x 实现相同。 A1 : d_xy_f_f -0.2317 -2.3529 # hidden A2 : d_xy_f_f -2.0936 1.1874 # hidden l1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.4235 -0.9565 # hidden B2 : d_xy_f_f 0.5616 2.5837 # hidden l2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l l1 l2 # hidden C1 : d_xy_f_f -1.1397 -1.7006 # hidden C2 : d_xy_f_f 2.4005 0.1613 # hidden m1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0707 0.0696 # hidden D2 : d_xy_f_f 1.4696 1.9314 # hidden m2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l m1 m2 # hidden DX : dx_pair_x_x S1 S2 # sun 骈叉线 DX=\\X_1,X_2\\ 是一对叉线；几何上等价于“两条叉线的无序二元组”，绘制时展开为四条直线。它是合点的射影对偶：合点是两个骈点的无序对，骈叉线是两叉线的无序对。 [out 0] 是由叉线 [in 0] 与 [in 1] 构成的骈叉线 [out 0] is the DuCrossLine formed by CrossLines [in 0] and [in 1] du-cross-line cross-line dx_join_dd_dd",
         wiki_url: "https://geomky.cloud/wiki/dx_pair_x_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1418,
+        rust_eval_line: 1426,
         rust_eval_source: "|args| {\n            one(GeoObject::DXLine(DXLine::new(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }",
         rust_cores: &[
         ],
@@ -6176,7 +6176,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "dx_polar_c_qd 合点的极线骈叉线 骈叉线·合点极线 Polars of QuDot 合点两个骈点分别关于曲线取极线叉线，得到骈叉线。 若合点含复点/无穷远点，极线叉线也相应为复/射影直线；实性由成员决定。 与 qd_polar_dx_c 互为对偶阶梯上的反向操作（在非退化曲线上作用于成员线）。 O : d_xy_f_f -0.1654 -0.1196 # hidden C : c_circle_cr_d_f O 1.5 H1 : d_xy_f_f 0.6564 -1.943 # hidden H2 : d_xy_f_f -0.9872 1.7037 # hidden lx : l_join_d_d H1 H2 # hidden H3 : d_xy_f_f -1.9887 -0.9415 # hidden H4 : d_xy_f_f 1.658 0.7022 # hidden ly : l_join_d_d H3 H4 # hidden X : x_pair_l_l lx ly # hidden Q : qd_ins_x_c X C DX : dx_polar_c_qd C Q # sun 对圆锥曲线 Q 与合点 \\\\p,q\\,\\m,n\\\\ ， X_i=\\Qp_i, Qq_i\\ (对应每个骈点的两点), DX=\\X_1,X_2\\. 即先对每个骈点作“骈点极线叉线”，再把两条叉线放入一个骈叉线；配对槽位跟随合点存储。 [out 0] 是合点 [in 1] 的两个骈点分别关于曲线 [in 0] 的极线构成的骈叉线 [out 0] is the polar DuCrossLine of QuDot [in 1] with respect to conic [in 0] du-cross-line qu-dot conic-sections qd_polar_dx_c",
         wiki_url: "https://geomky.cloud/wiki/dx_polar_c_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1483,
+        rust_eval_line: 1491,
         rust_eval_source: "|args| {\n            let q = qdot(args, 1);\n            let c = conic(args, 0);\n            one(GeoObject::DXLine(DXLine::new(\n                q.ddot_1().polar(c),\n                q.ddot_2().polar(c),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6236,7 +6236,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_d4_d_d_d_d 合点·四点 合点·四点 QuDot from four points 按输入顺序把四点配成两个骈点，组成合点。 Qdot 的绘制展开为四个点；若任一分点为零/复点，整个合点可能不绘制。 换分组（如 A,C | B,D）会改变心点/衍点等导出量；不同配对的导出结构在射影意义下同构。 A : d_xy_f_f -1.2985 -1.6048 B : d_xy_f_f 1.6189 1.7848 C1 : d_xy_f_f -2.0708 0.2401 D : d_xy_f_f 2.3912 -0.0601 Q : qd_d4_d_d_d_d A B C1 D # sun 给定四点 A,B,C,D ，构造合点 Q= \\\\A,B\\, \\C,D\\ \\. 合点在几何上是“两个骈点的无序对”，但四点完全四点形有 3 种分组方式；本方法采用输入顺序指定的分组 \\A,B\\ \\C,D\\ 。后续心点、衍点、衍线和骈叉线都依赖这一配对约定。 [out 0] 是由点 [in 0]、[in 1]、[in 2]、[in 3] 构成的合点 [out 0] is the QuDot formed by points [in 0], [in 1], [in 2], [in 3] qu-dot qd_dd2_dd_dd qd_ins_x_x",
         wiki_url: "https://geomky.cloud/wiki/qd_d4_d_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1316,
+        rust_eval_line: 1324,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(Qdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }",
         rust_cores: &[
         ],
@@ -6281,7 +6281,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_dd2_dd_dd 合点·两骈点 合点·两骈点 QuDot from two DuDots 把两个骈点直接组成合点（配对由两个输入骈点给定）。 存储仍保留第一/第二骈点槽位； dd_pair1_qd / dd_pair2_qd 读取槽位，但几何合点只把它们当无序二元组。 交换两骈点或骈点内两点不改变心点/衍点等几何导出量（最多只是无序匹配）。 A : d_xy_f_f -1.4333 0.1627 B : d_xy_f_f 1.7269 0.0491 C1 : d_xy_f_f -0.2647 1.8611 D : d_xy_f_f 1.2018 -1.356 DD1 : dd_pair_d_d A B # hidden DD2 : dd_pair_d_d C1 D # hidden Q : qd_dd2_dd_dd DD1 DD2 # sun 给定骈点 D_1=\\p,q\\ 、 D_2=\\m,n\\ ，构造 Q=\\D_1,D_2\\= \\\\p,q\\,\\m,n\\ \\. 两个骈点整体无序，交换 D_1,D_2 不改变几何合点；每个骈点内部也无序。但四个单点如何分成两对由输入骈点决定。 [out 0] 是由骈点 [in 0] 与 [in 1] 构造的合点 [out 0] is the QuDot constructed from DuDots [in 0] and [in 1] qu-dot du-dot qd_d4_d_d_d_d qd_ins_x_x",
         wiki_url: "https://geomky.cloud/wiki/qd_dd2_dd_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1353,
+        rust_eval_line: 1361,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6332,7 +6332,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_foci_c 合点·虚实焦点 合点·虚实焦点 Foci of QuDot 把曲线的实焦点对与虚焦点对合在一起，形成四焦点合点。 椭圆/双曲线的合点含两个虚焦点，不是全实对象，因此整个合点默认不绘制；图中用 dd_pair1_qd 提取实焦点对显示。 实焦点/虚焦点对的排序由代码按实性选择；虚焦点的具体代表元可能随共轭/相位选择变化，但骈点几何意义稳定。 F1 : d_xy_f_f -1.1646 0.5603 # hidden F2 : d_xy_f_f 1.4953 -0.8271 # hidden P : d_xy_f_f 1.0903 1.6399 C : c_ellip_f2p_d_d_d F1 F2 P Q : qd_foci_c C # sun RF : dd_pair1_qd Q # sun 对圆锥曲线 Q ，求解对偶焦点铅笔得到两对焦点 D_1=\\F_1,F_2\\ （主/实对）与 D_2=\\G_1,G_2\\ （副/虚对），返回合点 Q_foci=\\D_1,D_2\\. 对椭圆/双曲线， D_1 是实焦点， D_2 是虚圆点相关的共轭虚焦点；对抛物线 D_1=\\F,P_∈fty\\ 、 D_2=\\I,J\\ ；圆的两对都缩并到圆心。 [out 0] 是曲线 [in 0] 的焦点 [out 0] is the focus DuDot of conic [in 0] qu-dot dd_rfoci_c dx_directrix_c conic-sections",
         wiki_url: "https://geomky.cloud/wiki/qd_foci_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1333,
+        rust_eval_line: 1341,
         rust_eval_source: "|args| one(GeoObject::Qdot(conic(args, 0).conic_foci()))",
         rust_cores: &[
             RustCore {
@@ -6398,7 +6398,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_ins_x_c 合点·叉线与曲线交点 合点·叉线与曲线交点 QuDot of CrossLine-conic intersections 叉线两条成员直线分别与圆锥曲线交于一个骈点，两个骈点组成合点（按分支分组）。 每条支上的交点可能是复点/重切点；只要任一成员交点非实，整个合点默认不绘制，但两个骈点仍可分别提取。 对退化曲线或直线过叉线中心等情况，交骈点按代数重数退化。 H1 : d_xy_f_f -0.8075 -1.7754 # hidden H2 : d_xy_f_f 0.5104 2.0013 # hidden lx : l_join_d_d H1 H2 # hidden H3 : d_xy_f_f -2.0369 0.7719 # hidden H4 : d_xy_f_f 1.7398 -0.546 # hidden ly : l_join_d_d H3 H4 # hidden X : x_pair_l_l lx ly # hidden O : d_xy_f_f -0.1485 0.1129 # hidden U : d_xy_f_f 1.7398 -0.546 # hidden V : d_xy_f_f 0.3457 1.5292 # hidden C : c_conic_cde_d_d_d O U V Q : qd_ins_x_c X C # sun 对叉线 X=\\l_1,l_2\\ 与圆锥曲线 Q ，分别求 D_1=Q∩ l_1, D_2=Q∩ l_2, Q_int=\\D_1,D_2\\. 每个骈点的两个分点都位于叉线的同一支上；交换两成员直线只会交换两个骈点，交换单支内交点的 p/q 槽不改变骈点，因此该分组是叉线结构内生的。 [out 0] 是叉线 [in 0] 的两条直线分别与曲线 [in 1] 的交点构成的合点，每个骈点的两个单点位于叉线同一支上 [out 0] is the QuDot of intersections of the two lines of CrossLine [in 0] with conic [in 1]; the two points of each DuDot lie on one line of the CrossLine qu-dot cross-line du-dot dd_ins_c_l",
         wiki_url: "https://geomky.cloud/wiki/qd_ins_x_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1383,
+        rust_eval_line: 1391,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(\n                xline(args, 0).meet_conic(&conic(args, 1)),\n            ))\n        }",
         rust_cores: &[
             RustCore {
@@ -6464,7 +6464,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_ins_x_x 合点·两叉线交点 合点·两叉线交点 QuDot from CrossLine intersection 两条叉线的四个两两交点，按交错方式配成两个骈点。 若两叉线共享一条成员直线或四线共点等，交点会重合/退化，配对关系也相应退化。 输出合点若四点全实则绘制为四点；本演示四条线一般位置，四个交点全为实点。 L1 : d_xy_f_f -0.7636 -2.0089 # hidden L2 : d_xy_f_f 0.4648 1.7978 # hidden ym : l_join_d_d L1 L2 # hidden L3 : d_xy_f_f -2.0528 0.5087 # hidden L4 : d_xy_f_f 1.7539 -0.7198 # hidden xm : l_join_d_d L3 L4 # hidden M1 : d_xy_f_f 0.1577 0.8461 # hidden M2 : d_xy_f_f 0.8023 -0.4126 # hidden la : l_join_d_d M1 M2 # hidden M3 : d_xy_f_f 0.4951 -1.3643 # hidden M4 : d_xy_f_f 3.0127 -0.0752 # hidden lb : l_join_d_d M3 M4 # hidden xa : x_pair_l_l ym xm # dashed xb : x_pair_l_l la lb # dashed Q : qd_ins_x_x xa xb # sun 设两条叉线 X_a=\\m,n\\ 、 X_b=\\a,b\\ ，四个交点为 p_1=n∩ b, p_2=n∩ a, p_3=m∩ a, p_4=m∩ b. 取交错配对 Q= \\\\p_1,p_3\\, \\p_2,p_4\\ \\. 这种配对在交换 X_a 两成员、交换 X_b 两成员下保持不变（最多交换两骈点），因此是两条叉线确定的规范配对；每个骈点各含每条叉线一支上的一个点。 [out 0] 是叉线 [in 0] 与 [in 1] 的四个交点构成的合点 [out 0] is the QuDot of intersections of CrossLines [in 0] and [in 1] qu-dot cross-line qd_d4_d_d_d_d dd_deriv_qd",
         wiki_url: "https://geomky.cloud/wiki/qd_ins_x_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1368,
+        rust_eval_line: 1376,
         rust_eval_source: "|args| {\n            one(GeoObject::Qdot(Qdot::from_x_x_intersect(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6531,7 +6531,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_meet_dx_l 合点·骈叉线与直线交点 合点·骈叉线与直线交点 DuCrossLine-line intersections qd_meet_l_dx qd_meet_l_dx Line-DuCrossLine intersections 合点·直线与骈叉线交点 骈叉线的四条成员直线与一条直线相交，按每条叉线分组组成两个骈点。 s 平行于某成员直线时对应交点为无穷远点；s 经过某个叉线中心时对应骈点出现重合重根。 多条成员直线共点或重合时按全函数传播退化。 等价变体 qd_meet_l_dx 实参顺序为“直线、骈叉线”。 A1 : d_xy_f_f -0.3257 -2.5696 # hidden A2 : d_xy_f_f -2.0428 1.0431 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f 2.3839 -1.2817 # hidden B2 : d_xy_f_f 0.6668 2.331 # hidden lx2 : l_join_d_d B1 B2 # hidden S1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.2065 -1.881 # hidden C2 : d_xy_f_f 2.4062 -0.1639 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.0651 -0.0747 # hidden D2 : d_xy_f_f 1.5476 1.6424 # hidden ly2 : l_join_d_d D1 D2 # hidden S2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x S1 S2 # hidden P1 : d_xy_f_f -1.2065 -1.881 # hidden P2 : d_xy_f_f 1.5476 1.6424 # hidden l : l_join_d_d P1 P2 Q : qd_meet_dx_l DX l # sun 对骈叉线 DX=\\X_1,X_2\\ （每个 X_i 含两条直线）与直线 s ： D_i = X_i∩ s=\\l_i,1∩ s, l_i,2∩ s\\, Q=\\D_1,D_2\\. 每个骈点的两个分点是同一叉线两条成员直线与 s 的交点；整个合点共四个交点。 [out 0] 是骈叉线 [in 0] 与直线 [in 1] 的四个交点 [out 0] is the QuDot of intersections of DuCrossLine [in 0] with line [in 1] qu-dot du-cross-line cross-line",
         wiki_url: "https://geomky.cloud/wiki/qd_meet_dx_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1397,
+        rust_eval_line: 1405,
         rust_eval_source: "|args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1))))",
         rust_cores: &[
             RustCore {
@@ -6590,7 +6590,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_polar_dx_c 骈叉线的极点合点 合点·骈叉线极点 Poles of DuCrossLine 骈叉线两条叉线的各两条直线分别取极点，按叉线分组得到合点。 若骈叉线含无穷远直线或复直线，极点相应为无穷远点/复点；合点若含非实点默认不绘制。 每个骈点按叉线成员分组；交换叉线成员或两叉线不改变几何合点。 O : d_xy_f_f 0.1779 -0.1045 # hidden C : c_circle_cr_d_f O 1.5 A1 : d_xy_f_f 0.8259 -2.519 # hidden A2 : d_xy_f_f 2.3144 1.1937 # hidden lx1 : l_join_d_d A1 A2 # hidden B1 : d_xy_f_f -1.9586 -1.4027 # hidden B2 : d_xy_f_f -0.4701 2.3101 # hidden lx2 : l_join_d_d B1 B2 # hidden X1 : x_pair_l_l lx1 lx2 # hidden C1 : d_xy_f_f -1.1203 2.032 # hidden C2 : d_xy_f_f 2.5924 0.5436 # hidden ly1 : l_join_d_d C1 C2 # hidden D1 : d_xy_f_f -2.2367 -0.7525 # hidden D2 : d_xy_f_f 1.4761 -2.241 # hidden ly2 : l_join_d_d D1 D2 # hidden X2 : x_pair_l_l ly1 ly2 # hidden DX : dx_pair_x_x X1 X2 # dashed Q : qd_polar_dx_c DX C # sun 对骈叉线 DX=\\X_1,X_2\\ ，每个 X_i=\\l_i,1,l_i,2\\ 的两条直线关于曲线 Q 的极点组成骈点 D_i=\\Q^-1l_i,1, Q^-1l_i,2\\, 返回合点 \\D_1,D_2\\ 。这是 dd_polar_x_c 在两条叉线组成骈叉线上的提升，与 dx_polar_c_qd 互补。 [out 0] 是骈叉线 [in 0] 的两条交叉直线分别关于曲线 [in 1] 的极点构成的合点 [out 0] is the pole QuDot of DuCrossLine [in 0] with respect to conic [in 1] qu-dot du-cross-line conic-sections dx_polar_c_qd",
         wiki_url: "https://geomky.cloud/wiki/qd_polar_dx_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1500,
+        rust_eval_line: 1508,
         rust_eval_source: "|args| {\n            let dx = dxline(args, 0);\n            let c = conic(args, 1);\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                dx.xlm().polar_points(c),\n                dx.xln().polar_points(c),\n            )))\n        }",
         rust_cores: &[
             RustCore {
@@ -6655,7 +6655,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "qd_vertices_c 合点·曲线顶点 合点·曲线顶点 Vertices of QuDot 两条主轴分别与圆锥曲线相交得到的两对交点，共四个顶点组成合点。 椭圆的四个顶点全实，合点会绘制为四个点；双曲线/抛物线含虚点，合点默认不绘制（可用 dd_pair1_qd 提取主轴对）。 顶点定义依赖主轴对约定；圆的主轴固定为过圆心的坐标轴方向。 O : d_xy_f_f 0.18 -0.1295 # hidden U : d_xy_f_f 2.0706 -0.7821 V : d_xy_f_f 0.6695 1.2884 C : c_conic_cde_d_d_d O U V Q : qd_vertices_c C # sun 设主轴对为 X_axes=\\a_1,a_2\\ 。顶点合点为每条主轴与曲线的交点骈点之并： Q_vert=\\ a_1∩ Q, a_2∩ Q \\. 椭圆给出四个实顶点；双曲线给出两个实顶点与两个共轭虚顶点；抛物线给出 \\顶点,P_∈fty\\ 与 \\I,J\\ ；圆因主轴坐标约定给出两条直径端点。 [out 0] 是曲线 [in 0] 的顶点 [out 0] is the vertex QuDot of conic [in 0] qu-dot conic-sections x_axes_c x_tangent_d_c",
         wiki_url: "https://geomky.cloud/wiki/qd_vertices_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1343,
+        rust_eval_line: 1351,
         rust_eval_source: "|args| one(GeoObject::Qdot(conic(args, 0).conic_vertices()))",
         rust_cores: &[
             RustCore {
@@ -6729,7 +6729,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "tc_c_c_c 汆圆·三圆 汆圆·三圆 TriCircle from 3 conics 把三个圆锥曲线（按广义圆使用）组成无序汆圆整体。 三个成员整体无序，交换成员不改变几何汆圆；存储顺序影响解构输出顺序。 不校验圆性：非圆圆锥曲线只是按圆系数公式做代数延拓。 O1 : d_xy_f_f -1.115 0.4533 O2 : d_xy_f_f 0.9903 0.0821 O3 : d_xy_f_f -0.4414 -0.8719 C1 : c_circle_cr_d_f O1 0.9 # hidden C2 : c_circle_cr_d_f O2 1 # hidden C3 : c_circle_cr_d_f O3 1.1 # hidden TC : tc_c_c_c C1 C2 C3 # sun 汆圆 TC=\\C_1,C_2,C_3\\ 是三个（广义）圆的复合对象。成员仍用 Conic 表示，因此绘制、求交、根轴、反演都复用圆锥曲线接口；圆心与半径在需要时由圆系数现算，不另存副本。 构造器不强制校验成员真的是圆，允许任意圆锥曲线按广义圆参与后续圆系数公式。 [out 0] 是由三个圆锥曲线 [in 0]、[in 1]、[in 2] 组成的汆圆（按广义圆使用） [out 0] is the TriCircle of conics [in 0], [in 1] and [in 2] (treated as generalized circles) tri-circle c_c_c_tc td_centers_tc d_radcenter_tc",
         wiki_url: "https://geomky.cloud/wiki/tc_c_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1786,
+        rust_eval_line: 1794,
         rust_eval_source: "|args| {\n            one(GeoObject::Tcir(Tcir::new(\n                conic(args, 0),\n                conic(args, 1),\n                conic(args, 2),\n            )))\n        }",
         rust_cores: &[
         ],
@@ -6773,7 +6773,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "tc_excircles_td 汆点三旁切圆 汆点·三旁切圆 Excircles of TriDot 三角形三个旁切圆组成的汆圆。 复三角形按主值边长分支可能交换内/旁切身份；三个圆仍返回合法广义圆成员。 退化三角形时旁心/垂足退化，圆可能为点圆/广义直线/零对象。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden TC : tc_excircles_td T # sun 对每个旁心 I_a ，取它到对边 BC 的垂足 E_a 作为圆上一点，构造圆 _a=circle(I_a,E_a), 其余旁心同理；三个旁切圆作为成员组成汆圆 TC=\\ _a, _b, _c\\ 。这是“内心 + 垂足”构造在三个旁心上的自然提升。 [out 0] 是汆点 [in 0] 的三个旁切圆组成的汆圆 [out 0] is the TriCircle of the three excircles of TriDot [in 0] tri-circle tri-dot td_excenters_td c_incircle_td",
         wiki_url: "https://geomky.cloud/wiki/tc_excircles_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1676,
+        rust_eval_line: 1684,
         rust_eval_source: "|args| one(GeoObject::Tcir(tdot(args, 0).excircles()))",
         rust_cores: &[
             RustCore {
@@ -6845,7 +6845,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_centers_tc 汆圆三圆心汆点 汆圆·三圆心 Centers of TriCircle 汆圆三个成员圆的圆心组成的汆点。 成员若不是广义圆，圆心公式仍会算出点但没有几何圆心含义。 圆心在无穷远或成员退化时，输出对应为无穷远/零点。 O1 : d_xy_f_f -1.0981 0.1679 # hidden O2 : d_xy_f_f 1.0285 -0.0498 # hidden O3 : d_xy_f_f -0.3303 -1.105 # hidden C1 : c_circle_cr_d_f O1 0.9 C2 : c_circle_cr_d_f O2 1 C3 : c_circle_cr_d_f O3 1.1 TC : tc_c_c_c C1 C2 C3 # hidden T : td_centers_tc TC # sun 对汆圆 TC=\\C_1,C_2,C_3\\ ，逐成员取圆心： T_centers=\\center(C_1),center(C_2),center(C_3)\\, 其中 Conic::circle_center() 直接从广义圆系数读出 (-D:-E:A) 。接口不检查每个成员一定是圆；对任意圆锥曲线只给出同一系数公式的代数值。 [out 0] 是汆圆 [in 0] 三个圆的圆心组成的汆点 [out 0] is the TriDot of the three circle centers of TriCircle [in 0] tri-circle tri-dot tc_c_c_c d_radcenter_tc",
         wiki_url: "https://geomky.cloud/wiki/td_centers_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1766,
+        rust_eval_line: 1774,
         rust_eval_source: "|args| one(GeoObject::Tdot(tcir(args, 0).centers()))",
         rust_cores: &[
             RustCore {
@@ -6897,7 +6897,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_d_d_d 汆点·三点 汆点·三点 TriDot from 3 points 把三个点组成无序汆点，即三角形的整体表示。 Tdot 绘制展开为三个点；几何上交换三个输入点不改变三角形。 三点重合/共线/含无穷远点仍合法，后续三角形构造按全函数传播退化。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # sun 汆点 T=\\A,B,C\\ 是三个射影点的无序集合。与骈点、合点一样，几何意义不依赖顺序；存储保留 p,q,r 顺序以便解构和计算。它是三角形、四心、内外切圆、九点圆等欧氏/射影构造的基本载体。 [out 0] 是由点 [in 0]、[in 1]、[in 2] 组成的汆点 [out 0] is the TriDot formed by points [in 0], [in 1] and [in 2] tri-dot tl_sides_td d_d_d_td",
         wiki_url: "https://geomky.cloud/wiki/td_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1518,
+        rust_eval_line: 1526,
         rust_eval_source: "|args| {\n            one(GeoObject::Tdot(Tdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }",
         rust_cores: &[
         ],
@@ -6941,7 +6941,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_excenters_td 汆点旁心汆点 汆点·旁心 Excenters of TriDot 三个旁心组成的汆点，用带符号边长重心坐标构造。 退化三角形（共线）时某些分母可能为零，重心组合落到无穷远或零对象。 复三角形分支可能改变内/旁心对应。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden EX : td_excenters_td T # sun 设边长 a=|QR|,b=|RP|,c=|PQ| ，三个旁心为 I_a=-aP+bQ+cR/-a+b+c, I_b=aP-bQ+cR/a-b+c, I_c=aP+bQ-cR/a+b-c. 它们是旁切圆圆心，与内心一起构成四个到三边所在直线等距的点。实三角形中分母对应半周长关系；复三角形按主值边长分支计算。 [out 0] 是汆点 [in 0] 的三个旁心组成的汆点 [out 0] is the excentral triangle (three excenters) of TriDot [in 0] tri-dot tc_excircles_td d_incenter_td td_extouch_td",
         wiki_url: "https://geomky.cloud/wiki/td_excenters_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1686,
+        rust_eval_line: 1694,
         rust_eval_source: "|args| one(GeoObject::Tdot(tdot(args, 0).excenters()))",
         rust_cores: &[
             RustCore {
@@ -6991,7 +6991,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_extouch_td 汆点旁切点汆点 汆点·旁切点 Extouch triangle of TriDot 三个旁切圆与对应边所在直线的切点组成的汆点。 旁心可能位于三角形外，切点常落在边的延长线上；坐标仍在默认平面内。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden ET : td_extouch_td T # sun 对三个旁心 I_a,I_b,I_c ，分别向对边所在直线作垂足： E_a=foot(I_a,BC), E_b=foot(I_b,CA), E_c=foot(I_c,AB). 这些垂足是旁切圆与对应边的切点，组成旁切点三角形，是奈格尔点构造的基石。 [out 0] 是汆点 [in 0] 的三个旁切圆与对应边的切点组成的汆点 [out 0] is the extouch triangle (excircle contact points) of TriDot [in 0] tri-dot td_excenters_td d_nagel_td tc_excircles_td",
         wiki_url: "https://geomky.cloud/wiki/td_extouch_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1696,
+        rust_eval_line: 1704,
         rust_eval_source: "|args| one(GeoObject::Tdot(tdot(args, 0).extouch()))",
         rust_cores: &[
             RustCore {
@@ -7055,7 +7055,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_intouch_td 汆点内切点汆点 汆点·内切点 Intouch triangle of TriDot 内心到三边的垂足，也就是内切圆与三边的三个切点。 复三角形分支改变时，内切点集合可能对应内切或旁切圆之一。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden CI : c_incircle_td T IT : td_intouch_td T # sun 先求内心 I ，再作 I 到三边的垂足： T_intouch=pedal_T(I). 内心到三边距离相等，因此三个垂足就是内切圆的三个切点（内切点三角形）。对实三角形这是唯一内切圆对应的一组；复三角形沿用同一主值分支。 [out 0] 是汆点 [in 0] 的内切圆与三边的三个切点组成的汆点 [out 0] is the intouch triangle (incircle contact points) of TriDot [in 0] tri-dot c_incircle_td td_orthic_td d_gergonne_td",
         wiki_url: "https://geomky.cloud/wiki/td_intouch_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1656,
+        rust_eval_line: 1664,
         rust_eval_source: "|args| one(GeoObject::Tdot(tdot(args, 0).intouch()))",
         rust_cores: &[
             RustCore {
@@ -7118,7 +7118,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_medial_td 汆点中点汆点 汆点·中点 Medial triangle of TriDot 三边中点组成的三角形（中点三角形）。 重复顶点或无穷远顶点按齐次中点公式退化。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden Sides : tl_sides_td T # dashed Med : td_medial_td T # sun 对三角形 T=\\P,Q,R\\ ，中点三角形为 M(T)=≤ft\\Q+R/2, R+P/2, P+Q/2\\. 它是九点圆的基础：九点圆即中点三角形的外接圆；中线三角形与原三角形位似，相似比 1/2 ，重心相同。 [out 0] 是汆点 [in 0] 三边中点组成的汆点 [out 0] is the medial triangle (side midpoints) of TriDot [in 0] tri-dot c_ninepoint_td d_centroid_td",
         wiki_url: "https://geomky.cloud/wiki/td_medial_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1726,
+        rust_eval_line: 1734,
         rust_eval_source: "|args| one(GeoObject::Tdot(tdot(args, 0).medial()))",
         rust_cores: &[
             RustCore {
@@ -7167,7 +7167,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_orthic_td 汆点垂足三角形 汆点·垂足 Orthic triangle of TriDot 三顶点到对边的垂足组成的三角形（垂足三角形）。 共线三角形时垂足可能退化到边/无穷远，仍由垂线求交自然定义。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden Sides : tl_sides_td T # dashed Oth : td_orthic_td T # sun 对三角形 T=\\A,B,C\\ ，三边为 a=BC,b=CA,c=AB ，垂足为 H_a=foot(A,a), H_b=foot(B,b), H_c=foot(C,c), 其中垂足 = 边与过该点垂线的交点。输出汆点 \\H_a,H_b,H_c\\ 。锐角三角形垂足落在边上；钝角三角形有垂足落在延长线上；直角三角形的垂足包含顶点本身。 [out 0] 是汆点 [in 0] 三个顶点到对边的垂足组成的汆点 [out 0] is the orthic triangle (altitude feet) of TriDot [in 0] tri-dot td_intouch_td c_ninepoint_td",
         wiki_url: "https://geomky.cloud/wiki/td_orthic_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1646,
+        rust_eval_line: 1654,
         rust_eval_source: "|args| one(GeoObject::Tdot(tdot(args, 0).orthic()))",
         rust_cores: &[
             RustCore {
@@ -7216,7 +7216,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "td_vertices_tl 汆线三顶点组成的汆点 汆点·三顶点 Vertices of TriLine 三条直线两两相交得到三个顶点：l∩m、m∩n、n∩l。 结果汆点在几何上对三线顺序不敏感（至多重排三个顶点）；退化时顶点可能为无穷远/零点。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 l1 : l_join_d_d A B # hidden l2 : l_join_d_d B C1 # hidden l3 : l_join_d_d C1 A # hidden TL : tl_l_l_l l1 l2 l3 # hidden T : td_vertices_tl TL # sun 对汆线 TL=\\l,m,n\\ ，顶点为 P=l× m, Q=m× n, R=n× l, 组成汆点 Tdot(P,Q,R) 。平行线对的交点为方向无穷远点；三线共点时三个顶点重合于该点。 [out 0] 是汆线 [in 0] 三顶点组成的汆点 [out 0] is the TriDot of vertices of TriLine [in 0] tri-line tri-dot tl_l_l_l",
         wiki_url: "https://geomky.cloud/wiki/td_vertices_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1586,
+        rust_eval_line: 1594,
         rust_eval_source: "|args| one(GeoObject::Tdot(tline(args, 0).vertices()))",
         rust_cores: &[
             RustCore {
@@ -7268,7 +7268,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "tl_l_l_l 汆线·三线 汆线·三线 TriLine from 3 lines 把三条直线组成无序汆线，是三线形的整体表示。 TLine 绘制展开为三条直线；输入顺序只影响存储与解构顺序。 两线平行时交点在无穷远，三线共点时三个顶点重合，均为合法汆线。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 l1 : l_join_d_d A B # hidden l2 : l_join_d_d B C1 # hidden l3 : l_join_d_d C1 A # hidden TL : tl_l_l_l l1 l2 l3 # sun 汆线 TL=\\l,m,n\\ 是三条射影直线的无序集合，与汆点构成射影对偶：点 ↔ 线，连线 ↔ 交点。三条线两两相交得到三个顶点（汆点），但三线也可平行/共点/重合，退化情形照样保留在集合中。 [out 0] 是由直线 [in 0]、[in 1]、[in 2] 组成的汆线 [out 0] is the TriLine formed by lines [in 0], [in 1] and [in 2] tri-line td_vertices_tl l_l_l_tl",
         wiki_url: "https://geomky.cloud/wiki/tl_l_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1534,
+        rust_eval_line: 1542,
         rust_eval_source: "|args| {\n            one(GeoObject::TLine(TLine::new(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n            )))\n        }",
         rust_cores: &[
         ],
@@ -7310,7 +7310,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "tl_sides_td 汆点三边组成的汆线 汆线·三边 Sides of TriDot 三角形的三条边直线：PQ、QR、RP。 三点共线时三条边退化为同一直线（都过三点）或其零对象形式；重复点产生零边。 A : d_xy_f_f 0.1792 0.108 B : d_xy_f_f 1.6633 0.7059 C1 : d_xy_f_f 0.1018 1.3705 T : td_d_d_d A B C1 # hidden Sides : tl_sides_td T # sun 对汆点 T=\\P,Q,R\\ ，三边为 l_PQ=P× Q, l_QR=Q× R, l_RP=R× P, 组成汆线 TLine(l_PQ, l_QR, l_RP) 。若两点重合，对应边为零直线。 [out 0] 是汆点 [in 0] 三边组成的汆线 [out 0] is the TriLine of sides of TriDot [in 0] tri-dot tri-line td_vertices_tl",
         wiki_url: "https://geomky.cloud/wiki/tl_sides_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 1576,
+        rust_eval_line: 1584,
         rust_eval_source: "|args| one(GeoObject::TLine(tdot(args, 0).sides()))",
         rust_cores: &[
             RustCore {
@@ -7356,7 +7356,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_c 严格实判定 严格实判定：曲线 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_allreal_c circ # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2281,
+        rust_eval_line: 2289,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7402,7 +7402,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_d 严格实判定 严格实判定：点 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_allreal_d A # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2261,
+        rust_eval_line: 2269,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7448,7 +7448,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_dd 严格实判定 严格实判定：骈点 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_allreal_dd DD # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2291,
+        rust_eval_line: 2299,
         rust_eval_source: "|args| one(GeoObject::Bool(ddot(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7494,7 +7494,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_dx 严格实判定 严格实判定：骈叉线 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_allreal_dx DX # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_dx/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2321,
+        rust_eval_line: 2329,
         rust_eval_source: "|args| one(GeoObject::Bool(dxline(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7540,7 +7540,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_l 严格实判定 严格实判定：线 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_allreal_l l # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2271,
+        rust_eval_line: 2279,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7586,7 +7586,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_qd 严格实判定 严格实判定：合点 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_allreal_qd QD # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2301,
+        rust_eval_line: 2309,
         rust_eval_source: "|args| one(GeoObject::Bool(qdot(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7632,7 +7632,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_tc 严格实判定 严格实判定：汆圆 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_allreal_tc TC # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2351,
+        rust_eval_line: 2359,
         rust_eval_source: "|args| one(GeoObject::Bool(tcir(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7678,7 +7678,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_td 严格实判定 严格实判定：汆点 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_allreal_td TD # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2331,
+        rust_eval_line: 2339,
         rust_eval_source: "|args| one(GeoObject::Bool(tdot(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7724,7 +7724,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_tl 严格实判定 严格实判定：汆线 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_allreal_tl TL # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2341,
+        rust_eval_line: 2349,
         rust_eval_source: "|args| one(GeoObject::Bool(tline(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7770,7 +7770,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_allreal_x 严格实判定 严格实判定：叉线 Is strictly real 判定对象的所有分量是否原样为实数（无整体复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_allreal_x X # sun 与射影实不同，严格实要求每个坐标分量的虚部都为零；这是比 `real` 更强的内部表示判定。 [out 0] 判定 [in 0] 是否严格实 [out 0] checks whether [in 0] is strictly real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_allreal_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2311,
+        rust_eval_line: 2319,
         rust_eval_source: "|args| one(GeoObject::Bool(xline(args, 0).is_all_real()))",
         rust_cores: &[
             RustCore {
@@ -7780,6 +7780,49 @@ pub static CATALOG: &[CatalogMethod] = &[
                 signature: "pub fn is_all_real(&self) -> bool",
                 source: "pub fn is_all_real(&self) -> bool {\n        self.lm.is_all_real() && self.ln.is_all_real()\n    }",
             },
+        ],
+    },
+    CatalogMethod {
+        name: "b_and_b_b",
+        title: "逻辑与",
+        category: "谓词方法",
+        summary: "两个布尔值的逻辑与：仅当两者都为真时结果为真。",
+        signature: "out : b_and_b_b B B2",
+        aliases_zh: "与",
+        aliases_en: "AND",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑与",
+        explain_en: "[out 0] is the logical AND of [in 0] and [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "与",
+        ],
+        related: &[
+            "b_not_b",
+            "b_or_b_b",
+            "b_nand_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=P\\land Q\\)。真值表中仅 \\((\\mathrm{T},\\mathrm{T})\\mapsto\\mathrm{T}\\)，其余三种组合均为 \\(\\mathrm{F}\\)。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_and_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "选中第一个布尔并点击「与」后，再从对象列表点选第二个布尔完成构造。",
+        ],
+        search_text: "b_and_b_b 逻辑与 与 AND 两个布尔值的逻辑与：仅当两者都为真时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 选中第一个布尔并点击「与」后，再从对象列表点选第二个布尔完成构造。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_and_b_b P Q # sun 二元布尔运算： R=P Q 。真值表中仅 (T,T) ，其余三种组合均为 F 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑与 [out 0] is the logical AND of [in 0] and [in 1] b_not_b b_or_b_b b_nand_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_and_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2750,
+        rust_eval_source: "|args| one(GeoObject::Bool(bool_arg(args, 0) && bool_arg(args, 1)))",
+        rust_cores: &[
         ],
     },
     CatalogMethod {
@@ -7816,7 +7859,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_circle_c 圆判定 圆判定 Is circle 判定圆锥曲线是否为非退化圆（过虚圆点 \\(I,J\\) 的实二次曲线）。 circular-points c_circle_cp_d_d A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_circle_c circ # sun 要求秩 3 且二次项满足 A=C, B=0 ；点圆/虚圆/退化圆不满足非退化实圆条件。 [out 0] 判定曲线 [in 0] 是否为非退化圆 [out 0] checks whether conic [in 0] is a nondegenerate circle",
         wiki_url: "https://geomky.cloud/wiki/b_circle_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2671,
+        rust_eval_line: 2679,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_circle(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -7870,7 +7913,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_col_d_d_d 三点共线判定 三点共线 Collinear 判定三个射影点是否共线（三点行列式为零）。 line-foundation A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_col_d_d_d A O B # sun 对无穷远点、重合点同样按齐次行列式全函数传播。 [out 0] 判定点 [in 0]、[in 1]、[in 2] 是否共线 [out 0] checks whether points [in 0], [in 1] and [in 2] are collinear",
         wiki_url: "https://geomky.cloud/wiki/b_col_d_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2581,
+        rust_eval_line: 2589,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -7925,7 +7968,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_conjdir_c_l_l 共轭方向判定 共轭方向判定 Conjugate directions 判定两条直线的方向是否关于当前圆锥曲线共轭（\\(d_1^{\\mathsf T}Qd_2=0\\)）。 conic-sections l_conjdiam_c_l A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_conjdir_c_l_l circ l m # sun 只取直线的无穷远方向，因此与直线的平移位置无关。 [out 0] 判定直线 [in 1] 与 [in 2] 的方向是否关于曲线 [in 0] 共轭 [out 0] checks whether directions of lines [in 1] and [in 2] are conjugate with respect to conic [in 0]",
         wiki_url: "https://geomky.cloud/wiki/b_conjdir_c_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2721,
+        rust_eval_line: 2729,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).conic_are_conjugate_directions(&line(args, 1), &line(args, 2), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -7984,7 +8027,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_deg_c 圆锥曲线退化判定 退化判定 Is degenerate 判定圆锥曲线矩阵是否秩小于 3（退化为点、线对或零对象）。 conic-sections A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_deg_c gl # sun 退化对象不绘制但仍是合法几何对象，可继续参与后续构造。 [out 0] 判定曲线 [in 0] 是否退化（秩小于 3） [out 0] checks whether conic [in 0] is degenerate (rank < 3)",
         wiki_url: "https://geomky.cloud/wiki/b_deg_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2661,
+        rust_eval_line: 2669,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_degenerate(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8036,7 +8079,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_dot_c 单点型判定 单点型 Is point conic 判定退化曲线是否只表示一个实点（点圆或共轭复线交于一点）。 conic-sections A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C pc : c_circle_cr_d_f O 0 R : b_dot_c pc # sun 要求秩 2、非平行且半定；与零对象、交叉直线型区分。 [out 0] 判定曲线 [in 0] 是否为单点/点圆 [out 0] checks whether conic [in 0] is a point/point-circle conic",
         wiki_url: "https://geomky.cloud/wiki/b_dot_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2641,
+        rust_eval_line: 2649,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_dot(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8096,7 +8139,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_c_c 曲线近似相等判定 曲线近似相等 Approx equal 判定两个曲线是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_eq_c_c circ ell # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2471,
+        rust_eval_line: 2479,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8142,7 +8185,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_d_d 点近似相等判定 点近似相等 Approx equal 判定两个点是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_eq_d_d A B # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_d_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2451,
+        rust_eval_line: 2459,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8188,7 +8231,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_dd_dd 骈点近似相等判定 骈点近似相等 Approx equal 判定两个骈点是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_eq_dd_dd DD DD # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_dd_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2481,
+        rust_eval_line: 2489,
         rust_eval_source: "|args| one(GeoObject::Bool(ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8234,7 +8277,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_dx_dx 骈叉线近似相等判定 骈叉线近似相等 Approx equal 判定两个骈叉线是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_eq_dx_dx DX DX # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_dx_dx/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2511,
+        rust_eval_line: 2519,
         rust_eval_source: "|args| one(GeoObject::Bool(dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8280,7 +8323,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_l_l 线近似相等判定 线近似相等 Approx equal 判定两个线是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_eq_l_l l lp # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2461,
+        rust_eval_line: 2469,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).approx_eq(&line(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8326,7 +8369,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_qd_qd 合点近似相等判定 合点近似相等 Approx equal 判定两个合点是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_eq_qd_qd QD QD # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_qd_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2491,
+        rust_eval_line: 2499,
         rust_eval_source: "|args| one(GeoObject::Bool(qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8372,7 +8415,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_tc_tc 汆圆近似相等判定 汆圆近似相等 Approx equal 判定两个汆圆是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_eq_tc_tc TC TC # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_tc_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2541,
+        rust_eval_line: 2549,
         rust_eval_source: "|args| one(GeoObject::Bool(tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8418,7 +8461,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_td_td 汆点近似相等判定 汆点近似相等 Approx equal 判定两个汆点是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_eq_td_td TD TD # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_td_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2521,
+        rust_eval_line: 2529,
         rust_eval_source: "|args| one(GeoObject::Bool(tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8464,7 +8507,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_tl_tl 汆线近似相等判定 汆线近似相等 Approx equal 判定两个汆线是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_eq_tl_tl TL TL # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_tl_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2531,
+        rust_eval_line: 2539,
         rust_eval_source: "|args| one(GeoObject::Bool(tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8510,7 +8553,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_eq_x_x 叉线近似相等判定 叉线近似相等 Approx equal 判定两个叉线是否射影/无序近似相等。 composite-objects A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_eq_x_x X X # sun 使用射影意义下的相对容差比较；无序复合对象允许分点/成员重排后再比较。 [out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等 [out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
         wiki_url: "https://geomky.cloud/wiki/b_eq_x_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2501,
+        rust_eval_line: 2509,
         rust_eval_source: "|args| one(GeoObject::Bool(xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -8556,7 +8599,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_c 有限性判定 有限性判定：曲线 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_finite_c circ # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2381,
+        rust_eval_line: 2389,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8602,7 +8645,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_d 有限性判定 有限性判定：点 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_finite_d A # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2361,
+        rust_eval_line: 2369,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8648,7 +8691,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_dd 有限性判定 有限性判定：骈点 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_finite_dd DD # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2391,
+        rust_eval_line: 2399,
         rust_eval_source: "|args| one(GeoObject::Bool(ddot(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8694,7 +8737,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_dx 有限性判定 有限性判定：骈叉线 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_finite_dx DX # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_dx/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2411,
+        rust_eval_line: 2419,
         rust_eval_source: "|args| one(GeoObject::Bool(dxline(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8740,7 +8783,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_l 有限性判定 有限性判定：线 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_finite_l l # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2371,
+        rust_eval_line: 2379,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8786,7 +8829,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_tc 有限性判定 有限性判定：汆圆 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_finite_tc TC # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2441,
+        rust_eval_line: 2449,
         rust_eval_source: "|args| one(GeoObject::Bool(tcir(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8832,7 +8875,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_td 有限性判定 有限性判定：汆点 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_finite_td TD # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2421,
+        rust_eval_line: 2429,
         rust_eval_source: "|args| one(GeoObject::Bool(tdot(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8878,7 +8921,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_tl 有限性判定 有限性判定：汆线 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_finite_tl TL # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2431,
+        rust_eval_line: 2439,
         rust_eval_source: "|args| one(GeoObject::Bool(tline(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8924,7 +8967,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_finite_x 有限性判定 有限性判定：叉线 Is finite 判定对象的所有齐次分量是否都不是 NaN 或无穷大。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_finite_x X # sun 含 NaN/无穷大的对象按全函数约定仍可存在，但该谓词返回假，绘制与导出会将其视为无效。 [out 0] 判定 [in 0] 是否所有分量有限 [out 0] checks whether [in 0] is finite conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_finite_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2401,
+        rust_eval_line: 2409,
         rust_eval_source: "|args| one(GeoObject::Bool(xline(args, 0).is_finite()))",
         rust_cores: &[
             RustCore {
@@ -8969,7 +9012,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_gencircle_c 广义圆空间判定 广义圆判定 Is generalized circle 判定曲线是否可写成 \\(A(x^2+y^2)+\\cdots=0\\) 的广义圆（含广义直线）。 circular-points A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_gencircle_c circ # sun 广义圆满足 A=C, B=0 ；允许二次项为零以包含直线的广义圆表示。 [out 0] 判定曲线 [in 0] 是否属于广义圆空间 [out 0] checks whether conic [in 0] is a generalized circle",
         wiki_url: "https://geomky.cloud/wiki/b_gencircle_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2681,
+        rust_eval_line: 2689,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_generalized_circle(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9028,7 +9071,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_gencircles_tc 汆圆广义圆判定 三圆广义圆判定 All generalized circles 判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。 tri-circle A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_gencircles_tc TC # sun 对含普通圆锥曲线成员的三圆返回假。 [out 0] 判定汆圆 [in 0] 的三个成员是否都属于广义圆 [out 0] checks whether all three members of TriCircle [in 0] are generalized circles",
         wiki_url: "https://geomky.cloud/wiki/b_gencircles_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2701,
+        rust_eval_line: 2709,
         rust_eval_source: "|args| one(GeoObject::Bool(tcir(args, 0).is_generalized_circles(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9074,7 +9117,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_genline_c 广义直线判定 广义直线判定 Is generalized line 判定广义圆中的直线成员（\\(A=C=B=0\\)，即直线与无穷远直线的并）。 circular-points c_asconic_l A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_genline_c gl # sun 这类对象让圆反演、根轴等构造对直线保持全函数封闭。 [out 0] 判定曲线 [in 0] 是否为广义圆意义下的直线 [out 0] checks whether conic [in 0] is a generalized line",
         wiki_url: "https://geomky.cloud/wiki/b_genline_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2691,
+        rust_eval_line: 2699,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_generalized_line(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9091,6 +9134,49 @@ pub static CATALOG: &[CatalogMethod] = &[
                 signature: "pub fn is_generalized_circle(&self, eps: f64) -> bool",
                 source: "pub fn is_generalized_circle(&self, eps: f64) -> bool {\n        if !self.is_finite() || self.is_zero() {\n            return false;\n        }\n        let q = if eps == 0.0 {\n            *self\n        } else {\n            match self.normalize() {\n                Some(n) => n,\n                None => return false,\n            }\n        };\n        (q.a() - q.c()).abs() <= eps && q.b().abs() <= eps\n    }",
             },
+        ],
+    },
+    CatalogMethod {
+        name: "b_implies_b_b",
+        title: "逻辑蕴含",
+        category: "谓词方法",
+        summary: "前件蕴含后件：仅当前件为真、后件为假时结果为假。",
+        signature: "out : b_implies_b_b B B2",
+        aliases_zh: "蕴含",
+        aliases_en: "IMPLIES",
+        explain_zh: "[out 0] 是 [in 0] 蕴含 [in 1] 的逻辑结果",
+        explain_en: "[out 0] is the logical implication [in 0] implies [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "蕴含",
+        ],
+        related: &[
+            "b_not_b",
+            "b_or_b_b",
+            "b_xnor_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=P\\to Q=\\lnot P\\lor Q\\)。真值表中仅 \\((\\mathrm{T},\\mathrm{F})\\mapsto\\mathrm{F}\\)，其余三种组合均为 \\(\\mathrm{T}\\)。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_implies_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "蕴含不满足交换律：左操作数为前件，右操作数为后件。",
+        ],
+        search_text: "b_implies_b_b 逻辑蕴含 蕴含 IMPLIES 前件蕴含后件：仅当前件为真、后件为假时结果为假。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 蕴含不满足交换律：左操作数为前件，右操作数为后件。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_implies_b_b P Q # sun 二元布尔运算： R=P→ Q= P Q 。真值表中仅 (T,F) ，其余三种组合均为 T 。 [out 0] 是 [in 0] 蕴含 [in 1] 的逻辑结果 [out 0] is the logical implication [in 0] implies [in 1] b_not_b b_or_b_b b_xnor_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_implies_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2810,
+        rust_eval_source: "|args| one(GeoObject::Bool(!bool_arg(args, 0) || bool_arg(args, 1)))",
+        rust_cores: &[
         ],
     },
     CatalogMethod {
@@ -9127,7 +9213,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_in_d_dd 点属于骈点判定 点属于骈点 Point in DuDot 判定一个点是否等于骈点两个分点之一（无序包含）。 du-dot A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_in_d_dd A DD # sun 骈点是无序点对；任一分点与给定点射影近似相等即返回真。 [out 0] 判定点 [in 0] 是否属于骈点 [in 1] [out 0] checks whether point [in 0] belongs to DuDot [in 1]",
         wiki_url: "https://geomky.cloud/wiki/b_in_d_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2571,
+        rust_eval_line: 2579,
         rust_eval_source: "|args| one(GeoObject::Bool(ddot(args, 1).contains(&dot(args, 0), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9173,7 +9259,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_inf_d 无穷远判定 无穷远判定：点 Is at infinity 判定点或直线是否落在无穷远处。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_inf_d A # sun 点满足齐次坐标 Z=0 且非零；直线为无穷远直线 L_∈fty=(0:0:1) 。 [out 0] 判定 [in 0] 是否位于无穷远处 [out 0] checks whether [in 0] is at infinity line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_inf_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2141,
+        rust_eval_line: 2149,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_at_infinity()))",
         rust_cores: &[
             RustCore {
@@ -9219,7 +9305,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_inf_l 无穷远判定 无穷远判定：线 Is at infinity 判定点或直线是否落在无穷远处。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_inf_l l # sun 点满足齐次坐标 Z=0 且非零；直线为无穷远直线 L_∈fty=(0:0:1) 。 [out 0] 判定 [in 0] 是否位于无穷远处 [out 0] checks whether [in 0] is at infinity line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_inf_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2151,
+        rust_eval_line: 2159,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_at_infinity()))",
         rust_cores: &[
             RustCore {
@@ -9265,7 +9351,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_line_c 二重直线型判定 二重直线型 Is double line 判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。 conic-sections c_asconic_l A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C pc : c_circle_cr_d_f O 0 gl : c_asconic_l l R : b_line_c gl # sun 秩判据与 `Conic::classify` 共用心算容差；与 `is_degenerate` 的区别是限定为秩 1。 [out 0] 判定曲线 [in 0] 是否为二重直线（秩 1） [out 0] checks whether conic [in 0] is a double line (rank 1)",
         wiki_url: "https://geomky.cloud/wiki/b_line_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2621,
+        rust_eval_line: 2629,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_line(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9282,6 +9368,133 @@ pub static CATALOG: &[CatalogMethod] = &[
                 signature: "pub fn rank(&self, eps: f64) -> usize",
                 source: "pub fn rank(&self, eps: f64) -> usize {\n        let q = &self.q;\n        if eps == 0.0 {\n            if q.is_zero() {\n                return 0;\n            }\n            if q.det() != Complex::ZERO {\n                return 3;\n            }\n            let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO));\n            return if all_minors_zero { 1 } else { 2 };\n        }\n        let qn = match self.normalize() {\n            Some(n) => n.q,\n            None => return if q.is_zero() { 0 } else { 3 },\n        };\n        if qn.det().abs() > eps {\n            return 3;\n        }\n        if qn.m.iter().flatten().all(|x| x.abs() <= eps) {\n            return 0;\n        }\n        if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps)) {\n            return 1;\n        }\n        2\n    }",
             },
+        ],
+    },
+    CatalogMethod {
+        name: "b_nand_b_b",
+        title: "逻辑与非",
+        category: "谓词方法",
+        summary: "逻辑与的结果取反：仅当两者都为真时结果为假。",
+        signature: "out : b_nand_b_b B B2",
+        aliases_zh: "与非",
+        aliases_en: "NAND",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑与非",
+        explain_en: "[out 0] is the logical NAND of [in 0] and [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "与非",
+        ],
+        related: &[
+            "b_and_b_b",
+            "b_not_b",
+            "b_nor_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=\\lnot(P\\land Q)\\)。真值表中仅 \\((\\mathrm{T},\\mathrm{T})\\mapsto\\mathrm{F}\\)，其余三种组合均为 \\(\\mathrm{T}\\)。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_nand_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "与非是与运算加逻辑非的复合结果。",
+        ],
+        search_text: "b_nand_b_b 逻辑与非 与非 NAND 逻辑与的结果取反：仅当两者都为真时结果为假。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 与非是与运算加逻辑非的复合结果。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_nand_b_b P Q # sun 二元布尔运算： R= (P Q) 。真值表中仅 (T,T) ，其余三种组合均为 T 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑与非 [out 0] is the logical NAND of [in 0] and [in 1] b_and_b_b b_not_b b_nor_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_nand_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2780,
+        rust_eval_source: "|args| one(GeoObject::Bool(!(bool_arg(args, 0) && bool_arg(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "b_nor_b_b",
+        title: "逻辑或非",
+        category: "谓词方法",
+        summary: "逻辑或的结果取反：仅当两者都为假时结果为真。",
+        signature: "out : b_nor_b_b B B2",
+        aliases_zh: "或非",
+        aliases_en: "NOR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑或非",
+        explain_en: "[out 0] is the logical NOR of [in 0] and [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "或非",
+        ],
+        related: &[
+            "b_or_b_b",
+            "b_not_b",
+            "b_nand_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=\\lnot(P\\lor Q)\\)。真值表中仅 \\((\\mathrm{F},\\mathrm{F})\\mapsto\\mathrm{T}\\)，其余三种组合均为 \\(\\mathrm{F}\\)。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_nor_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "或非是或运算加逻辑非的复合结果。",
+        ],
+        search_text: "b_nor_b_b 逻辑或非 或非 NOR 逻辑或的结果取反：仅当两者都为假时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 或非是或运算加逻辑非的复合结果。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_nor_b_b P Q # sun 二元布尔运算： R= (P Q) 。真值表中仅 (F,F) ，其余三种组合均为 F 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑或非 [out 0] is the logical NOR of [in 0] and [in 1] b_or_b_b b_not_b b_nand_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_nor_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2790,
+        rust_eval_source: "|args| one(GeoObject::Bool(!(bool_arg(args, 0) || bool_arg(args, 1))))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "b_not_b",
+        title: "逻辑非",
+        category: "谓词方法",
+        summary: "对布尔值取逻辑非（真变假、假变真）。",
+        signature: "out : b_not_b B",
+        aliases_zh: "非",
+        aliases_en: "NOT",
+        explain_zh: "[out 0] 是 [in 0] 的逻辑非",
+        explain_en: "[out 0] is the logical NOT of [in 0]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "非",
+        ],
+        related: &[
+            "b_and_b_b",
+            "b_or_b_b",
+        ],
+        variants: &[
+        ],
+        math: "一元布尔运算：\\(R=\\lnot P\\)。真值表：\\(P=\\mathrm{T}\\Rightarrow R=\\mathrm{F}\\)，\\(P=\\mathrm{F}\\Rightarrow R=\\mathrm{T}\\)。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_not_b P # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "选中一个布尔对象后点击「非」会立即生成其逻辑非。",
+        ],
+        search_text: "b_not_b 逻辑非 非 NOT 对布尔值取逻辑非（真变假、假变真）。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 选中一个布尔对象后点击「非」会立即生成其逻辑非。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_not_b P # sun 一元布尔运算： R= P 。真值表： P=T R=F ， P=F R=T 。 [out 0] 是 [in 0] 的逻辑非 [out 0] is the logical NOT of [in 0] b_and_b_b b_or_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_not_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2740,
+        rust_eval_source: "|args| one(GeoObject::Bool(!bool_arg(args, 0)))",
+        rust_cores: &[
         ],
     },
     CatalogMethod {
@@ -9319,7 +9532,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_on_d_c 点在曲线上判定 点在曲线上 Point on conic 判定点是否满足圆锥曲线方程 \\(p^{\\mathsf T}Qp=0\\)。 conic-sections d_param_c_f A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_on_d_c B circ # sun 使用相对容差判定二次型取值，适用于实/虚、退化曲线与齐次点。 [out 0] 判定点 [in 0] 是否在曲线 [in 1] 上 [out 0] checks whether point [in 0] lies on conic [in 1]",
         wiki_url: "https://geomky.cloud/wiki/b_on_d_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2561,
+        rust_eval_line: 2569,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 1).contains(&dot(args, 0), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9380,7 +9593,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_on_d_l 点在线上判定 点在线上 Point on line 判定点是否落在直线上（关联关系 \\(l\\cdot p=0\\)）。 line-foundation d_onl_l_f A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_on_d_l A l # sun 使用固定容差 1e-9 判定 |l· p|≤ (1+\\|l\\|\\|p\\|) 。 [out 0] 判定点 [in 0] 是否在直线 [in 1] 上 [out 0] checks whether point [in 0] lies on line [in 1]",
         wiki_url: "https://geomky.cloud/wiki/b_on_d_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2551,
+        rust_eval_line: 2559,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_on_line(line(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9397,6 +9610,49 @@ pub static CATALOG: &[CatalogMethod] = &[
                 signature: "pub fn contains(&self, p: &Dot, eps: f64) -> bool",
                 source: "pub fn contains(&self, p: &Dot, eps: f64) -> bool {\n        let s = eps * (1.0 + self.norm() * p.norm());\n        self.evaluate(p).abs() <= s\n    }",
             },
+        ],
+    },
+    CatalogMethod {
+        name: "b_or_b_b",
+        title: "逻辑或",
+        category: "谓词方法",
+        summary: "两个布尔值的逻辑或：只要有一个为真结果即为真。",
+        signature: "out : b_or_b_b B B2",
+        aliases_zh: "或",
+        aliases_en: "OR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑或",
+        explain_en: "[out 0] is the logical OR of [in 0] and [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "或",
+        ],
+        related: &[
+            "b_not_b",
+            "b_and_b_b",
+            "b_nor_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=P\\lor Q\\)。真值表中仅 \\((\\mathrm{F},\\mathrm{F})\\mapsto\\mathrm{F}\\)，其余三种组合均为 \\(\\mathrm{T}\\)。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_or_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "选中第一个布尔并点击「或」后，再从对象列表点选第二个布尔完成构造。",
+        ],
+        search_text: "b_or_b_b 逻辑或 或 OR 两个布尔值的逻辑或：只要有一个为真结果即为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 选中第一个布尔并点击「或」后，再从对象列表点选第二个布尔完成构造。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_or_b_b P Q # sun 二元布尔运算： R=P Q 。真值表中仅 (F,F) ，其余三种组合均为 T 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑或 [out 0] is the logical OR of [in 0] and [in 1] b_not_b b_and_b_b b_nor_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_or_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2760,
+        rust_eval_source: "|args| one(GeoObject::Bool(bool_arg(args, 0) || bool_arg(args, 1)))",
+        rust_cores: &[
         ],
     },
     CatalogMethod {
@@ -9434,7 +9690,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_orth_c_c 两圆正交判定 两圆正交 Orthogonal circles 判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。 circular-points c_circle_cis A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C gl : c_asconic_l l R : b_orth_c_c circ gl # sun 使用双线性配对 2(D_1D_2+E_1E_2)-A_1F_2-A_2F_1=0 ，无开根分支。 [out 0] 判定广义圆 [in 0] 与 [in 1] 是否正交 [out 0] checks whether generalized circles [in 0] and [in 1] are orthogonal",
         wiki_url: "https://geomky.cloud/wiki/b_orth_c_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2711,
+        rust_eval_line: 2719,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9487,7 +9743,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_par_l_l 两线平行判定 两线平行 Parallel lines 判定两条射影直线是否交于无穷远点（平行的射影推广）。 line-foundation A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_par_l_l l lp # sun 在射影平面中平行等价于两直线交点落在无穷远直线上；重合直线也满足方向相同。 [out 0] 判定直线 [in 0] 与 [in 1] 是否平行 [out 0] checks whether lines [in 0] and [in 1] are parallel",
         wiki_url: "https://geomky.cloud/wiki/b_par_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2591,
+        rust_eval_line: 2599,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_pall(line(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9541,7 +9797,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_perp_l_l 两线垂直判定 两线垂直 Perpendicular lines 判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。 line-foundation circular-points A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_perp_l_l l m # sun 等价于两直线方向部分满足 a_1a_2+b_1b_2=0 ，只依赖虚圆点 I,J 。 [out 0] 判定直线 [in 0] 与 [in 1] 是否垂直 [out 0] checks whether lines [in 0] and [in 1] are perpendicular",
         wiki_url: "https://geomky.cloud/wiki/b_perp_l_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2601,
+        rust_eval_line: 2609,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -9594,7 +9850,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_c 射影实判定 射影实判定：曲线 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_real_c circ # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2181,
+        rust_eval_line: 2189,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9647,7 +9903,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_d 射影实判定 射影实判定：点 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_real_d A # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2161,
+        rust_eval_line: 2169,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9700,7 +9956,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_dd 射影实判定 射影实判定：骈点 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 DD : dd_pair_d_d A B R : b_real_dd DD # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_dd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2191,
+        rust_eval_line: 2199,
         rust_eval_source: "|args| one(GeoObject::Bool(ddot(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9746,7 +10002,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_dx 射影实判定 射影实判定：骈叉线 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m DX : dx_pair_x_x X X R : b_real_dx DX # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_dx/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2221,
+        rust_eval_line: 2229,
         rust_eval_source: "|args| one(GeoObject::Bool(dxline(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9792,7 +10048,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_l 射影实判定 射影实判定：线 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_real_l l # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2171,
+        rust_eval_line: 2179,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9845,7 +10101,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_qd 射影实判定 射影实判定：合点 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 QD : qd_d4_d_d_d_d A B O C R : b_real_qd QD # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_qd/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2201,
+        rust_eval_line: 2209,
         rust_eval_source: "|args| one(GeoObject::Bool(qdot(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9891,7 +10147,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_tc 射影实判定 射影实判定：汆圆 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_real_tc TC # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2251,
+        rust_eval_line: 2259,
         rust_eval_source: "|args| one(GeoObject::Bool(tcir(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9937,7 +10193,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_td 射影实判定 射影实判定：汆点 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_real_td TD # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2231,
+        rust_eval_line: 2239,
         rust_eval_source: "|args| one(GeoObject::Bool(tdot(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -9983,7 +10239,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_tl 射影实判定 射影实判定：汆线 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_real_tl TL # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2241,
+        rust_eval_line: 2249,
         rust_eval_source: "|args| one(GeoObject::Bool(tline(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -10029,7 +10285,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_real_x 射影实判定 射影实判定：叉线 Is projectively real 判定对象是否射影实（允许整体非零复相位）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_real_x X # sun 射影实不要求每个分量立刻为实数，只要求所有分量共享同一复相位。虚交点、虚焦点等非实对象默认不绘制、不拾取。 [out 0] 判定 [in 0] 是否射影实 [out 0] checks whether [in 0] is projectively real conic-sections",
         wiki_url: "https://geomky.cloud/wiki/b_real_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2211,
+        rust_eval_line: 2219,
         rust_eval_source: "|args| one(GeoObject::Bool(xline(args, 0).is_real()))",
         rust_cores: &[
             RustCore {
@@ -10074,7 +10330,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_symm_c 对称性判定 对称性判定 Is symmetric 判定二次曲线矩阵是否严格对称（内部表示性质）。 conic-sections A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_symm_c circ # sun 二次曲线按定义只取对称部分；该谓词主要供内核自检使用。 [out 0] 判定曲线矩阵 [in 0] 是否对称 [out 0] checks whether conic matrix [in 0] is symmetric",
         wiki_url: "https://geomky.cloud/wiki/b_symm_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2651,
+        rust_eval_line: 2659,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_symmetric()))",
         rust_cores: &[
             RustCore {
@@ -10121,7 +10377,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_tang_l_c 直线与曲线相切判定 直线与曲线相切 Line tangent to conic 判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。 conic-sections x_tangent_d_c A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C t : l_perp_d_l B l circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_tang_l_c t circ # sun 基于对偶二次型 l^Tadj(Q)l=0 ；零对象或非有限对象返回假。 [out 0] 判定直线 [in 0] 是否与曲线 [in 1] 相切 [out 0] checks whether line [in 0] is tangent to conic [in 1]",
         wiki_url: "https://geomky.cloud/wiki/b_tang_l_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2611,
+        rust_eval_line: 2619,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -10202,7 +10458,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_xline_c 两直线型判定 两直线型 Is two lines 判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。 conic-sections c_asconic_x A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C X : x_pair_l_l l m gx : c_asconic_x X R : b_xline_c gx # sun 包含相交直线对与平行直线对；两重直线由 `b_line_c` 判定。 [out 0] 判定曲线 [in 0] 是否为两条相异直线（秩 2） [out 0] checks whether conic [in 0] is a pair of distinct lines (rank 2)",
         wiki_url: "https://geomky.cloud/wiki/b_xline_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2631,
+        rust_eval_line: 2639,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_xline(PRED_EPS)))",
         rust_cores: &[
             RustCore {
@@ -10219,6 +10475,91 @@ pub static CATALOG: &[CatalogMethod] = &[
                 signature: "pub fn rank(&self, eps: f64) -> usize",
                 source: "pub fn rank(&self, eps: f64) -> usize {\n        let q = &self.q;\n        if eps == 0.0 {\n            if q.is_zero() {\n                return 0;\n            }\n            if q.det() != Complex::ZERO {\n                return 3;\n            }\n            let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO));\n            return if all_minors_zero { 1 } else { 2 };\n        }\n        let qn = match self.normalize() {\n            Some(n) => n.q,\n            None => return if q.is_zero() { 0 } else { 3 },\n        };\n        if qn.det().abs() > eps {\n            return 3;\n        }\n        if qn.m.iter().flatten().all(|x| x.abs() <= eps) {\n            return 0;\n        }\n        if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps)) {\n            return 1;\n        }\n        2\n    }",
             },
+        ],
+    },
+    CatalogMethod {
+        name: "b_xnor_b_b",
+        title: "逻辑同或",
+        category: "谓词方法",
+        summary: "两个布尔值的同或（等价）：两者真值相同时结果为真。",
+        signature: "out : b_xnor_b_b B B2",
+        aliases_zh: "同或",
+        aliases_en: "XNOR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑同或",
+        explain_en: "[out 0] is the logical XNOR of [in 0] and [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "同或",
+        ],
+        related: &[
+            "b_xor_b_b",
+            "b_implies_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=P\\leftrightarrow Q=\\lnot(P\\oplus Q)\\)。两输入相同时为真，不同时为假。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_xnor_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "同或与异或互为逻辑非。",
+        ],
+        search_text: "b_xnor_b_b 逻辑同或 同或 XNOR 两个布尔值的同或（等价）：两者真值相同时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 同或与异或互为逻辑非。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_xnor_b_b P Q # sun 二元布尔运算： R=P≤ftrightarrow Q= (P Q) 。两输入相同时为真，不同时为假。 [out 0] 是 [in 0] 与 [in 1] 的逻辑同或 [out 0] is the logical XNOR of [in 0] and [in 1] b_xor_b_b b_implies_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_xnor_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2800,
+        rust_eval_source: "|args| one(GeoObject::Bool(bool_arg(args, 0) == bool_arg(args, 1)))",
+        rust_cores: &[
+        ],
+    },
+    CatalogMethod {
+        name: "b_xor_b_b",
+        title: "逻辑异或",
+        category: "谓词方法",
+        summary: "两个布尔值的异或：两者真值不同时结果为真。",
+        signature: "out : b_xor_b_b B B2",
+        aliases_zh: "异或",
+        aliases_en: "XOR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑异或",
+        explain_en: "[out 0] is the logical XOR of [in 0] and [in 1]",
+        outputs: &[
+            ("b", "Bool"),
+        ],
+        inputs: &[
+            CatalogInput::Ref("b", "Bool"),
+            CatalogInput::Ref("b", "Bool"),
+        ],
+        tags: &[
+            "谓词方法",
+            "布尔",
+            "异或",
+        ],
+        related: &[
+            "b_xnor_b_b",
+            "b_and_b_b",
+            "b_or_b_b",
+        ],
+        variants: &[
+        ],
+        math: "二元布尔运算：\\(R=P\\oplus Q=(P\\land\\lnot Q)\\lor(\\lnot P\\land Q)\\)。两输入相同时为假，不同时为真。",
+        example_dsl: "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_xor_b_b P Q # sun\n",
+        notes: &[
+            "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+            "异或满足交换律；两个输入相同时结果恒为假。",
+        ],
+        search_text: "b_xor_b_b 逻辑异或 异或 XOR 两个布尔值的异或：两者真值不同时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 异或满足交换律；两个输入相同时结果恒为假。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_xor_b_b P Q # sun 二元布尔运算： R=P Q=(P Q) ( P Q) 。两输入相同时为假，不同时为真。 [out 0] 是 [in 0] 与 [in 1] 的逻辑异或 [out 0] is the logical XOR of [in 0] and [in 1] b_xnor_b_b b_and_b_b b_or_b_b",
+        wiki_url: "https://geomky.cloud/wiki/b_xor_b_b/",
+        rust_eval_path: "src/monkey/method.rs",
+        rust_eval_line: 2770,
+        rust_eval_source: "|args| one(GeoObject::Bool(bool_arg(args, 0) ^ bool_arg(args, 1)))",
+        rust_cores: &[
         ],
     },
     CatalogMethod {
@@ -10255,7 +10596,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_c 零对象判定 零对象判定：曲线 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C R : b_zero_c circ # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_zero_c/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2091,
+        rust_eval_line: 2099,
         rust_eval_source: "|args| one(GeoObject::Bool(conic(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {
@@ -10301,7 +10642,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_d 零对象判定 零对象判定：点 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 R : b_zero_d A # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_zero_d/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2071,
+        rust_eval_line: 2079,
         rust_eval_source: "|args| one(GeoObject::Bool(dot(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {
@@ -10347,7 +10688,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_l 零对象判定 零对象判定：线 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C R : b_zero_l l # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_zero_l/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2081,
+        rust_eval_line: 2089,
         rust_eval_source: "|args| one(GeoObject::Bool(line(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {
@@ -10393,7 +10734,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_tc 零对象判定 零对象判定：汆圆 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C circ : c_circle_cp_d_d O B ell : c_conic_cde_d_d_d O B C TC : tc_c_c_c circ circ circ R : b_zero_tc TC # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero tri-circle",
         wiki_url: "https://geomky.cloud/wiki/b_zero_tc/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2131,
+        rust_eval_line: 2139,
         rust_eval_source: "|args| one(GeoObject::Bool(tcir(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {
@@ -10439,7 +10780,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_td 零对象判定 零对象判定：汆点 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 TD : td_d_d_d A B C R : b_zero_td TD # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_zero_td/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2111,
+        rust_eval_line: 2119,
         rust_eval_source: "|args| one(GeoObject::Bool(tdot(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {
@@ -10485,7 +10826,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_tl 零对象判定 零对象判定：汆线 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C TL : tl_l_l_l l m n R : b_zero_tl TL # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_zero_tl/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2121,
+        rust_eval_line: 2129,
         rust_eval_source: "|args| one(GeoObject::Bool(tline(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {
@@ -10531,7 +10872,7 @@ pub static CATALOG: &[CatalogMethod] = &[
         search_text: "b_zero_x 零对象判定 零对象判定：叉线 Is zero 判定对象是否为零对象（全部分量消失）。 判定使用对象当前解算结果；零/虚/退化对象不参与画布绘制或拾取。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B m : l_join_d_d O C lp : l_join_d_d O A n : l_join_d_d B C X : x_pair_l_l l m R : b_zero_x X # sun 零对象来自重合点连线、重合直线交点等退化构造；它合法存在但不绘制、不拾取，仍可参与后续构造。 [out 0] 判定 [in 0] 是否为零对象 [out 0] checks whether [in 0] is zero line-foundation",
         wiki_url: "https://geomky.cloud/wiki/b_zero_x/",
         rust_eval_path: "src/monkey/method.rs",
-        rust_eval_line: 2101,
+        rust_eval_line: 2109,
         rust_eval_source: "|args| one(GeoObject::Bool(xline(args, 0).is_zero()))",
         rust_cores: &[
             RustCore {

@@ -569,8 +569,28 @@ pub static TCIR: Layout = Layout {
     }],
 };
 
-/// 布尔结果是谓词输出，不参与几何构造：没有可用操作。
-pub static BOOL: Layout = Layout { groups: &[] };
+/// 选中 Bool：布尔运算（二元运算绑定当前布尔，再从对象列表点选另一个布尔）。
+pub static BOOL: Layout = Layout {
+    groups: &[Group {
+        title: Text::ActGroupLogic,
+        cells: &[
+            big(m("b_not_b", &[0]), ActIcon::BoolNot),
+            Cell::Stack2([
+                small(m("b_and_b_b", &[0]), ActIcon::BoolAnd),
+                small(m("b_or_b_b", &[0]), ActIcon::BoolOr),
+            ]),
+            big(m("b_xor_b_b", &[0]), ActIcon::BoolXor),
+            Cell::Stack2([
+                small(m("b_implies_b_b", &[0]), ActIcon::BoolImplies),
+                small(m("b_xnor_b_b", &[0]), ActIcon::BoolXnor),
+            ]),
+            Cell::Stack2([
+                small(m("b_nand_b_b", &[0]), ActIcon::BoolNand),
+                small(m("b_nor_b_b", &[0]), ActIcon::BoolNor),
+            ]),
+        ],
+    }],
+};
 
 static PREDICATES_DOT: &[Action] = &[
     Action {
@@ -1265,13 +1285,13 @@ const TABS_OBJECT_FULL: &[ActionTab] = &[
     ActionTab::Predicates,
 ];
 const TABS_OBJECT_SELF: &[ActionTab] = &[ActionTab::Properties, ActionTab::Predicates];
-const TABS_NONE: &[ActionTab] = &[];
+const TABS_BOOL: &[ActionTab] = &[ActionTab::Logic];
 
 /// 当前上下文可用的一级分类（空表示不显示分类入口）。
 pub fn tabs_for(ctx: Option<GeoKind>) -> &'static [ActionTab] {
     match ctx {
         None => TABS_CANVAS,
-        Some(GeoKind::Bool) => TABS_NONE,
+        Some(GeoKind::Bool) => TABS_BOOL,
         Some(GeoKind::TLine) | Some(GeoKind::Tdot) | Some(GeoKind::Tcir) => TABS_OBJECT_SELF,
         Some(_) => TABS_OBJECT_FULL,
     }
@@ -1280,7 +1300,8 @@ pub fn tabs_for(ctx: Option<GeoKind>) -> &'static [ActionTab] {
 /// 判断一个操作属于哪个一级分类。
 ///
 /// - 画布：输出复合类型的构造归入「复合对象」，其余（含自由点）归入「构造」；
-/// - 对象：`b_*` 归入「谓词」；几何引用只有当前对象且没有字面量参数的是「属性」，
+/// - 对象：Bool 对象的 `b_*` 运算归入「逻辑」；其他对象的 `b_*` 谓词归入「谓词」；
+///   几何引用只有当前对象且没有字面量参数的是「属性」，
 ///   其余（需要其他对象或需要补充数值/画布参数）归入「关联」。
 pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
     let method = match action.spec {
@@ -1294,7 +1315,11 @@ pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
         ActionSpec::Method { method, .. } => method,
     };
     if method.starts_with("b_") {
-        return ActionTab::Predicates;
+        return if ctx == Some(GeoKind::Bool) {
+            ActionTab::Logic
+        } else {
+            ActionTab::Predicates
+        };
     }
     let Some(def) = method_by_name(method).map(|m| m.def()) else {
         return if ctx.is_none() {
@@ -1518,6 +1543,14 @@ mod tests {
                     let tab = action_tab(Some(kind), action);
                     assert!(tabs_for(Some(kind)).contains(&tab));
                     if let ActionSpec::Method { method, .. } = action.spec {
+                        if kind == GeoKind::Bool {
+                            assert_eq!(
+                                tab,
+                                ActionTab::Logic,
+                                "{method} 的 Bool 运算应归入逻辑分类"
+                            );
+                            continue;
+                        }
                         let def = method_by_name(method).unwrap().def();
                         let refs = def
                             .ins
@@ -1562,7 +1595,7 @@ mod tests {
                 "{method} 不应归入属性"
             );
         }
-        assert!(tabs_for(Some(GeoKind::Bool)).is_empty());
+        assert_eq!(tabs_for(Some(GeoKind::Bool)), &[ActionTab::Logic]);
         assert_eq!(tabs_for(None)[0], ActionTab::Construct);
         assert_eq!(tabs_for(Some(GeoKind::Dot))[0], ActionTab::Relations);
         assert_eq!(tabs_for(Some(GeoKind::Conic))[0], ActionTab::Relations);
@@ -1603,10 +1636,44 @@ mod tests {
         }
         let expected: HashSet<&'static str> = crate::monkey::method::METHODS
             .iter()
-            .filter(|m| m.name.starts_with("b_"))
+            .filter(|m| {
+                m.name.starts_with("b_")
+                    && !m
+                        .ins
+                        .iter()
+                        .any(|p| matches!(p, ParamKind::Ref(GeoKind::Bool)))
+            })
             .map(|m| m.name)
             .collect();
-        assert_eq!(seen, expected, "谓词操作按钮应覆盖全部 b_* 方法");
+        assert_eq!(seen, expected, "谓词操作按钮应覆盖全部几何谓词方法");
+    }
+
+    #[test]
+    fn bool_logic_actions_cover_all_bool_operations() {
+        let mut seen: HashSet<&'static str> = HashSet::new();
+        for action in BOOL.groups.iter().flat_map(Group::actions) {
+            let ActionSpec::Method { method, bind, .. } = action.spec else {
+                panic!("Bool 运算操作必须是方法");
+            };
+            assert_eq!(action_tab(Some(GeoKind::Bool), action), ActionTab::Logic);
+            let def = method_by_name(method).unwrap().def();
+            assert_eq!(def.outs, &[GeoKind::Bool]);
+            assert_eq!(bind, &[0], "{method} 应绑定当前布尔到槽 0");
+            assert!(matches!(def.ins[0], ParamKind::Ref(GeoKind::Bool)));
+            assert!(seen.insert(method), "{method} 重复");
+        }
+        let expected: HashSet<&'static str> = crate::monkey::method::METHODS
+            .iter()
+            .filter(|m| {
+                m.name.starts_with("b_")
+                    && m
+                        .ins
+                        .iter()
+                        .any(|p| matches!(p, ParamKind::Ref(GeoKind::Bool)))
+            })
+            .map(|m| m.name)
+            .collect();
+        assert_eq!(seen, expected, "操作栏应覆盖全部布尔运算方法");
     }
 
     #[test]

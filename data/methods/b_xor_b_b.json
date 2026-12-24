@@ -1,0 +1,26 @@
+{
+  "name": "b_xor_b_b",
+  "title": "逻辑异或",
+  "summary": "两个布尔值的异或：两者真值不同时结果为真。",
+  "math": "二元布尔运算：\\(R=P\\oplus Q=(P\\land\\lnot Q)\\lor(\\lnot P\\land Q)\\)。两输入相同时为假，不同时为真。",
+  "notes": [
+    "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+    "异或满足交换律；两个输入相同时结果恒为假。"
+  ],
+  "related": [
+    "b_xnor_b_b",
+    "b_and_b_b",
+    "b_or_b_b"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "P : b_on_d_l O l",
+    "Q : b_on_d_l C l",
+    "R : b_xor_b_b P Q # sun"
+  ],
+  "variants": []
+}

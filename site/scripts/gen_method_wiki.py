@@ -108,6 +108,7 @@ def signature_section(entry: dict) -> str:
     out_names = ["out"] if len(outs) == 1 else [f"out{i}" for i in range(1, len(outs) + 1)]
     placeholders = {
         "lit": "0",
+        "b": "B",
         "d": "P",
         "l": "l",
         "c": "C",
@@ -217,7 +218,12 @@ def entry_html(entry: dict) -> str:
     dsl = entry["example_dsl"]
     notes_items = [f"<li>{note}</li>" for note in entry.get("notes", [])]
     notes_html = "<ul>\n" + "\n".join(notes_items) + "\n</ul>\n" if notes_items else ""
-    if kind == "b":
+    if kind == "b" and any(inp["kind_name"] == "Bool" for inp in entry["inputs"]):
+        standard_note = (
+            '<p class="wiki-note">布尔运算约定：结果为布尔对象（telescope 图标显示 T / F），'
+            "不参与画布绘制与拾取；输入与输出按经典二值逻辑真值表计算。</p>"
+        )
+    elif kind == "b":
         standard_note = (
             '<p class="wiki-note">谓词约定：结果为布尔对象（telescope 图标显示 T / F），'
             "不参与画布绘制与拾取；DSL 谓词使用固定容差 \\(10^{-9}\\)。"

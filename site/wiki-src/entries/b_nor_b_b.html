@@ -1,0 +1,59 @@
+---
+title: 逻辑或非 · b_nor_b_b
+slug: b_nor_b_b
+category: 谓词方法
+aliases: b_nor_b_b, NOR, 或非
+tags: 谓词方法, 布尔, 或非
+summary: 逻辑或的结果取反：仅当两者都为假时结果为真。
+updated: 2026-12-19
+order: 2600
+related: construction-methods, b_or_b_b, b_not_b, b_nand_b_b
+---
+<p><strong>逻辑或非</strong>（<code>b_nor_b_b</code>）：逻辑或的结果取反：仅当两者都为假时结果为真。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+二元布尔运算：\(R=\lnot(P\lor Q)\)。真值表中仅 \((\mathrm{F},\mathrm{F})\mapsto\mathrm{T}\)，其余三种组合均为 \(\mathrm{F}\)。
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>b_nor_b_b</code>，输出 <code>布尔</code>；输入 <code>布尔</code>、<code>布尔</code>。</p>
+<pre><code class="language-gmk3">out : b_nor_b_b B B2</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">R : b_nor_b_b P Q</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+P : b_on_d_l O l
+Q : b_on_d_l C l
+R : b_nor_b_b P Q # sun
+</code></pre>
+<gmk3-embed title="逻辑或非 b_nor_b_b 交互示例">
+// gmk3 0.0.5
+[geometry]
+A : d_xy_f_f -2 0
+B : d_xy_f_f 2 0
+O : d_xy_f_f 0 0
+C : d_xy_f_f 0 2
+l : l_join_d_d A B
+P : b_on_d_l O l
+Q : b_on_d_l C l
+R : b_nor_b_b P Q # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| one(GeoObject::Bool(!(bool_arg(args, 0) || bool_arg(args, 1))))</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。</li>
+<li>或非是或运算加逻辑非的复合结果。</li>
+</ul>
+<p class="wiki-note">布尔运算约定：结果为布尔对象（telescope 图标显示 T / F），不参与画布绘制与拾取；输入与输出按经典二值逻辑真值表计算。</p>

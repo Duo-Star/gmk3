@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GeoMKY 3（GMK3）官方站点｜复射影几何与圆锥曲线探索工具</title>
-  <meta name="description" content="GeoMKY 3（GMK3）是基于复齐次坐标与射影视角的交互式几何构造软件，提供 211 个几何/谓词方法、文本 DSL、多视图与 Web/桌面/Android 三端。了解其能力、架构、开发进展，以及 GMK1 到 GMK3 的演进。">
+  <meta name="description" content="GeoMKY 3（GMK3）是基于复齐次坐标与射影视角的交互式几何构造软件，提供 219 个几何/谓词/布尔方法、文本 DSL、多视图与 Web/桌面/Android 三端。了解其能力、架构、开发进展，以及 GMK1 到 GMK3 的演进。">
   <link rel="canonical" href="https://geomky.cloud/">
   <link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/">
   <link rel="alternate" hreflang="en" href="https://geomky.cloud/en/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="GeoMKY 3（GMK3）官方站点｜复射影几何与圆锥曲线探索工具">
-  <meta property="og:description" content="GeoMKY 3（GMK3）是基于复齐次坐标与射影视角的交互式几何构造软件，提供 211 个几何/谓词方法、文本 DSL、多视图与 Web/桌面/Android 三端。了解其能力、架构、开发进展，以及 GMK1 到 GMK3 的演进。">
+  <meta property="og:description" content="GeoMKY 3（GMK3）是基于复齐次坐标与射影视角的交互式几何构造软件，提供 219 个几何/谓词/布尔方法、文本 DSL、多视图与 Web/桌面/Android 三端。了解其能力、架构、开发进展，以及 GMK1 到 GMK3 的演进。">
   <meta property="og:url" content="https://geomky.cloud/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="GeoMKY 3（GMK3）官方站点｜复射影几何与圆锥曲线探索工具">
-  <meta name="twitter:description" content="GeoMKY 3（GMK3）是基于复齐次坐标与射影视角的交互式几何构造软件，提供 211 个几何/谓词方法、文本 DSL、多视图与 Web/桌面/Android 三端。">
+  <meta name="twitter:description" content="GeoMKY 3（GMK3）是基于复齐次坐标与射影视角的交互式几何构造软件，提供 219 个几何/谓词/布尔方法、文本 DSL、多视图与 Web/桌面/Android 三端。">
   <link rel="stylesheet" href="assets/style.css">
   <script type="application/ld+json">
   {
@@ -453,7 +453,7 @@
       </li>
       <li>
         <strong>它的核心能力</strong>
-        211 个注册方法（131 个构造方法 + 66 个谓词方法），覆盖圆锥曲线、极线与极点、切线、焦点与准线、四心、内外接圆、九点圆、对称、反演以及点在线上/曲线上、平行垂直、相切、退化判定等。其中 14 组为同义/参数顺序变体，详见 <a href="gmk3_doc/#methods">GMK3 深页</a>。
+        219 个注册方法（131 个构造方法 + 74 个谓词与布尔运算方法），覆盖圆锥曲线、极线与极点、切线、焦点与准线、四心、内外接圆、九点圆、对称、反演以及点在线上/曲线上、平行垂直、相切、退化判定和常用布尔运算等。其中 14 组为同义/参数顺序变体，详见 <a href="gmk3_doc/#methods">GMK3 深页</a>。
       </li>
       <li>
         <strong>它的表达方式</strong>
@@ -542,7 +542,7 @@
 
     <h3>已落地的主要能力</h3>
     <ul>
-      <li>复射影几何内核、11 类对象（含布尔值）与 211 个注册方法（131 个构造方法 + 66 个谓词方法；含 14 组同义/参数顺序变体）；</li>
+      <li>复射影几何内核、11 类对象（含布尔值）与 219 个注册方法（131 个构造方法 + 74 个谓词与布尔运算方法；含 14 组同义/参数顺序变体）；</li>
       <li>射影画布与压缩视图；多几何图表、多视图标签页与总览；</li>
       <li>.gmk3 解析、诊断、序列化、注释往返，代码页编辑与对象列表注释 / 数值编辑；</li>
       <li>操作栏、自动建点、取消回滚、构造待定条，以及属性栏中的构造解释；</li>
@@ -672,7 +672,7 @@
         <li>Status: actively developed; GMK3 is a construction and visualization environment, not a theorem prover.</li>
         <li>Mathematical model: complex projective plane CP² with homogeneous coordinates, the line at infinity, and the circular points I and J. Constructions are total: degenerate, complex, imaginary, and zero objects are valid results that remain available to downstream constructions.</li>
         <li>Core abstractions: first-class composite objects such as DuDot (an unordered pair of points), CrossLine (a pair of lines), TriDot, TriLine, TriCircle, QuDot, and DuCrossLine, with point–line duality built into the object model.</li>
-        <li>Scale: 211 registered methods (131 construction + 66 predicate methods) (including 14 synonym/argument-order variant groups; as of 2026-12-19), covering conic constructions, polarity, tangents, centers, incircles/excircles, nine-point circle, inversion, symmetry, and more.</li>
+        <li>Scale: 219 registered methods (131 construction + 74 predicate/boolean methods) (including 14 synonym/argument-order variant groups; as of 2026-12-19), covering conic constructions, polarity, tangents, centers, incircles/excircles, nine-point circle, inversion, symmetry, and more.</li>
         <li>Document format: <code>.gmk3</code>, a human-readable text DSL that serves as the single source of truth for the canvas, object list, action bar, and code editor. A document can contain multiple geometry sheets, multiple views, annotations, and style attributes.</li>
         <li>Interaction: projective canvas with tilt/rotation and a compact disk view for directions; multi-sheet and multi-view workflows; action bar with multi-step construction; Chinese and English UI; four themes.</li>
         <li>Implementation: Rust 2024, egui/eframe/egui-wgpu 0.38, wgpu 30; source targets desktop (Linux/Windows/macOS), WebAssembly, and Android.</li>

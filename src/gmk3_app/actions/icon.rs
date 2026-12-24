@@ -74,6 +74,15 @@ pub enum ActIcon {
     Axes,
     /// 谓词按钮的默认图标：对勾（布尔判定）。
     Predicate,
+    /// 布尔运算：非 / 与 / 或 / 异或 / 与非 / 或非 / 同或 / 蕴含。
+    BoolNot,
+    BoolAnd,
+    BoolOr,
+    BoolXor,
+    BoolNand,
+    BoolNor,
+    BoolXnor,
+    BoolImplies,
     Generic,
     // 画布上下文：每个操作独立语义的图标。
     FreePoint,
@@ -663,6 +672,46 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
         ActIcon::Predicate => {
             // 对勾：谓词判定。
             pen.polyline(&[(-0.72, 0.04), (-0.22, 0.52), (0.72, -0.48)], false);
+        }
+        ActIcon::BoolNot => {
+            // 逻辑非：¬
+            pen.polyline(&[(-0.62, -0.18), (0.52, -0.18), (0.52, 0.5)], false);
+        }
+        ActIcon::BoolAnd => {
+            // 逻辑与：∧
+            pen.polyline(&[(-0.62, 0.5), (0.0, -0.55), (0.62, 0.5)], false);
+        }
+        ActIcon::BoolOr => {
+            // 逻辑或：∨
+            pen.polyline(&[(-0.62, -0.5), (0.0, 0.55), (0.62, -0.5)], false);
+        }
+        ActIcon::BoolXor => {
+            // 逻辑异或：⊕
+            pen.ring(0.0, 0.08, 0.56);
+            pen.line(-0.3, 0.08, 0.3, 0.08);
+            pen.line(0.0, -0.22, 0.0, 0.38);
+        }
+        ActIcon::BoolNand => {
+            // 与非：∧ + 顶横线
+            pen.polyline(&[(-0.62, 0.56), (0.0, -0.4), (0.62, 0.56)], false);
+            pen.line(-0.7, -0.68, 0.7, -0.68);
+        }
+        ActIcon::BoolNor => {
+            // 或非：∨ + 顶横线
+            pen.polyline(&[(-0.62, -0.34), (0.0, 0.62), (0.62, -0.34)], false);
+            pen.line(-0.7, -0.68, 0.7, -0.68);
+        }
+        ActIcon::BoolXnor => {
+            // 同或：⊕ + 顶横线
+            pen.ring(0.0, 0.18, 0.48);
+            pen.line(-0.26, 0.18, 0.26, 0.18);
+            pen.line(0.0, -0.08, 0.0, 0.44);
+            pen.line(-0.68, -0.68, 0.68, -0.68);
+        }
+        ActIcon::BoolImplies => {
+            // 蕴含：→
+            pen.line(-0.66, 0.06, 0.56, 0.06);
+            pen.polyline(&[(0.16, -0.42), (0.64, 0.06), (0.16, 0.54)], false);
         }
         ActIcon::Generic => {
             ring(0.0, 0.0, 0.65);

@@ -8,7 +8,7 @@
 //! | 码 | 类型 | 码 | 类型 |
 //! |---|---|---|---|
 //! | `f` | f64 字面量 | `l` | Line |
-//! | `b` | bool（预留） | `x` | XLine |
+//! | `b` | bool | `x` | XLine |
 //! | `d` | Dot | `dd` | DDot |
 //! | `c` | Conic | `qd` | QDot |
 //! | | | `dx` | DXLine |
@@ -203,6 +203,14 @@ fn tline(args: &[ArgValue<'_>], i: usize) -> TLine {
 fn tcir(args: &[ArgValue<'_>], i: usize) -> Tcir {
     match args[i] {
         ArgValue::Ref(GeoObject::Tcir(x)) => *x,
+        _ => unreachable!("签名校验保证实参类型"),
+    }
+}
+
+#[inline]
+fn bool_arg(args: &[ArgValue<'_>], i: usize) -> bool {
+    match args[i] {
+        ArgValue::Ref(GeoObject::Bool(x)) => *x,
         _ => unreachable!("签名校验保证实参类型"),
     }
 }
@@ -2720,6 +2728,87 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] checks whether directions of lines [in 1] and [in 2] are conjugate with respect to conic [in 0]",
         eval: |args| one(GeoObject::Bool(conic(args, 0).conic_are_conjugate_directions(&line(args, 1), &line(args, 2), PRED_EPS))),
     },
+    // ---- 布尔运算 ----
+    MethodDef {
+        name: "b_not_b",
+        outs: &[KB],
+        ins: &[PRef(KB)],
+        alias_zh: "非",
+        alias_en: "NOT",
+        explain_zh: "[out 0] 是 [in 0] 的逻辑非",
+        explain_en: "[out 0] is the logical NOT of [in 0]",
+        eval: |args| one(GeoObject::Bool(!bool_arg(args, 0))),
+    },
+    MethodDef {
+        name: "b_and_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "与",
+        alias_en: "AND",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑与",
+        explain_en: "[out 0] is the logical AND of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Bool(bool_arg(args, 0) && bool_arg(args, 1))),
+    },
+    MethodDef {
+        name: "b_or_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "或",
+        alias_en: "OR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑或",
+        explain_en: "[out 0] is the logical OR of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Bool(bool_arg(args, 0) || bool_arg(args, 1))),
+    },
+    MethodDef {
+        name: "b_xor_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "异或",
+        alias_en: "XOR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑异或",
+        explain_en: "[out 0] is the logical XOR of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Bool(bool_arg(args, 0) ^ bool_arg(args, 1))),
+    },
+    MethodDef {
+        name: "b_nand_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "与非",
+        alias_en: "NAND",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑与非",
+        explain_en: "[out 0] is the logical NAND of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Bool(!(bool_arg(args, 0) && bool_arg(args, 1)))),
+    },
+    MethodDef {
+        name: "b_nor_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "或非",
+        alias_en: "NOR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑或非",
+        explain_en: "[out 0] is the logical NOR of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Bool(!(bool_arg(args, 0) || bool_arg(args, 1)))),
+    },
+    MethodDef {
+        name: "b_xnor_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "同或",
+        alias_en: "XNOR",
+        explain_zh: "[out 0] 是 [in 0] 与 [in 1] 的逻辑同或",
+        explain_en: "[out 0] is the logical XNOR of [in 0] and [in 1]",
+        eval: |args| one(GeoObject::Bool(bool_arg(args, 0) == bool_arg(args, 1))),
+    },
+    MethodDef {
+        name: "b_implies_b_b",
+        outs: &[KB],
+        ins: &[PRef(KB), PRef(KB)],
+        alias_zh: "蕴含",
+        alias_en: "IMPLIES",
+        explain_zh: "[out 0] 是 [in 0] 蕴含 [in 1] 的逻辑结果",
+        explain_en: "[out 0] is the logical implication [in 0] implies [in 1]",
+        eval: |args| one(GeoObject::Bool(!bool_arg(args, 0) || bool_arg(args, 1))),
+    },
 ];
 
 #[cfg(test)]
@@ -2816,7 +2905,7 @@ mod tests {
             .iter()
             .filter(|m| m.name.starts_with("b_"))
             .collect();
-        assert_eq!(predicates.len(), 66, "谓词方法数量应与方法表一致");
+        assert_eq!(predicates.len(), 74, "谓词与布尔运算方法数量应与方法表一致");
         for m in &predicates {
             assert_eq!(m.outs, &[GeoKind::Bool], "{} 输出应为布尔", m.name);
             assert!(
@@ -2852,6 +2941,41 @@ mod tests {
         assert!(eval("b_perp_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&ly)]));
         assert!(eval("b_circle_c", &[ArgValue::Ref(&circle)]));
         assert!(!eval("b_deg_c", &[ArgValue::Ref(&circle)]));
+    }
+
+    #[test]
+    fn boolean_operations_follow_truth_tables() {
+        let t = GeoObject::Bool(true);
+        let f = GeoObject::Bool(false);
+        let eval = |name: &str, a: &GeoObject, b: Option<&GeoObject>| {
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
+            let args = match b {
+                Some(b) => vec![ArgValue::Ref(a), ArgValue::Ref(b)],
+                None => vec![ArgValue::Ref(a)],
+            };
+            match (def.eval)(&args).as_slice() {
+                [GeoObject::Bool(value)] => *value,
+                other => panic!("{name} 应返回布尔，实际 {other:?}"),
+            }
+        };
+        assert!(!eval("b_not_b", &t, None));
+        assert!(eval("b_not_b", &f, None));
+        for (name, tt, tf, ft, ff) in [
+            ("b_and_b_b", true, false, false, false),
+            ("b_or_b_b", true, true, true, false),
+            ("b_xor_b_b", false, true, true, false),
+            ("b_nand_b_b", false, true, true, true),
+            ("b_nor_b_b", false, false, false, true),
+            ("b_xnor_b_b", true, false, false, true),
+            ("b_implies_b_b", true, false, true, true),
+        ] {
+            assert_eq!(eval(name, &t, Some(&t)), tt, "{name} T,T");
+            assert_eq!(eval(name, &t, Some(&f)), tf, "{name} T,F");
+            assert_eq!(eval(name, &f, Some(&t)), ft, "{name} F,T");
+            assert_eq!(eval(name, &f, Some(&f)), ff, "{name} F,F");
+        }
     }
 
     #[test]

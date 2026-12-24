@@ -4,8 +4,8 @@
     "name": "gmk3-method-catalog",
     "version": 1
   },
-  "canonical_count": 197,
-  "registered_count": 211,
+  "canonical_count": 205,
+  "registered_count": 219,
   "methods": [
     {
       "name": "d_asdot_c",
@@ -67,7 +67,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 366,
+          "line": 374,
           "source": "|args| one(GeoObject::Dot(conic(args, 0).as_dot()))"
         },
         "cores": [
@@ -144,7 +144,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 302,
+          "line": 310,
           "source": "|args| one(GeoObject::Dot(conic(args, 0).conic_center()))"
         },
         "cores": [
@@ -219,7 +219,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 312,
+          "line": 320,
           "source": "|args| one(GeoObject::Dot(ddot(args, 0).center()))"
         },
         "cores": [
@@ -298,7 +298,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 332,
+          "line": 340,
           "source": "|args| one(GeoObject::Dot(qdot(args, 0).center()))"
         },
         "cores": [
@@ -397,7 +397,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 322,
+          "line": 330,
           "source": "|args| one(GeoObject::Dot(xline(args, 0).center()))"
         },
         "cores": [
@@ -471,7 +471,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1596,
+          "line": 1604,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).centroid()))"
         },
         "cores": [
@@ -546,7 +546,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1606,
+          "line": 1614,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).circumcenter()))"
         },
         "cores": [
@@ -619,7 +619,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 376,
+          "line": 384,
           "source": "|args| one(GeoObject::Dot(dot(args, 0).conj()))"
         },
         "cores": [
@@ -703,7 +703,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1550,
+          "line": 1558,
           "source": "|args| {\n            let [p, q, r] = tdot(args, 0).dots();\n            vec![GeoObject::Dot(p), GeoObject::Dot(q), GeoObject::Dot(r)]\n        }"
         },
         "cores": []
@@ -779,7 +779,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1834,
+          "line": 1842,
           "source": "|args| {\n            let (p, q) = ddot(args, 0).dissoc();\n            vec![GeoObject::Dot(p), GeoObject::Dot(q)]\n        }"
         },
         "cores": [
@@ -870,7 +870,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1820,
+          "line": 1828,
           "source": "|args| {\n            let dd = conic(args, 0).intersect_line(&line(args, 1));\n            vec![GeoObject::Dot(dd.p()), GeoObject::Dot(dd.q())]\n        }"
         },
         "cores": [
@@ -957,7 +957,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1078,
+          "line": 1086,
           "source": "|args| one(GeoObject::Dot(ddot(args, 0).dissoc_excl(&dot(args, 1))))"
         },
         "cores": [
@@ -1041,7 +1041,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1706,
+          "line": 1714,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).gergonne()))"
         },
         "cores": [
@@ -1124,7 +1124,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1626,
+          "line": 1634,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).incenter()))"
         },
         "cores": [
@@ -1198,7 +1198,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 292,
+          "line": 300,
           "source": "|args| one(GeoObject::Dot(line(args, 0).inf_point()))"
         },
         "cores": [
@@ -1279,7 +1279,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1861,
+          "line": 1869,
           "source": "|args| {\n            one(GeoObject::Dot(\n                conic(args, 1).circle_invert_dot(&dot(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -1361,7 +1361,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 248,
+          "line": 256,
           "source": "|args| one(GeoObject::Dot(line(args, 0).meet(line(args, 1))))"
         },
         "cores": [
@@ -1439,7 +1439,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 258,
+          "line": 266,
           "source": "|args| one(GeoObject::Dot(dot(args, 0).mid(&dot(args, 1))))"
         },
         "cores": [
@@ -1515,7 +1515,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1716,
+          "line": 1724,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).nagel()))"
         },
         "cores": [
@@ -1598,7 +1598,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1746,
+          "line": 1754,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).ninepoint_center()))"
         },
         "cores": [
@@ -1696,7 +1696,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 282,
+          "line": 290,
           "source": "|args| one(GeoObject::Dot(line(args, 0).point_at(lit(args, 1))))"
         },
         "cores": [
@@ -1792,7 +1792,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1616,
+          "line": 1624,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).orthocenter()))"
         },
         "cores": [
@@ -1870,7 +1870,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 268,
+          "line": 276,
           "source": "|args| {\n            one(GeoObject::Dot(\n                conic(args, 0).point_at_f64(lit(args, 1), 1e-12),\n            ))\n        }"
         },
         "cores": [
@@ -1968,7 +1968,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 465,
+          "line": 473,
           "source": "|args| one(GeoObject::Dot(conic(args, 1).pole(&line(args, 0))))"
         },
         "cores": [
@@ -2063,7 +2063,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 352,
+          "line": 360,
           "source": "|args| {\n            one(GeoObject::Dot(\n                conic(args, 0).circle_radical_center(&conic(args, 1), &conic(args, 2)),\n            ))\n        }"
         },
         "cores": [
@@ -2156,7 +2156,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1776,
+          "line": 1784,
           "source": "|args| one(GeoObject::Dot(tcir(args, 0).radical_center()))"
         },
         "cores": [
@@ -2234,7 +2234,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 386,
+          "line": 394,
           "source": "|args| {\n            one(GeoObject::Dot(symmetry::point_about_point(\n                dot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -2315,7 +2315,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 401,
+          "line": 409,
           "source": "|args| {\n            one(GeoObject::Dot(symmetry::point_about_line(\n                dot(args, 0),\n                line(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -2386,7 +2386,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 233,
+          "line": 241,
           "source": "|args| {\n            one(GeoObject::Dot(Dot::from_affine_f64(\n                lit(args, 0),\n                lit(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -2462,7 +2462,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 499,
+          "line": 507,
           "source": "|args| one(GeoObject::Line(conic(args, 0).as_line()))"
         },
         "cores": [
@@ -2542,7 +2542,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 509,
+          "line": 517,
           "source": "|args| one(GeoObject::Line(line(args, 0).conj()))"
         },
         "cores": [
@@ -2634,7 +2634,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 549,
+          "line": 557,
           "source": "|args| {\n            one(GeoObject::Line(\n                conic(args, 0).conic_conjugate_diameter(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -2735,7 +2735,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 563,
+          "line": 571,
           "source": "|args| one(GeoObject::Line(qdot(args, 0).line()))"
         },
         "cores": [
@@ -2828,7 +2828,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1756,
+          "line": 1764,
           "source": "|args| one(GeoObject::Line(tdot(args, 0).euler_line()))"
         },
         "cores": [
@@ -2925,7 +2925,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 417,
+          "line": 425,
           "source": "|args| one(GeoObject::Line(dot(args, 0).join(dot(args, 1))))"
         },
         "cores": [
@@ -3007,7 +3007,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1847,
+          "line": 1855,
           "source": "|args| {\n            let (lm, ln) = xline(args, 0).dissoc();\n            vec![GeoObject::Line(lm), GeoObject::Line(ln)]\n        }"
         },
         "cores": [
@@ -3094,7 +3094,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1563,
+          "line": 1571,
           "source": "|args| {\n            let [l, m, n] = tline(args, 0).lines();\n            vec![GeoObject::Line(l), GeoObject::Line(m), GeoObject::Line(n)]\n        }"
         },
         "cores": []
@@ -3159,7 +3159,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 475,
+          "line": 483,
           "source": "|args| one(GeoObject::Line(ddot(args, 0).line()))"
         },
         "cores": [
@@ -3249,7 +3249,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 427,
+          "line": 435,
           "source": "|args| {\n            one(GeoObject::Line(\n                line(args, 1).parallel_through(&dot(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -3346,7 +3346,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 441,
+          "line": 449,
           "source": "|args| {\n            one(GeoObject::Line(\n                line(args, 1).perpendicular_through(&dot(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -3438,7 +3438,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 455,
+          "line": 463,
           "source": "|args| one(GeoObject::Line(conic(args, 1).polar(&dot(args, 0))))"
         },
         "cores": [
@@ -3526,7 +3526,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 485,
+          "line": 493,
           "source": "|args| {\n            one(GeoObject::Line(\n                conic(args, 0).circle_radical_axis(&conic(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -3606,7 +3606,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 519,
+          "line": 527,
           "source": "|args| {\n            one(GeoObject::Line(symmetry::line_about_point(\n                line(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -3688,7 +3688,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 534,
+          "line": 542,
           "source": "|args| {\n            one(GeoObject::Line(symmetry::line_about_line(\n                line(args, 0),\n                line(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -3761,7 +3761,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1023,
+          "line": 1031,
           "source": "|args| one(GeoObject::Conic(dot(args, 0).as_conic()))"
         },
         "cores": [
@@ -3836,7 +3836,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1033,
+          "line": 1041,
           "source": "|args| one(GeoObject::Conic(line(args, 0).as_conic()))"
         },
         "cores": [
@@ -3915,7 +3915,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1043,
+          "line": 1051,
           "source": "|args| one(GeoObject::Conic(xline(args, 0).as_conic()))"
         },
         "cores": [
@@ -4002,7 +4002,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1802,
+          "line": 1810,
           "source": "|args| {\n            let [c1, c2, c3] = tcir(args, 0).circles();\n            vec![\n                GeoObject::Conic(c1),\n                GeoObject::Conic(c2),\n                GeoObject::Conic(c3),\n            ]\n        }"
         },
         "cores": []
@@ -4079,7 +4079,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 589,
+          "line": 597,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::circle_from_3_dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -4171,7 +4171,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 605,
+          "line": 613,
           "source": "|args| {\n            one(GeoObject::Conic(\n                TLine::new(line(args, 0), line(args, 1), line(args, 2)).incircle(),\n            ))\n        }"
         },
         "cores": [
@@ -4264,7 +4264,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 574,
+          "line": 582,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::circle_from_center_point(\n                dot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -4339,7 +4339,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 629,
+          "line": 637,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::circle_from_center_r_f64(\n                dot(args, 0),\n                lit(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -4420,7 +4420,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 619,
+          "line": 627,
           "source": "|args| one(GeoObject::Conic(Conic::circle_from_diameter(ddot(args, 0))))"
         },
         "cores": [
@@ -4497,7 +4497,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1636,
+          "line": 1644,
           "source": "|args| one(GeoObject::Conic(tdot(args, 0).circumcircle()))"
         },
         "cores": [
@@ -4600,7 +4600,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 644,
+          "line": 652,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_5_dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -4727,7 +4727,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 662,
+          "line": 670,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_5_lines(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n                line(args, 3),\n                line(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -4829,7 +4829,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 715,
+          "line": 723,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_3dots_2tangent_points(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -4947,7 +4947,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 750,
+          "line": 758,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_4lines_contact(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n                line(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -5051,7 +5051,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 697,
+          "line": 705,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_4dots_tangent_point(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -5150,7 +5150,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 768,
+          "line": 776,
           "source": "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_center_conjugate_ellipse(\n                    dot(args, 0),\n                    dot(args, 1),\n                    dot(args, 2),\n                ),\n            ))\n        }"
         },
         "cores": [
@@ -5242,7 +5242,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 786,
+          "line": 794,
           "source": "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_center_conjugate_hyperbola(\n                    dot(args, 0),\n                    dot(args, 1),\n                    dot(args, 2),\n                ),\n            ))\n        }"
         },
         "cores": [
@@ -5339,7 +5339,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 733,
+          "line": 741,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_center_3dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -5444,7 +5444,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 680,
+          "line": 688,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_center_tangent(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -5549,7 +5549,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 804,
+          "line": 812,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_focus_directrix_ecc_f64(\n                dot(args, 0),\n                line(args, 1),\n                lit(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -5632,7 +5632,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 954,
+          "line": 962,
           "source": "|args| one(GeoObject::Conic(conic(args, 0).conj()))"
         },
         "cores": [
@@ -5708,7 +5708,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 994,
+          "line": 1002,
           "source": "|args| one(GeoObject::Conic(conic(args, 0).conic_conjugate_hyperbola()))"
         },
         "cores": [
@@ -5797,7 +5797,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 944,
+          "line": 952,
           "source": "|args| one(GeoObject::Conic(conic(args, 0).dual()))"
         },
         "cores": [
@@ -5881,7 +5881,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 897,
+          "line": 905,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_2_foci_point_ellipse(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -5981,7 +5981,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 867,
+          "line": 875,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_foci_point_ellipse(\n                ddot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -6076,7 +6076,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 929,
+          "line": 937,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_asymptotes_dot(\n                xline(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -6174,7 +6174,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 913,
+          "line": 921,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_2_foci_point_hyperbola(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -6273,7 +6273,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 882,
+          "line": 890,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_foci_point_hyperbola(\n                ddot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -6357,7 +6357,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1666,
+          "line": 1674,
           "source": "|args| one(GeoObject::Conic(tdot(args, 0).incircle()))"
         },
         "cores": [
@@ -6453,7 +6453,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1053,
+          "line": 1061,
           "source": "|args| {\n            one(GeoObject::Conic(\n                conic(args, 1).circle_invert_conic_as_circle(&conic(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -6535,7 +6535,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1962,
+          "line": 1970,
           "source": "|args| {\n            one(GeoObject::Conic(\n                conic(args, 1).circle_invert_line(&line(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -6625,7 +6625,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1736,
+          "line": 1744,
           "source": "|args| one(GeoObject::Conic(tdot(args, 0).ninepoint_circle()))"
         },
         "cores": [
@@ -6719,7 +6719,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 853,
+          "line": 861,
           "source": "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_parabola_focus_directrix(dot(args, 0), line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -6811,7 +6811,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 820,
+          "line": 828,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_parabola_tangent(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -6907,7 +6907,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 836,
+          "line": 844,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_parabola_tangents(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -7014,7 +7014,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1004,
+          "line": 1012,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::from_f64s(\n                lit(args, 0),\n                lit(args, 1),\n                lit(args, 2),\n                lit(args, 3),\n                lit(args, 4),\n                lit(args, 5),\n            )))\n        }"
         },
         "cores": [
@@ -7096,7 +7096,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 964,
+          "line": 972,
           "source": "|args| {\n            one(GeoObject::Conic(symmetry::conic_about_point(\n                conic(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -7180,7 +7180,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 979,
+          "line": 987,
           "source": "|args| {\n            one(GeoObject::Conic(symmetry::conic_about_line(\n                conic(args, 0),\n                line(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -7267,7 +7267,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 342,
+          "line": 350,
           "source": "|args| one(GeoObject::Ddot(dxline(args, 0).center()))"
         },
         "cores": [
@@ -7356,7 +7356,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1166,
+          "line": 1174,
           "source": "|args| one(GeoObject::Ddot(qdot(args, 0).d_dot()))"
         },
         "cores": [
@@ -7434,7 +7434,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1126,
+          "line": 1134,
           "source": "|args| one(GeoObject::Ddot(conic(args, 0).conic_inf_dots()))"
         },
         "cores": [
@@ -7523,7 +7523,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1112,
+          "line": 1120,
           "source": "|args| {\n            one(GeoObject::Ddot(\n                conic(args, 0).circle_intersect_circle(&conic(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -7626,7 +7626,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1098,
+          "line": 1106,
           "source": "|args| {\n            one(GeoObject::Ddot(\n                conic(args, 0).intersect_line(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -7719,7 +7719,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1177,
+          "line": 1185,
           "source": "|args| one(GeoObject::Ddot(xline(args, 0).meet_line(line(args, 1))))"
         },
         "cores": [
@@ -7800,7 +7800,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1088,
+          "line": 1096,
           "source": "|args| one(GeoObject::Ddot(ddot(args, 1).mid_with(&dot(args, 0))))"
         },
         "cores": [
@@ -7895,7 +7895,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1146,
+          "line": 1154,
           "source": "|args| one(GeoObject::Ddot(qdot(args, 0).ddot_1()))"
         },
         "cores": []
@@ -7974,7 +7974,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1156,
+          "line": 1164,
           "source": "|args| one(GeoObject::Ddot(qdot(args, 0).ddot_2()))"
         },
         "cores": []
@@ -8046,7 +8046,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1068,
+          "line": 1076,
           "source": "|args| one(GeoObject::Ddot(Ddot::new(dot(args, 0), dot(args, 1))))"
         },
         "cores": []
@@ -8127,7 +8127,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2061,
+          "line": 2069,
           "source": "|args| one(GeoObject::Ddot(xline(args, 0).polar_points(conic(args, 1))))"
         },
         "cores": [
@@ -8212,7 +8212,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1136,
+          "line": 1144,
           "source": "|args| one(GeoObject::Ddot(conic(args, 0).conic_real_foci()))"
         },
         "cores": [
@@ -8301,7 +8301,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1305,
+          "line": 1313,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).as_xline()))"
         },
         "cores": [
@@ -8378,7 +8378,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1275,
+          "line": 1283,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_asymptotes()))"
         },
         "cores": [
@@ -8470,7 +8470,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1285,
+          "line": 1293,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_axes()))"
         },
         "cores": [
@@ -8562,7 +8562,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1224,
+          "line": 1232,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d_d_d(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -8660,7 +8660,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1207,
+          "line": 1215,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d4(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -8748,7 +8748,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1240,
+          "line": 1248,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d_dd(\n                dot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -8838,7 +8838,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1197,
+          "line": 1205,
           "source": "|args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1))))"
         },
         "cores": []
@@ -8913,7 +8913,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2047,
+          "line": 2055,
           "source": "|args| {\n            one(GeoObject::XLine(\n                ddot(args, 0).parallel_lines(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -9003,7 +9003,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2033,
+          "line": 2041,
           "source": "|args| {\n            one(GeoObject::XLine(\n                ddot(args, 0).perpendicular_lines(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -9100,7 +9100,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1265,
+          "line": 1273,
           "source": "|args| one(GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))))"
         },
         "cores": [
@@ -9184,7 +9184,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1295,
+          "line": 1303,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices()))"
         },
         "cores": [
@@ -9285,7 +9285,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1255,
+          "line": 1263,
           "source": "|args| one(GeoObject::XLine(conic(args, 1).tangents(&dot(args, 0))))"
         },
         "cores": [
@@ -9395,7 +9395,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1473,
+          "line": 1481,
           "source": "|args| one(GeoObject::DXLine(qdot(args, 0).dxl()))"
         },
         "cores": [
@@ -9481,7 +9481,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1463,
+          "line": 1471,
           "source": "|args| one(GeoObject::DXLine(conic(args, 0).conic_directrices()))"
         },
         "cores": [
@@ -9579,7 +9579,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1448,
+          "line": 1456,
           "source": "|args| {\n            one(GeoObject::DXLine(DXLine::from_ddot2_join(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -9681,7 +9681,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1418,
+          "line": 1426,
           "source": "|args| {\n            one(GeoObject::DXLine(DXLine::new(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }"
         },
         "cores": []
@@ -9762,7 +9762,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1483,
+          "line": 1491,
           "source": "|args| {\n            let q = qdot(args, 1);\n            let c = conic(args, 0);\n            one(GeoObject::DXLine(DXLine::new(\n                q.ddot_1().polar(c),\n                q.ddot_2().polar(c),\n            )))\n        }"
         },
         "cores": [
@@ -9861,7 +9861,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1316,
+          "line": 1324,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": []
@@ -9938,7 +9938,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1353,
+          "line": 1361,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -10017,7 +10017,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1333,
+          "line": 1341,
           "source": "|args| one(GeoObject::Qdot(conic(args, 0).conic_foci()))"
         },
         "cores": [
@@ -10121,7 +10121,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1383,
+          "line": 1391,
           "source": "|args| {\n            one(GeoObject::Qdot(\n                xline(args, 0).meet_conic(&conic(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -10228,7 +10228,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1368,
+          "line": 1376,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::from_x_x_intersect(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -10344,7 +10344,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1397,
+          "line": 1405,
           "source": "|args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1))))"
         },
         "cores": [
@@ -10447,7 +10447,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1500,
+          "line": 1508,
           "source": "|args| {\n            let dx = dxline(args, 0);\n            let c = conic(args, 1);\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                dx.xlm().polar_points(c),\n                dx.xln().polar_points(c),\n            )))\n        }"
         },
         "cores": [
@@ -10539,7 +10539,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1343,
+          "line": 1351,
           "source": "|args| one(GeoObject::Qdot(conic(args, 0).conic_vertices()))"
         },
         "cores": [
@@ -10650,7 +10650,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1786,
+          "line": 1794,
           "source": "|args| {\n            one(GeoObject::Tcir(Tcir::new(\n                conic(args, 0),\n                conic(args, 1),\n                conic(args, 2),\n            )))\n        }"
         },
         "cores": []
@@ -10720,7 +10720,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1676,
+          "line": 1684,
           "source": "|args| one(GeoObject::Tcir(tdot(args, 0).excircles()))"
         },
         "cores": [
@@ -10822,7 +10822,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1766,
+          "line": 1774,
           "source": "|args| one(GeoObject::Tdot(tcir(args, 0).centers()))"
         },
         "cores": [
@@ -10908,7 +10908,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1518,
+          "line": 1526,
           "source": "|args| {\n            one(GeoObject::Tdot(Tdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": []
@@ -10978,7 +10978,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1686,
+          "line": 1694,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).excenters()))"
         },
         "cores": [
@@ -11055,7 +11055,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1696,
+          "line": 1704,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).extouch()))"
         },
         "cores": [
@@ -11147,7 +11147,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1656,
+          "line": 1664,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).intouch()))"
         },
         "cores": [
@@ -11238,7 +11238,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1726,
+          "line": 1734,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).medial()))"
         },
         "cores": [
@@ -11315,7 +11315,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1646,
+          "line": 1654,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).orthic()))"
         },
         "cores": [
@@ -11394,7 +11394,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1586,
+          "line": 1594,
           "source": "|args| one(GeoObject::Tdot(tline(args, 0).vertices()))"
         },
         "cores": [
@@ -11483,7 +11483,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1534,
+          "line": 1542,
           "source": "|args| {\n            one(GeoObject::TLine(TLine::new(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n            )))\n        }"
         },
         "cores": []
@@ -11551,7 +11551,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1576,
+          "line": 1584,
           "source": "|args| one(GeoObject::TLine(tdot(args, 0).sides()))"
         },
         "cores": [
@@ -11630,7 +11630,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2281,
+          "line": 2289,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_all_real()))"
         },
         "cores": [
@@ -11703,7 +11703,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2261,
+          "line": 2269,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -11777,7 +11777,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2291,
+          "line": 2299,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -11856,7 +11856,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2321,
+          "line": 2329,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).is_all_real()))"
         },
         "cores": [
@@ -11933,7 +11933,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2271,
+          "line": 2279,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12007,7 +12007,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2301,
+          "line": 2309,
           "source": "|args| one(GeoObject::Bool(qdot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12087,7 +12087,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2351,
+          "line": 2359,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12161,7 +12161,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2331,
+          "line": 2339,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12239,7 +12239,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2341,
+          "line": 2349,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12317,7 +12317,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2311,
+          "line": 2319,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12329,6 +12329,82 @@
             "source": "pub fn is_all_real(&self) -> bool {\n        self.lm.is_all_real() && self.ln.is_all_real()\n    }"
           }
         ]
+      }
+    },
+    {
+      "name": "b_and_b_b",
+      "title": "逻辑与",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "与",
+        "en": "AND"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 与 [in 1] 的逻辑与",
+        "en": "[out 0] is the logical AND of [in 0] and [in 1]"
+      },
+      "signature": "out : b_and_b_b B B2",
+      "summary": "两个布尔值的逻辑与：仅当两者都为真时结果为真。",
+      "math": "二元布尔运算：\\(R=P\\land Q\\)。真值表中仅 \\((\\mathrm{T},\\mathrm{T})\\mapsto\\mathrm{T}\\)，其余三种组合均为 \\(\\mathrm{F}\\)。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_and_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_and_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "选中第一个布尔并点击「与」后，再从对象列表点选第二个布尔完成构造。"
+      ],
+      "related": [
+        "b_not_b",
+        "b_or_b_b",
+        "b_nand_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "与"
+      ],
+      "page_aliases": [
+        "b_and_b_b",
+        "AND",
+        "与"
+      ],
+      "search_text": "b_and_b_b 逻辑与 与 AND 两个布尔值的逻辑与：仅当两者都为真时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 选中第一个布尔并点击「与」后，再从对象列表点选第二个布尔完成构造。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_and_b_b P Q # sun 二元布尔运算： R=P Q 。真值表中仅 (T,T) ，其余三种组合均为 F 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑与 [out 0] is the logical AND of [in 0] and [in 1] b_not_b b_or_b_b b_nand_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_and_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2750,
+          "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) && bool_arg(args, 1)))"
+        },
+        "cores": []
       }
     },
     {
@@ -12395,7 +12471,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2671,
+          "line": 2679,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_circle(PRED_EPS)))"
         },
         "cores": [
@@ -12483,7 +12559,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2581,
+          "line": 2589,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS)))"
         },
         "cores": [
@@ -12578,7 +12654,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2721,
+          "line": 2729,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).conic_are_conjugate_directions(&line(args, 1), &line(args, 2), PRED_EPS)))"
         },
         "cores": [
@@ -12670,7 +12746,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2661,
+          "line": 2669,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_degenerate(PRED_EPS)))"
         },
         "cores": [
@@ -12755,7 +12831,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2641,
+          "line": 2649,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_dot(PRED_EPS)))"
         },
         "cores": [
@@ -12851,7 +12927,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2471,
+          "line": 2479,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -12927,7 +13003,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2451,
+          "line": 2459,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13004,7 +13080,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2481,
+          "line": 2489,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13086,7 +13162,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2511,
+          "line": 2519,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13166,7 +13242,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2461,
+          "line": 2469,
           "source": "|args| one(GeoObject::Bool(line(args, 0).approx_eq(&line(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13243,7 +13319,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2491,
+          "line": 2499,
           "source": "|args| one(GeoObject::Bool(qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13326,7 +13402,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2541,
+          "line": 2549,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13403,7 +13479,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2521,
+          "line": 2529,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13484,7 +13560,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2531,
+          "line": 2539,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13565,7 +13641,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2501,
+          "line": 2509,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -13644,7 +13720,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2381,
+          "line": 2389,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_finite()))"
         },
         "cores": [
@@ -13717,7 +13793,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2361,
+          "line": 2369,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_finite()))"
         },
         "cores": [
@@ -13791,7 +13867,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2391,
+          "line": 2399,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).is_finite()))"
         },
         "cores": [
@@ -13870,7 +13946,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2411,
+          "line": 2419,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).is_finite()))"
         },
         "cores": [
@@ -13947,7 +14023,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2371,
+          "line": 2379,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_finite()))"
         },
         "cores": [
@@ -14027,7 +14103,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2441,
+          "line": 2449,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_finite()))"
         },
         "cores": [
@@ -14101,7 +14177,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2421,
+          "line": 2429,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_finite()))"
         },
         "cores": [
@@ -14179,7 +14255,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2431,
+          "line": 2439,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_finite()))"
         },
         "cores": [
@@ -14257,7 +14333,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2401,
+          "line": 2409,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_finite()))"
         },
         "cores": [
@@ -14334,7 +14410,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2681,
+          "line": 2689,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_generalized_circle(PRED_EPS)))"
         },
         "cores": [
@@ -14426,7 +14502,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2701,
+          "line": 2709,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_generalized_circles(PRED_EPS)))"
         },
         "cores": [
@@ -14505,7 +14581,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2691,
+          "line": 2699,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_generalized_line(PRED_EPS)))"
         },
         "cores": [
@@ -14524,6 +14600,82 @@
             "source": "pub fn is_generalized_circle(&self, eps: f64) -> bool {\n        if !self.is_finite() || self.is_zero() {\n            return false;\n        }\n        let q = if eps == 0.0 {\n            *self\n        } else {\n            match self.normalize() {\n                Some(n) => n,\n                None => return false,\n            }\n        };\n        (q.a() - q.c()).abs() <= eps && q.b().abs() <= eps\n    }"
           }
         ]
+      }
+    },
+    {
+      "name": "b_implies_b_b",
+      "title": "逻辑蕴含",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "蕴含",
+        "en": "IMPLIES"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 蕴含 [in 1] 的逻辑结果",
+        "en": "[out 0] is the logical implication [in 0] implies [in 1]"
+      },
+      "signature": "out : b_implies_b_b B B2",
+      "summary": "前件蕴含后件：仅当前件为真、后件为假时结果为假。",
+      "math": "二元布尔运算：\\(R=P\\to Q=\\lnot P\\lor Q\\)。真值表中仅 \\((\\mathrm{T},\\mathrm{F})\\mapsto\\mathrm{F}\\)，其余三种组合均为 \\(\\mathrm{T}\\)。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_implies_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_implies_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "蕴含不满足交换律：左操作数为前件，右操作数为后件。"
+      ],
+      "related": [
+        "b_not_b",
+        "b_or_b_b",
+        "b_xnor_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "蕴含"
+      ],
+      "page_aliases": [
+        "b_implies_b_b",
+        "IMPLIES",
+        "蕴含"
+      ],
+      "search_text": "b_implies_b_b 逻辑蕴含 蕴含 IMPLIES 前件蕴含后件：仅当前件为真、后件为假时结果为假。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 蕴含不满足交换律：左操作数为前件，右操作数为后件。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_implies_b_b P Q # sun 二元布尔运算： R=P→ Q= P Q 。真值表中仅 (T,F) ，其余三种组合均为 T 。 [out 0] 是 [in 0] 蕴含 [in 1] 的逻辑结果 [out 0] is the logical implication [in 0] implies [in 1] b_not_b b_or_b_b b_xnor_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_implies_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2810,
+          "source": "|args| one(GeoObject::Bool(!bool_arg(args, 0) || bool_arg(args, 1)))"
+        },
+        "cores": []
       }
     },
     {
@@ -14589,7 +14741,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2571,
+          "line": 2579,
           "source": "|args| one(GeoObject::Bool(ddot(args, 1).contains(&dot(args, 0), PRED_EPS)))"
         },
         "cores": [
@@ -14662,7 +14814,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2141,
+          "line": 2149,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_at_infinity()))"
         },
         "cores": [
@@ -14739,7 +14891,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2151,
+          "line": 2159,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_at_infinity()))"
         },
         "cores": [
@@ -14819,7 +14971,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2621,
+          "line": 2629,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_line(PRED_EPS)))"
         },
         "cores": [
@@ -14838,6 +14990,228 @@
             "source": "pub fn rank(&self, eps: f64) -> usize {\n        let q = &self.q;\n        if eps == 0.0 {\n            if q.is_zero() {\n                return 0;\n            }\n            if q.det() != Complex::ZERO {\n                return 3;\n            }\n            let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO));\n            return if all_minors_zero { 1 } else { 2 };\n        }\n        let qn = match self.normalize() {\n            Some(n) => n.q,\n            None => return if q.is_zero() { 0 } else { 3 },\n        };\n        if qn.det().abs() > eps {\n            return 3;\n        }\n        if qn.m.iter().flatten().all(|x| x.abs() <= eps) {\n            return 0;\n        }\n        if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps)) {\n            return 1;\n        }\n        2\n    }"
           }
         ]
+      }
+    },
+    {
+      "name": "b_nand_b_b",
+      "title": "逻辑与非",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "与非",
+        "en": "NAND"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 与 [in 1] 的逻辑与非",
+        "en": "[out 0] is the logical NAND of [in 0] and [in 1]"
+      },
+      "signature": "out : b_nand_b_b B B2",
+      "summary": "逻辑与的结果取反：仅当两者都为真时结果为假。",
+      "math": "二元布尔运算：\\(R=\\lnot(P\\land Q)\\)。真值表中仅 \\((\\mathrm{T},\\mathrm{T})\\mapsto\\mathrm{F}\\)，其余三种组合均为 \\(\\mathrm{T}\\)。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_nand_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_nand_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "与非是与运算加逻辑非的复合结果。"
+      ],
+      "related": [
+        "b_and_b_b",
+        "b_not_b",
+        "b_nor_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "与非"
+      ],
+      "page_aliases": [
+        "b_nand_b_b",
+        "NAND",
+        "与非"
+      ],
+      "search_text": "b_nand_b_b 逻辑与非 与非 NAND 逻辑与的结果取反：仅当两者都为真时结果为假。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 与非是与运算加逻辑非的复合结果。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_nand_b_b P Q # sun 二元布尔运算： R= (P Q) 。真值表中仅 (T,T) ，其余三种组合均为 T 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑与非 [out 0] is the logical NAND of [in 0] and [in 1] b_and_b_b b_not_b b_nor_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_nand_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2780,
+          "source": "|args| one(GeoObject::Bool(!(bool_arg(args, 0) && bool_arg(args, 1))))"
+        },
+        "cores": []
+      }
+    },
+    {
+      "name": "b_nor_b_b",
+      "title": "逻辑或非",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "或非",
+        "en": "NOR"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 与 [in 1] 的逻辑或非",
+        "en": "[out 0] is the logical NOR of [in 0] and [in 1]"
+      },
+      "signature": "out : b_nor_b_b B B2",
+      "summary": "逻辑或的结果取反：仅当两者都为假时结果为真。",
+      "math": "二元布尔运算：\\(R=\\lnot(P\\lor Q)\\)。真值表中仅 \\((\\mathrm{F},\\mathrm{F})\\mapsto\\mathrm{T}\\)，其余三种组合均为 \\(\\mathrm{F}\\)。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_nor_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_nor_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "或非是或运算加逻辑非的复合结果。"
+      ],
+      "related": [
+        "b_or_b_b",
+        "b_not_b",
+        "b_nand_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "或非"
+      ],
+      "page_aliases": [
+        "b_nor_b_b",
+        "NOR",
+        "或非"
+      ],
+      "search_text": "b_nor_b_b 逻辑或非 或非 NOR 逻辑或的结果取反：仅当两者都为假时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 或非是或运算加逻辑非的复合结果。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_nor_b_b P Q # sun 二元布尔运算： R= (P Q) 。真值表中仅 (F,F) ，其余三种组合均为 F 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑或非 [out 0] is the logical NOR of [in 0] and [in 1] b_or_b_b b_not_b b_nand_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_nor_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2790,
+          "source": "|args| one(GeoObject::Bool(!(bool_arg(args, 0) || bool_arg(args, 1))))"
+        },
+        "cores": []
+      }
+    },
+    {
+      "name": "b_not_b",
+      "title": "逻辑非",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "非",
+        "en": "NOT"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 的逻辑非",
+        "en": "[out 0] is the logical NOT of [in 0]"
+      },
+      "signature": "out : b_not_b B",
+      "summary": "对布尔值取逻辑非（真变假、假变真）。",
+      "math": "一元布尔运算：\\(R=\\lnot P\\)。真值表：\\(P=\\mathrm{T}\\Rightarrow R=\\mathrm{F}\\)，\\(P=\\mathrm{F}\\Rightarrow R=\\mathrm{T}\\)。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_not_b P # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_not_b P # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "选中一个布尔对象后点击「非」会立即生成其逻辑非。"
+      ],
+      "related": [
+        "b_and_b_b",
+        "b_or_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "非"
+      ],
+      "page_aliases": [
+        "b_not_b",
+        "NOT",
+        "非"
+      ],
+      "search_text": "b_not_b 逻辑非 非 NOT 对布尔值取逻辑非（真变假、假变真）。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 选中一个布尔对象后点击「非」会立即生成其逻辑非。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_not_b P # sun 一元布尔运算： R= P 。真值表： P=T R=F ， P=F R=T 。 [out 0] 是 [in 0] 的逻辑非 [out 0] is the logical NOT of [in 0] b_and_b_b b_or_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_not_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2740,
+          "source": "|args| one(GeoObject::Bool(!bool_arg(args, 0)))"
+        },
+        "cores": []
       }
     },
     {
@@ -14909,7 +15283,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2561,
+          "line": 2569,
           "source": "|args| one(GeoObject::Bool(conic(args, 1).contains(&dot(args, 0), PRED_EPS)))"
         },
         "cores": [
@@ -15004,7 +15378,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2551,
+          "line": 2559,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_on_line(line(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -15023,6 +15397,82 @@
             "source": "pub fn contains(&self, p: &Dot, eps: f64) -> bool {\n        let s = eps * (1.0 + self.norm() * p.norm());\n        self.evaluate(p).abs() <= s\n    }"
           }
         ]
+      }
+    },
+    {
+      "name": "b_or_b_b",
+      "title": "逻辑或",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "或",
+        "en": "OR"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 与 [in 1] 的逻辑或",
+        "en": "[out 0] is the logical OR of [in 0] and [in 1]"
+      },
+      "signature": "out : b_or_b_b B B2",
+      "summary": "两个布尔值的逻辑或：只要有一个为真结果即为真。",
+      "math": "二元布尔运算：\\(R=P\\lor Q\\)。真值表中仅 \\((\\mathrm{F},\\mathrm{F})\\mapsto\\mathrm{F}\\)，其余三种组合均为 \\(\\mathrm{T}\\)。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_or_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_or_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "选中第一个布尔并点击「或」后，再从对象列表点选第二个布尔完成构造。"
+      ],
+      "related": [
+        "b_not_b",
+        "b_and_b_b",
+        "b_nor_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "或"
+      ],
+      "page_aliases": [
+        "b_or_b_b",
+        "OR",
+        "或"
+      ],
+      "search_text": "b_or_b_b 逻辑或 或 OR 两个布尔值的逻辑或：只要有一个为真结果即为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 选中第一个布尔并点击「或」后，再从对象列表点选第二个布尔完成构造。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_or_b_b P Q # sun 二元布尔运算： R=P Q 。真值表中仅 (F,F) ，其余三种组合均为 T 。 [out 0] 是 [in 0] 与 [in 1] 的逻辑或 [out 0] is the logical OR of [in 0] and [in 1] b_not_b b_and_b_b b_nor_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_or_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2760,
+          "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) || bool_arg(args, 1)))"
+        },
+        "cores": []
       }
     },
     {
@@ -15095,7 +15545,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2711,
+          "line": 2719,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -15182,7 +15632,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2591,
+          "line": 2599,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_pall(line(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -15270,7 +15720,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2601,
+          "line": 2609,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS)))"
         },
         "cores": [
@@ -15356,7 +15806,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2181,
+          "line": 2189,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_real()))"
         },
         "cores": [
@@ -15436,7 +15886,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2161,
+          "line": 2169,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_real()))"
         },
         "cores": [
@@ -15517,7 +15967,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2191,
+          "line": 2199,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).is_real()))"
         },
         "cores": [
@@ -15596,7 +16046,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2221,
+          "line": 2229,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).is_real()))"
         },
         "cores": [
@@ -15673,7 +16123,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2171,
+          "line": 2179,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_real()))"
         },
         "cores": [
@@ -15754,7 +16204,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2201,
+          "line": 2209,
           "source": "|args| one(GeoObject::Bool(qdot(args, 0).is_real()))"
         },
         "cores": [
@@ -15834,7 +16284,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2251,
+          "line": 2259,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_real()))"
         },
         "cores": [
@@ -15908,7 +16358,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2231,
+          "line": 2239,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_real()))"
         },
         "cores": [
@@ -15986,7 +16436,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2241,
+          "line": 2249,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_real()))"
         },
         "cores": [
@@ -16064,7 +16514,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2211,
+          "line": 2219,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_real()))"
         },
         "cores": [
@@ -16141,7 +16591,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2651,
+          "line": 2659,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_symmetric()))"
         },
         "cores": [
@@ -16225,7 +16675,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2611,
+          "line": 2619,
           "source": "|args| one(GeoObject::Bool(conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS)))"
         },
         "cores": [
@@ -16340,7 +16790,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2631,
+          "line": 2639,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_xline(PRED_EPS)))"
         },
         "cores": [
@@ -16359,6 +16809,157 @@
             "source": "pub fn rank(&self, eps: f64) -> usize {\n        let q = &self.q;\n        if eps == 0.0 {\n            if q.is_zero() {\n                return 0;\n            }\n            if q.det() != Complex::ZERO {\n                return 3;\n            }\n            let all_minors_zero = (0..3).all(|r| (0..3).all(|c| q.minor(r, c) == Complex::ZERO));\n            return if all_minors_zero { 1 } else { 2 };\n        }\n        let qn = match self.normalize() {\n            Some(n) => n.q,\n            None => return if q.is_zero() { 0 } else { 3 },\n        };\n        if qn.det().abs() > eps {\n            return 3;\n        }\n        if qn.m.iter().flatten().all(|x| x.abs() <= eps) {\n            return 0;\n        }\n        if (0..3).all(|r| (0..3).all(|c| qn.minor(r, c).abs() <= eps)) {\n            return 1;\n        }\n        2\n    }"
           }
         ]
+      }
+    },
+    {
+      "name": "b_xnor_b_b",
+      "title": "逻辑同或",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "同或",
+        "en": "XNOR"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 与 [in 1] 的逻辑同或",
+        "en": "[out 0] is the logical XNOR of [in 0] and [in 1]"
+      },
+      "signature": "out : b_xnor_b_b B B2",
+      "summary": "两个布尔值的同或（等价）：两者真值相同时结果为真。",
+      "math": "二元布尔运算：\\(R=P\\leftrightarrow Q=\\lnot(P\\oplus Q)\\)。两输入相同时为真，不同时为假。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_xnor_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_xnor_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "同或与异或互为逻辑非。"
+      ],
+      "related": [
+        "b_xor_b_b",
+        "b_implies_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "同或"
+      ],
+      "page_aliases": [
+        "b_xnor_b_b",
+        "XNOR",
+        "同或"
+      ],
+      "search_text": "b_xnor_b_b 逻辑同或 同或 XNOR 两个布尔值的同或（等价）：两者真值相同时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 同或与异或互为逻辑非。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_xnor_b_b P Q # sun 二元布尔运算： R=P≤ftrightarrow Q= (P Q) 。两输入相同时为真，不同时为假。 [out 0] 是 [in 0] 与 [in 1] 的逻辑同或 [out 0] is the logical XNOR of [in 0] and [in 1] b_xor_b_b b_implies_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_xnor_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2800,
+          "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) == bool_arg(args, 1)))"
+        },
+        "cores": []
+      }
+    },
+    {
+      "name": "b_xor_b_b",
+      "title": "逻辑异或",
+      "category": "谓词方法",
+      "order": 2600,
+      "outputs": [
+        {
+          "code": "b",
+          "kind": "Bool"
+        }
+      ],
+      "inputs": [
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        },
+        {
+          "kind": "ref",
+          "type_code": "b",
+          "kind_name": "Bool"
+        }
+      ],
+      "aliases": {
+        "zh": "异或",
+        "en": "XOR"
+      },
+      "explain": {
+        "zh": "[out 0] 是 [in 0] 与 [in 1] 的逻辑异或",
+        "en": "[out 0] is the logical XOR of [in 0] and [in 1]"
+      },
+      "signature": "out : b_xor_b_b B B2",
+      "summary": "两个布尔值的异或：两者真值不同时结果为真。",
+      "math": "二元布尔运算：\\(R=P\\oplus Q=(P\\land\\lnot Q)\\lor(\\lnot P\\land Q)\\)。两输入相同时为假，不同时为真。",
+      "demo": [
+        "A : d_xy_f_f -2 0",
+        "B : d_xy_f_f 2 0",
+        "O : d_xy_f_f 0 0",
+        "C : d_xy_f_f 0 2",
+        "l : l_join_d_d A B",
+        "P : b_on_d_l O l",
+        "Q : b_on_d_l C l",
+        "R : b_xor_b_b P Q # sun"
+      ],
+      "example_dsl": "// gmk3 0.0.5\n[geometry]\nA : d_xy_f_f -2 0\nB : d_xy_f_f 2 0\nO : d_xy_f_f 0 0\nC : d_xy_f_f 0 2\nl : l_join_d_d A B\nP : b_on_d_l O l\nQ : b_on_d_l C l\nR : b_xor_b_b P Q # sun\n",
+      "notes": [
+        "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+        "异或满足交换律；两个输入相同时结果恒为假。"
+      ],
+      "related": [
+        "b_xnor_b_b",
+        "b_and_b_b",
+        "b_or_b_b"
+      ],
+      "variants": [],
+      "tags": [
+        "谓词方法",
+        "布尔",
+        "异或"
+      ],
+      "page_aliases": [
+        "b_xor_b_b",
+        "XOR",
+        "异或"
+      ],
+      "search_text": "b_xor_b_b 逻辑异或 异或 XOR 两个布尔值的异或：两者真值不同时结果为真。 输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。 异或满足交换律；两个输入相同时结果恒为假。 A : d_xy_f_f -2 0 B : d_xy_f_f 2 0 O : d_xy_f_f 0 0 C : d_xy_f_f 0 2 l : l_join_d_d A B P : b_on_d_l O l Q : b_on_d_l C l R : b_xor_b_b P Q # sun 二元布尔运算： R=P Q=(P Q) ( P Q) 。两输入相同时为假，不同时为真。 [out 0] 是 [in 0] 与 [in 1] 的逻辑异或 [out 0] is the logical XOR of [in 0] and [in 1] b_xnor_b_b b_and_b_b b_or_b_b",
+      "wiki_url": "https://geomky.cloud/wiki/b_xor_b_b/",
+      "rust": {
+        "eval": {
+          "path": "src/monkey/method.rs",
+          "line": 2770,
+          "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) ^ bool_arg(args, 1)))"
+        },
+        "cores": []
       }
     },
     {
@@ -16426,7 +17027,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2091,
+          "line": 2099,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_zero()))"
         },
         "cores": [
@@ -16499,7 +17100,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2071,
+          "line": 2079,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_zero()))"
         },
         "cores": [
@@ -16576,7 +17177,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2081,
+          "line": 2089,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_zero()))"
         },
         "cores": [
@@ -16656,7 +17257,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2131,
+          "line": 2139,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_zero()))"
         },
         "cores": [
@@ -16730,7 +17331,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2111,
+          "line": 2119,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_zero()))"
         },
         "cores": [
@@ -16808,7 +17409,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2121,
+          "line": 2129,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_zero()))"
         },
         "cores": [
@@ -16886,7 +17487,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2101,
+          "line": 2109,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_zero()))"
         },
         "cores": [

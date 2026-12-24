@@ -41,7 +41,7 @@ Canonical: https://geomky.cloud/
 - [无聊：大规模构图压力示例](https://geomky.cloud/examples/boring/): 压力与图案测试示例：包含“线线”“星星”“坏苹果”三个几何图表与七千余条构造语句，用来展示大规模圆锥曲线与点线场景的加载和绘制。（3 个图表、7434 条构造语句） · [English](https://geomky.cloud/en/examples/boring/)
 ## GeoMKY Wiki (Chinese)
 
-- [维基首页](https://geomky.cloud/wiki/): 可搜索资料库，当前收录 210 个中文条目（4 个基础概念、复生量概念、总览与 131 个构造方法及 66 个谓词方法条目）。
+- [维基首页](https://geomky.cloud/wiki/): 可搜索资料库，当前收录 218 个中文条目（4 个基础概念、复生量概念、总览与 131 个构造方法及 74 个谓词与布尔运算方法条目）。
 - [搜索](https://geomky.cloud/wiki/search/): 客户端全文搜索入口（标题、摘要、标签、小标题与正文）。
 - [射影几何](https://geomky.cloud/wiki/projective-geometry/): 射影几何研究在射影变换下保持不变的关联关系，用齐次坐标把无穷远点、平行、相切与复交点统一到同一个平面模型中。
 - [扩展欧几里得平面](https://geomky.cloud/wiki/extended-euclidean-plane/): 扩展欧几里得平面在普通欧氏平面的基础上加入无穷远点与无穷远直线，使平行线相交、直线的方向成为可操作的对象。
@@ -197,6 +197,7 @@ Canonical: https://geomky.cloud/
 - [严格实判定 · b_allreal_td](https://geomky.cloud/wiki/b_allreal_td/): 判定对象的所有分量是否原样为实数（无整体复相位）。
 - [严格实判定 · b_allreal_tl](https://geomky.cloud/wiki/b_allreal_tl/): 判定对象的所有分量是否原样为实数（无整体复相位）。
 - [严格实判定 · b_allreal_x](https://geomky.cloud/wiki/b_allreal_x/): 判定对象的所有分量是否原样为实数（无整体复相位）。
+- [逻辑与 · b_and_b_b](https://geomky.cloud/wiki/b_and_b_b/): 两个布尔值的逻辑与：仅当两者都为真时结果为真。
 - [圆判定 · b_circle_c](https://geomky.cloud/wiki/b_circle_c/): 判定圆锥曲线是否为非退化圆（过虚圆点 \(I,J\) 的实二次曲线）。
 - [三点共线判定 · b_col_d_d_d](https://geomky.cloud/wiki/b_col_d_d_d/): 判定三个射影点是否共线（三点行列式为零）。
 - [共轭方向判定 · b_conjdir_c_l_l](https://geomky.cloud/wiki/b_conjdir_c_l_l/): 判定两条直线的方向是否关于当前圆锥曲线共轭（\(d_1^{\mathsf T}Qd_2=0\)）。
@@ -224,12 +225,17 @@ Canonical: https://geomky.cloud/
 - [广义圆空间判定 · b_gencircle_c](https://geomky.cloud/wiki/b_gencircle_c/): 判定曲线是否可写成 \(A(x^2+y^2)+\cdots=0\) 的广义圆（含广义直线）。
 - [汆圆广义圆判定 · b_gencircles_tc](https://geomky.cloud/wiki/b_gencircles_tc/): 判定汆圆的三个圆/广义圆成员是否都落在广义圆空间中。
 - [广义直线判定 · b_genline_c](https://geomky.cloud/wiki/b_genline_c/): 判定广义圆中的直线成员（\(A=C=B=0\)，即直线与无穷远直线的并）。
+- [逻辑蕴含 · b_implies_b_b](https://geomky.cloud/wiki/b_implies_b_b/): 前件蕴含后件：仅当前件为真、后件为假时结果为假。
 - [点属于骈点判定 · b_in_d_dd](https://geomky.cloud/wiki/b_in_d_dd/): 判定一个点是否等于骈点两个分点之一（无序包含）。
 - [无穷远判定 · b_inf_d](https://geomky.cloud/wiki/b_inf_d/): 判定点或直线是否落在无穷远处。
 - [无穷远判定 · b_inf_l](https://geomky.cloud/wiki/b_inf_l/): 判定点或直线是否落在无穷远处。
 - [二重直线型判定 · b_line_c](https://geomky.cloud/wiki/b_line_c/): 判定圆锥曲线矩阵是否秩 1，即退化为一条二重直线。
+- [逻辑与非 · b_nand_b_b](https://geomky.cloud/wiki/b_nand_b_b/): 逻辑与的结果取反：仅当两者都为真时结果为假。
+- [逻辑或非 · b_nor_b_b](https://geomky.cloud/wiki/b_nor_b_b/): 逻辑或的结果取反：仅当两者都为假时结果为真。
+- [逻辑非 · b_not_b](https://geomky.cloud/wiki/b_not_b/): 对布尔值取逻辑非（真变假、假变真）。
 - [点在曲线上判定 · b_on_d_c](https://geomky.cloud/wiki/b_on_d_c/): 判定点是否满足圆锥曲线方程 \(p^{\mathsf T}Qp=0\)。
 - [点在线上判定 · b_on_d_l](https://geomky.cloud/wiki/b_on_d_l/): 判定点是否落在直线上（关联关系 \(l\cdot p=0\)）。
+- [逻辑或 · b_or_b_b](https://geomky.cloud/wiki/b_or_b_b/): 两个布尔值的逻辑或：只要有一个为真结果即为真。
 - [两圆正交判定 · b_orth_c_c](https://geomky.cloud/wiki/b_orth_c_c/): 判定两个广义圆是否正交；若其中一个是广义直线，等价于该直线过另一圆的圆心。
 - [两线平行判定 · b_par_l_l](https://geomky.cloud/wiki/b_par_l_l/): 判定两条射影直线是否交于无穷远点（平行的射影推广）。
 - [两线垂直判定 · b_perp_l_l](https://geomky.cloud/wiki/b_perp_l_l/): 判定两条射影直线的方向是否关于虚圆点正交（欧氏垂直）。
@@ -246,6 +252,8 @@ Canonical: https://geomky.cloud/
 - [对称性判定 · b_symm_c](https://geomky.cloud/wiki/b_symm_c/): 判定二次曲线矩阵是否严格对称（内部表示性质）。
 - [直线与曲线相切判定 · b_tang_l_c](https://geomky.cloud/wiki/b_tang_l_c/): 判定直线是否为圆锥曲线的切线（对偶二次型取值是否为零）。
 - [两直线型判定 · b_xline_c](https://geomky.cloud/wiki/b_xline_c/): 判定圆锥曲线矩阵是否秩 2，即退化为两条直线的并。
+- [逻辑同或 · b_xnor_b_b](https://geomky.cloud/wiki/b_xnor_b_b/): 两个布尔值的同或（等价）：两者真值相同时结果为真。
+- [逻辑异或 · b_xor_b_b](https://geomky.cloud/wiki/b_xor_b_b/): 两个布尔值的异或：两者真值不同时结果为真。
 - [零对象判定 · b_zero_c](https://geomky.cloud/wiki/b_zero_c/): 判定对象是否为零对象（全部分量消失）。
 - [零对象判定 · b_zero_d](https://geomky.cloud/wiki/b_zero_d/): 判定对象是否为零对象（全部分量消失）。
 - [零对象判定 · b_zero_l](https://geomky.cloud/wiki/b_zero_l/): 判定对象是否为零对象（全部分量消失）。

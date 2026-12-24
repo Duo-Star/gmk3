@@ -1,0 +1,25 @@
+{
+  "name": "b_not_b",
+  "title": "逻辑非",
+  "summary": "对布尔值取逻辑非（真变假、假变真）。",
+  "math": "一元布尔运算：\\(R=\\lnot P\\)。真值表：\\(P=\\mathrm{T}\\Rightarrow R=\\mathrm{F}\\)，\\(P=\\mathrm{F}\\Rightarrow R=\\mathrm{T}\\)。",
+  "notes": [
+    "输入与输出均为 Bool 对象；不参与画布绘制与拾取，在对象列表 telescope 中显示 T / F。",
+    "选中一个布尔对象后点击「非」会立即生成其逻辑非。"
+  ],
+  "related": [
+    "b_and_b_b",
+    "b_or_b_b"
+  ],
+  "demo": [
+    "A : d_xy_f_f -2 0",
+    "B : d_xy_f_f 2 0",
+    "O : d_xy_f_f 0 0",
+    "C : d_xy_f_f 0 2",
+    "l : l_join_d_d A B",
+    "P : b_on_d_l O l",
+    "Q : b_on_d_l C l",
+    "R : b_not_b P # sun"
+  ],
+  "variants": []
+}
