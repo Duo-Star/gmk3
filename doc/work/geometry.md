@@ -83,6 +83,9 @@ gmk3 的世界不是"欧氏平面 + 一些例外"，而是：
 
 [document]
 active=sheet2
+action_bar=off
+object_list=off
+properties=off
 
 [geometry]
 d1 : d_xy_f_f 0 0
@@ -122,8 +125,12 @@ view mode=compact ...
   例如只有注解时导出 `//`、`//`、注解三行，保证往返解析槽位不错位。
 - 标题/副标题/内容为空时的「未命名 / 无副标题 / 无注解」只是 UI 占位，
   不写入文件。
-- `[document]` 可选、最多一次、必须在所有 `[geometry ...]` 之前，内容为
-  `active=<几何名>`，记录文件打开时的当前图表。省略时默认第一个几何图表。
+- `[document]` 可选、最多一次、必须在所有 `[geometry ...]` 之前，内容为：
+  - `active=<几何名>`：文件打开时的当前图表，省略时默认第一个几何图表；
+  - `action_bar=off` / `object_list=off` / `properties=off`：桌面端操作栏 / 对象栏 /
+    属性栏的隐藏偏好（`on|off`，也兼容 `true|false`、`1|0`；省略即显示）。
+    仅非默认（隐藏）项写出；三栏都显示时整个 `[document]` 可省略。
+    面板显隐是纯界面偏好，不进撤销历史（历史恢复时保留当前值）。
 - `[views ...]` 的每一行：
 
   ```text

@@ -32,7 +32,8 @@
    导出时前面空槽用空 `//` 占位。
 10. **Document 单一事实源**：`.gmk3` 文档必须至少有一个 `[geometry ...]`；
     每个图表可有 `[views 名字]` 分区（在其 `[geometry ...]` 之后、每图表最多一次）；
-    视图行不再写 `geometry=`；`[document] active=<名>` 记录文件级当前图表；
+    视图行不再写 `geometry=`；`[document] active=<名>` 记录文件级当前图表，
+    `action_bar` / `object_list` / `properties`（`=off`）记录桌面三栏显隐；
     活动几何由 `active_geometry` 下标决定，不要再加一份 app 级 `monkey` 工作副本。
 11. **撤销/重做仅在内存**：历史不写入 `.gmk3`；新编辑入口必须明确目标图表并调用
     `record_document_edit*`；连续手势用显式 merge_key，普通操作不合并；

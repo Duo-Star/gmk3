@@ -280,6 +280,78 @@ pub(crate) fn geometry_more_button(ui: &mut egui::Ui, height: f32) -> egui::Resp
 }
 
 
+/// 底部图表栏左侧的三个面板显隐切换按钮。
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PanelToggle {
+    ActionBar,
+    ObjectList,
+    Properties,
+}
+
+/// 面板显隐二态切换按钮：0 圆角、纯矢量面板图标；显示时强调色淡底并填充对应区域，
+/// 隐藏时仅弱化为灰色。
+pub(crate) fn panel_toggle(ui: &mut egui::Ui, kind: PanelToggle, visible: bool) -> egui::Response {
+    use crate::gmk3_app::components::colors::{
+        STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha,
+    };
+
+    let (rect, response) = ui.allocate_exact_size(vec2(34.0, 30.0), Sense::click());
+    if ui.is_rect_visible(rect) {
+        let pal = palette(ui.visuals().dark_mode);
+        let pressed = response.is_pointer_button_down_on();
+        let hovered = response.hovered();
+        let painter = ui.painter();
+
+        if visible {
+            painter.rect_filled(rect, CornerRadius::ZERO, with_alpha(pal.primary, 0.14));
+        }
+        if hovered || pressed {
+            let opacity = if pressed {
+                STATE_PRESSED_OPACITY
+            } else {
+                STATE_HOVER_OPACITY
+            };
+            painter.rect_filled(
+                rect,
+                CornerRadius::ZERO,
+                with_alpha(pal.on_surface, opacity),
+            );
+        }
+
+        let (color, fill) = if visible {
+            (pal.primary, pal.primary)
+        } else {
+            let gray = with_alpha(pal.on_surface_variant, 0.55);
+            (gray, with_alpha(gray, 0.45))
+        };
+        let icon = egui::Rect::from_center_size(rect.center(), vec2(18.0, 13.0));
+        let stroke = Stroke::new(1.2, color);
+        painter.rect_filled(icon, CornerRadius::same(2), Color32::TRANSPARENT);
+        painter.rect_stroke(
+            icon,
+            CornerRadius::same(2),
+            stroke,
+            egui::StrokeKind::Inside,
+        );
+        let pane = match kind {
+            PanelToggle::ActionBar => egui::Rect::from_min_size(
+                icon.min,
+                vec2(icon.width(), 4.0),
+            ),
+            PanelToggle::ObjectList => egui::Rect::from_min_size(
+                icon.min,
+                vec2(5.5, icon.height()),
+            ),
+            PanelToggle::Properties => egui::Rect::from_min_max(
+                pos2(icon.right() - 5.5, icon.top()),
+                icon.max,
+            ),
+        };
+        painter.rect_filled(pane, CornerRadius::same(1), fill);
+    }
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 /// 底部图表栏 / 全局栏里的标签页（表格页签风格）。
 ///
 /// 选中：顶部主题色条 + 氛围色背景；未选中：透明，悬停时浅色。

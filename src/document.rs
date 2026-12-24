@@ -33,6 +33,12 @@ pub struct Document {
     pub content: String,
     geometries: Vec<Geometry>,
     active_geometry: usize,
+    /// 桌面端操作栏可见性（`[document] action_bar=off`，默认显示）。
+    pub show_action_bar: bool,
+    /// 桌面端对象栏可见性（`[document] object_list=off`，默认显示）。
+    pub show_object_list: bool,
+    /// 桌面端属性栏可见性（`[document] properties=off`，默认显示）。
+    pub show_properties: bool,
 }
 
 impl Default for Document {
@@ -59,6 +65,9 @@ impl Document {
                 views: ViewSet::single_default(),
             }],
             active_geometry: 0,
+            show_action_bar: true,
+            show_object_list: true,
+            show_properties: true,
         }
     }
 
@@ -73,6 +82,9 @@ impl Document {
                 views: ViewSet::single_default(),
             }],
             active_geometry: 0,
+            show_action_bar: true,
+            show_object_list: true,
+            show_properties: true,
         }
     }
 
@@ -112,7 +124,9 @@ impl Document {
             }
         }
 
-        // `[document] active=<name>`：文件级当前图表。
+        // `[document]`：文件级当前图表与桌面端面板显隐偏好。
+        let (show_action_bar, show_object_list, show_properties) =
+            parse_document_panels(&split.document_lines);
         let mut active_geometry = 0usize;
         if let Some(name) = parse_document_active(&split.document_lines) {
             match geometries.iter().position(|g| g.name == name) {
@@ -134,6 +148,9 @@ impl Document {
             content: split.content,
             geometries,
             active_geometry,
+            show_action_bar,
+            show_object_list,
+            show_properties,
         })
     }
 
@@ -291,6 +308,10 @@ impl Document {
     /// 按几何名与视图下标对应；改名且图表数量未变时按下标回退匹配；
     /// 类型不一致的视图不混用相机数据。
     pub fn preserve_navigation_from(&mut self, current: &Self) {
+        // 面板显隐是纯界面偏好，不随历史快照回退。
+        self.show_action_bar = current.show_action_bar;
+        self.show_object_list = current.show_object_list;
+        self.show_properties = current.show_properties;
         let same_count = self.geometries.len() == current.geometries.len();
         for (index, geometry) in self.geometries.iter_mut().enumerate() {
             let cur = current.geometry(&geometry.name).or_else(|| {
@@ -352,15 +373,29 @@ impl Document {
         }
         out.push('\n');
 
-        // 文件级当前图表：仅当不是第一个图表时写出，避免冗余。
-        if self.active_geometry != 0 {
-            if let Some(name) = self.geometries.get(self.active_geometry).map(|g| g.name.as_str())
+        // `[document]`：当前图表非首个时写 active；隐藏的面板写 =off。
+        // 全部默认（首个图表且三栏都显示）时省略整个分区。
+        let has_panels =
+            !self.show_action_bar || !self.show_object_list || !self.show_properties;
+        if self.active_geometry != 0 || has_panels {
+            out.push_str("[document]\n");
+            if self.active_geometry != 0
+                && let Some(name) = self.geometries.get(self.active_geometry).map(|g| g.name.as_str())
             {
-                out.push_str("[document]\n");
                 out.push_str("active=");
                 out.push_str(name);
-                out.push_str("\n\n");
+                out.push('\n');
             }
+            if !self.show_action_bar {
+                out.push_str("action_bar=off\n");
+            }
+            if !self.show_object_list {
+                out.push_str("object_list=off\n");
+            }
+            if !self.show_properties {
+                out.push_str("properties=off\n");
+            }
+            out.push('\n');
         }
 
         for (index, geometry) in self.geometries.iter().enumerate() {
@@ -433,6 +468,48 @@ fn parse_document_active(lines: &[(usize, String)]) -> Option<String> {
         // 忽略其它行（前向兼容）。
     }
     None
+}
+
+/// 解析 `[document]` 中的桌面端面板显隐偏好。
+///
+/// 支持 `action_bar=off` / `object_list=off` / `properties=off`；也接受
+/// `on` / `true` / `1` 与 `off` / `false` / `0`。未知键与非法值忽略（前向兼容），
+/// 省略时默认三栏都显示。
+fn parse_document_panels(lines: &[(usize, String)]) -> (bool, bool, bool) {
+    let mut show_action_bar = true;
+    let mut show_object_list = true;
+    let mut show_properties = true;
+    for (_, raw) in lines {
+        let line = strip_view_line_comment(raw).trim();
+        if line.is_empty() {
+            continue;
+        }
+        let (key, value) = if let Some((key, value)) = line.split_once('=') {
+            (key.trim(), value.trim())
+        } else {
+            let mut parts = line.split_whitespace();
+            let Some(key) = parts.next() else { continue };
+            (key, parts.next().unwrap_or(""))
+        };
+        let Some(on) = parse_document_switch(value) else {
+            continue;
+        };
+        match key {
+            "action_bar" => show_action_bar = on,
+            "object_list" => show_object_list = on,
+            "properties" => show_properties = on,
+            _ => {}
+        }
+    }
+    (show_action_bar, show_object_list, show_properties)
+}
+
+fn parse_document_switch(value: &str) -> Option<bool> {
+    match value.to_ascii_lowercase().as_str() {
+        "on" | "true" | "1" => Some(true),
+        "off" | "false" | "0" => Some(false),
+        _ => None,
+    }
 }
 
 /// 解析单个 `[views 名字]` 分区（不含分区头）。
@@ -1218,6 +1295,61 @@ mod tests {
         assert_eq!(view.name.as_deref(), Some("旧名"));
         assert_eq!(view.center, [9.0, 8.0]);
         assert_eq!(view.scale, 10.0);
+    }
+
+    #[test]
+    fn document_panels_round_trip_and_default_to_visible() {
+        let doc = Document::new();
+        assert!(doc.show_action_bar);
+        assert!(doc.show_object_list);
+        assert!(doc.show_properties);
+        let dsl = doc.export_dsl(true);
+        assert!(!dsl.contains("[document]"), "默认不应写出空 [document]：\n{dsl}");
+
+        let mut hidden = Document::new();
+        hidden.show_action_bar = false;
+        hidden.show_properties = false;
+        let dsl = hidden.export_dsl(true);
+        assert!(dsl.contains("[document]\naction_bar=off\nproperties=off\n"), "{dsl}");
+        assert!(!dsl.contains("object_list="), "{dsl}");
+        let parsed = Document::from_dsl(&dsl).unwrap();
+        assert!(!parsed.show_action_bar);
+        assert!(parsed.show_object_list);
+        assert!(!parsed.show_properties);
+
+        // 与 active 共存，四键顺序稳定。
+        let mut multi = Document::from_dsl(
+            "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry sheet2]\nb: d_xy_f_f 1 1\n",
+        )
+        .unwrap();
+        multi.set_active_geometry_by_name("sheet2");
+        multi.show_object_list = false;
+        let dsl = multi.export_dsl(true);
+        assert!(dsl.contains("[document]\nactive=sheet2\nobject_list=off\n"), "{dsl}");
+        let parsed = Document::from_dsl(&dsl).unwrap();
+        assert_eq!(parsed.active_geometry_name(), "sheet2");
+        assert!(parsed.show_action_bar);
+        assert!(!parsed.show_object_list);
+        assert!(parsed.show_properties);
+    }
+
+    #[test]
+    fn document_panel_preferences_are_not_historical_content() {
+        let initial = Document::new();
+        let mut hidden = initial.clone();
+        hidden.show_action_bar = false;
+        assert!(
+            initial.same_history_content(&hidden),
+            "切换面板显隐不应产生撤销步骤"
+        );
+
+        // 撤销/重做恢复结构时保留当前面板显隐。
+        let mut restored = Document::new();
+        restored.show_action_bar = true;
+        restored.show_properties = false;
+        restored.preserve_navigation_from(&hidden);
+        assert!(!restored.show_action_bar);
+        assert!(restored.show_properties);
     }
 
     #[test]

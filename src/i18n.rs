@@ -42,6 +42,9 @@ macro_rules! texts {
 texts! {
     // ---- 面板 / 分区标题 ----
     ActBar = ("操作栏", "Actions"),
+    PanelActionBar = ("操作栏", "Action bar"),
+    PanelObjectList = ("对象栏", "Object list"),
+    PanelProperties = ("属性栏", "Properties"),
     Docs = ("文档", "Docs"),
     Pages = ("页面", "Pages"),
     MenuSettings = ("设置", "Settings"),
@@ -622,6 +625,16 @@ pub fn objects_count(lang: Lang, count: usize) -> String {
         Lang::Zh => format!("{count} 个对象"),
         Lang::En if count == 1 => "1 object".to_owned(),
         Lang::En => format!("{count} objects"),
+    }
+}
+
+/// 底部图表栏面板切换按钮的提示：`隐藏操作栏` / `Show action bar`。
+pub fn panel_toggle_hint(lang: Lang, name: &str, visible: bool) -> String {
+    match (lang, visible) {
+        (Lang::Zh, true) => format!("隐藏{name}"),
+        (Lang::Zh, false) => format!("显示{name}"),
+        (Lang::En, true) => format!("Hide {}", name.to_lowercase()),
+        (Lang::En, false) => format!("Show {}", name.to_lowercase()),
     }
 }
 

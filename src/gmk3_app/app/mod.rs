@@ -391,7 +391,7 @@ impl eframe::App for Gmk3App {
                 egui::Panel::top("top_bar")
                     .frame(top_frame)
                     .show(ui, |ui| self.draw_top_bar(ui));
-                if !self.page_mode() {
+                if !self.page_mode() && self.session.doc.show_action_bar {
                     let act_frame = egui::Frame::side_top_panel(ui.style())
                         .inner_margin(egui::Margin {
                             left: 0,
@@ -412,13 +412,16 @@ impl eframe::App for Gmk3App {
                     .show(ui, |ui| self.draw_chart_bar(ui));
 
                 if !self.page_mode() {
-                    egui::Panel::right("properties_panel")
-                        .resizable(true)
-                        .show(ui, |ui| self.draw_properties_panel(ui));
-
-                    egui::Panel::left("object_list")
-                        .default_size(352.0)
-                        .show(ui, |ui| self.draw_object_list(ui));
+                    if self.session.doc.show_properties {
+                        egui::Panel::right("properties_panel")
+                            .resizable(true)
+                            .show(ui, |ui| self.draw_properties_panel(ui));
+                    }
+                    if self.session.doc.show_object_list {
+                        egui::Panel::left("object_list")
+                            .default_size(352.0)
+                            .show(ui, |ui| self.draw_object_list(ui));
+                    }
                 }
 
                 let central_frame = if self.page_mode() {

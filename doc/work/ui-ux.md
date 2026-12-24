@@ -278,15 +278,18 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 ## 10. 两级导航：图表栏、视图条与全局标签页
 
-- 文档数据：`Document { title, subtitle, content, geometries, active_geometry }`；
+- 文档数据：`Document { title, subtitle, content, geometries, active_geometry, show_action_bar, show_object_list, show_properties }`；
 - 每个 `Geometry { name, monkey, views }` 拥有自己的视图集合；`ViewData` 不再含 `geometry`；
 - 活动图表由 `active_geometry` 下标决定，写入 `[document] active=<名>`；
   当前视图由 `active_geometry().views.active` 决定；
 - 只有活动视图装入 `Plotter`，非活动视图只存相机/显示参数；
 - 桌面布局（自上而下）：顶栏 → 操作栏（仅画布态）→ 视图条 → 画布 →
   底部图表栏；对象列表 / 属性栏在画布左右两侧，止于图表栏之上；
-- **底部图表栏贯穿全宽**：几何图表胶囊与图表数量一一对应，只有选中/未选中
-  两态 + 点击切换；末尾 `+` 新建 `geometryN` 空图表并切过去；胶囊右键菜单
+- **底部图表栏贯穿全宽**：最左侧是三个二态面板切换按钮（操作栏 / 对象栏 / 属性栏），
+  控制对应桌面面板显示或隐藏，状态持久化在 `[document]` 的
+  `action_bar=off` / `object_list=off` / `properties=off`；几何图表胶囊与图表数量
+  一一对应，只有选中/未选中两态 + 点击切换；`+` 紧挨最后一个几何图表标签右侧，
+  新建 `geometryN` 空图表并切过去；胶囊右键菜单
   重命名 / 删除（最后一个图表不可删，删除连带其视图，带确认对话框）；
 - 底部图表栏右侧右对齐全局标签页：`总览 · 代码 · AI`，与图表切换互斥单选；
   激活时操作栏 / 视图条 / 左右栏全部不创建，中央区从顶栏直接到底部图表栏，
