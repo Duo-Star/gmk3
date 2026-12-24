@@ -230,6 +230,8 @@ pub(crate) struct UiState {
     pub(crate) examples_picker: bool,
     pub(crate) version_dialog: bool,
     pub(crate) drag: Option<DragState>,
+    /// 构造等待点时鼠标当前的点预览解析（实时更新待定条参数 chip）。
+    pub(crate) pending_point: Option<crate::gmk3_app::actions::point::PointPreview>,
     pub(crate) delete_confirm: Option<ObjectId>,
     pub(crate) comment_edit: Option<CommentEdit>,
     pub(crate) literal_edit: Option<LiteralEdit>,
@@ -261,6 +263,7 @@ impl Default for UiState {
             examples_picker: false,
             version_dialog: false,
             drag: None,
+            pending_point: None,
             delete_confirm: None,
             comment_edit: None,
             literal_edit: None,

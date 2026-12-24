@@ -585,6 +585,7 @@ impl Gmk3App {
                             self.session.doc.active_monkey_mut(),
                             self.runtime.lang,
                             true,
+                            self.ui.pending_point,
                         );
                         if resp.cancel {
                             self.cancel_construction();

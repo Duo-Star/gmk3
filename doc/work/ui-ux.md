@@ -141,6 +141,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 - 图标由纯函数 `icon_plan(object)` 生成归一化图元，
   与相机/视角无关，可单测；
+- 点工具待定条的画布取点槽随鼠标预览类型实时更新：自由点为两个 x/y 实数 chip；吸附直线/曲线为对象 telescope + 参数 t chip；吸附已有点为该点 telescope；行首标签同步为「点 / 直线上点 / 曲线上点」，不再显示「在画布上点击」占位；
 - 待定条的未定对象槽复用 telescope 布局与 `Atom` 配色：空心描边方框 +
   `kind_icon_plan(kind)` 固定典型图标（圆锥曲线为倾斜椭圆），名称位置改显示
   类型短名（如「曲线」）并弱化，右上角类型简写不画；当前槽额外加淡化的

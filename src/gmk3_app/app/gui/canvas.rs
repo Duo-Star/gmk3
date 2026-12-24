@@ -152,7 +152,7 @@ impl Gmk3App {
         viewport_pt: [f32; 2],
         viewport_px: [f32; 2],
         pointer_blocked: bool,
-    ) {
+    ) -> Option<crate::gmk3_app::actions::point::PointPreview> {
         use crate::gmk3_app::actions::{Awaiting, LiteralFill};
         let awaiting = self.actions.awaiting();
         let is_point_pick = matches!(awaiting, Awaiting::Point | Awaiting::Ref(GeoKind::Dot));
@@ -162,16 +162,16 @@ impl Gmk3App {
                 | Awaiting::Literal(LiteralFill::OnCurve { .. })
         );
         if !is_point_pick && !is_literal_on_object {
-            return;
+            return None;
         }
         if pointer_blocked {
-            return;
+            return None;
         }
         let Some(pos) = ui.input(|i| i.pointer.hover_pos()) else {
-            return;
+            return None;
         };
         if !canvas_rect.contains(pos) {
-            return;
+            return None;
         }
         let ndc = [
             ((pos.x - canvas_rect.center().x) / (0.5 * canvas_rect.width())) as f64,
@@ -198,11 +198,11 @@ impl Gmk3App {
             )
         };
         let Some(preview) = preview else {
-            return;
+            return None;
         };
         let Some(screen) = dot_to_canvas_pos(&self.plotter, canvas_rect, aspect, &preview.dot)
         else {
-            return;
+            return None;
         };
 
         use crate::gmk3_app::actions::point::PointPreviewKind;
@@ -271,8 +271,8 @@ impl Gmk3App {
                 painter.circle_stroke(screen, 4.5, Stroke::new(1.2, color));
             }
         }
+        Some(preview)
     }
-
     /// 5. 中间画布区域（桌面端保留 16px 边距；竖屏无空隙贴合边缘）
     pub(crate) fn draw_canvas(
         &mut self,
@@ -285,6 +285,7 @@ impl Gmk3App {
         } else {
             ui.available_rect_before_wrap().shrink(16.0)
         };
+        self.ui.pending_point = None;
         if canvas_rect.width() <= 2.0 || canvas_rect.height() <= 2.0 {
             return;
         }
@@ -526,7 +527,7 @@ impl Gmk3App {
         draw_canvas_labels(&painter, canvas_rect, &self.ui.canvas_labels);
 
         // 构造等待点时：鼠标位置的预览虚影（吸附对象 / 网格的视觉反馈）。
-        self.draw_point_preview(
+        self.ui.pending_point = self.draw_point_preview(
             ui,
             canvas_rect,
             aspect,
@@ -559,6 +560,7 @@ impl Gmk3App {
                                     self.session.doc.active_monkey_mut(),
                                     self.runtime.lang,
                                     false,
+                                    self.ui.pending_point,
                                 )
                             })
                             .inner;

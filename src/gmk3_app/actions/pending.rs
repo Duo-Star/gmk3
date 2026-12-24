@@ -3,14 +3,15 @@
 //!
 //! 第一行是输出名字（可编辑）+ 方法名（下划线，可点击打开官网维基）；
 //! 第二行是「方法别名 : 参数槽」；底部是构造（移动端另有取消，桌面端用 Esc 取消）。
-//! 参数槽复用对象列表的 telescope 与实数 chip。
+//! 参数槽复用对象列表的 telescope 与实数 chip；自由点等着点槽实时显示画布坐标。
 
 use eframe::egui::{
     self, Align, Color32, CornerRadius, FontId, Layout, Response, RichText, Sense, Stroke, pos2,
     vec2,
 };
 
-use super::{ActionManager, PendingInfo, SlotInput};
+use super::point::{PointPreview, PointPreviewKind};
+use super::{ActionManager, SlotInput};
 use crate::gmk3_app::components::ACCENT;
 use crate::gmk3_app::components::chips::{Chip, ChipStyle};
 use crate::gmk3_app::components::colors::{palette, with_alpha};
@@ -60,6 +61,7 @@ pub fn bar(
     monkey: &mut Monkey,
     lang: Lang,
     show_cancel: bool,
+    live_point: Option<PointPreview>,
 ) -> PendingResponse {
     let Some(info) = mgr.pending_info(monkey) else {
         return PendingResponse::default();
@@ -68,17 +70,13 @@ pub fn bar(
     ui.set_max_width(ui.available_width().min(MAX_WIDTH));
 
     let name_error = info.outputs.iter().find_map(|output| output.error);
-    // 方法模式右上角固定显示可点击方法名；点工具无方法名时才显示需求提示。
+    // 方法模式右上角固定显示可点击方法名；点工具无方法名，右上角留空。
     let link_method = info.method.map(|m| m.def().name);
-    let hint = if link_method.is_none() {
-        current_hint(&info, lang)
-    } else {
-        String::new()
-    };
-    let hint_color = if info.all_ready {
-        ACCENT
-    } else {
-        ui.visuals().weak_text_color()
+    // 点工具行首标签跟随实时预览：自由点为「点」，吸附线/曲线为「直线上点 / 曲线上点」。
+    let action_label = match (info.method.is_none(), live_point.map(|p| p.kind)) {
+        (true, Some(PointPreviewKind::OnLine)) => Text::ActOnLine.text(lang),
+        (true, Some(PointPreviewKind::OnConic)) => Text::ActOnConic.text(lang),
+        _ => info.action.label(lang),
     };
 
     let mut rewind: Option<u8> = None;
@@ -137,8 +135,6 @@ pub fn bar(
                     if link.clicked() {
                         wiki_method = Some(method);
                     }
-                } else if !hint.is_empty() {
-                    ui.label(RichText::new(hint).size(11.5).color(hint_color));
                 }
             });
         });
@@ -146,7 +142,7 @@ pub fn bar(
         // ---- 第二行：方法别名 : 参数槽 ----
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-            ui.label(RichText::new(info.action.label(lang)).strong());
+            ui.label(RichText::new(action_label).strong());
             ui.label(":");
             for slot in &info.slots {
                 slot_ui(
@@ -156,6 +152,7 @@ pub fn bar(
                     slot,
                     lang,
                     dark,
+                    live_point,
                     &mut rewind,
                     &mut numbers_changed,
                 );
@@ -201,6 +198,7 @@ fn slot_ui(
     slot: &super::SlotInfo,
     lang: Lang,
     dark: bool,
+    live_point: Option<PointPreview>,
     rewind: &mut Option<u8>,
     numbers_changed: &mut bool,
 ) {
@@ -249,10 +247,46 @@ fn slot_ui(
                 empty_slot(ui, Text::ActPickOnCurve.text(lang), slot.current, dark);
             }
         }
-        SlotInput::CanvasPoint => {
-            empty_slot(ui, Text::ActClickCanvas.text(lang), slot.current, dark);
-        }
+        SlotInput::CanvasPoint => match live_point {
+            Some(preview) => match preview.kind {
+                PointPreviewKind::Free | PointPreviewKind::FreeGrid => {
+                    if let Some((x, y)) = preview.dot.to_affine_f64() {
+                        // 与对象列表自由点的坐标参数保持一致：两个实时更新的实数 chip。
+                        value_field::literal_display(ui, x, dark, lang);
+                        value_field::literal_display(ui, y, dark, lang);
+                    } else {
+                        canvas_point_placeholders(ui, slot.current, dark);
+                    }
+                }
+                PointPreviewKind::OnLine | PointPreviewKind::OnConic => {
+                    if let Some(source) = preview.source {
+                        let spec = telescope_spec(monkey, source, dark, lang);
+                        let _ = telescope::telescope(ui, &spec);
+                        if let Some(t) = preview.param {
+                            value_field::literal_display(ui, t, dark, lang);
+                        }
+                    } else {
+                        canvas_point_placeholders(ui, slot.current, dark);
+                    }
+                }
+                PointPreviewKind::Existing => {
+                    if let Some(source) = preview.source {
+                        let spec = telescope_spec(monkey, source, dark, lang);
+                        let _ = telescope::telescope(ui, &spec);
+                    } else {
+                        canvas_point_placeholders(ui, slot.current, dark);
+                    }
+                }
+            },
+            None => canvas_point_placeholders(ui, slot.current, dark),
+        },
     }
+}
+
+/// 无鼠标预览/无法解析时的画布取点占位。
+fn canvas_point_placeholders(ui: &mut egui::Ui, current: bool, dark: bool) {
+    empty_slot(ui, "—", current, dark);
+    empty_slot(ui, "—", current, dark);
 }
 
 fn telescope_spec<'a>(
@@ -376,38 +410,6 @@ fn name_edit(
     }
 }
 
-fn current_hint(info: &PendingInfo, lang: Lang) -> String {
-    if info.all_ready {
-        return Text::ActReadyBuild.text(lang).to_owned();
-    }
-    let Some(slot) = info.slots.iter().find(|slot| slot.current) else {
-        return Text::ActReadyBuild.text(lang).to_owned();
-    };
-    match slot.input {
-        SlotInput::Object(kind) => select_hint(lang, kind).to_owned(),
-        SlotInput::Number => Text::ActInputNumber.text(lang).to_owned(),
-        SlotInput::OnLine => Text::ActPickOnLine.text(lang).to_owned(),
-        SlotInput::OnCurve => Text::ActPickOnCurve.text(lang).to_owned(),
-        SlotInput::CanvasPoint => Text::ActClickCanvas.text(lang).to_owned(),
-    }
-}
-
-fn select_hint(lang: Lang, kind: GeoKind) -> &'static str {
-    match kind {
-        GeoKind::Dot => Text::ActSelectDot.text(lang),
-        GeoKind::Line => Text::ActSelectLine.text(lang),
-        GeoKind::Conic => Text::ActSelectConic.text(lang),
-        GeoKind::Ddot => Text::ActSelectDuDot.text(lang),
-        GeoKind::Qdot => Text::ActSelectQuDot.text(lang),
-        GeoKind::XLine => Text::ActSelectCrossLine.text(lang),
-        GeoKind::DXLine => Text::ActSelectDuCrossLine.text(lang),
-        GeoKind::Tdot => Text::ActSelectTDot.text(lang),
-        GeoKind::TLine => Text::ActSelectTLine.text(lang),
-        GeoKind::Tcir => Text::ActSelectTCir.text(lang),
-        GeoKind::Bool => Text::ActSelectBool.text(lang),
-    }
-}
-
 fn name_error_text(lang: Lang, error: NameError) -> &'static str {
     match error {
         NameError::Illegal => Text::ActNameIllegal.text(lang),
@@ -439,7 +441,7 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let resp = bar(ui, &mut mgr, &mut m, lang, true);
+                    let resp = bar(ui, &mut mgr, &mut m, lang, true, None);
                     assert!(!resp.cancel);
                 });
             });
@@ -463,7 +465,7 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let resp = bar(ui, &mut mgr, &mut m, lang, true);
+                    let resp = bar(ui, &mut mgr, &mut m, lang, true, None);
                     assert!(!resp.cancel);
                 });
             });
@@ -483,7 +485,7 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true);
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true, None);
                 assert!(!resp.cancel);
             });
         });
@@ -503,6 +505,139 @@ mod tests {
     }
 
     #[test]
+    fn point_tool_pending_bar_shows_live_coordinates() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("@point"));
+        let preview = PointPreview {
+            dot: crate::pakoo_forest::geo::Dot::from_affine_f64(2.24815, 4.22983),
+            kind: PointPreviewKind::FreeGrid,
+            source: None,
+            param: None,
+        };
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, false, Some(preview));
+                assert!(!resp.cancel);
+            });
+        });
+        let texts: Vec<String> = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert!(texts.iter().any(|t| t == "2.24815"), "缺少 x 坐标：{texts:?}");
+        assert!(texts.iter().any(|t| t == "4.22983"), "缺少 y 坐标：{texts:?}");
+        assert!(
+            !texts.iter().any(|t| t == "在画布上点击"),
+            "自由点待定条不应再显示点击占位：{texts:?}"
+        );
+        let lit_count = texts.iter().filter(|t| t.as_str() == "实数").count();
+        assert!(lit_count >= 2, "应显示两个实数 chip：{texts:?}");
+        out.drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn point_tool_pending_bar_shows_linked_object_and_parameter() {
+        let mut m = Monkey::new();
+        let center = m.add(
+            crate::monkey::method::method_by_name("d_xy_f_f").unwrap(),
+            vec![crate::monkey::Arg::Lit(0.0), crate::monkey::Arg::Lit(0.0)],
+        )[0];
+        let conic = m.add(
+            crate::monkey::method::method_by_name("c_circle_cr_d_f").unwrap(),
+            vec![crate::monkey::Arg::Id(center), crate::monkey::Arg::Lit(1.5)],
+        )[0];
+        let point = m.add(
+            crate::monkey::method::method_by_name("d_xy_f_f").unwrap(),
+            vec![crate::monkey::Arg::Lit(1.0), crate::monkey::Arg::Lit(2.0)],
+        )[0];
+        let line = m.add(
+            crate::monkey::method::method_by_name("l_join_d_d").unwrap(),
+            vec![crate::monkey::Arg::Id(center), crate::monkey::Arg::Id(point)],
+        )[0];
+        m.solve();
+
+        let gather = |m: &mut Monkey, preview: PointPreview| {
+            let mut mgr = ActionManager::new();
+            let _ = mgr.arm(m, action("@point"));
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let resp = bar(ui, &mut mgr, m, Lang::Zh, false, Some(preview));
+                    assert!(!resp.cancel);
+                });
+            });
+            let texts: Vec<String> = out
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                    _ => None,
+                })
+                .collect();
+            out.drop_without_applying_deltas();
+            texts
+        };
+
+        let conic_preview = PointPreview {
+            dot: crate::pakoo_forest::geo::Dot::from_affine_f64(1.5, 0.0),
+            kind: PointPreviewKind::OnConic,
+            source: Some(conic),
+            param: Some(0.51133),
+        };
+        let texts = gather(&mut m, conic_preview);
+        assert!(
+            texts.iter().any(|t| t == "曲线上点"),
+            "曲线吸附应显示曲线上点标签：{texts:?}"
+        );
+        assert!(
+            texts.iter().any(|t| t == m.name_of(conic)),
+            "应显示来源曲线 telescope：{texts:?}"
+        );
+        let param_text = value_field::format_literal(0.51133);
+        assert!(
+            texts.iter().any(|t| t == &param_text),
+            "应显示实时参数 chip：{texts:?}"
+        );
+        assert!(
+            !texts.iter().any(|t| t == "实数") || texts.iter().filter(|t| t.as_str() == "实数").count() == 1,
+            "曲线吸附只应有一个实数参数 chip：{texts:?}"
+        );
+
+        let line_preview = PointPreview {
+            dot: crate::pakoo_forest::geo::Dot::from_affine_f64(0.5, 1.0),
+            kind: PointPreviewKind::OnLine,
+            source: Some(line),
+            param: Some(0.25),
+        };
+        let texts = gather(&mut m, line_preview);
+        assert!(texts.iter().any(|t| t == "直线上点"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == m.name_of(line)), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "0.25"), "{texts:?}");
+
+        let existing_preview = PointPreview {
+            dot: crate::pakoo_forest::geo::Dot::from_affine_f64(1.0, 2.0),
+            kind: PointPreviewKind::Existing,
+            source: Some(point),
+            param: None,
+        };
+        let texts = gather(&mut m, existing_preview);
+        assert!(
+            texts.iter().any(|t| t == m.name_of(point)),
+            "已有点吸附应显示该点 telescope：{texts:?}"
+        );
+        assert!(
+            !texts.iter().any(|t| t == "实数"),
+            "已有点吸附不应显示参数 chip：{texts:?}"
+        );
+    }
+
+    #[test]
     fn desktop_pending_bar_omits_cancel_button() {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
@@ -511,7 +646,7 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, show_cancel);
+                    let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, show_cancel, None);
                     assert!(!resp.cancel);
                 });
             });
@@ -539,7 +674,7 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, false);
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, false, None);
                 assert_eq!(resp.wiki_method, None, "未点击时不应请求打开维基");
             });
         });
@@ -565,7 +700,7 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true);
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true, None);
                 assert!(!resp.cancel);
             });
         });
