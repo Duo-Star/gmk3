@@ -6,6 +6,7 @@
 //! 主网格步长，保证与拖拽手感一致。
 
 use crate::canvas::plotter::Plotter;
+use crate::monkey::conic_param::{nearest_theta, point_at_theta};
 use crate::monkey::view::KindMask;
 use crate::monkey::{GeoKind, GeoObject, Monkey};
 use crate::pakoo_forest::geo::Dot;
@@ -79,8 +80,8 @@ pub fn handle_click(
                 return Outcome::Ignored;
             };
             let target = Dot::from_affine_f64(wx, wy);
-            match c.nearest_param(&target, 1e-12) {
-                Some(t) => mgr.fill_literals(monkey, &[t]),
+            match nearest_theta(c, &target) {
+                Some(theta) => mgr.fill_literals(monkey, &[theta]),
                 None => Outcome::Ignored,
             }
         }
@@ -100,7 +101,8 @@ pub(crate) enum PointResolution {
     },
     OnConic {
         conic: crate::monkey::ObjectId,
-        t: f64,
+        /// 外层角度参数 θ（弧度），与 `d_param_c_f` 字面量一致。
+        theta: f64,
     },
     Free {
         x: f64,
@@ -131,7 +133,8 @@ pub struct PointPreview {
     pub kind: PointPreviewKind,
     /// 吸附来源对象（已有点 / 直线 / 圆锥曲线）；自由点与网格吸附为 `None`。
     pub source: Option<crate::monkey::ObjectId>,
-    /// 线上 / 曲线上的参数 `t`（与点击解析写入 `d_onl_l_f` / `d_param_c_f` 的值一致）。
+    /// 线上 / 曲线上的参数（与点击解析写入 `d_onl_l_f` / `d_param_c_f` 的值一致）；
+    /// 其中曲线上为外层角度 θ（弧度），直线为线性参数 `t`。
     pub param: Option<f64>,
 }
 
@@ -157,7 +160,7 @@ pub fn resolve(
     .map(|r| match r {
         PointResolution::Existing(id) => PointChoice::Existing(id),
         PointResolution::OnLine { line, t } => PointChoice::OnLine { line, t },
-        PointResolution::OnConic { conic, t } => PointChoice::OnConic { conic, t },
+        PointResolution::OnConic { conic, theta } => PointChoice::OnConic { conic, theta },
         PointResolution::Free { x, y, .. } => PointChoice::Free { x, y },
     })
 }
@@ -190,8 +193,8 @@ pub(crate) fn resolve_detail(
                     }
                 }
                 Some(GeoObject::Conic(c)) => {
-                    if let Some(t) = c.nearest_param(&target, 1e-12) {
-                        return Some(PointResolution::OnConic { conic: id, t });
+                    if let Some(theta) = nearest_theta(c, &target) {
+                        return Some(PointResolution::OnConic { conic: id, theta });
                     }
                 }
                 _ => {}
@@ -244,12 +247,12 @@ pub fn preview(
             }
             _ => None,
         },
-        PointResolution::OnConic { conic, t } => match monkey.value_of(conic) {
+        PointResolution::OnConic { conic, theta } => match monkey.value_of(conic) {
             Some(GeoObject::Conic(c)) => preview_dot(
-                c.point_at_f64(t, 1e-12),
+                point_at_theta(c, theta),
                 PointPreviewKind::OnConic,
                 Some(conic),
-                Some(t),
+                Some(theta),
             ),
             _ => None,
         },
@@ -300,12 +303,12 @@ pub fn preview_literal(
             let Some(GeoObject::Conic(c)) = monkey.value_of(conic_id) else {
                 return None;
             };
-            let t = c.nearest_param(&target, 1e-12)?;
+            let theta = nearest_theta(c, &target)?;
             preview_dot(
-                c.point_at_f64(t, 1e-12),
+                point_at_theta(c, theta),
                 PointPreviewKind::OnConic,
                 Some(conic_id),
-                Some(t),
+                Some(theta),
             )
         }
         _ => None,
@@ -684,6 +687,72 @@ mod tests {
         let (x, y) = p.dot.to_affine_f64().expect("曲线上预览应有限");
         assert!((x.hypot(y) - 2.0).abs() < 1e-9);
         assert!(x > 1.9);
+        let Some(GeoObject::Conic(conic)) = m.value_of(circle).copied() else {
+            panic!("应为圆");
+        };
+        let theta = p.param.expect("应有角度参数");
+        assert!(
+            (0.0..std::f64::consts::PI).contains(&theta),
+            "曲线上角度参数应规范到 [0, π)：{theta}"
+        );
+        assert!(p.dot.approx_eq(&point_at_theta(&conic, theta), 1e-12));
+    }
+
+    #[test]
+    fn click_on_conic_creates_angle_param_point() {
+        let mut m = Monkey::new();
+        let center = dot(&mut m, 0.0, 0.0);
+        let radius_pt = dot(&mut m, 2.0, 0.0);
+        let circle = m.add(
+            method_by_name("c_circle_cp_d_d").unwrap(),
+            vec![Arg::Id(center), Arg::Id(radius_pt)],
+        )[0];
+        let anchor = dot(&mut m, -1.0, 0.0);
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(anchor);
+        let action = action_for(Some(GeoKind::Dot), "d_mid_d_d");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+
+        let plotter = Plotter::new();
+        let aspect = 4.0 / 3.0;
+        let ndc = world_to_ndc(&plotter, 0.0, 2.0, aspect);
+        assert!(matches!(
+            handle_click(
+                &mut mgr,
+                &mut m,
+                &plotter,
+                ndc,
+                aspect,
+                [800.0, 600.0],
+                [800.0, 600.0],
+                false
+            ),
+            Outcome::Committed(_)
+        ));
+        let (point_id, theta) = {
+            let stmt = m
+                .stmts()
+                .iter()
+                .find(|s| s.method.def().name == "d_param_c_f")
+                .expect("应自动创建曲线上参数点");
+            let Arg::Lit(theta) = stmt.args[1] else {
+                panic!("参数应为字面量");
+            };
+            (stmt.id, theta)
+        };
+        assert!(
+            (0.0..std::f64::consts::PI).contains(&theta),
+            "写入的角度应在 [0, π)：{theta}"
+        );
+        m.solve();
+        let Some(GeoObject::Conic(conic)) = m.value_of(circle).copied() else {
+            panic!("应为圆");
+        };
+        let Some(GeoObject::Dot(p)) = m.value_of(point_id).copied() else {
+            panic!("应为点");
+        };
+        assert!(p.approx_eq(&point_at_theta(&conic, theta), 1e-12));
     }
 
     #[test]

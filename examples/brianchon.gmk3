@@ -19,7 +19,7 @@ d9 : d_xy_f_f 8.685823286349228 9.395766378991055 # hidden
 d10 : d_xy_f_f 1.441917081075652 2.492548867627988 # hidden
 l5 : l_join_d_d d9 d10 # forest
 c1 : c_conic5l_l_l_l_l_l l1 l5 l4 l3 l2 # sun
-d11 : d_param_c_f c1 -0.8965393521878267 # hidden
+d11 : d_param_c_f c1 2.4106928052821335 # hidden
 l6 : l_polar_d_c d11 c1 # forest
 d12 : d_meet_l_l l3 l4
 d13 : d_meet_l_l l1 l2

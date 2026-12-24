@@ -4,19 +4,19 @@ slug: d_param_c_f
 category: 构造方法 · 点
 aliases: d_param_c_f, Point on conic by parameter, 曲线上点
 tags: 构造方法, 点, 曲线上点
-summary: 按圆锥曲线自身的典范参数化取曲线上的点。
+summary: 按弧度角度参数取曲线上的点（外层 θ，经 tan 转发到内核射影参数）。
 updated: 2026-12-19
 order: 2000
 related: construction-methods, d_onl_l_f, conic-sections
 ---
-<p><strong>曲线上参数点</strong>（<code>d_param_c_f</code>）：按圆锥曲线自身的典范参数化取曲线上的点。</p>
+<p><strong>曲线上参数点</strong>（<code>d_param_c_f</code>）：按弧度角度参数取曲线上的点（外层 θ，经 tan 转发到内核射影参数）。</p>
 
 <h2 id="principle">数学原理与模型</h2>
-<p>对非退化圆锥曲线 \(Q\)，内核先求一组满足 \(Q=\text{对称化}(v_0s^2+v_1st+v_2t^2)\) 的 Veronese 标架，再用齐次参数 \((s:t)\in\mathbb{CP}^1\) 取点：</p>
+<p>外层参数是弧度角 \(\theta\)；求值时先经 \(t=\tan\theta\) 转发到内核的射影标量参数 \(t\)。内核仍按自身的典范参数化取点：对非退化圆锥曲线 \(Q\)，先求一组满足 \(Q=\text{对称化}(v_0s^2+v_1st+v_2t^2)\) 的 Veronese 标架，再用齐次参数 \((s:t)\in\mathbb{CP}^1\) 取点：</p>
 \[
 P(t)=v_0+v_1t+v_2t^2\quad(t=(1:t)),\qquad P(\infty)=v_2.
 \]
-<p>退化情形分别处理：两条相异直线用分段有理参数覆盖两支；二重直线使用线性参数化。实参数 \(t\) 先按是否 \(|t|\le 1\) 选择 \((1:t)\) 或 \((1/t:1)\)，避免数值上溢。</p>
+<p>\(\tan\) 的周期 \(\pi\) 是预期行为：\(\theta\) 与 \(\theta+k\pi\) 对应同一点；\(\theta=\pm\pi/2\) 对应 \(t=\pm\infty\)，即 \(P(\infty)=v_2\)。退化情形分别处理：两条相异直线用分段有理参数覆盖两支；二重直线使用线性参数化。内核实参数 \(t\) 先按是否 \(|t|\le 1\) 选择 \((1:t)\) 或 \((1/t:1)\)，避免数值上溢。</p>
 
 <h2 id="dsl">DSL 写法</h2>
 <p>规范签名：<code>d_param_c_f</code>，输出 <code>点</code>；输入 <code>圆锥曲线</code>、<code>实数</code>。</p>
@@ -48,107 +48,16 @@ P : d_param_c_f C 0.7 # sun
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| {
-    one(GeoObject::Dot(
-        conic(args, 0).point_at_f64(lit(args, 1), 1e-12),
-    ))
+    one(GeoObject::Dot(crate::monkey::conic_param::point_at_theta(
+        &amp;conic(args, 0),
+        lit(args, 1),
+    )))
 }</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_index.rs#L705" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_index.rs:705</code></a></p>
-<pre><code class="language-rust">pub fn point_at_f64(&amp;self, t: f64, eps: f64) -&gt; Dot {
-    self.parametrization(eps).point_at_f64(t)
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_index.rs#L138" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_index.rs:138</code></a></p>
-<pre><code class="language-rust">pub fn point_at_f64(&amp;self, t: f64) -&gt; Dot {
-    if t.is_nan() || matches!(self.repr, ParamRepr::Invalid) {
-        return Dot::from_vec3c(Vec3C::ZERO);
-    }
-    if t.is_infinite() {
-        return self.point_at_uv(Complex::ZERO, Complex::ONE);
-    }
-    if t.abs() &lt;= 1.0 {
-        self.point_at_uv(Complex::ONE, Complex::from_f64(t))
-    } else {
-        self.point_at_uv(Complex::from_f64(1.0 / t), Complex::ONE)
-    }
-}</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_index.rs#L423" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_index.rs:423</code></a></p>
-<pre><code class="language-rust">pub fn parametrization(&amp;self, eps: f64) -&gt; ConicParam {
-    const INVALID: ConicParam = ConicParam {
-        kind: ConicParamKind::Invalid,
-        repr: ParamRepr::Invalid,
-    };
-    if !self.is_finite() {
-        return INVALID;
-    }
-    let qn = match self.normalize() {
-        Some(n) =&gt; n,
-        None =&gt; return INVALID,
-    };
-    let rank = self.rank(eps);
-    if rank == 0 {
-        return INVALID;
-    }
-
-    // 防御性对称化（若外部直接修改过 pub q）
-    let mut a = qn.q.add(&amp;qn.q.transpose()).mul_f64(0.5).m;
-    let mut m = Mat3C::IDENTITY.m;
-    let mut m_inv = Mat3C::IDENTITY.m;
-
-    // ---- 第 1 步合同消除 ----
-    let mut pd = 0;
-    let mut md = a[0][0].abs();
-    for i in 1..3 {
-        let v = a[i][i].abs();
-        if v &gt; md {
-            md = v;
-            pd = i;
-        }
-    }
-    let off_pairs = [(0usize, 1usize), (0, 2), (1, 2)];
-    let (mut pi, mut pj) = (0, 1);
-    let mut mo = a[0][1].abs();
-    for &amp;(i, j) in &amp;off_pairs[1..] {
-        let v = a[i][j].abs();
-        if v &gt; mo {
-            mo = v;
-            pi = i;
-            pj = j;
-        }
-    }
-    if md == 0.0 &amp;&amp; mo == 0.0 {
-        return INVALID;
-    }
-    if md &gt;= 0.5 * mo {
-        diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 0, pd);
-    } else {
-        match (pi, pj) {
-            (0, 1) =&gt; {}
-            (0, 2) =&gt; diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 1, 2),
-            _ =&gt; {
-                diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 0, 1);
-                diag_swap(&amp;mut a, &amp;mut m, &amp;mut m_inv, 1, 2);
-            }
-        }
-        diag_rot45(&amp;mut a, &amp;mut m, &amp;mut m_inv, 0, 1);
-    }
-
-    let d0 = a[0][0];
-    if d0.is_zero() || !d0.is_finite() {
-        return INVALID;
-    }
-    let l1 = -a[0][1] / d0;
-    let l2 = -a[0][2] / d0;
-    a[1][1] += l1 * a[0][1];
-    a[1][2] += l1 * a[0][2];
-    a[2][1] = a[1][2];
-    a[2][2] += l2 * a[0][2];
-    for r in 0..3 {
-        m[r][1] += l1 * m[r][0];
-// …（完整实现见上方源码链接）</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
-<li>参数 \(t\) 绑定的是内核从当前二次型导出的典范标架，不是某个构造基点；同一几何点在不同位置/旋转下对应的 \(t\) 会变化，拖动时输出点可能跳变。</li>
-<li>无效/零曲线或 NaN 参数返回零点；\(t=\pm\infty\) 表示无穷远参数点。</li>
+<li>外层参数是弧度角 \(\theta\)，求值时经 \(t=\tan\theta\) 转发到内核射影参数；\(\tan\) 的周期 \(\pi\) 是预期行为，\(\theta\) 与 \(\theta+k\pi\) 表示同一点。</li>
+<li>参数绑定的是内核从当前二次型导出的典范标架，不是某个构造基点；同一几何点在不同位置/旋转下对应的角度会变化，拖动时输出点可能跳变。</li>
+<li>无效/零曲线或 NaN 参数返回零点；\(\theta=\pm\pi/2\)（即 \(t=\pm\infty\)）表示无穷远参数点。</li>
 </ul>
 <p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>

@@ -17,7 +17,7 @@ lcd : l_join_d_d C D
 // p0 将围绕 p 旋转
 p : d_meet_l_l lae lcd # red
 cir : c_circle_cr_d_f p 1 # red
-p0 : d_param_c_f cir 2.2152987277393237 # red
+p0 : d_param_c_f cir 1.1467734618612802 # red
 // lp 将会过 p 且旋转
 lp : l_join_d_d p p0
 pab : d_meet_l_l lp lab

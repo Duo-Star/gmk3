@@ -7,7 +7,7 @@ d2 : d_xy_f_f 4.821757991156195 4.545179606415331
 d3 : d_xy_f_f 4.110381003532306 3.221961502218619
 c1 : c_conic_cdh_d_d_d d1 d2 d3 # red
 x1 : x_asy_c c1 # sky
-d4 : d_param_c_f c1 -3.6299762733045533 # sun
+d4 : d_param_c_f c1 1.8396123547034793 # sun
 l1 : l_polar_d_c d4 c1 # sun 0.75
 dd1 : dd_meet_x_l x1 l1 # sun
 

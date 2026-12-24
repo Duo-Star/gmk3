@@ -11,7 +11,7 @@ d3 : d_xy_f_f 4.788904144519375 4.772247804568119
 d4 : d_xy_f_f 2.646259871555433 2.0673494626101236
 d5 : d_xy_f_f 4.317826323907123 2.614407551824429
 c1 : c_conic5d_d_d_d_d_d d1 d2 d3 d4 d5 # witch
-d6 : d_param_c_f c1 0.3495519567694471
+d6 : d_param_c_f c1 0.3362756159944025
 l1 : l_join_d_d d1 d5 # amber
 l2 : l_join_d_d d2 d4 # amber
 l3 : l_join_d_d d2 d6 # sky

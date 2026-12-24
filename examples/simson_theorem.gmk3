@@ -9,7 +9,7 @@ c1 : c_circle_3d_d_d_d d1 d2 d3 # red
 l1 : l_join_d_d d1 d2 # sky
 l2 : l_join_d_d d1 d3 # sky
 l3 : l_join_d_d d2 d3 # sky
-d4 : d_param_c_f c1 0.056103619906860726
+d4 : d_param_c_f c1 0.056044866606370425
 l4 : l_perp_d_l d4 l2
 l5 : l_perp_d_l d4 l3
 l6 : l_perp_d_l d4 l1

@@ -175,8 +175,8 @@ pub enum PointChoice {
     Free { x: f64, y: f64 },
     /// 点在直线上（参数已算好）。
     OnLine { line: ObjectId, t: f64 },
-    /// 点在圆锥曲线上（参数已算好）。
-    OnConic { conic: ObjectId, t: f64 },
+    /// 点在圆锥曲线上（外层角度参数 θ 已算好，弧度）。
+    OnConic { conic: ObjectId, theta: f64 },
 }
 
 /// 一次交互的结果。
@@ -1063,9 +1063,9 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) ->
             vec![Arg::Id(line), Arg::Lit(t)],
             Some(line),
         ),
-        PointChoice::OnConic { conic, t } => (
+        PointChoice::OnConic { conic, theta } => (
             "d_param_c_f",
-            vec![Arg::Id(conic), Arg::Lit(t)],
+            vec![Arg::Id(conic), Arg::Lit(theta)],
             Some(conic),
         ),
     };

@@ -45,6 +45,7 @@
 //!
 //! 依赖方向：`canvas ← monkey → pakoo_forest`；`app` / `gmk3_app` 只使用公开 API。
 
+pub mod conic_param;
 pub mod gmk;
 pub mod method;
 pub mod solve;

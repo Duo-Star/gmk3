@@ -8,8 +8,8 @@ d3 : d_xy_f_f 2.6925543513305494 3.001094928942621 # hidden
 d4 : d_xy_f_f 5.732363477179801 1.8616716777905826 # hidden
 d5 : d_xy_f_f 4.386307903062527 3.356614015065134 # hidden
 c1 : c_conic5d_d_d_d_d_d d1 d2 d3 d4 d5 # sun
-d6 : d_param_c_f c1 1.1459975870529575
-d7 : d_param_c_f c1 -2.8352273584075247
+d6 : d_param_c_f c1 0.8533259957822807
+d7 : d_param_c_f c1 1.9098792661891566
 l1 : l_join_d_d d6 d7 # forest
 d8 : d_xy_f_f 5.250511463040853 -1.4260157305819487
 l2 : l_par_d_l d8 l1 # forest
@@ -17,8 +17,8 @@ dd1 : dd_ins_c_l c1 l2
 d9 : d_center_dd dd1
 d10 : d_mid_d_d d6 d7
 l3 : l_join_d_d d9 d10 # forest // ^一条直径
-d11 : d_param_c_f c1 1.0571380233771406
-d12 : d_param_c_f c1 -0.658141474968299
+d11 : d_param_c_f c1 0.8131665172702479
+d12 : d_param_c_f c1 2.5595153510659188
 l4 : l_join_d_d d11 d12 # red
 d13 : d_xy_f_f 5.768913981509265 6.191720070550219
 l5 : l_par_d_l d13 l4 # red

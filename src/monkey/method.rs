@@ -271,12 +271,13 @@ pub static METHODS: &[MethodDef] = &[
         ins: &[PRef(KC), PLit],
         alias_zh: "曲线上点",
         alias_en: "Point on conic by parameter",
-        explain_zh: "[out 0] 是曲线 [in 0] 上的参数点",
-        explain_en: "[out 0] is a parametric point on conic [in 0]",
+        explain_zh: "[out 0] 是曲线 [in 0] 上角度参数 [in 1]（弧度，经 tan 转发）对应的点",
+        explain_en: "[out 0] is the point on conic [in 0] at angle [in 1] (radians, forwarded via tan)",
         eval: |args| {
-            one(GeoObject::Dot(
-                conic(args, 0).point_at_f64(lit(args, 1), 1e-12),
-            ))
+            one(GeoObject::Dot(crate::monkey::conic_param::point_at_theta(
+                &conic(args, 0),
+                lit(args, 1),
+            )))
         },
     },
     MethodDef {

@@ -77,7 +77,7 @@ Canonical: https://geomky.cloud/
 - [汆点九点圆心 · d_ninecenter_td](https://geomky.cloud/wiki/d_ninecenter_td/): 外心与垂心的中点，九点圆圆心。
 - [直线上参数点 · d_onl_l_f](https://geomky.cloud/wiki/d_onl_l_f/): 按直线方程的垂足基点与方向无穷远点取射影线性参数点。
 - [汆点垂心 · d_orthocenter_td](https://geomky.cloud/wiki/d_orthocenter_td/): 两条高线的交点。
-- [曲线上参数点 · d_param_c_f](https://geomky.cloud/wiki/d_param_c_f/): 按圆锥曲线自身的典范参数化取曲线上的点。
+- [曲线上参数点 · d_param_c_f](https://geomky.cloud/wiki/d_param_c_f/): 按弧度角度参数取曲线上的点（外层 θ，经 tan 转发到内核射影参数）。
 - [直线的极点 · d_polar_l_c](https://geomky.cloud/wiki/d_polar_l_c/): 直线关于圆锥曲线的极点 p ∝ adj(Q) l。
 - [三圆根心 · d_radcenter_c_c_c](https://geomky.cloud/wiki/d_radcenter_c_c_c/): 三个圆的等幂点：两两根轴的交点。
 - [汆圆根心 · d_radcenter_tc](https://geomky.cloud/wiki/d_radcenter_tc/): 汆圆三个圆的根心（两两根轴交点）。

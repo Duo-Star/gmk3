@@ -143,7 +143,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 - 图标由纯函数 `icon_plan(object)` 生成归一化图元，
   与相机/视角无关，可单测；
-- 点工具待定条的画布取点槽随鼠标预览类型实时更新：自由点为两个 x/y 实数 chip；吸附直线/曲线为对象 telescope + 参数 t chip；吸附已有点为该点 telescope；行首标签同步为「点 / 直线上点 / 曲线上点」，不再显示「在画布上点击」占位；
+- 点工具待定条的画布取点槽随鼠标预览类型实时更新：自由点为两个 x/y 实数 chip；吸附直线/曲线为对象 telescope + 参数 chip（直线为线性参数 t，曲线为外层角度 θ）；吸附已有点为该点 telescope；行首标签同步为「点 / 直线上点 / 曲线上点」，不再显示「在画布上点击」占位；
 - 待定条的未定对象槽复用 telescope 布局与 `Atom` 配色：空心描边方框 +
   `kind_icon_plan(kind)` 固定典型图标（圆锥曲线为倾斜椭圆），名称位置改显示
   类型短名（如「曲线」）并弱化，右上角类型简写不画；当前槽额外加淡化的
@@ -209,7 +209,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 - 已填参数与数值槽按待定状态解析；唯一未填槽取：
   - 对象参数：鼠标贴近的候选对象（`hover_candidate`）；
   - 点参数：上次点预览的 `PointPreview.dot`；
-  - 线上 / 曲线上参数：`PointPreview.param`（与点击写入的 `t` 一致）；
+  - 线上 / 曲线上参数：`PointPreview.param`（与点击写入的值一致；直线为 `t`，曲线为角度 `θ`）；
 - 通过 `MethodDef::eval` 纯函数求值（`ActionManager::pending_preview`），不写回
   `Monkey`，不进对象列表，不参与拾取，不带标签，不产生撤销步骤；
 - 预览对象按最终构造的默认样式以约 55% 不透明度（幽灵）绘制，追加在正式对象后；
@@ -241,6 +241,9 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 ```
 
 - 选中直线/曲线时，点画布可生成 `d_onl_l_f` / `d_param_c_f` 参数点；
+- 圆锥曲线外层参数为弧度角 `θ`（`nearest_theta` 规范到 `[0, π)`），点击/拖拽/预览写入
+  的都是 `θ`；方法求值经 `monkey/conic_param.rs` 的 `tan θ` 转发到内核 `point_at_f64(t)`，
+  内核 `pakoo_forest` 不改；`tan` 周期 π 是预期行为；
 - 新建点工具（画布操作栏的「点」）也走同一套分辨率。
 
 ### 7.3 键盘

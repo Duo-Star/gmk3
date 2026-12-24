@@ -26,10 +26,10 @@ view mode=projective center=6.698643348331718,5.386570948737851 half_height=5.50
 d1 : d_xy_f_f 4.695291687224311 3.8876375174149875 # sun
 d2 : d_xy_f_f 3.8473590135377616 3.4261431759223346 # hidden
 c1 : c_circle_cp_d_d d1 d2 # red
-d3 : d_param_c_f c1 0.6163685807667268
-d4 : d_param_c_f c1 0.12282456161092677
-d5 : d_param_c_f c1 11.821596616918697
-d6 : d_param_c_f c1 -0.7598857828008881
+d3 : d_param_c_f c1 0.5523683607245353
+d4 : d_param_c_f c1 0.12221245406094583
+d5 : d_param_c_f c1 1.4864062895019865
+d6 : d_param_c_f c1 2.491794607501811
 l1 : l_polar_d_c d3 c1
 l2 : l_polar_d_c d4 c1
 l3 : l_polar_d_c d6 c1
@@ -49,10 +49,10 @@ view mode=projective center=5.708151185107597,3.9790228480335506 half_height=2.9
 d1 : d_xy_f_f 4.695291687224311 3.8876375174149875
 d2 : d_xy_f_f 3.8473590135377616 3.4261431759223346 # hidden
 c1 : c_circle_cp_d_d d1 d2 # red
-d3 : d_param_c_f c1 0.6163685807667268
-d4 : d_param_c_f c1 0.12282456161092677
-d5 : d_param_c_f c1 11.821596616918697
-d6 : d_param_c_f c1 -1.4067939159412446
+d3 : d_param_c_f c1 0.5523683607245353
+d4 : d_param_c_f c1 0.12221245406094583
+d5 : d_param_c_f c1 1.4864062895019865
+d6 : d_param_c_f c1 2.1887579266632446
 l1 : l_polar_d_c d3 c1
 l2 : l_polar_d_c d4 c1
 l3 : l_polar_d_c d6 c1

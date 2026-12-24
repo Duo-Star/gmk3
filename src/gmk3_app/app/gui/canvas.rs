@@ -1,6 +1,7 @@
 //! 画布绘制、输入与拖拽。
 
 use super::super::*;
+use crate::monkey::conic_param::nearest_theta;
 
 pub(crate) fn dot_to_canvas_pos(
     plotter: &Plotter,
@@ -118,19 +119,20 @@ impl Gmk3App {
             DragMode::Param { lit_slot, ref_id } => {
                 // 参数 = 曲线上离鼠标位置最近的点的参数（全局最近点，跨分支可直接切换）
                 let target = Dot::from_affine_f64(wx, wy);
-                let t = match self.session.doc.active_monkey().value_of(ref_id) {
+                // 直线存线性参数 t；曲线存外层角度 θ（方法求值时再 tan 转发到内核）。
+                let value = match self.session.doc.active_monkey().value_of(ref_id) {
                     Some(GeoObject::Line(l)) => l.param_of(&target),
-                    Some(GeoObject::Conic(c)) => match c.nearest_param(&target, 1e-12) {
-                        Some(t) => t,
+                    Some(GeoObject::Conic(c)) => match nearest_theta(c, &target) {
+                        Some(theta) => theta,
                         None => return,
                     },
                     _ => return,
                 };
-                if !t.is_finite() {
+                if !value.is_finite() {
                     return;
                 }
                 let mut args = self.session.doc.active_monkey().stmt_of(id).unwrap().args.clone();
-                args[lit_slot] = Arg::Lit(t);
+                args[lit_slot] = Arg::Lit(value);
                 let _ = self.session.doc.active_monkey_mut().set_args(id, args);
             }
         }
