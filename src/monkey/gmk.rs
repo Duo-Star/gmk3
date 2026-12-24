@@ -12,14 +12,14 @@
 //! - 文件首行 `// gmk3 <版本>` 为版本头（本身是注释，导入容忍缺失）；
 //! - `#` 引导绘图属性（token 序列，顺序任意），`//` 到行尾为行注释；
 //! - 整行 `#` 起头的行视为注释，空行跳过；
-//! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA YA INF I J`）；
+//! - 实参：实数（`-1.5`、`2e-3`）| 名字引用 | 内置常量（`XA! YA! INF! I! J!`）| 时间（`T!`）；
 //! - 实参只能引用先前语句：禁止前向引用 → 程序天然无环。
 
 use std::collections::HashMap;
 
 use crate::monkey::method::{ParamKind, method_by_name};
 use crate::monkey::theme::{StyleSpec, is_reserved_token};
-use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey, NoteSlot, ObjectId, clean_note_text};
+use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey, NoteSlot, ObjectId, TIME_SYMBOL, clean_note_text};
 
 /// `.gmk` 版本（文件首行 `// gmk3 0.0.5`）。
 pub const GMK_NAME: &str = "gmk3";
@@ -669,13 +669,67 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
         let mut tainted = false;
         for (slot, tok) in arg_toks.iter().enumerate() {
             match def.ins[slot] {
-                ParamKind::Lit => match tok.text.parse::<f64>() {
-                    Ok(x) if x.is_finite() => args.push(Arg::Lit(x)),
-                    _ => {
-                        diags.push(diag(line_no, tok.col, DiagKind::NeedReal(tok.text.clone())));
-                        ok = false;
+                ParamKind::Float => {
+                    if tok.text == TIME_SYMBOL {
+                        args.push(Arg::Time);
+                    } else if let Ok(x) = tok.text.parse::<f64>() {
+                        if x.is_finite() {
+                            args.push(Arg::Lit(x));
+                        } else {
+                            diags.push(diag(
+                                line_no,
+                                tok.col,
+                                DiagKind::NeedReal(tok.text.clone()),
+                            ));
+                            ok = false;
+                        }
+                    } else {
+                        match symbols.get(&tok.text) {
+                            Some(ParseSymbol::Bound {
+                                id,
+                                kind: GeoKind::Float,
+                            }) => args.push(Arg::Id(id)),
+                            Some(ParseSymbol::Bound { kind: got, .. }) => {
+                                diags.push(diag(
+                                    line_no,
+                                    tok.col,
+                                    DiagKind::TypeMismatch {
+                                        method: def.name.to_owned(),
+                                        need: GeoKind::Float,
+                                        arg: tok.text.clone(),
+                                        got,
+                                    },
+                                ));
+                                ok = false;
+                            }
+                            Some(ParseSymbol::Poisoned {
+                                kind: Some(GeoKind::Float),
+                            }) => tainted = true,
+                            Some(ParseSymbol::Poisoned { kind: Some(got) }) => {
+                                tainted = true;
+                                diags.push(diag(
+                                    line_no,
+                                    tok.col,
+                                    DiagKind::TypeMismatch {
+                                        method: def.name.to_owned(),
+                                        need: GeoKind::Float,
+                                        arg: tok.text.clone(),
+                                        got,
+                                    },
+                                ));
+                            }
+                            Some(ParseSymbol::Poisoned { kind: None }) => tainted = true,
+                            None => {
+                                diags.push(diag(
+                                    line_no,
+                                    tok.col,
+                                    DiagKind::NeedReal(tok.text.clone()),
+                                ));
+                                ok = false;
+                            }
+                        }
                     }
-                },
+                }
                 ParamKind::Ref(kind) => match symbols.get(&tok.text) {
                     Some(ParseSymbol::Bound { id, kind: got }) => {
                         if got == kind {
@@ -712,6 +766,19 @@ fn parse_geometry(geometry_text: &str) -> (Monkey, Vec<Diagnostic>) {
                     }
                     Some(ParseSymbol::Poisoned { kind: None }) => {
                         tainted = true;
+                    }
+                    None if tok.text == TIME_SYMBOL => {
+                        diags.push(diag(
+                            line_no,
+                            tok.col,
+                            DiagKind::TypeMismatch {
+                                method: def.name.to_owned(),
+                                need: kind,
+                                arg: tok.text.clone(),
+                                got: GeoKind::Float,
+                            },
+                        ));
+                        ok = false;
                     }
                     None => {
                         diags.push(diag(
@@ -1015,6 +1082,7 @@ pub fn emit_body(program: &Monkey) -> String {
             match arg {
                 Arg::Lit(x) => out.push_str(&fmt_f64(*x)),
                 Arg::Id(id) => out.push_str(program.name_of(*id)),
+                Arg::Time => out.push_str(TIME_SYMBOL),
             }
         }
         let kind = stmt.method.def().outs[stmt.out_index as usize];
@@ -1348,7 +1416,7 @@ a: d_xy_f_f 0 0
 b: d_xy_f_f 1 0
 c: d_xy_f_f 1 1 #navy /*  i love gmk3
 yes */
-d: d_meet_l_l XA YA #witch 1.6 // 将会落在圆锥曲线上
+d: d_meet_l_l XA! YA! #witch 1.6 // 将会落在圆锥曲线上
 // tail one
 // tail two
 ";
@@ -1472,7 +1540,7 @@ c2: c_circle_cp_d_d d1 d3
             "\
 a: d_xy_f_f 0 0
 bad: l_join_d_d a
-p: d_meet_l_l bad XA
+p: d_meet_l_l bad XA!
 q: d_xy_f_f 1 0
 r: d_meet_l_l bad q
 ",
@@ -1500,7 +1568,7 @@ r: d_meet_l_l bad q
         let err = parse(
             "\
 p: d_xy_f_f 0 0
-a b: d_d_ins_c_l XA XA
+a b: d_d_ins_c_l XA! XA!
 c: c_circle_3d_d_d_d a b p
 ",
         )
@@ -1554,7 +1622,7 @@ a: d_xy_f_f 1 1
 
     #[test]
     fn reserved_name_rejected() {
-        for name in ["XA", "red", "d_xy_f_f", "fixed"] {
+        for name in ["red", "d_xy_f_f", "fixed"] {
             let err = parse(&format!("{name}: d_xy_f_f 1 1\n")).unwrap_err();
             assert!(
                 err.iter()
@@ -1562,6 +1630,12 @@ a: d_xy_f_f 1 1
                 "{name} 应触发保留字诊断：{err:?}"
             );
         }
+        // `!` 不属于合法标识符：带叹号的内置符号天然不能被定义。
+        let err = parse("XA!: d_xy_f_f 1 1\n").unwrap_err();
+        assert!(
+            err.iter().any(|d| matches!(d.kind, DiagKind::IllegalName(_))),
+            "{err:?}"
+        );
     }
 
     #[test]
@@ -1614,7 +1688,20 @@ a: d_xy_f_f 1 1
 
     #[test]
     fn ref_where_literal_expected_rejected() {
-        let err = parse("a: d_xy_f_f 1 1\np: d_param_c_f a 2\nq: d_param_c_f p XA\n").unwrap_err();
+        let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d XA! YA!\np: d_onl_l_f l l\n")
+            .unwrap_err();
+        assert!(
+            err.iter().any(|d| matches!(
+                d.kind,
+                DiagKind::TypeMismatch {
+                    need: GeoKind::Float,
+                    got: GeoKind::Line,
+                    ..
+                }
+            )),
+            "{err:?}"
+        );
+        let err = parse("a: d_xy_f_f 1 1\np: d_xy_f_f 0 nope\n").unwrap_err();
         assert!(
             err.iter().any(|d| matches!(d.kind, DiagKind::NeedReal(_))),
             "{err:?}"
@@ -1622,6 +1709,49 @@ a: d_xy_f_f 1 1
         // 英文诊断同样可渲染
         assert!(!err.is_empty());
         assert!(err[0].message(Lang::En).starts_with("Line "));
+    }
+
+    #[test]
+    fn time_symbol_parses_round_trips_and_evaluates_at_time() {
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f T! 2\n";
+        let mut program = Monkey::from_dsl(src).expect("解析 T! 成功");
+        assert_eq!(program.stmts()[0].args, vec![Arg::Time, Arg::Lit(2.0)]);
+        let dsl = program.export_dsl();
+        assert!(dsl.contains("d_xy_f_f T! 2"), "{dsl}");
+        program.solve_at(3.5);
+        let Some(crate::monkey::GeoObject::Dot(d)) = program.value_of(ObjectId(5)).copied() else {
+            panic!("应解算出点");
+        };
+        assert_eq!(d.to_affine_f64(), Some((3.5, 2.0)));
+        program.solve();
+        let Some(crate::monkey::GeoObject::Dot(d)) = program.value_of(ObjectId(5)).copied() else {
+            panic!("应解算出点");
+        };
+        assert_eq!(d.to_affine_f64(), Some((0.0, 2.0)), "默认 solve 时间为 0");
+
+        // T! 只能用于 f 参数，不能作为几何对象引用。
+        let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d T! T!\n").unwrap_err();
+        assert!(
+            err.iter().filter(|d| matches!(
+                d.kind,
+                DiagKind::TypeMismatch {
+                    need: GeoKind::Dot,
+                    got: GeoKind::Float,
+                    ..
+                }
+            )).count() == 2,
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn bang_builtin_constants_parse_and_export() {
+        let src = "a: d_xy_f_f 1 1\nb: d_meet_l_l XA! YA!\n";
+        let program = parse(src).expect("带叹号常量可解析");
+        assert_eq!(program.id_of("XA!"), Some(ObjectId(0)));
+        assert_eq!(program.id_of("YA!"), Some(ObjectId(1)));
+        let dsl = program.export_dsl();
+        assert!(dsl.contains("d_meet_l_l XA! YA!"), "{dsl}");
     }
 
     #[test]

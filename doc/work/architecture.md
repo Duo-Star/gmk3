@@ -41,6 +41,7 @@ src/
 │   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
 │   ├── method.rs           219 个方法注册表（205 独立语义）+ 双语别名/解释 + eval
 │   ├── conic_param.rs      圆锥曲线外层角度 θ ↔ 内核射影参数 t=tanθ 转发层
+│   ├── mod.rs 中的 Arg::Time / GeoKind::Float：T! 与浮点变量（solve_at(time) 注入时间）
 │   ├── solve.rs            单遍解算、draw_into、pick、labels
 │   ├── theme.rs            Palette、Shape、StyleSpec、属性 token
 │   └── view.rs             KindMask、ViewState、Emphasis（纯表现态）

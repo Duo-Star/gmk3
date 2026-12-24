@@ -415,6 +415,8 @@ fn highlight_code(
                 } else if let Some(c) = name_colors.get(word) {
                     // 参数位置的对象名：同对象色
                     *c
+                } else if word == crate::monkey::TIME_SYMBOL {
+                    palette_color(Palette::Atom, true)
                 } else if word.parse::<f64>().is_ok() {
                     number
                 } else {

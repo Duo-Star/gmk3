@@ -159,6 +159,7 @@ texts! {
     KindTLine = ("汆线", "TriLine"),
     KindTCir = ("汆圆", "TriCircle"),
     KindBool = ("布尔", "Boolean"),
+    KindFloat = ("浮点", "Float"),
     KindShortDot = ("点", "Dot"),
     KindShortLine = ("线", "Line"),
     KindShortConic = ("曲线", "Conic"),
@@ -170,6 +171,7 @@ texts! {
     KindShortTLine = ("汆线", "TriLine"),
     KindShortTCir = ("汆圆", "TriCircle"),
     KindShortBool = ("布尔", "Bool"),
+    KindShortFloat = ("浮点", "Float"),
     ObjectFallback = ("对象", "Object"),
     Real = ("实数", "Real"),
 
@@ -348,6 +350,9 @@ texts! {
     ActNameReserved = ("名字与保留字冲突", "Reserved name"),
     ActNameTaken = ("名字已存在", "Name already used"),
     ActEditValue = ("点击编辑数值", "Click to edit value"),
+    TimeValue = ("时间", "Time"),
+    ActUseTime = ("使用 T!", "Use T!"),
+    ActUseNumber = ("改为数值", "Use number"),
     ActValueInvalid = ("数值无效", "Invalid number"),
     ActRewindHint = ("点击退回此步", "Click to rewind to this step"),
     ActBoundAnchor = ("锚点：来自构造前的选中对象", "Anchor: selected before building"),
@@ -392,6 +397,7 @@ pub const fn kind(lang: Lang, kind: GeoKind) -> &'static str {
         GeoKind::TLine => Text::KindTLine.text(lang),
         GeoKind::Tcir => Text::KindTCir.text(lang),
         GeoKind::Bool => Text::KindBool.text(lang),
+        GeoKind::Float => Text::KindFloat.text(lang),
     }
 }
 
@@ -409,6 +415,7 @@ pub const fn kind_short(lang: Lang, kind: GeoKind) -> &'static str {
         GeoKind::TLine => Text::KindShortTLine.text(lang),
         GeoKind::Tcir => Text::KindShortTCir.text(lang),
         GeoKind::Bool => Text::KindShortBool.text(lang),
+        GeoKind::Float => Text::KindShortFloat.text(lang),
     }
 }
 
@@ -746,8 +753,10 @@ pub fn diagnostic_message(lang: Lang, d: &Diagnostic) -> String {
             Lang::En => format!("method \"{method}\" expects {need} argument(s), got {got}"),
         },
         DiagKind::NeedReal(token) => match lang {
-            Lang::Zh => format!("此处需要实数，得到「{token}」"),
-            Lang::En => format!("expected a real number here, got \"{token}\""),
+            Lang::Zh => format!("此处需要实数、浮点变量或 T!，得到「{token}」"),
+            Lang::En => format!(
+                "expected a real number, float variable or T! here, got \"{token}\""
+            ),
         },
         DiagKind::TypeMismatch {
             method,

@@ -45,8 +45,8 @@ pub enum ArgValue<'a> {
 pub enum ParamKind {
     /// 对象引用，限定类型。
     Ref(GeoKind),
-    /// 实数字面量（类型码 `f`）。
-    Lit,
+    /// 浮点标量参数（类型码 `f`）：实数字面量、`T!` 或输出为浮点的对象引用。
+    Float,
 }
 
 /// 方法定义：`.gmk` 规范名 + 签名 + 求值函数 + UI 元数据。
@@ -123,6 +123,7 @@ fn one(g: GeoObject) -> Vec<GeoObject> {
 fn lit(args: &[ArgValue<'_>], i: usize) -> f64 {
     match args[i] {
         ArgValue::Lit(x) => x,
+        ArgValue::Ref(GeoObject::Float(x)) => *x,
         _ => unreachable!("签名校验保证实参类型"),
     }
 }
@@ -219,7 +220,7 @@ use GeoKind::{
     Bool as KB, Conic as KC, DXLine as KDXL, Ddot as KDD, Dot as KD, Line as KL, Qdot as KQ,
     TLine as KTL, Tcir as KTC, Tdot as KTD, XLine as KXL,
 };
-use ParamKind::{Lit as PLit, Ref as PRef};
+use ParamKind::{Float as PLit, Ref as PRef};
 
 /// 谓词方法的统一容差（DSL 层固定值；内核仍可显式传入其他容差）。
 const PRED_EPS: f64 = 1e-9;
@@ -2839,7 +2840,7 @@ mod tests {
                 .iter()
                 .map(|p| match p {
                     ParamKind::Ref(k) => k.code().to_string(),
-                    ParamKind::Lit => "f".to_string(),
+                    ParamKind::Float => "f".to_string(),
                 })
                 .collect::<Vec<_>>()
                 .join("_");
@@ -2893,6 +2894,17 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn lit_helper_accepts_time_float_reference() {
+        let value = GeoObject::Float(2.5);
+        let args = [
+            ArgValue::Lit(1.0),
+            ArgValue::Ref(&value),
+        ];
+        assert_eq!(lit(&args, 0), 1.0);
+        assert_eq!(lit(&args, 1), 2.5);
     }
 
     #[test]

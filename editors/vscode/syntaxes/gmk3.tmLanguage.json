@@ -130,7 +130,7 @@
     "constants": {
       "patterns": [
         {
-          "match": "\\b(?:XA|YA|INF|I|J)\\b",
+          "match": "\\b(?:T|XA|YA|INF|I|J)!",
           "name": "constant.language.gmk3"
         }
       ]

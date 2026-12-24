@@ -361,29 +361,97 @@ fn slot_ui(
         },
         SlotInput::Number => {
             if let Some(index) = slot.index {
-                match mgr.number_mut(index) {
-                    Some(value) => {
-                        let response = ValueField::new(value).dark(dark).lang(lang).show(ui);
-                        *numbers_changed |= response.changed();
+                if matches!(slot.arg, Some(crate::monkey::Arg::Time)) {
+                    let response = value_field::time_chip(ui, dark, lang, true);
+                    response.context_menu(|ui| {
+                        if ui.button(Text::ActUseNumber.text(lang)).clicked() {
+                            mgr.clear_slot_time(index);
+                            ui.close();
+                        }
+                    });
+                } else {
+                    let mut set_time = false;
+                    match mgr.number_mut(index) {
+                        Some(value) => {
+                            let response = ValueField::new(value).dark(dark).lang(lang).show(ui);
+                            *numbers_changed |= response.changed();
+                            response.context_menu(|ui| {
+                                if ui.button(Text::ActUseTime.text(lang)).clicked() {
+                                    set_time = true;
+                                    ui.close();
+                                }
+                            });
+                        }
+                        None => {
+                            empty_slot(ui, Text::ActInputNumber.text(lang), slot.current, dark);
+                        }
                     }
-                    None => {
-                        empty_slot(ui, Text::ActInputNumber.text(lang), slot.current, dark);
+                    if set_time {
+                        mgr.set_slot_time(index);
                     }
                 }
             }
         }
         SlotInput::OnLine => {
-            if let Some(crate::monkey::Arg::Lit(value)) = slot.arg {
-                value_field::literal_display(ui, value, dark, lang);
-            } else {
-                empty_slot(ui, Text::ActPickOnLine.text(lang), slot.current, dark);
+            if let Some(index) = slot.index {
+                match slot.arg {
+                    Some(crate::monkey::Arg::Lit(value)) => {
+                        let response = value_field::literal_display(ui, value, dark, lang);
+                        let mut set_time = false;
+                        response.context_menu(|ui| {
+                            if ui.button(Text::ActUseTime.text(lang)).clicked() {
+                                set_time = true;
+                                ui.close();
+                            }
+                        });
+                        if set_time {
+                            mgr.set_slot_time(index);
+                        }
+                    }
+                    Some(crate::monkey::Arg::Time) => {
+                        let response = value_field::time_chip(ui, dark, lang, true);
+                        response.context_menu(|ui| {
+                            if ui.button(Text::ActPickOnLine.text(lang)).clicked() {
+                                mgr.clear_slot_time(index);
+                                ui.close();
+                            }
+                        });
+                    }
+                    _ => {
+                        empty_slot(ui, Text::ActPickOnLine.text(lang), slot.current, dark);
+                    }
+                }
             }
         }
         SlotInput::OnCurve => {
-            if let Some(crate::monkey::Arg::Lit(value)) = slot.arg {
-                value_field::literal_display(ui, value, dark, lang);
-            } else {
-                empty_slot(ui, Text::ActPickOnCurve.text(lang), slot.current, dark);
+            if let Some(index) = slot.index {
+                match slot.arg {
+                    Some(crate::monkey::Arg::Lit(value)) => {
+                        let response = value_field::literal_display(ui, value, dark, lang);
+                        let mut set_time = false;
+                        response.context_menu(|ui| {
+                            if ui.button(Text::ActUseTime.text(lang)).clicked() {
+                                set_time = true;
+                                ui.close();
+                            }
+                        });
+                        if set_time {
+                            mgr.set_slot_time(index);
+                        }
+                    }
+                    Some(crate::monkey::Arg::Time) => {
+                        let response = value_field::time_chip(ui, dark, lang, true);
+                        response.context_menu(|ui| {
+                            if ui.button(Text::ActPickOnCurve.text(lang)).clicked() {
+                                mgr.clear_slot_time(index);
+                                ui.close();
+                            }
+                        });
+                    }
+                    _ => {
+                        empty_slot(ui, Text::ActPickOnCurve.text(lang), slot.current, dark);
+                    }
+                }
             }
         }
         SlotInput::CanvasPoint => match live_point {

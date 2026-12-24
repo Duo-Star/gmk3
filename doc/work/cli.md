@@ -113,12 +113,14 @@ gmk3-cli solve - -o result.json
 
 约定：
 
-- 对象按构造顺序；实参为 `{kind:"ref", name}` 或 `{kind:"lit", value}`；`dependencies` 为引用对象名；
+- 对象按构造顺序；实参为 `{kind:"ref", name}`、`{kind:"lit", value}` 或 `{kind:"time"}`（`T!`）；`dependencies` 为引用对象名；
   `notes` 只有多输出组组首持有，其他为 null；`style.draggable` 不适用时为 null；
 - 复数编码为 `[re, im]`；有限 `f64` 输出 JSON number，`NaN`/`Infinity`/`-Infinity` 输出字符串；
 - 齐次坐标输出**原始未归一化值**，下游比较须按射影等价/容差处理；
 - 谓词方法输出 `kind: "Bool"`、`type_code: "b"`，`value` 为
   `{"kind":"Bool","real":true,"zero":false,"value":true|false,"finite":true}`；
+- 浮点值输出 `kind: "Float"`、`type_code: "f"`，`value` 为
+  `{"kind":"Float","real":...,"zero":false,"value":<number>,"finite":true|false}`；
 - 值类型字段：
   - `Dot`: `homogeneous` + `affine`（实有限非无穷远点才非 null）；
   - `Line`: `coefficients`；

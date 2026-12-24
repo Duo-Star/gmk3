@@ -331,7 +331,7 @@ impl eframe::App for Gmk3App {
 
         // 每帧全量解算提前到面板之前：对象列表 / 属性栏的 telescope 示意图
         // 需要当帧新鲜的解算缓存（画布绘制直接复用）
-        self.session.doc.active_monkey_mut().solve();
+        self.session.doc.active_monkey_mut().solve_at(self.runtime.time_sec);
 
         // Android：整块 UI 收进安全区（状态栏/刘海之下、手势导航条之上）；
         // 其他平台 Margin::ZERO，布局行为完全不变

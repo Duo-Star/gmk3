@@ -33,7 +33,7 @@ impl Gmk3App {
         let mut clicked: Option<ObjectId> = None;
         let mut menu_action: Option<NoteMenuAction> = None;
         let mut commit_note: Option<(NoteTarget, String)> = None;
-        let mut literal_commit: Option<(ObjectId, u8, f64)> = None;
+        let mut literal_commit: Option<(ObjectId, u8, Arg)> = None;
 
         // 只借用需要的字段：monkey 只读、comment_edit 可写，互不冲突。
         {
@@ -146,13 +146,28 @@ impl Gmk3App {
                                             clicked = Some(*aid);
                                         }
                                     }
-                                    Arg::Lit(x) => {
-                                        let resp = value_field::literal_chip(ui, *x, dark, lang);
+                                    Arg::Lit(_) | Arg::Time => {
+                                        let is_time = matches!(arg, Arg::Time);
+                                        let resp = match arg {
+                                            Arg::Lit(x) => {
+                                                value_field::literal_chip(ui, *x, dark, lang)
+                                            }
+                                            Arg::Time => {
+                                                value_field::time_chip(ui, dark, lang, true)
+                                            }
+                                            _ => unreachable!(),
+                                        };
                                         if resp.clicked() {
                                             *literal_edit = Some(LiteralEdit {
                                                 head,
                                                 slot: slot as u8,
-                                                text: value_field::format_literal(*x),
+                                                text: if is_time {
+                                                    crate::monkey::TIME_SYMBOL.to_owned()
+                                                } else if let Arg::Lit(x) = arg {
+                                                    value_field::format_literal(*x)
+                                                } else {
+                                                    String::new()
+                                                },
                                                 request_focus: true,
                                             });
                                         }
@@ -163,7 +178,7 @@ impl Gmk3App {
                                             let mut open = true;
                                             let mut close = false;
                                             let mut close_requested = false;
-                                            let mut commit: Option<f64> = None;
+                                            let mut commit: Option<Arg> = None;
                                             if let Some(edit) = literal_edit.as_mut() {
                                                 egui::Popup::from_response(&resp)
                                                     .close_behavior(
@@ -203,19 +218,26 @@ impl Gmk3App {
                                                             cancel = true;
                                                         }
                                                         if ok {
-                                                            match value_field::parse_literal(
-                                                                &edit.text,
-                                                            ) {
-                                                                Some(value) => {
-                                                                    commit = Some(value)
-                                                                }
-                                                                None => {
-                                                                    ui.colored_label(
-                                                                        ui.visuals()
-                                                                            .error_fg_color,
-                                                                        Text::ActValueInvalid
-                                                                            .text(lang),
-                                                                    );
+                                                            if edit.text.trim()
+                                                                == crate::monkey::TIME_SYMBOL
+                                                            {
+                                                                commit = Some(Arg::Time);
+                                                            } else {
+                                                                match value_field::parse_literal(
+                                                                    &edit.text,
+                                                                ) {
+                                                                    Some(value) => {
+                                                                        commit =
+                                                                            Some(Arg::Lit(value))
+                                                                    }
+                                                                    None => {
+                                                                        ui.colored_label(
+                                                                            ui.visuals()
+                                                                                .error_fg_color,
+                                                                            Text::ActValueInvalid
+                                                                                .text(lang),
+                                                                        );
+                                                                    }
                                                                 }
                                                             }
                                                         }
@@ -228,7 +250,8 @@ impl Gmk3App {
                                                 }
                                             }
                                             if let Some(value) = commit {
-                                                literal_commit = Some((head, slot as u8, value));
+                                                literal_commit =
+                                                    Some((head, slot as u8, value));
                                             }
                                             if !open {
                                                 close = true;
@@ -294,7 +317,7 @@ impl Gmk3App {
             if let Some(stmt) = self.session.doc.active_monkey().stmt_of(head) {
                 let mut args = stmt.args.clone();
                 if let Some(arg) = args.get_mut(slot as usize) {
-                    *arg = Arg::Lit(value);
+                    *arg = value;
                 }
                 let _ = self.session.doc.active_monkey_mut().set_args(head, args);
             }

@@ -1274,7 +1274,7 @@ pub fn predicate_actions(kind: Option<GeoKind>) -> &'static [Action] {
         Some(GeoKind::Tdot) => PREDICATES_TDOT,
         Some(GeoKind::TLine) => PREDICATES_TLINE,
         Some(GeoKind::Tcir) => PREDICATES_TCIR,
-        None | Some(GeoKind::Bool) => &[],
+        None | Some(GeoKind::Bool) | Some(GeoKind::Float) => &[],
     }
 }
 
@@ -1355,7 +1355,7 @@ pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
             let lits = def
                 .ins
                 .iter()
-                .filter(|p| matches!(p, ParamKind::Lit))
+                .filter(|p| matches!(p, ParamKind::Float))
                 .count();
             if refs == 1 && lits == 0 {
                 ActionTab::Properties
@@ -1444,7 +1444,7 @@ mod tests {
                                 .iter()
                                 .enumerate()
                                 .filter(|(i, p)| {
-                                    **p == ParamKind::Lit && !bind.contains(&(*i as u8))
+                                    **p == ParamKind::Float && !bind.contains(&(*i as u8))
                                 })
                                 .count();
                             if lit_slots > 0 {
@@ -1560,7 +1560,7 @@ mod tests {
                         let lits = def
                             .ins
                             .iter()
-                            .filter(|p| matches!(p, ParamKind::Lit))
+                            .filter(|p| matches!(p, ParamKind::Float))
                             .count();
                         assert_eq!(
                             tab == ActionTab::Properties,

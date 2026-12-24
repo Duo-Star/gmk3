@@ -94,6 +94,45 @@ pub fn literal_chip(ui: &mut Ui, value: f64, dark: bool, lang: Lang) -> Response
     literal_chip_impl(ui, value, dark, lang, true)
 }
 
+/// 全局时间 `T!` 参数 chip（待定条 / 对象列表共用）。
+pub fn time_chip(ui: &mut Ui, dark: bool, lang: Lang, interactive: bool) -> Response {
+    let text = crate::monkey::TIME_SYMBOL;
+    let width = literal_telescope_width(ui, text, lang);
+    let sense = if interactive {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(vec2(width, TELESCOPE_HEIGHT), sense);
+    if !ui.is_rect_visible(rect) {
+        return response;
+    }
+    let (_, on_chip) = chip_colors(dark);
+    let hovered = response.hovered();
+    paint_frame(ui, rect, dark, hovered);
+    paint_under(ui, rect, on_chip, hovered);
+    let p = ui.painter();
+    p.text(
+        pos2(rect.left() + TELESCOPE_MARGIN, rect.center().y),
+        Align2::LEFT_CENTER,
+        text,
+        FontId::proportional(NAME_FONT_SIZE),
+        on_chip,
+    );
+    p.text(
+        rect.right_top() + vec2(-TELESCOPE_MARGIN, TELESCOPE_MARGIN),
+        Align2::RIGHT_TOP,
+        Text::TimeValue.text(lang),
+        FontId::proportional(KIND_FONT_SIZE),
+        on_chip.gamma_multiply(0.65),
+    );
+    if interactive {
+        response.on_hover_cursor(CursorIcon::PointingHand)
+    } else {
+        response
+    }
+}
+
 fn literal_chip_impl(
     ui: &mut Ui,
     value: f64,

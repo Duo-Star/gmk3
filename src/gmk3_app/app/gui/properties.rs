@@ -143,7 +143,7 @@ impl Gmk3App {
             }
         }
         // 布尔值只保留信息、颜色与注释相关设置，不显示线型 / 粗细 / 可见性等几何样式。
-        if kind != GeoKind::Bool {
+        if !matches!(kind, GeoKind::Bool | GeoKind::Float) {
             // 线型
             ui.label(Text::LineStyle.text(self.runtime.lang));
             {

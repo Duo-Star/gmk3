@@ -104,7 +104,7 @@ fn export_registry() -> Vec<(
             .ins
             .iter()
             .map(|p| match p {
-                ParamKind::Lit => RegistryIns {
+                ParamKind::Float => RegistryIns {
                     kind: "lit",
                     type_code: None,
                     kind_name: None,
@@ -142,6 +142,7 @@ fn kind_name(k: GeoKind) -> &'static str {
         GeoKind::TLine => "TLine",
         GeoKind::Tcir => "Tcir",
         GeoKind::Bool => "Bool",
+        GeoKind::Float => "Float",
     }
 }
 

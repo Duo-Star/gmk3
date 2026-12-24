@@ -85,13 +85,18 @@ pub enum NameError {
     Taken,
 }
 
-/// 实参：对象引用或实数字面量。
+/// 全局时间内置符号（只能用于 `f` 参数）。
+pub const TIME_SYMBOL: &str = "T!";
+
+/// 实参：对象引用、实数字面量或全局时间符号。
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Arg {
     /// 引用先前语句或内置常量。
     Id(ObjectId),
     /// 实数字面量（f64）。
     Lit(f64),
+    /// 全局时间 `T!`（解算时由时间上下文注入）。
+    Time,
 }
 
 /// 一条构造语句的注释（trivia）。
@@ -180,11 +185,12 @@ pub enum GeoKind {
     TLine,
     Tcir,
     Bool,
+    Float,
 }
 
 impl GeoKind {
     /// 类型数量（[`view::KindMask`] 的位宽）。
-    pub const COUNT: usize = 11;
+    pub const COUNT: usize = 12;
 
     /// 类型在 [`view::KindMask`] 中的位下标（0..11）。
     #[inline]
@@ -201,6 +207,7 @@ impl GeoKind {
             GeoKind::TLine => 8,
             GeoKind::Tcir => 9,
             GeoKind::Bool => 10,
+            GeoKind::Float => 11,
         }
     }
 
@@ -218,6 +225,7 @@ impl GeoKind {
             GeoKind::TLine => "tl",
             GeoKind::Tcir => "tc",
             GeoKind::Bool => "b",
+            GeoKind::Float => "f",
         }
     }
 
@@ -235,6 +243,7 @@ impl GeoKind {
             GeoKind::TLine => "tl",
             GeoKind::Tcir => "tc",
             GeoKind::Bool => "b",
+            GeoKind::Float => "f",
         }
     }
 
@@ -252,6 +261,7 @@ impl GeoKind {
             "tl" => Some(GeoKind::TLine),
             "tc" => Some(GeoKind::Tcir),
             "b" => Some(GeoKind::Bool),
+            "f" => Some(GeoKind::Float),
             _ => None,
         }
     }
@@ -272,6 +282,8 @@ pub enum GeoObject {
     Tcir(Tcir),
     /// 谓词结果（不可绘制、不可在画布拾取）。
     Bool(bool),
+    /// 浮点标量值（可参与 f 参数，不是画布几何对象）。
+    Float(f64),
 }
 
 impl GeoObject {
@@ -289,6 +301,7 @@ impl GeoObject {
             GeoObject::TLine(_) => GeoKind::TLine,
             GeoObject::Tcir(_) => GeoKind::Tcir,
             GeoObject::Bool(_) => GeoKind::Bool,
+            GeoObject::Float(_) => GeoKind::Float,
         }
     }
 
@@ -310,6 +323,7 @@ impl GeoObject {
             GeoObject::TLine(tl) => tl.is_zero(),
             GeoObject::Tcir(tc) => tc.is_zero(),
             GeoObject::Bool(_) => false,
+            GeoObject::Float(_) => false,
         }
     }
 
@@ -330,21 +344,23 @@ impl GeoObject {
             GeoObject::TLine(tl) => tl.is_real(),
             GeoObject::Tcir(tc) => tc.is_real(),
             GeoObject::Bool(_) => true,
+            GeoObject::Float(x) => x.is_finite(),
         }
     }
 }
 
 /// 内置常量：保留名与预留 `ObjectId` 一一对应（顺序即 ID，勿改动）。
 ///
-/// - `XA` / `YA`：世界坐标轴（`y = 0` / `x = 0`）；
-/// - `INF`：无穷远直线 `(0 : 0 : 1)`；
-/// - `I` / `J`：两个虚圆点（欧氏度量的绝对）。
+/// DSL 内置符号统一带 `!` 后缀，与用户标识符（不含 `!`）无歧义：
+/// - `XA!` / `YA!`：世界坐标轴（`y = 0` / `x = 0`）；
+/// - `INF!`：无穷远直线 `(0 : 0 : 1)`；
+/// - `I!` / `J!`：两个虚圆点（欧氏度量的绝对）。
 pub const CONSTANTS: [(&str, GeoObject); 5] = [
-    ("XA", GeoObject::Line(Line::X_AXIS)),
-    ("YA", GeoObject::Line(Line::Y_AXIS)),
-    ("INF", GeoObject::Line(Line::INF)),
-    ("I", GeoObject::Dot(Dot::I)),
-    ("J", GeoObject::Dot(Dot::J)),
+    ("XA!", GeoObject::Line(Line::X_AXIS)),
+    ("YA!", GeoObject::Line(Line::Y_AXIS)),
+    ("INF!", GeoObject::Line(Line::INF)),
+    ("I!", GeoObject::Dot(Dot::I)),
+    ("J!", GeoObject::Dot(Dot::J)),
 ];
 
 // ---------------------------------------------------------------------------
@@ -380,7 +396,7 @@ impl Default for Monkey {
 }
 
 impl Monkey {
-    /// 空程序：内置常量（`XA YA INF I J`）占用 ID `0..5`，用户对象从 5 起。
+    /// 空程序：内置常量（`XA! YA! INF! I! J!`）占用 ID `0..5`，用户对象从 5 起。
     pub fn new() -> Self {
         let mut names = HashMap::with_capacity(16);
         for (i, (name, _)) in CONSTANTS.iter().enumerate() {
@@ -434,7 +450,15 @@ impl Monkey {
 
     /// 解算一帧：顺序执行全部语句，结果缓存在自身。
     pub fn solve(&mut self) {
-        solve::solve(self);
+        self.solve_at(0.0);
+    }
+
+    /// 指定全局时间 `T!` 的值解算整个程序。
+    ///
+    /// `solve()` 等价于 `solve_at(0.0)`，保证静态导出 / 测试确定性；
+    /// 画布动画每帧由 app 传入当前全局时间。
+    pub fn solve_at(&mut self, time: f64) {
+        solve::solve(self, time);
     }
 
     /// 绘制一帧：清空绘图器并提交本帧解算出的几何。
@@ -591,6 +615,7 @@ impl Monkey {
             let val = match arg {
                 Arg::Id(rid) => self.name_of(*rid).to_string(),
                 Arg::Lit(x) => format!("{x}"),
+                Arg::Time => TIME_SYMBOL.to_owned(),
             };
             text = text.replace(&format!("[in {i}]"), &val);
         }
@@ -620,7 +645,7 @@ impl Monkey {
                     .iter()
                     .filter_map(|a| match a {
                         Arg::Id(i) => Some(*i),
-                        Arg::Lit(_) => None,
+                        Arg::Lit(_) | Arg::Time => None,
                     })
                     .collect()
             })
@@ -744,7 +769,14 @@ impl Monkey {
                 (Arg::Id(id), ParamKind::Ref(kind)) => {
                     debug_assert_eq!(self.kind_of(*id), Some(*kind), "实参类型与方法签名不符");
                 }
-                (Arg::Lit(_), ParamKind::Lit) => {}
+                (Arg::Id(id), ParamKind::Float) => {
+                    debug_assert_eq!(
+                        self.kind_of(*id),
+                        Some(GeoKind::Float),
+                        "浮点参数引用的类型不符"
+                    );
+                }
+                (Arg::Lit(_) | Arg::Time, ParamKind::Float) => {}
                 _ => debug_assert!(false, "实参种类与方法签名不符"),
             }
         }
@@ -981,9 +1013,24 @@ impl Monkey {
         let first = self.group_indices(id).into_iter().min().unwrap_or(idx);
         for (slot, arg) in args.iter().enumerate() {
             match def.ins[slot] {
-                method::ParamKind::Lit => match arg {
+                method::ParamKind::Float => match arg {
                     Arg::Lit(x) if x.is_finite() => {}
-                    _ => return Err("此处需要实数"),
+                    Arg::Time => {}
+                    Arg::Id(aid) => {
+                        if aid.0 >= FIRST_USER_ID {
+                            let ai = (aid.0 - FIRST_USER_ID) as usize;
+                            if ai >= first {
+                                return Err("前向引用");
+                            }
+                            if ai >= self.stmts.len() {
+                                return Err("引用不存在");
+                            }
+                        }
+                        if self.kind_of(*aid) != Some(GeoKind::Float) {
+                            return Err("此处需要浮点变量或实数");
+                        }
+                    }
+                    _ => return Err("此处需要浮点变量、实数或 T!"),
                 },
                 method::ParamKind::Ref(kind) => match arg {
                     Arg::Id(aid) => {
@@ -1000,7 +1047,7 @@ impl Monkey {
                             return Err("类型不符");
                         }
                     }
-                    Arg::Lit(_) => return Err("此处需要对象引用"),
+                    Arg::Lit(_) | Arg::Time => return Err("此处需要对象引用"),
                 },
             }
         }
@@ -1142,7 +1189,7 @@ mod tests {
     #[test]
     fn remove_cascades_dependents() {
         let mut m =
-            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA!\n");
         let removed = m.remove(ObjectId(5)).unwrap(); // 删 a
         assert_eq!(removed.len(), 3); // a + l + x（级联）
         assert_eq!(removed[0].name, "a");
@@ -1199,7 +1246,7 @@ mod tests {
     #[test]
     fn remove_rejects_constants_and_unknown() {
         let mut m = program("a: d_xy_f_f 1 1\n");
-        assert!(m.remove(ObjectId(0)).is_err(), "XA 不可删除");
+        assert!(m.remove(ObjectId(0)).is_err(), "XA! 不可删除");
         assert!(m.remove(ObjectId(999)).is_err());
         assert_eq!(m.len(), 1);
     }
@@ -1352,7 +1399,7 @@ mod tests {
     #[test]
     fn dependencies_and_dependents() {
         let m =
-            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA!\n");
         assert_eq!(
             m.dependencies_of(ObjectId(8)),
             vec![ObjectId(7), ObjectId(0)]
@@ -1477,7 +1524,7 @@ mod tests {
     #[test]
     fn remove_preview_lists_cascade_without_removing() {
         let m =
-            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA\n");
+            program("a: d_xy_f_f 1 1\nb: d_xy_f_f 2 2\nl: l_join_d_d a b\nx: d_meet_l_l l XA!\n");
         // 预览删 a：级联 a、l、x
         assert_eq!(m.remove_preview(ObjectId(5)).unwrap(), vec!["a", "l", "x"]);
         assert_eq!(

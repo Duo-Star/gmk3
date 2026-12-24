@@ -530,6 +530,7 @@ impl Gmk3App {
         // 只剩最后一个参数时：用实时预览值求值临时预览对象（不写 IR）。
         let pending_preview = self.actions.pending_preview(
             self.session.doc.active_monkey(),
+            t,
             point_preview,
             hovered_candidate,
         );
@@ -538,7 +539,7 @@ impl Gmk3App {
         #[cfg(target_os = "android")]
         let solve_start = Instant::now();
         self.plotter.update(t, |p| {
-            monkey.solve();
+            monkey.solve_at(t);
             monkey.draw_into(p, dark, &view);
             if let Some(objects) = pending_preview.as_deref() {
                 Monkey::draw_preview_objects(p, dark, objects);

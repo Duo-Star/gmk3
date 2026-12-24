@@ -13,7 +13,7 @@
 | 方法名（含下划线） | `d_xy_f_f`、`l_join_d_d`、`c_conic_cdh_d_d_d` |
 | 属性区（`#` 之后） | `# ube`、`# red dashed hidden` |
 | 颜色 / 线型 / 样式 token | `ube`、`dashed`、`label_hidden` |
-| 内置常量 | `XA`、`YA`、`INF`、`I`、`J` |
+| 内置常量 / 符号 | `XA!`、`YA!`、`INF!`、`I!`、`J!`、`T!` |
 | 数字 | `-1.5`、`2e-3`、`1,0,0` |
 | 字符串 | `name="主视图"` |
 

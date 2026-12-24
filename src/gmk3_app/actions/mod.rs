@@ -291,7 +291,7 @@ impl Pending {
     fn slot_ready(&self, index: usize) -> bool {
         match self.ins[index] {
             ParamKind::Ref(_) => self.args[index].is_some(),
-            ParamKind::Lit => match self.literal {
+            ParamKind::Float => match self.literal {
                 LiteralFill::Number { .. } => {
                     self.numbers.iter().any(|(slot, _)| *slot == index as u8)
                 }
@@ -467,7 +467,7 @@ impl ActionManager {
                         .ins
                         .iter()
                         .enumerate()
-                        .filter(|(i, p)| **p == ParamKind::Lit && !bind.contains(&(*i as u8)))
+                        .filter(|(i, p)| **p == ParamKind::Float && !bind.contains(&(*i as u8)))
                         .enumerate()
                         .map(|(k, (i, _))| (i as u8, defaults.get(k).copied().unwrap_or(0.0)))
                         .collect(),
@@ -641,13 +641,39 @@ impl ActionManager {
             .map(|(_, value)| value)
     }
 
+    /// 把当前待定的 `f` 参数槽设为全局时间 `T!`。
+    pub fn set_slot_time(&mut self, slot: u8) -> bool {
+        let Some(p) = self.pending.as_mut() else {
+            return false;
+        };
+        if !matches!(p.ins.get(slot as usize), Some(ParamKind::Float)) {
+            return false;
+        }
+        p.args[slot as usize] = Some(Arg::Time);
+        true
+    }
+
+    /// 把 `T!` 槽恢复为未填（数值槽仍使用其默认数字值）。
+    pub fn clear_slot_time(&mut self, slot: u8) -> bool {
+        let Some(p) = self.pending.as_mut() else {
+            return false;
+        };
+        if p.args.get(slot as usize).copied() != Some(Some(Arg::Time)) {
+            return false;
+        }
+        p.args[slot as usize] = None;
+        true
+    }
+
     /// 把编辑中的数值写入实参（不提交；用于"改完数值再点参数"的场景）。
     pub fn write_numbers(&mut self) {
         let Some(p) = self.pending.as_mut() else {
             return;
         };
         for &(slot, value) in &p.numbers {
-            if let Some(arg) = p.args.get_mut(slot as usize) {
+            if let Some(arg) = p.args.get_mut(slot as usize)
+                && arg.is_none()
+            {
                 *arg = Some(Arg::Lit(value));
             }
         }
@@ -681,7 +707,7 @@ impl ActionManager {
         };
         let mut used = 0;
         for (i, arg) in p.args.iter_mut().enumerate() {
-            if arg.is_none() && p.ins[i] == ParamKind::Lit {
+            if arg.is_none() && p.ins[i] == ParamKind::Float {
                 let Some(&v) = values.get(used) else {
                     break;
                 };
@@ -766,7 +792,7 @@ impl ActionManager {
         };
         match p.ins[slot] {
             ParamKind::Ref(kind) => Awaiting::Ref(kind),
-            ParamKind::Lit => Awaiting::Literal(p.literal),
+            ParamKind::Float => Awaiting::Literal(p.literal),
         }
     }
 
@@ -825,6 +851,7 @@ impl ActionManager {
     pub fn pending_preview(
         &self,
         monkey: &Monkey,
+        time: f64,
         live_point: Option<crate::gmk3_app::actions::point::PointPreview>,
         hovered: Option<ObjectId>,
     ) -> Option<Vec<GeoObject>> {
@@ -843,8 +870,9 @@ impl ActionManager {
                 preview_args[i] = Some(match arg {
                     Arg::Id(id) => PreviewArg::Ref(*monkey.value_of(id)?),
                     Arg::Lit(x) => PreviewArg::Lit(x),
+                    Arg::Time => PreviewArg::Lit(time),
                 });
-            } else if matches!(p.ins[i], ParamKind::Lit)
+            } else if matches!(p.ins[i], ParamKind::Float)
                 && matches!(p.literal, LiteralFill::Number { .. })
                 && let Some((_, value)) = p.numbers.iter().find(|(slot, _)| *slot == i as u8)
             {
@@ -869,11 +897,8 @@ impl ActionManager {
                     }
                     PreviewArg::Ref(*monkey.value_of(id)?)
                 }
-                ParamKind::Lit => match p.literal {
-                    LiteralFill::OnLine { slot: target }
-                    | LiteralFill::OnCurve { slot: target }
-                        if target as usize == slot =>
-                    {
+                ParamKind::Float => match p.literal {
+                    LiteralFill::OnLine { .. } | LiteralFill::OnCurve { .. } => {
                         PreviewArg::Lit(live_point?.param?)
                     }
                     _ => return None,
@@ -952,7 +977,7 @@ impl ActionManager {
             for (i, param) in p.ins.iter().enumerate() {
                 let input = match *param {
                     ParamKind::Ref(kind) => SlotInput::Object(kind),
-                    ParamKind::Lit => match p.literal {
+                    ParamKind::Float => match p.literal {
                         LiteralFill::OnLine { .. } => SlotInput::OnLine,
                         LiteralFill::OnCurve { .. } => SlotInput::OnCurve,
                         LiteralFill::CanvasPoint => SlotInput::CanvasPoint,
@@ -1614,12 +1639,12 @@ mod tests {
         let mut mgr = ActionManager::new();
         let act = action(None, "c_conic5d_d_d_d_d_d");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
-        assert_eq!(mgr.pending_preview(&m, None, None), None, "缺多个参数不预览");
+        assert_eq!(mgr.pending_preview(&m, 0.0, None, None), None, "缺多个参数不预览");
         for id in dot4[..3].iter().copied() {
             assert_eq!(mgr.pick_object(&mut m, id), Outcome::Filled);
         }
         assert_eq!(
-            mgr.pending_preview(&m, None, None),
+            mgr.pending_preview(&m, 0.0, None, None),
             None,
             "还缺两个参数时不预览"
         );
@@ -1632,7 +1657,7 @@ mod tests {
             param: None,
         };
         let objects = mgr
-            .pending_preview(&m, Some(preview), None)
+            .pending_preview(&m, 0.0, Some(preview), None)
             .expect("最后一点有预览时应生成临时圆锥曲线");
         assert_eq!(objects.len(), 1);
         assert!(matches!(objects[0], GeoObject::Conic(c) if !c.is_zero()));
@@ -1666,12 +1691,12 @@ mod tests {
         assert_eq!(mgr.pick_object(&mut m, focus), Outcome::Filled);
         assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Line));
         assert_eq!(
-            mgr.pending_preview(&m, None, None),
+            mgr.pending_preview(&m, 0.0, None, None),
             None,
             "没有悬停候选不预览"
         );
         let objects = mgr
-            .pending_preview(&m, None, Some(directrix))
+            .pending_preview(&m, 0.0, None, Some(directrix))
             .expect("悬停准线时应生成临时抛物线");
         assert_eq!(objects.len(), 1);
         assert!(matches!(objects[0], GeoObject::Conic(c) if !c.is_zero()));
@@ -1690,9 +1715,91 @@ mod tests {
         let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
         let objects = mgr
-            .pending_preview(&m, None, None)
+            .pending_preview(&m, 0.0, None, None)
             .expect("数值默认值就绪时可预览");
         assert!(matches!(objects[0], GeoObject::Conic(c) if !c.is_zero()));
+    }
+
+    #[test]
+    fn pending_scalar_slot_accepts_time_and_commits_round_trip() {
+        // 直线参数槽设为 T! 后提交为 d_onl_l_f(line, T!)。
+        let mut m = Monkey::new();
+        let a = dot(&mut m, -2.0, 0.0);
+        let b = dot(&mut m, 2.0, 0.0);
+        let line = m.add(
+            method_by_name("l_join_d_d").unwrap(),
+            vec![Arg::Id(a), Arg::Id(b)],
+        )[0];
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(line);
+        let act = action(Some(GeoKind::Line), "d_onl_l_f");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert!(matches!(
+            mgr.awaiting(),
+            Awaiting::Literal(LiteralFill::OnLine { .. })
+        ));
+        assert!(mgr.set_slot_time(1));
+        assert_eq!(mgr.pending_info(&m).unwrap().slots[1].arg, Some(Arg::Time));
+        // 最后参数 T! 的临时预览对象也随传入时间求值。
+        let preview = mgr
+            .pending_preview(&m, 2.0, None, None)
+            .expect("T! 参数就绪后应有预览");
+        let Some(GeoObject::Line(line_obj)) = m.value_of(line).copied() else {
+            panic!("应为直线");
+        };
+        assert_eq!(preview, vec![GeoObject::Dot(line_obj.point_at(2.0))]);
+        let Outcome::Committed(ids) = mgr.commit(&mut m) else {
+            panic!("应提交 d_onl_l_f");
+        };
+        let stmt = m.stmt_of(ids[0]).unwrap();
+        assert_eq!(stmt.args, vec![Arg::Id(line), Arg::Time]);
+        m.solve_at(1.5);
+        let p1 = m.value_of(ids[0]).copied().unwrap();
+        m.solve_at(-0.5);
+        let p2 = m.value_of(ids[0]).copied().unwrap();
+        assert_ne!(p1, p2, "T! 改变应驱动点在线上移动");
+
+        // 数值槽设为 T! 后提交为 c_circle_cr_d_f(center, T!)。
+        let mut m = Monkey::new();
+        let center = dot(&mut m, 0.0, 0.0);
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(center);
+        let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert!(mgr.set_slot_time(1));
+        let info = mgr.pending_info(&m).unwrap();
+        assert!(info.all_ready);
+        assert_eq!(info.slots[1].arg, Some(Arg::Time));
+        let Outcome::Committed(ids) = mgr.commit(&mut m) else {
+            panic!("应提交圆");
+        };
+        m.solve_at(3.0);
+        let c_time = m.value_of(ids[0]).copied().unwrap();
+        let mut expected = Monkey::new();
+        let e_center = dot(&mut expected, 0.0, 0.0);
+        let expected_id = expected.add(
+            method_by_name("c_circle_cr_d_f").unwrap(),
+            vec![Arg::Id(e_center), Arg::Lit(3.0)],
+        )[0];
+        expected.solve();
+        assert_eq!(c_time, *expected.value_of(expected_id).unwrap());
+
+        // 清除 T! 后数值槽恢复默认数字值。
+        let mut m = Monkey::new();
+        let center = dot(&mut m, 0.0, 0.0);
+        m.solve();
+        let mut mgr = ActionManager::new();
+        mgr.select(center);
+        assert_eq!(
+            mgr.arm(&mut m, action(Some(GeoKind::Dot), "c_circle_cr_d_f")),
+            Outcome::Armed
+        );
+        assert!(mgr.set_slot_time(1));
+        assert!(mgr.clear_slot_time(1));
+        assert_eq!(mgr.pending_info(&m).unwrap().slots[1].arg, None);
+        assert_eq!(mgr.pending_info(&m).unwrap().slots[1].number, Some(1.0));
     }
 
     #[test]

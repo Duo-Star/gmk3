@@ -111,6 +111,10 @@ pub fn icon_plan(object: &GeoObject) -> IconPlan {
         GeoObject::TLine(tl) => tline_plan(tl),
         GeoObject::Tcir(tc) => tcir_plan(tc),
         GeoObject::Bool(value) => bool_plan(*value),
+        GeoObject::Float(_) => IconPlan {
+            prims: vec![Prim::Text { s: "f" }],
+            faded: false,
+        },
     }
 }
 
@@ -253,6 +257,7 @@ pub fn kind_icon_plan(kind: GeoKind) -> IconPlan {
         ],
         // 布尔类型占位用 T（实际对象按 true/false 分别显示 T / F）。
         GeoKind::Bool => vec![Prim::Bool(true)],
+        GeoKind::Float => vec![Prim::Text { s: "f" }],
     };
     IconPlan {
         prims,

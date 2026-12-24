@@ -31,7 +31,7 @@ pub struct Solved {
 /// 单遍解算：按构造顺序执行全部语句，写入 `monkey.solved`。
 ///
 /// 解析器保证实参只引用先前语句（无前向引用），因此单遍执行即收敛。
-pub(crate) fn solve(monkey: &mut Monkey) {
+pub(crate) fn solve(monkey: &mut Monkey, time: f64) {
     let stmts = monkey.stmts();
     let mut results: Vec<Solved> = Vec::with_capacity(stmts.len());
 
@@ -43,6 +43,7 @@ pub(crate) fn solve(monkey: &mut Monkey) {
         for arg in &stmt.args {
             match arg {
                 Arg::Lit(x) => arg_values.push(ArgValue::Lit(*x)),
+                Arg::Time => arg_values.push(ArgValue::Lit(time)),
                 Arg::Id(id) => {
                     let obj: &GeoObject = if (id.0 as usize) < CONSTANTS.len() {
                         &CONSTANTS[id.0 as usize].1
@@ -238,7 +239,10 @@ pub(crate) fn draw_preview_objects(
     objects: &[GeoObject],
 ) {
     for object in objects {
-        if object.is_zero() || !object.is_real() || matches!(object, GeoObject::Bool(_)) {
+        if object.is_zero()
+            || !object.is_real()
+            || matches!(object, GeoObject::Bool(_) | GeoObject::Float(_))
+        {
             continue;
         }
         let mut style = StyleSpec::default_for(object.kind());
@@ -451,7 +455,7 @@ fn draw_object(
             }
         }
         // 布尔是谓词结果，不是画布几何对象。
-        GeoObject::Bool(_) => {}
+        GeoObject::Bool(_) | GeoObject::Float(_) => {}
     }
 }
 
@@ -740,7 +744,7 @@ fn dist_to_object_compact(
             }
             d
         }
-        GeoObject::Bool(_) => None,
+        GeoObject::Bool(_) | GeoObject::Float(_) => None,
     }
 }
 
@@ -858,7 +862,7 @@ fn dist_to_object(
             }
             d
         }
-        GeoObject::Bool(_) => None,
+        GeoObject::Bool(_) | GeoObject::Float(_) => None,
     }
 }
 
@@ -1013,7 +1017,7 @@ mod tests {
             .expect("样式存在");
         assert_eq!(style.width, 1.0);
         assert_eq!(style.draggable, Some(true));
-        let xa = monkey.id_of("XA").expect("常量存在");
+        let xa = monkey.id_of("XA!").expect("常量存在");
         assert!(matches!(monkey.value_of(xa), Some(GeoObject::Line(_))));
         assert!(monkey.stmt_of(xa).is_none());
         assert!(monkey.style_of(xa).is_none());
@@ -1097,7 +1101,7 @@ mod tests {
                 GeoObject::Tdot(_) => exp_dots += 3,
                 GeoObject::TLine(_) => exp_lines += 3,
                 GeoObject::Tcir(_) => exp_conics += 3,
-                GeoObject::Bool(_) => {}
+                GeoObject::Bool(_) | GeoObject::Float(_) => {}
             }
         }
         let mut plotter = Plotter::new();

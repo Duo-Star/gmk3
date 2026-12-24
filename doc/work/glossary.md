@@ -39,7 +39,7 @@
 | 对偶 | dual | 曲线 |
 | 退化 | degenerate | 退化点/线/交叉直线等 |
 | 实 / 虚 | real / imaginary | 复坐标 |
-| 无穷远 | infinity | `INF`、`z=0` |
+| 无穷远 | infinity | `INF!`、`z=0` |
 | 全函数 | total function | 构造永远有结果 |
 | 注释/trivia | comment / trivia | 语句的 `above` / `inline` 源码注释 |
 
@@ -72,7 +72,7 @@
 | `td` | Tdot |
 | `tl` | TLine |
 | `tc` | Tcir |
-| `f` | f64 字面量 |
+| `f` | 浮点标量（实数字面量 / `T!` / 输出为 `Float` 的引用） |
 | `b` | Bool（谓词结果，非画布几何对象） |
 
 方法名：`<输出码...>_<动词>_<参数码...>`，如 `d_meet_l_l`、`x_polar_c_dd`、
@@ -82,11 +82,12 @@
 
 | 名字 | 类型 | 含义 |
 |---|---|---|
-| `XA` | Line | x 轴 |
-| `YA` | Line | y 轴 |
-| `INF` | Line | 无穷远直线 |
-| `I` | Dot | 虚圆点之一 |
-| `J` | Dot | 虚圆点之二 |
+| `XA!` | Line | x 轴 |
+| `YA!` | Line | y 轴 |
+| `INF!` | Line | 无穷远直线 |
+| `I!` | Dot | 虚圆点之一 |
+| `J!` | Dot | 虚圆点之二 |
+| `T!` | Float | 全局时间（仅 `f` 参数，动态，不属于 `CONSTANTS`） |
 
 ## 5. 属性 token
 

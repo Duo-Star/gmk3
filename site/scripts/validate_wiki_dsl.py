@@ -21,6 +21,7 @@ _CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
 
 _OUT_TOKEN = {
     "Bool": "KB",
+    "Float": "KF",
     "Dot": "KD",
     "Line": "KL",
     "Conic": "KC",
@@ -49,7 +50,8 @@ for _m in _CATALOG["methods"]:
 for _v in _CATALOG["variants"]:
     META[_v["name"]] = _meta_from_record(_v)
 
-CONSTANTS = {"XA": "KL", "YA": "KL", "INF": "KL", "I": "KD", "J": "KD"}
+CONSTANTS = {"XA!": "KL", "YA!": "KL", "INF!": "KL", "I!": "KD", "J!": "KD"}
+TIME_SYMBOL = "T!"
 NUM_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
 IDENT_RE = re.compile(r"^[^\W\d]\w*$", re.UNICODE)
 ATTR_TOKENS = {
@@ -135,8 +137,15 @@ def parse_embed(dsl: str, where: str) -> list[str]:
             continue
         for arg, kind in zip(args, meta["ins"]):
             if kind == "PLit":
+                if arg == TIME_SYMBOL:
+                    continue
                 if not NUM_RE.match(arg):
-                    errors.append(f"{where}:{lineno}: {method} needs real literal, got {arg!r}")
+                    if arg in names:
+                        got = names[arg]
+                        if got != "KF":
+                            errors.append(f"{where}:{lineno}: {method} arg {arg!r} must be float, got {got}")
+                    else:
+                        errors.append(f"{where}:{lineno}: {method} needs real literal, T! or float variable, got {arg!r}")
             else:
                 m = re.match(r"^PRef\((\w+)\)$", kind)
                 need = m.group(1) if m else kind

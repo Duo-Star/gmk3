@@ -137,6 +137,7 @@ fn objects_json(monkey: &Monkey) -> Vec<Json> {
                     ("kind", Json::str("ref")),
                     ("name", Json::str(monkey.name_of(*id))),
                 ]),
+                Arg::Time => Json::Obj(vec![("kind", Json::str("time"))]),
             })
             .collect();
         let deps: Vec<Json> = monkey
@@ -248,6 +249,7 @@ pub fn kind_name(kind: GeoKind) -> &'static str {
         GeoKind::TLine => "TLine",
         GeoKind::Tcir => "Tcir",
         GeoKind::Bool => "Bool",
+        GeoKind::Float => "Float",
     }
 }
 
@@ -390,6 +392,10 @@ fn value_json(obj: &GeoObject) -> Json {
         GeoObject::Bool(value) => {
             finite = true;
             fields.push(("value", Json::Bool(*value)));
+        }
+        GeoObject::Float(value) => {
+            finite = value.is_finite();
+            fields.push(("value", Json::Num(*value)));
         }
     }
     fields.push(("finite", Json::Bool(finite)));

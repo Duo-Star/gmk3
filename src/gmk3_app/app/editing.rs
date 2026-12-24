@@ -178,7 +178,10 @@ impl Gmk3App {
             return;
         };
         // 布尔值没有几何样式，这些快捷键对它不生效。
-        if self.session.doc.active_monkey().kind_of(id) == Some(GeoKind::Bool) {
+        if matches!(
+            self.session.doc.active_monkey().kind_of(id),
+            Some(GeoKind::Bool | GeoKind::Float)
+        ) {
             return;
         }
         let before = self.session.doc.clone();
@@ -209,7 +212,10 @@ impl Gmk3App {
             return;
         };
         // 布尔值没有绘制粗细。
-        if self.session.doc.active_monkey().kind_of(id) == Some(GeoKind::Bool) {
+        if matches!(
+            self.session.doc.active_monkey().kind_of(id),
+            Some(GeoKind::Bool | GeoKind::Float)
+        ) {
             return;
         }
         let before = self.session.doc.clone();
