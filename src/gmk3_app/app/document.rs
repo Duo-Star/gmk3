@@ -277,6 +277,17 @@ impl Gmk3App {
         }
     }
 
+    /// 打开官网方法维基页（如 `l_join_d_d` → geomky.cloud/wiki/l_join_d_d/）。
+    pub(crate) fn open_method_wiki(&self, method: &str) {
+        let url = format!("https://geomky.cloud/wiki/{method}/");
+        if let Err(e) = webbrowser::open(&url) {
+            #[cfg(target_arch = "wasm32")]
+            log::warn!("打开方法维基失败: {e}");
+            #[cfg(not(target_arch = "wasm32"))]
+            eprintln!("打开方法维基失败: {e}");
+        }
+    }
+
     pub(crate) fn handle_top_menu(&mut self, ctx: &egui::Context, action: TopMenuAction) {
         match action {
             TopMenuAction::New => self.new_document(),

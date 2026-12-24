@@ -579,16 +579,20 @@ impl Gmk3App {
                     // 构造中的待定条：留在 sheet 顶部，下面的 UI 下移。
                     // 对象列 / 属性栏也显示，方便用户去列表里继续选参数。
                     if self.actions.is_busy() && tab != MobileTab::Pages {
-                        let cancel = crate::gmk3_app::actions::render::pending_bar(
+                        let resp = crate::gmk3_app::actions::render::pending_bar(
                             ui,
                             &mut self.actions,
                             self.session.doc.active_monkey_mut(),
                             self.runtime.lang,
+                            true,
                         );
-                        if cancel {
+                        if resp.cancel {
                             self.cancel_construction();
                         } else {
                             self.finish_construction_if_done();
+                        }
+                        if let Some(method) = resp.wiki_method {
+                            self.open_method_wiki(method);
                         }
                         ui.separator();
                     }

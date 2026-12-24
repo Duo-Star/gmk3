@@ -525,8 +525,8 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let cancel = pending_bar(ui, &mut mgr, &mut m, lang);
-                    assert!(!cancel);
+                    let resp = pending_bar(ui, &mut mgr, &mut m, lang, true);
+                    assert!(!resp.cancel);
                 });
             });
             out.drop_without_applying_deltas();
@@ -549,8 +549,8 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let cancel = pending_bar(ui, &mut mgr, &mut m, lang);
-                    assert!(!cancel);
+                    let resp = pending_bar(ui, &mut mgr, &mut m, lang, true);
+                    assert!(!resp.cancel);
                 });
             });
             out.drop_without_applying_deltas();

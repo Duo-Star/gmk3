@@ -1,8 +1,9 @@
 // src/gmk3_app/actions/pending.rs
 //! 构造待定条：对象列表风格的“未完成行”。
 //!
-//! 第一行是输出名字（可编辑）+ 当前需求；第二行是「方法别名 : 参数槽」；
-//! 底部是构造 / 取消。参数槽复用对象列表的 telescope 与实数 chip。
+//! 第一行是输出名字（可编辑）+ 方法名（下划线，可点击打开官网维基）；
+//! 第二行是「方法别名 : 参数槽」；底部是构造（移动端另有取消，桌面端用 Esc 取消）。
+//! 参数槽复用对象列表的 telescope 与实数 chip。
 
 use eframe::egui::{
     self, Align, Color32, CornerRadius, FontId, Layout, Response, RichText, Sense, Stroke, pos2,
@@ -22,6 +23,17 @@ use crate::monkey::{GeoKind, Monkey, NameError, ObjectId};
 
 /// 桌面端最大宽度；换行后仍然紧凑。
 const MAX_WIDTH: f32 = 440.0;
+/// 方法名链接指向的官网维基。
+const WIKI_BASE: &str = "https://geomky.cloud/wiki/";
+
+/// 待定条本帧的交互结果。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PendingResponse {
+    /// 点击了取消（仅移动端显示取消按钮）。
+    pub cancel: bool,
+    /// 点击了方法名链接：需要打开官网对应维基页。
+    pub wiki_method: Option<&'static str>,
+}
 
 /// 待定条的浮动卡片样式（桌面画布右上角）。
 pub fn frame(ui: &egui::Ui) -> egui::Frame {
@@ -30,7 +42,7 @@ pub fn frame(ui: &egui::Ui) -> egui::Frame {
     egui::Frame::new()
         .fill(ui.visuals().panel_fill)
         .inner_margin(egui::Margin::symmetric(12, 9))
-        .corner_radius(egui::CornerRadius::same(12))
+        .corner_radius(egui::CornerRadius::same(8))
         .stroke(Stroke::new(1.0, with_alpha(pal.outline_variant, 0.8)))
         .shadow(egui::epaint::Shadow {
             offset: [0, 6],
@@ -40,28 +52,30 @@ pub fn frame(ui: &egui::Ui) -> egui::Frame {
         })
 }
 
-/// 渲染待定条。返回是否点击了「取消」。
+/// 渲染待定条。`show_cancel` 为 false 时（桌面端）不显示取消按钮，
+/// 取消通过 Esc 完成。
 pub fn bar(
     ui: &mut egui::Ui,
     mgr: &mut ActionManager,
     monkey: &mut Monkey,
     lang: Lang,
-) -> bool {
+    show_cancel: bool,
+) -> PendingResponse {
     let Some(info) = mgr.pending_info(monkey) else {
-        return false;
+        return PendingResponse::default();
     };
     let dark = ui.visuals().dark_mode;
     ui.set_max_width(ui.available_width().min(MAX_WIDTH));
 
     let name_error = info.outputs.iter().find_map(|output| output.error);
-    let hint = if let Some(error) = name_error {
-        name_error_text(lang, error).to_owned()
-    } else {
+    // 方法模式右上角固定显示可点击方法名；点工具无方法名时才显示需求提示。
+    let link_method = info.method.map(|m| m.def().name);
+    let hint = if link_method.is_none() {
         current_hint(&info, lang)
+    } else {
+        String::new()
     };
-    let hint_color = if name_error.is_some() {
-        palette(dark).error
-    } else if info.all_ready {
+    let hint_color = if info.all_ready {
         ACCENT
     } else {
         ui.visuals().weak_text_color()
@@ -71,11 +85,12 @@ pub fn bar(
     let mut numbers_changed = false;
     let mut cancel = false;
     let mut commit = false;
+    let mut wiki_method = None;
 
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 8.0;
 
-        // ---- 第一行：输出名字 + 当前需求 ----
+        // ---- 第一行：输出名字 + 方法名链接（或点工具提示） ----
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
             for (index, output) in info.outputs.iter().enumerate() {
@@ -86,7 +101,45 @@ pub fn bar(
                 }
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.label(RichText::new(hint).size(11.5).color(hint_color));
+                ui.spacing_mut().item_spacing.x = 8.0;
+                // 竖屏端取消按钮与方法名同样式，位于方法名右侧。
+                if show_cancel {
+                    let weak = ui.visuals().weak_text_color();
+                    let cancel_link = ui
+                        .add(
+                            egui::Label::new(
+                                RichText::new(Text::Cancel.text(lang))
+                                    .font(FontId::monospace(10.5))
+                                    .color(weak)
+                                    .underline(),
+                            )
+                            .sense(Sense::click()),
+                        )
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if cancel_link.clicked() {
+                        cancel = true;
+                    }
+                }
+                if let Some(method) = link_method {
+                    let weak = ui.visuals().weak_text_color();
+                    let link = ui
+                        .add(
+                            egui::Label::new(
+                                RichText::new(method)
+                                    .font(FontId::monospace(10.5))
+                                    .color(weak)
+                                    .underline(),
+                            )
+                            .sense(Sense::click()),
+                        )
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                        .on_hover_text(format!("{WIKI_BASE}{method}/"));
+                    if link.clicked() {
+                        wiki_method = Some(method);
+                    }
+                } else if !hint.is_empty() {
+                    ui.label(RichText::new(hint).size(11.5).color(hint_color));
+                }
             });
         });
 
@@ -107,18 +160,11 @@ pub fn bar(
                     &mut numbers_changed,
                 );
             }
-            if let Some(method) = info.method {
-                ui.label(
-                    RichText::new(method.def().name)
-                        .font(FontId::monospace(10.0))
-                        .color(ui.visuals().weak_text_color()),
-                );
-            }
         });
 
-        // ---- 第三行：构造 / 取消 ----
-        ui.horizontal(|ui| {
-            if info.all_ready {
+        // ---- 第三行：构造（取消在桌面用 Esc，竖屏在方法名右侧） ----
+        if info.all_ready {
+            ui.horizontal(|ui| {
                 let enabled = name_error.is_none();
                 if Chip::new(Text::ActBuild.text(lang))
                     .style(ChipStyle::Filled)
@@ -128,13 +174,8 @@ pub fn bar(
                 {
                     commit = true;
                 }
-            }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if Chip::new(Text::Cancel.text(lang)).show(ui).clicked() {
-                    cancel = true;
-                }
             });
-        });
+        }
     });
 
     if numbers_changed {
@@ -146,7 +187,10 @@ pub fn bar(
     if commit {
         let _ = mgr.commit(monkey);
     }
-    cancel
+    PendingResponse {
+        cancel,
+        wiki_method,
+    }
 }
 
 /// 一个参数槽。
@@ -395,8 +439,8 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let cancel = bar(ui, &mut mgr, &mut m, lang);
-                    assert!(!cancel);
+                    let resp = bar(ui, &mut mgr, &mut m, lang, true);
+                    assert!(!resp.cancel);
                 });
             });
             out.drop_without_applying_deltas();
@@ -419,8 +463,8 @@ mod tests {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
-                    let cancel = bar(ui, &mut mgr, &mut m, lang);
-                    assert!(!cancel);
+                    let resp = bar(ui, &mut mgr, &mut m, lang, true);
+                    assert!(!resp.cancel);
                 });
             });
             out.drop_without_applying_deltas();
@@ -439,8 +483,8 @@ mod tests {
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                let cancel = bar(ui, &mut mgr, &mut m, Lang::Zh);
-                assert!(!cancel);
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true);
+                assert!(!resp.cancel);
             });
         });
         let texts: Vec<String> = out
@@ -455,6 +499,90 @@ mod tests {
             texts.iter().any(|t| t == "点"),
             "未定对象槽应显示类型短名「点」，实际文本：{texts:?}"
         );
+        out.drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn desktop_pending_bar_omits_cancel_button() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("c_circle_3d_d_d_d"));
+        let mut run = |show_cancel: bool| {
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, show_cancel);
+                    assert!(!resp.cancel);
+                });
+            });
+            let texts: Vec<String> = out
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                    _ => None,
+                })
+                .collect();
+            out.drop_without_applying_deltas();
+            texts
+        };
+        let desktop = run(false);
+        assert!(!desktop.iter().any(|t| t == "取消"), "桌面端不应显示取消按钮");
+        assert!(run(true).iter().any(|t| t == "取消"), "移动端仍保留取消按钮");
+    }
+
+    #[test]
+    fn pending_bar_shows_clickable_method_link_and_hides_select_hint() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("c_circle_3d_d_d_d"));
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, false);
+                assert_eq!(resp.wiki_method, None, "未点击时不应请求打开维基");
+            });
+        });
+        let texts: Vec<String> = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            texts.iter().any(|t| t == "c_circle_3d_d_d_d"),
+            "待定条应显示方法名链接，实际文本：{texts:?}"
+        );
+        assert!(
+            !texts.iter().any(|t| t == "选择一点"),
+            "方法构造不应再显示对象选择提示，实际文本：{texts:?}"
+        );
+        out.drop_without_applying_deltas();
+
+        // 竖屏：取消按钮在方法名右侧。
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true);
+                assert!(!resp.cancel);
+            });
+        });
+        let mut method_x = None;
+        let mut cancel_x = None;
+        for clipped in &out.shapes {
+            if let egui::epaint::Shape::Text(t) = &clipped.shape {
+                match t.galley.text() {
+                    "c_circle_3d_d_d_d" => method_x = Some(t.pos.x),
+                    "取消" => cancel_x = Some(t.pos.x),
+                    _ => {}
+                }
+            }
+        }
+        let method_x = method_x.expect("缺少方法名链接");
+        let cancel_x = cancel_x.expect("竖屏应有取消按钮");
+        assert!(cancel_x > method_x, "取消按钮应位于方法名右侧");
         out.drop_without_applying_deltas();
     }
 }

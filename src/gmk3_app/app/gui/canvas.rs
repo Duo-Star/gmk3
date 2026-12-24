@@ -551,19 +551,24 @@ impl Gmk3App {
                     .fixed_pos(canvas_rect.right_top() + vec2(-12.0, 12.0))
                     .pivot(egui::Align2::RIGHT_TOP)
                     .show(&ctx, |ui| {
-                        let cancel =
+                        let resp =
                             crate::gmk3_app::actions::render::pending_frame(ui).show(ui, |ui| {
                                 crate::gmk3_app::actions::render::pending_bar(
                                     ui,
                                     &mut self.actions,
                                     self.session.doc.active_monkey_mut(),
                                     self.runtime.lang,
+                                    false,
                                 )
-                            });
-                        if cancel.inner {
+                            })
+                            .inner;
+                        if resp.cancel {
                             self.cancel_construction();
                         } else {
                             self.finish_construction_if_done();
+                        }
+                        if let Some(method) = resp.wiki_method {
+                            self.open_method_wiki(method);
                         }
                     });
             }
