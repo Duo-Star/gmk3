@@ -625,6 +625,14 @@ pub fn objects_count(lang: Lang, count: usize) -> String {
     }
 }
 
+/// 竖屏操作页头槽的对象上下文标题：`对「直线 l1」` / `For "Line l1"`。
+pub fn act_for_object(lang: Lang, kind: &str, name: &str) -> String {
+    match lang {
+        Lang::Zh => format!("对「{kind} {name}」"),
+        Lang::En => format!("For \"{kind} {name}\""),
+    }
+}
+
 /// 构造中"还需要一个点 / 直线"的提示。
 pub fn act_need(lang: Lang, kind: &str) -> String {
     match lang {

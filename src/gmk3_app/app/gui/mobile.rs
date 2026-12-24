@@ -404,115 +404,75 @@ impl Gmk3App {
         Some((rect, ease, target_h, min_h, max_h))
     }
 
-    /// 竖屏操作页顶部分类下拉按钮（右上角）。
+    /// 竖屏操作页顶部上下文头槽（固定高度）：左上上下文标题 + 右下分类按钮。
     fn draw_mobile_action_header(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::actions::{ActionTab, layout};
-        use crate::gmk3_app::components::chips::{Chip, ChipStyle};
+        use crate::gmk3_app::components::chips::Chip;
         let (ctx, active) = self.action_tab_state();
         let tabs = layout::tabs_for(ctx);
         let Some(active) = active else {
             return;
         };
         let lang = self.runtime.lang;
-        let busy = self.actions.is_busy();
-        let mut picked: Option<ActionTab> = None;
+        let selected_name = self
+            .actions
+            .selected()
+            .map(|id| self.session.doc.active_monkey().name_of(id).to_owned());
+        let title = match (ctx, selected_name.as_deref()) {
+            (Some(kind), Some(name)) => {
+                i18n::act_for_object(lang, i18n::kind(lang, kind), name)
+            }
+            _ => Text::ActTabConstruct.text(lang).to_owned(),
+        };
+
         let width = ui.available_width();
         let slot_h = crate::gmk3_app::actions::render::MOBILE_HEADER_HEIGHT;
-        ui.allocate_ui_with_layout(
-            vec2(width, slot_h),
-            egui::Layout::top_down(egui::Align::LEFT),
-            |ui| {
-                ui.set_min_size(vec2(width, slot_h));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add_space(2.0);
-                    let resp = Chip::new(active.label(lang))
-                        .style(ChipStyle::Tonal)
-                        .trailing("▾")
-                        .enabled(!busy)
-                        .show(ui);
-                    if !busy {
-                    use crate::gmk3_app::components::colors::{
-                        STATE_HOVER_OPACITY, palette, with_alpha,
-                    };
-                    const MENU_W: f32 = 148.0;
-                    const ITEM_H: f32 = 36.0;
-                    let dark = ui.visuals().dark_mode;
-                    let pal = palette(dark);
-                    let frame = egui::Frame::new()
-                        .fill(pal.surface_container_low)
-                        .inner_margin(egui::Margin::symmetric(6, 6))
-                        .corner_radius(egui::CornerRadius::same(10))
-                        .stroke(egui::Stroke::new(
-                            1.0,
-                            with_alpha(pal.outline_variant, 0.7),
-                        ))
-                        .shadow(egui::epaint::Shadow {
-                            offset: [0, 4],
-                            blur: 12,
-                            spread: 0,
-                            color: egui::Color32::from_rgba_unmultiplied(
-                                0,
-                                0,
-                                0,
-                                if dark { 80 } else { 28 },
-                            ),
-                        });
-                    egui::Popup::menu(&resp)
-                        .frame(frame)
-                        .show(|ui| {
-                            ui.set_min_width(MENU_W);
-                            ui.spacing_mut().item_spacing.y = 2.0;
-                            for tab in tabs {
-                                let selected = *tab == active;
-                                let (rect, item) = ui.allocate_exact_size(
-                                    egui::vec2(MENU_W, ITEM_H),
-                                    egui::Sense::click(),
-                                );
-                                let item = item.on_hover_cursor(egui::CursorIcon::PointingHand);
-                                if selected {
-                                    ui.painter().rect_filled(
-                                        rect,
-                                        egui::CornerRadius::same(8),
-                                        pal.primary_container,
-                                    );
-                                } else if item.hovered() {
-                                    ui.painter().rect_filled(
-                                        rect,
-                                        egui::CornerRadius::same(8),
-                                        with_alpha(pal.primary, STATE_HOVER_OPACITY),
-                                    );
-                                }
-                                let color = if selected {
-                                    pal.on_primary_container
-                                } else {
-                                    pal.on_surface
-                                };
-                                ui.painter().text(
-                                    egui::pos2(rect.left() + 12.0, rect.center().y),
-                                    egui::Align2::LEFT_CENTER,
-                                    tab.label(lang),
-                                    egui::FontId::proportional(13.5),
-                                    color,
-                                );
-                                if selected {
-                                    ui.painter().text(
-                                        egui::pos2(rect.right() - 12.0, rect.center().y),
-                                        egui::Align2::RIGHT_CENTER,
-                                        "✓",
-                                        egui::FontId::proportional(13.5),
-                                        color,
-                                    );
-                                }
-                                if item.clicked() {
-                                    picked = Some(*tab);
-                                    ui.close();
-                                }
-                            }
-                        });
-                    }
-                });
-            },
+        let (rect, _) = ui.allocate_exact_size(vec2(width, slot_h), Sense::hover());
+        if width <= 0.0 {
+            return;
+        }
+        let dark = ui.visuals().dark_mode;
+        let pal = crate::gmk3_app::components::colors::palette(dark);
+
+        // 左上：上下文标题（如「构造」或「对「直线 l1」」）。
+        let title_rect = egui::Rect::from_min_max(
+            rect.min,
+            pos2(rect.right().max(rect.left() + 2.0), rect.top() + 24.0),
         );
+        let painter = ui.painter().with_clip_rect(title_rect);
+        painter.text(
+            pos2(rect.left() + 2.0, rect.top() + 5.0),
+            egui::Align2::LEFT_TOP,
+            title,
+            egui::FontId::proportional(16.0),
+            pal.on_surface,
+        );
+
+        // 右下：水平铺开紧凑 M3 filter chips（选中项 secondary-container 底、无对勾）。
+        let chips_rect = egui::Rect::from_min_max(
+            pos2(rect.left() + 2.0, rect.bottom() - 26.0 - 5.0),
+            pos2(rect.right() - 2.0, rect.bottom() - 5.0),
+        );
+        let mut chips = ui.new_child(
+            egui::UiBuilder::new()
+                .id_salt("mobile_action_header_chips")
+                .max_rect(chips_rect)
+                .layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        chips.set_clip_rect(chips_rect);
+        chips.spacing_mut().item_spacing.x = 6.0;
+        let mut picked: Option<ActionTab> = None;
+        for tab in tabs.iter().rev() {
+            let selected = *tab == active;
+            let resp = Chip::new(tab.label(lang))
+                .compact()
+                .selected(selected)
+                .checkmark(false)
+                .show(&mut chips);
+            if resp.clicked() && !selected {
+                picked = Some(*tab);
+            }
+        }
         if let Some(tab) = picked {
             self.ui.action_tab = Some(tab);
         }
@@ -583,8 +543,8 @@ impl Gmk3App {
 
                     ui.separator();
 
-                    // 顶部头槽：竖屏端待定区与分类下拉二选一，且高度相同。
-                    // 构造中显示待定条（所有非页面 tab）；空闲时操作 tab 显示分类下拉。
+                    // 顶部头槽：竖屏端待定区与上下文/分类头二选一，且高度相同。
+                    // 构造中显示待定条（所有非页面 tab）；空闲时操作 tab 显示标题 + 分类按钮。
                     if tab != MobileTab::Pages {
                         if self.actions.is_busy() {
                             let resp = crate::gmk3_app::actions::render::pending_bar(

@@ -29,6 +29,11 @@ const PAD_X: f32 = 16.0;
 const RADIUS: u8 = 8;
 /// 字号（pt）。
 const FONT_SIZE: f32 = 14.0;
+/// 紧凑尺寸（竖屏分类按钮等空间受限处）。
+const COMPACT_HEIGHT: f32 = 26.0;
+const COMPACT_PAD_X: f32 = 10.0;
+const COMPACT_RADIUS: u8 = 7;
+const COMPACT_FONT_SIZE: f32 = 12.0;
 
 /// Chip 视觉样式。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -45,6 +50,8 @@ pub enum ChipStyle {
 pub struct Chip<'a> {
     text: &'a str,
     selected: bool,
+    checkmark: bool,
+    compact: bool,
     enabled: bool,
     trailing: Option<&'a str>,
     style: ChipStyle,
@@ -56,6 +63,8 @@ impl<'a> Chip<'a> {
         Self {
             text,
             selected: false,
+            checkmark: true,
+            compact: false,
             enabled: true,
             trailing: None,
             style: ChipStyle::Outlined,
@@ -81,6 +90,18 @@ impl<'a> Chip<'a> {
         self
     }
 
+    /// 选中时是否显示前置「✓」（默认显示）。
+    pub fn checkmark(mut self, checkmark: bool) -> Self {
+        self.checkmark = checkmark;
+        self
+    }
+
+    /// 紧凑尺寸：高 26、左右内边距 10、圆角 7、字号 12。
+    pub fn compact(mut self) -> Self {
+        self.compact = true;
+        self
+    }
+
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
@@ -94,8 +115,13 @@ impl<'a> Chip<'a> {
 
     /// 绘制并返回交互响应。
     pub fn show(self, ui: &mut Ui) -> Response {
-        let font = FontId::proportional(FONT_SIZE);
-        let mut label = if self.selected {
+        let (height, pad_x, radius, font_size) = if self.compact {
+            (COMPACT_HEIGHT, COMPACT_PAD_X, COMPACT_RADIUS, COMPACT_FONT_SIZE)
+        } else {
+            (HEIGHT, PAD_X, RADIUS, FONT_SIZE)
+        };
+        let font = FontId::proportional(font_size);
+        let mut label = if self.selected && self.checkmark {
             format!("✓  {}", self.text)
         } else {
             self.text.to_owned()
@@ -110,7 +136,7 @@ impl<'a> Chip<'a> {
             .size()
             .x;
         let (rect, response) =
-            ui.allocate_exact_size(vec2(text_w + 2.0 * PAD_X, HEIGHT), Sense::click());
+            ui.allocate_exact_size(vec2(text_w + 2.0 * pad_x, height), Sense::click());
         if !ui.is_rect_visible(rect) {
             return response;
         }
@@ -189,14 +215,14 @@ impl<'a> Chip<'a> {
 
         let painter = ui.painter();
         if fill != Color32::TRANSPARENT {
-            painter.rect_filled(rect, CornerRadius::same(RADIUS), fill);
+            painter.rect_filled(rect, CornerRadius::same(radius), fill);
         }
         if let Some(opacity) = layer_opacity {
-            painter.rect_filled(rect, CornerRadius::same(RADIUS), with_alpha(layer_color, opacity));
+            painter.rect_filled(rect, CornerRadius::same(radius), with_alpha(layer_color, opacity));
         }
         painter.rect_stroke(
             rect,
-            CornerRadius::same(RADIUS),
+            CornerRadius::same(radius),
             Stroke::new(1.0, border),
             StrokeKind::Inside,
         );
