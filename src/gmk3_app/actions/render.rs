@@ -321,7 +321,13 @@ pub fn mobile_actions(
 }
 
 /// 待定条（实现见 [`super::pending`]）。
-pub use super::pending::{bar as pending_bar, frame as pending_frame};
+pub use super::pending::{bar as pending_bar, frame as pending_frame, MOBILE_HEIGHT as MOBILE_HEADER_HEIGHT};
+
+/// armed（构造中选中）按钮配色：主色实心底 + 反色（on-primary）图标与文字。
+fn armed_colors(dark: bool) -> (egui::Color32, egui::Color32) {
+    let pal = crate::gmk3_app::components::colors::palette(dark);
+    (pal.primary, pal.on_primary)
+}
 
 /// 一个按钮；返回是否被点击。
 #[allow(clippy::too_many_arguments)]
@@ -357,7 +363,10 @@ fn button(
         egui::CursorIcon::Default
     });
 
-    let text_color = if !available && !is_armed {
+    let (armed_bg, armed_fg) = armed_colors(ui.visuals().dark_mode);
+    let text_color = if is_armed {
+        armed_fg
+    } else if !available {
         crate::gmk3_app::components::colors::with_alpha(
             ui.visuals().weak_text_color(),
             DISABLED_TEXT_ALPHA,
@@ -367,11 +376,17 @@ fn button(
     };
     let painter = ui.painter().with_clip_rect(rect);
     if is_armed {
-        painter.rect_filled(
-            rect,
-            egui::CornerRadius::same(8),
-            crate::gmk3_app::components::ACCENT.gamma_multiply(0.16),
-        );
+        painter.rect_filled(rect, egui::CornerRadius::same(8), armed_bg);
+        if response.hovered() {
+            painter.rect_filled(
+                rect,
+                egui::CornerRadius::same(8),
+                crate::gmk3_app::components::colors::with_alpha(
+                    armed_fg,
+                    crate::gmk3_app::components::colors::STATE_HOVER_OPACITY,
+                ),
+            );
+        }
     } else if interactive && response.hovered() {
         painter.rect_filled(
             rect,
@@ -555,5 +570,17 @@ mod tests {
             });
             out.drop_without_applying_deltas();
         }
+    }
+
+    #[test]
+    fn armed_button_uses_primary_background_and_inverse_foreground() {
+        for dark in [false, true] {
+            let pal = crate::gmk3_app::components::colors::palette(dark);
+            let (bg, fg) = armed_colors(dark);
+            assert_eq!(bg, pal.primary);
+            assert_eq!(fg, pal.on_primary);
+            assert_ne!(bg, fg);
+        }
+        assert_ne!(armed_colors(false), armed_colors(true), "亮暗主题应使用各自主色");
     }
 }

@@ -321,8 +321,6 @@ texts! {
     NoteAddAboveHint = ("点击添加上方注释", "Click to add a comment above"),
     NoteAddInlineHint = ("点击添加行末注释", "Click to add a trailing comment"),
     NoteInputHint = ("写点注释…", "Write a comment…"),
-    ConstructionDetails = ("构造详情", "Construction details"),
-    DetailsPlaceholder = ("我没写", "Not written"),
     ActBuilding = ("构造中", "Building"),
     ActNeed = ("还需要", "Needs"),
     ActClickCanvas = ("在画布上点击", "Click the canvas"),

@@ -231,8 +231,7 @@ impl Gmk3App {
                         self.ui.comment_edit = None;
                         self.ui.literal_edit = None;
                         self.ui.page_edit = None;
-                        self.ui.construction_details = None;
-                        flags.close = true;
+                                                flags.close = true;
                     }
                     Err(diags) => {
                         if let Some(dialog) = self.ui.dsl_dialog.as_mut() {

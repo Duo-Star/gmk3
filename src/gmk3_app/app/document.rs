@@ -42,8 +42,7 @@ impl Gmk3App {
         self.ui.delete_confirm = None;
         self.ui.literal_edit = None;
         self.finish_page_edit();
-        self.ui.construction_details = None;
-        if tab == GlobalTab::Overview {
+                if tab == GlobalTab::Overview {
             self.export.request_overview_refresh();
         }
         self.ui.global_tab = Some(tab);
@@ -327,8 +326,7 @@ impl Gmk3App {
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
         self.ui.page_edit = None;
-        self.ui.construction_details = None;
-    }
+            }
 
     pub(crate) fn open_import_dialog(&mut self) {
         self.ui.dsl_dialog = Some(DslDialogState::new(
@@ -392,8 +390,7 @@ impl Gmk3App {
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
         self.ui.page_edit = None;
-        self.ui.construction_details = None;
-        if display == EmbedDisplay::Overview {
+                if display == EmbedDisplay::Overview {
             self.enter_overview_for_layout(is_portrait);
         }
     }

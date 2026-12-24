@@ -46,8 +46,7 @@ impl Gmk3App {
                 self.ui.literal_edit = None;
                 self.ui.page_edit = None;
                 self.ui.header_edit_before = None;
-                self.ui.construction_details = None;
-            }
+                            }
             Err(diags) => {
                 self.ui.code_page.error = Some(diags);
             }

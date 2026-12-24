@@ -11,7 +11,7 @@ use eframe::egui::{
 };
 
 use super::point::{PointPreview, PointPreviewKind};
-use super::{ActionManager, SlotInput};
+use super::{ActionManager, PendingInfo, SlotInput};
 use crate::gmk3_app::components::ACCENT;
 use crate::gmk3_app::components::chips::{Chip, ChipStyle};
 use crate::gmk3_app::components::colors::{palette, with_alpha};
@@ -26,6 +26,8 @@ use crate::monkey::{GeoKind, Monkey, NameError, ObjectId};
 const MAX_WIDTH: f32 = 440.0;
 /// 方法名链接指向的官网维基。
 const WIKI_BASE: &str = "https://geomky.cloud/wiki/";
+/// 竖屏端待定区与分类下拉共用的固定头槽高度（两行：32 + 4 + 28）。
+pub const MOBILE_HEIGHT: f32 = 64.0;
 
 /// 待定条本帧的交互结果。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -54,7 +56,7 @@ pub fn frame(ui: &egui::Ui) -> egui::Frame {
 }
 
 /// 渲染待定条。`show_cancel` 为 false 时（桌面端）不显示取消按钮，
-/// 取消通过 Esc 完成。
+/// 取消通过 Esc 完成；为 true 时使用竖屏固定高度布局（参数单行横向滚动）。
 pub fn bar(
     ui: &mut egui::Ui,
     mgr: &mut ActionManager,
@@ -67,7 +69,9 @@ pub fn bar(
         return PendingResponse::default();
     };
     let dark = ui.visuals().dark_mode;
-    ui.set_max_width(ui.available_width().min(MAX_WIDTH));
+    if !show_cancel {
+        ui.set_max_width(ui.available_width().min(MAX_WIDTH));
+    }
 
     let name_error = info.outputs.iter().find_map(|output| output.error);
     // 方法模式右上角固定显示可点击方法名；点工具无方法名，右上角留空。
@@ -85,95 +89,125 @@ pub fn bar(
     let mut commit = false;
     let mut wiki_method = None;
 
-    ui.vertical(|ui| {
-        ui.spacing_mut().item_spacing.y = 8.0;
+    if show_cancel {
+        // 竖屏固定高度头槽：第一行固定 32、第二行固定 28、行距 4，
+        // 多个参数不换行，在第二行横向滚动。
+        let width = ui.available_width();
+        let (rect, _) = ui.allocate_exact_size(vec2(width, MOBILE_HEIGHT), Sense::hover());
+        let row1_rect = egui::Rect::from_min_size(rect.min, vec2(width, 32.0));
+        let row2_rect = egui::Rect::from_min_size(
+            pos2(rect.left(), rect.top() + 32.0 + 4.0),
+            vec2(width, TELESCOPE_HEIGHT),
+        );
 
-        // ---- 第一行：输出名字 + 方法名链接（或点工具提示） ----
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
-            for (index, output) in info.outputs.iter().enumerate() {
-                let mut text = output.name.clone();
-                let response = name_edit(ui, index, &mut text, output.error, lang, dark);
-                if response.changed() {
-                    mgr.set_name(index, text);
-                }
-            }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                // 竖屏端取消按钮与方法名同样式，位于方法名右侧。
-                if show_cancel {
-                    let weak = ui.visuals().weak_text_color();
-                    let cancel_link = ui
-                        .add(
-                            egui::Label::new(
-                                RichText::new(Text::Cancel.text(lang))
-                                    .font(FontId::monospace(10.5))
-                                    .color(weak)
-                                    .underline(),
-                            )
-                            .sense(Sense::click()),
-                        )
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    if cancel_link.clicked() {
-                        cancel = true;
-                    }
-                }
-                if let Some(method) = link_method {
-                    let weak = ui.visuals().weak_text_color();
-                    let link = ui
-                        .add(
-                            egui::Label::new(
-                                RichText::new(method)
-                                    .font(FontId::monospace(10.5))
-                                    .color(weak)
-                                    .underline(),
-                            )
-                            .sense(Sense::click()),
-                        )
-                        .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .on_hover_text(format!("{WIKI_BASE}{method}/"));
-                    if link.clicked() {
-                        wiki_method = Some(method);
-                    }
-                }
+        let mut row1 = ui.new_child(
+            egui::UiBuilder::new()
+                .id_salt("mobile_pending_row1")
+                .max_rect(row1_rect)
+                .layout(Layout::left_to_right(Align::Center)),
+        );
+        pending_top_row(
+            &mut row1,
+            &info,
+            mgr,
+            link_method,
+            lang,
+            dark,
+            name_error,
+            true,
+            true,
+            &mut cancel,
+            &mut commit,
+            &mut wiki_method,
+        );
+
+        let mut row2 = ui.new_child(
+            egui::UiBuilder::new()
+                .id_salt("mobile_pending_row2")
+                .max_rect(row2_rect)
+                .layout(Layout::left_to_right(Align::Center)),
+        );
+        row2.spacing_mut().item_spacing.x = 6.0;
+        row2.label(RichText::new(action_label).strong());
+        row2.label(":");
+        let avail = row2.available_width().max(0.0);
+        egui::ScrollArea::horizontal()
+            .id_salt("mobile_pending_slots")
+            .max_width(avail)
+            .max_height(TELESCOPE_HEIGHT)
+            .auto_shrink([false, true])
+            .show(&mut row2, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(6.0, 0.0);
+                    pending_slots(
+                        ui,
+                        &info,
+                        mgr,
+                        monkey,
+                        lang,
+                        dark,
+                        live_point,
+                        &mut rewind,
+                        &mut numbers_changed,
+                    );
+                });
             });
-        });
+    } else {
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 8.0;
 
-        // ---- 第二行：方法别名 : 参数槽 ----
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-            ui.label(RichText::new(action_label).strong());
-            ui.label(":");
-            for slot in &info.slots {
-                slot_ui(
+            // ---- 第一行：输出名字 + 方法名链接 ----
+            ui.horizontal(|ui| {
+                pending_top_row(
                     ui,
+                    &info,
+                    mgr,
+                    link_method,
+                    lang,
+                    dark,
+                    name_error,
+                    false,
+                    false,
+                    &mut cancel,
+                    &mut commit,
+                    &mut wiki_method,
+                );
+            });
+
+            // ---- 第二行：方法别名 : 参数槽 ----
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+                ui.label(RichText::new(action_label).strong());
+                ui.label(":");
+                pending_slots(
+                    ui,
+                    &info,
                     mgr,
                     monkey,
-                    slot,
                     lang,
                     dark,
                     live_point,
                     &mut rewind,
                     &mut numbers_changed,
                 );
+            });
+
+            // ---- 第三行：构造 ----
+            if info.all_ready {
+                ui.horizontal(|ui| {
+                    let enabled = name_error.is_none();
+                    if Chip::new(Text::ActBuild.text(lang))
+                        .style(ChipStyle::Filled)
+                        .enabled(enabled)
+                        .show(ui)
+                        .clicked()
+                    {
+                        commit = true;
+                    }
+                });
             }
         });
-
-        // ---- 第三行：构造（取消在桌面用 Esc，竖屏在方法名右侧） ----
-        if info.all_ready {
-            ui.horizontal(|ui| {
-                let enabled = name_error.is_none();
-                if Chip::new(Text::ActBuild.text(lang))
-                    .style(ChipStyle::Filled)
-                    .enabled(enabled)
-                    .show(ui)
-                    .clicked()
-                {
-                    commit = true;
-                }
-            });
-        }
-    });
+    }
 
     if numbers_changed {
         mgr.write_numbers();
@@ -187,6 +221,111 @@ pub fn bar(
     PendingResponse {
         cancel,
         wiki_method,
+    }
+}
+
+/// 第一行：输出名字 + 右侧（竖屏构造 / 方法名链接 / 取消；桌面仅方法名链接）。
+#[allow(clippy::too_many_arguments)]
+fn pending_top_row(
+    ui: &mut egui::Ui,
+    info: &PendingInfo,
+    mgr: &mut ActionManager,
+    link_method: Option<&'static str>,
+    lang: Lang,
+    dark: bool,
+    name_error: Option<NameError>,
+    show_cancel: bool,
+    show_build: bool,
+    cancel: &mut bool,
+    commit: &mut bool,
+    wiki_method: &mut Option<&'static str>,
+) {
+    ui.spacing_mut().item_spacing.x = 6.0;
+    for (index, output) in info.outputs.iter().enumerate() {
+        let mut text = output.name.clone();
+        let response = name_edit(ui, index, &mut text, output.error, lang, dark);
+        if response.changed() {
+            mgr.set_name(index, text);
+        }
+    }
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        // 竖屏端取消按钮与方法名同样式，位于方法名右侧。
+        if show_cancel {
+            let weak = ui.visuals().weak_text_color();
+            let cancel_link = ui
+                .add(
+                    egui::Label::new(
+                        RichText::new(Text::Cancel.text(lang))
+                            .font(FontId::monospace(10.5))
+                            .color(weak)
+                            .underline(),
+                    )
+                    .sense(Sense::click()),
+                )
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            if cancel_link.clicked() {
+                *cancel = true;
+            }
+        }
+        if let Some(method) = link_method {
+            let weak = ui.visuals().weak_text_color();
+            let link = ui
+                .add(
+                    egui::Label::new(
+                        RichText::new(method)
+                            .font(FontId::monospace(10.5))
+                            .color(weak)
+                            .underline(),
+                    )
+                    .sense(Sense::click()),
+                )
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .on_hover_text(format!("{WIKI_BASE}{method}/"));
+            if link.clicked() {
+                *wiki_method = Some(method);
+            }
+        }
+        // 竖屏端「构造」也放在第一行右侧，保持待定区固定高度。
+        if show_build && info.all_ready {
+            let enabled = name_error.is_none();
+            if Chip::new(Text::ActBuild.text(lang))
+                .style(ChipStyle::Filled)
+                .enabled(enabled)
+                .show(ui)
+                .clicked()
+            {
+                *commit = true;
+            }
+        }
+    });
+}
+
+/// 第二行参数槽内容。
+#[allow(clippy::too_many_arguments)]
+fn pending_slots(
+    ui: &mut egui::Ui,
+    info: &PendingInfo,
+    mgr: &mut ActionManager,
+    monkey: &Monkey,
+    lang: Lang,
+    dark: bool,
+    live_point: Option<PointPreview>,
+    rewind: &mut Option<u8>,
+    numbers_changed: &mut bool,
+) {
+    for slot in &info.slots {
+        slot_ui(
+            ui,
+            mgr,
+            monkey,
+            slot,
+            lang,
+            dark,
+            live_point,
+            rewind,
+            numbers_changed,
+        );
     }
 }
 
@@ -634,6 +773,64 @@ mod tests {
         assert!(
             !texts.iter().any(|t| t == "实数"),
             "已有点吸附不应显示参数 chip：{texts:?}"
+        );
+    }
+
+    #[test]
+    fn mobile_pending_bar_has_fixed_height_and_scrolls_parameters() {
+        let measure = |m: &mut Monkey, mgr: &mut ActionManager| {
+            let ctx = egui::Context::default();
+            let out = ctx.run_ui(Default::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    ui.set_width(320.0);
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    let y0 = ui.cursor().min.y;
+                    let resp = bar(ui, mgr, m, Lang::Zh, true, None);
+                    assert!(!resp.cancel);
+                    let h = ui.cursor().min.y - y0;
+                    assert!(
+                        (h - MOBILE_HEIGHT).abs() <= 0.5,
+                        "竖屏待定区应固定高度 {MOBILE_HEIGHT}，实际 {h}"
+                    );
+                });
+            });
+            let ys: Vec<f32> = out
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    egui::epaint::Shape::Text(t) if t.galley.text() == "实数" => {
+                        Some(t.pos.y)
+                    }
+                    _ => None,
+                })
+                .collect();
+            let text_count = out
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    egui::epaint::Shape::Text(t) if t.galley.text() == "实数" => Some(()),
+                    _ => None,
+                })
+                .count();
+            out.drop_without_applying_deltas();
+            (ys, text_count)
+        };
+
+        // 单槽（点工具）
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("@point"));
+        let _ = measure(&mut m, &mut mgr);
+
+        // 六数值槽：仍固定高度，且所有实数 chip 在同一行。
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("c_quad_f_f_f_f_f_f"));
+        let (ys, count) = measure(&mut m, &mut mgr);
+        assert_eq!(count, 6, "应渲染 6 个实数 chip");
+        assert!(
+            ys.windows(2).all(|pair| (pair[0] - pair[1]).abs() < 0.5),
+            "多个参数应保持单行横向滚动，不换行：{ys:?}"
         );
     }
 

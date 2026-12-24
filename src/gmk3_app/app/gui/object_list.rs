@@ -71,6 +71,7 @@ impl Gmk3App {
                                     && e.target == NoteTarget::Above(head)
                             });
                         let method_name = stmt.method.def().alias(lang);
+                        let method_code = stmt.method.def().name;
                         let args = stmt.args.clone();
 
                         // 构造行上方的独立注释。
@@ -111,6 +112,7 @@ impl Gmk3App {
                             note_context_menu(
                                 &colon,
                                 head,
+                                method_code,
                                 has_above,
                                 has_inline,
                                 lang,
@@ -127,6 +129,7 @@ impl Gmk3App {
                             note_context_menu(
                                 &method,
                                 head,
+                                method_code,
                                 has_above,
                                 has_inline,
                                 lang,
@@ -245,6 +248,7 @@ impl Gmk3App {
                             note_context_menu(
                                 &tail,
                                 head,
+                                method_code,
                                 has_above,
                                 has_inline,
                                 lang,
@@ -324,8 +328,8 @@ impl Gmk3App {
                         request_focus: true,
                     });
                 }
-                NoteMenuAction::Details(head) => {
-                    self.ui.construction_details = Some(head);
+                NoteMenuAction::Wiki(method) => {
+                    self.open_method_wiki(method);
                 }
             }
         }

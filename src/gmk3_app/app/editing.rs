@@ -60,8 +60,7 @@ impl Gmk3App {
         self.ui.literal_edit = None;
         self.ui.delete_confirm = None;
         self.finish_page_edit();
-        self.ui.construction_details = None;
-    }
+            }
 
     /// 记录当前活动图表上的离散编辑。
     pub(crate) fn record_document_edit(&mut self, before: Document, label: &'static str) {
@@ -113,8 +112,7 @@ impl Gmk3App {
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
-        self.ui.construction_details = None;
-        self.load_active_view();
+                self.load_active_view();
     }
 
     pub(crate) fn prepare_for_history_navigation(&mut self) -> bool {

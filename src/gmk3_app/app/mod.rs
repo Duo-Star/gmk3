@@ -474,8 +474,6 @@ impl eframe::App for Gmk3App {
         self.draw_dsl_dialog(ui.ctx());
         // 加载示例选择弹窗
         self.draw_examples_picker(ui.ctx());
-        // 构造详情弹窗
-        self.draw_construction_details(ui.ctx());
         // 帮助 → 版本弹窗
         self.draw_version_dialog(ui.ctx());
         // 标签页重命名

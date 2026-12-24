@@ -416,15 +416,21 @@ impl Gmk3App {
         let lang = self.runtime.lang;
         let busy = self.actions.is_busy();
         let mut picked: Option<ActionTab> = None;
-        ui.horizontal(|ui| {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.add_space(2.0);
-                let resp = Chip::new(active.label(lang))
-                    .style(ChipStyle::Tonal)
-                    .trailing("▾")
-                    .enabled(!busy)
-                    .show(ui);
-                if !busy {
+        let width = ui.available_width();
+        let slot_h = crate::gmk3_app::actions::render::MOBILE_HEADER_HEIGHT;
+        ui.allocate_ui_with_layout(
+            vec2(width, slot_h),
+            egui::Layout::top_down(egui::Align::LEFT),
+            |ui| {
+                ui.set_min_size(vec2(width, slot_h));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(2.0);
+                    let resp = Chip::new(active.label(lang))
+                        .style(ChipStyle::Tonal)
+                        .trailing("▾")
+                        .enabled(!busy)
+                        .show(ui);
+                    if !busy {
                     use crate::gmk3_app::components::colors::{
                         STATE_HOVER_OPACITY, palette, with_alpha,
                     };
@@ -503,9 +509,10 @@ impl Gmk3App {
                                 }
                             }
                         });
-                }
-            });
-        });
+                    }
+                });
+            },
+        );
         if let Some(tab) = picked {
             self.ui.action_tab = Some(tab);
         }
@@ -576,26 +583,31 @@ impl Gmk3App {
 
                     ui.separator();
 
-                    // 构造中的待定条：留在 sheet 顶部，下面的 UI 下移。
-                    // 对象列 / 属性栏也显示，方便用户去列表里继续选参数。
-                    if self.actions.is_busy() && tab != MobileTab::Pages {
-                        let resp = crate::gmk3_app::actions::render::pending_bar(
-                            ui,
-                            &mut self.actions,
-                            self.session.doc.active_monkey_mut(),
-                            self.runtime.lang,
-                            true,
-                            self.ui.pending_point,
-                        );
-                        if resp.cancel {
-                            self.cancel_construction();
-                        } else {
-                            self.finish_construction_if_done();
+                    // 顶部头槽：竖屏端待定区与分类下拉二选一，且高度相同。
+                    // 构造中显示待定条（所有非页面 tab）；空闲时操作 tab 显示分类下拉。
+                    if tab != MobileTab::Pages {
+                        if self.actions.is_busy() {
+                            let resp = crate::gmk3_app::actions::render::pending_bar(
+                                ui,
+                                &mut self.actions,
+                                self.session.doc.active_monkey_mut(),
+                                self.runtime.lang,
+                                true,
+                                self.ui.pending_point,
+                            );
+                            if resp.cancel {
+                                self.cancel_construction();
+                            } else {
+                                self.finish_construction_if_done();
+                            }
+                            if let Some(method) = resp.wiki_method {
+                                self.open_method_wiki(method);
+                            }
+                            ui.separator();
+                        } else if tab == MobileTab::Act {
+                            self.draw_mobile_action_header(ui);
+                            ui.separator();
                         }
-                        if let Some(method) = resp.wiki_method {
-                            self.open_method_wiki(method);
-                        }
-                        ui.separator();
                     }
 
                     // 切换栏目时的轻微淡入上浮过渡
@@ -612,7 +624,6 @@ impl Gmk3App {
                         MobileTab::Objects => self.draw_object_list(ui),
                         MobileTab::Properties => self.draw_properties_panel(ui),
                         MobileTab::Act => {
-                            self.draw_mobile_action_header(ui);
                             let (_, active_tab) = self.action_tab_state();
                             if let Some(active_tab) = active_tab {
                                 let avail_h = ui.available_height().max(0.0);

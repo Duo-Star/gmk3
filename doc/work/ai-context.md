@@ -45,7 +45,7 @@
   布尔类型与 74 个 `b_*` 方法（66 个几何谓词进入对象谓词分类；8 个布尔运算进入 Bool 逻辑分类；telescope 显示 T/F，属性栏仅信息/颜色/注释）、
   自动建点/取消回滚、示例编译期内嵌 + 示例选择弹窗、文件/帮助菜单、
   Del/Shift 快捷键、绕鼠标旋转、镜像侧视、Stack2 1.5×、文档占位面板、
-  `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、构造详情占位弹窗、点构造预览虚影、
+  `//` / `/* */` / 整行 `#` 注释持久化、对象列表/属性栏就地编辑、右键方法名跳转维基、点构造预览虚影、
   多标签页（平面视图 / 压缩视图）与 `.gmk3` 视图分区、
   构造待定条（输出命名 / 槽位 telescope / 退回 / 对象列表实数弹框编辑）、
   点/线/曲线关于点或直线的对称（6 个方法）、
@@ -138,8 +138,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   `apply_point` / `cancel` / `commit_numbers`。
 - `src/gmk3_app/actions/point.rs`：`resolve` / `handle_click`。
 - `src/gmk3_app/actions/layout.rs`：手排布局表。
-- `src/gmk3_app/app/gui/object_list.rs`：注释显示 / 就地编辑 / 右键菜单；
-  `src/gmk3_app/app/gui/dialogs/details.rs`：构造详情占位弹窗。
+- `src/gmk3_app/app/gui/object_list.rs`：注释显示 / 就地编辑 / 右键菜单（方法名跳转维基）。
 - `src/canvas/camera.rs`：`rotate_by_ndc`（改 `proj_matrix`）、视角预设。
 
 ## 下一步候选

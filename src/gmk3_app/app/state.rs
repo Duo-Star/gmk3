@@ -161,7 +161,7 @@ pub(crate) struct LiteralEdit {
 pub(crate) enum NoteMenuAction {
     AddAbove(ObjectId),
     AddInline(ObjectId),
-    Details(ObjectId),
+    Wiki(&'static str),
 }
 
 /// 移动端页面行上的单次动作。
@@ -235,7 +235,6 @@ pub(crate) struct UiState {
     pub(crate) delete_confirm: Option<ObjectId>,
     pub(crate) comment_edit: Option<CommentEdit>,
     pub(crate) literal_edit: Option<LiteralEdit>,
-    pub(crate) construction_details: Option<ObjectId>,
     pub(crate) dsl_dialog: Option<DslDialogState>,
     pub(crate) canvas_labels: Vec<crate::canvas::labels::CanvasLabel>,
     pub(crate) was_multi_touch: bool,
@@ -267,7 +266,6 @@ impl Default for UiState {
             delete_confirm: None,
             comment_edit: None,
             literal_edit: None,
-            construction_details: None,
             dsl_dialog: None,
             canvas_labels: Vec::with_capacity(48),
             was_multi_touch: false,

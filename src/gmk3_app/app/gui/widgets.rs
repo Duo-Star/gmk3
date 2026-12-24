@@ -6,6 +6,7 @@ use super::super::*;
 pub(crate) fn note_context_menu(
     response: &egui::Response,
     head: ObjectId,
+    method: &'static str,
     has_above: bool,
     has_inline: bool,
     lang: Lang,
@@ -30,8 +31,8 @@ pub(crate) fn note_context_menu(
             ui.close();
         }
         ui.separator();
-        if ui.button(Text::ConstructionDetails.text(lang)).clicked() {
-            *action = Some(NoteMenuAction::Details(head));
+        if ui.button(method).clicked() {
+            *action = Some(NoteMenuAction::Wiki(method));
             ui.close();
         }
     });
