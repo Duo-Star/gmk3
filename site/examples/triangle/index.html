@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>三角形｜GeoMKY 3（GMK3）示例库 .gmk3 源码与语法高亮</title>
-  <meta name="description" content="四个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆；集中展示汆点、汆线、汆圆与三角形中心构造。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
+  <meta name="description" content="五个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆与费尔巴哈定理；集中展示汆点、汆线、汆圆与三角形中心构造。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
   <link rel="canonical" href="https://geomky.cloud/examples/triangle/">
   <link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/triangle/">
   <link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/triangle/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="三角形｜GeoMKY 3（GMK3）示例库 .gmk3 源码与语法高亮">
-  <meta property="og:description" content="四个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆；集中展示汆点、汆线、汆圆与三角形中心构造。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
+  <meta property="og:description" content="五个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆与费尔巴哈定理；集中展示汆点、汆线、汆圆与三角形中心构造。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
   <meta property="og:url" content="https://geomky.cloud/examples/triangle/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="三角形｜GeoMKY 3（GMK3）示例库 .gmk3 源码与语法高亮">
-  <meta name="twitter:description" content="四个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆；集中展示汆点、汆线、汆圆与三角形中心构造。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
+  <meta name="twitter:description" content="五个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆与费尔巴哈定理；集中展示汆点、汆线、汆圆与三角形中心构造。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
   <link rel="stylesheet" href="../../assets/style.css">
   <script type="application/ld+json">
 {
@@ -30,7 +30,7 @@
       "@type": "SoftwareSourceCode",
       "@id": "https://geomky.cloud/examples/triangle/#source",
       "name": "三角形",
-      "description": "四个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆；集中展示汆点、汆线、汆圆与三角形中心构造。",
+      "description": "五个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆与费尔巴哈定理；集中展示汆点、汆线、汆圆与三角形中心构造。",
       "url": "https://geomky.cloud/examples/triangle/",
       "codeRepository": "https://github.com/Duo-Star/gmk3",
       "programmingLanguage": "GMK3 DSL (.gmk3)",
@@ -93,15 +93,15 @@
     </nav>
 
     <h1>三角形</h1>
-    <p class="lead">四个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆；集中展示汆点、汆线、汆圆与三角形中心构造。</p>
+    <p class="lead">五个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆与费尔巴哈定理；集中展示汆点、汆线、汆圆与三角形中心构造。</p>
 
     <div class="table-wrap">
       <table>
         <tbody>
           <tr><th scope="row">源文件</th><td><code>examples/triangle.gmk3</code> · <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/triangle.gmk3" rel="noopener">在 GitHub 查看原文</a></td></tr>
-          <tr><th scope="row">几何图表</th><td>4 个：内切圆和旁切圆、六心和欧拉线、科斯尼塔点、九点圆</td></tr>
-          <tr><th scope="row">构造语句</th><td>59 条，使用 21 个注册方法；共 5 个视图定义</td></tr>
-          <tr><th scope="row">源码规模</th><td>83 行 · 2.8 KB</td></tr>
+          <tr><th scope="row">几何图表</th><td>5 个：内切圆和旁切圆、六心和欧拉线、科斯尼塔点、九点圆、费尔巴哈定理</td></tr>
+          <tr><th scope="row">构造语句</th><td>70 条，使用 23 个注册方法；共 6 个视图定义</td></tr>
+          <tr><th scope="row">源码规模</th><td>109 行 · 3.7 KB</td></tr>
           <tr><th scope="row">所属版本</th><td>GeoMKY 3（GMK3）当前主线 · <a href="../../gmk3_doc/">能力与架构</a></td></tr>
           <tr><th scope="row">许可证</th><td>MIT（GMK3 仓库 <code>LICENSE</code>）</td></tr>
         </tbody>
@@ -117,8 +117,8 @@
     <h2>如何使用这个示例</h2>
     <p>在 GMK3 中通过“文件 → 加载示例”选择 <code>triangle.gmk3</code> 打开；也可以复制下方的完整 .gmk3 源码，保存为文本文件后导入，或在<a href="https://gmk3.mduo.cloud/" rel="noopener">在线版</a>中查看同类构造。</p>
 
-    <h2>使用的构造方法（21 个）</h2>
-    <p><code>d_xy_f_f</code>、<code>td_d_d_d</code>、<code>tl_sides_td</code>、<code>tc_excircles_td</code>、<code>td_excenters_td</code>、<code>c_incircle_td</code>、<code>d_incenter_td</code>、<code>td_extouch_td</code>、<code>td_intouch_td</code>、<code>d_centroid_td</code>、<code>d_circumcenter_td</code>、<code>d_orthocenter_td</code>、<code>l_euler_td</code>、<code>d_gergonne_td</code>、<code>d_nagel_td</code>、<code>c_circle_3d_d_d_d</code>、<code>d_center_c</code>、<code>l_join_d_d</code>、<code>d_meet_l_l</code>、<code>l_perp_d_l</code>、<code>d_mid_d_d</code></p>
+    <h2>使用的构造方法（23 个）</h2>
+    <p><code>d_xy_f_f</code>、<code>td_d_d_d</code>、<code>tl_sides_td</code>、<code>tc_excircles_td</code>、<code>td_excenters_td</code>、<code>c_incircle_td</code>、<code>d_incenter_td</code>、<code>td_extouch_td</code>、<code>td_intouch_td</code>、<code>d_centroid_td</code>、<code>d_circumcenter_td</code>、<code>d_orthocenter_td</code>、<code>l_euler_td</code>、<code>d_gergonne_td</code>、<code>d_nagel_td</code>、<code>c_circle_3d_d_d_d</code>、<code>d_center_c</code>、<code>l_join_d_d</code>、<code>d_meet_l_l</code>、<code>l_perp_d_l</code>、<code>d_mid_d_d</code>、<code>c_ninepoint_td</code>、<code>d_ninecenter_td</code></p>
 
     <h2 id="source">完整 .gmk3 源码</h2>
     <figure class="code-card">
@@ -128,6 +128,9 @@
       </figcaption>
       <pre class="dsl-highlight" tabindex="0" aria-label="GMK3 .gmk3 示例：三角形"><code><span class="c-comment">// gmk3 0.0.5</span>
 <span class="c-comment">// 三角形</span>
+
+<span class="c-punct-section">[</span><span class="c-keyword-section">document</span><span class="c-punct-section">]</span>
+<span class="c-property">active</span><span class="c-operator">=</span><span class="c-identifier">费尔巴哈定理</span>
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span> <span class="c-section-name">内切圆和旁切圆</span><span class="c-punct-section">]</span>
 <span class="c-identifier">d1</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">5.805142959713835</span> <span class="c-number">6.592025243249691</span>
@@ -209,6 +212,29 @@
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">views</span> <span class="c-section-name">九点圆</span><span class="c-punct-section">]</span>
 <span class="c-keyword">view</span> <span class="c-property">mode</span><span class="c-operator">=</span><span class="c-identifier">projective</span> <span class="c-property">center</span><span class="c-operator">=</span><span class="c-number">4.322501691622985</span><span class="c-punct">,</span><span class="c-number">2.9518339219574465</span> <span class="c-property">half_height</span><span class="c-operator">=</span><span class="c-number">4.694043457107707</span> <span class="c-property">proj</span><span class="c-operator">=</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span> <span class="c-property">grid</span><span class="c-operator">=</span><span class="c-identifier">full</span> <span class="c-property">axes</span><span class="c-operator">=</span><span class="c-number">1</span> <span class="c-property">ticks</span><span class="c-operator">=</span><span class="c-number">1</span> <span class="c-property">horizon</span><span class="c-operator">=</span><span class="c-number">0</span>
+
+<span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span> <span class="c-section-name">费尔巴哈定理</span><span class="c-punct-section">]</span>
+<span class="c-comment">/* 费尔巴哈定理:三角形的九点圆与该三角形的内切圆及三个旁切圆均相切
+九点圆与内切圆的切点称为费尔巴哈点（Feuerbach point）
+顶点 A, B, C */</span>
+<span class="c-identifier">A</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">4</span> <span class="c-number">6.8</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">B</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">1.5</span> <span class="c-number">2.5</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">C</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">5</span> <span class="c-number">4.5</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-comment">// 构造三角形汆点与三边</span>
+<span class="c-identifier">td_abc</span> <span class="c-punct">:</span> <span class="c-function">td_d_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">witch</span>
+<span class="c-identifier">tl_sides</span> <span class="c-punct">:</span> <span class="c-function">tl_sides_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
+<span class="c-comment">// 内切圆与内心</span>
+<span class="c-identifier">c_in</span> <span class="c-punct">:</span> <span class="c-function">c_incircle_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">sky</span>
+<span class="c-identifier">incenter</span> <span class="c-punct">:</span> <span class="c-function">d_incenter_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">sky</span>
+<span class="c-comment">// 三旁切圆与三旁心</span>
+<span class="c-identifier">tc_ex</span> <span class="c-punct">:</span> <span class="c-function">tc_excircles_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">sun</span>
+<span class="c-identifier">td_ex</span> <span class="c-punct">:</span> <span class="c-function">td_excenters_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">sun</span>
+<span class="c-comment">// 九点圆与九点圆心</span>
+<span class="c-identifier">c_np</span> <span class="c-punct">:</span> <span class="c-function">c_ninepoint_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span>
+<span class="c-identifier">N</span> <span class="c-punct">:</span> <span class="c-function">d_ninecenter_td</span> <span class="c-identifier">td_abc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span>
+
+<span class="c-punct-section">[</span><span class="c-keyword-section">views</span> <span class="c-section-name">费尔巴哈定理</span><span class="c-punct-section">]</span>
+<span class="c-keyword">view</span> <span class="c-property">mode</span><span class="c-operator">=</span><span class="c-identifier">projective</span> <span class="c-property">center</span><span class="c-operator">=</span><span class="c-number">5.133103197433758</span><span class="c-punct">,</span><span class="c-number">4.869451988554905</span> <span class="c-property">half_height</span><span class="c-operator">=</span><span class="c-number">5.508511132203716</span> <span class="c-property">proj</span><span class="c-operator">=</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span> <span class="c-property">grid</span><span class="c-operator">=</span><span class="c-identifier">off</span> <span class="c-property">axes</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">ticks</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">horizon</span><span class="c-operator">=</span><span class="c-number">0</span>
 </code></pre>
     </figure>
 

@@ -5,6 +5,22 @@ use crate::canvas::export::CanvasSpec;
 use super::super::*;
 use super::widgets::page_text_field;
 
+
+/// 总览预览矩阵的列数。
+///
+/// 单张卡片按最多两列排版，避免只有一个几何图表时图片被拉得过大；
+/// 空间放不下两列时仍退化为单列（与两张卡片时的尺寸一致）。
+fn overview_cols(matrix_w: f32, gap: f32, narrow: bool, count: usize) -> usize {
+    let min_cell = if narrow { 136.0 } else { 200.0 };
+    let max_cols = if narrow { 2 } else { 4 };
+    let fit = (((matrix_w + gap) / (min_cell + gap)).floor() as usize).clamp(1, max_cols);
+    if count <= 1 {
+        fit.min(2)
+    } else {
+        fit.min(count)
+    }
+}
+
 impl Gmk3App {
     /// 总览内容（不含滚动容器）：标题 / 副标题 / 注解三行原地编辑 + 预览矩阵。
     pub(crate) fn draw_overview_content(&mut self, ui: &mut egui::Ui) {
@@ -116,11 +132,7 @@ impl Gmk3App {
         self.export.overview_ensure_len(count);
 
         let gap = if narrow { 12.0 } else { 16.0 };
-        let min_cell = if narrow { 136.0 } else { 200.0 };
-        let max_cols = if narrow { 2 } else { 4 };
-        let cols = (((matrix_w + gap) / (min_cell + gap)).floor() as usize)
-            .clamp(1, max_cols)
-            .min(count);
+        let cols = overview_cols(matrix_w, gap, narrow, count);
         let cell_w = ((matrix_w - gap * (cols.saturating_sub(1)) as f32) / cols as f32).max(80.0);
         let image_h = cell_w * 0.75;
         let title_h = 22.0;
@@ -389,5 +401,19 @@ mod tests {
             let e = app.export.overview_preview(i).unwrap();
             assert!(e.texture.is_some(), "几何 {i} 应生成纹理");
         }
+    }
+
+    #[test]
+    fn single_overview_card_matches_two_card_width() {
+        // 宽屏：四列容量下，单卡最多占两列，与两张卡片时单卡同宽。
+        assert_eq!(overview_cols(1120.0, 16.0, false, 1), 2);
+        assert_eq!(overview_cols(1120.0, 16.0, false, 2), 2);
+        assert_eq!(overview_cols(1120.0, 16.0, false, 3), 3);
+        // 竖屏窄宽：两列容量下单卡也只占半宽。
+        assert_eq!(overview_cols(320.0, 12.0, true, 1), 2);
+        assert_eq!(overview_cols(320.0, 12.0, true, 2), 2);
+        // 空间放不下两列时与两张卡片一样都是单列。
+        assert_eq!(overview_cols(200.0, 12.0, true, 1), 1);
+        assert_eq!(overview_cols(200.0, 12.0, true, 2), 1);
     }
 }

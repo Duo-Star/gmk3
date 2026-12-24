@@ -1,6 +1,9 @@
 // gmk3 0.0.5
 // 三角形
 
+[document]
+active=费尔巴哈定理
+
 [geometry 内切圆和旁切圆]
 d1 : d_xy_f_f 5.805142959713835 6.592025243249691
 d2 : d_xy_f_f 5.047194164166447 5.779558605969299
@@ -81,3 +84,26 @@ c1 : c_circle_3d_d_d_d d6 d5 d7 # sun
 
 [views 九点圆]
 view mode=projective center=4.322501691622985,2.9518339219574465 half_height=4.694043457107707 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+
+[geometry 费尔巴哈定理]
+/* 费尔巴哈定理:三角形的九点圆与该三角形的内切圆及三个旁切圆均相切
+九点圆与内切圆的切点称为费尔巴哈点（Feuerbach point）
+顶点 A, B, C */
+A : d_xy_f_f 4 6.8 # navy
+B : d_xy_f_f 1.5 2.5 # navy
+C : d_xy_f_f 5 4.5 # navy
+// 构造三角形汆点与三边
+td_abc : td_d_d_d A B C # witch
+tl_sides : tl_sides_td td_abc # red
+// 内切圆与内心
+c_in : c_incircle_td td_abc # sky
+incenter : d_incenter_td td_abc # sky
+// 三旁切圆与三旁心
+tc_ex : tc_excircles_td td_abc # sun
+td_ex : td_excenters_td td_abc # sun
+// 九点圆与九点圆心
+c_np : c_ninepoint_td td_abc # forest
+N : d_ninecenter_td td_abc # forest
+
+[views 费尔巴哈定理]
+view mode=projective center=5.133103197433758,4.869451988554905 half_height=5.508511132203716 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
