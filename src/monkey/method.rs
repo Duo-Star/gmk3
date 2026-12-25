@@ -29,6 +29,7 @@
 
 use crate::lang::Lang;
 use crate::monkey::{GeoKind, GeoObject};
+use crate::pakoo_forest::calc::{Complex, Mat3C};
 use crate::pakoo_forest::geo::symmetry;
 use crate::pakoo_forest::geo::{
     Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine,
@@ -247,6 +248,22 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "d_xyz_f_f_f",
+        outs: &[KD],
+        ins: &[PLit, PLit, PLit],
+        alias_zh: "齐次点",
+        alias_en: "Homogeneous point",
+        explain_zh: "[out 0] 是由齐次坐标 [in 0] : [in 1] : [in 2] 定义的点",
+        explain_en: "[out 0] is the point defined by homogeneous coordinates [in 0] : [in 1] : [in 2]",
+        eval: |args| {
+            one(GeoObject::Dot(Dot::from_f64s(
+                lit(args, 0),
+                lit(args, 1),
+                lit(args, 2),
+            )))
+        },
+    },
+    MethodDef {
         name: "d_meet_l_l",
         outs: &[KD],
         ins: &[PRef(KL), PRef(KL)],
@@ -425,6 +442,22 @@ pub static METHODS: &[MethodDef] = &[
         explain_zh: "[out 0] 是过 [in 0] 与 [in 1] 的直线",
         explain_en: "[out 0] is the line through [in 0] and [in 1]",
         eval: |args| one(GeoObject::Line(dot(args, 0).join(dot(args, 1)))),
+    },
+    MethodDef {
+        name: "l_abc_f_f_f",
+        outs: &[KL],
+        ins: &[PLit, PLit, PLit],
+        alias_zh: "齐次直线",
+        alias_en: "Line by coefficients",
+        explain_zh: "[out 0] 是由系数 [in 0]·x + [in 1]·y + [in 2]·z = 0 定义的直线",
+        explain_en: "[out 0] is the line defined by [in 0]·x + [in 1]·y + [in 2]·z = 0",
+        eval: |args| {
+            one(GeoObject::Line(Line::from_f64s(
+                lit(args, 0),
+                lit(args, 1),
+                lit(args, 2),
+            )))
+        },
     },
     MethodDef {
         name: "l_par_d_l",
@@ -1020,6 +1053,24 @@ pub static METHODS: &[MethodDef] = &[
                 lit(args, 4),
                 lit(args, 5),
             )))
+        },
+    },
+    MethodDef {
+        name: "c_mat_f_f_f_f_f_f_f_f_f",
+        outs: &[KC],
+        ins: &[PLit, PLit, PLit, PLit, PLit, PLit, PLit, PLit, PLit],
+        alias_zh: "矩阵圆锥曲线",
+        alias_en: "Conic by matrix",
+        explain_zh: "[out 0] 是由 3×3 矩阵（行优先九个实系数）定义的圆锥曲线",
+        explain_en: "[out 0] is the conic defined by a 3×3 matrix (nine real entries, row-major)",
+        eval: |args| {
+            let c = |i: usize| Complex::from_f64(lit(args, i));
+            let matrix = Mat3C::new([
+                [c(0), c(1), c(2)],
+                [c(3), c(4), c(5)],
+                [c(6), c(7), c(8)],
+            ]);
+            one(GeoObject::Conic(Conic::from_matrix(matrix)))
         },
     },
     MethodDef {
@@ -3177,6 +3228,37 @@ mod tests {
         assert_eq!(eval("f_floor_f", &[ArgValue::Lit(1.7)]), 1.0);
         assert_eq!(eval("f_ceil_f", &[ArgValue::Lit(1.2)]), 2.0);
         assert_eq!(eval("f_round_f", &[ArgValue::Lit(1.6)]), 2.0);
+    }
+
+    #[test]
+    fn coordinate_and_matrix_constructors_eval() {
+        let def = |name: &str| method_by_name(name).unwrap().def();
+        let d = def("d_xyz_f_f_f");
+        let out = (d.eval)(&[ArgValue::Lit(2.0), ArgValue::Lit(4.0), ArgValue::Lit(2.0)]);
+        match out.as_slice() {
+            [GeoObject::Dot(p)] => assert_eq!(p.to_affine_f64(), Some((1.0, 2.0))),
+            other => panic!("应为齐次点：{other:?}"),
+        }
+        let l = def("l_abc_f_f_f");
+        let out = (l.eval)(&[ArgValue::Lit(0.0), ArgValue::Lit(1.0), ArgValue::Lit(-2.0)]);
+        match out.as_slice() {
+            [GeoObject::Line(line)] => assert!(line.contains(&Dot::from_f64s(3.0, 2.0, 1.0), 1e-12)),
+            other => panic!("应为直线：{other:?}"),
+        }
+        let c = def("c_mat_f_f_f_f_f_f_f_f_f");
+        // 非对称输入按 (Q+Qᵀ)/2 对称化：上三角 [1,0,0; 0,1,0; 0,0,-1]。
+        let out = (c.eval)(&[
+            ArgValue::Lit(1.0), ArgValue::Lit(0.0), ArgValue::Lit(0.0),
+            ArgValue::Lit(0.0), ArgValue::Lit(1.0), ArgValue::Lit(0.0),
+            ArgValue::Lit(0.0), ArgValue::Lit(0.0), ArgValue::Lit(-1.0),
+        ]);
+        match out.as_slice() {
+            [GeoObject::Conic(conic)] => {
+                assert!(conic.contains(&Dot::from_f64s(1.0, 0.0, 1.0), 1e-12));
+                assert!(conic.contains(&Dot::from_f64s(0.0, 1.0, 1.0), 1e-12));
+            }
+            other => panic!("应为圆锥曲线：{other:?}"),
+        }
     }
 
     #[test]

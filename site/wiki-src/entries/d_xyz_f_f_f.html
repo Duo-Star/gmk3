@@ -1,0 +1,58 @@
+---
+title: 齐次点 · d_xyz_f_f_f
+slug: d_xyz_f_f_f
+category: 构造方法 · 点
+aliases: d_xyz_f_f_f, Homogeneous point, 齐次点
+tags: 构造方法, 点, 齐次点
+summary: 由三个实数齐次坐标 (x : y : z) 直接构造点（f64，不归一化）。
+updated: 2026-12-19
+order: 2000
+related: construction-methods, d_xy_f_f, l_abc_f_f_f
+---
+<p><strong>齐次点</strong>（<code>d_xyz_f_f_f</code>）：由三个实数齐次坐标 (x : y : z) 直接构造点（f64，不归一化）。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+<p>输入三个 f64 实数 \(x,y,z\)，构造齐次点 \(\mathbf p=(x:y:z)\)，不自动归一化；\((x:y:z)\) 与 \((\lambda x:\lambda y:\lambda z)\) 表示同一点。</p><p>\(z=0\) 时为无穷远点；\((0:0:0)\) 为零对象；仿射坐标为 \((x/z:y/z)\)（\(z\ne0\)）。</p>
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>d_xyz_f_f_f</code>，输出 <code>点</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>。</p>
+<pre><code class="language-gmk3">out : d_xyz_f_f_f 0 0 0</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">P : d_xyz_f_f_f 2 4 2</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+P : d_xyz_f_f_f 2 4 2 # sun
+</code></pre>
+<gmk3-embed title="齐次点 d_xyz_f_f_f 交互示例">
+// gmk3 0.0.5
+[geometry]
+P : d_xyz_f_f_f 2 4 2 # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Dot(Dot::from_f64s(
+        lit(args, 0),
+        lit(args, 1),
+        lit(args, 2),
+    )))
+}</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L50" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:50</code></a></p>
+<pre><code class="language-rust">pub const fn from_f64s(x: f64, y: f64, z: f64) -&gt; Dot {
+    Dot {
+        p: Vec3C::from_f64s(x, y, z),
+    }
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>不进行归一化，保留输入尺度；精确的齐次构造可保持射影代表性。</li>
+<li>三个分量全为 0 时得到零对象，不绘制且不可拾取。</li>
+</ul>
+<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>

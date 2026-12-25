@@ -81,11 +81,23 @@ pub static CANVAS: Layout = Layout {
     groups: &[
         Group {
             title: Text::ActGroupPoint,
-            cells: &[big(ActionSpec::CreatePoint, ActIcon::FreePoint)],
+            cells: &[
+                big(ActionSpec::CreatePoint, ActIcon::FreePoint),
+                big(
+                    num("d_xyz_f_f_f", &[], &[0.0, 0.0, 1.0]),
+                    ActIcon::Point,
+                ),
+            ],
         },
         Group {
             title: Text::ActGroupLine,
-            cells: &[big(m("l_join_d_d", &[]), ActIcon::JoinLine)],
+            cells: &[
+                big(m("l_join_d_d", &[]), ActIcon::JoinLine),
+                big(
+                    num("l_abc_f_f_f", &[], &[0.0, 1.0, 0.0]),
+                    ActIcon::Line,
+                ),
+            ],
         },
         Group {
             title: Text::ActGroupCircle,
@@ -111,6 +123,14 @@ pub static CANVAS: Layout = Layout {
                 big(
                     num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
                     ActIcon::ConicSixCoefficients,
+                ),
+                big(
+                    num(
+                        "c_mat_f_f_f_f_f_f_f_f_f",
+                        &[],
+                        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0],
+                    ),
+                    ActIcon::Conic,
                 ),
             ],
         },

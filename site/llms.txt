@@ -9,8 +9,8 @@ Canonical: https://geomky.cloud/
 
 - [首页](https://geomky.cloud/): GeoMKY 3 定位、示例图书馆显著入口与截图流水线橱窗、核心能力、当前边界、分发入口、常见问题与 English Quick Facts。
 - [Home (English)](https://geomky.cloud/en/): English homepage with GeoMKY 3 overview, example showcase, capabilities, boundaries, FAQ and author links.
-- [GMK3 文档](https://geomky.cloud/gmk3_doc/): 复射影几何模型、243 个注册方法、对偶对象、.gmk3 文档、架构与工程、教育 / 科普 / AI 协作意义、竞品对比与路线图。
-- [GMK3 Docs (English)](https://geomky.cloud/en/gmk3_doc/): English docs covering the complex projective model, 243 methods, dual objects, .gmk3 DSL, architecture, comparison and roadmap.
+- [GMK3 文档](https://geomky.cloud/gmk3_doc/): 复射影几何模型、246 个注册方法、对偶对象、.gmk3 文档、架构与工程、教育 / 科普 / AI 协作意义、竞品对比与路线图。
+- [GMK3 Docs (English)](https://geomky.cloud/en/gmk3_doc/): English docs covering the complex projective model, 246 methods, dual objects, .gmk3 DSL, architecture, comparison and roadmap.
 - [示例库](https://geomky.cloud/examples/): GMK3 仓库 `examples/` 中现有全部 18 个 `.gmk3` 示例的总览；每个示例有独立页面、完整源码、静态语法高亮、在线预览与结构统计。
 - [Examples (English)](https://geomky.cloud/en/examples/): English overview of all 18 `.gmk3` examples, each with its own page, live preview, complete source and static syntax highlighting.
 - [历史画廊](https://geomky.cloud/gallery/): GMK1 → GMK2 → GMK3 演进、三代对照、归档入口与历史 FAQ，并整合三代展品画廊（GMK1 界面/手稿、GMK2 海报/演示、GMK3 主题/配色/DSL/几何定理）。
@@ -40,7 +40,7 @@ Canonical: https://geomky.cloud/
 - [无聊：大规模构图压力示例](https://geomky.cloud/examples/boring/): 压力与图案测试示例：包含“线线”“星星”“坏苹果”三个几何图表与七千余条构造语句，用来展示大规模圆锥曲线与点线场景的加载和绘制。（3 个图表、7434 条构造语句） · [English](https://geomky.cloud/en/examples/boring/)
 ## GeoMKY Wiki (Chinese)
 
-- [维基首页](https://geomky.cloud/wiki/): 可搜索资料库，当前收录 242 个中文条目（4 个基础概念、复生量概念、总览与 131 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目）。
+- [维基首页](https://geomky.cloud/wiki/): 可搜索资料库，当前收录 245 个中文条目（4 个基础概念、复生量概念、总览与 134 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目）。
 - [搜索](https://geomky.cloud/wiki/search/): 客户端全文搜索入口（标题、摘要、标签、小标题与正文）。
 - [射影几何](https://geomky.cloud/wiki/projective-geometry/): 射影几何研究在射影变换下保持不变的关联关系，用齐次坐标把无穷远点、平行、相切与复交点统一到同一个平面模型中。
 - [扩展欧几里得平面](https://geomky.cloud/wiki/extended-euclidean-plane/): 扩展欧几里得平面在普通欧氏平面的基础上加入无穷远点与无穷远直线，使平行线相交、直线的方向成为可操作的对象。
@@ -84,6 +84,8 @@ Canonical: https://geomky.cloud/
 - [点关于点对称 · d_symm_d_d](https://geomky.cloud/wiki/d_symm_d_d/): 以另一为中心的仿射中心对称 x' = 2C − x。
 - [点关于直线对称 · d_symm_d_l](https://geomky.cloud/wiki/d_symm_d_l/): 关于直线的镜像反射（欧氏垂直平分结构）。
 - [自由点 · d_xy_f_f](https://geomky.cloud/wiki/d_xy_f_f/): 由两个实数字面量构造仿射点 (x:y:1)。
+- [齐次点 · d_xyz_f_f_f](https://geomky.cloud/wiki/d_xyz_f_f_f/): 由三个实数齐次坐标 (x : y : z) 直接构造点（f64，不归一化）。
+- [齐次直线 · l_abc_f_f_f](https://geomky.cloud/wiki/l_abc_f_f_f/): 由三个实数直线系数 (a : b : c) 直接构造直线 ax+by+cz=0（f64）。
 - [退化曲线提取直线 · l_asline_c](https://geomky.cloud/wiki/l_asline_c/): 从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。
 - [直线复共轭 · l_conj_l](https://geomky.cloud/wiki/l_conj_l/): 逐分量取复共轭，实直线固定、复直线变为共轭直线。
 - [共轭直径 · l_conjdiam_c_l](https://geomky.cloud/wiki/l_conjdiam_c_l/): 方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。
@@ -130,6 +132,7 @@ Canonical: https://geomky.cloud/
 - [汆点内切圆 · c_incircle_td](https://geomky.cloud/wiki/c_incircle_td/): 三角形内心为圆心、到任一边的垂足为圆上点的内切圆。
 - [反演曲线 · c_invert_c_c](https://geomky.cloud/wiki/c_invert_c_c/): 广义圆（圆/广义直线）关于圆的反演，闭式多项式变换。
 - [直线关于圆反演 · c_invert_l_c](https://geomky.cloud/wiki/c_invert_l_c/): 直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。
+- [矩阵圆锥曲线 · c_mat_f_f_f_f_f_f_f_f_f](https://geomky.cloud/wiki/c_mat_f_f_f_f_f_f_f_f_f/): 由 3×3 实矩阵（行优先九个 f64 系数）构造圆锥曲线，自动取对称部分。
 - [汆点九点圆 · c_ninepoint_td](https://geomky.cloud/wiki/c_ninepoint_td/): 三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。
 - [抛物线·焦点+准线 · c_parab_fd_d_l](https://geomky.cloud/wiki/c_parab_fd_d_l/): 焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。
 - [抛物线·两点+切线交点 · c_parab_tangent_d_d_d](https://geomky.cloud/wiki/c_parab_tangent_d_d_d/): 过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。
@@ -290,7 +293,7 @@ Canonical: https://geomky.cloud/
 - Definition: 基于复齐次坐标与射影视角的交互式几何构造与可视化软件，专为圆锥曲线、射影几何与经典几何设计。
 - Status: 当前主线，持续开发中；不是几何定理证明器，几何推理是后续 GMK4 方向。
 - Math model: 复射影平面 CP²、齐次坐标、无穷远直线、虚圆点 I/J、f64 复数；12 类对象：Dot、Line、Conic、Ddot、XLine、Tdot、TLine、Tcir、Qdot、DXLine、Bool、Float。
-- Methods: 243 个注册方法（131 个构造方法 + 24 个实数（f64）方法 + 74 个谓词/布尔运算方法；含 14 组同义/参数顺序变体）。
+- Methods: 246 个注册方法（134 个构造方法 + 24 个实数（f64）方法 + 74 个谓词/布尔运算方法；含 14 组同义/参数顺序变体）。
 - Document format: `.gmk3` 文本 DSL，支持多几何图表、每图表多视图、标题/副标题/注解、注释（`//`、`/* */`、整行 `#`）、样式属性与可选导出预设；是画布、对象列表、操作栏与代码页的唯一事实源。
 - Examples: GMK3 仓库 `examples/` 中现有全部 18 个 `.gmk3` 示例已收录于 https://geomky.cloud/examples/ ，逐示例提供完整源码与静态语法高亮。
 - Implementation: Rust 2024、egui/eframe/egui-wgpu 0.38、wgpu 30；源码面向桌面（Linux / Windows / macOS）、Web（wasm / Trunk）与 Android。

@@ -1,0 +1,53 @@
+---
+title: 矩阵圆锥曲线 · c_mat_f_f_f_f_f_f_f_f_f
+slug: c_mat_f_f_f_f_f_f_f_f_f
+category: 构造方法 · 圆锥曲线
+aliases: c_mat_f_f_f_f_f_f_f_f_f, Conic by matrix, 矩阵圆锥曲线
+tags: 构造方法, 圆锥曲线, 矩阵圆锥曲线
+summary: 由 3×3 实矩阵（行优先九个 f64 系数）构造圆锥曲线，自动取对称部分。
+updated: 2026-12-19
+order: 2200
+related: conic-sections, construction-methods, c_quad_f_f_f_f_f_f
+---
+<p><strong>矩阵圆锥曲线</strong>（<code>c_mat_f_f_f_f_f_f_f_f_f</code>）：由 3×3 实矩阵（行优先九个 f64 系数）构造圆锥曲线，自动取对称部分。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+<p>输入九个 f64 实数 \(q_{00},q_{01},q_{02},q_{10},q_{11},q_{12},q_{20},q_{21},q_{22}\)，按行优先组成矩阵 \(M\)，输出圆锥曲线矩阵</p>\[ Q=\tfrac12(M+M^{\mathsf T}), \]<p>即只使用对称部分。点 \(\mathbf p\) 在曲线上当且仅当 \(\mathbf p^{\mathsf T}Q\mathbf p=0\)。</p>
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>c_mat_f_f_f_f_f_f_f_f_f</code>，输出 <code>圆锥曲线</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>。</p>
+<pre><code class="language-gmk3">out : c_mat_f_f_f_f_f_f_f_f_f 0 0 0 0 0 0 0 0 0</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">C : c_mat_f_f_f_f_f_f_f_f_f 1 0 0 0 1 0 0 0 -1</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+C : c_mat_f_f_f_f_f_f_f_f_f 1 0 0 0 1 0 0 0 -1 # sun
+</code></pre>
+<gmk3-embed title="矩阵圆锥曲线 c_mat_f_f_f_f_f_f_f_f_f 交互示例">
+// gmk3 0.0.5
+[geometry]
+C : c_mat_f_f_f_f_f_f_f_f_f 1 0 0 0 1 0 0 0 -1 # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| {
+    let c = |i: usize| Complex::from_f64(lit(args, i));
+    let matrix = Mat3C::new([
+        [c(0), c(1), c(2)],
+        [c(3), c(4), c(5)],
+        [c(6), c(7), c(8)],
+    ]);
+    one(GeoObject::Conic(Conic::from_matrix(matrix)))
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>非对称输入会被自动对称化为 (M+Mᵀ)/2；对角线直接使用输入值。</li>
+<li>全零矩阵为零对象；任意实矩阵都合法输入，可表示椭圆、双曲线、抛物线、退化线对等。</li>
+</ul>
+<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>

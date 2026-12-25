@@ -21,7 +21,7 @@ related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cro
 <li><a href="../tri-line/"><strong>汆线 TriLine</strong></a>：三条直线的无序集合，与汆点对偶。</li>
 <li><a href="../tri-circle/"><strong>汆圆 TriCircle</strong></a>：三个（广义）圆的复合对象。</li>
 </ul>
-<h2 id="构造方法 · 点">构造方法 · 点 <span class="muted">（29 个）</span></h2>
+<h2 id="构造方法 · 点">构造方法 · 点 <span class="muted">（30 个）</span></h2>
 <div class="wiki-table-wrap"><table class="wiki-table">
 <thead><tr><th>方法</th><th>名称</th><th>界面别名</th><th>摘要</th></tr></thead>
 <tbody>
@@ -54,12 +54,14 @@ related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cro
 <tr><td><a href="../d_symm_d_d/"><code>d_symm_d_d</code></a></td><td>点关于点对称</td><td>点对点对称点</td><td>以另一为中心的仿射中心对称 x' = 2C − x。</td></tr>
 <tr><td><a href="../d_symm_d_l/"><code>d_symm_d_l</code></a></td><td>点关于直线对称</td><td>点对线对称点</td><td>关于直线的镜像反射（欧氏垂直平分结构）。</td></tr>
 <tr><td><a href="../d_xy_f_f/"><code>d_xy_f_f</code></a></td><td>自由点</td><td>点</td><td>由两个实数字面量构造仿射点 (x:y:1)。</td></tr>
+<tr><td><a href="../d_xyz_f_f_f/"><code>d_xyz_f_f_f</code></a></td><td>齐次点</td><td>齐次点</td><td>由三个实数齐次坐标 (x : y : z) 直接构造点（f64，不归一化）。</td></tr>
 </tbody>
 </table></div>
-<h2 id="构造方法 · 直线">构造方法 · 直线 <span class="muted">（15 个）</span></h2>
+<h2 id="构造方法 · 直线">构造方法 · 直线 <span class="muted">（16 个）</span></h2>
 <div class="wiki-table-wrap"><table class="wiki-table">
 <thead><tr><th>方法</th><th>名称</th><th>界面别名</th><th>摘要</th></tr></thead>
 <tbody>
+<tr><td><a href="../l_abc_f_f_f/"><code>l_abc_f_f_f</code></a></td><td>齐次直线</td><td>齐次直线</td><td>由三个实数直线系数 (a : b : c) 直接构造直线 ax+by+cz=0（f64）。</td></tr>
 <tr><td><a href="../l_asline_c/"><code>l_asline_c</code></a></td><td>退化曲线提取直线</td><td>曲线退化为直线</td><td>从秩 1 二重直线圆锥曲线 Q = l lᵀ 中提取直线 l。</td></tr>
 <tr><td><a href="../l_conj_l/"><code>l_conj_l</code></a></td><td>直线复共轭</td><td>共轭直线</td><td>逐分量取复共轭，实直线固定、复直线变为共轭直线。</td></tr>
 <tr><td><a href="../l_conjdiam_c_l/"><code>l_conjdiam_c_l</code></a></td><td>共轭直径</td><td>共轭直径</td><td>方向平行于 l 的共轭直径：l 的无穷远点关于曲线的极线。</td></tr>
@@ -77,7 +79,7 @@ related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cro
 <tr><td><a href="../l_symm_l_l/"><code>l_symm_l_l</code></a></td><td>直线关于直线对称</td><td>线对线对称线</td><td>直线关于另一条轴的镜像反射。</td></tr>
 </tbody>
 </table></div>
-<h2 id="构造方法 · 圆锥曲线">构造方法 · 圆锥曲线 <span class="muted">（38 个）</span></h2>
+<h2 id="构造方法 · 圆锥曲线">构造方法 · 圆锥曲线 <span class="muted">（39 个）</span></h2>
 <div class="wiki-table-wrap"><table class="wiki-table">
 <thead><tr><th>方法</th><th>名称</th><th>界面别名</th><th>摘要</th></tr></thead>
 <tbody>
@@ -112,6 +114,7 @@ related: circular-points, composite-objects, conic-sections, du-dot, qu-dot, cro
 <tr><td><a href="../c_incircle_td/"><code>c_incircle_td</code></a></td><td>汆点内切圆</td><td>汆点·内切圆</td><td>三角形内心为圆心、到任一边的垂足为圆上点的内切圆。</td></tr>
 <tr><td><a href="../c_invert_c_c/"><code>c_invert_c_c</code></a></td><td>反演曲线</td><td>反演曲线</td><td>广义圆（圆/广义直线）关于圆的反演，闭式多项式变换。</td></tr>
 <tr><td><a href="../c_invert_l_c/"><code>c_invert_l_c</code></a></td><td>直线关于圆反演</td><td>反演直线</td><td>直线关于圆的反演像：一般得到过圆心的圆，过圆心时得到广义直线。</td></tr>
+<tr><td><a href="../c_mat_f_f_f_f_f_f_f_f_f/"><code>c_mat_f_f_f_f_f_f_f_f_f</code></a></td><td>矩阵圆锥曲线</td><td>矩阵圆锥曲线</td><td>由 3×3 实矩阵（行优先九个 f64 系数）构造圆锥曲线，自动取对称部分。</td></tr>
 <tr><td><a href="../c_ninepoint_td/"><code>c_ninepoint_td</code></a></td><td>汆点九点圆</td><td>汆点·九点圆</td><td>三角形三边中点汆点的外接圆（也过三垂足与顶点到垂心中点）。</td></tr>
 <tr><td><a href="../c_parab_fd_d_l/"><code>c_parab_fd_d_l</code></a></td><td>抛物线·焦点+准线</td><td>抛物线·焦点+准线</td><td>焦点 F 与准线 l 确定的抛物线（e=1 的焦点准线构造）。</td></tr>
 <tr><td><a href="../c_parab_tangent_d_d_d/"><code>c_parab_tangent_d_d_d</code></a></td><td>抛物线·两点+切线交点</td><td>抛物线·两点+切线交点</td><td>过 A、B 且两条切线交于 P（即 A 处切于 AP、B 处切于 BP）的唯一抛物线。</td></tr>

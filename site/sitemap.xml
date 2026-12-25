@@ -1033,6 +1033,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://geomky.cloud/wiki/c_mat_f_f_f_f_f_f_f_f_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://geomky.cloud/wiki/c_ninepoint_td/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -1274,6 +1280,12 @@
   </url>
   <url>
     <loc>https://geomky.cloud/wiki/d_xy_f_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/d_xyz_f_f_f/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1538,6 +1550,12 @@
   </url>
   <url>
     <loc>https://geomky.cloud/wiki/f_tan_f/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/l_abc_f_f_f/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

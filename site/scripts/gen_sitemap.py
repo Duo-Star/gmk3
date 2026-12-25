@@ -226,7 +226,7 @@ def render_wiki_llms_section() -> str:
     lines = [
         "## GeoMKY Wiki (Chinese)",
         "",
-        f"- [维基首页]({ORIGIN}/wiki/): 可搜索资料库，当前收录 {len(entries)} 个中文条目（4 个基础概念、复生量概念、总览与 131 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目）。",
+        f"- [维基首页]({ORIGIN}/wiki/): 可搜索资料库，当前收录 {len(entries)} 个中文条目（4 个基础概念、复生量概念、总览与 134 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目）。",
         f"- [搜索]({ORIGIN}/wiki/search/): 客户端全文搜索入口（标题、摘要、标签、小标题与正文）。",
     ]
     for _, slug, title, summary in entries:

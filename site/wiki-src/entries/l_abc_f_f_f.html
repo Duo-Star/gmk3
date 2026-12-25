@@ -1,0 +1,58 @@
+---
+title: 齐次直线 · l_abc_f_f_f
+slug: l_abc_f_f_f
+category: 构造方法 · 直线
+aliases: l_abc_f_f_f, Line by coefficients, 齐次直线
+tags: 构造方法, 直线, 齐次直线
+summary: 由三个实数直线系数 (a : b : c) 直接构造直线 ax+by+cz=0（f64）。
+updated: 2026-12-19
+order: 2100
+related: construction-methods, l_join_d_d, d_xyz_f_f_f
+---
+<p><strong>齐次直线</strong>（<code>l_abc_f_f_f</code>）：由三个实数直线系数 (a : b : c) 直接构造直线 ax+by+cz=0（f64）。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+<p>输入三个 f64 实数 \(a,b,c\)，构造对偶齐次直线 \(\mathbf l=(a:b:c)\)，方程为</p>\[ a x+b y+c z=0. \]<p>整体缩放不改变直线；\((0:0:0)\) 为零直线。特别地 \((0:0:1)\) 是无穷远直线。</p>
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>l_abc_f_f_f</code>，输出 <code>直线</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>。</p>
+<pre><code class="language-gmk3">out : l_abc_f_f_f 0 0 0</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">l : l_abc_f_f_f 0 1 -2</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+l : l_abc_f_f_f 0 1 -2 # sun
+</code></pre>
+<gmk3-embed title="齐次直线 l_abc_f_f_f 交互示例">
+// gmk3 0.0.5
+[geometry]
+l : l_abc_f_f_f 0 1 -2 # sun
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Line(Line::from_f64s(
+        lit(args, 0),
+        lit(args, 1),
+        lit(args, 2),
+    )))
+}</code></pre>
+<p>几何内核计算片段：</p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L53" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:53</code></a></p>
+<pre><code class="language-rust">pub const fn from_f64s(a: f64, b: f64, c: f64) -&gt; Line {
+    Line {
+        p: Cov3C::from_f64s(a, b, c),
+    }
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>不进行归一化，保留输入系数；整体缩放等价。</li>
+<li>三个系数全为 0 时得到零直线，不绘制且不可拾取。</li>
+</ul>
+<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>

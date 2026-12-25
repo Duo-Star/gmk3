@@ -39,7 +39,7 @@ src/
 ├── monkey/
 │   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt/StmtNotes、增删改查
 │   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
-│   ├── method.rs           243 个方法注册表（229 独立语义）+ 双语别名/解释 + eval
+│   ├── method.rs           246 个方法注册表（232 独立语义）+ 双语别名/解释 + eval
 │   ├── conic_param.rs      圆锥曲线外层角度 θ ↔ 内核射影参数 t=tanθ 转发层
 │   ├── mod.rs 中的 Arg::Time / GeoKind::Float：T! 与实数（f64）变量（solve_at(time) 注入时间）
 │   ├── solve.rs            单遍解算、draw_into、pick、labels
@@ -77,7 +77,7 @@ src/
 │   └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine（Bool 为 IR 值类型）
 │
 ├── ../data/                方法共享数据
-│   ├── methods/            229 个规范方法编辑内容（中立 JSON，含 24 个实数（f64）、74 个谓词与布尔运算）
+│   ├── methods/            232 个规范方法编辑内容（中立 JSON，含 24 个实数（f64）、74 个谓词与布尔运算）
 │   └── methods.catalog.json 统一方法目录（生成产物，CLI 与官网共用）
 ├── ../tools/               方法目录工具
 │   ├── method_export.rs    Rust 注册表 + syn AST 机械源码片段导出（dev-tools feature）
