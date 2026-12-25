@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>浮点减法 · f_sub_f_f｜GeoMKY 维基</title>
-  <meta name="description" content="浮点减法，输出 Float 标量，可作为任意 f 参数引用。">
+  <title>实数减法 · f_sub_f_f｜GeoMKY 维基</title>
+  <meta name="description" content="实数减法，输出实数（f64）标量，可作为任意 f 参数引用。">
   <link rel="canonical" href="https://geomky.cloud/wiki/f_sub_f_f/">
   <meta name="theme-color" content="#f6f2e7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171510" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="geomky.cloud">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="浮点减法 · f_sub_f_f｜GeoMKY 维基">
-  <meta property="og:description" content="浮点减法，输出 Float 标量，可作为任意 f 参数引用。">
+  <meta property="og:title" content="实数减法 · f_sub_f_f｜GeoMKY 维基">
+  <meta property="og:description" content="实数减法，输出实数（f64）标量，可作为任意 f 参数引用。">
   <meta property="og:url" content="https://geomky.cloud/wiki/f_sub_f_f/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="浮点减法 · f_sub_f_f｜GeoMKY 维基">
-  <meta name="twitter:description" content="浮点减法，输出 Float 标量，可作为任意 f 参数引用。">
+  <meta name="twitter:title" content="实数减法 · f_sub_f_f｜GeoMKY 维基">
+  <meta name="twitter:description" content="实数减法，输出实数（f64）标量，可作为任意 f 参数引用。">
   <link rel="stylesheet" href="../../assets/style.css">
   <link rel="stylesheet" href="../../assets/wiki.css">
   <link rel="stylesheet" href="../../assets/katex/katex.min.css">
@@ -27,8 +27,8 @@
     {
       "@type": "Article",
       "@id": "https://geomky.cloud/wiki/f_sub_f_f/#article",
-      "headline": "浮点减法 · f_sub_f_f",
-      "description": "浮点减法，输出 Float 标量，可作为任意 f 参数引用。",
+      "headline": "实数减法 · f_sub_f_f",
+      "description": "实数减法，输出实数（f64）标量，可作为任意 f 参数引用。",
       "url": "https://geomky.cloud/wiki/f_sub_f_f/",
       "inLanguage": "zh-CN",
       "dateModified": "2026-12-19",
@@ -37,7 +37,7 @@
         "name": "GeoMKY 维基",
         "url": "https://geomky.cloud/wiki/"
       },
-      "keywords": "浮点方法, 浮点, 减"
+      "keywords": "实数方法, 实数（f64）, 减"
     },
     {
       "@type": "BreadcrumbList",
@@ -58,7 +58,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "浮点减法 · f_sub_f_f",
+          "name": "实数减法 · f_sub_f_f",
           "item": "https://geomky.cloud/wiki/f_sub_f_f/"
         }
       ]
@@ -85,24 +85,24 @@
 
   <main id="main" class="wiki-main" data-wiki-root="../">
     <nav class="breadcrumb" aria-label="面包屑">
-      <a href="../../">首页</a> / <a href="../">维基</a> / <span aria-current="page">浮点减法 · f_sub_f_f</span>
+      <a href="../../">首页</a> / <a href="../">维基</a> / <span aria-current="page">实数减法 · f_sub_f_f</span>
     </nav>
 
     <article class="wiki-article">
       <header class="wiki-article-head">
-        <p class="wiki-kicker">浮点方法</p>
-        <h1>浮点减法 · f_sub_f_f</h1>
-        <p class="lead">浮点减法，输出 Float 标量，可作为任意 f 参数引用。</p>
+        <p class="wiki-kicker">实数方法</p>
+        <h1>实数减法 · f_sub_f_f</h1>
+        <p class="lead">实数减法，输出实数（f64）标量，可作为任意 f 参数引用。</p>
         <p class="wiki-meta">最后更新：2026-12-19</p>
       </header>
       <div class="wiki-content">
-<p><strong>浮点减法</strong>（<code>f_sub_f_f</code>）：浮点减法，输出 Float 标量，可作为任意 f 参数引用。</p>
+<p><strong>实数减法</strong>（<code>f_sub_f_f</code>）：实数减法，输出实数（f64）标量，可作为任意 f 参数引用。</p>
 
 <h2 id="principle">数学原理与模型</h2>
-<p>浮点减法 \(a-b\)，按 IEEE-754 f64 计算。</p>
+<p>实数减法（f64） \(a-b\)，按 IEEE-754 f64 计算。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>f_sub_f_f</code>，输出 <code>浮点</code>；输入 <code>实数</code>、<code>实数</code>。</p>
+<p>规范签名：<code>f_sub_f_f</code>，输出 <code>实数（f64）</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>。</p>
 <pre><code class="language-gmk3">out : f_sub_f_f 0 0</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">v : f_sub_f_f 1.5 0.4</code></pre>
@@ -122,7 +122,7 @@ P : d_xy_f_f v 0 # sun
 O : d_xy_f_f 0 0 # hidden
 v : f_sub_f_f 1.5 0.4
 P : d_xy_f_f v 0 # sun</template>
-  <iframe src="https://gmk3.mduo.cloud/" title="浮点减法 f_sub_f_f 交互示例" loading="lazy"></iframe>
+  <iframe src="https://gmk3.mduo.cloud/" title="实数减法 f_sub_f_f 交互示例" loading="lazy"></iframe>
   <p class="gmk3-embed-error" role="alert" hidden></p>
 </figure>
 
@@ -132,13 +132,13 @@ P : d_xy_f_f v 0 # sun</template>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>
-<li>浮点方法输出 `Float` 值，可作为任意 `f` 参数（包括几何方法的实数参数）引用。</li>
-<li>运算遵循 IEEE-754 f64；NaN / Inf 保留为浮点值并继续传给下游。</li>
+<li>实数方法输出 f64 标量（IR 类型 `Float`），可作为任意 `f` 参数（包括几何方法的实数参数）引用。</li>
+<li>运算遵循 IEEE-754 f64；NaN / Inf 保留为实数（f64）值并继续传给下游。</li>
 </ul>
 <p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>
       </div>
       <footer class="wiki-article-foot">
-        <div class="wiki-tags" aria-label="条目标签"><a class="wiki-tag" href="../search/?q=浮点方法">浮点方法</a> <a class="wiki-tag" href="../search/?q=浮点">浮点</a> <a class="wiki-tag" href="../search/?q=减">减</a></div>
+        <div class="wiki-tags" aria-label="条目标签"><a class="wiki-tag" href="../search/?q=实数方法">实数方法</a> <a class="wiki-tag" href="../search/?q=实数（f64）">实数（f64）</a> <a class="wiki-tag" href="../search/?q=减">减</a></div>
       </footer>
     </article>
     <section class="wiki-related" aria-labelledby="related">

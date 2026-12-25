@@ -106,7 +106,7 @@
 <p>自由点是仅有的两个“纯数值”基本对象之一（另一个是六系数圆锥曲线），也是所有拖拽交互的起点。输出坐标不再归一化，点到无穷远时 \(z=0\)。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>d_xy_f_f</code>，输出 <code>点</code>；输入 <code>实数</code>、<code>实数</code>。</p>
+<p>规范签名：<code>d_xy_f_f</code>，输出 <code>点</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>。</p>
 <pre><code class="language-gmk3">out : d_xy_f_f 0 0</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">A : d_xy_f_f -0.9677 1.1729</code></pre>

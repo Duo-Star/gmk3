@@ -110,7 +110,7 @@ Q=(a^2+b^2)\,Q_{\text{focus-point}}-e^2 z_F^2\,(l\,l^{\mathsf T}),
 <p>其中 \(l=(a:b:c)\)。整个构造无须开方或除零，\(e\) 仅通过 \(e^2\) 进入。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>c_conic_fde_d_l_f</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>直线</code>、<code>实数</code>。</p>
+<p>规范签名：<code>c_conic_fde_d_l_f</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>直线</code>、<code>实数（f64）</code>。</p>
 <pre><code class="language-gmk3">out : c_conic_fde_d_l_f P l 0</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">C : c_conic_fde_d_l_f F l 0.5</code></pre>

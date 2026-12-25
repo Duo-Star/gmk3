@@ -1,7 +1,7 @@
 // src/gmk3_app/actions/icon.rs
 //! 操作按钮图标（纯矢量绘制，无图片资源；随主题着色）。
 
-use eframe::egui::{self, Color32, Painter, Rect, Shape, Stroke, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, FontId, Painter, Rect, Shape, Stroke, pos2, vec2};
 
 /// 操作图标。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -111,6 +111,8 @@ pub enum ActIcon {
     HyperbolaTwoFoci,
     HyperbolaAsymptotesPoint,
     CrossLine,
+    /// 实数运算按钮：运行时绘制的短数学标记（如 +、sin、√）。
+    Real(&'static str),
 }
 
 /// 归一化坐标绘制器（图标内部坐标范围为 [-1, 1]²）。
@@ -279,6 +281,22 @@ pub fn draw(painter: &Painter, rect: Rect, icon: ActIcon, color: Color32, width:
     };
 
     match icon {
+        ActIcon::Real(glyph) => {
+            let n = glyph.chars().count();
+            let scale = match n {
+                0 | 1 => 1.15,
+                2 | 3 => 0.82,
+                4 | 5 => 0.62,
+                _ => 0.5,
+            };
+            painter.text(
+                c,
+                Align2::CENTER_CENTER,
+                glyph,
+                FontId::proportional(r * scale),
+                color,
+            );
+        }
         ActIcon::Point => dot(0.0, 0.0, 0.22),
         ActIcon::Line => {
             line(-0.7, 0.7, 0.7, -0.7);

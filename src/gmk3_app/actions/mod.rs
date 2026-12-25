@@ -39,6 +39,8 @@ pub enum ActionTab {
     Predicates,
     /// Bool 对象上下文：布尔运算（与 / 或 / 非 / 异或等）。
     Logic,
+    /// 实数对象上下文：实数运算与函数。
+    Real,
     /// 画布上下文：一般构造。
     Construct,
     /// 画布上下文：复合对象构造。
@@ -52,6 +54,7 @@ impl ActionTab {
             ActionTab::Relations => Text::ActTabRelations.text(lang),
             ActionTab::Predicates => Text::ActTabPredicates.text(lang),
             ActionTab::Logic => Text::ActTabLogic.text(lang),
+            ActionTab::Real => Text::ActTabReal.text(lang),
             ActionTab::Construct => Text::ActTabConstruct.text(lang),
             ActionTab::Composites => Text::ActGroupComposites.text(lang),
         }
@@ -450,13 +453,14 @@ impl ActionManager {
                     let Some(param) = def.ins.get(slot as usize) else {
                         return Outcome::Ignored;
                     };
-                    let ParamKind::Ref(kind) = *param else {
-                        return Outcome::Ignored;
+                    let need = match *param {
+                        ParamKind::Ref(kind) => kind,
+                        ParamKind::Float => GeoKind::Float,
                     };
                     let Some(sel) = self.selected else {
                         return Outcome::Ignored;
                     };
-                    if monkey.kind_of(sel) != Some(kind) {
+                    if monkey.kind_of(sel) != Some(need) {
                         return Outcome::Ignored;
                     }
                     args[slot as usize] = Some(Arg::Id(sel));
@@ -552,18 +556,21 @@ impl ActionManager {
     }
 
     /// 从对象列表 / 画布严格点选一个对象。
+    ///
+    /// 等待实数（`f`）参数的槽也接受从对象列表点选的实数变量。
     pub fn pick_object(&mut self, monkey: &mut Monkey, id: ObjectId) -> Outcome {
         if self.pending.is_none() {
             self.selected = Some(id);
             return Outcome::Selected;
         }
-        let Awaiting::Ref(kind) = self.awaiting() else {
-            return Outcome::Ignored;
-        };
-        if monkey.kind_of(id) != Some(kind) {
-            return Outcome::Ignored;
+        let kind = monkey.kind_of(id);
+        match self.awaiting() {
+            Awaiting::Ref(need) if kind == Some(need) => self.fill_current(monkey, id, None),
+            Awaiting::Literal(_) if kind == Some(GeoKind::Float) => {
+                self.fill_current(monkey, id, None)
+            }
+            _ => Outcome::Ignored,
         }
-        self.fill_current(monkey, id, None)
     }
 
     /// 画布点击解析出的点：用于点槽、点工具、坐标字面量。
@@ -659,6 +666,21 @@ impl ActionManager {
             return false;
         };
         if p.args.get(slot as usize).copied() != Some(Some(Arg::Time)) {
+            return false;
+        }
+        p.args[slot as usize] = None;
+        true
+    }
+
+    /// 清空某个实数（`f`）槽的非绑定实参（实数变量引用 / 时间 / 字面量）。
+    pub fn clear_slot_arg(&mut self, slot: u8) -> bool {
+        let Some(p) = self.pending.as_mut() else {
+            return false;
+        };
+        if !matches!(p.ins.get(slot as usize), Some(ParamKind::Float)) || p.is_bound(slot) {
+            return false;
+        }
+        if p.args.get(slot as usize).copied().flatten().is_none() {
             return false;
         }
         p.args[slot as usize] = None;
@@ -1800,6 +1822,43 @@ mod tests {
         assert!(mgr.clear_slot_time(1));
         assert_eq!(mgr.pending_info(&m).unwrap().slots[1].arg, None);
         assert_eq!(mgr.pending_info(&m).unwrap().slots[1].number, Some(1.0));
+    }
+
+    #[test]
+    fn float_actions_bind_selected_real_and_accept_list_variable() {
+        let mut m = Monkey::from_dsl("x : f_abs_f -1.5\ny : f_sin_f 0.5\n").unwrap();
+        m.solve();
+        let x = m.id_of("x").unwrap();
+        let y = m.id_of("y").unwrap();
+
+        // 一元实数按钮绑定当前实数并立即提交 f_cos_f x。
+        let mut mgr = ActionManager::new();
+        mgr.select(x);
+        let Outcome::Committed(ids) = mgr.arm(&mut m, action(Some(GeoKind::Float), "f_cos_f"))
+        else {
+            panic!("应一键提交实数函数");
+        };
+        assert_eq!(
+            m.stmt_of(ids[0]).unwrap().args,
+            vec![Arg::Id(x)],
+            "应绑定当前选中的实数对象"
+        );
+
+        // 二元实数按钮绑定当前实数，另一槽默认 1，可在待定条改为实数变量。
+        mgr.select(x);
+        assert_eq!(
+            mgr.arm(&mut m, action(Some(GeoKind::Float), "f_add_f_f")),
+            Outcome::Armed
+        );
+        assert_eq!(mgr.pending_info(&m).unwrap().slots[0].arg, Some(Arg::Id(x)));
+        assert_eq!(mgr.awaiting(), Awaiting::Literal(LiteralFill::Number { defaults: &[1.0] }));
+        let Outcome::Committed(ids) = mgr.pick_object(&mut m, y) else {
+            panic!("对象列表点选实数变量应填入实数槽并提交");
+        };
+        assert_eq!(
+            m.stmt_of(ids[0]).unwrap().args,
+            vec![Arg::Id(x), Arg::Id(y)]
+        );
     }
 
     #[test]

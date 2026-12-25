@@ -25,7 +25,7 @@ A x^2+2Bxy+C y^2+2Dxz+2Eyz+F z^2=0 .
 <p>注意交叉项 \(xy,xz,yz\) 的系数在方程中分别是 \(2B,2D,2E\)；若想用传统系数 \(B'xy\) 请传 \(B=B'/2\)。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>c_quad_f_f_f_f_f_f</code>，输出 <code>圆锥曲线</code>；输入 <code>实数</code>、<code>实数</code>、<code>实数</code>、<code>实数</code>、<code>实数</code>、<code>实数</code>。</p>
+<p>规范签名：<code>c_quad_f_f_f_f_f_f</code>，输出 <code>圆锥曲线</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>。</p>
 <pre><code class="language-gmk3">out : c_quad_f_f_f_f_f_f 0 0 0 0 0 0</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">C : c_quad_f_f_f_f_f_f 1 0 1 0 0 -1</code></pre>

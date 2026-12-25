@@ -226,6 +226,8 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
   `Monkey` 不存 selection，绘图层只认 `ViewState`。
 - 永远不会进入"多选"状态；多参数构造由操作管理器逐个槽位驱动。
 
+- 选中实数（`GeoKind::Float`，f64）对象时，操作栏显示「实数」分类的运算/函数按钮；一元函数一键提交，二元运算另一实数槽默认 `1`，可改为数字 / `T!` / 对象列表点选的实数变量。
+
 ### 7.2 构造
 
 1. 选中对象（或画布）→ 操作栏显示对应布局；

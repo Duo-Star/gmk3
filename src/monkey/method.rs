@@ -45,7 +45,7 @@ pub enum ArgValue<'a> {
 pub enum ParamKind {
     /// 对象引用，限定类型。
     Ref(GeoKind),
-    /// 浮点标量参数（类型码 `f`）：实数字面量、`T!` 或输出为浮点的对象引用。
+    /// 实数标量参数（类型码 `f`，f64）：实数字面量、`T!` 或输出为实数的对象引用。
     Float,
 }
 
@@ -2811,7 +2811,7 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the logical implication [in 0] implies [in 1]",
         eval: |args| one(GeoObject::Bool(!bool_arg(args, 0) || bool_arg(args, 1))),
     },
-    // ---- 浮点 ----
+    // ---- 实数 ----
     MethodDef {
         name: "f_add_f_f",
         outs: &[KF],

@@ -159,7 +159,7 @@ texts! {
     KindTLine = ("汆线", "TriLine"),
     KindTCir = ("汆圆", "TriCircle"),
     KindBool = ("布尔", "Boolean"),
-    KindFloat = ("浮点", "Float"),
+    KindFloat = ("实数", "Real"),
     KindShortDot = ("点", "Dot"),
     KindShortLine = ("线", "Line"),
     KindShortConic = ("曲线", "Conic"),
@@ -171,7 +171,7 @@ texts! {
     KindShortTLine = ("汆线", "TriLine"),
     KindShortTCir = ("汆圆", "TriCircle"),
     KindShortBool = ("布尔", "Bool"),
-    KindShortFloat = ("浮点", "Float"),
+    KindShortFloat = ("实数", "Real"),
     ObjectFallback = ("对象", "Object"),
     Real = ("实数", "Real"),
 
@@ -180,6 +180,7 @@ texts! {
     ActTabRelations = ("关联", "Relations"),
     ActTabPredicates = ("谓词", "Predicates"),
     ActTabLogic = ("逻辑", "Logic"),
+    ActTabReal = ("实数", "Real"),
     ActTabConstruct = ("构造", "Construct"),
     ActGroupPoint = ("点", "Point"),
     ActGroupLine = ("直线", "Line"),
@@ -191,6 +192,8 @@ texts! {
     ActGroupConicAdvanced = ("点切确定曲线", "Pts/tangents"),
     ActGroupComposites = ("复合对象", "Composites"),
     ActGroupLogic = ("逻辑", "Logic"),
+    ActGroupRealArithmetic = ("运算", "Arithmetic"),
+    ActGroupRealFunctions = ("函数", "Functions"),
     ActCompositeDuDot = ("骈点", "DuDot"),
     ActCompositeTriDot = ("汆点", "TriDot"),
     ActCompositeQuDot = ("合点", "QuDot"),
@@ -753,9 +756,9 @@ pub fn diagnostic_message(lang: Lang, d: &Diagnostic) -> String {
             Lang::En => format!("method \"{method}\" expects {need} argument(s), got {got}"),
         },
         DiagKind::NeedReal(token) => match lang {
-            Lang::Zh => format!("此处需要实数、浮点变量或 T!，得到「{token}」"),
+            Lang::Zh => format!("此处需要实数（f64）、实数变量或 T!，得到「{token}」"),
             Lang::En => format!(
-                "expected a real number, float variable or T! here, got \"{token}\""
+                "expected a real (f64) number, real variable or T! here, got \"{token}\""
             ),
         },
         DiagKind::TypeMismatch {

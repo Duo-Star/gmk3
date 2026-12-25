@@ -23,7 +23,7 @@ z_0^2(x^2+y^2)-2x_0z_0xz-2y_0z_0yz+(x_0^2+y_0^2-r^2z_0^2)z^2=0.
 <p>内核用 \(r^2\) 进入系数，因此 \(r\) 与 \(-r\) 给出同一个圆；\(z_0=0\) 时退化为 \((x_0^2+y_0^2)z^2=0\)。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>c_circle_cr_d_f</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>实数</code>。</p>
+<p>规范签名：<code>c_circle_cr_d_f</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>实数（f64）</code>。</p>
 <pre><code class="language-gmk3">out : c_circle_cr_d_f P 0</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">C : c_circle_cr_d_f O 1.5</code></pre>

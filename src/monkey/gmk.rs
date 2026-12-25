@@ -1747,7 +1747,7 @@ a: d_xy_f_f 1 1
     #[test]
     fn float_methods_and_variables_parse_solve_and_round_trip() {
         let src = "// gmk3 0.0.5\n[geometry]\na: f_sin_f T!\nb: f_add_f_f a 1\nP: d_xy_f_f b 0\n";
-        let mut program = Monkey::from_dsl(src).expect("浮点方法链应解析成功");
+        let mut program = Monkey::from_dsl(src).expect("实数方法链应解析成功");
         assert_eq!(program.kind_of(ObjectId(5)), Some(GeoKind::Float));
         assert_eq!(program.kind_of(ObjectId(6)), Some(GeoKind::Float));
         assert_eq!(program.kind_of(ObjectId(7)), Some(GeoKind::Dot));

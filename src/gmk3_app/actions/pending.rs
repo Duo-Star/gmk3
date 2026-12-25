@@ -341,6 +341,13 @@ fn slot_ui(
     rewind: &mut Option<u8>,
     numbers_changed: &mut bool,
 ) {
+    if matches!(
+        slot.input,
+        SlotInput::Number | SlotInput::OnLine | SlotInput::OnCurve
+    ) && scalar_ref_slot(ui, mgr, monkey, slot, dark, lang)
+    {
+        return;
+    }
     match slot.input {
         SlotInput::Object(kind) => match slot.arg {
             Some(crate::monkey::Arg::Id(id)) => {
@@ -488,6 +495,42 @@ fn slot_ui(
             None => canvas_point_placeholders(ui, slot.current, dark),
         },
     }
+}
+
+/// 实数参数槽里的实数变量引用：显示为 telescope，点击/右键清除后可重选。
+fn scalar_ref_slot(
+    ui: &mut egui::Ui,
+    mgr: &mut ActionManager,
+    monkey: &Monkey,
+    slot: &super::SlotInfo,
+    dark: bool,
+    lang: Lang,
+) -> bool {
+    let Some(crate::monkey::Arg::Id(id)) = slot.arg else {
+        return false;
+    };
+    let spec = telescope_spec(monkey, id, dark, lang);
+    let response = telescope::telescope(ui, &spec);
+    let response = if slot.bound {
+        response.on_hover_text(Text::ActBoundAnchor.text(lang))
+    } else {
+        response.on_hover_text(Text::ActRewindHint.text(lang))
+    };
+    let mut clear = false;
+    if !slot.bound {
+        response.context_menu(|ui| {
+            if ui.button(Text::ActUseNumber.text(lang)).clicked() {
+                clear = true;
+                ui.close();
+            }
+        });
+    }
+    if !slot.bound && (response.clicked() || clear)
+        && let Some(index) = slot.index
+    {
+        mgr.clear_slot_arg(index);
+    }
+    true
 }
 
 /// 无鼠标预览/无法解析时的画布取点占位。

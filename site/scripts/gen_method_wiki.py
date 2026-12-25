@@ -133,7 +133,7 @@ def signature_section(entry: dict) -> str:
     sig_line = f"{' '.join(out_names)} : {name}" + (f" {' '.join(args)}" if args else "")
     out_desc = "、".join(f"<code>{esc(OUT_KIND_ZH[o['code']])}</code>" for o in outs)
     in_desc = "、".join(
-        f"<code>{esc('实数' if i['kind'] == 'lit' else OUT_KIND_ZH.get(i['type_code'], i['type_code']))}</code>"
+        f"<code>{esc('实数（f64）' if i['kind'] == 'lit' else OUT_KIND_ZH.get(i['type_code'], i['type_code']))}</code>"
         for i in ins
     ) or "无"
     variant_html = ""
@@ -143,7 +143,7 @@ def signature_section(entry: dict) -> str:
         for vname in variants:
             vm = VARIANTS[vname]
             vi = "、".join(
-                "实数" if i["kind"] == "lit" else OUT_KIND_ZH.get(i["type_code"], i["type_code"])
+                "实数（f64）" if i["kind"] == "lit" else OUT_KIND_ZH.get(i["type_code"], i["type_code"])
                 for i in vm["inputs"]
             )
             same_order = [
@@ -195,7 +195,7 @@ OUT_KIND_ZH = {
     "td": "汆点",
     "tl": "汆线",
     "tc": "汆圆",
-    "f": "浮点",
+    "f": "实数（f64）",
 }
 
 
@@ -307,7 +307,7 @@ def overview_html(entries: list[dict]) -> str:
             f"<tbody>\n{rows}\n</tbody>\n</table></div>"
         )
     body = (
-        "<p>本页按输出类型汇总 GMK3 的全部注册方法（构造 / 谓词 / 浮点）：每个独立语义对应一个条目，"
+        "<p>本页按输出类型汇总 GMK3 的全部注册方法（构造 / 谓词 / 实数（f64））：每个独立语义对应一个条目，"
         "同义名与参数顺序变体写在对应条目中。全部 <code>.gmk3</code> 示例均可直接粘贴进"
         "代码页运行，并在条目内通过 iframe 实时显示。</p>\n"
         "<h2 id=\"concepts\">复生量与相关概念</h2>\n"
@@ -341,7 +341,7 @@ def cleanup_stale_generated_entries(current_names: set[str]) -> int:
         if (
             category.startswith("构造方法")
             or category.startswith("谓词方法")
-            or category.startswith("浮点方法")
+            or category.startswith("实数方法")
         ):
             path.unlink()
             removed += 1

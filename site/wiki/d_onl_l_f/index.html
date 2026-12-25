@@ -106,7 +106,7 @@ P(t)=\bigl(-ac+tb:\;-bc-ta:\;a^2+b^2\bigr).
 <p>在仿射坐标中这是垂足加上 \(t\) 倍单位化方向，\(t=\pm\infty\) 时精确返回方向无穷远点。由于直线只存方程，基点不是“由两点构造时传入的第一个点”，而是坐标系中的垂足。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>d_onl_l_f</code>，输出 <code>点</code>；输入 <code>直线</code>、<code>实数</code>。</p>
+<p>规范签名：<code>d_onl_l_f</code>，输出 <code>点</code>；输入 <code>直线</code>、<code>实数（f64）</code>。</p>
 <pre><code class="language-gmk3">out : d_onl_l_f l 0</code></pre>
 <p>示例中的实际调用行：</p>
 <pre><code class="language-gmk3">P : d_onl_l_f l 1</code></pre>

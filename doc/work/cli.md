@@ -119,7 +119,7 @@ gmk3-cli solve - -o result.json
 - 齐次坐标输出**原始未归一化值**，下游比较须按射影等价/容差处理；
 - 谓词方法输出 `kind: "Bool"`、`type_code: "b"`，`value` 为
   `{"kind":"Bool","real":true,"zero":false,"value":true|false,"finite":true}`；
-- 浮点值输出 `kind: "Float"`、`type_code: "f"`，`value` 为
+- 实数（f64）值输出 `kind: "Float"`、`type_code: "f"`，`value` 为
   `{"kind":"Float","real":...,"zero":false,"value":<number>,"finite":true|false}`；
 - 值类型字段：
   - `Dot`: `homogeneous` + `affine`（实有限非无穷远点才非 null）；
@@ -192,7 +192,7 @@ B. 编辑内容事实源：data/methods/<canonical>.json
                  └─ 编译进 gmk3-cli CLI：离线搜索，零运行时文件依赖
 ```
 
-- 当前 229 个规范方法文件（131 构造 + 24 浮点 + 74 谓词/布尔运算）、14 个变体（共 243 个注册名）；
+- 当前 229 个规范方法文件（131 构造 + 24 实数（f64） + 74 谓词/布尔运算）、14 个变体（共 243 个注册名）；
 - 中立文件不写签名/路径/行号/源码；变体关系写在规范文件的 `variants`；
 - `site/scripts/wiki_methods/`（旧 Python 数据）与 `meta.json` 快照已删除，不再维护第二份；
 - `tools/gen_method_catalog.py --check` 在 CI 中校验生成产物是否过期。
@@ -294,7 +294,7 @@ gmk3-cli search                        # 列出全部规范方法
 | `src/bin/gmk3-cli/generated_method_catalog.rs` | 生成的编译期方法目录（勿手改） |
 | `src/export/png.rs` / `labels.rs` | 共享无头 PNG 后端 / 画布标签绘制 |
 | `src/export/mod.rs` | `ExportFrame` / 导出 API / PNG 编码 |
-| `data/methods/*.json` | 229 个方法编辑内容源（131 构造 + 24 浮点 + 74 谓词/布尔运算） |
+| `data/methods/*.json` | 229 个方法编辑内容源（131 构造 + 24 实数（f64） + 74 谓词/布尔运算） |
 | `data/methods.catalog.json` | 统一方法目录（生成产物） |
 | `tools/method_export.rs` | Rust 注册表 + AST 源码片段导出工具（`dev-tools`） |
 | `tools/gen_method_catalog.py` | 合并/校验/生成器（支持 `--check`） |

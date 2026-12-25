@@ -569,8 +569,68 @@ pub static TCIR: Layout = Layout {
     }],
 };
 
+/// 选中实数：实数运算与函数（绑定当前实数；二元运算的另一参数默认 1，可改数值 / T! / 实数变量）。
+pub static FLOAT: Layout = Layout {
+    groups: &[
+        Group {
+            title: Text::ActGroupRealArithmetic,
+            cells: &[
+                big(num("f_add_f_f", &[0], &[1.0]), ActIcon::Real("+")),
+                big(num("f_sub_f_f", &[0], &[1.0]), ActIcon::Real("-")),
+                Cell::Stack2([
+                    small(num("f_mul_f_f", &[0], &[1.0]), ActIcon::Real("*")),
+                    small(num("f_div_f_f", &[0], &[1.0]), ActIcon::Real("/")),
+                ]),
+                Cell::Stack2([
+                    small(num("f_pow_f_f", &[0], &[2.0]), ActIcon::Real("^")),
+                    small(m("f_neg_f", &[0]), ActIcon::Real("-x")),
+                ]),
+                Cell::Stack2([
+                    small(num("f_min_f_f", &[0], &[1.0]), ActIcon::Real("min")),
+                    small(num("f_max_f_f", &[0], &[1.0]), ActIcon::Real("max")),
+                ]),
+                Cell::Stack2([
+                    small(num("f_hypot_f_f", &[0], &[1.0]), ActIcon::Real("hyp")),
+                    small(num("f_atan2_f_f", &[0], &[1.0]), ActIcon::Real("atan2")),
+                ]),
+            ],
+        },
+        Group {
+            title: Text::ActGroupRealFunctions,
+            cells: &[
+                big(m("f_sin_f", &[0]), ActIcon::Real("sin")),
+                big(m("f_cos_f", &[0]), ActIcon::Real("cos")),
+                Cell::Stack2([
+                    small(m("f_tan_f", &[0]), ActIcon::Real("tan")),
+                    small(m("f_atan_f", &[0]), ActIcon::Real("atan")),
+                ]),
+                Cell::Stack2([
+                    small(m("f_asin_f", &[0]), ActIcon::Real("asin")),
+                    small(m("f_acos_f", &[0]), ActIcon::Real("acos")),
+                ]),
+                Cell::Stack2([
+                    small(m("f_sqrt_f", &[0]), ActIcon::Real("sqrt")),
+                    small(m("f_exp_f", &[0]), ActIcon::Real("exp")),
+                ]),
+                Cell::Stack2([
+                    small(m("f_ln_f", &[0]), ActIcon::Real("ln")),
+                    small(m("f_abs_f", &[0]), ActIcon::Real("|x|")),
+                ]),
+                Cell::Stack2([
+                    small(m("f_sgn_f", &[0]), ActIcon::Real("sgn")),
+                    small(m("f_round_f", &[0]), ActIcon::Real("rnd")),
+                ]),
+                Cell::Stack2([
+                    small(m("f_floor_f", &[0]), ActIcon::Real("flr")),
+                    small(m("f_ceil_f", &[0]), ActIcon::Real("ceil")),
+                ]),
+            ],
+        },
+    ],
+};
+
 /// 选中 Bool：布尔运算（二元运算绑定当前布尔，再从对象列表点选另一个布尔）。
-pub static BOOL: Layout = Layout {
+static BOOL: Layout = Layout {
     groups: &[Group {
         title: Text::ActGroupLogic,
         cells: &[
@@ -1286,13 +1346,14 @@ const TABS_OBJECT_FULL: &[ActionTab] = &[
 ];
 const TABS_OBJECT_SELF: &[ActionTab] = &[ActionTab::Properties, ActionTab::Predicates];
 const TABS_BOOL: &[ActionTab] = &[ActionTab::Logic];
+const TABS_REAL: &[ActionTab] = &[ActionTab::Real];
 
 /// 当前上下文可用的一级分类（空表示不显示分类入口）。
 pub fn tabs_for(ctx: Option<GeoKind>) -> &'static [ActionTab] {
     match ctx {
         None => TABS_CANVAS,
         Some(GeoKind::Bool) => TABS_BOOL,
-        Some(GeoKind::Float) => &[],
+        Some(GeoKind::Float) => TABS_REAL,
         Some(GeoKind::TLine) | Some(GeoKind::Tdot) | Some(GeoKind::Tcir) => TABS_OBJECT_SELF,
         Some(_) => TABS_OBJECT_FULL,
     }
@@ -1315,6 +1376,13 @@ pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
         }
         ActionSpec::Method { method, .. } => method,
     };
+    if method.starts_with("f_") {
+        return if ctx == Some(GeoKind::Float) {
+            ActionTab::Real
+        } else {
+            ActionTab::Relations
+        };
+    }
     if method.starts_with("b_") {
         return if ctx == Some(GeoKind::Bool) {
             ActionTab::Logic
@@ -1367,9 +1435,6 @@ pub fn action_tab(ctx: Option<GeoKind>, action: &Action) -> ActionTab {
     }
 }
 
-/// 浮点对象暂无操作栏按钮（方法可通过 DSL / 后续数值面板调用）。
-static FLOAT_EMPTY: Layout = Layout { groups: &[] };
-
 /// 全部布局（用于上下文查找与校验）。
 pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (None, &CANVAS),
@@ -1384,7 +1449,7 @@ pub const ALL: &[(Option<GeoKind>, &Layout)] = &[
     (Some(GeoKind::TLine), &TLINE),
     (Some(GeoKind::Tcir), &TCIR),
     (Some(GeoKind::Bool), &BOOL),
-    (Some(GeoKind::Float), &FLOAT_EMPTY),
+    (Some(GeoKind::Float), &FLOAT),
 ];
 
 /// 由选中对象类型取布局。
@@ -1434,14 +1499,22 @@ mod tests {
                                 let Some(param) = def.ins.get(slot as usize) else {
                                     panic!("{method} 的 bind 槽 {slot} 越界");
                                 };
-                                let ParamKind::Ref(kind) = *param else {
-                                    panic!("{method} 的 bind 槽 {slot} 不是引用");
-                                };
-                                if let Some(ctx_kind) = ctx {
-                                    assert_eq!(
-                                        kind, *ctx_kind,
-                                        "{method} 的 bind 槽 {slot} 类型与上下文不符"
-                                    );
+                                match *param {
+                                    ParamKind::Ref(kind) => {
+                                        if let Some(ctx_kind) = ctx {
+                                            assert_eq!(
+                                                kind, *ctx_kind,
+                                                "{method} 的 bind 槽 {slot} 类型与上下文不符"
+                                            );
+                                        }
+                                    }
+                                    ParamKind::Float => {
+                                        assert_eq!(
+                                            *ctx,
+                                            Some(GeoKind::Float),
+                                            "{method} 的实数槽只能绑定实数对象"
+                                        );
+                                    }
                                 }
                             }
                             let lit_slots = def
@@ -1507,7 +1580,6 @@ mod tests {
             // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
             //   参数顺序变体，操作栏只显示 canonical 版本。
             if m.name == "d_xy_f_f"
-                || m.name.starts_with("f_")
                 || m.name == "c_parab_tangents_d_d_d_d"
                 || m.name == "c_ellip_fp_d_dd"
                 || m.name == "c_hyper_fp_d_dd"
@@ -1557,6 +1629,14 @@ mod tests {
                             );
                             continue;
                         }
+                        if kind == GeoKind::Float {
+                            assert_eq!(
+                                tab,
+                                ActionTab::Real,
+                                "{method} 的实数运算应归入实数分类"
+                            );
+                            continue;
+                        }
                         let def = method_by_name(method).unwrap().def();
                         let refs = def
                             .ins
@@ -1602,6 +1682,7 @@ mod tests {
             );
         }
         assert_eq!(tabs_for(Some(GeoKind::Bool)), &[ActionTab::Logic]);
+        assert_eq!(tabs_for(Some(GeoKind::Float)), &[ActionTab::Real]);
         assert_eq!(tabs_for(None)[0], ActionTab::Construct);
         assert_eq!(tabs_for(Some(GeoKind::Dot))[0], ActionTab::Relations);
         assert_eq!(tabs_for(Some(GeoKind::Conic))[0], ActionTab::Relations);

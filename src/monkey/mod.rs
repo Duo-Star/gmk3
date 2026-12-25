@@ -282,7 +282,7 @@ pub enum GeoObject {
     Tcir(Tcir),
     /// 谓词结果（不可绘制、不可在画布拾取）。
     Bool(bool),
-    /// 浮点标量值（可参与 f 参数，不是画布几何对象）。
+    /// 实数标量值（f64，可参与 f 参数，不是画布几何对象）。
     Float(f64),
 }
 
@@ -773,7 +773,7 @@ impl Monkey {
                     debug_assert_eq!(
                         self.kind_of(*id),
                         Some(GeoKind::Float),
-                        "浮点参数引用的类型不符"
+                        "实数参数引用的类型不符"
                     );
                 }
                 (Arg::Lit(_) | Arg::Time, ParamKind::Float) => {}
@@ -1027,10 +1027,10 @@ impl Monkey {
                             }
                         }
                         if self.kind_of(*aid) != Some(GeoKind::Float) {
-                            return Err("此处需要浮点变量或实数");
+                            return Err("此处需要实数变量或字面量");
                         }
                     }
-                    _ => return Err("此处需要浮点变量、实数或 T!"),
+                    _ => return Err("此处需要实数变量、字面量或 T!"),
                 },
                 method::ParamKind::Ref(kind) => match arg {
                     Arg::Id(aid) => {

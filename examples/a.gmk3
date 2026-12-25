@@ -1,0 +1,9 @@
+// gmk3 0.0.5
+
+[geometry]
+s : f_sin_f T!
+c : f_cos_f T!
+d1 : d_xy_f_f c s
+
+[views]
+view mode=projective center=0.0558230572690587,-1.6263158940710127 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

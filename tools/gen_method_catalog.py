@@ -42,7 +42,7 @@ CATEGORY_BY_CODE = {
     "td": "构造方法 · 汆点、汆线与汆圆",
     "tl": "构造方法 · 汆点、汆线与汆圆",
     "tc": "构造方法 · 汆点、汆线与汆圆",
-    "f": "浮点方法",
+    "f": "实数方法",
 }
 
 OUT_KIND_ZH = {
@@ -57,7 +57,7 @@ OUT_KIND_ZH = {
     "td": "汆点",
     "tl": "汆线",
     "tc": "汆圆",
-    "f": "浮点",
+    "f": "实数（f64）",
 }
 
 GROUP_ORDER = {
@@ -68,7 +68,7 @@ GROUP_ORDER = {
     "构造方法 · 合点与骈叉线": 2400,
     "构造方法 · 汆点、汆线与汆圆": 2500,
     "谓词方法": 2600,
-    "浮点方法": 2700,
+    "实数方法": 2700,
 }
 
 CONCEPT_SLUGS = {
@@ -309,7 +309,7 @@ def build_catalog(export: dict) -> dict:
         if out_code == "b":
             tags = ["谓词方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
         elif out_code == "f":
-            tags = ["浮点方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
+            tags = ["实数方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
         else:
             tags = ["构造方法", OUT_KIND_ZH[out_code], reg["aliases"]["zh"]]
             if out_code in COMPOSITE_CODES:
