@@ -39,19 +39,19 @@
   <rect id="p2-tile-bg" inkscape:label="墨色圆角底板 · R228" x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
 </g>
 <g inkscape:groupmode="layer" id="p2-faces" inkscape:label="P2 / 填充 · 双三角">
-    <path id="p2-face-left" inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
-    <path id="p2-face-right" inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
+    <path id="p2-face-left" inkscape:label="左三角 ABX" d="M 130.37,625.21 L 381.81,358.08 L 489.34,494.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path id="p2-face-right" inkscape:label="右三角 XCD" d="M 489.34,494.4 L 712.2,776.93 L 893.63,347.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
 </g>
 <g inkscape:groupmode="layer" id="p2-strokes" inkscape:label="P2 / 线条 · 交叉边">
-    <path id="p2-edge-ab" inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="p2-edge-cd" inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="p2-line-ad" inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="p2-line-bc" inkscape:label="BC · 对偶交线" d="M 381.81,334.08 L 712.2,752.93" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p2-edge-ab" inkscape:label="AB · 左三角外缘" d="M 130.37,625.21 L 381.81,358.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p2-edge-cd" inkscape:label="CD · 右三角外缘" d="M 712.2,776.93 L 893.63,347.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p2-line-ad" inkscape:label="AD · 主交线" d="M 130.37,625.21 L 893.63,347.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p2-line-bc" inkscape:label="BC · 对偶交线" d="M 381.81,358.08 L 712.2,776.93" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g inkscape:groupmode="layer" id="p2-nodes" inkscape:label="P2 / 节点 · 四顶点">
-    <circle id="p2-node-a" inkscape:label="节点 A · 左" cx="130.37" cy="601.21" r="44" fill="#DBD2BD"/>
-    <circle id="p2-node-b" inkscape:label="节点 B · 上左" cx="381.81" cy="334.08" r="44" fill="#DBD2BD"/>
-    <circle id="p2-node-c" inkscape:label="节点 C · 下右" cx="712.2" cy="752.93" r="44" fill="#DBD2BD"/>
-    <circle id="p2-node-d" inkscape:label="节点 D · 上右" cx="893.63" cy="323.07" r="44" fill="#DBD2BD"/>
+    <circle id="p2-node-a" inkscape:label="节点 A · 左" cx="130.37" cy="625.21" r="44" fill="#DBD2BD"/>
+    <circle id="p2-node-b" inkscape:label="节点 B · 上左" cx="381.81" cy="358.08" r="44" fill="#DBD2BD"/>
+    <circle id="p2-node-c" inkscape:label="节点 C · 下右" cx="712.2" cy="776.93" r="44" fill="#DBD2BD"/>
+    <circle id="p2-node-d" inkscape:label="节点 D · 上右" cx="893.63" cy="347.07" r="44" fill="#DBD2BD"/>
 </g>
 </svg>

@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url';
 const OUT = path.dirname(fileURLToPath(import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 
-const A = { x: 130.37, y: 601.21 };
-const B = { x: 381.81, y: 334.08 };
-const CP = { x: 712.20, y: 752.93 };
-const D = { x: 893.63, y: 323.07 };
-const X = { x: 489.34, y: 470.40 };
+const A = { x: 130.37, y: 625.21 };
+const B = { x: 381.81, y: 358.08 };
+const CP = { x: 712.20, y: 776.93 };
+const D = { x: 893.63, y: 347.07 };
+const X = { x: 489.34, y: 494.40 };
 const R = 44;
 const SW = 32;
 const TILE_R = 228;
@@ -167,7 +167,7 @@ const p3 = [
 /* Page 4 — construction sheet                                         */
 /* ------------------------------------------------------------------ */
 const px = { ...A, x: A.x };
-const bbox = { x: 86.37, y: 279.07, w: 851.26, h: 517.86 };
+const bbox = { x: 86.37, y: 303.07, w: 851.26, h: 517.86 };
 
 const txt = ({ x, y, s, size = 15, fill = C.ink, family = 'Microsoft YaHei', weight = 400, anchor = 'start', ls = 0, halo = false, extra = '' }) =>
   `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls ? ` letter-spacing="${ls}"` : ''}${halo ? ` paint-order="stroke" stroke="${C.sheet}" stroke-width="6" stroke-linejoin="round"` : ''}${extra ? ' ' + extra : ''}>${esc(s)}</text>`;
@@ -181,10 +181,10 @@ const p4bg = `  <rect id="p4-paper" x="0" y="0" width="1024" height="1024" fill=
 const p4annotations = `  <!-- layout guides & dimensions -->
   <g id="p4-guides" fill="none">
     <rect id="p4-bbox" x="${bbox.x}" y="${bbox.y}" width="${bbox.w}" height="${bbox.h}" stroke="${C.bbox}" stroke-width="1.3" stroke-dasharray="6 6"/>
-    <path id="p4-center-lines" d="M 512,160 V 802 M 48,512 H 976" stroke="${C.guide}" stroke-width="1.2" stroke-dasharray="2 7"/>
+    <path id="p4-center-lines" d="M 512,158 V 826 M 48,512 H 976" stroke="${C.guide}" stroke-width="1.2" stroke-dasharray="2 7"/>
     <circle id="p4-canvas-center" cx="512" cy="512" r="5" fill="${C.sheet}" stroke="${C.dim}" stroke-width="1.4"/>
-    <path id="p4-dim-w" d="M 86.37,226 H 937.63 M 86.37,217 V 235 M 937.63,217 V 235 M 86.37,240 V 274 M 937.63,240 V 274" stroke="${C.dim}" stroke-width="1.4"/>
-    <path id="p4-dim-h" d="M 966,279.07 V 796.93 M 956,279.07 H 976 M 956,796.93 H 976 M 944,279.07 H 980 M 944,796.93 H 980" stroke="${C.dim}" stroke-width="1.4"/>
+    <path id="p4-dim-w" d="M 86.37,202 H 937.63 M 86.37,193 V 211 M 937.63,193 V 211 M 86.37,216 V 298 M 937.63,216 V 298" stroke="${C.dim}" stroke-width="1.4"/>
+    <path id="p4-dim-h" d="M 966,303.07 V 820.93 M 956,303.07 H 976 M 956,820.93 H 976 M 944,303.07 H 980 M 944,820.93 H 980" stroke="${C.dim}" stroke-width="1.4"/>
   </g>
 
   <!-- title -->
@@ -199,8 +199,8 @@ const p4annotations = `  <!-- layout guides & dimensions -->
 
   <!-- dimension labels -->
   <g id="p4-dim-labels">
-    ${txt({ x: 512, y: 213, s: '851.3 px', size: 15, weight: 700, family: 'Consolas', anchor: 'middle', halo: true })}
-    <text x="986" y="538" transform="rotate(-90 986 538)" font-family="Consolas" font-size="15" font-weight="700" fill="${C.ink}" text-anchor="middle" paint-order="stroke" stroke="${C.sheet}" stroke-width="6" stroke-linejoin="round">517.9 px</text>
+    ${txt({ x: 512, y: 189, s: '851.3 px', size: 15, weight: 700, family: 'Consolas', anchor: 'middle', halo: true })}
+    <text x="986" y="562" transform="rotate(-90 986 562)" font-family="Consolas" font-size="15" font-weight="700" fill="${C.ink}" text-anchor="middle" paint-order="stroke" stroke="${C.sheet}" stroke-width="6" stroke-linejoin="round">517.9 px</text>
   </g>
 
   <!-- the mark, slightly lighter fills so the sheet reads as a blueprint -->
@@ -226,11 +226,11 @@ const p4annotations = `  <!-- layout guides & dimensions -->
 
   <!-- point labels -->
   <g id="p4-labels">
-    ${txt({ x: 74, y: 609, s: 'A', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
-    ${txt({ x: 370, y: 281, s: 'B', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
-    ${txt({ x: 770, y: 761, s: 'C', size: 22, weight: 700, family: 'Consolas', anchor: 'start', halo: true })}
-    ${txt({ x: 946, y: 333, s: 'D', size: 22, weight: 700, family: 'Consolas', anchor: 'start', halo: true })}
-    ${txt({ x: 463, y: 452, s: 'X 交点', size: 14.5, weight: 700, anchor: 'end', halo: true })}
+    ${txt({ x: 74, y: 633, s: 'A', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
+    ${txt({ x: 324, y: 366, s: 'B', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
+    ${txt({ x: 770, y: 785, s: 'C', size: 22, weight: 700, family: 'Consolas', anchor: 'start', halo: true })}
+    ${txt({ x: 946, y: 357, s: 'D', size: 22, weight: 700, family: 'Consolas', anchor: 'start', halo: true })}
+    ${txt({ x: 463, y: 476, s: 'X 交点', size: 14.5, weight: 700, anchor: 'end', halo: true })}
   </g>`;
 
 const specRows = [
@@ -251,33 +251,33 @@ const swatches = [
 const paramRows = [
   ['主交线 AD', '+20.0°'],
   ['对偶线 BC', '−51.7°'],
-  ['位置微调', 'Δx 0 · Δy +26'],
+  ['位置微调', 'Δx 0 · Δy +50'],
   ['底板圆角', 'R = 228 px']
 ];
 
 const p4legend = `  <!-- cards -->
   <g id="p4-cards">
-    ${card(56, 814, 328, 156)}
-    ${card(400, 814, 328, 156)}
-    ${card(744, 814, 224, 156)}
+    ${card(56, 832, 328, 150)}
+    ${card(400, 832, 328, 150)}
+    ${card(744, 832, 224, 150)}
 
-    ${txt({ x: 80, y: 842, s: '构造  /  GEOMETRY', size: 12.5, fill: C.overline, weight: 700, ls: 1.2 })}
-    ${txt({ x: 424, y: 842, s: '主色板  /  PALETTE', size: 12.5, fill: C.overline, weight: 700, ls: 1.2 })}
-    ${txt({ x: 768, y: 842, s: '参数  /  METRICS', size: 12.5, fill: C.overline, weight: 700, ls: 1.2 })}
+    ${txt({ x: 80, y: 858, s: '构造  /  GEOMETRY', size: 12.5, fill: C.overline, weight: 700, ls: 1.2 })}
+    ${txt({ x: 424, y: 858, s: '主色板  /  PALETTE', size: 12.5, fill: C.overline, weight: 700, ls: 1.2 })}
+    ${txt({ x: 768, y: 858, s: '参数  /  METRICS', size: 12.5, fill: C.overline, weight: 700, ls: 1.2 })}
 
     <!-- geometry -->
     ${specRows.map(([k, v], i) => {
-      const y = 870 + i * 24;
+      const y = 885 + i * 23;
       return `${txt({ x: 80, y, s: k, size: 14, fill: '#5F574B' })}\n    ${txt({ x: 360, y, s: v, size: 14, weight: 700, family: 'Consolas', anchor: 'end' })}`;
     }).join('\n    ')}
 
     <!-- palette -->
-    ${swatches.map((sw) => `<circle cx="${sw.cx}" cy="871" r="15" fill="${sw.hex}"${sw.border ? ` stroke="${C.cardLine}" stroke-width="1.4"` : ''}/>\n    ${txt({ x: sw.cx, y: 899, s: sw.hex, size: 10, weight: 700, family: 'Consolas', fill: '#3C372F', anchor: 'middle' })}\n    ${txt({ x: sw.cx, y: 915, s: sw.name, size: 11.5, fill: C.muted, anchor: 'middle' })}`).join('\n    ')}
-    ${txt({ x: 424, y: 943, s: '纸色 × 墨色为骨架，莓红 × 青绿区分两组三角。', size: 12, fill: C.muted })}
+    ${swatches.map((sw) => `<circle cx="${sw.cx}" cy="886" r="15" fill="${sw.hex}"${sw.border ? ` stroke="${C.cardLine}" stroke-width="1.4"` : ''}/>\n    ${txt({ x: sw.cx, y: 911, s: sw.hex, size: 10, weight: 700, family: 'Consolas', fill: '#3C372F', anchor: 'middle' })}\n    ${txt({ x: sw.cx, y: 927, s: sw.name, size: 11.5, fill: C.muted, anchor: 'middle' })}`).join('\n    ')}
+    ${txt({ x: 424, y: 956, s: '纸色 × 墨色为骨架，莓红 × 青绿区分两组三角。', size: 12, fill: C.muted })}
 
     <!-- metrics -->
     ${paramRows.map(([k, v], i) => {
-      const y = 870 + i * 24;
+      const y = 885 + i * 23;
       return `${txt({ x: 768, y, s: k, size: 13.5, fill: '#5F574B' })}\n    ${txt({ x: 944, y, s: v, size: 13, weight: 700, family: 'Consolas', anchor: 'end' })}`;
     }).join('\n    ')}
   </g>`;

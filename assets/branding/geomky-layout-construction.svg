@@ -43,11 +43,11 @@
 <g inkscape:groupmode="layer" id="p4-annot" inkscape:label="P4 / 构造线与标注">
   <!-- layout guides & dimensions -->
   <g id="p4-guides" fill="none">
-    <rect id="p4-bbox" x="86.37" y="279.07" width="851.26" height="517.86" stroke="#A59883" stroke-width="1.3" stroke-dasharray="6 6"/>
-    <path id="p4-center-lines" d="M 512,160 V 802 M 48,512 H 976" stroke="#B8AD9B" stroke-width="1.2" stroke-dasharray="2 7"/>
+    <rect id="p4-bbox" x="86.37" y="303.07" width="851.26" height="517.86" stroke="#A59883" stroke-width="1.3" stroke-dasharray="6 6"/>
+    <path id="p4-center-lines" d="M 512,158 V 826 M 48,512 H 976" stroke="#B8AD9B" stroke-width="1.2" stroke-dasharray="2 7"/>
     <circle id="p4-canvas-center" cx="512" cy="512" r="5" fill="#F7F3E9" stroke="#7F7463" stroke-width="1.4"/>
-    <path id="p4-dim-w" d="M 86.37,226 H 937.63 M 86.37,217 V 235 M 937.63,217 V 235 M 86.37,240 V 274 M 937.63,240 V 274" stroke="#7F7463" stroke-width="1.4"/>
-    <path id="p4-dim-h" d="M 966,279.07 V 796.93 M 956,279.07 H 976 M 956,796.93 H 976 M 944,279.07 H 980 M 944,796.93 H 980" stroke="#7F7463" stroke-width="1.4"/>
+    <path id="p4-dim-w" d="M 86.37,202 H 937.63 M 86.37,193 V 211 M 937.63,193 V 211 M 86.37,216 V 298 M 937.63,216 V 298" stroke="#7F7463" stroke-width="1.4"/>
+    <path id="p4-dim-h" d="M 966,303.07 V 820.93 M 956,303.07 H 976 M 956,820.93 H 976 M 944,303.07 H 980 M 944,820.93 H 980" stroke="#7F7463" stroke-width="1.4"/>
   </g>
 
   <!-- title -->
@@ -62,88 +62,88 @@
 
   <!-- dimension labels -->
   <g id="p4-dim-labels">
-    <text x="512" y="213" font-family="Consolas" font-size="15" font-weight="700" fill="#3A372E" text-anchor="middle" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">851.3 px</text>
-    <text x="986" y="538" transform="rotate(-90 986 538)" font-family="Consolas" font-size="15" font-weight="700" fill="#3A372E" text-anchor="middle" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">517.9 px</text>
+    <text x="512" y="189" font-family="Consolas" font-size="15" font-weight="700" fill="#3A372E" text-anchor="middle" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">851.3 px</text>
+    <text x="986" y="562" transform="rotate(-90 986 562)" font-family="Consolas" font-size="15" font-weight="700" fill="#3A372E" text-anchor="middle" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">517.9 px</text>
   </g>
 
   <!-- the mark, slightly lighter fills so the sheet reads as a blueprint -->
   <g id="p4-mark">
     <g id="p4-fills" opacity="0.92">
-      <path d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#F0C5D1"/>
-      <path d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#B4D5D0"/>
+      <path d="M 130.37,625.21 L 381.81,358.08 L 489.34,494.4 Z" fill="#F0C5D1"/>
+      <path d="M 489.34,494.4 L 712.2,776.93 L 893.63,347.07 Z" fill="#B4D5D0"/>
     </g>
     <g id="p4-lines" fill="none" stroke="#3A372E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M 130.37,601.21 L 381.81,334.08"/>
-      <path d="M 712.2,752.93 L 893.63,323.07"/>
-      <path d="M 130.37,601.21 L 893.63,323.07"/>
-      <path d="M 381.81,334.08 L 712.2,752.93"/>
+      <path d="M 130.37,625.21 L 381.81,358.08"/>
+      <path d="M 712.2,776.93 L 893.63,347.07"/>
+      <path d="M 130.37,625.21 L 893.63,347.07"/>
+      <path d="M 381.81,358.08 L 712.2,776.93"/>
     </g>
     <g id="p4-nodes" fill="#3A372E">
-      <circle cx="130.37" cy="601.21" r="44"/>
-      <circle cx="381.81" cy="334.08" r="44"/>
-      <circle cx="712.2" cy="752.93" r="44"/>
-      <circle cx="893.63" cy="323.07" r="44"/>
+      <circle cx="130.37" cy="625.21" r="44"/>
+      <circle cx="381.81" cy="358.08" r="44"/>
+      <circle cx="712.2" cy="776.93" r="44"/>
+      <circle cx="893.63" cy="347.07" r="44"/>
     </g>
-    <circle id="p4-x-marker" cx="489.34" cy="470.4" r="14.5" fill="#F7F3E9" stroke="#3A372E" stroke-width="3"/>
+    <circle id="p4-x-marker" cx="489.34" cy="494.4" r="14.5" fill="#F7F3E9" stroke="#3A372E" stroke-width="3"/>
   </g>
 
   <!-- point labels -->
   <g id="p4-labels">
-    <text x="74" y="609" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="end" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">A</text>
-    <text x="370" y="281" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="end" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">B</text>
-    <text x="770" y="761" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="start" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">C</text>
-    <text x="946" y="333" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="start" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">D</text>
-    <text x="463" y="452" font-family="Microsoft YaHei" font-size="14.5" font-weight="700" fill="#3A372E" text-anchor="end" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">X 交点</text>
+    <text x="74" y="633" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="end" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">A</text>
+    <text x="324" y="366" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="end" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">B</text>
+    <text x="770" y="785" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="start" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">C</text>
+    <text x="946" y="357" font-family="Consolas" font-size="22" font-weight="700" fill="#3A372E" text-anchor="start" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">D</text>
+    <text x="463" y="476" font-family="Microsoft YaHei" font-size="14.5" font-weight="700" fill="#3A372E" text-anchor="end" paint-order="stroke" stroke="#F7F3E9" stroke-width="6" stroke-linejoin="round">X 交点</text>
   </g>
 </g>
 <g inkscape:groupmode="layer" id="p4-legend" inkscape:label="P4 / 图例与色板">
   <!-- cards -->
   <g id="p4-cards">
-    <rect x="56" y="814" width="328" height="156" rx="20" ry="20" fill="#FCF9F2" stroke="#DDD4C3" stroke-width="1.5"/>
-    <rect x="400" y="814" width="328" height="156" rx="20" ry="20" fill="#FCF9F2" stroke="#DDD4C3" stroke-width="1.5"/>
-    <rect x="744" y="814" width="224" height="156" rx="20" ry="20" fill="#FCF9F2" stroke="#DDD4C3" stroke-width="1.5"/>
+    <rect x="56" y="832" width="328" height="150" rx="20" ry="20" fill="#FCF9F2" stroke="#DDD4C3" stroke-width="1.5"/>
+    <rect x="400" y="832" width="328" height="150" rx="20" ry="20" fill="#FCF9F2" stroke="#DDD4C3" stroke-width="1.5"/>
+    <rect x="744" y="832" width="224" height="150" rx="20" ry="20" fill="#FCF9F2" stroke="#DDD4C3" stroke-width="1.5"/>
 
-    <text x="80" y="842" font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#8A7E6C" text-anchor="start" letter-spacing="1.2">构造  /  GEOMETRY</text>
-    <text x="424" y="842" font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#8A7E6C" text-anchor="start" letter-spacing="1.2">主色板  /  PALETTE</text>
-    <text x="768" y="842" font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#8A7E6C" text-anchor="start" letter-spacing="1.2">参数  /  METRICS</text>
+    <text x="80" y="858" font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#8A7E6C" text-anchor="start" letter-spacing="1.2">构造  /  GEOMETRY</text>
+    <text x="424" y="858" font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#8A7E6C" text-anchor="start" letter-spacing="1.2">主色板  /  PALETTE</text>
+    <text x="768" y="858" font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#8A7E6C" text-anchor="start" letter-spacing="1.2">参数  /  METRICS</text>
 
     <!-- geometry -->
-    <text x="80" y="870" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">节点数量</text>
-    <text x="360" y="870" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">4 × Ø 88.0 px</text>
-    <text x="80" y="894" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">交点 X</text>
-    <text x="360" y="894" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">1 个 · 不加节点</text>
-    <text x="80" y="918" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">描边</text>
-    <text x="360" y="918" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">32.0 px · 圆头</text>
-    <text x="80" y="942" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">三角面积比</text>
-    <text x="360" y="942" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">左 : 右 = 0.428 : 1</text>
+    <text x="80" y="885" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">节点数量</text>
+    <text x="360" y="885" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">4 × Ø 88.0 px</text>
+    <text x="80" y="908" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">交点 X</text>
+    <text x="360" y="908" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">1 个 · 不加节点</text>
+    <text x="80" y="931" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">描边</text>
+    <text x="360" y="931" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">32.0 px · 圆头</text>
+    <text x="80" y="954" font-family="Microsoft YaHei" font-size="14" font-weight="400" fill="#5F574B" text-anchor="start">三角面积比</text>
+    <text x="360" y="954" font-family="Consolas" font-size="14" font-weight="700" fill="#3A372E" text-anchor="end">左 : 右 = 0.428 : 1</text>
 
     <!-- palette -->
-    <circle cx="448" cy="871" r="15" fill="#F6F1E6" stroke="#DDD4C3" stroke-width="1.4"/>
-    <text x="448" y="899" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#F6F1E6</text>
-    <text x="448" y="915" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">纸色</text>
-    <circle cx="504" cy="871" r="15" fill="#3A372E"/>
-    <text x="504" y="899" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#3A372E</text>
-    <text x="504" y="915" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">墨色</text>
-    <circle cx="560" cy="871" r="15" fill="#EDBECB"/>
-    <text x="560" y="899" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#EDBECB</text>
-    <text x="560" y="915" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">莓红</text>
-    <circle cx="616" cy="871" r="15" fill="#A9CEC9"/>
-    <text x="616" y="899" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#A9CEC9</text>
-    <text x="616" y="915" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">青绿</text>
-    <circle cx="672" cy="871" r="15" fill="#1D1D20"/>
-    <text x="672" y="899" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#1D1D20</text>
-    <text x="672" y="915" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">夜墨</text>
-    <text x="424" y="943" font-family="Microsoft YaHei" font-size="12" font-weight="400" fill="#746A5C" text-anchor="start">纸色 × 墨色为骨架，莓红 × 青绿区分两组三角。</text>
+    <circle cx="448" cy="886" r="15" fill="#F6F1E6" stroke="#DDD4C3" stroke-width="1.4"/>
+    <text x="448" y="911" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#F6F1E6</text>
+    <text x="448" y="927" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">纸色</text>
+    <circle cx="504" cy="886" r="15" fill="#3A372E"/>
+    <text x="504" y="911" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#3A372E</text>
+    <text x="504" y="927" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">墨色</text>
+    <circle cx="560" cy="886" r="15" fill="#EDBECB"/>
+    <text x="560" y="911" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#EDBECB</text>
+    <text x="560" y="927" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">莓红</text>
+    <circle cx="616" cy="886" r="15" fill="#A9CEC9"/>
+    <text x="616" y="911" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#A9CEC9</text>
+    <text x="616" y="927" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">青绿</text>
+    <circle cx="672" cy="886" r="15" fill="#1D1D20"/>
+    <text x="672" y="911" font-family="Consolas" font-size="10" font-weight="700" fill="#3C372F" text-anchor="middle">#1D1D20</text>
+    <text x="672" y="927" font-family="Microsoft YaHei" font-size="11.5" font-weight="400" fill="#746A5C" text-anchor="middle">夜墨</text>
+    <text x="424" y="956" font-family="Microsoft YaHei" font-size="12" font-weight="400" fill="#746A5C" text-anchor="start">纸色 × 墨色为骨架，莓红 × 青绿区分两组三角。</text>
 
     <!-- metrics -->
-    <text x="768" y="870" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">主交线 AD</text>
-    <text x="944" y="870" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">+20.0°</text>
-    <text x="768" y="894" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">对偶线 BC</text>
-    <text x="944" y="894" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">−51.7°</text>
-    <text x="768" y="918" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">位置微调</text>
-    <text x="944" y="918" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">Δx 0 · Δy +26</text>
-    <text x="768" y="942" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">底板圆角</text>
-    <text x="944" y="942" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">R = 228 px</text>
+    <text x="768" y="885" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">主交线 AD</text>
+    <text x="944" y="885" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">+20.0°</text>
+    <text x="768" y="908" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">对偶线 BC</text>
+    <text x="944" y="908" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">−51.7°</text>
+    <text x="768" y="931" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">位置微调</text>
+    <text x="944" y="931" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">Δx 0 · Δy +50</text>
+    <text x="768" y="954" font-family="Microsoft YaHei" font-size="13.5" font-weight="400" fill="#5F574B" text-anchor="start">底板圆角</text>
+    <text x="944" y="954" font-family="Consolas" font-size="13" font-weight="700" fill="#3A372E" text-anchor="end">R = 228 px</text>
   </g>
 </g>
 </svg>
