@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   width="1024"
+   height="1024"
+   viewBox="0 0 1024 1024"
+   version="1.1"
+   id="svg-geomky-mark"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="geomky-icon-mark.svg">
+  <title id="title-geomky-mark">GeoMKY 图标 · 透明手稿灰</title>
+  <desc id="desc-geomky-mark">透明底的单色图标主体，保留手稿中的深灰节点与浅灰填充，可用于与 GeoMKY 字标组合。</desc>
+  <sodipodi:namedview
+     id="namedview-geomky-mark"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#c9c3b7"
+     inkscape:document-units="px"
+     showgrid="false"
+     inkscape:zoom="0.66"
+     inkscape:cx="512"
+     inkscape:cy="512"
+     inkscape:current-layer="p3-strokes"/>
+  <g inkscape:groupmode="layer" id="mark-faces" inkscape:label="填充 · 手稿灰">
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 409.81,358.08 L 494.41,468.55 Z" fill="#E8E8E8"/>
+    <path inkscape:label="右三角 XCD" d="M 494.41,468.55 L 712.2,752.93 L 893.63,323.07 Z" fill="#E8E8E8"/>
+  </g>
+  <g inkscape:groupmode="layer" id="mark-strokes" inkscape:label="线条 · 手稿灰">
+    <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 409.81,358.08" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path inkscape:label="BC · 对偶交线" d="M 409.81,358.08 L 712.2,752.93" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g inkscape:groupmode="layer" id="mark-nodes" inkscape:label="节点 · 四顶点">
+    <circle inkscape:label="节点 A · 左" cx="130.37" cy="601.21" r="44" fill="#1C1C1E"/>
+    <circle inkscape:label="节点 B · 上左" cx="409.81" cy="358.08" r="44" fill="#1C1C1E"/>
+    <circle inkscape:label="节点 C · 下右" cx="712.2" cy="752.93" r="44" fill="#1C1C1E"/>
+    <circle inkscape:label="节点 D · 上右" cx="893.63" cy="323.07" r="44" fill="#1C1C1E"/>
+  </g>
+</svg>
