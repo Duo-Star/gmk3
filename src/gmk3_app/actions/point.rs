@@ -524,9 +524,11 @@ mod tests {
 
     #[test]
     fn empty_click_snaps_to_major_grid() {
+        use crate::canvas::plotter::GridMode;
         let mut m = Monkey::new();
         m.solve();
-        let plotter = Plotter::new();
+        let mut plotter = Plotter::new();
+        plotter.grid_mode = GridMode::Full;
         let aspect = 4.0 / 3.0;
         let step = plotter.major_grid_step(aspect, [800.0, 600.0]);
         assert!(step.is_finite() && step > 0.0);
@@ -730,6 +732,7 @@ mod tests {
         let mut m = Monkey::new();
         m.solve();
         let mut plotter = Plotter::new();
+        plotter.grid_mode = GridMode::Full;
         let aspect = 4.0 / 3.0;
         let vp = [800.0, 600.0];
         let step = plotter.major_grid_step(aspect, vp);
@@ -737,7 +740,7 @@ mod tests {
         let y = step * 3.0 - step * 0.05;
         let ndc = world_to_ndc(&plotter, x, y, aspect);
 
-        // 默认主要+次要网格：自动吸附到主要网格。
+        // 主要+次要网格：自动吸附到主要网格。
         let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("自由点应有预览");
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
         assert_eq!(p.source, None);

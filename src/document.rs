@@ -907,6 +907,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn default_view_display_settings_match_design() {
+        let doc = Document::new();
+        let plane = &doc.active_views().views[0];
+        assert_eq!(plane.kind, ViewKind::Projective);
+        assert_eq!(plane.grid_mode, GridMode::Off);
+        assert!(!plane.show_axes);
+        assert!(!plane.show_tick_labels);
+        assert!(plane.show_horizon);
+
+        let compact = ViewData::default_for(ViewKind::Compact);
+        assert_eq!(compact.grid_mode, GridMode::Full);
+        assert!(compact.show_axes);
+        assert!(compact.show_tick_labels);
+        assert!(compact.show_horizon);
+        assert!(compact.show_old_infinity);
+    }
+
+    #[test]
     fn no_views_creates_default_projective() {
         let doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 1 2\n")
             .expect("解析成功");
@@ -990,9 +1008,9 @@ mod tests {
             ("dots", GridMode::Dots),
             ("triangle", GridMode::Triangle),
         ] {
-            // axes=0 让视图非默认，避免 grid=full 的默认视图被整段省略。
+            // ticks=1 让视图非默认，避免默认空白视图被整段省略。
             let src = format!(
-                "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n\n[views]\nview mode=projective grid={token} axes=0\n"
+                "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n\n[views]\nview mode=projective grid={token} ticks=1\n"
             );
             let doc = Document::from_dsl(&src).unwrap_or_else(|e| panic!("{token}: {e:?}"));
             assert_eq!(doc.active_views().views[0].grid_mode, mode);

@@ -601,10 +601,11 @@ impl Plotter {
             d_dot_styles: Vec::new(),
             d_dot_waves: Vec::new(),
             view: ViewProjection::default(),
-            grid_mode: GridMode::Full,
-            show_axes: true,
-            show_tick_labels: true,
-            show_horizon: false,
+            // 与新建平面视图默认一致：空白网格、不显示坐标轴/刻度、显示灭线。
+            grid_mode: GridMode::Off,
+            show_axes: false,
+            show_tick_labels: false,
+            show_horizon: true,
             show_old_infinity: true,
             colors: CanvasColors::DARK,
             time_sec: 0.0,
@@ -1548,29 +1549,29 @@ mod tests {
     }
 
     #[test]
-    fn prepare_draws_grid_uniform_and_axes() {
+    fn prepare_draws_plane_view_defaults_and_axes() {
+        // 默认平面视图：空白网格、坐标轴与刻度关闭、灭线开启。
         let p = Plotter::new();
-        assert_eq!(p.grid_mode, GridMode::Full);
-        assert!(p.show_axes && p.show_tick_labels && !p.show_horizon);
+        assert_eq!(p.grid_mode, GridMode::Off);
+        assert!(!p.show_axes && !p.show_tick_labels && p.show_horizon);
         let data = p.prepare_draw_data([800.0, 600.0], 1.0);
-        assert_eq!(data.uniforms.grid_mode, 2);
-        assert_eq!(data.uniforms.show_horizon, 0);
-        // 仅 2 条坐标轴在直线缓冲里（网格由 GPU 全屏着色器绘制）
-        assert_eq!(data.axis_vertex_count, 12);
-        assert_eq!(data.line_vertices.len(), 12);
+        assert_eq!(data.uniforms.grid_mode, 0);
+        assert_eq!(data.uniforms.show_horizon, 1);
+        assert_eq!(data.axis_vertex_count, 0);
+
+        // 显式开启主要+次要网格与坐标轴：仅 2 条坐标轴在直线缓冲里。
+        let mut p2 = Plotter::new();
+        p2.grid_mode = GridMode::Full;
+        p2.show_axes = true;
+        let data2 = p2.prepare_draw_data([800.0, 600.0], 1.0);
+        assert_eq!(data2.uniforms.grid_mode, 2);
+        assert_eq!(data2.axis_vertex_count, 12);
+        assert_eq!(data2.line_vertices.len(), 12);
         assert!(
-            data.line_vertices
+            data2.line_vertices
                 .iter()
                 .all(|v| v.color == CanvasColors::DARK.axis)
         );
-
-        let mut p2 = Plotter::new();
-        p2.grid_mode = GridMode::Off;
-        p2.show_axes = false;
-        let data2 = p2.prepare_draw_data([800.0, 600.0], 1.0);
-        assert_eq!(data2.uniforms.grid_mode, 0);
-        assert!(data2.line_vertices.is_empty());
-        assert_eq!(data2.axis_vertex_count, 0);
     }
 
     #[test]
@@ -1642,6 +1643,7 @@ mod tests {
     #[test]
     fn axis_layer_precedes_user_geometry() {
         let mut p = Plotter::new();
+        p.show_axes = true;
         p.draw_line(Line::from_f64s(1.0, 0.0, 0.0));
         let data = p.prepare_draw_data([800.0, 600.0], 1.0);
         assert_eq!(data.axis_vertex_count, 12);

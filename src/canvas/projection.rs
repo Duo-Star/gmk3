@@ -419,10 +419,15 @@ impl ViewData {
             proj_matrix: Mat3F64::IDENTITY.m,
             normal: [0.0, 0.0, -1.0],
             e1: [1.0, 0.0, 0.0],
-            grid_mode: GridMode::Full,
-            show_axes: true,
-            show_tick_labels: true,
-            show_horizon: kind == ViewKind::Compact,
+            // 新建平面视图默认：空白网格、不显示坐标轴/刻度文字、显示灭线；
+            // 压缩视图保留原有默认（主要+次要网格、坐标轴与刻度开启）。
+            grid_mode: match kind {
+                ViewKind::Projective => GridMode::Off,
+                ViewKind::Compact => GridMode::Full,
+            },
+            show_axes: kind == ViewKind::Compact,
+            show_tick_labels: kind == ViewKind::Compact,
+            show_horizon: true,
             show_old_infinity: true,
             export: Default::default(),
         }

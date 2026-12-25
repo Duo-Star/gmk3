@@ -81,23 +81,11 @@ pub static CANVAS: Layout = Layout {
     groups: &[
         Group {
             title: Text::ActGroupPoint,
-            cells: &[
-                big(ActionSpec::CreatePoint, ActIcon::FreePoint),
-                big(
-                    num("d_xyz_f_f_f", &[], &[0.0, 0.0, 1.0]),
-                    ActIcon::Point,
-                ),
-            ],
+            cells: &[big(ActionSpec::CreatePoint, ActIcon::FreePoint)],
         },
         Group {
             title: Text::ActGroupLine,
-            cells: &[
-                big(m("l_join_d_d", &[]), ActIcon::JoinLine),
-                big(
-                    num("l_abc_f_f_f", &[], &[0.0, 1.0, 0.0]),
-                    ActIcon::Line,
-                ),
-            ],
+            cells: &[big(m("l_join_d_d", &[]), ActIcon::JoinLine)],
         },
         Group {
             title: Text::ActGroupCircle,
@@ -123,14 +111,6 @@ pub static CANVAS: Layout = Layout {
                 big(
                     num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
                     ActIcon::ConicSixCoefficients,
-                ),
-                big(
-                    num(
-                        "c_mat_f_f_f_f_f_f_f_f_f",
-                        &[],
-                        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0],
-                    ),
-                    ActIcon::Conic,
                 ),
             ],
         },
@@ -1596,10 +1576,15 @@ mod tests {
         for m in crate::monkey::method::METHODS {
             // 自由点由 CreatePoint 覆盖（点击画布自动选自由/参数点）。
             // 以下方法保留在方法表，但按需求隐藏操作栏按钮：
+            // - d_xyz_f_f_f / l_abc_f_f_f / c_mat_f_f_f_f_f_f_f_f_f：
+            //   齐次点 / 齐次直线 / 矩阵圆锥曲线按钮已从操作栏移除；
             // - c_parab_tangents_d_d_d_d：抛物线按钮已删；
             // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
             //   参数顺序变体，操作栏只显示 canonical 版本。
             if m.name == "d_xy_f_f"
+                || m.name == "d_xyz_f_f_f"
+                || m.name == "l_abc_f_f_f"
+                || m.name == "c_mat_f_f_f_f_f_f_f_f_f"
                 || m.name == "c_parab_tangents_d_d_d_d"
                 || m.name == "c_ellip_fp_d_dd"
                 || m.name == "c_hyper_fp_d_dd"
