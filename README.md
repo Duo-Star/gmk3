@@ -1,7 +1,7 @@
 # GeoMKY 3
 
 <p align="center">
-  <img src="/home/duo/data_disk/Project/Rust/gmk3/assets/branding/geomky-icon-primary.svg" width="15%"/>
+  <img src="assets/branding/geomky-icon-primary.svg" width="15%"/>
 </p>
 
 扩展欧氏几何可视化和探索软件，基于复齐次坐标，以自由射影视角显示，专为圆锥曲线设计
