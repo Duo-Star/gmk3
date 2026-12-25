@@ -35,6 +35,18 @@ jobs:
             libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
             libxkbcommon-dev libwayland-dev libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check platform branding icons
+        run: |
+          set -euo pipefail
+          cd assets/branding
+          npm ci --no-audit --no-fund
+          npm run icons:check
+
       - name: cargo check
         run: cargo check --locked
 

@@ -1,0 +1,12 @@
+{
+  "name": "geomky-branding",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "icons": "node build-platform-icons.mjs",
+    "icons:check": "node build-platform-icons.mjs --check"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

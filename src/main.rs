@@ -20,10 +20,17 @@ fn se(initial_doc: Document, start_overview: bool) -> AppCreator<'static> {
 // 桌面端原生入口
 #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 fn main() -> eframe::Result {
+    let viewport = eframe::egui::ViewportBuilder::default()
+        .with_title("gmk3")
+        .with_inner_size([1100.0, 760.0]);
+    let viewport = match eframe::icon_data::from_png_bytes(include_bytes!(
+        "../assets/icons/gmk3-256.png"
+    )) {
+        Ok(icon) => viewport.with_icon(std::sync::Arc::new(icon)),
+        Err(_) => viewport,
+    };
     let options = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("gmk3")
-            .with_inner_size([1100.0, 760.0]),
+        viewport,
         renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };

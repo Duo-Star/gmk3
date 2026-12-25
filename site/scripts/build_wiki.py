@@ -193,7 +193,7 @@ def page_shell(*, title: str, description: str, canonical: str, depth: int, curr
   <meta property="og:title" content="{esc(title, True)}">
   <meta property="og:description" content="{esc(description, True)}">
   <meta property="og:url" content="{canonical}">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title, True)}">
   <meta name="twitter:description" content="{esc(description, True)}">
   <link rel="stylesheet" href="{css}">
@@ -201,12 +201,19 @@ def page_shell(*, title: str, description: str, canonical: str, depth: int, curr
   <script type="application/ld+json">
 {jsonld_s}
   </script>
+    <!-- icons / brand -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/assets/branding/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/branding/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/branding/site.webmanifest">
+  <meta property="og:image" content="https://geomky.cloud/assets/branding/og-image.png">
+  <meta name="twitter:image" content="https://geomky.cloud/assets/branding/og-image.png">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
 
   <header class="site-header">
-    <a class="brand" href="{nav_home}" aria-label="geomky.cloud 首页">GeoMKY</a>
+    <a class="brand" href="{nav_home}" aria-label="geomky.cloud 首页"><img class="brand-icon" src="/assets/branding/favicon.svg" alt="" width="26" height="26">GeoMKY</a>
     <nav class="site-nav" aria-label="主导航">
       <a href="{nav_docs}">文档</a>
       <a href="{nav_examples}">示例库</a>

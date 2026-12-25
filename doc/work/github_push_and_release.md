@@ -95,7 +95,7 @@ git push origin v2026.12.18
 | job | Runner | 构建命令 | Release 资产 |
 |---|---|---|---|
 | `android` | `ubuntu-latest` | 原有 `cargo ndk ... --profile dist --lib` + Gradle | `gmk3-android-arm64-v8a.apk`、`gmk3-android-x86_64.apk`、`gmk3-android-universal.apk` |
-| `linux` | `ubuntu-22.04` | `cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli` | `gmk3-linux-x86_64.tar.gz`（内含目录 `gmk3-linux-x86_64/gmk3-gui`、`gmk3-linux-x86_64/gmk3-cli`） |
+| `linux` | `ubuntu-22.04` | `cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli` | `gmk3-linux-x86_64.tar.gz`（内含 `gmk3-linux-x86_64/gmk3-gui`、`gmk3-linux-x86_64/gmk3-cli`、`share/applications/gmk3.desktop` 与 `share/icons/hicolor/*/apps/gmk3.png`） |
 | `windows` | `windows-latest` | `cargo build --locked --profile dist --bin gmk3-gui --bin gmk3-cli` | `gmk3-windows-x86_64.zip`（内含目录 `gmk3-windows-x86_64/gmk3-gui.exe`、`gmk3-windows-x86_64/gmk3-cli.exe`） |
 
 说明：

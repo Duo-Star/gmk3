@@ -6,6 +6,10 @@
     <title>GeoMKY 3</title>
     <!-- 浏览器状态栏 / 地址栏填充色，随应用主题由 WASM 侧更新 -->
     <meta id="theme-color-meta" name="theme-color" content="#1e1e1e" />
+    <link rel="icon" href="/assets/web/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/web/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/web/apple-touch-icon.png" />
+    <link rel="manifest" href="/assets/web/site.webmanifest" />
     <script>
         // 首帧前先按系统偏好设置一次，避免 WASM 启动期间状态栏颜色闪烁
         (function () {
@@ -22,6 +26,7 @@
     </script>
     <!-- 显式指定构建 bin：包内另有同名 lib（Android .so 用），避免 trunk 混淆 -->
     <link data-trunk rel="rust" data-bin="gmk3-gui" />
+    <link data-trunk rel="copy-dir" href="assets/web" data-target-path="assets/web" />
     <style>
         html, body {
             margin: 0;

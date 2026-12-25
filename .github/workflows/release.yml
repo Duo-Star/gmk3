@@ -235,6 +235,16 @@ jobs:
           cp target/dist/gmk3-gui package/gmk3-linux-x86_64/gmk3-gui
           cp target/dist/gmk3-cli package/gmk3-linux-x86_64/gmk3-cli
           chmod +x package/gmk3-linux-x86_64/gmk3-gui package/gmk3-linux-x86_64/gmk3-cli
+          mkdir -p package/gmk3-linux-x86_64/share/applications
+          cp assets/linux/gmk3.desktop package/gmk3-linux-x86_64/share/applications/gmk3.desktop
+          for s in 16 24 32 48 64 128 256 512; do
+            mkdir -p "package/gmk3-linux-x86_64/share/icons/hicolor/${s}x${s}/apps"
+            cp "assets/icons/gmk3-${s}.png" "package/gmk3-linux-x86_64/share/icons/hicolor/${s}x${s}/apps/gmk3.png"
+          done
+          test -f package/gmk3-linux-x86_64/share/applications/gmk3.desktop
+          for s in 16 24 32 48 64 128 256 512; do
+            test -f "package/gmk3-linux-x86_64/share/icons/hicolor/${s}x${s}/apps/gmk3.png"
+          done
           tar -C package -czf gmk3-linux-x86_64.tar.gz gmk3-linux-x86_64
 
       - name: 上传 Linux 产物
@@ -326,8 +336,8 @@ jobs:
 
           - gmk3-linux-x86_64.tar.gz
           
-          > GUI：解压后运行 `./gmk3-gui`
-          > CLI：`./gmk3-cli check|solve|render|search`
+          > GUI：解压后运行 `./gmk3-linux-x86_64/gmk3-gui`
+          > CLI：`./gmk3-linux-x86_64/gmk3-cli check|solve|render|search`
           > 需要系统提供 Vulkan/OpenGL 与 X11/Wayland 图形库
 
           ## Windows (x86_64)

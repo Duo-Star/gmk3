@@ -39,4 +39,27 @@ fn main() {
 
     let out_path = Path::new(&env::var("OUT_DIR").expect("缺少 OUT_DIR")).join("examples.rs");
     fs::write(out_path, out).expect("写入 examples.rs 失败");
+
+    embed_windows_icon();
+}
+
+/// Windows 可执行文件图标（资源管理器 / 任务栏 / 快捷方式）。
+///
+/// 直接链接由 `assets/branding/build-platform-icons.mjs` 生成的 `.res`，
+/// 不依赖本机是否安装 rc.exe / windres。
+fn embed_windows_icon() {
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows")
+        || env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("msvc")
+    {
+        return;
+    }
+    println!("cargo:rerun-if-changed=assets/icons/gmk3.res");
+    let res = Path::new("assets/icons/gmk3.res");
+    if !res.exists() {
+        return;
+    }
+    let res = env::current_dir()
+        .expect("读取当前目录失败")
+        .join(res);
+    println!("cargo:rustc-link-arg-bin=gmk3-gui={}", res.display());
 }

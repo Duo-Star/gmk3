@@ -47,9 +47,13 @@ jobs:
           set -euo pipefail
           rm -rf dist
           mkdir -p dist
-          cp index.html robots.txt sitemap.xml llms.txt vercel.json dist/
+          cp index.html favicon.ico robots.txt sitemap.xml llms.txt vercel.json dist/
           cp -R assets gmk3_doc examples gallery history en wiki dist/
           test -f dist/index.html
+          test -f dist/favicon.ico
+          test -f dist/assets/branding/favicon.svg
+          test -f dist/assets/branding/apple-touch-icon.png
+          test -f dist/assets/branding/og-image.png
           test -f dist/gmk3_doc/index.html
           test -f dist/en/index.html
           test -f dist/wiki/index.html

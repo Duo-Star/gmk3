@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=GeoMKY 3
+Name[zh_CN]=GeoMKY 3
+Comment=Projective geometry and conic exploration tool
+Comment[zh_CN]=复射影几何与圆锥曲线探索工具
+Exec=gmk3-gui
+Icon=gmk3
+Terminal=false
+Categories=Education;Math;
+StartupNotify=true
+StartupWMClass=gmk3-gui

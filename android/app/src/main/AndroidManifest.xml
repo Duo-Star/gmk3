@@ -3,6 +3,8 @@
 
     <!-- 自定义 Activity 子类：Edge-to-Edge + WindowInsets 避让（见 Gmk3Activity.java） -->
     <application
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="gmk3"
         android:theme="@style/Theme.Gmk3">
 
