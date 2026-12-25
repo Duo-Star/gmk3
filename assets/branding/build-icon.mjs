@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // Outputs are written next to this script, so the folder can be moved as a whole.
@@ -521,3 +522,143 @@ fs.writeFileSync(path.join(OUT, 'geomky-icon-mark.svg'), standaloneMarkXml(), 'u
 
 console.log('Wrote icon files to', OUT);
 
+/* ------------------------------------------------------------------ */
+/* Layout exports — rasterised with Inkscape into the same folder      */
+/* ------------------------------------------------------------------ */
+const LAYOUT_EXPORTS = [
+  { page: 4, file: 'geomky-layout-construction.png' },
+  { page: 5, file: 'geomky-layout-size-test.png' }
+];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForFile(file, timeoutMs = 30000) {
+  const started = Date.now();
+  let lastSize = -1;
+  while (Date.now() - started < timeoutMs) {
+    if (fs.existsSync(file)) {
+      const size = fs.statSync(file).size;
+      if (size > 0 && size === lastSize) return;
+      lastSize = size;
+    }
+    await sleep(250);
+  }
+  throw new Error(`Timed out waiting for Inkscape export: ${file}`);
+}
+
+function probeInkscape(cmd) {
+  try {
+    const result = spawnSync(cmd, ['--version'], {
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 15000
+    });
+    return result.status === 0;
+  } catch {
+    return false;
+  }
+}
+
+function findStandardInkscape() {
+  const candidates = [];
+  if (process.env.INKSCAPE_BIN) candidates.push(process.env.INKSCAPE_BIN);
+  if (process.env.INKSCAPE) candidates.push(process.env.INKSCAPE);
+
+  if (process.platform === 'win32') {
+    if (process.env.ProgramFiles) {
+      candidates.push(path.join(process.env.ProgramFiles, 'Inkscape', 'bin', 'inkscape.com'));
+    }
+    if (process.env['ProgramFiles(x86)']) {
+      candidates.push(path.join(process.env['ProgramFiles(x86)'], 'Inkscape', 'bin', 'inkscape.com'));
+    }
+    if (process.env.LOCALAPPDATA) {
+      candidates.push(path.join(process.env.LOCALAPPDATA, 'Programs', 'Inkscape', 'bin', 'inkscape.com'));
+    }
+    candidates.push('inkscape.com', 'inkscape.exe');
+  } else {
+    candidates.push('inkscape');
+  }
+
+  return candidates.find((cmd) => {
+    if ((cmd.includes('/') || cmd.includes('\\')) && !fs.existsSync(cmd)) return false;
+    return probeInkscape(cmd);
+  });
+}
+
+function exportWithStandardInkscape(cmd, page, destination, source) {
+  fs.rmSync(destination, { force: true });
+  const result = spawnSync(
+    cmd,
+    [
+      `--export-page=${page}`,
+      '--export-type=png',
+      `--export-filename=${destination}`,
+      source
+    ],
+    { encoding: 'utf8', windowsHide: true, timeout: 60000 }
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`Inkscape exited with status ${result.status}: ${(result.stderr || '').trim()}`);
+  }
+}
+
+// The Microsoft Store / MSIX build cannot be spawned directly from Node on
+// Windows. Invoke it through its package identity instead, then wait for the
+// PNG to appear on disk.
+function exportWithPackagedInkscape(page, destination, source) {
+  fs.rmSync(destination, { force: true });
+  const inkscapeArgs = [
+    `--export-page=${page}`,
+    '--export-type=png',
+    `--export-filename=${destination}`,
+    source
+  ]
+    .map((value) => `"${value.replaceAll('"', '\\"')}"`)
+    .join(' ');
+  const psQuote = (value) => `'${String(value).replaceAll("'", "''")}'`;
+  const script = `
+$ErrorActionPreference = 'Stop'
+$pkg = Get-AppxPackage | Where-Object { $_.Name -match 'Inkscape' } | Select-Object -First 1
+if (-not $pkg) { throw 'Inkscape AppX package not found. Install Inkscape or set INKSCAPE_BIN.' }
+$manifest = [xml](Get-Content -LiteralPath (Join-Path $pkg.InstallLocation 'AppxManifest.xml') -Raw)
+$app = @($manifest.Package.Applications.Application)[0]
+$exe = Join-Path $pkg.InstallLocation $app.Executable
+Invoke-CommandInDesktopPackage -PackageFamilyName $pkg.PackageFamilyName -AppId $app.Id -Command $exe -Args ${psQuote(inkscapeArgs)}
+`;
+  const encoded = Buffer.from(script, 'utf16le').toString('base64');
+  const result = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
+    { encoding: 'utf8', windowsHide: true, timeout: 30000 }
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`Packaged Inkscape export failed: ${(result.stderr || result.stdout || '').trim()}`);
+  }
+}
+
+async function exportLayouts() {
+  const source = path.join(OUT, 'geomky-icon-workbench.svg');
+  const standard = findStandardInkscape();
+
+  for (const { page, file } of LAYOUT_EXPORTS) {
+    const destination = path.join(OUT, file);
+    if (standard) {
+      exportWithStandardInkscape(standard, page, destination, source);
+    } else if (process.platform === 'win32') {
+      exportWithPackagedInkscape(page, destination, source);
+    } else {
+      throw new Error('Inkscape not found. Install Inkscape or set INKSCAPE_BIN to export layout PNGs.');
+    }
+    await waitForFile(destination);
+    console.log(`Exported page ${page} ->`, destination);
+  }
+}
+
+try {
+  await exportLayouts();
+} catch (error) {
+  console.error('Layout PNG export failed:', error.message);
+  process.exitCode = 1;
+}
