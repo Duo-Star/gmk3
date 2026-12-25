@@ -23,19 +23,10 @@ pub fn handle_click(
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
-    snap_to_grid: bool,
 ) -> Outcome {
     match mgr.awaiting() {
         Awaiting::Point | Awaiting::Ref(GeoKind::Dot) => {
-            match resolve(
-                monkey,
-                plotter,
-                ndc,
-                aspect,
-                viewport_pt,
-                viewport_px,
-                snap_to_grid,
-            ) {
+            match resolve(monkey, plotter, ndc, aspect, viewport_pt, viewport_px) {
                 Some(choice) => mgr.apply_point(monkey, choice),
                 None => Outcome::Ignored,
             }
@@ -47,7 +38,7 @@ pub fn handle_click(
             }
         }
         Awaiting::Literal(LiteralFill::CanvasPoint) => {
-            match world_point_snapped(plotter, ndc, aspect, viewport_px, snap_to_grid) {
+            match world_point_snapped(plotter, ndc, aspect, viewport_px) {
                 Some((x, y)) => mgr.fill_literals(monkey, &[x, y]),
                 None => Outcome::Ignored,
             }
@@ -146,18 +137,8 @@ pub fn resolve(
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
-    snap_to_grid: bool,
 ) -> Option<PointChoice> {
-    resolve_detail(
-        monkey,
-        plotter,
-        ndc,
-        aspect,
-        viewport_pt,
-        viewport_px,
-        snap_to_grid,
-    )
-    .map(|r| match r {
+    resolve_detail(monkey, plotter, ndc, aspect, viewport_pt, viewport_px).map(|r| match r {
         PointResolution::Existing(id) => PointChoice::Existing(id),
         PointResolution::OnLine { line, t } => PointChoice::OnLine { line, t },
         PointResolution::OnConic { conic, theta } => PointChoice::OnConic { conic, theta },
@@ -173,7 +154,6 @@ pub(crate) fn resolve_detail(
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
-    snap_to_grid: bool,
 ) -> Option<PointResolution> {
     // 1. 已有点（点优先于线，与绘制/拾取优先级一致）
     if let Some(id) = monkey.pick_filtered(plotter, viewport_pt, ndc, KindMask::of(GeoKind::Dot)) {
@@ -202,14 +182,14 @@ pub(crate) fn resolve_detail(
         }
     }
 
-    // 3. 空白处：自由点（可选主网格吸附）
-    world_point_snapped_detail(plotter, ndc, aspect, viewport_px, snap_to_grid).map(
-        |(x, y, grid_snapped)| PointResolution::Free {
+    // 3. 空白处：自由点（按当前网格模式自动吸附）
+    world_point_snapped_detail(plotter, ndc, aspect, viewport_px).map(|(x, y, grid_snapped)| {
+        PointResolution::Free {
             x,
             y,
             grid_snapped,
-        },
-    )
+        }
+    })
 }
 
 /// 构造画布预览虚影；与点击解析使用同一套优先级。
@@ -220,17 +200,8 @@ pub fn preview(
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
-    snap_to_grid: bool,
 ) -> Option<PointPreview> {
-    let resolution = resolve_detail(
-        monkey,
-        plotter,
-        ndc,
-        aspect,
-        viewport_pt,
-        viewport_px,
-        snap_to_grid,
-    )?;
+    let resolution = resolve_detail(monkey, plotter, ndc, aspect, viewport_pt, viewport_px)?;
     match resolution {
         PointResolution::Existing(id) => match monkey.value_of(id) {
             Some(GeoObject::Dot(dot)) if !dot.is_zero() && dot.is_real() => Some(PointPreview {
@@ -334,45 +305,28 @@ pub fn world_of(plotter: &Plotter, ndc: [f64; 2], _aspect: f64) -> Option<(f64, 
     plotter.ndc_to_world_affine(ndc, _aspect)
 }
 
-/// NDC → 世界坐标 + 可选主网格吸附。
+/// NDC → 世界坐标 + 当前网格自动吸附。
 pub fn world_point_snapped(
     plotter: &Plotter,
     ndc: [f64; 2],
     aspect: f64,
     viewport_px: [f32; 2],
-    snap_to_grid: bool,
 ) -> Option<(f64, f64)> {
-    world_point_snapped_detail(plotter, ndc, aspect, viewport_px, snap_to_grid)
-        .map(|(x, y, _)| (x, y))
+    world_point_snapped_detail(plotter, ndc, aspect, viewport_px).map(|(x, y, _)| (x, y))
 }
 
-/// 与 [`world_point_snapped`] 相同，并返回是否至少有一个轴吸附到了主网格。
+/// 与 [`world_point_snapped`] 相同，并返回是否吸附到了当前网格。
+///
+/// 吸附规则统一由 [`Plotter::snap_point`] 提供：空白网格不吸附，
+/// 主要/主要+次要/点状网格按主要网格线分轴吸附，正三角网格吸附到最近正三角格点。
 fn world_point_snapped_detail(
     plotter: &Plotter,
     ndc: [f64; 2],
     aspect: f64,
     viewport_px: [f32; 2],
-    snap_to_grid: bool,
 ) -> Option<(f64, f64, bool)> {
-    let (mut wx, mut wy) = world_of(plotter, ndc, aspect)?;
-    let mut snapped = false;
-    if snap_to_grid {
-        let step = plotter.major_grid_step(aspect, viewport_px);
-        if step.is_finite() && step > 0.0 {
-            let sx = (wx / step).round() * step;
-            let sy = (wy / step).round() * step;
-            let near = step * 0.2;
-            if (wx - sx).abs() <= near {
-                wx = sx;
-                snapped = true;
-            }
-            if (wy - sy).abs() <= near {
-                wy = sy;
-                snapped = true;
-            }
-        }
-    }
-    Some((wx, wy, snapped))
+    let (wx, wy) = world_of(plotter, ndc, aspect)?;
+    Some(plotter.snap_point(wx, wy, aspect, viewport_px))
 }
 
 #[cfg(test)]
@@ -436,7 +390,6 @@ mod tests {
                 aspect,
                 [800.0, 600.0],
                 [800.0, 600.0],
-                false
             ),
             Outcome::Filled
         );
@@ -450,7 +403,6 @@ mod tests {
                 aspect,
                 [800.0, 600.0],
                 [800.0, 600.0],
-                false
             ),
             Outcome::Committed(_)
         ));
@@ -482,7 +434,6 @@ mod tests {
                 aspect,
                 [800.0, 600.0],
                 [800.0, 600.0],
-                false
             ),
             Outcome::Committed(_)
         ));
@@ -515,7 +466,6 @@ mod tests {
                 aspect,
                 [800.0, 600.0],
                 [800.0, 600.0],
-                false
             ),
             Outcome::Committed(_)
         ));
@@ -540,7 +490,6 @@ mod tests {
             aspect,
             [800.0, 600.0],
             [800.0, 600.0],
-            false,
         );
         assert_eq!(choice, Some(PointChoice::Existing(a)));
     }
@@ -563,7 +512,6 @@ mod tests {
             aspect,
             [800.0, 600.0],
             [800.0, 600.0],
-            false,
         );
         match choice {
             Some(PointChoice::OnLine { line, t }) => {
@@ -593,7 +541,6 @@ mod tests {
             aspect,
             [800.0, 600.0],
             [800.0, 600.0],
-            true,
         );
         match choice {
             Some(PointChoice::Free { x, y }) => {
@@ -617,19 +564,19 @@ mod tests {
         let vp = [800.0, 600.0];
 
         let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("已有点应有预览");
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("已有点应有预览");
         assert_eq!(p.kind, PointPreviewKind::Existing);
         assert_eq!(p.source, Some(a));
         assert_eq!(p.param, None);
         assert_eq!(p.dot.to_affine_f64(), Some((0.0, 0.0)));
         assert_eq!(
-            resolve(&m, &plotter, ndc, aspect, vp, vp, true),
+            resolve(&m, &plotter, ndc, aspect, vp, vp),
             Some(PointChoice::Existing(a))
         );
 
         // 线上远离已有点的位置
         let ndc = world_to_ndc(&plotter, 0.0, 1.0, aspect);
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("线上应有预览");
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnLine);
         assert_eq!(p.source, Some(_l));
         assert!(p.param.is_some(), "线上预览应带参数 t");
@@ -726,7 +673,6 @@ mod tests {
                 aspect,
                 [800.0, 600.0],
                 [800.0, 600.0],
-                false
             ),
             Outcome::Committed(_)
         ));
@@ -756,10 +702,34 @@ mod tests {
     }
 
     #[test]
-    fn preview_marks_grid_snap() {
+    fn preview_snaps_to_triangular_vertex_in_triangle_mode() {
+        use crate::canvas::plotter::GridMode;
         let mut m = Monkey::new();
         m.solve();
-        let plotter = Plotter::new();
+        let mut plotter = Plotter::new();
+        plotter.grid_mode = GridMode::Triangle;
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let step = plotter.major_grid_step(aspect, vp);
+        let sqrt3 = 3.0_f64.sqrt();
+        let vx = 2.0 * step;
+        let vy = 4.0 * step / sqrt3;
+        let ndc = world_to_ndc(&plotter, vx + step * 0.05, vy - step * 0.05, aspect);
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("自由点应有预览");
+        assert_eq!(p.kind, PointPreviewKind::FreeGrid);
+        let (x, y) = p.dot.to_affine_f64().expect("预览点应有限");
+        assert!(
+            (x - vx).abs() < 1e-9 && (y - vy).abs() < 1e-9,
+            "({x},{y})"
+        );
+    }
+
+    #[test]
+    fn preview_marks_grid_snap() {
+        use crate::canvas::plotter::GridMode;
+        let mut m = Monkey::new();
+        m.solve();
+        let mut plotter = Plotter::new();
         let aspect = 4.0 / 3.0;
         let vp = [800.0, 600.0];
         let step = plotter.major_grid_step(aspect, vp);
@@ -767,7 +737,8 @@ mod tests {
         let y = step * 3.0 - step * 0.05;
         let ndc = world_to_ndc(&plotter, x, y, aspect);
 
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp, true).expect("自由点应有预览");
+        // 默认主要+次要网格：自动吸附到主要网格。
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("自由点应有预览");
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
         assert_eq!(p.source, None);
         assert_eq!(p.param, None);
@@ -776,9 +747,13 @@ mod tests {
             Some((step * 2.0, step * 3.0))
         );
 
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp, false).expect("关闭吸附仍有预览");
+        // 空白网格：不吸附，预览与点击都保持鼠标处自由点。
+        plotter.grid_mode = GridMode::Off;
+        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("空白网格仍有预览");
         assert_eq!(p.kind, PointPreviewKind::Free);
         assert_eq!(p.source, None);
         assert_eq!(p.param, None);
+        let (fx, fy) = p.dot.to_affine_f64().expect("自由点应有限");
+        assert!((fx - x).abs() < 1e-9 && (fy - y).abs() < 1e-9);
     }
 }

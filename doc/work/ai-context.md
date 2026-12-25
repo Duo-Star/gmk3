@@ -86,6 +86,7 @@
 | 加示例 | 丢 `.gmk3` 到 `examples/`；重新编译自动进菜单 |
 | 加文案 | `src/i18n.rs` |
 | 改 Android | `src/android.rs`、`android/` |
+| 改品牌图标 / 各端应用图标 / 官网 favicon / 分享图 | `assets/branding/geomky-icon-primary.svg`、`assets/branding/build-platform-icons.mjs` → `npm run icons`；集成点 `src/main.rs`、`build.rs`、`index.html`、`android/app/src/main/res/`、`site/scripts/build_wiki.py`、`assets/linux/gmk3.desktop`；详见 `doc/work/branding.md` |
 | 改官网/维基/嵌入 demo | `site/`（`wiki-src/entries/` 手写概念条目、`scripts/`、`site/doc/`）；方法内容改根目录 `data/methods/` 后运行 `tools/gen_method_catalog.py` |
 
 ## 命令
@@ -101,6 +102,8 @@ python3 tools/gen_method_catalog.py --check
 # 官网/维基
 cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py
 cd site && npx serve .
+# 品牌图标（生成 / 漂移检查）
+cd assets/branding && npm ci && npm run icons && npm run icons:check
 # Android
 android/dev.sh build
 # 或

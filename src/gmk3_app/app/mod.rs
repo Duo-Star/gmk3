@@ -9,7 +9,7 @@
 //! - 顶层 `Gmk3App` 负责组合上述模块与 `eframe::App` 生命周期。
 
 use crate::canvas::camera::Mat3F64;
-use crate::canvas::plotter::{GridMode, Plotter};
+use crate::canvas::plotter::Plotter;
 use crate::canvas::projection::{ViewKind, ViewProjection, ViewSet};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::document::Document;

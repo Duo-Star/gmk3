@@ -76,6 +76,141 @@ fn eval_grid_coverage(uv: vec2<f32>, uv_deriv: vec2<f32>, line_px: f32, max_frac
     return clamp(cov.x + cov.y - cov.x * cov.y, 0.0, 1.0);
 }
 
+// 网格评估结果：rgb 为已解混的线条/点颜色，alpha 为总不透明度。
+struct GridStyle {
+    rgb: vec3<f32>,
+    alpha: f32,
+};
+
+// 点状网格：只在主要网格交点（m = uv / major_every 的整数格点）画实心圆点。
+// 用局部雅可比 J = ∂m/∂px 把“到最近格点的 m 位移”反算为屏幕像素距离，
+// 因此射影透视下圆点保持屏幕空间正圆；接近灭线时格点间距 < 3px 平滑淡出。
+fn eval_dot_grid(
+    uv: vec2<f32>,
+    du_dx: f32,
+    du_dy: f32,
+    dv_dx: f32,
+    dv_dy: f32,
+) -> GridStyle {
+    let inv_major = 1.0 / max(u.major_every, 1e-6);
+    let a = du_dx * inv_major;
+    let b = du_dy * inv_major;
+    let c = dv_dx * inv_major;
+    let d = dv_dy * inv_major;
+    let det = a * d - b * c;
+    let abs_det = abs(det);
+    let spacing_px = 1.0 / sqrt(max(abs_det, 1e-12));
+    let fade = smoothstep(3.0, 6.0, spacing_px);
+
+    var out: GridStyle;
+    out.rgb = u.grid_major_color.rgb;
+    out.alpha = 0.0;
+    if (fade > 0.001 && abs_det > 1e-12) {
+        let m = uv * inv_major;
+        let delta = floor(m + vec2<f32>(0.5)) - m;
+        let dx_px = (d * delta.x - b * delta.y) / det;
+        let dy_px = (-c * delta.x + a * delta.y) / det;
+        let dist_px = length(vec2<f32>(dx_px, dy_px));
+        let radius_px = max(1.9 * u.major_line_px, 1.4);
+        let cov = 1.0 - smoothstep(max(radius_px - 0.75, 0.0), radius_px + 0.75, dist_px);
+        out.alpha = u.grid_major_color.a * cov * fade;
+    }
+    return out;
+}
+
+struct GridLineCoverage {
+    cov: f32,
+    spacing: f32,
+};
+
+// 单族等距直线的屏幕像素覆盖率：q 为线族整数坐标（线在 q 为整数处），
+// grad_px = ∂q/∂px（像素坐标梯度，模长 = 1 / 像素线距）。
+fn eval_grid_line_px(q: f32, grad_px: vec2<f32>) -> GridLineCoverage {
+    let g = length(grad_px);
+    let spacing_px = 1.0 / max(g, 1e-8);
+    let dq = abs(fract(q - 0.5) - 0.5);
+    let dist_px = dq * spacing_px;
+    let hw = 0.5 * u.major_line_px;
+    let cov = 1.0 - smoothstep(max(hw - 0.75, 0.0), hw + 0.75, dist_px);
+    let fade = smoothstep(1.5, 3.0, spacing_px);
+    return GridLineCoverage(cov * fade, spacing_px);
+}
+
+// 正三角网格：在主要网格单位 m = uv / major_every 下取三族等距直线：
+//   竖线 x = k；斜线 (√3·y ∓ x) / 2 = n。
+// 三族法向单位长度、垂直间距均为 1（m 单位），因此线距相等、围成边长为
+// 2/√3 个主要网格步长的正三角形；交点 (k, (2n+k)/√3) 即正三角格点。
+fn eval_triangle_grid(
+    uv: vec2<f32>,
+    du_dx: f32,
+    du_dy: f32,
+    dv_dx: f32,
+    dv_dy: f32,
+) -> GridStyle {
+    let inv_major = 1.0 / max(u.major_every, 1e-6);
+    let m = uv * inv_major;
+    let a = du_dx * inv_major;
+    let b = du_dy * inv_major;
+    let c = dv_dx * inv_major;
+    let d = dv_dy * inv_major;
+
+    let s32: f32 = 0.8660254037844386; // √3 / 2
+
+    // 三族线 q 值与 ∂q/∂px（分别对屏幕 x、y 像素）
+    let lv = eval_grid_line_px(m.x, vec2<f32>(a, b));
+    let l1 = eval_grid_line_px(
+        -0.5 * m.x + s32 * m.y,
+        vec2<f32>(-0.5 * a + s32 * c, -0.5 * b + s32 * d)
+    );
+    let l2 = eval_grid_line_px(
+        0.5 * m.x + s32 * m.y,
+        vec2<f32>(0.5 * a + s32 * c, 0.5 * b + s32 * d)
+    );
+
+    let line_cov = 1.0 - (1.0 - lv.cov) * (1.0 - l1.cov) * (1.0 - l2.cov);
+    var out: GridStyle;
+    out.rgb = u.grid_major_color.rgb;
+    out.alpha = u.grid_major_color.a * line_cov;
+    return out;
+}
+
+// 统一网格评估：按 u.grid_mode 分派到普通/次要线网、点状网格或正三角网格。
+// uv_deriv 是已按地平线过密区钳制后的 uv 每像素变化（供线网格 Nyquist 均质层），
+// 而 du/dv 标量偏导保留原始值供点/三角网格计算精确屏幕距离与安全淡出。
+fn eval_grid_pattern(
+    uv: vec2<f32>,
+    du_dx: f32,
+    du_dy: f32,
+    dv_dx: f32,
+    dv_dy: f32,
+    uv_deriv: vec2<f32>,
+) -> GridStyle {
+    if (u.grid_mode == 3u) {
+        return eval_dot_grid(uv, du_dx, du_dy, dv_dx, dv_dy);
+    }
+    if (u.grid_mode == 4u) {
+        return eval_triangle_grid(uv, du_dx, du_dy, dv_dx, dv_dy);
+    }
+
+    let major_every = max(u.major_every, 1e-6);
+    var minor_a: f32 = 0.0;
+    if (u.grid_mode == 2u) {
+        let minor_cov = eval_grid_coverage(uv, uv_deriv, u.minor_line_px, 0.085);
+        minor_a = u.grid_minor_color.a * minor_cov;
+    }
+    let major_uv = uv / major_every;
+    let major_deriv = uv_deriv / major_every;
+    let major_cov = eval_grid_coverage(major_uv, major_deriv, u.major_line_px, 0.05);
+    let major_a = u.grid_major_color.a * major_cov;
+
+    var out: GridStyle;
+    out.alpha = major_a + minor_a * (1.0 - major_a);
+    out.rgb = (u.grid_major_color.rgb * major_a
+        + u.grid_minor_color.rgb * minor_a * (1.0 - major_a))
+        / max(out.alpha, 1e-6);
+    return out;
+}
+
 @fragment
 fn fs_grid(in: GridVertexOut) -> @location(0) vec4<f32> {
     // ---- 灭线光晕（最底层）：无穷远直线处的细核心线 + 静态光晕 ----
@@ -122,26 +257,16 @@ fn fs_grid(in: GridVertexOut) -> @location(0) vec4<f32> {
             length(vec2<f32>(dv_dx, dv_dy))
         );
 
-        // 若像素距离地平线 w_z = 0 不足 1 像素（含灭点 w_x = w_z = 0），强制进入过密均质区
+        // 若像素距离地平线 w_z = 0 不足 1 像素（含灭点 w_x = w_z = 0），
+        // 强制线网格进入过密均质区；点/三角网格由各自的线距淡出处理。
         let grad_wz_px = length(vec2<f32>(dw_dx.z, dw_dy.z));
         if (grad_wz_px > 1e-8 && abs(wz) < grad_wz_px) {
             uv_deriv = max(uv_deriv, vec2<f32>(u.major_every));
         }
 
-        var minor_a: f32 = 0.0;
-        if (u.grid_mode == 2u) {
-            let minor_cov = eval_grid_coverage(uv, uv_deriv, u.minor_line_px, 0.085);
-            minor_a = u.grid_minor_color.a * minor_cov;
-        }
-        let major_uv = uv / u.major_every;
-        let major_deriv = uv_deriv / u.major_every;
-        let major_cov = eval_grid_coverage(major_uv, major_deriv, u.major_line_px, 0.05);
-        let major_a = u.grid_major_color.a * major_cov;
-
-        g_a = major_a + minor_a * (1.0 - major_a);
-        g_rgb = (u.grid_major_color.rgb * major_a
-            + u.grid_minor_color.rgb * minor_a * (1.0 - major_a))
-            / max(g_a, 1e-6);
+        let style = eval_grid_pattern(uv, du_dx, du_dy, dv_dx, dv_dy, uv_deriv);
+        g_a = style.alpha;
+        g_rgb = style.rgb;
     }
 
     // 合成：灭线光晕在下，网格在上
@@ -380,21 +505,8 @@ fn eval_grid_from_w(w: vec3<f32>, dw_dx: vec3<f32>, dw_dy: vec3<f32>) -> vec4<f3
         uv_deriv = max(uv_deriv, vec2<f32>(u.major_every));
     }
 
-    var minor_a: f32 = 0.0;
-    if (u.grid_mode == 2u) {
-        let minor_cov = eval_grid_coverage(uv, uv_deriv, u.minor_line_px, 0.085);
-        minor_a = u.grid_minor_color.a * minor_cov;
-    }
-    let major_uv = uv / u.major_every;
-    let major_deriv = uv_deriv / u.major_every;
-    let major_cov = eval_grid_coverage(major_uv, major_deriv, u.major_line_px, 0.05);
-    let major_a = u.grid_major_color.a * major_cov;
-
-    let g_a = major_a + minor_a * (1.0 - major_a);
-    let g_rgb = (u.grid_major_color.rgb * major_a
-        + u.grid_minor_color.rgb * minor_a * (1.0 - major_a))
-        / max(g_a, 1e-6);
-    return vec4<f32>(g_rgb, g_a);
+    let style = eval_grid_pattern(uv, du_dx, du_dy, dv_dx, dv_dy, uv_deriv);
+    return vec4<f32>(style.rgb, style.alpha);
 }
 
 @fragment

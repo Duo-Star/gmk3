@@ -2,10 +2,37 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Outputs are written next to this script, so the folder can be moved as a whole.
+/*
+ * 品牌 SVG 母版生成器（纯字符串拼装，不依赖任何 npm 包，也不读取字体/图片）。
+ *
+ * 作用：
+ *   用一组固定几何坐标与色板，生成 5 个可被 Inkscape 继续编辑的独立 SVG 文件：
+ *     1. geomky-icon-primary.svg          暖纸圆角底板主图标（平台图标唯一图形来源）
+ *     2. geomky-icon-night.svg            墨色底板替代方案（设计母版/预留）
+ *     3. geomky-icon-mark.svg             透明底单色标记（Android 单色图标来源）
+ *     4. geomky-layout-construction.svg   构造与规范展示页（量测/设计参考）
+ *     5. geomky-layout-size-test.svg      16–256px 明暗尺寸检查页
+ *
+ * 与 build-platform-icons.mjs 的分工：
+ *   - 本脚本只生成 SVG 源文件，不生成 PNG/ICO/RES/PWA/OG 图；
+ *   - build-platform-icons.mjs 读取 primary / mark 母版，再离线生成全部平台产物；
+ *   - 直接改母版 SVG（例如用 Inkscape 微调）后可直接跑 build-platform-icons.mjs；
+ *     但若重新运行本脚本，会覆盖这 5 个 SVG。因此：
+ *       改几何/配色 → 改本脚本 → node build-icon.mjs
+ *                    → cd .. ../../assets/branding && npm run icons
+ *   注意：平台脚本假设 primary 的最后一个 <defs> 到 </svg> 之间为完整内容，
+ *   且存在 id="p1-tile" 的底板层；修改结构或标记包围范围时要同步平台脚本参数
+ *   （MARK_CENTER / MARK_RADIUS）与文档 doc/work/branding.md。
+ *
+ * 输出固定写到本脚本所在目录，整个 branding/ 目录可以整体移动。
+ */
 const OUT = path.dirname(fileURLToPath(import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 
+// 1024×1024 母版坐标系中的几何参数：
+//   A/B 为左三角底边两端，C（变量名 CP，避免与色板 C 重名）/D 为右三角两端，
+//   X 为 AD 与 BC 两线交点（仅用于填充三角形的公共顶点，不画成节点）。
+//   四节点半径 R、描边宽度 SW、底板圆角半径 TILE_R 均为像素单位。
 const A = { x: 130.37, y: 625.21 };
 const B = { x: 381.81, y: 358.08 };
 const CP = { x: 712.20, y: 776.93 };
@@ -15,6 +42,8 @@ const R = 44;
 const SW = 32;
 const TILE_R = 228;
 
+// 品牌色板：paper/ink/rose/teal 为暖纸主图标；night* 为墨色方案；
+// mono* 为透明底手稿灰标记；sheet/card/grid/bbox/guide/dim 等仅用于构造展示页。
 const C = {
   paper: '#F6F1E6',
   ink: '#3A372E',
@@ -42,10 +71,13 @@ const C = {
 C.rosePale = '#F0C5D1';
 C.tealPale = '#B4D5D0';
 
+// 数字保留两位小数并去掉尾随 0；p() 输出 SVG path 用的 "x,y" 坐标；
+// esc() 仅用于文本节点转义 & < >，避免标题中的特殊字符破坏 XML。
 const n = (v) => Number(v.toFixed(2));
 const p = (pt) => `${n(pt.x)},${n(pt.y)}`;
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+// 两块填充三角形：左 ABX 与右 XCD；opacity 仅在墨色方案使用。
 function faces({ fillL, fillR, idp = '', opacity }) {
   const id = (s) => (idp ? ` id="${idp}-${s}"` : '');
   const fo = opacity != null ? ` fill-opacity="${opacity}"` : '';
@@ -53,6 +85,8 @@ function faces({ fillL, fillR, idp = '', opacity }) {
     <path${id('face-right')} inkscape:label="右三角 XCD" d="M ${p(X)} L ${p(CP)} L ${p(D)} Z" fill="${fillR}"${fo}/>`;
 }
 
+// 四条描边线：AB / CD 为两三角外缘，AD 与 BC 为交叉主线；统一圆头圆角。
+// idp 为图层前缀（p1/p2/p3/p4 等），保证同一 SVG 内 id 唯一。
 function strokes({ color, sw = SW, idp = '' }) {
   const id = (s) => (idp ? ` id="${idp}-${s}"` : '');
   const s = `fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
@@ -62,6 +96,7 @@ function strokes({ color, sw = SW, idp = '' }) {
     <path${id('line-bc')} inkscape:label="BC · 对偶交线" d="M ${p(B)} L ${p(CP)}" ${s}/>`;
 }
 
+// 四个实心节点 A/B/C/D（交点 X 不画节点）；带 Inkscape 中文图层标签。
 function nodes({ fill, r = R, idp = '' }) {
   const id = (s) => (idp ? ` id="${idp}-${s}"` : '');
   return [
@@ -72,15 +107,18 @@ function nodes({ fill, r = R, idp = '' }) {
   ].map(([k, label, pt]) => `    <circle${id('node-' + k.toLowerCase())} inkscape:label="${label}" cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${fill}"/>`).join('\n');
 }
 
+// 输出一个 Inkscape 图层组；locked=true（底板层）写入 sodipodi:insensitive，
+// 在 Inkscape 中默认锁定，避免误选底板。平台脚本通过 id="p1-tile" 识别并移除底板。
 function layer({ id, label, locked = false, body, extra = '' }) {
   const lock = locked ? ' sodipodi:insensitive="true"' : '';
   return `<g inkscape:groupmode="layer" id="${id}" inkscape:label="${esc(label)}"${lock}${extra ? ' ' + extra : ''}>\n${body}\n</g>`;
 }
 
+// 便捷组合（当前未参与输出，保留给后续页面复用：填充 + 线 + 节点）。
 const mark = (opts) => `${faces(opts)}\n${strokes(opts)}\n${nodes(opts)}`;
 
 /* ------------------------------------------------------------------ */
-/* Shared definitions                                                  */
+/* 共享 defs：展示页使用的 32px 网格图案                               */
 /* ------------------------------------------------------------------ */
 const defs = `  <defs id="defs-brand">
     <pattern id="bp-grid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -89,7 +127,8 @@ const defs = `  <defs id="defs-brand">
   </defs>`;
 
 /* ------------------------------------------------------------------ */
-/* Page 1 — primary rectangular (rounded-square) icon                 */
+/* 页面 1 — 主图标：暖纸圆角底板 + 莓红/青绿双三角 + 墨色线点           */
+/* 平台脚本要求底板层 id 必须为 p1-tile；其余图层可自由调整。           */
 /* ------------------------------------------------------------------ */
 const p1 = [
   layer({
@@ -116,7 +155,8 @@ const p1 = [
 ].join('\n');
 
 /* ------------------------------------------------------------------ */
-/* Page 2 — night tile alternative                                     */
+/* 页面 2 — 墨色底板替代方案：暖砂线点 + 半透明玫红/青绿填充            */
+/* 当前平台产物不直接使用，作为夜间主题母版与后续扩展保留。             */
 /* ------------------------------------------------------------------ */
 const p2 = [
   layer({
@@ -143,7 +183,8 @@ const p2 = [
 ].join('\n');
 
 /* ------------------------------------------------------------------ */
-/* Page 3 — transparent monochrome master (faithful to the sketch)    */
+/* 页面 3 — 透明底手稿灰标记：无底板，保留浅灰填充与深灰线点            */
+/* 供 build-platform-icons.mjs 生成 Android 13+ 单色图标（会再强制纯黑）。 */
 /* ------------------------------------------------------------------ */
 const p3 = [
   layer({
@@ -164,14 +205,18 @@ const p3 = [
 ].join('\n');
 
 /* ------------------------------------------------------------------ */
-/* Page 4 — construction sheet                                         */
+/* 页面 4 — 构造与规范展示页（非平台图标产物）                          */
+/* 在 1024×1024 图纸上画网格、尺寸标注、点标签、色板与参数卡片；       */
+/* 坐标来自母版几何，bbox 为四节点+描边的外接矩形范围（设计参考值）。   */
 /* ------------------------------------------------------------------ */
-const px = { ...A, x: A.x };
 const bbox = { x: 86.37, y: 303.07, w: 851.26, h: 517.86 };
 
+// SVG 文本辅助：可指定字体、字重、对齐、字距；halo=true 时加纸张色描边
+// 让标签压在网格/图形上仍清晰；family 默认 Microsoft YaHei 仅影响展示页。
 const txt = ({ x, y, s, size = 15, fill = C.ink, family = 'Microsoft YaHei', weight = 400, anchor = 'start', ls = 0, halo = false, extra = '' }) =>
   `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls ? ` letter-spacing="${ls}"` : ''}${halo ? ` paint-order="stroke" stroke="${C.sheet}" stroke-width="6" stroke-linejoin="round"` : ''}${extra ? ' ' + extra : ''}>${esc(s)}</text>`;
 
+// 展示页底部信息卡片的圆角矩形底板。
 const card = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" ry="20" fill="${C.card}" stroke="${C.cardLine}" stroke-width="1.5"/>`;
 
 const p4bg = `  <rect id="p4-paper" x="0" y="0" width="1024" height="1024" fill="${C.sheet}"/>
@@ -289,7 +334,9 @@ const p4layers = [
 ].join('\n');
 
 /* ------------------------------------------------------------------ */
-/* Page 5 — size tests on light and night tiles                        */
+/* 页面 5 — 尺寸检查页（1440×920，非平台图标产物）                      */
+/* 同一母版在 256/128/64/48/32/16 px 与暖纸/墨色两种底板下并排展示，    */
+/* 用于评估小尺寸识别度；tileInstance() 把 1024 母版整体缩放并平移到指定中心。 */
 /* ------------------------------------------------------------------ */
 const P5W = 1440;
 const P5H = 920;
@@ -359,7 +406,9 @@ const p5layers = [
 ].join('\n');
 
 /* ------------------------------------------------------------------ */
-/* Standalone page outputs (1–5, each independent)                    */
+/* 独立页面清单：每个条目是一个完整 SVG 文件，互不依赖                  */
+/* rootId 为根 id；body 为页面图层内容；namedview 字段只是 Inkscape 打开时 */
+/* 的默认视图/当前图层元数据，不影响浏览器或 resvg 渲染结果。           */
 /* ------------------------------------------------------------------ */
 const outputs = [
   {
@@ -434,6 +483,8 @@ const outputs = [
   }
 ];
 
+// 把页面内容包成完整、带 Inkscape 命名空间和元数据的独立 SVG 文档。
+// 输出顺序稳定（无时间戳/随机数），重复运行得到逐字节相同的 SVG。
 function standaloneSvg(page) {
   const {
     file,
@@ -487,6 +538,7 @@ ${body}
 `;
 }
 
+// 覆盖写出本目录下的 5 个 SVG；随后应由 build-platform-icons.mjs 重新生成各平台产物。
 for (const page of outputs) {
   fs.writeFileSync(path.join(OUT, page.file), standaloneSvg(page), 'utf8');
 }

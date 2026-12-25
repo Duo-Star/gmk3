@@ -35,6 +35,7 @@
 | [cli.md](cli.md) | Headless CLI 与共享方法目录：check / solve / render PNG / search，源码片段机械捕获、CLI 与官网同源 | 想使用或改动 CLI / 方法维基的人 |
 | [comments.md](comments.md) | 注释语法、trivia IR、解析/导出、对象列表编辑、右键菜单 | 想改注释/编辑器的人 |
 | [action-bar.md](action-bar.md) | 操作栏架构、手排布局表、构造状态机、点获取、待定条 | 想加/调操作的人 |
+| [branding.md](branding.md) | 品牌图标体系：SVG 母版、生成脚本、桌面/Web/Android/官网/Linux 产物与 CI 校验 | 改图标、打包或做站点的人 |
 | [workflow.md](workflow.md) | 构建、测试、三端、示例、发布、常见坑 | 每天开发的人 |
 | [github_push_and_release.md](github_push_and_release.md) | GitHub Actions：push 检查、tag 发布、Android/Linux/Windows 资产 | 发版 / 调 CI 的人 |
 | [decisions.md](decisions.md) | 关键设计决策与理由（ADR 风格） | 想理解"为什么"的人 |
@@ -50,7 +51,7 @@
 
 ## 仓库结构与技术栈
 
-- 顶层：`src/`（Rust 应用/几何内核、`src/bin/gmk3-cli/` 桌面 CLI、`src/export/png.rs` 共享无头 PNG）、`data/`（方法编辑内容与生成的统一方法目录）、`tools/`（Rust 注册表/源码 AST 导出与 catalog 生成器）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
+- 顶层：`src/`（Rust 应用/几何内核、`src/bin/gmk3-cli/` 桌面 CLI、`src/export/png.rs` 共享无头 PNG）、`assets/branding/`（品牌母版 SVG 与平台图标生成脚本，详见 [branding.md](branding.md)）、`assets/{icons,web,linux}/`（生成图标与 Linux 桌面入口）、`data/`（方法编辑内容与生成的统一方法目录）、`tools/`（Rust 注册表/源码 AST 导出与 catalog 生成器）、`examples/`（内嵌 `.gmk3` 示例）、`doc/work/`（开发文档）、`site/`（官网 geomky.cloud 与中文维基源码，独立静态站点）、`.github/workflows/`（CI / 发布 / 两个 Vercel 部署）。
 - Rust 2024，`egui` / `eframe` / `egui-wgpu` **0.38**，`wgpu` 30；
 - 自定义 Material 3 风格组件 + 自绘 wgpu 画布；
 - 桌面（Linux/Windows/macOS）、网页（wasm/Trunk）、Android（NativeActivity + Gradle）；
@@ -60,7 +61,7 @@
 
 ## 当前能力（已完成）
 
-- 射影画布：平移/缩放/倾斜、前视/俯视/侧视/镜像侧视、绕鼠标旋转、主网格吸附；
+- 射影画布：平移/缩放/倾斜、前视/俯视/侧视/镜像侧视、绕鼠标旋转、空白/主要/主要+次要/点状/正三角网格，以及随网格模式自动生效的主网格/三角格点吸附；
 - DSL ⇄ 图形双向：解析、诊断、序列化、导入/导出、语法高亮编辑器；
 - 246 个注册方法（232 个独立语义：134 构造 + 24 实数（f64） + 74 谓词/布尔运算；另有 14 组同义/参数顺序变体）；点/线/圆锥曲线/骈点/汆点/合点/交叉直线/汆线/汆圆/骈叉线 + 布尔值 + 实数（f64）标量；
 - 谓词与布尔运算 `b_*`：Bool 输出、谓词固定容差 `1e-9`，8 个布尔运算（非/与/或/异或/与非/或非/同或/蕴含），telescope 图标显示 T/F，属性栏仅保留信息/颜色/注释；
@@ -68,6 +69,7 @@
 - 构造待定条：输出命名、参数槽 telescope、点击退回、数值拖动；
 - 对象列表实数：只读 chip，点击弹框编辑，不改变几何选中；
 - 四主题（Gruvbox/Atom × 亮暗）、中英切换、Jost + CJK 兜底；
+- 品牌图标体系：单一 SVG 母版离线生成桌面/Web/Android/官网/Linux 图标与分享图，见 [branding.md](branding.md)；
 - 对象列表 telescope 名牌、颜色/线型/粗细/可见/标签/可拖动属性；
 - 源码注释（`//`、`/* */`、整行 `#`）随文档保存与导出，可在对象列表就地编辑；
 - 示例自动编译期内嵌 + 示例选择弹窗；
@@ -98,6 +100,10 @@ cargo test                    # 单元测试
 trunk serve --open            # 网页调试
 trunk build --release         # 网页打包
 cargo build --release         # 桌面发布
+
+# 品牌图标（母版 -> 各平台产物 / 漂移检查）
+cd assets/branding && npm ci && npm run icons && npm run icons:check
+cd ../..
 
 # 桌面 CLI（无头）
 cargo run --bin gmk3-cli -- check examples/pakoo.gmk3

@@ -29,29 +29,41 @@ const AXIS_WIDTH_PX: f32 = 1.3;
 const HORIZON_LINE_PX: f32 = 0.8;
 const HORIZON_GLOW_PX: f32 = 16.0;
 
-/// 网格显示模式。
+/// 网格显示模式（DSL 字段 `view ... grid=off|major|full|dots|triangle`）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum GridMode {
-    /// 不显示网格
+    /// 空白（不显示网格）
     Off,
     /// 仅主要网格
     Major,
     /// 主要 + 次要网格（默认）
     #[default]
     Full,
+    /// 点状网格：每个点都是主要网格交点
+    Dots,
+    /// 正三角网格：三族等距直线（竖线 + ±30° 斜线），形成正三角形格点
+    Triangle,
 }
 
 impl GridMode {
-    /// 全部模式（下拉框顺序；文案见 `i18n::grid_mode`）。
-    pub const ALL: [GridMode; 3] = [GridMode::Off, GridMode::Major, GridMode::Full];
+    /// 全部模式（属性栏图标按钮顺序；文案见 `i18n::grid_mode`）。
+    pub const ALL: [GridMode; 5] = [
+        GridMode::Off,
+        GridMode::Major,
+        GridMode::Full,
+        GridMode::Dots,
+        GridMode::Triangle,
+    ];
 
-    /// 着色器编号（0/1/2）。
+    /// 着色器编号（0 空白 / 1 主要 / 2 主要+次要 / 3 点状 / 4 正三角）。
     #[inline]
     pub fn as_u32(self) -> u32 {
         match self {
             GridMode::Off => 0,
             GridMode::Major => 1,
             GridMode::Full => 2,
+            GridMode::Dots => 3,
+            GridMode::Triangle => 4,
         }
     }
 }
@@ -97,10 +109,41 @@ pub fn grid_minor_step_compact(cam: &CompactCamera, aspect: f64, viewport_px: [f
     nice_step(world_per_px * MINOR_TARGET_PX)
 }
 
+/// 网格原点对齐偏移：把世界坐标平移一个**网格周期的整数倍**，
+/// 让着色器中的 f32 坐标保持在视口附近，同时不改变任何网格图案。
+///
+/// 普通/主要/次要/点状网格的周期就是 `major_step`（x、y 独立）。
+/// 正三角网格的周期是 x 方向 `2·h`、y 方向 `2·h/√3`：若像普通网格那样
+/// 按 `h` 平移 y，网格相位会随视口中心每跨过半个主格而跳变，且与 CPU 的
+/// 三角格点吸附坐标错位。
+#[inline]
+fn grid_origin_snap(
+    ref_x: f64,
+    ref_y: f64,
+    major_step: f64,
+    mode: GridMode,
+) -> (f64, f64) {
+    let (period_x, period_y) = if mode == GridMode::Triangle {
+        const SQRT3: f64 = 1.732_050_807_568_877_2;
+        (2.0 * major_step, 2.0 * major_step / SQRT3)
+    } else {
+        (major_step, major_step)
+    };
+    (
+        (ref_x / period_x).round() * period_x,
+        (ref_y / period_y).round() * period_y,
+    )
+}
+
 /// 在 `f64` 下构造 `NDC -> 次网格单位坐标` 的 3x3 逆变换矩阵：
-/// 预先把原点对齐到当前视口附近的主网格整数倍，消除高倍缩放/大平移下的 `f32` 抖动，
-/// 同时在射影视角下严格保持所有主/次网格线的射影不变性。
-fn build_grid_inv_matrix(camera: &ProjectiveCamera, h_inv: &Mat3F64, minor_step: f64) -> Mat3F64 {
+/// 预先把原点对齐到当前视口附近的一个完整网格周期，消除高倍缩放/大平移下的 `f32` 抖动，
+/// 同时在射影视角下严格保持所有主/次/点状/正三角网格的射影不变性与世界坐标相位。
+fn build_grid_inv_matrix(
+    camera: &ProjectiveCamera,
+    h_inv: &Mat3F64,
+    minor_step: f64,
+    mode: GridMode,
+) -> Mat3F64 {
     let major_step = minor_step * (MAJOR_EVERY as f64);
 
     let center_w = h_inv.mul_vec([0.0, 0.0, 1.0]);
@@ -116,8 +159,7 @@ fn build_grid_inv_matrix(camera: &ProjectiveCamera, h_inv: &Mat3F64, minor_step:
         (camera.center[0], camera.center[1])
     };
 
-    let snap_x = (ref_x / major_step).round() * major_step;
-    let snap_y = (ref_y / major_step).round() * major_step;
+    let (snap_x, snap_y) = grid_origin_snap(ref_x, ref_y, major_step, mode);
 
     let inv_s = 1.0 / minor_step;
     let to_grid = Mat3F64 {
@@ -521,7 +563,7 @@ pub struct Plotter {
 
     /// 当前活动视图的投影模型（平面射影 / 压缩球面）
     pub view: ViewProjection,
-    /// 网格显示模式（无 / 仅主网格 / 主+次网格，默认主+次）
+    /// 网格显示模式（空白 / 主要 / 主要+次要 / 点状 / 正三角，默认主要+次要）
     pub grid_mode: GridMode,
     /// 是否显示世界坐标系坐标轴（默认开启）
     pub show_axes: bool,
@@ -658,6 +700,71 @@ impl Plotter {
             ViewProjection::Compact(cam) => grid_minor_step_compact(cam, aspect, viewport_px),
         };
         minor * (MAJOR_EVERY as f64)
+    }
+
+    /// 世界点按当前网格模式吸附（显示哪种网格就吸附哪种，空白不吸附）。
+    ///
+    /// - 空白（`Off`）：不吸附；
+    /// - 主要 / 主要+次要 / 点状网格：按轴吸附到最近主要网格线；
+    /// - 正三角网格：吸附到最近的正三角格点（三族网格线的交点）。
+    ///
+    /// 返回 `(吸附后的 x, y, 是否发生吸附)`。吸附阈值与主要网格步长成比例
+    /// （`GRID_SNAP_FRACTION * step`），因此缩放视图时手感一致。
+    pub fn snap_point(
+        &self,
+        wx: f64,
+        wy: f64,
+        aspect: f64,
+        viewport_px: [f32; 2],
+    ) -> (f64, f64, bool) {
+        if self.grid_mode == GridMode::Off {
+            return (wx, wy, false);
+        }
+        const GRID_SNAP_FRACTION: f64 = 0.2;
+        let step = self.major_grid_step(aspect, viewport_px);
+        if !step.is_finite() || step <= 0.0 {
+            return (wx, wy, false);
+        }
+        if self.grid_mode == GridMode::Triangle {
+            // 以主要网格步长 h 为单位：竖线 x = k，斜线 √3·y ∓ x = 2n，
+            // 三线交点（三角格点）为 (k, (2n + k) / √3)。
+            const SQRT3: f64 = 1.732_050_807_568_877_2;
+            let mx = wx / step;
+            let my = wy / step;
+            let k0 = mx.round();
+            let mut best = (0.0_f64, 0.0_f64, f64::INFINITY);
+            for dk in -1..=1 {
+                let k = k0 + f64::from(dk);
+                let n = ((SQRT3 * my - k) / 2.0).round();
+                let vy = (2.0 * n + k) / SQRT3;
+                let dx = mx - k;
+                let dy = my - vy;
+                let d2 = dx * dx + dy * dy;
+                if d2 < best.2 {
+                    best = (k, vy, d2);
+                }
+            }
+            if best.2.sqrt() <= GRID_SNAP_FRACTION {
+                return (best.0 * step, best.1 * step, true);
+            }
+            return (wx, wy, false);
+        }
+
+        let mut x = wx;
+        let mut y = wy;
+        let mut snapped = false;
+        let sx = (wx / step).round() * step;
+        let sy = (wy / step).round() * step;
+        let near = step * GRID_SNAP_FRACTION;
+        if (wx - sx).abs() <= near {
+            x = sx;
+            snapped = true;
+        }
+        if (wy - sy).abs() <= near {
+            y = sy;
+            snapped = true;
+        }
+        (x, y, snapped)
     }
 
     /// 启动视角矩阵插值动画：从当前矩阵平滑过渡到 `target`（时长约 0.24s）。
@@ -903,7 +1010,8 @@ impl Plotter {
 
         // 0. 无限射影网格矩阵（由 GPU 片元着色器在全画布求值）
         let minor_step = grid_minor_step(camera, aspect, viewport_px);
-        let grid_inv = build_grid_inv_matrix(camera, &h_inv, minor_step);
+        let grid_inv =
+            build_grid_inv_matrix(camera, &h_inv, minor_step, self.grid_mode);
 
         // 1. 世界坐标系坐标轴（仅 2 条线，排在用户直线之前）
         let mut line_vertices = Vec::with_capacity(self.lines.len() * 6 + 12);
@@ -1105,8 +1213,8 @@ impl Plotter {
 
         let minor_step = grid_minor_step_compact(cam, aspect, viewport_px);
         let major_step = minor_step * (MAJOR_EVERY as f64);
-        let snap_x = (cam.center[0] / major_step).round() * major_step;
-        let snap_y = (cam.center[1] / major_step).round() * major_step;
+        let (snap_x, snap_y) =
+            grid_origin_snap(cam.center[0], cam.center[1], major_step, self.grid_mode);
 
         let m = cam.sphere_to_world_matrix();
         let m_t = m.transpose();
@@ -1387,7 +1495,7 @@ mod tests {
         let aspect = 4.0 / 3.0;
         let minor = grid_minor_step(&cam, aspect, [800.0, 600.0]);
         let (h, h_inv) = cam.ndc_transforms(aspect);
-        let m_grid = build_grid_inv_matrix(&cam, &h_inv, minor);
+        let m_grid = build_grid_inv_matrix(&cam, &h_inv, minor, GridMode::Full);
 
         // 验证世界坐标系里相距 1 个主步长与 1 个次步长的点，在变换后精确差 (1, 5)
         let p0 = [10000.0 * minor, -5000.0 * minor, 1.0];
@@ -1405,6 +1513,38 @@ mod tests {
 
         assert!((u1 - u0 - 1.0).abs() < 1e-6);
         assert!((v1 - v0 - 5.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn triangle_grid_matrix_keeps_world_lattice_phase() {
+        let aspect = 4.0 / 3.0;
+        let sqrt3 = 3.0_f64.sqrt();
+        // 多个不同视口中心（会触发不同的原点对齐偏移）下，
+        // CPU 三角格点都必须落在着色器网格线交点上，且相位不随平移跳变。
+        for center in [[1.3, -0.7], [1.8, 0.4], [-2.2, 3.1], [0.0, 0.0]] {
+            let mut cam = ProjectiveCamera::default();
+            cam.center = center;
+            let minor = grid_minor_step(&cam, aspect, [800.0, 600.0]);
+            let major = minor * (MAJOR_EVERY as f64);
+            let (h, h_inv) = cam.ndc_transforms(aspect);
+            let m_grid = build_grid_inv_matrix(&cam, &h_inv, minor, GridMode::Triangle);
+
+            // CPU 吸附格点 (k, n) = (1, -1)：x = h，y = (2n+k)h/√3。
+            let p = [major, (2.0 * -1.0 + 1.0) * major / sqrt3, 1.0];
+            let ndc = h.mul_vec(p);
+            let g = m_grid.mul_vec([ndc[0] / ndc[2], ndc[1] / ndc[2], 1.0]);
+            let u = g[0] / g[2] / (MAJOR_EVERY as f64);
+            let v = g[1] / g[2] / (MAJOR_EVERY as f64);
+            let frac = |x: f64| {
+                let f = x - x.round();
+                f.abs().min((f.abs() - 1.0).abs())
+            };
+            let q1 = (sqrt3 * v - u) / 2.0;
+            let q2 = (sqrt3 * v + u) / 2.0;
+            assert!(frac(u) < 1e-6, "center={center:?} u={u}");
+            assert!(frac(q1) < 1e-6, "center={center:?} q1={q1}");
+            assert!(frac(q2) < 1e-6, "center={center:?} q2={q2}");
+        }
     }
 
     #[test]
@@ -1440,11 +1580,48 @@ mod tests {
             (GridMode::Off, 0),
             (GridMode::Major, 1),
             (GridMode::Full, 2),
+            (GridMode::Dots, 3),
+            (GridMode::Triangle, 4),
         ] {
             p.grid_mode = mode;
             let data = p.prepare_draw_data([800.0, 600.0], 1.0);
             assert_eq!(data.uniforms.grid_mode, code, "{mode:?}");
         }
+    }
+
+    #[test]
+    fn snap_point_is_disabled_for_blank_grid() {
+        let mut p = Plotter::new();
+        p.grid_mode = GridMode::Off;
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let step = p.major_grid_step(aspect, vp);
+        let near = (step * 2.0 + step * 0.02, step * 3.0 - step * 0.02);
+        assert_eq!(p.snap_point(near.0, near.1, aspect, vp), (near.0, near.1, false));
+    }
+
+    #[test]
+    fn snap_point_uses_triangular_vertices_in_triangle_mode() {
+        let mut p = Plotter::new();
+        p.grid_mode = GridMode::Triangle;
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let step = p.major_grid_step(aspect, vp);
+        let sqrt3 = 3.0_f64.sqrt();
+        // 三角格点 (k=2, n=1)：x=2h，y=(2+2)/√3·h
+        let vx = 2.0 * step;
+        let vy = 4.0 * step / sqrt3;
+        let near = (vx + step * 0.06, vy - step * 0.06);
+        let (sx, sy, snapped) = p.snap_point(near.0, near.1, aspect, vp);
+        assert!(snapped);
+        assert!((sx - vx).abs() < 1e-9, "x={sx}, 期望 {vx}");
+        assert!((sy - vy).abs() < 1e-9, "y={sy}, 期望 {vy}");
+
+        // 远离格点（> 0.2h）不吸附
+        let far = (vx + step * 0.45, vy + step * 0.35);
+        let (fx, fy, snapped) = p.snap_point(far.0, far.1, aspect, vp);
+        assert!(!snapped);
+        assert_eq!((fx, fy), far);
     }
 
     #[test]

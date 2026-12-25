@@ -26,6 +26,8 @@
 | 桌面 CLI | `cargo run --bin gmk3-cli -- --help`（`check` / `solve` / `render` / `search`） |
 | 开发生成/校验/构建维基 | `cd site && python3 scripts/gen_method_wiki.py && python3 scripts/validate_wiki_dsl.py && python3 scripts/build_wiki.py && python3 scripts/gen_sitemap.py` |
 | 校验 sitemap/llms/robots | `cd site && python3 scripts/gen_sitemap.py --check` |
+| 生成品牌图标 | `cd assets/branding && npm ci && npm run icons` |
+| 校验品牌图标 | `cd assets/branding && npm run icons:check` |
 
 wasm 检查（不启动浏览器）：
 
@@ -78,6 +80,18 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   （960×540，Pillow WebP 优化）并写 v2 `manifest.json`；每个示例的文档 active geometry 作为主代表，
   `/examples/` 与首页橱窗用 `<picture>` 反向切换主题（日间站用 night 图、夜间站用 day 图）。
   需要 Pillow；输出目录由脚本维护，旧示例目录会自动清理。
+
+## 3.0 品牌图标
+
+- 母版与生成器在 `assets/branding/`，单一来源为 `geomky-icon-primary.svg`；
+  详细结构、各平台产物（桌面/Web/Android/官网/Linux）、`og-image.png`、CI 校验与
+  已知边界见 [branding.md](branding.md)。
+- 修改母版或 `build-platform-icons.mjs` 后必须运行 `npm run icons`，并将生成的
+  `assets/icons/*`、`assets/web/*`、Android 图标 PNG、`site/favicon.ico`、
+  `site/assets/branding/*` 一起提交；不要手改生成产物。
+- CI 的 `cargo-check` job 会先运行 Node 22 + `npm ci` + `npm run icons:check`，
+  生成物与母版不一致会直接失败。
+- 应用界面内操作/telescope 图标仍是 Rust 纯矢量绘制，与平台品牌位图无关。
 
 ## 3.1 关联官网 / 示例库（geomky.cloud）
 

@@ -286,7 +286,6 @@ pub(crate) struct RuntimeState {
     pub(crate) paused_t: f64,
     pub(crate) time_sec: f64,
     pub(crate) swap_buttons: bool,
-    pub(crate) snap_to_grid: bool,
     pub(crate) theme: Theme,
     pub(crate) lang: Lang,
     #[cfg(target_arch = "wasm32")]
@@ -305,7 +304,6 @@ impl RuntimeState {
             paused_t: 0.0,
             time_sec: 0.0,
             swap_buttons: false,
-            snap_to_grid: false,
             theme,
             lang,
             #[cfg(target_arch = "wasm32")]

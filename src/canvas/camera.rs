@@ -370,7 +370,7 @@ pub fn extrude_line_quad(
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct CanvasUniforms {
     pub viewport_px: [f32; 2],
-    /// 网格模式：0 无网格 / 1 仅主网格 / 2 主+次网格
+    /// 网格模式：0 空白 / 1 仅主要网格 / 2 主要+次要网格 / 3 点状网格 / 4 正三角网格
     pub grid_mode: u32,
     pub minor_line_px: f32,
     /// NDC -> 次网格单位坐标系的 3x3 逆变换矩阵（按列存储，xyz 有效）

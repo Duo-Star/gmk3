@@ -94,19 +94,9 @@ impl Gmk3App {
         let Some((mut wx, mut wy)) = self.world_of(ndc, aspect) else {
             return;
         };
-        // 只有自由点吸附主网格；直线/曲线上的参数点必须落在对象上。
-        if self.runtime.snap_to_grid && matches!(drag.mode, DragMode::Free) {
-            let step = self.plotter.major_grid_step(aspect, viewport_px);
-            let sx = (wx / step).round() * step;
-            let sy = (wy / step).round() * step;
-            // 靠近网格交点时才吸附，其余平滑拖动
-            let near = step * 0.2;
-            if (wx - sx).abs() <= near {
-                wx = sx;
-            }
-            if (wy - sy).abs() <= near {
-                wy = sy;
-            }
+        // 只有自由点按当前网格自动吸附；直线/曲线上的参数点必须落在对象上。
+        if matches!(drag.mode, DragMode::Free) {
+            (wx, wy, _) = self.plotter.snap_point(wx, wy, aspect, viewport_px);
         }
 
         match drag.mode {
@@ -186,7 +176,6 @@ impl Gmk3App {
                 aspect,
                 viewport_pt,
                 viewport_px,
-                self.runtime.snap_to_grid,
             )
         } else {
             crate::gmk3_app::actions::point::preview_literal(
@@ -642,7 +631,6 @@ impl Gmk3App {
             aspect,
             viewport_pt,
             viewport_px,
-            self.runtime.snap_to_grid,
         );
         self.finish_construction_if_done();
     }

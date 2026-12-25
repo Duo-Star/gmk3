@@ -237,22 +237,12 @@ impl Gmk3App {
 
         // ---- 显示 ----
         ui.label(Text::SectionDisplay.text(lang));
-        {
-            let names: Vec<&str> = GridMode::ALL
-                .iter()
-                .map(|m| i18n::grid_mode(lang, *m))
-                .collect();
-            let width = ui.available_width().clamp(90.0, 200.0);
-            if let Some(i) = crate::gmk3_app::components::select::M3Select::new(
-                i18n::grid_mode(lang, self.plotter.grid_mode),
-                names.as_slice(),
-            )
-            .width(width)
-            .show(ui)
-            {
-                self.plotter.grid_mode = GridMode::ALL[i];
-            }
-        }
+        ui.label(Text::GridType.text(lang));
+        crate::gmk3_app::components::grid_picker::grid_mode_picker(
+            ui,
+            &mut self.plotter.grid_mode,
+            lang,
+        );
         crate::gmk3_app::components::checkbox::checkbox(
             ui,
             &mut self.plotter.show_axes,
@@ -283,11 +273,6 @@ impl Gmk3App {
             ui,
             &mut self.runtime.swap_buttons,
             Text::SwapButtons.text(lang),
-        );
-        crate::gmk3_app::components::checkbox::checkbox(
-            ui,
-            &mut self.runtime.snap_to_grid,
-            Text::SnapToGrid.text(lang),
         );
         ui.separator();
 

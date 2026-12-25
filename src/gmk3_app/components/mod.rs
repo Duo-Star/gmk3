@@ -9,6 +9,7 @@ pub mod code_editor;
 pub mod colors;
 pub mod checkbox;
 pub mod drag_value;
+pub mod grid_picker;
 pub mod slider;
 pub mod tabbar;
 pub mod top_menu;

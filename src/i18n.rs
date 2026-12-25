@@ -80,7 +80,6 @@ texts! {
     ShowTickLabels = ("显示刻度文字", "Show tick labels"),
     ShowHorizon = ("显示灭线", "Show horizon"),
     SwapButtons = ("交换左右键", "Swap mouse buttons"),
-    SnapToGrid = ("吸附主网格", "Snap to grid"),
     ResetTopView = ("重置为俯视", "Reset to top view"),
     FrontView = ("前视视角", "Front view"),
     SideView = ("侧视视角", "Side view"),
@@ -120,9 +119,12 @@ texts! {
     CodeErrorHint = ("修改后移开焦点重试", "Fix and move focus to retry"),
     AiPlaceholder = ("AI 功能即将推出", "AI coming soon"),
     ExportIncludeViews = ("包含视图标签", "Include view tabs"),
-    GridOff = ("无网格", "No grid"),
+    GridType = ("网格类型", "Grid type"),
+    GridOff = ("空白", "Blank"),
     GridMajor = ("主要网格", "Major grid"),
     GridFull = ("主要和次要网格", "Major + minor grid"),
+    GridDots = ("点状网格", "Dot grid"),
+    GridTriangle = ("正三角网格", "Triangular grid"),
 
     // ---- 工具栏 / 对话框 ----
     LoadExample = ("加载示例", "Load example"),
@@ -428,6 +430,8 @@ pub const fn grid_mode(lang: Lang, mode: GridMode) -> &'static str {
         GridMode::Off => Text::GridOff.text(lang),
         GridMode::Major => Text::GridMajor.text(lang),
         GridMode::Full => Text::GridFull.text(lang),
+        GridMode::Dots => Text::GridDots.text(lang),
+        GridMode::Triangle => Text::GridTriangle.text(lang),
     }
 }
 

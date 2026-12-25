@@ -142,7 +142,9 @@ view mode=compact ...
   - 不再写 `geometry=`：视图归属由所在 `[views 名字]` 分区决定。
   - `name=` 是标签页标题，不是几何名。
   - `mode` / `center` / `half_height` / `radius` / `proj` / `n` / `e1` /
-    `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 与旧版一致；
+    `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 是视图字段。
+    其中 `grid` 为五选一：`off`（空白）、`major`（主要网格）、`full`（主要和次要网格，
+    默认）、`dots`（点状网格，每个点都是主要网格交点）、`triangle`（正三角网格）；
     可选导出预设 `image=WxH@scale`（最终像素尺寸 @ pixels_per_point）与
     `export_theme=gruvbox-night|gruvbox-day|atom-night|atom-day` 只影响导出图，
     非法值报 `InvalidExportSetting`；详见 [export.md](export.md)。

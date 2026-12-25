@@ -76,6 +76,12 @@ src/
 │   ├── calc/               Vec3C / Mat3C / Cov3C / Complex
 │   └── geo/                Dot / Line / Conic / Ddot / Tdot / Qdot / XLine / TLine / Tcir / DXLine（Bool 为 IR 值类型）
 │
+├── ../assets/
+│   ├── branding/           品牌 SVG 母版 + Node 生成脚本（桌面/Web/Android/官网图标，离线生成；见 doc/work/branding.md）
+│   ├── icons/              生成的桌面 PNG/ICO/RES（窗口图标与 Windows 资源）
+│   ├── web/                生成的 Web favicon/PWA 资源（Trunk 复制到 dist/assets/web）
+│   └── linux/gmk3.desktop  Linux 桌面入口
+│
 ├── ../data/                方法共享数据
 │   ├── methods/            232 个规范方法编辑内容（中立 JSON，含 24 个实数（f64）、74 个谓词与布尔运算）
 │   └── methods.catalog.json 统一方法目录（生成产物，CLI 与官网共用）

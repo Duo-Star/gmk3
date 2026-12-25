@@ -746,6 +746,8 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
                     "off" => GridMode::Off,
                     "major" => GridMode::Major,
                     "full" => GridMode::Full,
+                    "dots" => GridMode::Dots,
+                    "triangle" => GridMode::Triangle,
                     _ => view.grid_mode,
                 };
             }
@@ -869,6 +871,8 @@ fn format_view_line(view: &ViewData) -> String {
             GridMode::Off => "off",
             GridMode::Major => "major",
             GridMode::Full => "full",
+            GridMode::Dots => "dots",
+            GridMode::Triangle => "triangle",
         }
     ));
     parts.push(format!("axes={}", u8::from(view.show_axes)));
@@ -975,6 +979,28 @@ mod tests {
         assert!(!geo_only.contains("[views]"));
         assert!(geo_only.contains("[geometry]"));
         assert!(geo_only.contains("[geometry sheet2]"));
+    }
+
+    #[test]
+    fn view_grid_modes_round_trip() {
+        for (token, mode) in [
+            ("off", GridMode::Off),
+            ("major", GridMode::Major),
+            ("full", GridMode::Full),
+            ("dots", GridMode::Dots),
+            ("triangle", GridMode::Triangle),
+        ] {
+            // axes=0 让视图非默认，避免 grid=full 的默认视图被整段省略。
+            let src = format!(
+                "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n\n[views]\nview mode=projective grid={token} axes=0\n"
+            );
+            let doc = Document::from_dsl(&src).unwrap_or_else(|e| panic!("{token}: {e:?}"));
+            assert_eq!(doc.active_views().views[0].grid_mode, mode);
+            let out = doc.export_dsl(true);
+            assert!(out.contains(&format!("grid={token}")), "{token}: {out}");
+            let parsed = Document::from_dsl(&out).unwrap();
+            assert_eq!(parsed.active_views().views[0].grid_mode, mode);
+        }
     }
 
     #[test]

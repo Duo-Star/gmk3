@@ -102,6 +102,8 @@ git push origin v2026.12.18
 
 - Linux 固定在 `ubuntu-22.04` 上构建，保持较老的 glibc 基线，兼容更多发行版；
   运行时依赖系统的 Vulkan/OpenGL 与 X11/Wayland 图形库，不额外打 AppImage。
+  tar 包内附带 `share/applications/gmk3.desktop` 与多尺寸 hicolor 图标；桌面入口需
+  `gmk3-gui` 位于 PATH 或按系统前缀安装后生效，详见 [branding.md](branding.md)。
 - 两个桌面端都使用 `profile.dist`（strip、LTO、codegen-units=1、panic=abort），与 Android 发布版一致。
 - Windows 版在 `src/main.rs` 加了
   `#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]`，
