@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- GeoMKY 图标 · 暖纸 · 由 build-icon.mjs 生成，可直接在 Inkscape 1.4+ 中编辑 -->
 <svg
    xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    width="1024"
@@ -10,13 +12,14 @@
    id="svg-geomky-icon-primary"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    sodipodi:docname="geomky-icon-primary.svg">
-  <title id="title-geomky-primary">GeoMKY 图标 · 暖纸</title>
-  <desc id="desc-geomky-primary">1024×1024 圆角矩形图标：暖纸底板、四节点、两条交叉线与莓红/青绿对顶三角填充。</desc>
+  <title id="svg-geomky-icon-primary-title">GeoMKY 图标 · 暖纸</title>
+  <desc id="svg-geomky-icon-primary-desc">1024×1024 圆角矩形图标：暖纸底板、四节点、两条交叉线与莓红/青绿对顶三角填充。</desc>
   <sodipodi:namedview
-     id="namedview-geomky-primary"
+     id="svg-geomky-icon-primary-namedview"
      pagecolor="#ffffff"
      bordercolor="#666666"
      borderopacity="1.0"
+     inkscape:showpageshadow="2"
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#c9c3b7"
@@ -25,6 +28,7 @@
      inkscape:zoom="0.66"
      inkscape:cx="512"
      inkscape:cy="512"
+     inkscape:window-maximized="1"
      inkscape:current-layer="p1-strokes"/>
   <defs id="defs-brand">
     <pattern id="bp-grid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -39,15 +43,15 @@
     <path id="p1-face-right" inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#A9CEC9"/>
 </g>
 <g inkscape:groupmode="layer" id="p1-strokes" inkscape:label="P1 / 线条 · 交叉边">
-    <path id="p1-edge-ab" inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#222226" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="p1-edge-cd" inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#222226" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="p1-line-ad" inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#222226" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="p1-line-bc" inkscape:label="BC · 对偶交线" d="M 381.81,334.08 L 712.2,752.93" fill="none" stroke="#222226" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p1-edge-ab" inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#3A372E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p1-edge-cd" inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#3A372E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p1-line-ad" inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#3A372E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="p1-line-bc" inkscape:label="BC · 对偶交线" d="M 381.81,334.08 L 712.2,752.93" fill="none" stroke="#3A372E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g inkscape:groupmode="layer" id="p1-nodes" inkscape:label="P1 / 节点 · 四顶点">
-    <circle id="p1-node-a" inkscape:label="节点 A · 左" cx="130.37" cy="601.21" r="44" fill="#222226"/>
-    <circle id="p1-node-b" inkscape:label="节点 B · 上左" cx="381.81" cy="334.08" r="44" fill="#222226"/>
-    <circle id="p1-node-c" inkscape:label="节点 C · 下右" cx="712.2" cy="752.93" r="44" fill="#222226"/>
-    <circle id="p1-node-d" inkscape:label="节点 D · 上右" cx="893.63" cy="323.07" r="44" fill="#222226"/>
+    <circle id="p1-node-a" inkscape:label="节点 A · 左" cx="130.37" cy="601.21" r="44" fill="#3A372E"/>
+    <circle id="p1-node-b" inkscape:label="节点 B · 上左" cx="381.81" cy="334.08" r="44" fill="#3A372E"/>
+    <circle id="p1-node-c" inkscape:label="节点 C · 下右" cx="712.2" cy="752.93" r="44" fill="#3A372E"/>
+    <circle id="p1-node-d" inkscape:label="节点 D · 上右" cx="893.63" cy="323.07" r="44" fill="#3A372E"/>
 </g>
 </svg>
