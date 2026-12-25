@@ -27,18 +27,18 @@
      inkscape:cy="512"
      inkscape:current-layer="p3-strokes"/>
   <g inkscape:groupmode="layer" id="mark-faces" inkscape:label="填充 · 手稿灰">
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 409.81,358.08 L 494.41,468.55 Z" fill="#E8E8E8"/>
-    <path inkscape:label="右三角 XCD" d="M 494.41,468.55 L 712.2,752.93 L 893.63,323.07 Z" fill="#E8E8E8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E8E8E8"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#E8E8E8"/>
   </g>
   <g inkscape:groupmode="layer" id="mark-strokes" inkscape:label="线条 · 手稿灰">
-    <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 409.81,358.08" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path inkscape:label="BC · 对偶交线" d="M 409.81,358.08 L 712.2,752.93" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path inkscape:label="BC · 对偶交线" d="M 381.81,334.08 L 712.2,752.93" fill="none" stroke="#464648" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g inkscape:groupmode="layer" id="mark-nodes" inkscape:label="节点 · 四顶点">
     <circle inkscape:label="节点 A · 左" cx="130.37" cy="601.21" r="44" fill="#1C1C1E"/>
-    <circle inkscape:label="节点 B · 上左" cx="409.81" cy="358.08" r="44" fill="#1C1C1E"/>
+    <circle inkscape:label="节点 B · 上左" cx="381.81" cy="334.08" r="44" fill="#1C1C1E"/>
     <circle inkscape:label="节点 C · 下右" cx="712.2" cy="752.93" r="44" fill="#1C1C1E"/>
     <circle inkscape:label="节点 D · 上右" cx="893.63" cy="323.07" r="44" fill="#1C1C1E"/>
   </g>

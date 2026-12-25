@@ -7,10 +7,10 @@ const OUT = path.dirname(fileURLToPath(import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 
 const A = { x: 130.37, y: 601.21 };
-const B = { x: 409.81, y: 358.08 };
+const B = { x: 381.81, y: 334.08 };
 const CP = { x: 712.20, y: 752.93 };
 const D = { x: 893.63, y: 323.07 };
-const X = { x: 494.41, y: 468.55 };
+const X = { x: 489.34, y: 470.40 };
 const R = 44;
 const SW = 32;
 const TILE_R = 228;
@@ -233,17 +233,17 @@ const p4annotations = `  <!-- layout guides & dimensions -->
   <!-- point labels -->
   <g id="p4-labels">
     ${txt({ x: 74, y: 609, s: 'A', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
-    ${txt({ x: 398, y: 304, s: 'B', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
+    ${txt({ x: 370, y: 281, s: 'B', size: 22, weight: 700, family: 'Consolas', anchor: 'end', halo: true })}
     ${txt({ x: 770, y: 761, s: 'C', size: 22, weight: 700, family: 'Consolas', anchor: 'start', halo: true })}
     ${txt({ x: 946, y: 333, s: 'D', size: 22, weight: 700, family: 'Consolas', anchor: 'start', halo: true })}
-    ${txt({ x: 468, y: 452, s: 'X 交点', size: 14.5, weight: 700, anchor: 'end', halo: true })}
+    ${txt({ x: 463, y: 452, s: 'X 交点', size: 14.5, weight: 700, anchor: 'end', halo: true })}
   </g>`;
 
 const specRows = [
   ['节点数量', '4 × Ø 88.0 px'],
   ['交点 X', '1 个 · 不加节点'],
   ['描边', '32.0 px · 圆头'],
-  ['三角面积比', '左 : 右 = 0.354 : 1']
+  ['三角面积比', '左 : 右 = 0.428 : 1']
 ];
 
 const swatches = [
@@ -256,7 +256,7 @@ const swatches = [
 
 const paramRows = [
   ['主交线 AD', '+20.0°'],
-  ['对偶线 BC', '−52.6°'],
+  ['对偶线 BC', '−51.7°'],
   ['位置微调', 'Δx 0 · Δy +26'],
   ['底板圆角', 'R = 228 px']
 ];
