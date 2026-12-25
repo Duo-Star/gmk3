@@ -9,6 +9,13 @@
       "env": {}
     },
     {
+      "name": "cooool",
+      "command": "android/dev.sh coooool",
+      "args": [],
+      "cwd": ".",
+      "env": {}
+    },
+    {
       "name": "run --release",
       "command": "cargo run --release",
       "args": [],
