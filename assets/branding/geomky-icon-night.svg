@@ -13,7 +13,7 @@
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    sodipodi:docname="geomky-icon-night.svg">
   <title id="svg-geomky-icon-night-title">GeoMKY 图标 · 墨色</title>
-  <desc id="svg-geomky-icon-night-desc">1024×1024 圆角矩形图标：墨色底板、纸白线点与高亮莓红/青绿对顶三角填充。</desc>
+  <desc id="svg-geomky-icon-night-desc">1024×1024 圆角矩形图标：墨色底板、暖砂线点与半透明莓红/青绿对顶三角填充。</desc>
   <sodipodi:namedview
      id="svg-geomky-icon-night-namedview"
      pagecolor="#ffffff"
@@ -39,8 +39,8 @@
   <rect id="p2-tile-bg" inkscape:label="墨色圆角底板 · R228" x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
 </g>
 <g inkscape:groupmode="layer" id="p2-faces" inkscape:label="P2 / 填充 · 双三角">
-    <path id="p2-face-left" inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path id="p2-face-right" inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path id="p2-face-left" inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path id="p2-face-right" inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
 </g>
 <g inkscape:groupmode="layer" id="p2-strokes" inkscape:label="P2 / 线条 · 交叉边">
     <path id="p2-edge-ab" inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>

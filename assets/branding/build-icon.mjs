@@ -24,6 +24,7 @@ const C = {
   nightInk: '#DBD2BD',
   nightRose: '#E9A9BC',
   nightTeal: '#83BEB8',
+  nightFillOpacity: 0.66,
   monoFill: '#E8E8E8',
   monoStroke: '#5A554A',
   monoNode: '#3A372E',
@@ -45,10 +46,11 @@ const n = (v) => Number(v.toFixed(2));
 const p = (pt) => `${n(pt.x)},${n(pt.y)}`;
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-function faces({ fillL, fillR, idp = '' }) {
+function faces({ fillL, fillR, idp = '', opacity }) {
   const id = (s) => (idp ? ` id="${idp}-${s}"` : '');
-  return `    <path${id('face-left')} inkscape:label="左三角 ABX" d="M ${p(A)} L ${p(B)} L ${p(X)} Z" fill="${fillL}"/>
-    <path${id('face-right')} inkscape:label="右三角 XCD" d="M ${p(X)} L ${p(CP)} L ${p(D)} Z" fill="${fillR}"/>`;
+  const fo = opacity != null ? ` fill-opacity="${opacity}"` : '';
+  return `    <path${id('face-left')} inkscape:label="左三角 ABX" d="M ${p(A)} L ${p(B)} L ${p(X)} Z" fill="${fillL}"${fo}/>
+    <path${id('face-right')} inkscape:label="右三角 XCD" d="M ${p(X)} L ${p(CP)} L ${p(D)} Z" fill="${fillR}"${fo}/>`;
 }
 
 function strokes({ color, sw = SW, idp = '' }) {
@@ -126,7 +128,7 @@ const p2 = [
   layer({
     id: 'p2-faces',
     label: 'P2 / 填充 · 双三角',
-    body: faces({ fillL: C.nightRose, fillR: C.nightTeal, idp: 'p2' })
+    body: faces({ fillL: C.nightRose, fillR: C.nightTeal, idp: 'p2', opacity: C.nightFillOpacity })
   }),
   layer({
     id: 'p2-strokes',
@@ -314,7 +316,7 @@ function tileInstance({ cx, cy, size, id, light = true }) {
   const fillR = light ? C.teal : C.nightTeal;
   return `  <g${idAttr} transform="translate(${n(x)},${n(y)}) scale(${Number(sc.toFixed(7))})">
     <rect x="0" y="0" width="1024" height="1024" rx="${TILE_R}" ry="${TILE_R}" fill="${tileFill}"/>
-${faces({ fillL, fillR })}
+${faces({ fillL, fillR, opacity: light ? undefined : C.nightFillOpacity })}
 ${strokes({ color: stroke })}
 ${nodes({ fill: stroke })}
   </g>`;
@@ -337,8 +339,8 @@ const p5bg = `  <rect id="p5-paper" x="0" y="0" width="${P5W}" height="${P5H}" f
     ${txt({ x: 106, y: 368, s: '莓红 / 青绿双填充', size: 13, fill: C.muted })}
     ${txt({ x: 106, y: 634, s: '墨色图标', size: 21, weight: 700, fill: C.nightInk })}
     ${txt({ x: 106, y: 660, s: 'NIGHT TILE', size: 11.5, fill: '#A9A295', family: 'Consolas', ls: 1.8 })}
-    ${txt({ x: 106, y: 694, s: '墨色底 · 纸白线点', size: 13, fill: '#BEB7A9' })}
-    ${txt({ x: 106, y: 716, s: '高亮莓红 / 青绿双填充', size: 13, fill: '#BEB7A9' })}
+    ${txt({ x: 106, y: 694, s: '墨色底 · 暖砂线点', size: 13, fill: '#BEB7A9' })}
+    ${txt({ x: 106, y: 716, s: '半透明莓红 / 青绿双填充', size: 13, fill: '#BEB7A9' })}
   </g>`;
 
 const labelsLight = columns.map((c) => txt({ x: c.cx, y: 482, s: `${c.size} px`, size: 13, family: 'Consolas', weight: 700, fill: '#5F574B', anchor: 'middle' })).join('\n  ');
@@ -378,7 +380,7 @@ const outputs = [
     file: 'geomky-icon-night.svg',
     rootId: 'svg-geomky-icon-night',
     title: 'GeoMKY 图标 · 墨色',
-    desc: '1024×1024 圆角矩形图标：墨色底板、纸白线点与高亮莓红/青绿对顶三角填充。',
+    desc: '1024×1024 圆角矩形图标：墨色底板、暖砂线点与半透明莓红/青绿对顶三角填充。',
     width: 1024,
     height: 1024,
     cx: 512,

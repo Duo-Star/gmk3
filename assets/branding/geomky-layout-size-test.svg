@@ -53,8 +53,8 @@
     <text x="106" y="368" font-family="Microsoft YaHei" font-size="13" font-weight="400" fill="#746A5C" text-anchor="start">莓红 / 青绿双填充</text>
     <text x="106" y="634" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#DBD2BD" text-anchor="start">墨色图标</text>
     <text x="106" y="660" font-family="Consolas" font-size="11.5" font-weight="400" fill="#A9A295" text-anchor="start" letter-spacing="1.8">NIGHT TILE</text>
-    <text x="106" y="694" font-family="Microsoft YaHei" font-size="13" font-weight="400" fill="#BEB7A9" text-anchor="start">墨色底 · 纸白线点</text>
-    <text x="106" y="716" font-family="Microsoft YaHei" font-size="13" font-weight="400" fill="#BEB7A9" text-anchor="start">高亮莓红 / 青绿双填充</text>
+    <text x="106" y="694" font-family="Microsoft YaHei" font-size="13" font-weight="400" fill="#BEB7A9" text-anchor="start">墨色底 · 暖砂线点</text>
+    <text x="106" y="716" font-family="Microsoft YaHei" font-size="13" font-weight="400" fill="#BEB7A9" text-anchor="start">半透明莓红 / 青绿双填充</text>
   </g>
 </g>
 <g inkscape:groupmode="layer" id="p5-icons" inkscape:label="P5 / 尺寸序列 · 明暗">
@@ -138,8 +138,8 @@
   </g>
   <g id="p5-night-256" transform="translate(260,561) scale(0.25)">
     <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
     <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
@@ -151,8 +151,8 @@
   </g>
   <g id="p5-night-128" transform="translate(590,625) scale(0.125)">
     <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
     <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
@@ -164,8 +164,8 @@
   </g>
   <g id="p5-night-64" transform="translate(790,657) scale(0.0625)">
     <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
     <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
@@ -177,8 +177,8 @@
   </g>
   <g id="p5-night-48" transform="translate(930,665) scale(0.046875)">
     <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
     <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
@@ -190,8 +190,8 @@
   </g>
   <g id="p5-night-32" transform="translate(1050,673) scale(0.03125)">
     <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
     <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
@@ -203,8 +203,8 @@
   </g>
   <g id="p5-night-16" transform="translate(1140,681) scale(0.015625)">
     <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="#1D1D20"/>
-    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC"/>
-    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8"/>
+    <path inkscape:label="左三角 ABX" d="M 130.37,601.21 L 381.81,334.08 L 489.34,470.4 Z" fill="#E9A9BC" fill-opacity="0.66"/>
+    <path inkscape:label="右三角 XCD" d="M 489.34,470.4 L 712.2,752.93 L 893.63,323.07 Z" fill="#83BEB8" fill-opacity="0.66"/>
     <path inkscape:label="AB · 左三角外缘" d="M 130.37,601.21 L 381.81,334.08" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="CD · 右三角外缘" d="M 712.2,752.93 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <path inkscape:label="AD · 主交线" d="M 130.37,601.21 L 893.63,323.07" fill="none" stroke="#DBD2BD" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
