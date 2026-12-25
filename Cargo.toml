@@ -9,6 +9,7 @@ default-run = "gmk3-gui"
 name = "gmk3"
 crate-type = ["cdylib", "rlib"]
 
+
 # bin 与 lib 不能同名（trunk 的 wasm 构建会被两个同名产物搞混），bin 改名
 [[bin]]
 name = "gmk3-gui"
