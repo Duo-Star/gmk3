@@ -225,8 +225,6 @@ pub(crate) struct UiState {
     pub(crate) header_edit_before: Option<Document>,
     pub(crate) loaded_view: Option<usize>,
     pub(crate) view_rename: Option<(String, usize, String)>,
-    /// 画布属性栏中的视图列表是否展开（默认折叠）。
-    pub(crate) view_list_expanded: bool,
     pub(crate) geometry_rename: Option<(String, String)>,
     pub(crate) geometry_delete: Option<String>,
     pub(crate) examples_picker: bool,
@@ -259,7 +257,6 @@ impl Default for UiState {
             header_edit_before: None,
             loaded_view: None,
             view_rename: None,
-            view_list_expanded: false,
             geometry_rename: None,
             geometry_delete: None,
             examples_picker: false,

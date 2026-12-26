@@ -1,4 +1,5 @@
-//! 画布属性栏中的视图列表：默认折叠，展开后纵向排列，支持切换/新建/克隆/重命名/关闭。
+//! 画布属性栏中的视图列表：直接纵向排列；超过 3 项时局部滚动，
+//! 支持切换/新建/克隆/重命名/关闭。
 
 use super::super::*;
 
@@ -113,146 +114,174 @@ impl Gmk3App {
         action
     }
 
-    /// 画布属性栏的「视图」区：默认折叠，只显示当前视图名称；展开后纵向列出全部视图。
+    /// 画布属性栏的「视图」区：标题右侧是新建平面/压缩视图按钮；
+    /// 下方直接纵列视图行，超过 3 项时只滚动该列表。
     pub(crate) fn draw_view_list(&mut self, ui: &mut egui::Ui) {
+        const ROW_H: f32 = 30.0;
+        const ROW_GAP: f32 = 2.0;
+        const VISIBLE_ROWS: f32 = 3.0;
+        const ADDBTN_W: f32 = 26.0;
+        const ADDBTN_H: f32 = 24.0;
+        const ADDBTN_GAP: f32 = 4.0;
+
         let lang = self.runtime.lang;
         let width = ui.available_width().max(96.0);
-        let expanded = self.ui.view_list_expanded;
+        let mut add_kind: Option<ViewKind> = None;
 
-        // 折叠头：标题 + 展开/折叠箭头；点击整行切换。
-        let (rect, resp) = ui.allocate_exact_size(vec2(width, 26.0), Sense::click());
-        if ui.is_rect_visible(rect) {
-            let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
-            if resp.hovered() {
-                ui.painter().rect_filled(
-                    rect,
-                    egui::CornerRadius::same(6),
-                    crate::gmk3_app::components::colors::with_alpha(
-                        pal.on_surface,
-                        crate::gmk3_app::components::colors::STATE_HOVER_OPACITY,
-                    ),
-                );
-            }
-            ui.painter().text(
-                egui::pos2(rect.left() + 2.0, rect.center().y),
+        // 标题行：左侧「视图」，右侧靠右两个新建按钮。
+        let (header_rect, _) = ui.allocate_exact_size(vec2(width, 26.0), Sense::hover());
+        let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
+        let compact_rect = egui::Rect::from_min_size(
+            egui::pos2(
+                header_rect.right() - ADDBTN_W,
+                header_rect.center().y - ADDBTN_H * 0.5,
+            ),
+            vec2(ADDBTN_W, ADDBTN_H),
+        );
+        let plane_rect = egui::Rect::from_min_size(
+            egui::pos2(
+                compact_rect.left() - ADDBTN_GAP - ADDBTN_W,
+                header_rect.center().y - ADDBTN_H * 0.5,
+            ),
+            vec2(ADDBTN_W, ADDBTN_H),
+        );
+        let plane_resp = ui
+            .interact(
+                plane_rect,
+                ui.scope_id().with("view_add_plane"),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(Text::AddViewProjective.text(lang));
+        let compact_resp = ui
+            .interact(
+                compact_rect,
+                ui.scope_id().with("view_add_compact"),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(Text::AddViewCompact.text(lang));
+        if ui.is_rect_visible(header_rect) {
+            let painter = ui.painter();
+            painter.text(
+                egui::pos2(header_rect.left() + 2.0, header_rect.center().y),
                 egui::Align2::LEFT_CENTER,
                 Text::ViewSection.text(lang),
                 egui::FontId::proportional(13.0),
                 ui.visuals().text_color(),
             );
-            ui.painter().text(
-                egui::pos2(rect.right() - 2.0, rect.center().y),
-                egui::Align2::RIGHT_CENTER,
-                if expanded { "▾" } else { "▸" },
-                egui::FontId::proportional(11.0),
-                ui.visuals().weak_text_color(),
-            );
-        }
-        if resp
-            .on_hover_cursor(egui::CursorIcon::PointingHand)
-            .clicked()
-        {
-            self.ui.view_list_expanded = !expanded;
-        }
-        let expanded = self.ui.view_list_expanded;
-
-        if !expanded {
-            if let Some(view) = self.session.doc.active_views().active_view() {
-                let kind = match view.kind {
-                    ViewKind::Projective => Text::ViewProjective.text(lang),
-                    ViewKind::Compact => Text::ViewCompact.text(lang),
-                };
-                ui.label(egui::RichText::new(kind).strong());
-            }
-        } else {
-            let mut switch = None;
-            let mut clone = None;
-            let mut close = None;
-            let mut rename = None;
-            let mut add_kind: Option<ViewKind> = None;
-
-            ui.add_space(2.0);
-            for idx in 0..self.session.doc.active_views().views.len() {
-                if let Some(action) = self.draw_view_row(ui, idx) {
-                    match action {
-                        PageRowAction::Switch => switch = Some(idx),
-                        PageRowAction::Clone => clone = Some(idx),
-                        PageRowAction::Rename => rename = Some(idx),
-                        PageRowAction::Close => close = Some(idx),
-                    }
-                }
-            }
-            ui.add_space(2.0);
-
-            // 新建视图行：点击展开菜单选择平面 / 压缩视图。
-            let (plus_rect, plus) =
-                ui.allocate_exact_size(vec2(width, 28.0), Sense::click());
-            if ui.is_rect_visible(plus_rect) {
-                let pal =
-                    crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
-                if plus.hovered() {
-                    ui.painter().rect_filled(
-                        plus_rect,
-                        egui::CornerRadius::same(7),
-                        ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
+            for (rect, resp, compact) in [
+                (plane_rect, &plane_resp, false),
+                (compact_rect, &compact_resp, true),
+            ] {
+                if resp.hovered() {
+                    painter.rect_filled(
+                        rect,
+                        egui::CornerRadius::same(6),
+                        crate::gmk3_app::components::colors::with_alpha(
+                            pal.primary,
+                            crate::gmk3_app::components::colors::STATE_HOVER_OPACITY,
+                        ),
                     );
                 }
-                let color = if plus.hovered() {
+                let color = if resp.hovered() {
                     pal.primary
                 } else {
                     ui.visuals().weak_text_color()
                 };
-                ui.painter().text(
-                    egui::pos2(plus_rect.left() + 8.0, plus_rect.center().y),
-                    egui::Align2::LEFT_CENTER,
-                    "+",
-                    egui::FontId::proportional(16.0),
-                    color,
-                );
-                ui.painter().text(
-                    egui::pos2(plus_rect.left() + 24.0, plus_rect.center().y),
-                    egui::Align2::LEFT_CENTER,
-                    Text::NewViewHint.text(lang),
-                    egui::FontId::proportional(12.5),
-                    color,
-                );
+                draw_new_view_icon(painter, rect.center(), color, compact);
             }
-            let plus = plus.on_hover_cursor(egui::CursorIcon::PointingHand);
-            egui::Popup::menu(&plus).show(|ui| {
-                if ui.button(Text::ViewProjective.text(lang)).clicked() {
-                    add_kind = Some(ViewKind::Projective);
-                    ui.close();
-                }
-                if ui.button(Text::ViewCompact.text(lang)).clicked() {
-                    add_kind = Some(ViewKind::Compact);
-                    ui.close();
+        }
+        if plane_resp.clicked() {
+            add_kind = Some(ViewKind::Projective);
+        }
+        if compact_resp.clicked() {
+            add_kind = Some(ViewKind::Compact);
+        }
+
+        ui.add_space(2.0);
+        let mut switch = None;
+        let mut clone = None;
+        let mut close = None;
+        let mut rename = None;
+        let view_count = self.session.doc.active_views().views.len();
+        ui.spacing_mut().item_spacing.y = ROW_GAP;
+        egui::ScrollArea::vertical()
+            .id_salt("properties_view_list_scroll")
+            .max_height(ROW_H * VISIBLE_ROWS + ROW_GAP * (VISIBLE_ROWS - 1.0))
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                for idx in 0..view_count {
+                    if let Some(action) = self.draw_view_row(ui, idx) {
+                        match action {
+                            PageRowAction::Switch => switch = Some(idx),
+                            PageRowAction::Clone => clone = Some(idx),
+                            PageRowAction::Rename => rename = Some(idx),
+                            PageRowAction::Close => close = Some(idx),
+                        }
+                    }
                 }
             });
 
-            if let Some(kind) = add_kind {
-                self.add_view(kind);
-            }
-            if let Some(idx) = clone {
-                self.clone_view(idx);
-            }
-            if let Some(idx) = rename {
-                let current = self.session.doc.active_views().views[idx]
-                    .name
-                    .clone()
-                    .unwrap_or_else(|| self.view_display_name(idx));
-                self.ui.view_rename = Some((
-                    self.session.doc.active_geometry_name().to_owned(),
-                    idx,
-                    current,
-                ));
-            }
-            if let Some(idx) = close {
-                self.close_view(idx);
-            }
-            if let Some(idx) = switch {
-                self.switch_view(idx);
-            }
+        if let Some(kind) = add_kind {
+            self.add_view(kind);
+        }
+        if let Some(idx) = clone {
+            self.clone_view(idx);
+        }
+        if let Some(idx) = rename {
+            let current = self.session.doc.active_views().views[idx]
+                .name
+                .clone()
+                .unwrap_or_else(|| self.view_display_name(idx));
+            self.ui.view_rename = Some((
+                self.session.doc.active_geometry_name().to_owned(),
+                idx,
+                current,
+            ));
+        }
+        if let Some(idx) = close {
+            self.close_view(idx);
+        }
+        if let Some(idx) = switch {
+            self.switch_view(idx);
         }
         ui.separator();
     }
+}
+
+/// 新建视图按钮图标：平面视图为圆角正方形 + 中心加号，压缩视图为圆 + 中心加号。
+fn draw_new_view_icon(
+    painter: &egui::Painter,
+    center: egui::Pos2,
+    color: egui::Color32,
+    compact: bool,
+) {
+    let stroke = egui::Stroke::new(1.25, color);
+    if compact {
+        painter.circle_stroke(center, 7.5, stroke);
+    } else {
+        let rect = egui::Rect::from_center_size(center, vec2(15.0, 15.0));
+        painter.rect_stroke(
+            rect,
+            egui::CornerRadius::same(3),
+            stroke,
+            egui::StrokeKind::Inside,
+        );
+    }
+    let arm = 3.5;
+    painter.line_segment(
+        [
+            egui::pos2(center.x - arm, center.y),
+            egui::pos2(center.x + arm, center.y),
+        ],
+        stroke,
+    );
+    painter.line_segment(
+        [
+            egui::pos2(center.x, center.y - arm),
+            egui::pos2(center.x, center.y + arm),
+        ],
+        stroke,
+    );
 }
