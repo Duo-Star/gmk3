@@ -22,6 +22,9 @@ pub struct M3DragValue<'a> {
     padding: egui::Vec2,
     width: Option<f32>,
     formatter: Option<fn(f64) -> String>,
+    /// 进入文本编辑态时使用的格式（未设置则沿用 `formatter`）。
+    /// 用于「常态紧凑显示、编辑时显示完整精度」的数值 chip。
+    edit_formatter: Option<fn(f64) -> String>,
     parser: Option<fn(&str) -> Option<f64>>,
 }
 
@@ -36,6 +39,7 @@ impl<'a> M3DragValue<'a> {
             padding: vec2(10.0, 4.0),
             width: None,
             formatter: None,
+            edit_formatter: None,
             parser: None,
         }
     }
@@ -82,6 +86,12 @@ impl<'a> M3DragValue<'a> {
         self
     }
 
+    /// 文本编辑态使用的格式（预览/拖动仍用 `formatter`）。
+    pub fn edit_formatter(mut self, formatter: fn(f64) -> String) -> Self {
+        self.edit_formatter = Some(formatter);
+        self
+    }
+
     /// 自定义文本解析。
     pub fn parser(mut self, parser: fn(&str) -> Option<f64>) -> Self {
         self.parser = Some(parser);
@@ -89,8 +99,20 @@ impl<'a> M3DragValue<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> Response {
+        let Self {
+            value,
+            speed,
+            range,
+            color,
+            underline,
+            padding,
+            width,
+            formatter,
+            edit_formatter,
+            parser,
+        } = self;
         let dark = ui.visuals().dark_mode;
-        let color = self.color.unwrap_or_else(|| palette(dark).primary);
+        let color = color.unwrap_or_else(|| palette(dark).primary);
         let hover = with_alpha(color, STATE_HOVER_OPACITY);
         let pressed = with_alpha(color, STATE_PRESSED_OPACITY);
 
@@ -118,22 +140,50 @@ impl<'a> M3DragValue<'a> {
                 }
             }
             // 内边距略大于原生（原生为 (8, 2)）
-            ui.spacing_mut().button_padding = self.padding;
-            let mut drag = egui::DragValue::new(self.value)
-                .speed(self.speed)
-                .range(self.range);
-            if let Some(formatter) = self.formatter {
-                drag = drag.custom_formatter(move |value, _| formatter(value));
-            }
-            if let Some(parser) = self.parser {
-                drag = drag.custom_parser(move |text| parser(text));
-            }
-            let response = match self.width {
-                Some(width) => ui.add_sized(vec2(width, ui.available_height()), drag),
-                None => ui.add(drag),
+            ui.spacing_mut().button_padding = padding;
+            let mut build_in = move |ui: &mut Ui| -> Response {
+                // DragValue 内部使用当前 ui 的 next_auto_id 作为焦点 id；
+                // 在同一个 ui 上先取这个 id 判断是否已进入键盘编辑态，切换显示/编辑格式。
+                let drag_id = ui.next_auto_id();
+                let editing = edit_formatter.is_some() && ui.memory(|m| m.has_focus(drag_id));
+                let mut drag = egui::DragValue::new(&mut *value)
+                    .speed(speed)
+                    .range(range.clone());
+                if let Some(display_fmt) = formatter {
+                    if let Some(edit_fmt) = edit_formatter {
+                        drag = drag.custom_formatter(move |v, _| {
+                            if editing {
+                                edit_fmt(v)
+                            } else {
+                                display_fmt(v)
+                            }
+                        });
+                    } else {
+                        drag = drag.custom_formatter(move |v, _| display_fmt(v));
+                    }
+                } else if let Some(edit_fmt) = edit_formatter {
+                    drag = drag.custom_formatter(move |v, _| edit_fmt(v));
+                }
+                if let Some(parser) = parser {
+                    drag = drag.custom_parser(move |text| parser(text));
+                }
+                ui.add(drag)
+            };
+            let response = match width {
+                Some(width) => {
+                    let main_dir = ui.layout().main_dir();
+                    let height = ui.available_height();
+                    ui.allocate_ui_with_layout(
+                        vec2(width, height),
+                        egui::Layout::centered_and_justified(main_dir),
+                        |ui| build_in(ui),
+                    )
+                    .inner
+                }
+                None => build_in(ui),
             };
 
-            if self.underline {
+            if underline {
                 // 底部细线：与文字同色、左右留边距（不是整条下划线）；拖动时加深
                 let rect = response.rect;
                 let inset = 6.0;

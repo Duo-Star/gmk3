@@ -23,22 +23,65 @@ use super::drag_value::M3DragValue;
 const KIND_FONT_SIZE: f32 = 8.5;
 const CHIP_CORNER: u8 = 6;
 
-/// 截断（向零）保留 5 位小数、去掉尾随零；极大/极小值用科学计数法。
-pub fn format_literal(x: f64) -> String {
+/// 实数在对象栏 / 只读 chip 中的紧凑显示：
+///
+/// - 普通范围：最多 3 位小数（四舍五入），去掉尾随零与小数点（`2.000 -> 2`）；
+/// - 大数（`|x| >= 1e5`）：科学计数法，尾数最多 1 位小数并去尾零（`3.1e5`、`1e5`）；
+/// - 极小非零数：若 3 位小数会显示成 `0`，也改用科学计数法（`4e-4`），避免误看成零；
+/// - `-0.0` 显示为 `0`。
+///
+/// 仅用于显示；编辑/序列化必须使用 [`format_literal_edit`] 或原 f64 值。
+pub fn format_literal_display(x: f64) -> String {
     if !x.is_finite() {
         return format!("{x}");
     }
-    let ax = x.abs();
-    if ax >= 1e5 || (ax > 0.0 && ax < 1e-4) {
-        return format!("{x:.5e}");
+    if x == 0.0 {
+        return "0".to_owned();
     }
-    let v = (x * 1e5).trunc() / 1e5;
-    let s = format!("{v:.5}");
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s.is_empty() || s == "-0" {
-        "0".to_owned()
+    let ax = x.abs();
+    if ax >= 1e5 {
+        return format_literal_sci(x);
+    }
+    let fixed = format!("{x:.3}");
+    let trimmed = fixed.trim_end_matches('0').trim_end_matches('.');
+    if trimmed.is_empty() || trimmed == "0" || trimmed == "-0" {
+        return format_literal_sci(x);
+    }
+    // 四舍五入后跨过 1e5 阈值时也切到科学记数，保持显示口径一致。
+    if trimmed
+        .parse::<f64>()
+        .is_ok_and(|rounded| rounded.abs() >= 1e5)
+    {
+        return format_literal_sci(x);
+    }
+    trimmed.to_owned()
+}
+
+/// 科学计数法显示：尾数最多 1 位小数，去掉无意义的 `.0`（`1.0e5 -> 1e5`）。
+fn format_literal_sci(x: f64) -> String {
+    let s = format!("{x:.1e}");
+    let Some((mantissa, exponent)) = s.split_once('e') else {
+        return s;
+    };
+    let mantissa = mantissa
+        .trim_end_matches('0')
+        .trim_end_matches('.');
+    format!("{mantissa}e{exponent}")
+}
+
+/// 编辑框与完整精度文本（最短往返表示，`parse_literal` 可还原同一个 f64）。
+///
+/// 不限制小数位；大/小值使用紧凑科学计数法（如 `1.7976931348623157e308`），
+/// 整数省略 `.0`。序列化仍独立使用最短往返格式，不受显示格式影响。
+pub fn format_literal_edit(x: f64) -> String {
+    if !x.is_finite() {
+        return format!("{x}");
+    }
+    let s = format!("{x:?}");
+    if let Some(trimmed) = s.strip_suffix(".0") {
+        trimmed.to_owned()
     } else {
-        s.to_owned()
+        s
     }
 }
 
@@ -140,7 +183,7 @@ fn literal_chip_impl(
     lang: Lang,
     interactive: bool,
 ) -> Response {
-    let text = format_literal(value);
+    let text = format_literal_display(value);
     let width = literal_telescope_width(ui, &text, lang);
     let sense = if interactive {
         Sense::click()
@@ -215,7 +258,7 @@ impl<'a> ValueField<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> Response {
-        let text = format_literal(*self.value);
+        let text = format_literal_display(*self.value);
         let width = literal_telescope_width(ui, &text, self.lang).max(self.min_width);
         let (rect, placeholder) =
             ui.allocate_exact_size(vec2(width, TELESCOPE_HEIGHT), Sense::hover());
@@ -243,7 +286,8 @@ impl<'a> ValueField<'a> {
             .padding(vec2(2.0, 1.0))
             .underline(false)
             .width(inner.width())
-            .formatter(format_literal)
+            .formatter(format_literal_display)
+            .edit_formatter(format_literal_edit)
             .parser(parse_literal)
             .show(&mut child);
 
@@ -264,7 +308,7 @@ impl<'a> ValueField<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ValueField, format_literal, parse_literal};
+    use super::{ValueField, format_literal_display, format_literal_edit, parse_literal};
 
     #[test]
     fn value_fields_do_not_overlap() {
@@ -293,11 +337,42 @@ mod tests {
     }
 
     #[test]
-    fn literal_format_and_parse() {
-        assert_eq!(format_literal(8.123456), "8.12345");
-        assert_eq!(format_literal(2.0), "2");
-        assert_eq!(format_literal(-0.0), "0");
-        assert_eq!(format_literal(1.633123935319537e16), "1.63312e16");
+    fn literal_display_uses_three_decimals_and_compact_notation() {
+        assert_eq!(format_literal_display(8.123456), "8.123");
+        assert_eq!(format_literal_display(1.9999), "2");
+        assert_eq!(format_literal_display(2.0), "2");
+        assert_eq!(format_literal_display(1.25), "1.25");
+        assert_eq!(format_literal_display(-0.0), "0");
+        assert_eq!(format_literal_display(310_000.0), "3.1e5");
+        assert_eq!(format_literal_display(100_000.0), "1e5");
+        assert_eq!(format_literal_display(1.633123935319537e16), "1.6e16");
+        assert_eq!(format_literal_display(0.0004), "4e-4");
+        assert_eq!(format_literal_display(0.0006), "0.001");
+        assert_eq!(format_literal_display(99_999.9999), "1e5");
+        assert_eq!(format_literal_display(99_999.999), "99999.999");
+    }
+
+    #[test]
+    fn literal_edit_keeps_full_roundtrip_precision() {
+        for x in [
+            8.123456789012345,
+            2.0,
+            0.1,
+            -0.0,
+            1.633123935319537e16,
+            f64::MAX,
+            f64::MIN_POSITIVE,
+            0.0004,
+            310_000.0,
+        ] {
+            let text = format_literal_edit(x);
+            let parsed = parse_literal(&text).unwrap_or_else(|| panic!("无法解析 {text}"));
+            assert_eq!(parsed.to_bits(), x.to_bits(), "{x:?} -> {text} -> {parsed:?}");
+        }
+        assert_eq!(format_literal_edit(2.0), "2");
+        assert_eq!(format_literal_edit(8.123456), "8.123456");
+        assert_eq!(format_literal_edit(310_000.0), "310000");
+        assert_eq!(format_literal_edit(f64::MAX), "1.7976931348623157e308");
         assert_eq!(parse_literal(" 2.5 "), Some(2.5));
         assert_eq!(parse_literal("nan"), None);
         assert_eq!(parse_literal("oops"), None);

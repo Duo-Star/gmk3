@@ -164,7 +164,7 @@ impl Gmk3App {
                                                 text: if is_time {
                                                     crate::monkey::TIME_SYMBOL.to_owned()
                                                 } else if let Arg::Lit(x) = arg {
-                                                    value_field::format_literal(*x)
+                                                    value_field::format_literal_edit(*x)
                                                 } else {
                                                     String::new()
                                                 },
@@ -186,12 +186,13 @@ impl Gmk3App {
                                                     )
                                                     .open_bool(&mut open)
                                                     .show(|ui| {
-                                                        ui.set_min_width(132.0);
+                                                        // 完整 f64 最短往返文本最长约 24 字符，弹框按此留宽。
+                                                        ui.set_min_width(244.0);
                                                         let response = ui.add(
                                                             egui::TextEdit::singleline(
                                                                 &mut edit.text,
                                                             )
-                                                            .desired_width(104.0),
+                                                            .desired_width(216.0),
                                                         );
                                                         if edit.request_focus {
                                                             response.request_focus();

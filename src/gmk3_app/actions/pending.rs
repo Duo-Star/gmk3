@@ -780,8 +780,8 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert!(texts.iter().any(|t| t == "2.24815"), "缺少 x 坐标：{texts:?}");
-        assert!(texts.iter().any(|t| t == "4.22983"), "缺少 y 坐标：{texts:?}");
+        assert!(texts.iter().any(|t| t == "2.248"), "缺少 x 坐标：{texts:?}");
+        assert!(texts.iter().any(|t| t == "4.23"), "缺少 y 坐标：{texts:?}");
         assert!(
             !texts.iter().any(|t| t == "在画布上点击"),
             "自由点待定条不应再显示点击占位：{texts:?}"
@@ -849,7 +849,7 @@ mod tests {
             texts.iter().any(|t| t == m.name_of(conic)),
             "应显示来源曲线 telescope：{texts:?}"
         );
-        let param_text = value_field::format_literal(0.51133);
+        let param_text = value_field::format_literal_display(0.51133);
         assert!(
             texts.iter().any(|t| t == &param_text),
             "应显示实时参数 chip：{texts:?}"
