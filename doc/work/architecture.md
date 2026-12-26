@@ -199,7 +199,7 @@ Geometry { name, monkey, views: ViewSet }
   当前视图由 `active_geometry().views.active` 决定。
 - 切换图表时先取消 pending（自动点属于旧几何），再重置
   `ActionManager`/拖拽/注释编辑；同一图表内切视图只换相机。
-- 底部图表栏选中图表；顶部视图条只列当前图表的视图；全局标签页
+- 底部图表栏选中图表；画布属性栏「视图」折叠区列出当前图表的视图；全局标签页
   （总览 / 代码 / AI）与图表切换互斥单选，激活时隐藏画布与左右栏。
   对象列表/属性栏/操作栏显示空状态。
 
@@ -329,7 +329,7 @@ Monkey::pick / pick_filtered
 | 新几何方法 | `monkey/method.rs` 追加 `MethodDef` + `eval` | 中英别名/解释、签名测试、布局覆盖测试 |
 | 新操作栏按钮/分组/顺序 | `gmk3_app/actions/layout.rs` | 跑 `layouts_are_valid` / `every_method_is_reachable` |
 | 新对象类型 | `GeoKind`/`GeoObject`、`pakoo_forest`、`solve`、telescope 图标 | 类型码、KindMask 位、名称/解释、测试 |
-| 新视图类型 | `canvas/projection.rs`、`document.rs`、`gmk3_app/app/gui/view_tabs.rs` 等 | 序列化、标签栏、拾取/标签、投影测试 |
+| 新视图类型 | `canvas/projection.rs`、`document.rs`、`gmk3_app/app/gui/view_tabs.rs` 等 | 序列化、属性栏视图列表、拾取/标签、投影测试 |
 | 新主题 | `gmk3_app/theme.rs` + `gruvbox.rs`/`CanvasColors` | 几何色板不动；入口在顶栏设置 |
 | 新组件 | `gmk3_app/components/` | 主题色走 palette；无图片资源 |
 | 新文案 | `i18n.rs` 的 `texts!` 表 | 中英都要；EN 不得含汉字 |

@@ -131,50 +131,6 @@ impl Gmk3App {
         self.close_view_in(&name, idx);
     }
 
-    /// 打开指定图表的指定视图（切换图表 + 视图）。
-    pub(crate) fn open_view(&mut self, geometry: &str, view_idx: usize) {
-        let is_active = geometry == self.session.doc.active_geometry_name();
-        self.finish_page_edit();
-        self.store_active_view();
-        self.flush_comment_edit();
-        if !is_active {
-            self.cancel_pending_if_busy();
-            self.reset_geometry_ui();
-            self.session.doc.set_active_geometry_by_name(geometry);
-        } else {
-            self.ui.drag = None;
-        }
-        if view_idx < self.session.doc.active_views().views.len() {
-            self.session.doc.active_views_mut().active = Some(view_idx);
-        }
-        self.load_active_view();
-        self.ui.global_tab = None;
-    }
-
-    /// 给指定图表新增一个视图并打开它。
-    pub(crate) fn add_view_to(&mut self, geometry: &str, kind: ViewKind) {
-        let is_active = geometry == self.session.doc.active_geometry_name();
-        self.store_active_view();
-        self.flush_comment_edit();
-        self.ui.drag = None;
-        if !is_active {
-            self.cancel_pending_if_busy();
-            self.reset_geometry_ui();
-        }
-        self.finish_page_edit();
-        let before = self.session.doc.clone();
-        if self.session.doc.add_view(geometry, kind).is_ok() {
-            self.record_document_edit_to(
-                before,
-                "新建视图",
-                geometry.to_owned(),
-                geometry.to_owned(),
-            );
-            self.load_active_view();
-        }
-        self.ui.global_tab = None;
-    }
-
     /// 克隆指定图表的视图；仅在目标是活动图表时刷新画布。
     pub(crate) fn clone_view_in(&mut self, geometry: &str, idx: usize) {
         let is_active = geometry == self.session.doc.active_geometry_name();

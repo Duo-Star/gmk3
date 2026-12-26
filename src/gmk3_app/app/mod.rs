@@ -10,7 +10,7 @@
 
 use crate::canvas::camera::Mat3F64;
 use crate::canvas::plotter::Plotter;
-use crate::canvas::projection::{ViewKind, ViewProjection, ViewSet};
+use crate::canvas::projection::{ViewKind, ViewProjection};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::document::Document;
 use crate::gmk3_app::actions::{Action, ActionManager, Outcome};
@@ -424,37 +424,10 @@ impl eframe::App for Gmk3App {
                     }
                 }
 
-                let central_frame = if self.page_mode() {
-                    egui::Frame::central_panel(ui.style())
-                } else {
-                    // 画布态取消中央面板顶部 8px 边距，让视图标签栏贴紧操作栏。
-                    egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin {
-                        left: 8,
-                        right: 8,
-                        top: 0,
-                        bottom: 8,
-                    })
-                };
+                let central_frame = egui::Frame::central_panel(ui.style());
                 egui::CentralPanel::default()
                     .frame(central_frame)
                     .show(ui, |ui| {
-                    if !self.page_mode() {
-                        // 上下留白与初始下边距相近（约 4px）：
-                        // 顶部 3 + 行内 1 vs 底部 1 + 行内 1 + 分隔线 1。
-                        let frame = egui::Frame::side_top_panel(ui.style()).inner_margin(
-                            egui::Margin {
-                                left: 8,
-                                right: 8,
-                                top: 3,
-                                bottom: 2,
-                            },
-                        );
-                        egui::Panel::top("view_tabs")
-                            .frame(frame)
-                            .show(ui, |ui| {
-                                self.draw_view_tabs(ui);
-                            });
-                    }
                     match self.ui.global_tab {
                         Some(GlobalTab::Overview) => self.draw_overview_pane(ui),
                         Some(GlobalTab::Code) => self.draw_code_pane(ui),

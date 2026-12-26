@@ -4,142 +4,7 @@ use super::super::*;
 use super::widgets::{geometry_more_button, mobile_page_tab_label};
 
 impl Gmk3App {
-    /// 移动端「页面」sheet 中的单行视图控件。
-    pub(crate) fn draw_page_row(
-        &self,
-        ui: &mut egui::Ui,
-        geometry_name: &str,
-        idx: usize,
-        views: &ViewSet,
-    ) -> Option<PageRowAction> {
-        const ROW_H: f32 = 52.0;
-        let Some(view) = views.views.get(idx) else {
-            return None;
-        };
-        let can_close = views.views.len() > 1;
-        let active = !self.page_mode()
-            && self.session.doc.active_geometry_name() == geometry_name
-            && views.active == Some(idx);
-        let kind = match view.kind {
-            ViewKind::Projective => Text::ViewProjective.text(self.runtime.lang),
-            ViewKind::Compact => Text::ViewCompact.text(self.runtime.lang),
-        };
-        let name = view
-            .name
-            .as_deref()
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-            .unwrap_or_else(|| kind.to_owned());
-        let full_w = ui.available_width();
-        let (outer, _) = ui.allocate_exact_size(vec2(full_w, ROW_H), Sense::hover());
-        if !ui.is_rect_visible(outer) {
-            return None;
-        }
-        let row = outer.shrink2(vec2(6.0, 0.0));
-        let accent = crate::gmk3_app::components::ACCENT;
-        let close_rect = egui::Rect::from_center_size(
-            egui::pos2(row.right() - 16.0, row.center().y),
-            egui::vec2(28.0, 28.0),
-        );
-        let main_rect =
-            egui::Rect::from_min_max(row.min, egui::pos2(close_rect.left(), row.bottom()));
-
-        let main_resp = ui.interact(
-            main_rect,
-            ui.scope_id().with(("page_main", geometry_name, idx)),
-            Sense::click(),
-        );
-        let close_resp = ui.interact(
-            close_rect,
-            ui.scope_id().with(("page_close", geometry_name, idx)),
-            if can_close {
-                Sense::click()
-            } else {
-                Sense::hover()
-            },
-        );
-        let close_resp = if can_close {
-            close_resp.on_hover_cursor(egui::CursorIcon::PointingHand)
-        } else {
-            close_resp
-        };
-
-        let painter = ui.painter();
-        if active {
-            painter.rect_filled(
-                row,
-                egui::CornerRadius::same(8),
-                accent.gamma_multiply(0.25),
-            );
-        } else if main_resp.hovered() {
-            painter.rect_filled(
-                row,
-                egui::CornerRadius::same(8),
-                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45),
-            );
-        }
-
-        let strong = ui.visuals().strong_text_color();
-        let weak = ui.visuals().weak_text_color();
-        let text_left = row.left() + 12.0;
-        painter.text(
-            egui::pos2(text_left, row.center().y - 8.0),
-            egui::Align2::LEFT_CENTER,
-            name,
-            egui::FontId::proportional(13.5),
-            strong,
-        );
-        painter.text(
-            egui::pos2(text_left, row.center().y + 10.0),
-            egui::Align2::LEFT_CENTER,
-            kind,
-            egui::FontId::proportional(10.5),
-            weak,
-        );
-
-        if can_close && close_resp.hovered() {
-            painter.circle_filled(close_rect.center(), 12.0, accent.gamma_multiply(0.12));
-        }
-        let x_color = if !can_close {
-            weak.gamma_multiply(0.35)
-        } else if close_resp.hovered() {
-            accent
-        } else {
-            weak
-        };
-        painter.text(
-            close_rect.center(),
-            egui::Align2::CENTER_CENTER,
-            "×",
-            egui::FontId::proportional(17.0),
-            x_color,
-        );
-
-        let mut action = main_resp.clicked().then_some(PageRowAction::Switch);
-        main_resp.context_menu(|ui| {
-            if ui.button(Text::Clone.text(self.runtime.lang)).clicked() {
-                action = Some(PageRowAction::Clone);
-                ui.close();
-            }
-            if ui.button(Text::Rename.text(self.runtime.lang)).clicked() {
-                action = Some(PageRowAction::Rename);
-                ui.close();
-            }
-            if ui
-                .add_enabled(can_close, egui::Button::new(Text::Close.text(self.runtime.lang)))
-                .clicked()
-            {
-                action = Some(PageRowAction::Close);
-                ui.close();
-            }
-        });
-        if can_close && close_resp.clicked() {
-            action = Some(PageRowAction::Close);
-        }
-        action
-    }
-
-    /// 移动端「页面」sheet：顶部子标签页 + 各图表视图管理。
+    /// 移动端「页面」sheet：顶部子标签页 + 几何图表切换（视图管理已在画布属性栏）。
     pub(crate) fn draw_pages_panel(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::components::tabbar;
 
@@ -185,24 +50,33 @@ impl Gmk3App {
     pub(crate) fn draw_mobile_charts(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::components::chips::{Chip, ChipStyle};
 
-        let mut action: Option<(String, usize, PageRowAction)> = None;
-        let mut add_view: Option<(String, ViewKind)> = None;
+        let mut switch_geometry: Option<String> = None;
         let mut geometry_menu: Option<(String, bool)> = None; // (name, delete)
         let mut add_geometry = false;
+        let active_geometry = self.session.doc.active_geometry_name().to_owned();
 
-        let geoms: Vec<(String, usize, usize)> = self
+        let geoms: Vec<(String, usize)> = self
             .session.doc
             .geometries()
             .iter()
-            .map(|g| (g.name.clone(), g.monkey.len(), g.views.views.len()))
+            .map(|g| (g.name.clone(), g.monkey.len()))
             .collect();
 
-        for (gname, count, nviews) in geoms {
+        for (gname, count) in geoms {
             ui.add_space(6.0);
+            let active = gname == active_geometry;
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
-                ui.label(egui::RichText::new(&gname).strong().size(16.0));
-                ui.add_space(6.0);
+                // 几何图表 tab：点击切换当前图表（自动使用其活动视图）。
+                if Chip::new(&gname)
+                    .selected(active)
+                    .checkmark(false)
+                    .show(ui)
+                    .clicked()
+                {
+                    switch_geometry = Some(gname.clone());
+                }
+                ui.add_space(4.0);
                 ui.label(
                     egui::RichText::new(i18n::objects_count(self.runtime.lang, count))
                         .size(12.0)
@@ -214,14 +88,6 @@ impl Gmk3App {
                     egui::Popup::menu(&menu).show(|ui| {
                         if ui.button(Text::Rename.text(self.runtime.lang)).clicked() {
                             geometry_menu = Some((gname.clone(), false));
-                            ui.close();
-                        }
-                        if ui.button(Text::AddViewProjective.text(self.runtime.lang)).clicked() {
-                            add_view = Some((gname.clone(), ViewKind::Projective));
-                            ui.close();
-                        }
-                        if ui.button(Text::AddViewCompact.text(self.runtime.lang)).clicked() {
-                            add_view = Some((gname.clone(), ViewKind::Compact));
                             ui.close();
                         }
                         ui.separator();
@@ -238,14 +104,6 @@ impl Gmk3App {
                     });
                 });
             });
-            for idx in 0..nviews {
-                let views = &self.session.doc.geometry(&gname).map(|g| &g.views);
-                if let Some(views) = views {
-                    if let Some(a) = self.draw_page_row(ui, &gname, idx, views) {
-                        action = Some((gname.clone(), idx, a));
-                    }
-                }
-            }
             ui.separator();
         }
 
@@ -258,27 +116,8 @@ impl Gmk3App {
             add_geometry = true;
         }
 
-        if let Some((gname, idx, a)) = action {
-            match a {
-                PageRowAction::Switch => {
-                    self.open_view(&gname, idx);
-                    self.ui.mobile_active_tab = None;
-                }
-                PageRowAction::Clone => self.clone_view_in(&gname, idx),
-                PageRowAction::Rename => {
-                    let current = self
-                        .session.doc
-                        .geometry(&gname)
-                        .and_then(|g| g.views.views.get(idx))
-                        .and_then(|v| v.name.clone())
-                        .unwrap_or_default();
-                    self.ui.view_rename = Some((gname, idx, current));
-                }
-                PageRowAction::Close => self.close_view_in(&gname, idx),
-            }
-        }
-        if let Some((gname, kind)) = add_view {
-            self.add_view_to(&gname, kind);
+        if let Some(gname) = switch_geometry {
+            self.switch_geometry(&gname);
             self.ui.mobile_active_tab = None;
         }
         if let Some((name, delete)) = geometry_menu {

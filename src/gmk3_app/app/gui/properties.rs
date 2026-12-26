@@ -224,16 +224,8 @@ impl Gmk3App {
     pub(crate) fn draw_canvas_properties(&mut self, ui: &mut egui::Ui) {
         let lang = self.runtime.lang;
 
-        // ---- 视图信息 ----
-        ui.label(Text::ViewSection.text(lang));
-        if let Some(view) = self.session.doc.active_views().active_view() {
-            let kind = match view.kind {
-                ViewKind::Projective => Text::ViewProjective.text(lang),
-                ViewKind::Compact => Text::ViewCompact.text(lang),
-            };
-            ui.label(egui::RichText::new(kind).strong());
-        }
-        ui.separator();
+        // ---- 视图：默认折叠，展开后纵向排列视图列表 ----
+        self.draw_view_list(ui);
 
         // ---- 显示 ----
         ui.label(Text::SectionDisplay.text(lang));
