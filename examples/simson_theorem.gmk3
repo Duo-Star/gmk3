@@ -2,22 +2,22 @@
 // 西姆松定理
 
 [geometry]
-d1 : d_xy_f_f 2.790613291252971 5.533689224161208
-d2 : d_xy_f_f 2.2491053403035277 4.732529754445638
-d3 : d_xy_f_f 4.240833523424353 3.1467589019024396
-c1 : c_circle_3d_d_d_d d1 d2 d3 # red
+d0 : d_xy_f_f 0 0 # hidden
+c1 : c_circle_cr_d_f d0 1 # red
+d1 : d_param_c_f c1 0.8512438859767062 # red
+d2 : d_param_c_f c1 1.4192987963128927 # red
+d3 : d_param_c_f c1 2.7848761785675906 # red
 l1 : l_join_d_d d1 d2 # sky
 l2 : l_join_d_d d1 d3 # sky
 l3 : l_join_d_d d2 d3 # sky
-d4 : d_param_c_f c1 0.056044866606370425
-l4 : l_perp_d_l d4 l2
-l5 : l_perp_d_l d4 l3
-l6 : l_perp_d_l d4 l1
+d4 : d_param_c_f c1 T! # witch hollow
+l4 : l_perp_d_l d4 l2 # wind 0.75
+l5 : l_perp_d_l d4 l3 # wind 0.75
+l6 : l_perp_d_l d4 l1 # wind 0.75
 d5 : d_meet_l_l l6 l1 # sun
 d6 : d_meet_l_l l4 l2 # sun
 d7 : d_meet_l_l l5 l3 # sun
 l7 : l_join_d_d d5 d7 # sun
 
 [views]
-view mode=projective center=3.8605309125143354,4.597171419810687 half_height=2.8583256988532715 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
-view mode=compact center=3.939294409464461,4.755647340572782 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1
+view mode=projective center=0.14503177826376737,0.04630733847081996 half_height=1.3912965334345322 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
