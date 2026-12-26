@@ -424,7 +424,13 @@ impl eframe::App for Gmk3App {
                     }
                 }
 
-                let central_frame = egui::Frame::central_panel(ui.style());
+                // 画布态取消中央面板内边距，由 draw_canvas 统一控制桌面画布四周留白；
+                // 全局页保持默认 8px 内边距。
+                let central_frame = if self.page_mode() {
+                    egui::Frame::central_panel(ui.style())
+                } else {
+                    egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin::ZERO)
+                };
                 egui::CentralPanel::default()
                     .frame(central_frame)
                     .show(ui, |ui| {

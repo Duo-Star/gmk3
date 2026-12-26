@@ -275,17 +275,19 @@ impl Gmk3App {
             }
         }
     }
-    /// 5. 中间画布区域（桌面端保留 16px 边距；竖屏无空隙贴合边缘）
+    /// 5. 中间画布区域（桌面端四周 9.6px 留白 = 原 8px 面板内边距 + 16px 的 2/5；竖屏无空隙贴合边缘）
     pub(crate) fn draw_canvas(
         &mut self,
         ui: &mut egui::Ui,
         is_portrait: bool,
         blocking_rect: Option<egui::Rect>,
     ) {
+        const DESKTOP_CANVAS_MARGIN: f32 = 9.6;
         let canvas_rect = if is_portrait {
             ui.max_rect()
         } else {
-            ui.available_rect_before_wrap().shrink(16.0)
+            ui.available_rect_before_wrap()
+                .shrink(DESKTOP_CANVAS_MARGIN)
         };
         self.ui.pending_point = None;
         if canvas_rect.width() <= 2.0 || canvas_rect.height() <= 2.0 {
