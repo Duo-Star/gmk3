@@ -262,8 +262,8 @@ view mode=compact ...
 再用内心 + 垂足构造唯一内切圆；共线/平行等退化自然传播。
 
 四种混合约束圆锥曲线（全部纯齐次铅笔）：
-- `c_conic_4pt_tangent_d_d_d_d_d(A,B,C,D,T_A)`：四点 + A 处切线；
-- `c_conic_3pt_2tangent_d_d_d_d_d(A,B,C,T_A,T_B)`：三点 + 两切线；
+- `c_conic_4d_tangent_d_d_d_d_d(A,B,C,D,T_A)`：四点 + A 处切线；
+- `c_conic_3d_2tangent_d_d_d_d_d(A,B,C,T_A,T_B)`：三点 + 两切线；
 - `c_conic_center3_d_d_d_d(O,A,B,C)`：中心 + 曲线上三点；
 - `c_conic_4l_contact_l_l_l_l_d(l1..l4,P)`：四切线 + 切点（四点+切线的对偶）。
 

@@ -1,15 +1,15 @@
 ---
-title: 圆锥曲线·四点+切线点 · c_conic_4pt_tangent_d_d_d_d_d
-slug: c_conic_4pt_tangent_d_d_d_d_d
+title: 圆锥曲线·四点+切线点 · c_conic_4d_tangent_d_d_d_d_d
+slug: c_conic_4d_tangent_d_d_d_d_d
 category: 构造方法 · 圆锥曲线
-aliases: c_conic_4pt_tangent_d_d_d_d_d, Conic by 4 points & tangent point, 圆锥曲线·四点+切线点
+aliases: c_conic_4d_tangent_d_d_d_d_d, Conic by 4 points & tangent point, 圆锥曲线·四点+切线点
 tags: 构造方法, 圆锥曲线, 圆锥曲线·四点+切线点
 summary: 过四点且在一点处沿指定切线方向的圆锥曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, c_conic_4l_contact_l_l_l_l_d, c_conic_3pt_2tangent_d_d_d_d_d
+related: conic-sections, construction-methods, c_conic_4l_contact_l_l_l_l_d, c_conic_3d_2tangent_d_d_d_d_d
 ---
-<p><strong>圆锥曲线·四点+切线点</strong>（<code>c_conic_4pt_tangent_d_d_d_d_d</code>）：过四点且在一点处沿指定切线方向的圆锥曲线。</p>
+<p><strong>圆锥曲线·四点+切线点</strong>（<code>c_conic_4d_tangent_d_d_d_d_d</code>）：过四点且在一点处沿指定切线方向的圆锥曲线。</p>
 
 <h2 id="principle">数学原理与模型</h2>
 <p>设 \(A,B,C,D\) 在曲线上，切线点为 \(T_A\)，则 \(t_A=A\times T_A\) 是 A 处切线。所有过 \(A,B,C\) 且 A 处切于 \(t_A\) 的圆锥曲线构成铅笔</p>
@@ -27,10 +27,10 @@ Q=s_1q_1-s_2q_2.
 <p>输出归一化；对偶形式是四切线+切点。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>c_conic_4pt_tangent_d_d_d_d_d</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>。</p>
-<pre><code class="language-gmk3">out : c_conic_4pt_tangent_d_d_d_d_d P P2 P3 P4 P5</code></pre>
+<p>规范签名：<code>c_conic_4d_tangent_d_d_d_d_d</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>。</p>
+<pre><code class="language-gmk3">out : c_conic_4d_tangent_d_d_d_d_d P P2 P3 P4 P5</code></pre>
 <p>示例中的实际调用行：</p>
-<pre><code class="language-gmk3">C : c_conic_4pt_tangent_d_d_d_d_d A B C1 D T</code></pre>
+<pre><code class="language-gmk3">C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T</code></pre>
 
 
 <h2 id="example">交互示例</h2>
@@ -42,9 +42,9 @@ B : d_xy_f_f -0.2973 1.5628
 C1 : d_xy_f_f -1.7708 -0.4568
 D : d_xy_f_f 0.5806 -1.3059
 T : d_xy_f_f 1.7615 1.67
-C : c_conic_4pt_tangent_d_d_d_d_d A B C1 D T # sun
+C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T # sun
 </code></pre>
-<gmk3-embed title="圆锥曲线·四点+切线点 c_conic_4pt_tangent_d_d_d_d_d 交互示例">
+<gmk3-embed title="圆锥曲线·四点+切线点 c_conic_4d_tangent_d_d_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
 A : d_xy_f_f 2.0541 0.7137
@@ -52,7 +52,7 @@ B : d_xy_f_f -0.2973 1.5628
 C1 : d_xy_f_f -1.7708 -0.4568
 D : d_xy_f_f 0.5806 -1.3059
 T : d_xy_f_f 1.7615 1.67
-C : c_conic_4pt_tangent_d_d_d_d_d A B C1 D T # sun
+C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

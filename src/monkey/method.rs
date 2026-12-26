@@ -730,7 +730,7 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
-        name: "c_conic_4pt_tangent_d_d_d_d_d",
+        name: "c_conic_4d_tangent_d_d_d_d_d",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
         alias_zh: "圆锥曲线·四点+切线点",
@@ -748,7 +748,7 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
-        name: "c_conic_3pt_2tangent_d_d_d_d_d",
+        name: "c_conic_3d_2tangent_d_d_d_d_d",
         outs: &[KC],
         ins: &[PRef(KD), PRef(KD), PRef(KD), PRef(KD), PRef(KD)],
         alias_zh: "圆锥曲线·三点+两切线点",
@@ -3813,7 +3813,7 @@ mod tests {
         let t = p(1.0, 1.0);
 
         let q4 = eval(
-            "c_conic_4pt_tangent_d_d_d_d_d",
+            "c_conic_4d_tangent_d_d_d_d_d",
             &[
                 ArgValue::Ref(&a),
                 ArgValue::Ref(&b),
@@ -3828,7 +3828,7 @@ mod tests {
         }
 
         let q3 = eval(
-            "c_conic_3pt_2tangent_d_d_d_d_d",
+            "c_conic_3d_2tangent_d_d_d_d_d",
             &[
                 ArgValue::Ref(&a),
                 ArgValue::Ref(&b),

@@ -593,10 +593,10 @@ mod tests {
         let b = dot(&mut m, 2.0, 0.0);
         let l = line(&mut m, a, b);
         let center = dot(&mut m, 0.0, 0.0);
-        let radius_pt = dot(&mut m, 2.0, 0.0);
+        let radius_dot = dot(&mut m, 2.0, 0.0);
         let circle = m.add(
             method_by_name("c_circle_cp_d_d").unwrap(),
-            vec![Arg::Id(center), Arg::Id(radius_pt)],
+            vec![Arg::Id(center), Arg::Id(radius_dot)],
         )[0];
         m.solve();
         let plotter = Plotter::new();
@@ -651,10 +651,10 @@ mod tests {
     fn click_on_conic_creates_angle_param_point() {
         let mut m = Monkey::new();
         let center = dot(&mut m, 0.0, 0.0);
-        let radius_pt = dot(&mut m, 2.0, 0.0);
+        let radius_dot = dot(&mut m, 2.0, 0.0);
         let circle = m.add(
             method_by_name("c_circle_cp_d_d").unwrap(),
-            vec![Arg::Id(center), Arg::Id(radius_pt)],
+            vec![Arg::Id(center), Arg::Id(radius_dot)],
         )[0];
         let anchor = dot(&mut m, -1.0, 0.0);
         m.solve();

@@ -113,9 +113,9 @@ Canonical: https://geomky.cloud/
 - [汆点外接圆 · c_circumcircle_td](https://geomky.cloud/wiki/c_circumcircle_td/): 过汆点三个顶点的圆，由五点定曲线过 A,B,C,I,J 构造。
 - [圆锥曲线·五点 · c_conic5d_d_d_d_d_d](https://geomky.cloud/wiki/c_conic5d_d_d_d_d_d/): 过五个一般位置点的圆锥曲线，用四点退化圆锥铅笔闭式求解。
 - [圆锥曲线·五切线 · c_conic5l_l_l_l_l_l](https://geomky.cloud/wiki/c_conic5l_l_l_l_l_l/): 与五条给定直线相切的包络圆锥曲线，用对偶五点公式 + 伴随矩阵。
-- [圆锥曲线·三点+两切线点 · c_conic_3pt_2tangent_d_d_d_d_d](https://geomky.cloud/wiki/c_conic_3pt_2tangent_d_d_d_d_d/): 过三点并在两点处分别具有给定切线的圆锥曲线。
+- [圆锥曲线·三点+两切线点 · c_conic_3d_2tangent_d_d_d_d_d](https://geomky.cloud/wiki/c_conic_3d_2tangent_d_d_d_d_d/): 过三点并在两点处分别具有给定切线的圆锥曲线。
+- [圆锥曲线·四点+切线点 · c_conic_4d_tangent_d_d_d_d_d](https://geomky.cloud/wiki/c_conic_4d_tangent_d_d_d_d_d/): 过四点且在一点处沿指定切线方向的圆锥曲线。
 - [圆锥曲线·四切线+切点 · c_conic_4l_contact_l_l_l_l_d](https://geomky.cloud/wiki/c_conic_4l_contact_l_l_l_l_d/): 与四条直线相切且在第一切线上给定切点的圆锥曲线（四切线的对偶构造）。
-- [圆锥曲线·四点+切线点 · c_conic_4pt_tangent_d_d_d_d_d](https://geomky.cloud/wiki/c_conic_4pt_tangent_d_d_d_d_d/): 过四点且在一点处沿指定切线方向的圆锥曲线。
 - [椭圆·中心+共轭定点 · c_conic_cde_d_d_d](https://geomky.cloud/wiki/c_conic_cde_d_d_d/): 以中心 O 和两条共轭半直径端点 P1、P2 确定的中心椭圆。
 - [双曲线·中心+共轭定点 · c_conic_cdh_d_d_d](https://geomky.cloud/wiki/c_conic_cdh_d_d_d/): 由中心 O、主双曲线上的半直径端点 P1 与共轭半直径端点 P2 确定双曲线。
 - [圆锥曲线·中心+三点 · c_conic_center3_d_d_d_d](https://geomky.cloud/wiki/c_conic_center3_d_d_d_d/): 以给定中心且过三个点的唯一有心圆锥曲线。

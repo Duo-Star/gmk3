@@ -133,7 +133,7 @@ pub static CANVAS: Layout = Layout {
                 ),
                 Cell::Stack2([
                     small(
-                        m("c_conic_4pt_tangent_d_d_d_d_d", &[]),
+                        m("c_conic_4d_tangent_d_d_d_d_d", &[]),
                         ActIcon::ConicFourPointsTangent,
                     ),
                     small(
@@ -143,7 +143,7 @@ pub static CANVAS: Layout = Layout {
                 ]),
                 Cell::Stack2([
                     small(
-                        m("c_conic_3pt_2tangent_d_d_d_d_d", &[]),
+                        m("c_conic_3d_2tangent_d_d_d_d_d", &[]),
                         ActIcon::ConicThreePointsTwoTangents,
                     ),
                     small(

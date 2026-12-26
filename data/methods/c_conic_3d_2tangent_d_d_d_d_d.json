@@ -1,5 +1,5 @@
 {
-  "name": "c_conic_3pt_2tangent_d_d_d_d_d",
+  "name": "c_conic_3d_2tangent_d_d_d_d_d",
   "title": "圆锥曲线·三点+两切线点",
   "summary": "过三点并在两点处分别具有给定切线的圆锥曲线。",
   "math": "<p>设 \\(A,B,C\\) 在曲线上，\\(T_A,T_B\\) 分别为 A、B 处切线上的点，令 \\(t_A=A\\times T_A,\\ t_B=B\\times T_B\\)。双切圆锥铅笔</p>\n\\[\nq_1=t_A t_B^{\\mathsf T}+t_B t_A^{\\mathsf T},\\qquad q_2=l_{AB}l_{AB}^{\\mathsf T},\n\\]\n<p>代入第三点 \\(C\\)：</p>\n\\[\ns_1=l_{AB}\\cdot C,\\quad s_2=(t_A\\cdot C)(t_B\\cdot C),\\quad\nQ=s_1^2q_1-2s_2q_2.\n\\]\n<p>与四点+切线方法共享退化处理：切线与点配置退化时输出退化曲线或零对象。</p>",
@@ -9,14 +9,14 @@
     "C1 : d_xy_f_f -0.4191 1.2838",
     "TA : d_xy_f_f 1.6224 1.5708",
     "TB : d_xy_f_f -2.0853 0.0698",
-    "C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun"
+    "C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun"
   ],
   "notes": [
     "\\(A=T_A\\) 或 \\(B=T_B\\) 会使对应切线为零直线，结果退化或为零对象。"
   ],
   "related": [
     "conic-sections",
-    "c_conic_4pt_tangent_d_d_d_d_d"
+    "c_conic_4d_tangent_d_d_d_d_d"
   ],
   "variants": []
 }

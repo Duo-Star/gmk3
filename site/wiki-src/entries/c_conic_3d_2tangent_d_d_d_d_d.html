@@ -1,15 +1,15 @@
 ---
-title: 圆锥曲线·三点+两切线点 · c_conic_3pt_2tangent_d_d_d_d_d
-slug: c_conic_3pt_2tangent_d_d_d_d_d
+title: 圆锥曲线·三点+两切线点 · c_conic_3d_2tangent_d_d_d_d_d
+slug: c_conic_3d_2tangent_d_d_d_d_d
 category: 构造方法 · 圆锥曲线
-aliases: c_conic_3pt_2tangent_d_d_d_d_d, Conic by 3 points & 2 tangent points, 圆锥曲线·三点+两切线点
+aliases: c_conic_3d_2tangent_d_d_d_d_d, Conic by 3 points & 2 tangent points, 圆锥曲线·三点+两切线点
 tags: 构造方法, 圆锥曲线, 圆锥曲线·三点+两切线点
 summary: 过三点并在两点处分别具有给定切线的圆锥曲线。
 updated: 2026-12-19
 order: 2200
-related: conic-sections, construction-methods, c_conic_4pt_tangent_d_d_d_d_d
+related: conic-sections, construction-methods, c_conic_4d_tangent_d_d_d_d_d
 ---
-<p><strong>圆锥曲线·三点+两切线点</strong>（<code>c_conic_3pt_2tangent_d_d_d_d_d</code>）：过三点并在两点处分别具有给定切线的圆锥曲线。</p>
+<p><strong>圆锥曲线·三点+两切线点</strong>（<code>c_conic_3d_2tangent_d_d_d_d_d</code>）：过三点并在两点处分别具有给定切线的圆锥曲线。</p>
 
 <h2 id="principle">数学原理与模型</h2>
 <p>设 \(A,B,C\) 在曲线上，\(T_A,T_B\) 分别为 A、B 处切线上的点，令 \(t_A=A\times T_A,\ t_B=B\times T_B\)。双切圆锥铅笔</p>
@@ -24,10 +24,10 @@ Q=s_1^2q_1-2s_2q_2.
 <p>与四点+切线方法共享退化处理：切线与点配置退化时输出退化曲线或零对象。</p>
 
 <h2 id="dsl">DSL 写法</h2>
-<p>规范签名：<code>c_conic_3pt_2tangent_d_d_d_d_d</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>。</p>
-<pre><code class="language-gmk3">out : c_conic_3pt_2tangent_d_d_d_d_d P P2 P3 P4 P5</code></pre>
+<p>规范签名：<code>c_conic_3d_2tangent_d_d_d_d_d</code>，输出 <code>圆锥曲线</code>；输入 <code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>、<code>点</code>。</p>
+<pre><code class="language-gmk3">out : c_conic_3d_2tangent_d_d_d_d_d P P2 P3 P4 P5</code></pre>
 <p>示例中的实际调用行：</p>
-<pre><code class="language-gmk3">C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB</code></pre>
+<pre><code class="language-gmk3">C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB</code></pre>
 
 
 <h2 id="example">交互示例</h2>
@@ -39,9 +39,9 @@ B : d_xy_f_f -1.71 -0.8571
 C1 : d_xy_f_f -0.4191 1.2838
 TA : d_xy_f_f 1.6224 1.5708
 TB : d_xy_f_f -2.0853 0.0698
-C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun
+C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun
 </code></pre>
-<gmk3-embed title="圆锥曲线·三点+两切线点 c_conic_3pt_2tangent_d_d_d_d_d 交互示例">
+<gmk3-embed title="圆锥曲线·三点+两切线点 c_conic_3d_2tangent_d_d_d_d_d 交互示例">
 // gmk3 0.0.5
 [geometry]
 A : d_xy_f_f 1.9977 0.6439
@@ -49,7 +49,7 @@ B : d_xy_f_f -1.71 -0.8571
 C1 : d_xy_f_f -0.4191 1.2838
 TA : d_xy_f_f 1.6224 1.5708
 TB : d_xy_f_f -2.0853 0.0698
-C : c_conic_3pt_2tangent_d_d_d_d_d A B C1 TA TB # sun
+C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun
 </gmk3-embed>
 
 <h2 id="rust">Rust 计算源码</h2>

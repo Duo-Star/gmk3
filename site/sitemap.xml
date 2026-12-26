@@ -919,19 +919,19 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://geomky.cloud/wiki/c_conic_3pt_2tangent_d_d_d_d_d/</loc>
+    <loc>https://geomky.cloud/wiki/c_conic_3d_2tangent_d_d_d_d_d/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://geomky.cloud/wiki/c_conic_4d_tangent_d_d_d_d_d/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://geomky.cloud/wiki/c_conic_4l_contact_l_l_l_l_d/</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://geomky.cloud/wiki/c_conic_4pt_tangent_d_d_d_d_d/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
