@@ -250,13 +250,6 @@ impl Gmk3App {
             &mut self.plotter.show_horizon,
             Text::ShowHorizon.text(lang),
         );
-        if matches!(self.plotter.view(), ViewProjection::Compact(_)) {
-            crate::gmk3_app::components::checkbox::checkbox(
-                ui,
-                &mut self.plotter.show_old_infinity,
-                Text::ShowOldInfinity.text(lang),
-            );
-        }
         ui.separator();
 
         // ---- 交互 ----

@@ -397,8 +397,9 @@ pub struct ViewData {
     pub grid_mode: GridMode,
     pub show_axes: bool,
     pub show_tick_labels: bool,
+    /// 是否显示灭线：平面视图为无穷远直线；压缩视图为旧无穷远线 `q_z = 0`。
+    /// 压缩视图圆盘边界高亮始终开启，不受此开关控制。
     pub show_horizon: bool,
-    pub show_old_infinity: bool,
     /// 仅影响导出图片的预设（不改变交互画布）。
     pub export: crate::canvas::export::ViewExportSettings,
 }
@@ -428,7 +429,6 @@ impl ViewData {
             show_axes: kind == ViewKind::Compact,
             show_tick_labels: kind == ViewKind::Compact,
             show_horizon: true,
-            show_old_infinity: true,
             export: Default::default(),
         }
     }
@@ -468,7 +468,6 @@ impl ViewData {
         self.show_axes = other.show_axes;
         self.show_tick_labels = other.show_tick_labels;
         self.show_horizon = other.show_horizon;
-        self.show_old_infinity = other.show_old_infinity;
     }
 
     /// 把运行时投影写回纯数据视图。

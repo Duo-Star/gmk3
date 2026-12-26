@@ -98,7 +98,7 @@ impl Gmk3App {
         // 撤销/重做必须回到发生变化的图表画布。
         self.ui.global_tab = None;
         self.ui.mobile_active_tab = None;
-        self.ui.mobile_page_tab = MobilePageTab::Charts;
+        self.ui.mobile_page_tab = MobilePageTab::Overview;
         self.ui.code_page.error = None;
         self.ui.code_page.dirty = false;
         self.ui.code_page.visible = false;

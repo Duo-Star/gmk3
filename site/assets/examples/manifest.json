@@ -78,6 +78,33 @@
       ]
     },
     {
+      "slug": "animation",
+      "source": "examples/animation.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "images": {
+          "day": "assets/examples/animation/geometry-0-day.webp",
+          "night": "assets/examples/animation/geometry-0-night.webp"
+        }
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/animation/geometry-0-day.webp",
+            "night": "assets/examples/animation/geometry-0-night.webp"
+          },
+          "main": true
+        }
+      ]
+    },
+    {
       "slug": "boring",
       "source": "examples/boring.gmk3",
       "main": {

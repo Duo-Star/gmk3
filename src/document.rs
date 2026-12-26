@@ -766,11 +766,6 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
                     view.show_horizon = b;
                 }
             }
-            "old_inf" => {
-                if let Some(b) = parse_bool01(val) {
-                    view.show_old_infinity = b;
-                }
-            }
             "image" => match CanvasSpec::parse_token(val) {
                 Some(spec) => view.export.canvas = Some(spec),
                 None => return Err(ViewParseError::Export(tok.clone())),
@@ -878,9 +873,6 @@ fn format_view_line(view: &ViewData) -> String {
     parts.push(format!("axes={}", u8::from(view.show_axes)));
     parts.push(format!("ticks={}", u8::from(view.show_tick_labels)));
     parts.push(format!("horizon={}", u8::from(view.show_horizon)));
-    if view.kind == ViewKind::Compact {
-        parts.push(format!("old_inf={}", u8::from(view.show_old_infinity)));
-    }
     if let Some(canvas) = view.export.canvas {
         parts.push(format!("image={}", canvas.format_token()));
     }
@@ -921,7 +913,6 @@ mod tests {
         assert!(compact.show_axes);
         assert!(compact.show_tick_labels);
         assert!(compact.show_horizon);
-        assert!(compact.show_old_infinity);
     }
 
     #[test]
@@ -943,12 +934,14 @@ mod tests {
         v1.scale = 7.0;
         v1.normal = [0.0, 0.6, -0.8];
         v1.e1 = [1.0, 0.0, 0.0];
-        v1.show_old_infinity = false;
+        v1.show_horizon = false;
         doc.active_views_mut().add(v1);
 
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("[geometry]"));
         assert!(dsl.contains("[views]"));
+        assert!(!dsl.contains("old_inf"), "紧凑视图不应再导出 old_inf：{dsl}");
+        assert!(dsl.contains("horizon=0"), "{dsl}");
 
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
         assert_eq!(parsed.active_monkey().stmts().len(), 1);
@@ -960,7 +953,7 @@ mod tests {
             Some("球面 \"主视图\"")
         );
         assert_eq!(parsed.active_views().views[1].center, [1.5, -2.5]);
-        assert!(!parsed.active_views().views[1].show_old_infinity);
+        assert!(!parsed.active_views().views[1].show_horizon);
     }
 
     #[test]

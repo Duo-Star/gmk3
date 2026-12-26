@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动画｜GeoMKY 3（GMK3）示例库 .gmk3 源码与语法高亮</title>
+  <meta name="description" content="用全局时间符号 T! 驱动正弦、余弦实数，构造单位圆上的动点，并通过中心与三点确定随时间变化的圆锥曲线。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
+  <link rel="canonical" href="https://geomky.cloud/examples/animation/">
+  <link rel="alternate" hreflang="zh-CN" href="https://geomky.cloud/examples/animation/">
+  <link rel="alternate" hreflang="en" href="https://geomky.cloud/en/examples/animation/">
+  <link rel="alternate" hreflang="x-default" href="https://geomky.cloud/examples/animation/">
+  <meta name="theme-color" content="#f6f2e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171510" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="geomky.cloud">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="动画｜GeoMKY 3（GMK3）示例库 .gmk3 源码与语法高亮">
+  <meta property="og:description" content="用全局时间符号 T! 驱动正弦、余弦实数，构造单位圆上的动点，并通过中心与三点确定随时间变化的圆锥曲线。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
+  <meta property="og:url" content="https://geomky.cloud/examples/animation/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="动画｜GeoMKY 3（GMK3）示例库 .gmk3 源码与语法高亮">
+  <meta name="twitter:description" content="用全局时间符号 T! 驱动正弦、余弦实数，构造单位圆上的动点，并通过中心与三点确定随时间变化的圆锥曲线。 查看 GMK3 官方示例库中的完整 .gmk3 源码、静态语法高亮、几何图表与构造方法统计。">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://geomky.cloud/examples/animation/#source",
+      "name": "动画",
+      "description": "用全局时间符号 T! 驱动正弦、余弦实数，构造单位圆上的动点 (cos T, sin T)，并通过「圆锥曲线·中心+三点」生成随时间变化的圆锥曲线。",
+      "url": "https://geomky.cloud/examples/animation/",
+      "codeRepository": "https://github.com/Duo-Star/gmk3",
+      "programmingLanguage": "GMK3 DSL (.gmk3)",
+      "encodingFormat": "text/plain",
+      "inLanguage": "zh-CN",
+      "license": "https://github.com/Duo-Star/gmk3/blob/master/LICENSE",
+      "isPartOf": {
+        "@type": "SoftwareApplication",
+        "name": "GeoMKY 3",
+        "url": "https://geomky.cloud/gmk3_doc/"
+      },
+      "sameAs": "https://github.com/Duo-Star/gmk3/blob/master/examples/animation.gmk3"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://geomky.cloud/examples/animation/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://geomky.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "示例库",
+          "item": "https://geomky.cloud/examples/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "动画",
+          "item": "https://geomky.cloud/examples/animation/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+    <!-- icons / brand -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/assets/branding/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/branding/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/branding/site.webmanifest">
+  <meta property="og:image" content="https://geomky.cloud/assets/branding/og-image.png">
+  <meta name="twitter:image" content="https://geomky.cloud/assets/branding/og-image.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="../../" aria-label="geomky.cloud 首页"><img class="brand-icon" src="/assets/branding/favicon.svg" alt="" width="26" height="26">GeoMKY</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="../../gmk3_doc/">文档</a>
+      <a href="../" aria-current="page">示例库</a>
+      <a href="../../wiki/">维基</a>
+      <a href="../../gallery/">画廊</a>
+      <a href="https://gmk3.mduo.cloud/" rel="noopener">在线体验</a>
+      <a href="https://github.com/Duo-Star/gmk3" rel="noopener">GitHub</a>
+      <span class="lang-switch" aria-label="语言"><span aria-current="true">中文</span> / <a href="../../en/examples/animation/" hreflang="en" lang="en">EN</a></span>
+    </nav>
+  </header>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="../../">首页</a> / <a href="../">示例库</a> / <span aria-current="page">动画</span>
+    </nav>
+
+    <h1>动画</h1>
+    <p class="lead">用全局时间符号 <code>T!</code> 驱动正弦、余弦实数，构造单位圆上的动点 <code>(cos T, sin T)</code>，并通过「圆锥曲线·中心+三点」生成随时间变化的圆锥曲线。</p>
+
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th scope="row">源文件</th><td><code>examples/animation.gmk3</code> · <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/animation.gmk3" rel="noopener">在 GitHub 查看原文</a></td></tr>
+          <tr><th scope="row">几何图表</th><td>1 个：main（默认）</td></tr>
+          <tr><th scope="row">构造语句</th><td>7 条，使用 4 个注册方法；共 1 个视图定义</td></tr>
+          <tr><th scope="row">源码规模</th><td>15 行 · 369 B</td></tr>
+          <tr><th scope="row">所属版本</th><td>GeoMKY 3（GMK3）当前主线 · <a href="../../gmk3_doc/">能力与架构</a></td></tr>
+          <tr><th scope="row">许可证</th><td>MIT（GMK3 仓库 <code>LICENSE</code>）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="preview">在线预览</h2>
+    <p>下方直接嵌入 GMK3 在线版并加载 <code>animation.gmk3</code>；如窗口未显示或需要更大画布，可<a href="https://gmk3.mduo.cloud/?ex=animation.gmk3" rel="noopener">在新窗口打开</a>。</p>
+    <div class="example-embed">
+      <iframe src="https://gmk3.mduo.cloud/?ex=animation.gmk3" title="GMK3 在线预览：动画" loading="lazy" allowfullscreen></iframe>
+    </div>
+
+    <h2>如何使用这个示例</h2>
+    <p>在 GMK3 中通过“文件 → 加载示例”选择 <code>animation.gmk3</code> 打开；也可以复制下方的完整 .gmk3 源码，保存为文本文件后导入，或在<a href="https://gmk3.mduo.cloud/" rel="noopener">在线版</a>中查看同类构造。</p>
+
+    <h2>使用的构造方法（4 个）</h2>
+    <p><code>f_sin_f</code>、<code>f_cos_f</code>、<code>d_xy_f_f</code>、<code>c_conic_center3_d_d_d_d</code></p>
+
+    <h2 id="source">完整 .gmk3 源码</h2>
+    <figure class="code-card">
+      <figcaption>
+        <span><code>.gmk3</code> · examples/animation.gmk3</span>
+        <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/animation.gmk3" rel="noopener">在 GitHub 查看原始文件</a>
+      </figcaption>
+      <pre class="dsl-highlight" tabindex="0" aria-label="GMK3 .gmk3 示例：动画"><code><span class="c-comment">// gmk3 0.0.5</span>
+<span class="c-comment">// 动画</span>
+<span class="c-comment">// 演示动画构造</span>
+
+<span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span><span class="c-punct-section">]</span>
+<span class="c-identifier">s</span> <span class="c-punct">:</span> <span class="c-function">f_sin_f</span> <span class="c-constant">T!</span>
+<span class="c-identifier">c</span> <span class="c-punct">:</span> <span class="c-function">f_cos_f</span> <span class="c-constant">T!</span>
+<span class="c-identifier">d1</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-identifier">c</span> <span class="c-identifier">s</span>
+<span class="c-identifier">d2</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">0</span> <span class="c-number">-0</span>
+<span class="c-identifier">d3</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">1</span> <span class="c-number">-0</span>
+<span class="c-identifier">d4</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">0</span> <span class="c-number">1</span>
+<span class="c-identifier">c1</span> <span class="c-punct">:</span> <span class="c-function">c_conic_center3_d_d_d_d</span> <span class="c-identifier">d1</span> <span class="c-identifier">d2</span> <span class="c-identifier">d3</span> <span class="c-identifier">d4</span>
+
+<span class="c-punct-section">[</span><span class="c-keyword-section">views</span><span class="c-punct-section">]</span>
+<span class="c-keyword">view</span> <span class="c-property">mode</span><span class="c-operator">=</span><span class="c-identifier">projective</span> <span class="c-property">center</span><span class="c-operator">=</span><span class="c-number">0.3466771088123738</span><span class="c-punct">,</span><span class="c-number">-0.24986343740969977</span> <span class="c-property">half_height</span><span class="c-operator">=</span><span class="c-number">2.4751335095405467</span> <span class="c-property">proj</span><span class="c-operator">=</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span> <span class="c-property">grid</span><span class="c-operator">=</span><span class="c-identifier">dots</span> <span class="c-property">axes</span><span class="c-operator">=</span><span class="c-number">1</span> <span class="c-property">ticks</span><span class="c-operator">=</span><span class="c-number">1</span> <span class="c-property">horizon</span><span class="c-operator">=</span><span class="c-number">0</span>
+</code></pre>
+    </figure>
+
+    <nav class="pager" aria-label="示例导航">
+      <a href="../boring/">← 上一个：无聊：大规模构图压力示例</a>
+      <span></span>
+    </nav>
+    <p><a href="../">返回示例库</a> · <a href="../../gmk3_doc/">了解 GeoMKY 3 的能力与架构</a> · <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/animation.gmk3" rel="noopener">在 GitHub 查看原始文件</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="页脚导航">
+      <a href="../../">首页</a>
+      <a href="../">示例库</a>
+      <a href="../../gmk3_doc/">GMK3 深页</a>
+      <a href="../../wiki/">维基</a>
+      <a href="../../gallery/">画廊</a>
+      <a href="https://gmk3.mduo.cloud/" rel="noopener">GMK3 在线版</a>
+      <a href="https://github.com/Duo-Star/gmk3" rel="noopener">GMK3 源码</a>
+      <a href="https://github.com/Duo-Star/gmk1" rel="noopener">GMK1 归档仓库</a>
+      <a href="https://github.com/Duo-Star/gmk2" rel="noopener">GMK2 归档仓库</a>
+    </nav>
+    <p>geomky.cloud 是 GeoMKY 系列的官方信息源，由 Duo / Duo-Star 维护。最后更新：2026-12-26。</p>
+    <p>示例源码来自 GMK3 仓库 <code>examples/</code>，遵循 MIT 许可证；具体条款以仓库 <code>LICENSE</code> 为准。</p>
+  </footer>
+</body>
+</html>

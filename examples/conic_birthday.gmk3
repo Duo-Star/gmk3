@@ -15,7 +15,7 @@ l2 : l_polar_d_c d2 c1
 [views 两点和切方向构造抛物线]
 active 1
 view mode=projective center=7.779070246872525,6.1405285800422265 half_height=13.280467982246744 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
-view mode=compact center=7.7678036122048795,5.445983410854707 radius=9.643598674782991 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+view mode=compact center=7.7678036122048795,5.445983410854707 radius=9.643598674782991 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1
 
 [geometry 两点和切方向构造抛物线2]
 d1 : d_xy_f_f 4.3504790072869195 5.355424242094159
@@ -29,7 +29,7 @@ l2 : l_polar_d_c d2 c1
 [views 两点和切方向构造抛物线2]
 active 1
 view mode=projective center=4.406071377756084,5.658059704117477 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
-view mode=compact center=3.2544693899637207,4.274599487468114 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+view mode=compact center=3.2544693899637207,4.274599487468114 radius=4 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1
 
 [geometry 四点和一点处切方向]
 d1 : d_xy_f_f 2.599027849151574 5.258880701847374

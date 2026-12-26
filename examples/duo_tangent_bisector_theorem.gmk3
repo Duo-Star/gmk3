@@ -2,6 +2,9 @@
 // 朵·相切平分定理
 // 若若干条非退化中心型二次曲线都经过同两个点 A B 并且在这些点处具有相同的切线 则它们的中心都在同一条过 AB 中点的直线上
 
+[document]
+active=双曲线和椭圆贴贴
+
 [geometry 双曲线和椭圆贴贴]
 p1 : d_xy_f_f 5 4 # navy
 p2 : d_xy_f_f 3.5 3.5 # navy
@@ -24,7 +27,7 @@ pe : d_mid_d_d pa pb # sun
 l : l_join_d_d pd pe # sun
 
 [views 双曲线和椭圆贴贴]
-view mode=projective center=4.533998873071786,3.2274581593666447 half_height=4.694043339877047 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=3.651618302592294,4.121546341711989 half_height=2.6812800250449866 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 椭圆拉拉]
 p1 : d_xy_f_f 4.986194000559114 3.975898153891624 # navy
@@ -49,19 +52,19 @@ l : l_join_d_d pd pe # sun
 dd1 : dd_rfoci_c c1 # red
 
 [views 椭圆拉拉]
-view mode=projective center=4.594286104883666,2.6536679835317702 half_height=2.475133497221838 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
+view mode=projective center=4.48751565992962,3.147442161709274 half_height=1.797315818170495 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 椭圆和叉线贴贴]
-p1 : d_xy_f_f 7.5 2 # navy
-p2 : d_xy_f_f 4.5 2.75 # navy
-p3 : d_xy_f_f 4 2.25 # navy
-p4 : d_xy_f_f 6.25 2.5 # navy
-p5 : d_xy_f_f 6.5 4.75 # navy
+p1 : d_xy_f_f 7.75 1.75 # navy
+p2 : d_xy_f_f 5 4.75 # navy
+p3 : d_xy_f_f 4.25 2.5 # navy
+p4 : d_xy_f_f 6.75 2.25 # navy
+p5 : d_xy_f_f 4.4 2.95 # navy
 c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # ube
 f : dd_rfoci_c c0 # witch
 ctr : d_center_c c0 # sun
-pa : d_param_c_f c0 2.143968991808543 # forest
-pb : d_param_c_f c0 2.7053925234308345 # forest
+pa : d_param_c_f c0 2.192049650811489 # forest
+pb : d_param_c_f c0 2.4655207775689836 # forest
 la : l_polar_d_c pa c0
 lb : l_polar_d_c pb c0
 lm : l_par_d_l pb la
@@ -73,14 +76,14 @@ l : l_join_d_d pd pe # sun
 c1 : c_conic_center_tangent_d_d_d_d pc pb pd pa # red
 
 [views 椭圆和叉线贴贴]
-view mode=projective center=6.525511932606196,-1.0686470550697136 half_height=7.5859226506623845 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=projective center=5.769777257352107,1.5831845201682886 half_height=2.4751331146780156 proj=1,0,0,0,1,0,0,0,1 grid=dots axes=0 ticks=0 horizon=0
 
 [geometry 至死不渝]
 p1 : d_xy_f_f 7.5 2 # navy
-p2 : d_xy_f_f 4.5 2.75 # navy
-p3 : d_xy_f_f 4 2.25 # navy
-p4 : d_xy_f_f 8.75 3.25 # navy
-p5 : d_xy_f_f 6.5 4.75 # navy
+p2 : d_xy_f_f 4.75 3.5 # navy
+p3 : d_xy_f_f 5 2.5 # navy
+p4 : d_xy_f_f 7.25 3 # navy
+p5 : d_xy_f_f 4.5 4.5 # navy
 c0 : c_conic5d_d_d_d_d_d p1 p2 p3 p4 p5 # ube
 f : dd_rfoci_c c0 # witch
 ctr : d_center_c c0 # sun
@@ -97,4 +100,4 @@ l : l_join_d_d pd pe # sun
 c1 : c_conic_center_tangent_d_d_d_d pc pb pd pa # red
 
 [views 至死不渝]
-view mode=projective center=8.926819458803358,2.6571485507661543 half_height=5.508511196556959 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
+view mode=projective center=5.975978445794729,3.7782220523603836 half_height=1.9470090917295957 proj=1,0,0,0,1,0,0,0,1 grid=dots axes=0 ticks=0 horizon=0

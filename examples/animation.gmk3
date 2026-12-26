@@ -1,0 +1,15 @@
+// gmk3 0.0.5
+// 动画
+// 演示动画构造
+
+[geometry]
+s : f_sin_f T!
+c : f_cos_f T!
+d1 : d_xy_f_f c s
+d2 : d_xy_f_f 0 -0
+d3 : d_xy_f_f 1 -0
+d4 : d_xy_f_f 0 1
+c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4
+
+[views]
+view mode=projective center=0.3466771088123738,-0.24986343740969977 half_height=2.4751335095405467 proj=1,0,0,0,1,0,0,0,1 grid=dots axes=1 ticks=1 horizon=0

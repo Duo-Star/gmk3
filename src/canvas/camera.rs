@@ -388,8 +388,8 @@ pub struct CanvasUniforms {
     pub horizon_glow_px: f32,
     /// 视图类型：0 = Projective（平面），1 = Compact（压缩圆盘）
     pub view_kind: u32,
-    /// Compact：是否显示旧无穷远线（q_z = 0）
-    pub show_old_infinity: u32,
+    /// 对齐保留字段（保持后续 vec4 字段 16 字节对齐；无语义）
+    pub _pad_compact: u32,
     /// Compact：radius / minor_step
     pub compact_radius_grid: f32,
     /// 归一化 NDC 灭线系数 `a·x + b·y + c = 0`（|(a,b)| = 1），w 未用
@@ -487,7 +487,7 @@ mod tests {
         assert_eq!(offset_of!(CanvasUniforms, horizon_line_px), 108);
         assert_eq!(offset_of!(CanvasUniforms, horizon_glow_px), 112);
         assert_eq!(offset_of!(CanvasUniforms, view_kind), 116);
-        assert_eq!(offset_of!(CanvasUniforms, show_old_infinity), 120);
+        assert_eq!(offset_of!(CanvasUniforms, _pad_compact), 120);
         assert_eq!(offset_of!(CanvasUniforms, compact_radius_grid), 124);
         assert_eq!(offset_of!(CanvasUniforms, horizon_abc), 128);
         assert_eq!(offset_of!(CanvasUniforms, horizon_color), 144);

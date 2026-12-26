@@ -25,4 +25,4 @@ l10 : l_join_d_d d8 d10 # sun
 
 [views]
 view mode=projective center=3.4324217941558604,3.5466245079468264 half_height=5.539634662757663 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
-view mode=compact center=3.177013733836957,3.072363801587382 radius=4.864335143186909 n=0,0,-1 e1=1,0,0 grid=off axes=0 ticks=0 horizon=1 old_inf=1
+view mode=compact center=3.177013733836957,3.072363801587382 radius=4.864335143186909 n=0,0,-1 e1=1,0,0 grid=off axes=0 ticks=0 horizon=1

@@ -142,12 +142,14 @@ view mode=compact ...
   - 不再写 `geometry=`：视图归属由所在 `[views 名字]` 分区决定。
   - `name=` 是标签页标题，不是几何名。
   - `mode` / `center` / `half_height` / `radius` / `proj` / `n` / `e1` /
-    `roll` / `grid` / `axes` / `ticks` / `horizon` / `old_inf` 是视图字段。
+    `roll` / `grid` / `axes` / `ticks` / `horizon` 是视图字段。
     其中 `grid` 为五选一：`off`（空白，平面视图默认）、`major`（主要网格）、
     `full`（主要和次要网格，压缩视图默认）、`dots`（点状网格，每个点都是主要网格交点）、
-    `triangle`（正三角网格）。平面视图默认显示设置为
+    `triangle`（正三角网格）。`horizon=1|0` 控制「显示灭线」：平面视图为平面无穷远直线，
+    压缩视图为圆盘内的旧无穷远线 `q_z = 0`；压缩视图圆盘边界（新无穷远）永远高亮显示，
+    不再有单独开关，旧 `old_inf=` 字段已移除。平面视图默认显示设置为
     `grid=off axes=0 ticks=0 horizon=1`；压缩视图默认保持
-    `grid=full axes=1 ticks=1 horizon=1 old_inf=1`；
+    `grid=full axes=1 ticks=1 horizon=1`；
     可选导出预设 `image=WxH@scale`（最终像素尺寸 @ pixels_per_point）与
     `export_theme=gruvbox-night|gruvbox-day|atom-night|atom-day` 只影响导出图，
     非法值报 `InvalidExportSetting`；详见 [export.md](export.md)。

@@ -47,7 +47,7 @@
   - `scale: f64`（`Projective` 为 `half_height`，`Compact` 为 `radius`）
   - `proj_matrix: [[f64; 3]; 3]`（`Projective` 使用）
   - `normal: [f64; 3]`、`e1: [f64; 3]`（或 `roll: f64`，`Compact` 使用，默认 `[0.0, 0.0, -1.0]` 即固定地平线状态）
-  - 独立显示属性：`grid_mode: GridMode`, `show_axes: bool`, `show_tick_labels: bool`, `show_horizon: bool`, `show_old_infinity: bool`
+  - 独立显示属性：`grid_mode: GridMode`, `show_axes: bool`, `show_tick_labels: bool`, `show_horizon: bool`（平面视图：平面灭线；压缩视图：旧无穷远线，圆盘边界始终高亮）
 - `ViewSet { views: Vec<ViewData>, active: Option<usize> }`（支持 0 个视图与 `active = None`）
 - `Document { monkey: Monkey, views: ViewSet }`：
   - `Document::from_dsl(text)`：拆分 `[geometry]` 与 `[views]` 段（无段头整份作 `[geometry]` 并生成 1 个默认 `Projective` 视图），保留 `Monkey` 诊断行号对齐；未知视图字段安全忽略。
@@ -92,7 +92,7 @@
   - 在 `CentralPanel` 顶部（操作栏之下、画布之上）绘制标签页切换条：标签切换、× 关闭、右键菜单（克隆标签页 / 重命名）、最右侧 `+` 下拉菜单选择新建「平面视图」或「压缩视图」；
   - 支持内联或弹窗重命名标签页。
 - **0 标签空状态**：画布中心显示“新建标签页”页面，按“几何图表 × 视图类型”创建；对象列表、属性栏、操作栏显示「这里没东西」占位文案。
-- **属性栏画布属性**：移除主题/语言；顶部标明当前视图类型，分别展示平面视图（矩阵/预设/中心/半高/可逆性）与压缩视图（切点 `center`、半径 `radius`、法向 `n`、复位按钮、旧无穷远线开关等）。
+- **属性栏画布属性**：移除主题/语言；顶部标明当前视图类型，分别展示平面视图（矩阵/预设/中心/半高/可逆性）与压缩视图（切点 `center`、半径 `radius`、法向 `n`、复位按钮、显示灭线开关等）。
 
 ---
 

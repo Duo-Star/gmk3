@@ -1,15 +1,14 @@
 //! 竖屏布局：底部栏、BottomSheet、页面 hub 与移动端图表/视图管理。
 
 use super::super::*;
-use super::widgets::{geometry_more_button, mobile_page_tab_label};
+use super::widgets::mobile_page_tab_label;
 
 impl Gmk3App {
-    /// 移动端「页面」sheet：顶部子标签页 + 几何图表切换（视图管理已在画布属性栏）。
+    /// 移动端「页面」sheet：顶部子标签页；视图/图表切换与管理都走总览页。
     pub(crate) fn draw_pages_panel(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::components::tabbar;
 
         let tabs = [
-            MobilePageTab::Charts,
             MobilePageTab::Overview,
             MobilePageTab::Code,
             MobilePageTab::Ai,
@@ -39,97 +38,9 @@ impl Gmk3App {
         ui.spacing_mut().item_spacing.y = gap;
 
         match self.ui.mobile_page_tab {
-            MobilePageTab::Charts => self.draw_mobile_charts(ui),
-            MobilePageTab::Overview => self.draw_overview_content(ui),
+            MobilePageTab::Overview => self.draw_mobile_overview_content(ui),
             MobilePageTab::Code => self.draw_code_pane(ui),
             MobilePageTab::Ai => self.draw_ai_pane(ui),
-        }
-    }
-
-    /// 移动端「图表」子页：按图表分组列出视图，可新建/克隆/重命名/关闭/删除图表。
-    pub(crate) fn draw_mobile_charts(&mut self, ui: &mut egui::Ui) {
-        use crate::gmk3_app::components::chips::{Chip, ChipStyle};
-
-        let mut switch_geometry: Option<String> = None;
-        let mut geometry_menu: Option<(String, bool)> = None; // (name, delete)
-        let mut add_geometry = false;
-        let active_geometry = self.session.doc.active_geometry_name().to_owned();
-
-        let geoms: Vec<(String, usize)> = self
-            .session.doc
-            .geometries()
-            .iter()
-            .map(|g| (g.name.clone(), g.monkey.len()))
-            .collect();
-
-        for (gname, count) in geoms {
-            ui.add_space(6.0);
-            let active = gname == active_geometry;
-            ui.horizontal(|ui| {
-                ui.add_space(4.0);
-                // 几何图表 tab：点击切换当前图表（自动使用其活动视图）。
-                if Chip::new(&gname)
-                    .selected(active)
-                    .checkmark(false)
-                    .show(ui)
-                    .clicked()
-                {
-                    switch_geometry = Some(gname.clone());
-                }
-                ui.add_space(4.0);
-                ui.label(
-                    egui::RichText::new(i18n::objects_count(self.runtime.lang, count))
-                        .size(12.0)
-                        .color(ui.visuals().weak_text_color()),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add_space(2.0);
-                    let menu = geometry_more_button(ui, GEOMETRY_ROW_HEIGHT);
-                    egui::Popup::menu(&menu).show(|ui| {
-                        if ui.button(Text::Rename.text(self.runtime.lang)).clicked() {
-                            geometry_menu = Some((gname.clone(), false));
-                            ui.close();
-                        }
-                        ui.separator();
-                        if ui
-                            .add_enabled(
-                                self.session.doc.geometries().len() > 1,
-                                egui::Button::new(Text::Delete.text(self.runtime.lang)),
-                            )
-                            .clicked()
-                        {
-                            geometry_menu = Some((gname.clone(), true));
-                            ui.close();
-                        }
-                    });
-                });
-            });
-            ui.separator();
-        }
-
-        ui.add_space(4.0);
-        if Chip::new(Text::NewGeometry.text(self.runtime.lang))
-            .style(ChipStyle::Tonal)
-            .show(ui)
-            .clicked()
-        {
-            add_geometry = true;
-        }
-
-        if let Some(gname) = switch_geometry {
-            self.switch_geometry(&gname);
-            self.ui.mobile_active_tab = None;
-        }
-        if let Some((name, delete)) = geometry_menu {
-            if delete {
-                self.ui.geometry_delete = Some(name);
-            } else {
-                self.ui.geometry_rename = Some((name.clone(), name));
-            }
-        }
-        if add_geometry {
-            self.new_geometry();
-            self.ui.mobile_active_tab = None;
         }
     }
 
@@ -466,7 +377,69 @@ impl Gmk3App {
                                 });
                         }
                     }
+
+                    // 竖屏总览右下角 MD2 浮动圆形按钮：新建图表并打开（不收起 sheet）。
+                    if tab == MobileTab::Pages
+                        && self.ui.mobile_page_tab == MobilePageTab::Overview
+                    {
+                        self.draw_mobile_overview_fab(ui);
+                    }
                 });
             });
+    }
+
+    /// 移动端总览右下角的 MD2 风格浮动圆形按钮：新建图表并打开。
+    fn draw_mobile_overview_fab(&mut self, ui: &mut egui::Ui) {
+        use crate::gmk3_app::components::colors::{palette, with_alpha};
+
+        let inner = ui.max_rect();
+        let center = egui::pos2(inner.right() - 44.0, inner.bottom() - 44.0);
+        let fab_rect = egui::Rect::from_center_size(center, vec2(56.0, 56.0));
+        let resp = ui
+            .interact(
+                fab_rect,
+                ui.make_persistent_id("mobile_overview_new_geometry_fab"),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(Text::NewGeometry.text(self.runtime.lang));
+        if ui.is_rect_visible(fab_rect) {
+            let dark = ui.visuals().dark_mode;
+            let pal = palette(dark);
+            let painter = ui.painter();
+            let base = Color32::from_black_alpha(if dark { 95 } else { 36 });
+            painter.circle_filled(center + vec2(0.0, 5.0), 28.0, base.gamma_multiply(0.65));
+            painter.circle_filled(center + vec2(0.0, 3.0), 28.0, base);
+            let pressed = resp.is_pointer_button_down_on();
+            let bg = if pressed {
+                pal.primary.gamma_multiply(0.88)
+            } else {
+                pal.primary
+            };
+            painter.circle_filled(center, 28.0, bg);
+            if resp.hovered() {
+                let overlay = if pressed { 0.16 } else { 0.08 };
+                painter.circle_filled(center, 28.0, with_alpha(pal.on_primary, overlay));
+            }
+            let arm = 9.0;
+            let stroke = Stroke::new(2.4, pal.on_primary);
+            painter.line_segment(
+                [
+                    egui::pos2(center.x - arm, center.y),
+                    egui::pos2(center.x + arm, center.y),
+                ],
+                stroke,
+            );
+            painter.line_segment(
+                [
+                    egui::pos2(center.x, center.y - arm),
+                    egui::pos2(center.x, center.y + arm),
+                ],
+                stroke,
+            );
+        }
+        if resp.clicked() {
+            self.new_geometry();
+        }
     }
 }

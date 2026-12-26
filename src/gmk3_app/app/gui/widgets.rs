@@ -237,46 +237,10 @@ pub(crate) fn draw_placeholder_pane(ui: &mut egui::Ui, title: &str, hint: &str) 
 /// 移动端「页面」sheet 顶部子标签页文案。
 pub(crate) fn mobile_page_tab_label(lang: Lang, tab: MobilePageTab) -> &'static str {
     match tab {
-        MobilePageTab::Charts => Text::Charts.text(lang),
         MobilePageTab::Overview => Text::Overview.text(lang),
         MobilePageTab::Code => Text::Code.text(lang),
         MobilePageTab::Ai => Text::Ai.text(lang),
     }
-}
-
-
-/// 图表标题行右侧的 `⋯` 按钮：透明无边框、同行高的圆角正方形；
-/// 悬停 / 按下才出现 M3 状态层，点击由调用方接 `Popup::menu`。
-pub(crate) fn geometry_more_button(ui: &mut egui::Ui, height: f32) -> egui::Response {
-    use crate::gmk3_app::components::colors::{
-        STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha,
-    };
-
-    let (rect, response) = ui.allocate_exact_size(vec2(height, height), Sense::click());
-    if ui.is_rect_visible(rect) {
-        let pal = palette(ui.visuals().dark_mode);
-        let pressed = response.is_pointer_button_down_on();
-        if response.hovered() || pressed {
-            let opacity = if pressed {
-                STATE_PRESSED_OPACITY
-            } else {
-                STATE_HOVER_OPACITY
-            };
-            ui.painter().rect_filled(
-                rect,
-                CornerRadius::same(10),
-                with_alpha(pal.on_surface, opacity),
-            );
-        }
-        ui.painter().text(
-            rect.center(),
-            egui::Align2::CENTER_CENTER,
-            "⋯",
-            egui::FontId::proportional(18.0),
-            pal.on_surface_variant,
-        );
-    }
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 

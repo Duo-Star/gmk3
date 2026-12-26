@@ -35,4 +35,4 @@ d18 : d_meet_l_l l7 l8 # sun
 [views]
 active 0
 view mode=projective center=9.36507913545399,4.671912738585009 half_height=8.217732935640408 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
-view mode=compact center=8.752671317035992,4.709098216851422 radius=10.446785825198015 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+view mode=compact center=8.752671317035992,4.709098216851422 radius=10.446785825198015 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1

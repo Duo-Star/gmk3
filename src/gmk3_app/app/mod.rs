@@ -116,9 +116,6 @@ fn percent_decode(s: &str) -> String {
 const OBJECT_WIDTH_MIN: f32 = 0.75;
 const OBJECT_WIDTH_MAX: f32 = 2.0;
 
-/// 移动端「页面 · 图表」里图表标题行的高度（也即右侧 `⋯` 按钮的边长）。
-const GEOMETRY_ROW_HEIGHT: f32 = 36.0;
-
 mod document;
 mod code_page;
 mod editing;

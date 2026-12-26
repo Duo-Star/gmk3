@@ -19,7 +19,7 @@ td4 : td_intouch_td td1 # sky hollow
 
 [views 内切圆和旁切圆]
 view mode=projective center=6.647876577015257,6.381288792254312 half_height=3.6924654546542035 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
-view mode=compact center=5.395551419167511,6.317045170514147 radius=2.47513361236858 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1 old_inf=1
+view mode=compact center=5.395551419167511,6.317045170514147 radius=2.47513361236858 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1
 
 [geometry 六心和欧拉线]
 d1 : d_xy_f_f 2.520386752773494 4.464883488137275

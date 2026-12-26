@@ -118,7 +118,6 @@ impl Gmk3App {
         self.record_document_edit_to(before, "新建图表", undo_geometry, new_name);
         self.load_active_view();
         self.ui.global_tab = None;
-        self.ui.mobile_active_tab = None;
     }
 
     pub(crate) fn clone_view(&mut self, idx: usize) {
@@ -274,7 +273,7 @@ impl Gmk3App {
         self.reset_code_page();
         self.ui.geometry_rename = None;
         self.ui.geometry_delete = None;
-        self.ui.mobile_page_tab = MobilePageTab::Charts;
+        self.ui.mobile_page_tab = MobilePageTab::Overview;
         self.load_active_view();
         self.reset_action_manager();
         self.ui.drag = None;
@@ -336,7 +335,7 @@ impl Gmk3App {
         self.reset_code_page();
         self.ui.geometry_rename = None;
         self.ui.geometry_delete = None;
-        self.ui.mobile_page_tab = MobilePageTab::Charts;
+        self.ui.mobile_page_tab = MobilePageTab::Overview;
         self.ui.mobile_active_tab = None;
         self.ui.mobile_last_tab = None;
         self.load_active_view();

@@ -104,7 +104,7 @@ impl CanvasGpuResources {
             horizon_line_px: 0.8,
             horizon_glow_px: 16.0,
             view_kind: 0,
-            show_old_infinity: 0,
+            _pad_compact: 0,
             compact_radius_grid: 1.0,
             horizon_abc: [0.0, 0.0, 1.0, 0.0],
             horizon_color: CanvasColors::DARK.horizon,

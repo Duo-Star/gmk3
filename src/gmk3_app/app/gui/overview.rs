@@ -22,8 +22,18 @@ fn overview_cols(matrix_w: f32, gap: f32, narrow: bool, count: usize) -> usize {
 }
 
 impl Gmk3App {
-    /// 总览内容（不含滚动容器）：标题 / 副标题 / 注解三行原地编辑 + 预览矩阵。
+    /// 桌面端总览内容（不含滚动容器）：标题 / 副标题 / 注解三行原地编辑 + 预览矩阵。
     pub(crate) fn draw_overview_content(&mut self, ui: &mut egui::Ui) {
+        self.draw_overview_content_with(ui, false);
+    }
+
+    /// 竖屏端总览内容（不含滚动容器）：在桌面内容基础上启用当前图表高亮边框，
+    /// 卡片右键菜单可重命名/删除图表；切换图表不收起 sheet。
+    pub(crate) fn draw_mobile_overview_content(&mut self, ui: &mut egui::Ui) {
+        self.draw_overview_content_with(ui, true);
+    }
+
+    fn draw_overview_content_with(&mut self, ui: &mut egui::Ui, mobile: bool) {
         // 每次进入总览（或移动端切回总览）时丢弃旧缓存并刷新。
         self.export.begin_overview_refresh();
 
@@ -97,8 +107,8 @@ impl Gmk3App {
                     let matrix_w = (width - margin * 2.0).clamp(120.0, 1120.0);
                     ui.set_max_width(matrix_w);
                     ui.add_space(if narrow { 18.0 } else { 28.0 });
-                    self.draw_overview_preview_matrix(ui, matrix_w, narrow);
-                    ui.add_space(24.0);
+                    self.draw_overview_preview_matrix(ui, matrix_w, narrow, mobile);
+                    ui.add_space(if mobile { 88.0 } else { 24.0 });
                 });
             });
         }
@@ -110,6 +120,7 @@ impl Gmk3App {
         ui: &mut egui::Ui,
         matrix_w: f32,
         narrow: bool,
+        mobile: bool,
     ) {
         let geoms: Vec<(usize, String, Option<usize>)> = self
             .session
@@ -171,6 +182,9 @@ impl Gmk3App {
                 .start_overview_preview(ui.ctx(), &self.session.doc, i, keys[i].clone());
         }
 
+        let active_name = self.session.doc.active_geometry_name().to_owned();
+        let total_geoms = count;
+        let mut geometry_menu: Option<(String, bool)> = None;
         let mut clicked: Option<String> = None;
         for (row_idx, row) in geoms.chunks(cols).enumerate() {
             if row_idx > 0 {
@@ -216,12 +230,19 @@ impl Gmk3App {
                         );
                     }
 
-                    let border_color = if resp.hovered() {
+                    let is_active = mobile && *name == active_name;
+                    let border_color = if is_active || resp.hovered() {
                         crate::gmk3_app::components::ACCENT
                     } else {
                         ui.visuals().widgets.noninteractive.bg_stroke.color
                     };
-                    let border_w = if resp.hovered() { 1.5 } else { 1.0 };
+                    let border_w = if is_active {
+                        2.2
+                    } else if resp.hovered() {
+                        1.5
+                    } else {
+                        1.0
+                    };
                     painter.rect_stroke(
                         image_rect,
                         CornerRadius::same(4),
@@ -247,6 +268,25 @@ impl Gmk3App {
                         caption,
                     );
 
+                    if mobile {
+                        resp.context_menu(|ui| {
+                            if ui.button(Text::Rename.text(self.runtime.lang)).clicked() {
+                                geometry_menu = Some((name.clone(), false));
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui
+                                .add_enabled(
+                                    total_geoms > 1,
+                                    egui::Button::new(Text::Delete.text(self.runtime.lang)),
+                                )
+                                .clicked()
+                            {
+                                geometry_menu = Some((name.clone(), true));
+                                ui.close();
+                            }
+                        });
+                    }
                     if resp.clicked() {
                         clicked = Some(name.clone());
                     }
@@ -254,9 +294,17 @@ impl Gmk3App {
             });
         }
 
+        if let Some((name, delete)) = geometry_menu {
+            if delete {
+                self.ui.geometry_delete = Some(name);
+            } else {
+                self.ui.geometry_rename = Some((name.clone(), name));
+            }
+        }
         if let Some(name) = clicked {
+            // 桌面端 switch_geometry 会关闭总览全局页；竖屏端面板保持展开，
+            // 只在总览中刷新当前图表高亮。
             self.switch_geometry(&name);
-            self.ui.mobile_active_tab = None;
         }
     }
 

@@ -2,6 +2,10 @@
 
 > 记录站点工程、文档与结构的演进；页面文本与上站内容直接维护在 HTML 中，不在本文件保存草稿。
 
+## 2026-12-26
+
+- **新增动画示例并刷新朵·相切平分定理**：加入 `animation.gmk3`（用全局时间符号 `T!` 驱动正弦、余弦实数，构造单位圆上的动点，并通过中心与三点生成随时间变化的圆锥曲线）；同步更新 `duo_tangent_bisector_theorem.gmk3` 的构图坐标与视图。示例库更新为 19 个示例 / 59 个 geometry 预览（118 张双主题 WebP），重新生成 `manifest.json`，新增中英文 `examples/animation/` 详情页；并同步 `/examples/` 分类与卡片、首页橱窗、GMK3 深页、`llms.txt`、`sitemap.xml`（292 个可索引 URL）与站点文档计数。
+
 ## 2026-12-22
 
 - **示例预览图日夜双主题**：`gen_example_images.py` 为 19 个示例 / 58 个 geometry 各生成 Gruvbox Day 与 Gruvbox Night 两张 WebP（共 116 张，`geometry-<index>-{day,night}.webp`），`manifest.json` 升级为 v2 并记录双主题路径；示例库总览与首页橱窗改用原生 `<picture>`，日间网站主题显示 Night 图、夜间网站主题显示 Day 图，无 JavaScript。

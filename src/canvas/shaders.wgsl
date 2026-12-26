@@ -13,7 +13,7 @@ struct CanvasUniforms {
     horizon_line_px: f32,
     horizon_glow_px: f32,
     view_kind: u32,
-    show_old_infinity: u32,
+    _pad_compact: u32,
     compact_radius_grid: f32,
     horizon_abc: vec4<f32>,
     horizon_color: vec4<f32>,
@@ -518,16 +518,11 @@ fn fs_compact_bg(in: GridVertexOut) -> @location(0) vec4<f32> {
     let disk_px_rad = 0.5 * min(radii.x * u.viewport_px.x, radii.y * u.viewport_px.y);
     let rim_dist_px = (r - 1.0) * disk_px_rad;
 
-    // 圆盘边界环 + 可选新无穷远光晕
-    var rim_a: f32 = 0.0;
+    // 圆盘边界环 + 新无穷远光晕：始终开启（不再提供开关）。
     let rim_core = 1.0 - smoothstep(0.0, 1.35, abs(rim_dist_px));
-    if (u.show_horizon == 1u) {
-        let g_w = max(u.horizon_glow_px * 0.75, 1.0);
-        let glow = exp(-(rim_dist_px * rim_dist_px) / (g_w * g_w));
-        rim_a = u.horizon_color.a * min(0.24 * glow + 0.85 * rim_core, 1.0);
-    } else {
-        rim_a = 0.35 * rim_core;
-    }
+    let rim_g_w = max(u.horizon_glow_px * 0.75, 1.0);
+    let rim_glow = exp(-(rim_dist_px * rim_dist_px) / (rim_g_w * rim_g_w));
+    let rim_a = u.horizon_color.a * min(0.24 * rim_glow + 0.85 * rim_core, 1.0);
     let rim_rgb = u.horizon_color.rgb;
 
     // 圆盘外部遮罩底色（与边界环合成）
@@ -559,9 +554,9 @@ fn fs_compact_bg(in: GridVertexOut) -> @location(0) vec4<f32> {
         let dw_dy = vec3<f32>(ax * dq_dy.x - bx * dq_dy.z, ax * dq_dy.y - by * dq_dy.z, -dq_dy.z);
         let g = eval_grid_from_w(w, dw_dx, dw_dy);
 
-        // 2. 旧无穷远线（q.z = 0，虚线样式以区分新圆盘边界）
+        // 2. 旧无穷远线（q.z = 0，虚线样式以区分新圆盘边界）；压缩视图的「显示灭线」由 u.show_horizon 控制
         var inf_a: f32 = 0.0;
-        if (u.show_old_infinity == 1u) {
+        if (u.show_horizon == 1u) {
             let grad_qz = vec2<f32>(dq_dx.z, dq_dy.z);
             let dist_inf_px = abs(q.z) / max(length(grad_qz), 1e-6);
             let hw = max(u.horizon_line_px * 1.15, 0.75);

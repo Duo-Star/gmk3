@@ -55,7 +55,7 @@ dd1 : dd_rfoci_c c1 # sun
 
 [views 相切作图_抛物线]
 view mode=projective center=17.62114481001206,-5.429550689818689 half_height=19.812129859363058 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
-view mode=compact center=9.143466362633301,-1.807910709490948 radius=12.259416797096208 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1 old_inf=1
+view mode=compact center=9.143466362633301,-1.807910709490948 radius=12.259416797096208 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1
 
 [geometry 相切作图_椭圆]
 // 作一椭圆，中心为 d3 ，过 d4 ，且与 l1 切于d5
@@ -99,4 +99,4 @@ dd4 : dd_polar_x_c x1 c1 # witch
 
 [views 椭圆上对给定方向的近点与远点]
 view mode=projective center=7.2339477163944155,2.395798643338945 half_height=8.217732871474656 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
-view mode=compact center=4.899915827724725,2.8023818200457145 radius=8.217732802655629 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1 old_inf=1
+view mode=compact center=4.899915827724725,2.8023818200457145 radius=8.217732802655629 n=0,0,-1 e1=1,0,0 grid=full axes=1 ticks=1 horizon=1

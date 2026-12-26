@@ -569,10 +569,9 @@ pub struct Plotter {
     pub show_axes: bool,
     /// 是否显示坐标刻度文字（独立于网格，默认开启）
     pub show_tick_labels: bool,
-    /// 是否显示灭线（平面视图：无穷远直线光晕；压缩视图：圆盘新边界高亮）
+    /// 是否显示灭线（平面视图：无穷远直线光晕；压缩视图：原平面的旧无穷远线 `q_z = 0`；
+    /// 压缩视图圆盘新边界高亮始终开启）
     pub show_horizon: bool,
-    /// 压缩视图：是否显示原平面的旧无穷远线（`q_z = 0`）
-    pub show_old_infinity: bool,
     /// 底图配色（背景 / 网格 / 坐标轴 / 标签 / 边框 / 灭线），随主题切换
     pub colors: CanvasColors,
     time_sec: f64,
@@ -606,7 +605,6 @@ impl Plotter {
             show_axes: false,
             show_tick_labels: false,
             show_horizon: true,
-            show_old_infinity: true,
             colors: CanvasColors::DARK,
             time_sec: 0.0,
             proj_anim: None,
@@ -623,7 +621,6 @@ impl Plotter {
         self.show_axes = data.show_axes;
         self.show_tick_labels = data.show_tick_labels;
         self.show_horizon = data.show_horizon;
-        self.show_old_infinity = data.show_old_infinity;
     }
 
     /// 将当前活动 Plotter 状态写回目标标签页纯数据视图（切换标签页卸载时调用）。
@@ -633,7 +630,6 @@ impl Plotter {
         data.show_axes = self.show_axes;
         data.show_tick_labels = self.show_tick_labels;
         data.show_horizon = self.show_horizon;
-        data.show_old_infinity = self.show_old_infinity;
     }
 
     #[inline]
@@ -1186,7 +1182,7 @@ impl Plotter {
                 horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
                 horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
                 view_kind: 0,
-                show_old_infinity: 0,
+                _pad_compact: 0,
                 compact_radius_grid: 1.0,
                 horizon_abc,
                 horizon_color: self.colors.horizon,
@@ -1369,7 +1365,7 @@ impl Plotter {
                 horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
                 horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
                 view_kind: 1,
-                show_old_infinity: u32::from(self.show_old_infinity),
+                _pad_compact: 0,
                 compact_radius_grid: (cam.radius / minor_step) as f32,
                 horizon_abc: [0.0, 0.0, 1.0, 0.0],
                 horizon_color: self.colors.horizon,
@@ -1745,7 +1741,7 @@ mod tests {
         let mut v_compact = ViewData::default_for(crate::canvas::projection::ViewKind::Compact);
         v_compact.center = [2.0, -3.0];
         v_compact.scale = 9.0;
-        v_compact.show_old_infinity = false;
+        v_compact.show_horizon = false;
         p.load_view(&v_compact);
         assert!(p.compact_camera().is_some());
         p.compact_camera_mut()
@@ -1753,7 +1749,7 @@ mod tests {
             .rotate_trackball_by_ndc_delta(0.2, 0.1, 1.5);
         p.save_view(&mut v_compact);
         assert_ne!(v_compact.normal, [0.0, 0.0, -1.0]);
-        assert!(!v_compact.show_old_infinity);
+        assert!(!v_compact.show_horizon);
     }
 
     #[test]

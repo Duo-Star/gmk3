@@ -197,7 +197,6 @@ impl GlobalTab {
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) enum MobilePageTab {
     #[default]
-    Charts,
     Overview,
     Code,
     Ai,
@@ -271,7 +270,7 @@ impl Default for UiState {
             was_multi_touch: false,
             mobile_active_tab: None,
             mobile_last_tab: None,
-            mobile_page_tab: MobilePageTab::Charts,
+            mobile_page_tab: MobilePageTab::Overview,
             mobile_sheet_ratio: 0.3,
             mobile_switch_anim: 1.0,
             action_tab: None,

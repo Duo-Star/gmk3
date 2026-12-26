@@ -223,7 +223,7 @@ impl Gmk3App {
                         self.reset_code_page();
                         self.ui.geometry_rename = None;
                         self.ui.geometry_delete = None;
-                        self.ui.mobile_page_tab = MobilePageTab::Charts;
+                        self.ui.mobile_page_tab = MobilePageTab::Overview;
                         self.load_active_view();
                         self.reset_action_manager();
                         self.ui.drag = None;
