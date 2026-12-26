@@ -1,0 +1,22 @@
+// gmk3 0.0.5
+// 探索抛物线
+
+[geometry]
+d1 : d_xy_f_f -2.404492618823408 1.8329826070874404 # hidden
+d2 : d_xy_f_f 0.25464861288862173 1.9012889862060547 # hidden
+d3 : d_xy_f_f 0.11285653021606423 -0.1801997749835379 # hidden
+c1 : c_parab_tangent_d_d_d d1 d2 d3 # red
+d4 : d_param_c_f c1 T! # red
+d5 : d_param_c_f c1 2.2460744484731503 # red
+d6 : d_param_c_f c1 0.5733243155111395 # red
+l1 : l_polar_d_c d4 c1 # forest hidden
+l2 : l_polar_d_c d5 c1 # forest hidden
+l3 : l_polar_d_c d6 c1 # forest hidden
+tl : tl_l_l_l l1 l2 l3 # forest
+td1 : td_vertices_tl tl # sky
+d7 : d_orthocenter_td td1 # sun
+x1 : x_rdirectrix_c c1 # sun
+dd1 : dd_polar_x_c x1 c1 # sun
+
+[views]
+view mode=projective center=0.3719278736484259,0.5001888189823226 half_height=2.9045962379747756 proj=0.9803552988411115,0.22426961191134598,-0.0647861422763299,-0.012288660537947351,1.140290916490161,-0.040526699976636604,-0.03658280556395837,0.4176399294700178,0.8793537846687182 grid=major axes=0 ticks=0 horizon=1
