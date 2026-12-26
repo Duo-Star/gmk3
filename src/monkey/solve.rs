@@ -1503,11 +1503,11 @@ mod tests {
     }
 
     #[test]
-    fn parabola_explore_orthocenter_near_tangent_collision_stays_visible() {
+    fn parabola_explore_orthocenter_near_tangent_collision_stays_valid() {
         let mut m = Monkey::from_dsl(include_str!("../../examples/parabola_explore.gmk3"))
             .expect("parabola_explore 应可解析");
-        // θ≈0.575 靠近固定切线参数 0.5733：d7 的齐次向量范数会掉到 ~1e-14。
-        m.solve_at(0.575);
+        // 用户报告的位置：d4 极靠近固定切线参数 d5=2.2460744484731503。
+        m.solve_at(2.2422292473359278);
         let d7 = m.id_of("d7").expect("应有 d7");
         let GeoObject::Dot(dot) = *m.value_of(d7).unwrap() else {
             panic!("d7 应为点");
@@ -1518,13 +1518,17 @@ mod tests {
             .iter()
             .map(|v| v.abs())
             .fold(0.0_f64, f64::max);
-        assert!(scale < 1e-12, "此位置应复现极小齐次尺度，scale={scale}");
+        assert!(scale >= 0.5 && scale <= 2.0, "代数公式应返回规范尺度，scale={scale}");
+        let (x, y) = dot.to_affine_f64().expect("有限垂心");
+        assert!(
+            (x - 1.9102932028798343).abs() < 1e-9 && (y - 1.7988088998108223).abs() < 1e-9,
+            "d7=({x}, {y})"
+        );
         let plotter = Plotter::new();
         let ndc = plotter
             .world_dot_to_ndc(&dot, 800.0 / 600.0)
             .expect("有效点应可投影");
         assert!(ndc[0].is_finite() && ndc[1].is_finite());
-        // 直接绘制该点验证渲染路径没有把它当无穷远/无效点丢弃。
         let mut p2 = Plotter::new();
         p2.draw_dot(dot);
         let data = p2.prepare_draw_data([800.0, 600.0], 1.0);

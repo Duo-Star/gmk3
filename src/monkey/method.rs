@@ -209,6 +209,37 @@ fn tcir(args: &[ArgValue<'_>], i: usize) -> Tcir {
     }
 }
 
+/// 汆点垂心：有限实三角形优先用仿射代数公式，
+/// 不在齐次空间里连乘垂线再求交，避免接近退化时齐次代表元整体缩到极小。
+///
+/// 对 A、B、C，垂心 H 满足两条高线方程
+/// `H·(C−B) = A·(C−B)` 与 `H·(A−C) = B·(A−C)`，
+/// 直接解 2×2 线性方程组；非有限 / 复点 / 共线时回退内核的全函数射影构造。
+fn orthocenter_td(td: Tdot) -> Dot {
+    let [p, q, r] = td.dots();
+    if let (Some((px, py)), Some((qx, qy)), Some((rx, ry))) =
+        (p.to_affine_f64(), q.to_affine_f64(), r.to_affine_f64())
+    {
+        let ux = rx - qx;
+        let uy = ry - qy;
+        let wx = px - rx;
+        let wy = py - ry;
+        let det = ux * wy - uy * wx;
+        let scale = (ux * ux + uy * uy).sqrt() * (wx * wx + wy * wy).sqrt();
+        if det.is_finite() && scale.is_finite() && scale > 0.0 && det.abs() > 1e-12 * scale {
+            let rhs1 = px * ux + py * uy;
+            let rhs2 = qx * wx + qy * wy;
+            let hx = (rhs1 * wy - uy * rhs2) / det;
+            let hy = (ux * rhs2 - rhs1 * wx) / det;
+            if hx.is_finite() && hy.is_finite() {
+                return Dot::from_f64s(hx, hy, 1.0);
+            }
+        }
+    }
+    let fallback = td.orthocenter();
+    fallback.normalize().unwrap_or(fallback)
+}
+
 #[inline]
 fn bool_arg(args: &[ArgValue<'_>], i: usize) -> bool {
     match args[i] {
@@ -1674,7 +1705,7 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Orthocenter of TriDot",
         explain_zh: "[out 0] 是汆点 [in 0] 的垂心",
         explain_en: "[out 0] is the orthocenter of TriDot [in 0]",
-        eval: |args| one(GeoObject::Dot(tdot(args, 0).orthocenter())),
+        eval: |args| one(GeoObject::Dot(orthocenter_td(tdot(args, 0)))),
     },
     MethodDef {
         name: "d_incenter_td",
