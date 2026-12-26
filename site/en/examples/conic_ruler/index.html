@@ -109,7 +109,7 @@
           <tr><th scope="row">Source file</th><td><code>examples/conic_ruler.gmk3</code> · <a href="https://github.com/Duo-Star/gmk3/blob/master/examples/conic_ruler.gmk3" rel="noopener">View original on GitHub</a></td></tr>
           <tr><th scope="row">Geometry figures</th><td>1 figure: main (default)</td></tr>
           <tr><th scope="row">Construction statements</th><td>19 statements · 6 registered methods · 1 view definitions</td></tr>
-          <tr><th scope="row">Source size</th><td>32 lines · 1.0 KB</td></tr>
+          <tr><th scope="row">Source size</th><td>31 lines · 1.2 KB</td></tr>
           <tr><th scope="row">Part of</th><td>GeoMKY 3 (GMK3) current mainline · <a href="../../gmk3_doc/">Capabilities &amp; architecture</a></td></tr>
           <tr><th scope="row">License</th><td>MIT (GMK3 repository <code>LICENSE</code>)</td></tr>
         </tbody>
@@ -136,35 +136,34 @@
       </figcaption>
       <pre class="dsl-highlight" tabindex="0" aria-label="GMK3 .gmk3 example: Conic Ruler"><code><span class="c-comment">// gmk3 0.0.5</span>
 <span class="c-comment">// 圆锥曲线尺</span>
-<span class="c-comment">/* 利用帕斯卡定理，当 p0 在圆上滑动时 pp 绘制出 过 A B C D E 的圆锥曲线
-用于确定目标圆锥曲线的五点 */</span>
+<span class="c-comment">// 利用帕斯卡定理，当 p0 在圆上滑动时 pp 绘制出 过 A B C D E 的圆锥曲线 用于确定目标圆锥曲线的五点</span>
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span><span class="c-punct-section">]</span>
+<span class="c-comment">// 利用帕斯卡定理，当 p0 在圆上滑动时 pp 绘制出 过 A B C D E 的圆锥曲线 用于确定目标圆锥曲线的五点</span>
 <span class="c-identifier">A</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">5.152106812863985</span> <span class="c-number">4.685001846466997</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-identifier">B</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">3.7768672740706077</span> <span class="c-number">1.6164769050211008</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-identifier">C</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-identifier">D</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">3.588085422526894</span> <span class="c-number">3.9329623348979523</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-identifier">E</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">6</span> <span class="c-number">3</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-comment">// 构造相关</span>
-<span class="c-identifier">lab</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span>
-<span class="c-identifier">lae</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">E</span>
-<span class="c-identifier">lbc</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span>
-<span class="c-identifier">lcd</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">C</span> <span class="c-identifier">D</span>
+<span class="c-identifier">lab</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">wind</span> <span class="c-number">0.75</span>
+<span class="c-identifier">lae</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">E</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">wind</span> <span class="c-number">0.75</span>
+<span class="c-identifier">lbc</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">wind</span> <span class="c-number">0.75</span>
+<span class="c-identifier">lcd</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">C</span> <span class="c-identifier">D</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">wind</span> <span class="c-number">0.75</span>
 <span class="c-comment">// p0 将围绕 p 旋转</span>
 <span class="c-identifier">p</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lae</span> <span class="c-identifier">lcd</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-identifier">cir</span> <span class="c-punct">:</span> <span class="c-function">c_circle_cr_d_f</span> <span class="c-identifier">p</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
-<span class="c-identifier">p0</span> <span class="c-punct">:</span> <span class="c-function">d_param_c_f</span> <span class="c-identifier">cir</span> <span class="c-number">1.1467734618612802</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
+<span class="c-identifier">p0</span> <span class="c-punct">:</span> <span class="c-function">d_param_c_f</span> <span class="c-identifier">cir</span> <span class="c-constant">T!</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-comment">// lp 将会过 p 且旋转</span>
-<span class="c-identifier">lp</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">p</span> <span class="c-identifier">p0</span>
-<span class="c-identifier">pab</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lp</span> <span class="c-identifier">lab</span>
-<span class="c-identifier">pbc</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lp</span> <span class="c-identifier">lbc</span>
-<span class="c-identifier">lm</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">pab</span> <span class="c-identifier">D</span>
-<span class="c-identifier">ln</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">pbc</span> <span class="c-identifier">E</span>
-<span class="c-identifier">pp</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lm</span> <span class="c-identifier">ln</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">sun</span> <span class="c-comment">// 将会落在圆锥曲线上</span>
-<span class="c-identifier">c0</span> <span class="c-punct">:</span> <span class="c-function">c_conic5d_d_d_d_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span> <span class="c-identifier">D</span> <span class="c-identifier">E</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">cherry</span>
+<span class="c-identifier">lp</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">p</span> <span class="c-identifier">p0</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span> <span class="c-number">0.75</span>
+<span class="c-identifier">pab</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lp</span> <span class="c-identifier">lab</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span> <span class="c-attr-linestyle">hollow</span>
+<span class="c-identifier">pbc</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lp</span> <span class="c-identifier">lbc</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span> <span class="c-attr-linestyle">hollow</span>
+<span class="c-identifier">lm</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">pab</span> <span class="c-identifier">D</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">wood</span> <span class="c-number">0.75</span>
+<span class="c-identifier">ln</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">pbc</span> <span class="c-identifier">E</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">wood</span> <span class="c-number">0.75</span>
+<span class="c-identifier">pp</span> <span class="c-punct">:</span> <span class="c-function">d_meet_l_l</span> <span class="c-identifier">lm</span> <span class="c-identifier">ln</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">witch</span> <span class="c-attr-linestyle">hollow</span> <span class="c-comment">// 将会落在圆锥曲线上</span>
+<span class="c-identifier">c0</span> <span class="c-punct">:</span> <span class="c-function">c_conic5d_d_d_d_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span> <span class="c-identifier">D</span> <span class="c-identifier">E</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">witch</span>
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">views</span><span class="c-punct-section">]</span>
-<span class="c-keyword">active</span> <span class="c-number">0</span>
 <span class="c-keyword">view</span> <span class="c-property">mode</span><span class="c-operator">=</span><span class="c-identifier">projective</span> <span class="c-property">center</span><span class="c-operator">=</span><span class="c-number">4.8292362084613085</span><span class="c-punct">,</span><span class="c-number">4.529529918779231</span> <span class="c-property">half_height</span><span class="c-operator">=</span><span class="c-number">4.705071677376185</span> <span class="c-property">proj</span><span class="c-operator">=</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">0</span><span class="c-punct">,</span><span class="c-number">1</span> <span class="c-property">grid</span><span class="c-operator">=</span><span class="c-identifier">off</span> <span class="c-property">axes</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">ticks</span><span class="c-operator">=</span><span class="c-number">0</span> <span class="c-property">horizon</span><span class="c-operator">=</span><span class="c-number">0</span>
 </code></pre>
     </figure>
@@ -188,7 +187,7 @@
       <a href="https://github.com/Duo-Star/gmk1" rel="noopener">GMK1 Archive</a>
       <a href="https://github.com/Duo-Star/gmk2" rel="noopener">GMK2 Archive</a>
     </nav>
-    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-20.</p>
+    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-26.</p>
     <p>Example source comes from the GMK3 repository <code>examples/</code> under the MIT license; see the repository <code>LICENSE</code> for the exact terms.</p>
   </footer>
 </body>

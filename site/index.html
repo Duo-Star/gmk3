@@ -158,7 +158,7 @@
 
     <div class="actions">
       <a class="btn btn-primary" href="https://gmk3.mduo.cloud/" rel="noopener">在线体验 GeoMKY 3</a>
-      <a class="btn btn-examples" href="examples/">浏览示例图书馆（19 个）</a>
+      <a class="btn btn-examples" href="examples/">浏览示例图书馆（21 个）</a>
       <a class="btn" href="https://github.com/Duo-Star/gmk3" rel="noopener">查看 GitHub 源码</a>
       <a href="gmk3_doc/">深入了解 GeoMKY 3</a>
     </div>
@@ -166,7 +166,7 @@
     <section class="examples-showcase" aria-labelledby="examples-home">
       <div class="showcase-head">
         <div>
-          <p class="showcase-kicker">示例图书馆 · 19 个可交互 .gmk3 示例</p>
+          <p class="showcase-kicker">示例图书馆 · 21 个可交互 .gmk3 示例</p>
           <h2 id="examples-home">打开 gmk3 交互示例</h2>
           <p>无须安装，即刻浏览经典几何定理，在射影画布上操作</p>
         </div>
@@ -273,12 +273,26 @@
               </picture>
               <span><strong>圆锥曲线作图问题</strong><small>中心、抛物线与椭圆作图</small></span>
             </a>
+            <a class="showcase-card" href="examples/about_ellipse/">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/examples/about_ellipse/geometry-0-day.webp">
+                <img src="assets/examples/about_ellipse/geometry-0-night.webp" width="960" height="540" alt="探索椭圆：五点极线包络圆锥曲线与动态极点" loading="lazy" decoding="async">
+              </picture>
+              <span><strong>探索椭圆</strong><small>五点极线包络圆锥曲线与动态极点</small></span>
+            </a>
+            <a class="showcase-card" href="examples/about_parabola/">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/examples/about_parabola/geometry-0-day.webp">
+                <img src="assets/examples/about_parabola/geometry-0-night.webp" width="960" height="540" alt="探索抛物线：切线三角形垂心落在准线上" loading="lazy" decoding="async">
+              </picture>
+              <span><strong>探索抛物线</strong><small>切线三角形垂心与准线极点</small></span>
+            </a>
             <a class="showcase-card" href="examples/about_hyperbola/">
               <picture>
                 <source media="(prefers-color-scheme: dark)" srcset="assets/examples/about_hyperbola/geometry-0-day.webp">
-                <img src="assets/examples/about_hyperbola/geometry-0-night.webp" width="960" height="540" alt="关于双曲线：极线、共轭双曲线与焦点" loading="lazy" decoding="async">
+                <img src="assets/examples/about_hyperbola/geometry-0-night.webp" width="960" height="540" alt="探索双曲线：极线、共轭双曲线、焦点与包络抛物线" loading="lazy" decoding="async">
               </picture>
-              <span><strong>关于双曲线</strong><small>极线、共轭双曲线与焦点</small></span>
+              <span><strong>探索双曲线</strong><small>极线、共轭双曲线、焦点与包络抛物线</small></span>
             </a>
             <a class="showcase-card" href="examples/pole_polar/">
               <picture>
@@ -408,12 +422,26 @@
               </picture>
               <span><strong>圆锥曲线作图问题</strong><small>中心、抛物线与椭圆作图</small></span>
             </a>
+            <a class="showcase-card" href="examples/about_ellipse/" tabindex="-1">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/examples/about_ellipse/geometry-0-day.webp">
+                <img src="assets/examples/about_ellipse/geometry-0-night.webp" width="960" height="540" alt="" loading="lazy" decoding="async">
+              </picture>
+              <span><strong>探索椭圆</strong><small>五点极线包络圆锥曲线与动态极点</small></span>
+            </a>
+            <a class="showcase-card" href="examples/about_parabola/" tabindex="-1">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/examples/about_parabola/geometry-0-day.webp">
+                <img src="assets/examples/about_parabola/geometry-0-night.webp" width="960" height="540" alt="" loading="lazy" decoding="async">
+              </picture>
+              <span><strong>探索抛物线</strong><small>切线三角形垂心与准线极点</small></span>
+            </a>
             <a class="showcase-card" href="examples/about_hyperbola/" tabindex="-1">
               <picture>
                 <source media="(prefers-color-scheme: dark)" srcset="assets/examples/about_hyperbola/geometry-0-day.webp">
                 <img src="assets/examples/about_hyperbola/geometry-0-night.webp" width="960" height="540" alt="" loading="lazy" decoding="async">
               </picture>
-              <span><strong>关于双曲线</strong><small>极线、共轭双曲线与焦点</small></span>
+              <span><strong>探索双曲线</strong><small>极线、共轭双曲线、焦点与包络抛物线</small></span>
             </a>
             <a class="showcase-card" href="examples/pole_polar/" tabindex="-1">
               <picture>
@@ -511,7 +539,7 @@
         <h3>文本驱动的 .gmk3 文档</h3>
         <p>一份 .gmk3 文档可以包含标题、副标题与注解，多个独立几何图表，每个图表各自的视图与可选导出预设，以及带样式属性的构造语句。构造语句只能引用之前的对象，形成清晰的数据流。</p>
         <p>支持 <code>//</code>、<code>/* */</code> 与整行 <code>#</code> 注释，并随文档保存和导出。代码页支持编辑与自动应用，解析失败时给出带行列的结构化诊断；文档级撤销与重做保存在内存中，不写入 .gmk3。</p>
-        <p><a href="examples/">浏览示例库：全部 19 个带语法高亮的 .gmk3 示例</a></p>
+        <p><a href="examples/">浏览示例库：全部 21 个带语法高亮的 .gmk3 示例</a></p>
       </article>
 
       <article class="card">

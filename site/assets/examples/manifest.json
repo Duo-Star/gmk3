@@ -15,6 +15,33 @@
   },
   "examples": [
     {
+      "slug": "about_ellipse",
+      "source": "examples/about_ellipse.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "geometry1",
+        "view_index": 0,
+        "images": {
+          "day": "assets/examples/about_ellipse/geometry-0-day.webp",
+          "night": "assets/examples/about_ellipse/geometry-0-night.webp"
+        }
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "geometry1",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/about_ellipse/geometry-0-day.webp",
+            "night": "assets/examples/about_ellipse/geometry-0-night.webp"
+          },
+          "main": true
+        }
+      ]
+    },
+    {
       "slug": "about_hyperbola",
       "source": "examples/about_hyperbola.gmk3",
       "main": {
@@ -74,6 +101,45 @@
             "night": "assets/examples/about_hyperbola/geometry-3-night.webp"
           },
           "main": false
+        },
+        {
+          "index": 4,
+          "name": "包络抛物线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/about_hyperbola/geometry-4-day.webp",
+            "night": "assets/examples/about_hyperbola/geometry-4-night.webp"
+          },
+          "main": false
+        }
+      ]
+    },
+    {
+      "slug": "about_parabola",
+      "source": "examples/about_parabola.gmk3",
+      "main": {
+        "geometry_index": 0,
+        "geometry": "main",
+        "view_index": 0,
+        "images": {
+          "day": "assets/examples/about_parabola/geometry-0-day.webp",
+          "night": "assets/examples/about_parabola/geometry-0-night.webp"
+        }
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "main",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/about_parabola/geometry-0-day.webp",
+            "night": "assets/examples/about_parabola/geometry-0-night.webp"
+          },
+          "main": true
         }
       ]
     },

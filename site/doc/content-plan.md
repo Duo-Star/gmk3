@@ -1,7 +1,7 @@
 # geomky.cloud 页面与内容规划
 
 > 本文件只记录页面结构、信息架构、示例库计划与维护流程；不保存页面文本草稿，页面文本直接由站点 HTML 维护。
-> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-26；中英文主站各 23 页与中文维基（245 个条目页 + 首页/搜索页）已实现并通过本地校验。
+> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-26；中英文主站各 25 页与中文维基（245 个条目页 + 首页/搜索页）已实现并通过本地校验。
 
 ## 1. 页面地图
 
@@ -9,7 +9,7 @@
 /                               首页（总览与分发）                          index.html
 ├── /gmk3_doc/                  文档                                         gmk3_doc/index.html
 ├── /examples/                  示例库总览（现有全部 .gmk3 示例）             examples/index.html
-│   └── /examples/<slug>/       19 个示例详情页（完整源码 + 语法高亮）       examples/<slug>/index.html
+│   └── /examples/<slug>/       21 个示例详情页（完整源码 + 语法高亮）       examples/<slug>/index.html
 ├── /gallery/                   历史画廊：GMK1 → GMK2 → GMK3 轨迹与展品画廊     gallery/index.html
 ├── /wiki/                      中文维基中心（搜索 + 条目）                   wiki/index.html
 ├── /en/                        以上非维基页面的英文镜像（路径一致）         en/...
@@ -18,7 +18,7 @@
 ├── /assets/examples/           示例主代表与全部 geometry 预览 WebP + manifest   assets/examples/
 ├── /assets/elaina_q.jpg        首页作者卡片头像                                assets/elaina_q.jpg
 ├── /robots.txt                 抓取规则 + sitemap 声明                       robots.txt
-├── /sitemap.xml                292 个可索引 URL + lastmod + hreflang alternate sitemap.xml
+├── /sitemap.xml                296 个可索引 URL + lastmod + hreflang alternate sitemap.xml
 └── /llms.txt                   机器可读事实、中英文示例索引与链接            llms.txt
 ```
 
@@ -37,8 +37,8 @@
    - H1：GeoMKY 3（GMK3）
    - 一句话定义
    - 明确说明“不是几何定理证明器”，并说明 GMK1/GMK2 为已归档历史原型
-   - 主 CTA：在线体验；示例图书馆按钮（19 个）；次 CTA：GitHub 源码；内部链接：GMK3 深页
-   - 示例图书馆橱窗：CSS 无限横向流水线展示全部 19 个示例的主代表预览图（由 `gmk3-cli render` 生成的 `assets/examples/<slug>/geometry-N-{day,night}.webp`，页面用 `<picture>` 按系统主题反向切换：日间站用 Night 图、夜间站用 Day 图），链到对应示例页，悬停/聚焦暂停，减少动效偏好下静止换行
+   - 主 CTA：在线体验；示例图书馆按钮（21 个）；次 CTA：GitHub 源码；内部链接：GMK3 深页
+   - 示例图书馆橱窗：CSS 无限横向流水线展示全部 21 个示例的主代表预览图（由 `gmk3-cli render` 生成的 `assets/examples/<slug>/geometry-N-{day,night}.webp`，页面用 `<picture>` 按系统主题反向切换：日间站用 Night 图、夜间站用 Day 图），链到对应示例页，悬停/聚焦暂停，减少动效偏好下静止换行
 2. **30 秒速览**
    - 6 项事实卡：定位、几何基础、核心能力（219 个注册方法（131 个构造方法 + 74 个谓词与布尔运算方法），注明 14 组同义/参数顺序变体）、表达方式、运行形态、当前边界
    - 标注事实核对日期
@@ -92,7 +92,7 @@
    - 画布控制、压缩视图、操作栏、多步构造与回滚、单选设计
    - 对象列表与属性栏职责区分
    - 多几何、多视图、总览、代码、AI（占位）全局页
-   - **示例库入口（`#example-dsl`）**：说明 19 个示例已收录于 `/examples/`；展示果谷定理、帕斯卡、投掷代数代表卡片与示例库按钮
+   - **示例库入口（`#example-dsl`）**：说明 21 个示例已收录于 `/examples/`；展示果谷定理、帕斯卡、投掷代数代表卡片与示例库按钮
 6. **架构与工程（`#architecture`）**
    - 数据流：`.gmk3` → Document/Geometry → Monkey IR → solve → 绘制/拾取/导出帧
    - 不变量与工程原则；平台与边界；自动化测试覆盖范围说明（不写测试数量）；wasm 字体说明；PNG 离屏管线边界
@@ -106,22 +106,22 @@
 
 ## 4. 示例库 `/examples/` 与示例详情页 `/examples/<slug>/`
 
-**目标**：把 GMK3 仓库 `examples/` 中现有全部 `.gmk3` 示例做成可浏览、可引用、可复制源码的静态示例图书馆；当前收录 19 个示例，全部生成独立详情页。
+**目标**：把 GMK3 仓库 `examples/` 中现有全部 `.gmk3` 示例做成可浏览、可引用、可复制源码的静态示例图书馆；当前收录 21 个示例，全部生成独立详情页。
 
 ### 4.1 示例库总览页结构
 
-- H1 + 说明（完整收录 `examples/` 全部 19 个示例；每例独立页面、完整源码与静态语法高亮；应用内通过“文件 → 加载示例”打开）
+- H1 + 说明（完整收录 `examples/` 全部 21 个示例；每例独立页面、完整源码与静态语法高亮；应用内通过“文件 → 加载示例”打开）
 - 来源与核对日期、分类导航
 - 5 个分类卡片网格；每张卡片含主代表几何预览图（`assets/examples/<slug>/geometry-N-{day,night}.webp`）、标题链接、摘要、源文件名、图表数、构造语句数、行数
-- 结构化数据：`CollectionPage` + `ItemList`（19 个示例）+ `BreadcrumbList`（首页 > 示例库）
+- 结构化数据：`CollectionPage` + `ItemList`（21 个示例）+ `BreadcrumbList`（首页 > 示例库）
 
-### 4.2 分类与示例（19 个）
+### 4.2 分类与示例（21 个）
 
 | 分类 | 数量 | 示例（slug） |
 |---|---|---|
 | 阿沫时图书馆（Amos Lib） | 3 | `calculate`（投掷代数计算器）、`pakoo`（果谷定理）、`duo_tangent_bisector_theorem`（朵·相切平分定理） |
 | 经典几何定理 | 5 | `desargues_theorem`（笛沙格定理）、`simson_theorem`（西姆松定理）、`radical_axis`（根轴演示）、`newton`（牛顿三大几何定理）、`grocery`（杂货铺） |
-| 阿波罗尼奥斯蜡板（Apollonius Wax Tablet） | 8 | `pascal_theorem`（帕斯卡定理）、`brianchon`（布利安桑定理）、`nine_point_conic`（九点圆锥曲线定理）、`conic_ruler`（圆锥曲线尺）、`conic_birthday`（圆锥曲线构造相关）、`construction`（圆锥曲线作图问题）、`about_hyperbola`（关于双曲线）、`pole_polar`（极点极线：四个经典性质） |
+| 阿波罗尼奥斯蜡板（Apollonius Wax Tablet） | 10 | `pascal_theorem`（帕斯卡定理）、`brianchon`（布利安桑定理）、`nine_point_conic`（九点圆锥曲线定理）、`conic_ruler`（圆锥曲线尺）、`conic_birthday`（圆锥曲线构造相关）、`construction`（圆锥曲线作图问题）、`about_ellipse`（探索椭圆）、`about_parabola`（探索抛物线）、`about_hyperbola`（探索双曲线）、`pole_polar`（极点极线：四个经典性质） |
 | 三角形与整体结构 | 1 | `triangle`（三角形，含内切圆/旁切圆、六心与欧拉线、科斯尼塔点、九点圆、费尔巴哈定理五个图表） |
 | 图案实验 | 2 | `boring`（无聊：大规模构图压力示例）、`animation`（动画） |
 
@@ -150,7 +150,7 @@
 - 所有英文页使用 `lang="en"`，右上角语言切换回到同一页面的中文版本；中文页对应切到 `/en/...`。
 - 每个中英文页配对 `hreflang="zh-CN"`、`hreflang="en"`、`hreflang="x-default"`（指向中文页），canonical 指向当前语言自身 URL，`og:locale` 对应 `zh_CN` / `en_US` 并带 alternate。
 - 英文页的 title、description、OG / Twitter、JSON-LD（BreadcrumbList 名称、FAQ 文本、SoftwareSourceCode 描述等）、正文、导航与 alt 全部为英文；示例页保留相同 `.gmk3` 源码与静态高亮 DOM；中文页保留原 English Quick Facts。
-- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 46 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 245 个条目（共 292 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
+- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 50 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 245 个条目（共 296 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
 
 ## 4.6 维基中心 `/wiki/`
 
@@ -188,7 +188,7 @@
 | 首页示例入口 | `/examples/` | 正文链接 | 已实现 |
 | 首页入口区 | GMK3 在线版 / GitHub、GMK1/GMK2 归档仓库、历史页 | 表格链接 | 已实现 |
 | GMK3 深页 | 示例库入口 + 在线体验 + GitHub + 历史页 + 首页 | 卡片与正文链接 | 已实现 |
-| 示例库总览 | 19 个示例详情页 + 栏目页 + GMK3 在线版 / GitHub | 卡片与导航链接 | 已实现 |
+| 示例库总览 | 21 个示例详情页 + 栏目页 + GMK3 在线版 / GitHub | 卡片与导航链接 | 已实现 |
 | 示例详情页 | 返回示例库、前后示例、GMK3 深页、GitHub 原文件、在线体验 | 正文链接 | 已实现 |
 | 历史页 | GMK1 / GMK2 归档仓库与旧版线上归档入口 | 次要链接 | 已实现 |
 | 页脚 | 首页 / 示例库 / GMK3 深页 / 历史页、GMK3 在线版、三个 GitHub 仓库 | 文本链接 | 已实现 |
@@ -215,7 +215,7 @@
 | GMK2 | Flutter/Dart + CustomPainter；60 注册方法、13 demo、12 套已实现主题、18 命名色；C1 不完整；已归档 | GMK2 README、`doc/README.md`、源码 | 状态变化时 |
 | 许可证 | GMK1 Apache-2.0；GMK2 / GMK3 MIT | 各仓库 LICENSE | 变更时 |
 | 版本展示 | 页面正文不展示版本号；JSON-LD 中 GMK3 version 为 `0.1.0`（`Cargo.toml`） | `Cargo.toml`、版本弹窗源码 | 发版时决定是否同步 |
-| 示例库 | `examples/` 现有 19 个 `.gmk3` 示例全部收录；源码逐字一致并静态高亮 | GMK3 `examples/`、`editors/vscode/syntaxes/gmk3.tmLanguage.json` | 示例增删 / 改名 / 内容变化时 |
+| 示例库 | `examples/` 现有 21 个 `.gmk3` 示例全部收录；源码逐字一致并静态高亮 | GMK3 `examples/`、`editors/vscode/syntaxes/gmk3.tmLanguage.json` | 示例增删 / 改名 / 内容变化时 |
 | 测试数量 | 官网不展示具体测试数，只说明覆盖范围 | — | — |
 
 ## 8. 维护流程
@@ -238,7 +238,7 @@
 - [ ] 首次 Vercel 部署后确认自定义域名 `geomky.cloud` / `www`、HTTPS 与 DNS 生效。
 - [ ] 部署后执行 Lighthouse、抓取测试、`site:` 查询与 AI 检索验证。
 - [x] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 245 个条目（`scripts/gen_sitemap.py` 自动生成与校验）。
-- [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 19 个）。
+- [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 21 个）。
 - [ ] 决定 JSON-LD 中 GMK3 版本是否继续使用 `0.1.0` 或改为日期式版本；页面正文当前不展示版本号。
 - [x] 增加完整英文镜像站点（`/en/` 下 22 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。
 - [ ] 是否增加 `/facts/`、更新日志页等后续栏目。
