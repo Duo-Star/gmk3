@@ -1,0 +1,21 @@
+
+[geometry]
+d1 : d_xy_f_f -1.5306102722645987 2.0971193313598633
+d2 : d_xy_f_f 0.6842693206314582 2.645908832550049
+d3 : d_xy_f_f 0.8769609704420603 1.966928243637085
+c1 : c_conic_cdh_d_d_d d1 d2 d3 # ube
+d4 : d_param_c_f c1 0.8687400425938718 # red
+c2 : c_circle_cr_d_f d4 1 # red
+d5 : d_param_c_f c1 T! # ube
+l1 : l_polar_d_c d5 c2 # sun
+p1 : d_param_c_f c1 0.2 # hidden
+p2 : d_param_c_f c1 0.7 # hidden
+p3 : d_param_c_f c1 1.2 # hidden
+p4 : d_param_c_f c1 1.9 # hidden
+p5 : d_param_c_f c1 2.6 # hidden
+t1 : l_polar_d_c p1 c2 # hidden
+t2 : l_polar_d_c p2 c2 # hidden
+t3 : l_polar_d_c p3 c2 # hidden
+t4 : l_polar_d_c p4 c2 # hidden
+t5 : l_polar_d_c p5 c2 # hidden
+par : c_conic5l_l_l_l_l_l t1 t2 t3 t4 t5 # cyan

@@ -240,6 +240,14 @@ impl CompactCamera {
 
     /// 世界齐次坐标 `p = [x, y, w]` → 球面点 `q` 与圆盘 NDC（始终有定义，零点返回 `None`）。
     pub fn world_hom_to_ndc(&self, p: [f64; 3], aspect: f64) -> Option<[f64; 2]> {
+        if !p.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        let scale = p.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
+        if scale == 0.0 {
+            return None;
+        }
+        let p = [p[0] / scale, p[1] / scale, p[2] / scale];
         let v = [
             p[0] - self.center[0] * p[2],
             p[1] - self.center[1] * p[2],
@@ -322,12 +330,9 @@ impl ViewProjection {
 
     /// 世界 `Dot` → 画布 NDC `[-1, 1]^2`（齐次无穷远点在平面视图为 `None`，在压缩视图落在旧灭线曲线上）。
     pub fn world_dot_to_ndc(&self, dot: &Dot, aspect: f64) -> Option<[f64; 2]> {
-        if dot.is_zero() || !dot.is_real() {
-            return None;
-        }
-        let d = dot.to_3f64();
         match self {
             ViewProjection::Projective(cam) => {
+                let d = normalized_dot_re(dot)?;
                 let (h, _) = cam.ndc_transforms(aspect);
                 let p = h.mul_vec(d);
                 if p[2].abs() <= 1e-12 {
@@ -337,7 +342,8 @@ impl ViewProjection {
                 let y = p[1] / p[2];
                 (x.is_finite() && y.is_finite()).then_some([x, y])
             }
-            ViewProjection::Compact(cam) => cam.world_hom_to_ndc(d, aspect),
+            // world_hom_to_ndc 自身按最大分量归一化输入，避免重复缩放。
+            ViewProjection::Compact(cam) => cam.world_hom_to_ndc(dot.to_3f64(), aspect),
         }
     }
 
@@ -586,6 +592,24 @@ pub(crate) fn scale3(a: [f64; 3], s: f64) -> [f64; 3] {
     [a[0] * s, a[1] * s, a[2] * s]
 }
 
+/// 把射影点转成尺度无关的实齐次代表元：按最大分量归一到 1。
+///
+/// 内核叉积/交点等运算不归一化，退化附近点的齐次向量范数可能非常小
+/// （例如 1e-14），但射影方向仍有效；后续投影/绘制/拾取必须使用相对判据，
+/// 不能拿原始分量的绝对大小与 `1e-12` 比较，否则会把仍在画面内的点误判为无效点。
+#[inline]
+pub(crate) fn normalized_dot_re(dot: &Dot) -> Option<[f64; 3]> {
+    let d = dot.to_3f64();
+    if !d.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let scale = d.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
+    if scale == 0.0 {
+        return None;
+    }
+    Some([d[0] / scale, d[1] / scale, d[2] / scale])
+}
+
 #[inline]
 pub(crate) fn cross3(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     [
@@ -634,6 +658,34 @@ mod tests {
         let ndc = cam.world_hom_to_ndc(inf.to_3f64(), 1.0).unwrap();
         let r2 = ndc[0] * ndc[0] + ndc[1] * ndc[1];
         assert!(r2 <= COMPACT_DISK_SCALE * COMPACT_DISK_SCALE + 1e-9);
+    }
+
+    #[test]
+    fn dot_projection_is_invariant_under_homogeneous_scale() {
+        let aspect = 4.0 / 3.0;
+        let base = Dot::from_affine_f64(1.5, -0.7);
+        let tiny = Dot::from_f64s(1.5e-14, -0.7e-14, 1.0e-14);
+        let huge = Dot::from_f64s(1.5e14, -0.7e14, 1.0e14);
+        let views = [
+            ViewProjection::Projective(ProjectiveCamera::default()),
+            ViewProjection::Compact(CompactCamera::default()),
+        ];
+        for view in views {
+            let ndc = view.world_dot_to_ndc(&base, aspect).expect("基准点应可投影");
+            for scaled in [tiny, huge] {
+                let got = view
+                    .world_dot_to_ndc(&scaled, aspect)
+                    .expect("缩放后的同一射影点也应可投影");
+                assert!(
+                    (got[0] - ndc[0]).abs() < 1e-9 && (got[1] - ndc[1]).abs() < 1e-9,
+                    "view={view:?} ndc={ndc:?} got={got:?}"
+                );
+            }
+        }
+        // 零点仍判无效
+        assert!(ViewProjection::default()
+            .world_dot_to_ndc(&Dot::from_f64s(0.0, 0.0, 0.0), aspect)
+            .is_none());
     }
 
     #[test]

@@ -12,7 +12,9 @@
 use crate::canvas::camera::Mat3F64;
 use crate::canvas::labels::{CanvasLabel, LabelAnchor, LabelKind};
 use crate::canvas::plotter::Plotter;
-use crate::canvas::projection::{CompactCamera, ViewProjection, disk_ndc_radii};
+use crate::canvas::projection::{
+    CompactCamera, ViewProjection, disk_ndc_radii, normalized_dot_re,
+};
 use crate::canvas::styles::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
 use crate::monkey::method::ArgValue;
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
@@ -625,7 +627,7 @@ fn ndc_in_view(view: &ViewProjection, ndc: [f64; 2], aspect: f64) -> bool {
 
 /// 点距离（像素）。投影到 NDC 无穷远（`w≈0`）的点不可选。
 fn dist_to_dot(d: &Dot, h: &Mat3F64, w: f64, h_px: f64, pos: [f64; 2]) -> Option<f64> {
-    let p = h.mul_vec(d.to_3f64());
+    let p = h.mul_vec(normalized_dot_re(d)?);
     if p[2].abs() <= 1e-12 {
         return None;
     }
@@ -1475,6 +1477,58 @@ mod tests {
         m.solve();
         let plotter = Plotter::new();
         assert_eq!(m.pick(&plotter, [800.0, 600.0], ndc_of(100.0, 100.0)), None);
+    }
+
+    #[test]
+    fn tiny_scale_point_renders_and_picks_like_normalized_point() {
+        // 内核交点/垂心等的齐次向量不做归一化；退化附近向量范数可降到 1e-14 以下，
+        // 但射影点本身仍在画面内，绘制与拾取必须对整体缩放不变。
+        let tiny = Dot::from_f64s(1.0e-14, -0.7e-14, 1.0e-14);
+        let normal = Dot::from_affine_f64(1.0, -0.7);
+        let mut plotter = Plotter::new();
+        plotter.draw_dot(tiny);
+        let data = plotter.prepare_draw_data([800.0, 600.0], 1.0);
+        assert_eq!(data.point_instances.len(), 1, "极小齐次尺度的有效点不应被丢弃");
+        let center = data.point_instances[0].center_ndc;
+        assert!(center[0].is_finite() && center[1].is_finite());
+
+        let aspect = 800.0 / 600.0;
+        let (h, _) = plotter.projective_camera().unwrap().ndc_transforms(aspect);
+        let pos = [f64::from(center[0]), f64::from(center[1])];
+        let d_tiny = dist_to_dot(&tiny, &h, 800.0, 600.0, pos).expect("应能计算拾取距离");
+        let d_normal =
+            dist_to_dot(&normal, &h, 800.0, 600.0, pos).expect("归一化点应能计算拾取距离");
+        assert!(d_tiny < 1e-3, "d_tiny={d_tiny}");
+        assert!((d_tiny - d_normal).abs() < 1e-3, "缩放不应改变拾取位置");
+    }
+
+    #[test]
+    fn parabola_explore_orthocenter_near_tangent_collision_stays_visible() {
+        let mut m = Monkey::from_dsl(include_str!("../../examples/parabola_explore.gmk3"))
+            .expect("parabola_explore 应可解析");
+        // θ≈0.575 靠近固定切线参数 0.5733：d7 的齐次向量范数会掉到 ~1e-14。
+        m.solve_at(0.575);
+        let d7 = m.id_of("d7").expect("应有 d7");
+        let GeoObject::Dot(dot) = *m.value_of(d7).unwrap() else {
+            panic!("d7 应为点");
+        };
+        assert!(!dot.is_zero());
+        let scale = dot
+            .to_3f64()
+            .iter()
+            .map(|v| v.abs())
+            .fold(0.0_f64, f64::max);
+        assert!(scale < 1e-12, "此位置应复现极小齐次尺度，scale={scale}");
+        let plotter = Plotter::new();
+        let ndc = plotter
+            .world_dot_to_ndc(&dot, 800.0 / 600.0)
+            .expect("有效点应可投影");
+        assert!(ndc[0].is_finite() && ndc[1].is_finite());
+        // 直接绘制该点验证渲染路径没有把它当无穷远/无效点丢弃。
+        let mut p2 = Plotter::new();
+        p2.draw_dot(dot);
+        let data = p2.prepare_draw_data([800.0, 600.0], 1.0);
+        assert_eq!(data.point_instances.len(), 1);
     }
 
     #[test]

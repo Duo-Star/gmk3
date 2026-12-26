@@ -4,7 +4,7 @@ use crate::canvas::camera::{
 };
 use crate::canvas::labels::{CanvasLabel, collect_canvas_labels};
 use crate::canvas::projection::{
-    CompactCamera, ViewData, ViewProjection, disk_ndc_radii,
+    CompactCamera, ViewData, ViewProjection, disk_ndc_radii, normalized_dot_re,
 };
 use crate::canvas::styles::{CanvasColors, ConicStyle, DdotStyle, DotStyle, LineStyle};
 use crate::pakoo_forest::geo::d_dot::Ddot;
@@ -200,7 +200,9 @@ fn push_projected_dot(
     selected: u32,
     out: &mut Vec<PointInstance>,
 ) {
-    let dot_re = dot.to_3f64();
+    let Some(dot_re) = normalized_dot_re(dot) else {
+        return;
+    };
     let p = h.mul_vec(dot_re);
     if p[2].abs() > 1e-12 {
         let x = (p[0] / p[2]) as f32;
