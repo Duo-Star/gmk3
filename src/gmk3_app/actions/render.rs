@@ -148,10 +148,28 @@ pub fn ribbon(
                     ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
                     return;
                 }
+                let big_count = layout::predicate_big_count(ctx).min(predicates.len());
+                let (big_predicates, small_predicates) = predicates.split_at(big_count);
                 ui.vertical(|ui| {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing = vec2(8.0, 4.0);
-                        for pair in predicates.chunks(2) {
+                        for action in big_predicates {
+                            if button(
+                                ui, mgr, monkey, present, lang, action, BIG, BIG, true, busy, armed,
+                            ) {
+                                clicked = Some(action);
+                            }
+                        }
+                        if !big_predicates.is_empty() && !small_predicates.is_empty() {
+                            let (rect, _) =
+                                ui.allocate_exact_size(vec2(1.0, BIG), Sense::hover());
+                            ui.painter().vline(
+                                rect.center().x,
+                                rect.y_range(),
+                                ui.visuals().widgets.noninteractive.bg_stroke,
+                            );
+                        }
+                        for pair in small_predicates.chunks(2) {
                             ui.vertical(|ui| {
                                 ui.spacing_mut().item_spacing.y = GAP;
                                 for action in pair {
@@ -553,16 +571,20 @@ mod tests {
 
         // 数值待定条（圆心+半径）：覆盖 DragValue 渲染路径。
         mgr.cancel(&mut m);
-        mgr.select(a);
-        let radius = layout::for_selected(Some(crate::monkey::GeoKind::Dot))
+        mgr.select_none();
+        let radius = layout::for_selected(None)
             .groups
             .iter()
             .flat_map(|g| g.actions())
             .find(|a| a.method_name() == "c_circle_cr_d_f")
-            .expect("点布局应有圆心+半径");
+            .expect("画布布局应有圆心+半径");
         assert_eq!(
             mgr.arm(&mut m, radius),
             crate::gmk3_app::actions::Outcome::Armed
+        );
+        assert_eq!(
+            mgr.pick_object(&mut m, a),
+            crate::gmk3_app::actions::Outcome::Filled
         );
         for lang in Lang::ALL {
             let ctx = egui::Context::default();

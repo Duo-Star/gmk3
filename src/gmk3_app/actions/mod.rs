@@ -1401,9 +1401,9 @@ mod tests {
         let mut m = Monkey::new();
         let a = dot(&mut m, 0.0, 0.0);
         let mut mgr = ActionManager::new();
-        mgr.select(a);
-        let action = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        let action = action(None, "c_circle_cr_d_f");
         assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+        assert_eq!(mgr.pick_object(&mut m, a), Outcome::Filled);
         let numbers = mgr.numbers_mut().expect("应有半径输入");
         assert_eq!(numbers.len(), 1);
         assert_eq!(numbers[0].1, 1.0);
@@ -1543,10 +1543,8 @@ mod tests {
     #[test]
     fn pending_name_blocks_commit_until_valid() {
         let mut m = Monkey::new();
-        let a = dot(&mut m, 0.0, 0.0);
         let mut mgr = ActionManager::new();
-        mgr.select(a);
-        let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        let act = action(None, "c_quad_f_f_f_f_f_f");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
         mgr.set_name(0, String::new());
         let info = mgr.pending_info(&m).unwrap();
@@ -1733,9 +1731,9 @@ mod tests {
         let center = dot(&mut m, 0.0, 0.0);
         m.solve();
         let mut mgr = ActionManager::new();
-        mgr.select(center);
-        let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        let act = action(None, "c_circle_cr_d_f");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert_eq!(mgr.pick_object(&mut m, center), Outcome::Filled);
         let objects = mgr
             .pending_preview(&m, 0.0, None, None)
             .expect("数值默认值就绪时可预览");
@@ -1787,9 +1785,9 @@ mod tests {
         let center = dot(&mut m, 0.0, 0.0);
         m.solve();
         let mut mgr = ActionManager::new();
-        mgr.select(center);
-        let act = action(Some(GeoKind::Dot), "c_circle_cr_d_f");
+        let act = action(None, "c_circle_cr_d_f");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
+        assert_eq!(mgr.pick_object(&mut m, center), Outcome::Filled);
         assert!(mgr.set_slot_time(1));
         let info = mgr.pending_info(&m).unwrap();
         assert!(info.all_ready);
@@ -1813,11 +1811,11 @@ mod tests {
         let center = dot(&mut m, 0.0, 0.0);
         m.solve();
         let mut mgr = ActionManager::new();
-        mgr.select(center);
         assert_eq!(
-            mgr.arm(&mut m, action(Some(GeoKind::Dot), "c_circle_cr_d_f")),
+            mgr.arm(&mut m, action(None, "c_circle_cr_d_f")),
             Outcome::Armed
         );
+        assert_eq!(mgr.pick_object(&mut m, center), Outcome::Filled);
         assert!(mgr.set_slot_time(1));
         assert!(mgr.clear_slot_time(1));
         assert_eq!(mgr.pending_info(&m).unwrap().slots[1].arg, None);

@@ -106,8 +106,16 @@ pub static CANVAS: Layout = Layout {
                     m("c_parab_tangent_d_d_d", &[]),
                     ActIcon::ParabolaTwoPointTangents,
                 ),
-                big(m("c_conic_cde_d_d_d", &[]), ActIcon::EllipseCenterConjugate),
-                big(m("c_conic_cdh_d_d_d", &[]), ActIcon::HyperbolaCenterConjugate),
+                big_labeled(
+                    m("c_conic_cde_d_d_d", &[]),
+                    ActIcon::EllipseCenterConjugate,
+                    Text::ActConicConjEllipse,
+                ),
+                big_labeled(
+                    m("c_conic_cdh_d_d_d", &[]),
+                    ActIcon::HyperbolaCenterConjugate,
+                    Text::ActConicConjHyperbola,
+                ),
                 big(
                     num("c_quad_f_f_f_f_f_f", &[], &[1.0, 0.0, 0.0, 1.0, 0.0, -1.0]),
                     ActIcon::ConicSixCoefficients,
@@ -220,42 +228,14 @@ pub static POINT: Layout = Layout {
             ],
         },
         Group {
-            title: Text::ActGroupCircle,
-            cells: &[
-                big(m("c_circle_cp_d_d", &[0]), ActIcon::CircleCenterPoint),
-                big(m("c_circle_3d_d_d_d", &[0]), ActIcon::CircleThreePoints),
-                big(num("c_circle_cr_d_f", &[0], &[1.0]), ActIcon::CircleCenterRadius),
-            ],
-        },
-        Group {
-            title: Text::ActGroupComposite,
-            cells: &[
-                big(m("dd_pair_d_d", &[0]), ActIcon::PointPair1),
-                big(m("dd_mid_d_dd", &[0]), ActIcon::Midpoint),
-                big(m("qd_d4_d_d_d_d", &[0]), ActIcon::QuDotFromPairs),
-                big(m("td_d_d_d", &[0]), ActIcon::TriDot),
-                big(m("x_d3_d_d_d", &[0]), ActIcon::CrossLinePair),
-                Cell::Stack2([
-                    small(m("x_d4_d_d_d_d", &[0]), ActIcon::CrossLinePair),
-                    small(m("x_join_d_dd", &[0]), ActIcon::CrossLinePair),
-                ]),
-            ],
-        },
-        Group {
             title: Text::ActGroupTransform,
             cells: &[
-                Cell::Stack2([
-                    small(m("l_polar_d_c", &[0]), ActIcon::Polar),
-                    small(m("d_invert_d_c", &[0]), ActIcon::Invert),
-                ]),
-                Cell::Stack2([
-                    small(m("x_tangent_d_c", &[0]), ActIcon::Tangent),
-                    small(m("d_conj_d", &[0]), ActIcon::Conjugate),
-                ]),
-                Cell::Stack2([
-                    small(m("d_symm_d_d", &[0]), ActIcon::Reflect),
-                    small(m("d_symm_d_l", &[0]), ActIcon::Reflect),
-                ]),
+                big(m("l_polar_d_c", &[0]), ActIcon::Polar),
+                big(m("d_invert_d_c", &[0]), ActIcon::Invert),
+                big(m("x_tangent_d_c", &[0]), ActIcon::Tangent),
+                big(m("d_conj_d", &[0]), ActIcon::Conjugate),
+                big(m("d_symm_d_d", &[0]), ActIcon::Reflect),
+                big(m("d_symm_d_l", &[0]), ActIcon::Reflect),
                 big(m("c_asconic_d", &[0]), ActIcon::PointCircle),
             ],
         },
@@ -653,15 +633,7 @@ static BOOL: Layout = Layout {
 };
 
 static PREDICATES_DOT: &[Action] = &[
-    Action {
-        spec: ActionSpec::Method {
-            method: "b_allreal_d",
-            bind: &[0],
-            literal: LiteralFill::None,
-        },
-        icon: ActIcon::Predicate,
-        label: None,
-    },
+    // 前三个使用大按钮（见 predicate_big_count），排在谓词页最前。
     Action {
         spec: ActionSpec::Method {
             method: "b_col_d_d_d",
@@ -669,6 +641,33 @@ static PREDICATES_DOT: &[Action] = &[
             literal: LiteralFill::None,
         },
         icon: ActIcon::JoinLine,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_on_d_l",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::OnLine,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_on_d_c",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::OnCurve,
+        label: None,
+    },
+    Action {
+        spec: ActionSpec::Method {
+            method: "b_allreal_d",
+            bind: &[0],
+            literal: LiteralFill::None,
+        },
+        icon: ActIcon::Predicate,
         label: None,
     },
     Action {
@@ -705,24 +704,6 @@ static PREDICATES_DOT: &[Action] = &[
             literal: LiteralFill::None,
         },
         icon: ActIcon::Infinity,
-        label: None,
-    },
-    Action {
-        spec: ActionSpec::Method {
-            method: "b_on_d_c",
-            bind: &[0],
-            literal: LiteralFill::None,
-        },
-        icon: ActIcon::OnCurve,
-        label: None,
-    },
-    Action {
-        spec: ActionSpec::Method {
-            method: "b_on_d_l",
-            bind: &[0],
-            literal: LiteralFill::None,
-        },
-        icon: ActIcon::OnLine,
         label: None,
     },
     Action {
@@ -1321,6 +1302,17 @@ static PREDICATES_TCIR: &[Action] = &[
     },
 ];
 
+/// 谓词列表中排在最前、以桌面大按钮呈现的条目数量。
+///
+/// 点的谓词页把「三点共线 / 点在线上 / 点在曲线上」三个常用判定放大并置顶；
+/// 其余上下文仍全部使用小按钮。
+pub fn predicate_big_count(kind: Option<GeoKind>) -> usize {
+    match kind {
+        Some(GeoKind::Dot) => 3,
+        _ => 0,
+    }
+}
+
 /// 当前对象上下文可用的谓词操作（按上下文类型绑定当前对象到匹配槽位）。
 pub fn predicate_actions(kind: Option<GeoKind>) -> &'static [Action] {
     match kind {
@@ -1578,6 +1570,8 @@ mod tests {
             // 以下方法保留在方法表，但按需求隐藏操作栏按钮：
             // - d_xyz_f_f_f / l_abc_f_f_f / c_mat_f_f_f_f_f_f_f_f_f：
             //   齐次点 / 齐次直线 / 矩阵圆锥曲线按钮已从操作栏移除；
+            // - dd_mid_d_dd / qd_d4_d_d_d_d / x_d3_d_d_d / x_d4_d_d_d_d /
+            //   x_join_d_dd：点上下文的「组合」分组按钮已删；
             // - c_parab_tangents_d_d_d_d：抛物线按钮已删；
             // - c_ellip_fp_d_dd / c_hyper_fp_d_dd / c_hyper_ad_d_x：
             //   参数顺序变体，操作栏只显示 canonical 版本。
@@ -1585,6 +1579,11 @@ mod tests {
                 || m.name == "d_xyz_f_f_f"
                 || m.name == "l_abc_f_f_f"
                 || m.name == "c_mat_f_f_f_f_f_f_f_f_f"
+                || m.name == "dd_mid_d_dd"
+                || m.name == "qd_d4_d_d_d_d"
+                || m.name == "x_d3_d_d_d"
+                || m.name == "x_d4_d_d_d_d"
+                || m.name == "x_join_d_dd"
                 || m.name == "c_parab_tangents_d_d_d_d"
                 || m.name == "c_ellip_fp_d_dd"
                 || m.name == "c_hyper_fp_d_dd"
@@ -1598,6 +1597,29 @@ mod tests {
                 m.name,
                 m.alias_zh
             );
+        }
+    }
+
+    #[test]
+    fn dot_predicate_big_buttons_are_first() {
+        let names: Vec<&str> = predicate_actions(Some(GeoKind::Dot))
+            .iter()
+            .map(Action::method_name)
+            .collect();
+        assert_eq!(predicate_big_count(Some(GeoKind::Dot)), 3);
+        assert_eq!(&names[..3], &["b_col_d_d_d", "b_on_d_l", "b_on_d_c"]);
+        for kind in [
+            GeoKind::Line,
+            GeoKind::Conic,
+            GeoKind::Ddot,
+            GeoKind::Qdot,
+            GeoKind::XLine,
+            GeoKind::DXLine,
+            GeoKind::Tdot,
+            GeoKind::TLine,
+            GeoKind::Tcir,
+        ] {
+            assert_eq!(predicate_big_count(Some(kind)), 0, "{kind:?}");
         }
     }
 
@@ -1667,11 +1689,11 @@ mod tests {
             }
         }
 
-        // 明确拒绝的三个“需要额外参数”的构造不能落入属性。
+        // 明确拒绝的“需要额外参数/额外对象”的构造不能落入属性。
         let rejected = [
             (GeoKind::Line, "d_onl_l_f"),
             (GeoKind::Conic, "d_param_c_f"),
-            (GeoKind::Dot, "c_circle_cr_d_f"),
+            (GeoKind::Dot, "l_polar_d_c"),
         ];
         for (kind, method) in rejected {
             let action = for_selected(Some(kind))

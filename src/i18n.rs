@@ -222,6 +222,8 @@ texts! {
     ActCircleDia = ("直径圆", "Diameter"),
     ActConic5 = ("五点曲线", "5-pt conic"),
     ActConic5T = ("五切线", "5 tangents"),
+    ActConicConjEllipse = ("共轭定椭圆", "Conjugate ellipse"),
+    ActConicConjHyperbola = ("共轭定双曲线", "Conjugate hyperbola"),
     ActCenter = ("中心", "Center"),
     ActIntersect = ("交直线", "Line ∩ line"),
     ActConicLine = ("交直线", "Conic ∩ line"),

@@ -706,7 +706,8 @@ impl Plotter {
     /// 世界点按当前网格模式吸附（显示哪种网格就吸附哪种，空白不吸附）。
     ///
     /// - 空白（`Off`）：不吸附；
-    /// - 主要 / 主要+次要 / 点状网格：按轴吸附到最近主要网格线；
+    /// - 主要 / 主要+次要网格：按轴吸附到最近主要网格线；
+    /// - 点状网格：只吸附到最近的主要网格交点（不吸附单独的横/竖线）；
     /// - 正三角网格：吸附到最近的正三角格点（三族网格线的交点）。
     ///
     /// 返回 `(吸附后的 x, y, 是否发生吸附)`。吸附阈值与主要网格步长成比例
@@ -724,6 +725,15 @@ impl Plotter {
         const GRID_SNAP_FRACTION: f64 = 0.2;
         let step = self.major_grid_step(aspect, viewport_px);
         if !step.is_finite() || step <= 0.0 {
+            return (wx, wy, false);
+        }
+        if self.grid_mode == GridMode::Dots {
+            let sx = (wx / step).round() * step;
+            let sy = (wy / step).round() * step;
+            let dist = (wx - sx).hypot(wy - sy);
+            if dist <= step * GRID_SNAP_FRACTION {
+                return (sx, sy, true);
+            }
             return (wx, wy, false);
         }
         if self.grid_mode == GridMode::Triangle {
@@ -1599,6 +1609,28 @@ mod tests {
         let step = p.major_grid_step(aspect, vp);
         let near = (step * 2.0 + step * 0.02, step * 3.0 - step * 0.02);
         assert_eq!(p.snap_point(near.0, near.1, aspect, vp), (near.0, near.1, false));
+    }
+
+    #[test]
+    fn snap_point_dots_only_snaps_to_lattice_intersections() {
+        let mut p = Plotter::new();
+        p.grid_mode = GridMode::Dots;
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let step = p.major_grid_step(aspect, vp);
+
+        // 靠近主要网格交点：两个轴一起吸附到格点。
+        let near = (step * 2.0 + step * 0.05, step * 3.0 - step * 0.05);
+        let (sx, sy, snapped) = p.snap_point(near.0, near.1, aspect, vp);
+        assert!(snapped);
+        assert!((sx - step * 2.0).abs() < 1e-9);
+        assert!((sy - step * 3.0).abs() < 1e-9);
+
+        // 只靠近一条主要网格线、远离交点：不吸附任何一轴。
+        let line_only = (step * 2.0 + step * 0.05, step * 2.5);
+        let (lx, ly, snapped) = p.snap_point(line_only.0, line_only.1, aspect, vp);
+        assert!(!snapped, "点状网格不应吸附到单独的横/竖线");
+        assert_eq!((lx, ly), line_only);
     }
 
     #[test]
