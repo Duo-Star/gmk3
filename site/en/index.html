@@ -57,7 +57,7 @@
       "sameAs": "https://github.com/Duo-Star/gmk3",
       "license": "https://github.com/Duo-Star/gmk3/blob/master/LICENSE",
       "version": "0.1.0",
-      "description": "Interactive geometry construction and visualization software built on complex homogeneous coordinates and projective views, designed for conics, projective geometry and classical geometry; not a theorem prover, and the AI tab is currently a placeholder."
+      "description": "Interactive geometry construction and visualization software built on complex homogeneous coordinates and projective views, designed for conics, projective geometry and classical geometry; geometric proof is an intended goal of the current GMK3 and is being formalized in Lean; the AI tab is currently a placeholder."
     },
     {
       "@type": "FAQPage",
@@ -93,7 +93,7 @@
           "name": "Can GeoMKY 3 prove geometric theorems?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. GMK3 is a geometry construction and visualization environment, not a theorem prover. Geometric reasoning is outside the current scope and is an exploration direction for the future GMK4. Drawing a correct construction is not the same as providing a rigorous proof."
+            "text": "Geometric proof is an intended goal of the current GMK3 and is being formalized in Lean. GMK3 is currently a geometry construction and visualization environment with interactive construction, total evaluation and visualization; formal-proof capability is still under research and integration and is not yet shipped as a built-in one-click automated prover."
           }
         },
         {
@@ -161,7 +161,7 @@
     <p class="status">Current mainline · Actively developed</p>
     <h1>GeoMKY 3 (GMK3)</h1>
     <p class="lead"><strong>An interactive geometry construction and visualization tool on the complex projective plane.</strong> Built on complex homogeneous coordinates, it displays geometric structures from a free projective viewpoint and is designed for conics, projective geometry and classical geometry.</p>
-    <p>GeoMKY 3 is an environment for geometric construction, exploration and visualization, <strong>not a geometric theorem prover</strong>. The GeoMKY series spans three generations: GeoMKY 3 is the only actively developed mainline, while GMK1 and GMK2 are preserved as archived historical prototypes on the <a href="gallery/">History page</a>.</p>
+    <p>GeoMKY 3 is an environment for geometric construction, exploration and visualization; <strong>geometric proof is an intended goal of the current GMK3 and is being formalized in Lean</strong>. The GeoMKY series spans three generations: GeoMKY 3 is the only actively developed mainline, while GMK1 and GMK2 are preserved as archived historical prototypes on the <a href="gallery/">History page</a>.</p>
 
     <div class="actions">
       <a class="btn btn-primary" href="https://gmk3.mduo.cloud/" rel="noopener">Try GeoMKY 3 Online</a>
@@ -495,7 +495,7 @@
       </li>
       <li>
         <strong>Core capabilities</strong>
-        246 registered methods (134 construction methods + 24 real (f64) methods + 74 predicate/boolean methods) covering conics, polars and poles, tangents, foci and directrices, triangle centers, incircles/excircles, the nine-point circle, symmetry, inversion, point-on-line/conic, parallelism/perpendicularity, tangency, degeneracy predicates and common Boolean operations. 14 groups are synonym/argument-order variants; see the <a href="gmk3_doc/#methods">GMK3 docs</a>.
+        246 registered methods (134 construction methods + 24 real (f64) methods + 74 predicate/boolean methods) covering conics, polars and poles, tangents, foci and directrices, triangle centers, incircles/excircles, the nine-point circle, symmetry, inversion, point-on-line/conic, parallelism/perpendicularity, tangency, degeneracy predicates and common Boolean operations. 14 groups are synonym/argument-order variants; see the <a href="gmk3_doc/#methods">GMK3 docs</a>. Animation is driven directly by the global time parameter <code>T!</code>: any time point can be located in O(1) and evaluated in a single pass, without a timeline state machine or frame-by-frame accumulation; with total functions, acyclic dependencies and Turing-incompleteness, evaluation always halts.
       </li>
       <li>
         <strong>How it is expressed</strong>
@@ -507,7 +507,7 @@
       </li>
       <li>
         <strong>Current boundaries</strong>
-        Not a theorem prover; no built-in AI assistant; no user-level animation timeline; image file export (PNG / SVG / PDF) is not yet wired into save/download flows.
+        No built-in AI assistant; image file export (PNG / SVG / PDF) is not yet wired into save/download flows.
       </li>
     </ul>
 
@@ -596,10 +596,10 @@
 
     <h3>Explicit boundaries</h3>
     <ul>
-      <li><strong>Not a theorem prover.</strong> Geometric reasoning is outside GMK3's intended scope and is an exploration direction for the next stage, GMK4.</li>
+      <li><strong>Geometric proof is an intended goal.</strong> It is currently being researched and formalized in Lean; the current construction, solving and visualization capabilities are available, while formal-proof capability is still under research and not yet shipped as a built-in one-click prover.</li>
       <li><strong>No built-in AI assistant.</strong> The in-app AI tab is currently a placeholder with no model calls or automatic construction generation. The typed DSL, structured diagnostics and total semantics provide a foundation for future AI collaboration, but this is architectural potential, not a shipped feature.</li>
-      <li><strong>No user-level animation timeline.</strong> GMK2's global <code>time</code> driver and geometric sliders were not carried into GMK3 as-is; GMK3 only has local motion such as camera view transitions.</li>
-      <li><strong>GPL randomized model checking was not inherited.</strong> GMK1's randomized verification is a historical capability; GMK3 currently does not do proposition checking or theorem proving.</li>
+      <li><strong>Animation is driven by the global time parameter.</strong> Using <code>T!</code>, any time point can be located in O(1) and evaluated in a single pass, without a timeline state machine or frame-by-frame accumulation; total functions, acyclic dependencies and Turing-incompleteness guarantee that evaluation halts.</li>
+      <li><strong>GPL randomized model checking was not inherited.</strong> GMK1's randomized verification is a historical capability; GMK3 currently does not perform randomized proposition checking.</li>
       <li><strong>Some display features remain TODO.</strong> Labels for lines and curves are not yet drawn; an embedded Markdown documentation panel is not implemented; the right-click “Construction Details” popup is still a placeholder (construction explanations in the properties panel work).</li>
       <li><strong>Image file export is not wired up yet.</strong> The PNG offscreen rendering and encoding pipeline exists but currently only serves overview previews; save, download and share flows for PNG / SVG / PDF are not yet in place.</li>
       <li><strong>Numerical boundaries.</strong> Coordinates and matrices use <code>f64</code> complex numbers; extreme degeneracy, near-singularity and tolerance classification still require concrete judgment. “Total” describes the geometric semantic model, not zero floating-point error.</li>
@@ -611,7 +611,7 @@
       <li>A documentation panel and more complete construction explanations;</li>
       <li>Complete line/curve labels and display refinements;</li>
       <li>AI-assisted construction and explanation exploration built on a verifiable DSL loop;</li>
-      <li>Geometric reasoning and formalization exploration for GMK4.</li>
+      <li>Research on formalizing geometric proof in Lean (an intended GMK3 goal).</li>
     </ul>
 
     <h2 id="lineage">From GMK1 to GMK3</h2>
@@ -621,7 +621,7 @@
       <li><strong>GMK2 (Flutter / Dart)</strong>: a prototype exhibit that systematically proposed “symbiotic geometry”, a text construction language, a time-driven canvas, geometric sliders and themed visuals; archived and no longer maintained.</li>
       <li><strong>GMK3 (Rust, current mainline)</strong>: pushes the same ideas into a complex projective kernel, complete dual objects, a typed DSL and a cross-platform engineering implementation.</li>
     </ul>
-    <p>GMK3 inherits “objects as wholes”, “text as construction” and “cross-platform display”, while prioritizing mathematical foundations, correctness and engineering sustainability. GMK2's native animation and GMK1's randomized checking have not disappeared; they remain explorations worth revisiting in this lineage — <a href="gallery/">see the full comparison on the History page</a>.</p>
+    <p>GMK3 inherits “objects as wholes”, “text as construction” and “cross-platform display”, while prioritizing mathematical foundations, correctness and engineering sustainability. GMK2's animation tradition has been rebuilt in GMK3 through the global time parameter <code>T!</code>; GMK1's randomized checking remains an exploration worth revisiting in this lineage — <a href="gallery/">see the full comparison on the History page</a>.</p>
 
     <h2 id="start">Getting Started</h2>
     <div class="table-wrap">
@@ -682,7 +682,7 @@
 
     <article class="faq-item">
       <h3>Can GeoMKY 3 prove geometric theorems?</h3>
-      <p>No. GMK3 is a geometry construction and visualization environment, not a theorem prover. Geometric reasoning is outside the current scope and is an exploration direction for the future GMK4. Drawing a correct construction is not the same as providing a rigorous proof.</p>
+      <p>Geometric proof is an intended goal of the current GMK3 and is being formalized in Lean. GMK3 is currently a geometry construction and visualization environment with interactive construction, total evaluation and visualization; formal-proof capability is still under research and integration and is not yet shipped as a built-in one-click automated prover.</p>
     </article>
 
     <article class="faq-item">
@@ -718,7 +718,7 @@
       <a href="https://github.com/Duo-Star/gmk1" rel="noopener">GMK1 Archive</a>
       <a href="https://github.com/Duo-Star/gmk2" rel="noopener">GMK2 Archive</a>
     </nav>
-    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-26.</p>
+    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-27.</p>
     <p>License: GMK1 is Apache-2.0; GMK2 and GMK3 are MIT. See each repository's <code>LICENSE</code> file for the exact terms.</p>
   </footer>
 </body>

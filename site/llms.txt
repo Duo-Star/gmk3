@@ -295,14 +295,15 @@ Canonical: https://geomky.cloud/
 ## Key facts — GeoMKY 3 (GMK3)
 
 - Definition: 基于复齐次坐标与射影视角的交互式几何构造与可视化软件，专为圆锥曲线、射影几何与经典几何设计。
-- Status: 当前主线，持续开发中；不是几何定理证明器，几何推理是后续 GMK4 方向。
+- Status: 当前主线，持续开发中；几何证明是当前版本 GMK3 的预期目标，目前正在使用 Lean 进行形式化研究。
 - Math model: 复射影平面 CP²、齐次坐标、无穷远直线、虚圆点 I/J、f64 复数；12 类对象：Dot、Line、Conic、Ddot、XLine、Tdot、TLine、Tcir、Qdot、DXLine、Bool、Float。
 - Methods: 246 个注册方法（134 个构造方法 + 24 个实数（f64）方法 + 74 个谓词/布尔运算方法；含 14 组同义/参数顺序变体）。
 - Document format: `.gmk3` 文本 DSL，支持多几何图表、每图表多视图、标题/副标题/注解、注释（`//`、`/* */`、整行 `#`）、样式属性与可选导出预设；是画布、对象列表、操作栏与代码页的唯一事实源。
 - Examples: GMK3 仓库 `examples/` 中现有全部 21 个 `.gmk3` 示例已收录于 https://geomky.cloud/examples/ ，逐示例提供完整源码与静态语法高亮。
 - Implementation: Rust 2024、egui/eframe/egui-wgpu 0.38、wgpu 30；源码面向桌面（Linux / Windows / macOS）、Web（wasm / Trunk）与 Android。
 - UI: 中文 / 英文；四主题（Gruvbox / Atom × 亮暗）；单选；多几何与多视图；总览、代码、AI（占位）全局页。
-- Current limits: 无内置 AI 助手（AI 页为占位）；无自动定理证明；全局时间 T! 可驱动参数动画（无时间轴 UI）；直线/曲线标签未绘制；Markdown 文档面板未实现；PNG 离屏渲染已用于总览缩略图，但 PNG / SVG / PDF 文件导出与保存/下载入口尚未接入。
+- Animation: 全局时间参数 `T!` 直接驱动动画：任意时间点可 O(1) 定位并单遍求值，无需时间轴状态机或逐帧累积；配合全函数、无环依赖与图灵不完备，求值必然停机（预期终止）。
+- Current limits: 无内置 AI 助手（AI 页为占位）；几何证明正在使用 Lean 形式化研究，尚未作为内置自动证明功能上线；直线/曲线标签未绘制；Markdown 文档面板未实现；PNG 离屏渲染已用于总览缩略图，但 PNG / SVG / PDF 文件导出与保存/下载入口尚未接入。
 - License: MIT（以 https://github.com/Duo-Star/gmk3/blob/master/LICENSE 为准）。
 
 ## Series history
@@ -322,4 +323,4 @@ Canonical: https://geomky.cloud/
 
 ## Positioning
 
-GeoMKY 3 不是 GeoGebra 或 Desmos 的通用替代品：GeoGebra 强在广度、CAS、3D 与课程生态，Desmos 强在函数绘图与分享，Cinderella 是射影动态几何方向的亲近前辈；GMK3 专注于射影 / 圆锥曲线深度、稳定复合对象与文本化、机器可读的构造层。自动定理证明工具处理形式化证明，不在 GMK3 当前范围内。
+GeoMKY 3 不是 GeoGebra 或 Desmos 的通用替代品：GeoGebra 强在广度、CAS、3D 与课程生态，Desmos 强在函数绘图与分享，Cinderella 是射影动态几何方向的亲近前辈；GMK3 专注于射影 / 圆锥曲线深度、稳定复合对象与文本化、机器可读的构造层。GMK3 的预期目标之一是用 Lean 形式化几何证明，目前正在研究中。

@@ -45,7 +45,7 @@
       "license": "https://github.com/Duo-Star/gmk3/blob/master/LICENSE",
       "version": "0.1.0",
       "inLanguage": "en",
-      "description": "Interactive geometry construction and visualization software built on complex homogeneous coordinates and projective views, designed for conics, projective geometry and classical geometry; not a theorem prover, and the AI tab is currently a placeholder."
+      "description": "Interactive geometry construction and visualization software built on complex homogeneous coordinates and projective views, designed for conics, projective geometry and classical geometry; geometric proof is an intended goal of the current GMK3 and is being formalized in Lean; the AI tab is currently a placeholder."
     },
     {
       "@type": "BreadcrumbList",
@@ -113,7 +113,7 @@
           </tr>
           <tr>
             <th scope="row">Current status</th>
-            <td>Actively developed; geometric reasoning and formalization exploration belong to the future GMK4 direction. Not a geometric theorem prover.</td>
+            <td>Actively developed; geometric proof is an intended goal of the current GMK3 and is being formalized in Lean.</td>
           </tr>
           <tr>
             <th scope="row">Tech stack</th>
@@ -324,7 +324,7 @@
       <li>Drag a configuration and watch DuDots, dual objects and global structures remain stable through change;</li>
       <li>Use the projective algebra example to show that arithmetic and logic can be built from projective incidence and harmonic constructions alone.</li>
     </ol>
-    <p>Current gaps: there is no user-level timeline or animation sequencing, nor embedded explanatory documents or web-embedding mechanisms. It is currently better suited as a live exploration tool for a presenter; becoming a “science outreach webpage readers can open and play with” still needs publishing and narrative layers.</p>
+    <p>Time variation in outreach demos is now driven directly by the global time parameter <code>T!</code>: any time point can be located in O(1) and evaluated in a single pass, without a timeline state machine or frame-by-frame accumulation; total functions, acyclic dependencies and Turing-incompleteness guarantee that evaluation halts. Current gaps: there are no embedded explanatory documents or web-embedding mechanisms. It is currently better suited as a live exploration tool for a presenter; becoming a “science outreach webpage readers can open and play with” still needs publishing and narrative layers.</p>
 
     <h3>AI Collaboration: An Executable Text Geometry Layer</h3>
     <p>GMK3's architecture is friendly to programs and AI because:</p>
@@ -336,10 +336,10 @@
       <li>Text and visuals have a deterministic round-tripping relationship, suitable for a “generate — parse — solve — observe — revise” loop.</li>
     </ul>
     <p>It is therefore suitable as a geometric workbench for AI: let models write DSL, explain constructions, repair from diagnostics, and turn text into visual figures.</p>
-    <p class="note"><strong>To be clear: the AI page in the software is currently a placeholder; GMK3 has no built-in AI assistant and no automated theorem proving.</strong> The capabilities above are foundations of the architecture and collaboration model, not a shipped AI product. Geometric theorem proving is outside GMK3's scope and belongs to GMK4 exploration.</p>
+    <p class="note"><strong>To be clear: the AI page in the software is currently a placeholder; GMK3 has no built-in AI assistant.</strong> The capabilities above are foundations of the architecture and collaboration model, not a shipped AI product. Geometric proof is an intended goal of the current GMK3 and is being formalized in Lean; it is not yet shipped as a built-in automated prover.</p>
 
-    <h3>Geometric Capabilities: Strong in Configuration and Semantics, Not General Computation or Proof</h3>
-    <p>GMK3's strengths are projective incidence, duality, conic constructions, complex intersections, degenerations, dynamic stability and multi-viewpoint observation. It does not provide general symbolic computation, function plotting, 3D geometry or automated theorem proving. It also does not aim to be a system that “gives rigorous proofs”: it expresses configurations, solves them stably, displays them clearly, and makes constructions reproducible and referenceable.</p>
+    <h3>Geometric Capabilities: Strong in Configuration and Semantics; Geometric Proof Is Being Formalized in Lean</h3>
+    <p>GMK3's strengths are projective incidence, duality, conic constructions, complex intersections, degenerations, dynamic stability and multi-viewpoint observation. It does not provide general symbolic computation, function plotting or 3D geometry; it expresses configurations, solves them stably, displays them clearly, and makes constructions reproducible and referenceable. Geometric proof is an intended goal of the current GMK3 and is being formalized in Lean.</p>
 
     <h2 id="comparison">Positioning Relative to Similar Software</h2>
     <div class="table-wrap">
@@ -374,8 +374,8 @@
           <tr>
             <td>Proof assistants (e.g. Lean / Coq, GCLC, etc.)</td>
             <td>Formal proof or automated theorem proving</td>
-            <td>Does not do rigorous proof; strong in construction exploration and visualization</td>
-            <td>Use proof tools when machine-checkable proofs are needed; GMK3 serves as an exploration environment for constructions and conjectures, with GMK4 exploring reasoning connections</td>
+            <td>Focused on construction exploration and visualization; geometric proof is being formalized in Lean (an intended GMK3 goal)</td>
+            <td>Use Lean when machine-checkable proofs are needed; GMK3 is researching the connection between constructions and Lean formal proofs</td>
           </tr>
         </tbody>
       </table>
@@ -388,6 +388,7 @@
     <ul>
       <li>Complex projective geometry kernel, 12 object types (including Boolean), 246 registered methods (134 construction + 24 real (f64) + 74 predicate/boolean methods; including 14 synonym/argument-order variant groups);</li>
       <li>Total constructions and handling of complex / degenerate objects;</li>
+      <li>Animation driven by the global time parameter <code>T!</code>: any time point can be located in O(1) and evaluated in a single pass, without a timeline state machine or frame-by-frame accumulation; total functions, acyclic dependencies and Turing-incompleteness guarantee that evaluation halts;</li>
       <li>Projective-view canvas and compact view;</li>
       <li>Multiple geometry sheets, multi-view tabs and overview;</li>
       <li>.gmk3 parsing, structured diagnostics, serialization and comment round-tripping;</li>
@@ -403,9 +404,8 @@
       <li>Drawing labels for lines / curves is not complete yet (currently only point labels are drawn);</li>
       <li>An embedded Markdown documentation panel is not implemented;</li>
       <li>The context-menu “Construction Details” popup is still a placeholder; construction explanations appear in the properties panel;</li>
-      <li>User-level animation, timelines and geometric sliders were not carried into GMK3;</li>
       <li>No built-in AI assistant (the AI page is a placeholder);</li>
-      <li>Automated theorem proving is outside GMK3 scope and belongs to future GMK4 exploration;</li>
+      <li>Geometric proof is an intended goal of GMK3 and is currently being formalized in Lean; it is not yet shipped as a built-in automated prover;</li>
       <li>PNG / SVG / PDF file export and save / download / share flows are not in place yet; SVG and PDF export remain on the roadmap;</li>
       <li>Numbers use <code>f64</code>; extreme degeneracy and tolerance cases still require concrete judgment.</li>
     </ul>
@@ -416,7 +416,7 @@
       <li>Documentation panel and more complete construction explanations;</li>
       <li>Labels and display refinements;</li>
       <li>AI-assisted construction and explanation exploration based on a verifiable DSL loop;</li>
-      <li>Geometric reasoning and formalization exploration for GMK4.</li>
+      <li>Research on formalizing geometric proof in Lean (an intended GMK3 goal).</li>
     </ul>
     <p class="muted">These are directions, not promises or a release schedule.</p>
 
@@ -432,7 +432,7 @@
     <ul>
       <li>People who only want to plot a function or make a statistical chart;</li>
       <li>People who need 3D geometry, a CAS, spreadsheets or a complete classroom courseware library;</li>
-      <li>People expecting one-click automated proofs or fully generated solutions;</li>
+      <li>People expecting one-click automated proofs or fully generated solutions from the current version;</li>
       <li>People unwilling to touch text construction records or projective geometry concepts who only want a low-barrier drawing tool.</li>
     </ul>
 
@@ -458,7 +458,7 @@
       <a href="https://github.com/Duo-Star/gmk1" rel="noopener">GMK1 Archive</a>
       <a href="https://github.com/Duo-Star/gmk2" rel="noopener">GMK2 Archive</a>
     </nav>
-    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-26.</p>
+    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-27.</p>
     <p>License: GMK1 is Apache-2.0; GMK2 and GMK3 are MIT. See each repository's <code>LICENSE</code> file for the exact terms.</p>
   </footer>
 </body>
