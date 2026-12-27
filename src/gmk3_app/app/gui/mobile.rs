@@ -405,9 +405,10 @@ impl Gmk3App {
             let dark = ui.visuals().dark_mode;
             let pal = palette(dark);
             let painter = ui.painter();
-            let base = Color32::from_black_alpha(if dark { 95 } else { 36 });
-            painter.circle_filled(center + vec2(0.0, 5.0), 28.0, base.gamma_multiply(0.65));
-            painter.circle_filled(center + vec2(0.0, 3.0), 28.0, base);
+            // 阴影偏向右下角，并降低不透明度，保持轻量层次。
+            let base = Color32::from_black_alpha(if dark { 64 } else { 24 });
+            painter.circle_filled(center + vec2(4.0, 4.0), 28.0, base.gamma_multiply(0.55));
+            painter.circle_filled(center + vec2(2.0, 2.0), 28.0, base);
             let pressed = resp.is_pointer_button_down_on();
             let bg = if pressed {
                 pal.primary.gamma_multiply(0.88)
