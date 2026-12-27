@@ -147,7 +147,7 @@ gmk3-cli render a.gmk3 --size 1600x1200@2 --font /path/font.ttf
 - `--view <index>`：0 基下标，与 DSL `active <index>` 一致；省略用 geometry 的 `views.active`；
 - `--size <WxH[@scale]>`：等价 DSL `image=WxH@scale`，提供即完全覆盖视图预设；
 - `--theme <id>`：`gruvbox-night/day`、`atom-night/day`（接受下划线写法），提供即完全覆盖视图预设；
-- `--line-style <ink|normal>`：应用级线条风格，默认 `ink`（不写入 DSL；`ink` 同时使用 IM Fell 标签字体）；
+- `--line-style <normal|ink>`：应用级线条风格，默认 `normal`（不写入 DSL；`ink` 同时使用 IM Fell 标签字体）；
 - `--format png`：首版仅 PNG；输出扩展名需为 `.png`（与 `--format` 冲突报用法错误）；
 - `--font <path>`：可重复，显式字体加入 Proportional 最高优先级，减少跨机器字体差异；
 - 优先级沿用导出 API：`显式 CLI 覆写 > 视图 DSL 预设 > 默认 1920×1080@1 + Gruvbox 日间`。

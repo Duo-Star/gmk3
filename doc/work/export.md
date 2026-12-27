@@ -35,12 +35,12 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
 
 - `ExportOverrides { canvas: Option<CanvasSpec>, theme: Option<ThemeId>,
   line_style: Option<LineStyleId> }`：显式 `Some` 完全忽略文档预设，用于总览等调用方
-  按新标准导出；`line_style` 缺省为应用启动默认 `ink`（不写入 DSL）。
+  按新标准导出；`line_style` 缺省为应用启动默认 `normal`（不写入 DSL）。
 - 两个入口：
   - `export_geometry_view(doc, geometry_index, view_index, overrides)`：指定几何 + 指定视图；
   - `export_geometry_active_view(doc, geometry_index, overrides)`：指定几何 + 该几何
     自己的 `ViewSet.active`（即使它不是当前全局活动图表）。
-- 解析优先级：显式覆写 > 视图 DSL 预设 > 默认值（线条风格无 DSL 预设，默认 `ink`）。
+- 解析优先级：显式覆写 > 视图 DSL 预设 > 默认值（线条风格无 DSL 预设，默认 `normal`）。
 - 导出是纯读操作：克隆目标 `Monkey`，在同一份 `ViewData`/`FrameStyle` 下构建独立
   `SceneFrame` 并准备渲染数据；不碰交互文档/历史、不切活动图表。
 - 中性演示态：`ViewState::default()`，无选中/悬停/构造预览；保留对象样式、

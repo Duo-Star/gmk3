@@ -37,8 +37,8 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 ### 2.1 应用级线条风格（ink / normal）
 
 - 与颜色主题正交的运行时开关：`view::LineStyleId { Ink, Normal }`，默认启动
-  为 **ink**；只存在 `RuntimeState.line_style` 与导出覆写中，不写入 `.gmk3`。
-- 切换入口：顶部「设置」菜单中的 `ink` / `normal` 两行（与主题、语言同处）。
+  为 **normal**；只存在 `RuntimeState.line_style` 与导出覆写中，不写入 `.gmk3`。
+- 切换入口：顶部「设置」菜单中的 `normal` / `ink` 两行（与主题、语言同处）。
 - `ink`：真实几何直线与圆锥曲线（含压缩视图曲线）由片段着色器在覆盖率阶段叠加
   世界坐标锚定的内置可平铺噪声 LUT，形成不规则边缘与笔宽起伏；**不做墨晕、不做断墨**。
   启动时由 `canvas/ink.rs` 生成 512×512 RG8 双八度周期噪声，片元只做一次
@@ -51,12 +51,13 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 ## 3. 字体
 
 - **Jost**：内嵌可变字体（`assets/fonts/Jost-Variable.ttf`，SIL OFL 1.1），
-  用于 `normal` 线型的 `Proportional` 首位。
+  用于默认 `normal` 线型的 `Proportional` 首位。
 - **IM Fell Great Primer**：内嵌 Regular（`assets/fonts/IMFellGreatPrimer-Regular.ttf`，
   SIL OFL 1.1），用于 `ink` 线型的 `Proportional` 首位；标签、界面文字与
   页面内容字体统一切换。IM Fell 缺少的字符回退到 Jost，再回退系统 CJK 字体。
 - 两套字体均由 `canvas::fonts` 用 `include_bytes!` 编入二进制，无运行时文件 IO；
-  切换只重排 `Proportional` 族顺序，不改变字号/布局逻辑。
+  两套字体的 `FontData` 均通过 `FontTweak::scale = 1.1` 统一放大 1.1 倍（字形、
+  字宽与行高同步放大），字段字号与布局逻辑本身不变；切换只重排 `Proportional` 族顺序。
 - **Monospace**：代码编辑器保持 egui 默认等宽字体，不改。
 - **中文**：
   - 桌面：eframe `system_fonts` 提供系统字体回退；

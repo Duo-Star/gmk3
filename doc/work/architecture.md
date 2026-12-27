@@ -357,7 +357,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 18. **每帧一次解算**：`solve_frame()` 是唯一解算入口，位于应用命令/当帧输入之后、
     UI 渲染之前；渲染期间的几何修改走 `AppCommand` 队列，下一帧解算前应用；禁止在
     面板或画布绘制中直接 `solve_at`。
-18. **线条风格边界**：`LineStyleId` 是应用级开关（默认 ink），不写入 `.gmk3`；
+18. **线条风格边界**：`LineStyleId` 是应用级开关（默认 normal），不写入 `.gmk3`；
     `ink` 仅由 `canvas` 片段着色器调制几何线条/圆锥曲线覆盖率，不改变几何求解、拾取与干净线型像素。
 
 ## 6. 性能模型

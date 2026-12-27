@@ -1,21 +1,21 @@
 //! 应用级线条渲染风格标识（不属于颜色主题，也不进入 `.gmk3` DSL）。
 //!
 //! 内置两种硬编码风格：`ink`（古书油墨质感）与 `normal`（当前干净线条）。
-//! 默认启动风格为 `ink`；由界面设置菜单切换，仅存在于运行时与导出参数。
+//! 默认启动风格为 `normal`；由界面设置菜单切换，仅存在于运行时与导出参数。
 
 /// 线条渲染风格标识。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum LineStyleId {
     /// 古书油墨线条：边缘不规则起伏，无墨晕、不断墨。
-    #[default]
     Ink,
-    /// 干净线条：与既有渲染完全一致。
+    /// 干净线条：与既有渲染完全一致（默认）。
+    #[default]
     Normal,
 }
 
 impl LineStyleId {
-    /// 设置菜单顺序：ink 在前，与默认启动风格一致。
-    pub const ALL: [Self; 2] = [Self::Ink, Self::Normal];
+    /// 设置菜单顺序：默认风格 normal 在前。
+    pub const ALL: [Self; 2] = [Self::Normal, Self::Ink];
 
     /// 稳定名称（界面与 CLI 统一使用小写）。
     pub const fn name(self) -> &'static str {
@@ -53,8 +53,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn names_round_trip_and_default_is_ink() {
-        assert_eq!(LineStyleId::default(), LineStyleId::Ink);
+    fn names_round_trip_and_default_is_normal() {
+        assert_eq!(LineStyleId::default(), LineStyleId::Normal);
         for id in LineStyleId::ALL {
             assert_eq!(LineStyleId::from_name(id.name()), Some(id));
         }

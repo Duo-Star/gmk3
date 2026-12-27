@@ -19,17 +19,30 @@ const IM_FELL_FONT: &str = "im-fell-great-primer";
 const JOST_DATA: &[u8] = include_bytes!("../../assets/fonts/Jost-Variable.ttf");
 const IM_FELL_DATA: &[u8] = include_bytes!("../../assets/fonts/IMFellGreatPrimer-Regular.ttf");
 
-/// 安装内嵌字体；默认启动线型为 `ink`，因此 Proportional 首位是 IM Fell Great Primer。
+/// 内嵌拉丁字体统一放大比例（修正 Jost 与 IM Fell 在当前 UI 字号下偏小的观感）。
+const EMBEDDED_FONT_SCALE: f32 = 1.1;
+
+fn embedded_font_data(bytes: &'static [u8]) -> Arc<FontData> {
+    Arc::new(FontData::from_static(bytes).tweak(egui::FontTweak {
+        scale: EMBEDDED_FONT_SCALE,
+        ..Default::default()
+    }))
+}
+
+fn jost_data() -> Arc<FontData> {
+    embedded_font_data(JOST_DATA)
+}
+
+fn im_fell_data() -> Arc<FontData> {
+    embedded_font_data(IM_FELL_DATA)
+}
+
+/// 安装内嵌字体；默认启动线型为 `normal`，因此 Proportional 首位是 Jost（IM Fell 在切换到 ink 时启用）。
 pub fn install(ctx: &egui::Context) {
     let mut defs = FontDefinitions::default();
-    defs.font_data.insert(
-        JOST_FONT.to_owned(),
-        Arc::new(FontData::from_static(JOST_DATA)),
-    );
-    defs.font_data.insert(
-        IM_FELL_FONT.to_owned(),
-        Arc::new(FontData::from_static(IM_FELL_DATA)),
-    );
+    defs.font_data.insert(JOST_FONT.to_owned(), jost_data());
+    defs.font_data
+        .insert(IM_FELL_FONT.to_owned(), im_fell_data());
     set_proportional_order(&mut defs, LineStyleId::default());
     ctx.set_fonts(defs);
 }
@@ -54,10 +67,10 @@ pub(crate) fn order_definitions(mut defs: FontDefinitions, style: LineStyleId) -
 fn ensure_font_data(defs: &mut FontDefinitions) {
     defs.font_data
         .entry(JOST_FONT.to_owned())
-        .or_insert_with(|| Arc::new(FontData::from_static(JOST_DATA)));
+        .or_insert_with(jost_data);
     defs.font_data
         .entry(IM_FELL_FONT.to_owned())
-        .or_insert_with(|| Arc::new(FontData::from_static(IM_FELL_DATA)));
+        .or_insert_with(im_fell_data);
 }
 
 /// 按线型重排 Proportional 字体族；返回定义是否有变化。
@@ -102,27 +115,33 @@ mod tests {
         install(&ctx);
         let out = ctx.run_ui(Default::default(), |_ui| {});
         out.drop_without_applying_deltas();
-        let (first, has_both) = ctx.fonts_mut(|f| {
+        let (first, has_both, jost_scale, im_fell_scale) = ctx.fonts_mut(|f| {
             let defs = f.definitions();
             (
                 defs.families
                     .get(&eframe::egui::FontFamily::Proportional)
                     .and_then(|v| v.first().cloned()),
                 defs.font_data.contains_key(JOST_FONT) && defs.font_data.contains_key(IM_FELL_FONT),
+                defs.font_data
+                    .get(JOST_FONT)
+                    .map(|d| d.tweak.scale)
+                    .unwrap_or_default(),
+                defs.font_data
+                    .get(IM_FELL_FONT)
+                    .map(|d| d.tweak.scale)
+                    .unwrap_or_default(),
             )
         });
-        assert_eq!(
-            first.as_deref(),
-            Some(IM_FELL_FONT),
-            "默认 ink 应使用 IM Fell"
-        );
+        assert_eq!(first.as_deref(), Some(JOST_FONT), "默认 normal 应使用 Jost");
         assert!(has_both, "两套字体数据都应已注册");
-
-        set_line_style(&ctx, LineStyleId::Normal);
-        assert_eq!(first_proportional_font(&ctx).as_deref(), Some(JOST_FONT));
+        assert!((jost_scale - EMBEDDED_FONT_SCALE).abs() < 1e-6);
+        assert!((im_fell_scale - EMBEDDED_FONT_SCALE).abs() < 1e-6);
 
         set_line_style(&ctx, LineStyleId::Ink);
         assert_eq!(first_proportional_font(&ctx).as_deref(), Some(IM_FELL_FONT));
+
+        set_line_style(&ctx, LineStyleId::Normal);
+        assert_eq!(first_proportional_font(&ctx).as_deref(), Some(JOST_FONT));
 
         let has_glyphs = ctx
             .fonts_mut(|f| f.has_glyphs(&eframe::egui::FontId::proportional(16.0), "GeoMKY 0123"));

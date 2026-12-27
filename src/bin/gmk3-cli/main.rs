@@ -79,7 +79,7 @@ fn print_render_help() {
         "USAGE: gmk3-cli render <file> [-o <output.png>] [--geometry <name>] [--view <index>]\n\
        [--size <WxH[@scale]>] [--theme <id>] [--line-style ink|normal] [--format png]\n\
        [--font <path>]... [--lang zh|en]\n\
-默认输出与输入同基名的 .png；主题/尺寸覆写优先于视图 DSL 预设；线型默认 ink（应用级，不写入 DSL）。"
+默认输出与输入同基名的 .png；主题/尺寸覆写优先于视图 DSL 预设；线型默认 normal（应用级，不写入 DSL）。"
     );
 }
 
@@ -295,7 +295,7 @@ fn run_render(args: &[String]) -> i32 {
     let mut view = None;
     let mut size = None;
     let mut theme = None;
-    let mut line_style = gmk3::view::LineStyleId::Ink;
+    let mut line_style = gmk3::view::LineStyleId::Normal;
     let mut format = None;
     let mut fonts = Vec::new();
     let mut lang = gmk3::lang::Lang::En;

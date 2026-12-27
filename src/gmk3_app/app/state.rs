@@ -301,7 +301,7 @@ pub(crate) struct RuntimeState {
     pub(crate) time_sec: f64,
     pub(crate) swap_buttons: bool,
     pub(crate) theme: Theme,
-    /// 应用级线条渲染风格（不写入 .gmk3）；启动默认 ink。
+    /// 应用级线条渲染风格（不写入 .gmk3）；启动默认 normal。
     pub(crate) line_style: LineStyleId,
     pub(crate) lang: Lang,
     /// 视角动画瞬时状态（不进入 Document）

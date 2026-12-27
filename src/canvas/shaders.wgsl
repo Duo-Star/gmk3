@@ -312,8 +312,9 @@ fn ink_rough(world_xy: vec2<f32>, seed: f32, side: f32, fw_cells: f32) -> f32 {
 // 允许最多向外 +0.25px、向内形成不规则缺刻；不扩大四边形，避免额外片元。
 fn ink_half_width(hw: f32, rough: f32, ppp: f32) -> f32 {
     let base = hw * 1.06;
-    let amp = min(hw * 0.55, 0.65 * max(ppp, 0.25));
-    let min_hw = max(hw - amp, hw * 0.50);
+    // 油墨起伏幅度：在基础档位上增强 1.25 倍（向内缺刻为主，外沿仍受 quad 边界约束）。
+    let amp = min(hw * 0.55, 0.65 * max(ppp, 0.25)) * 1.25;
+    let min_hw = max(hw - amp, hw * 0.45);
     let max_hw = hw + 0.25;
     return clamp(base + rough * amp, min_hw, max_hw);
 }

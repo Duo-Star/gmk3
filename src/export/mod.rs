@@ -23,7 +23,7 @@ use crate::scene::style::canvas_colors;
 pub struct ExportOverrides {
     pub canvas: Option<CanvasSpec>,
     pub theme: Option<ThemeId>,
-    /// 应用级线条风格覆盖；缺省时使用启动默认 `ink`（不写入文档/DSL）。
+    /// 应用级线条风格覆盖；缺省时使用启动默认 `normal`（不写入文档/DSL）。
     pub line_style: Option<LineStyleId>,
 }
 
@@ -107,7 +107,7 @@ pub fn resolve_theme(view_export: ViewExportSettings, overrides: ExportOverrides
     overrides.theme.or(view_export.theme).unwrap_or_default()
 }
 
-/// 解析应用级线条风格：显式覆写 > 启动默认 `ink`。
+/// 解析应用级线条风格：显式覆写 > 启动默认 `normal`。
 pub fn resolve_line_style(overrides: ExportOverrides) -> LineStyleId {
     overrides.line_style.unwrap_or_default()
 }
@@ -269,25 +269,25 @@ mod tests {
     }
 
     #[test]
-    fn line_style_defaults_to_ink_and_can_be_overridden() {
+    fn line_style_defaults_to_normal_and_can_be_overridden() {
         let doc = sample_doc();
-        let ink = export_geometry_view(&doc, 0, 0, ExportOverrides::default()).unwrap();
-        assert_eq!(ink.line_style, LineStyleId::Ink);
-        assert_eq!(ink.draw.uniforms.line_style, 1);
-        assert!(ink.draw.uniforms.ink_freq > 0.0);
+        let normal = export_geometry_view(&doc, 0, 0, ExportOverrides::default()).unwrap();
+        assert_eq!(normal.line_style, LineStyleId::Normal);
+        assert_eq!(normal.draw.uniforms.line_style, 0);
+        assert!(normal.draw.uniforms.ink_freq > 0.0);
 
-        let normal = export_geometry_view(
+        let ink = export_geometry_view(
             &doc,
             0,
             0,
             ExportOverrides {
-                line_style: Some(LineStyleId::Normal),
+                line_style: Some(LineStyleId::Ink),
                 ..Default::default()
             },
         )
         .unwrap();
-        assert_eq!(normal.line_style, LineStyleId::Normal);
-        assert_eq!(normal.draw.uniforms.line_style, 0);
+        assert_eq!(ink.line_style, LineStyleId::Ink);
+        assert_eq!(ink.draw.uniforms.line_style, 1);
     }
 
     #[test]

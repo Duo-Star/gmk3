@@ -156,9 +156,7 @@ pub fn run(opts: RenderOptions) -> i32 {
         egui_system_font_provider::SystemFontProvider::new(),
     ));
     gmk3::canvas::fonts::install(&ctx);
-    if opts.line_style != LineStyleId::Ink {
-        gmk3::canvas::fonts::set_line_style(&ctx, opts.line_style);
-    }
+    gmk3::canvas::fonts::set_line_style(&ctx, opts.line_style);
     for (path, bytes) in font_blobs {
         ctx.add_font(egui::FontInsert {
             name: format!("cli-font:{path}"),
