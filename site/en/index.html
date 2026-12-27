@@ -158,7 +158,6 @@
   </header>
 
   <main id="main">
-    <p class="status">Current mainline · Actively developed</p>
     <h1>GeoMKY 3 (GMK3)</h1>
     <p class="lead"><strong>An interactive geometry construction and visualization tool on the complex projective plane.</strong> Built on complex homogeneous coordinates, it displays geometric structures from a free projective viewpoint and is designed for conics, projective geometry and classical geometry.</p>
     <p>GeoMKY 3 is an environment for geometric construction, exploration and visualization; <strong>geometric proof is an intended goal of the current GMK3 and is being formalized in Lean</strong>. The GeoMKY series spans three generations: GeoMKY 3 is the only actively developed mainline, while GMK1 and GMK2 are preserved as archived historical prototypes on the <a href="gallery/">History page</a>.</p>
@@ -169,6 +168,19 @@
       <a class="btn" href="https://github.com/Duo-Star/gmk3" rel="noopener">View Source on GitHub</a>
       <a href="gmk3_doc/">Learn More About GeoMKY 3</a>
     </div>
+
+    <section class="home-wiki-search" aria-labelledby="home-wiki-search-title">
+      <div>
+        <p class="showcase-kicker">GeoMKY Wiki · Searchable reference</p>
+        <h2 id="home-wiki-search-title">Search the Wiki</h2>
+        <p>Find explanations and examples for projective geometry, conics, composite objects and all 246 methods.</p>
+      </div>
+      <form class="home-wiki-search-form" action="../wiki/search/" method="get" role="search">
+        <label class="sr-only" for="home-wiki-search-input">Search the GeoMKY Wiki</label>
+        <input id="home-wiki-search-input" name="q" type="search" placeholder="Search concepts, theorems or methods…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </section>
 
     <section class="examples-showcase" aria-labelledby="examples-home">
       <div class="showcase-head">
@@ -495,7 +507,7 @@
       </li>
       <li>
         <strong>Core capabilities</strong>
-        246 registered methods (134 construction methods + 24 real (f64) methods + 74 predicate/boolean methods) covering conics, polars and poles, tangents, foci and directrices, triangle centers, incircles/excircles, the nine-point circle, symmetry, inversion, point-on-line/conic, parallelism/perpendicularity, tangency, degeneracy predicates and common Boolean operations. 14 groups are synonym/argument-order variants; see the <a href="gmk3_doc/#methods">GMK3 docs</a>. Animation is driven directly by the global time parameter <code>T!</code>: any time point can be located in O(1) and evaluated in a single pass, without a timeline state machine or frame-by-frame accumulation; with total functions, acyclic dependencies and Turing-incompleteness, evaluation always halts.
+        246 methods (134 construction + 24 real (f64) + 74 predicate/boolean) covering conics, classical geometry and Boolean operations, plus global-time animation via <code>T!</code>.
       </li>
       <li>
         <strong>How it is expressed</strong>
@@ -523,7 +535,7 @@
     <p>In the “Projective Algebra Calculator” example, points, lines and the structure at infinity are combined into logic and arithmetic components: NAND, addition, negation, subtraction, multiplication, reciprocal and division can all be realized and displayed dynamically through projective incidence and harmonic constructions. It shows that this environment is not only suitable for drawing standard figures, but can also carry the computational structures of projective geometry itself.</p>
 
     <h2 id="capabilities">Core Capabilities</h2>
-    <div class="grid">
+    <div class="grid grid-2">
       <article class="card">
         <h3>Complex projective kernel and total constructions</h3>
         <p>GMK3 builds geometry on the complex projective plane rather than “the Euclidean plane plus a list of special cases”: parallel lines meet at infinity, circles pass through the circular points, and complex intersections, coincidences, degenerations and zero objects are all valid geometric results.</p>
@@ -539,6 +551,7 @@
       <article class="card">
         <h3>Conic-centered method families</h3>
         <p>Registered methods cover conics determined by five points, four points plus a tangent, three points plus two tangents, a center plus three points, a center plus a tangent, a parabola from two points and a tangent, four tangents plus a tangency point, as well as polars, poles, tangents, foci, directrices, asymptotes and conjugacy.</p>
+        <p>Across the registry there are 246 methods (134 construction + 24 real (f64) + 74 predicate/boolean, including 14 synonym/argument-order variant groups), covering conics, polars and poles, tangents, foci and directrices, triangle centers, incircles/excircles, the nine-point circle, symmetry, inversion, point-on-line/conic, parallelism/perpendicularity, tangency, degeneracy predicates and common Boolean operations; see the <a href="gmk3_doc/#methods">GMK3 docs</a> for the full list.</p>
         <p>Companion examples include Brianchon's theorem, Pascal's theorem, Feuerbach's theorem, the nine-point conic, Simson's theorem, radical axes, conic construction problems and the projective algebra calculator.</p>
       </article>
 
@@ -546,6 +559,7 @@
         <h3>Text-driven .gmk3 documents</h3>
         <p>A .gmk3 document can contain a title, subtitle and annotations, multiple independent geometry sheets, each sheet's own views and optional export presets, and styled construction statements. A construction can only reference earlier objects, forming a clear dataflow.</p>
         <p>It supports <code>//</code>, <code>/* */</code> and full-line <code>#</code> comments, saved and exported with the document. The code page supports editing and automatic apply, with line/column structured diagnostics on parse failure; document-level undo and redo live in memory and are not written to .gmk3.</p>
+        <p>Animation is driven directly by the global time parameter <code>T!</code>: any time point can be located in O(1) and evaluated in a single pass, without a timeline state machine or frame-by-frame accumulation; with total functions, acyclic dependencies and Turing-incompleteness, evaluation always halts (expected termination).</p>
         <p><a href="examples/">Browse the example library: all 21 syntax-highlighted .gmk3 examples</a></p>
       </article>
 

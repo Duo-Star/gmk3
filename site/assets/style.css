@@ -201,15 +201,82 @@ li {
   font-size: 0.92rem;
 }
 
-.status {
-  display: inline-block;
-  margin: 0 0 14px;
-  padding: 2px 11px;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.home-wiki-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin: 24px 0 0;
+  padding: 16px 20px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--surface);
+}
+
+.home-wiki-search > div {
+  flex: 1 1 300px;
+}
+
+.home-wiki-search h2 {
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  font-size: clamp(1.15rem, 2.4vw, 1.35rem);
+}
+
+.home-wiki-search p {
+  margin: 0;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: 0.92rem;
+}
+
+.home-wiki-search-form {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.home-wiki-search-form input[type="search"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.home-wiki-search-form input[type="search"]::placeholder {
+  color: var(--muted);
+}
+
+.home-wiki-search-form input[type="search"]:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.home-wiki-search-form .btn {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
 }
 
 .actions {
@@ -381,6 +448,17 @@ li {
   margin: 20px 0;
   padding: 0;
   list-style: none;
+}
+
+
+.grid.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 600px) {
+  .grid.grid-2 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .facts li,

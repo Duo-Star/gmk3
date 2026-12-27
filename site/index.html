@@ -151,7 +151,6 @@
   </header>
 
   <main id="main">
-    <p class="status">当前主线 · 持续开发中</p>
     <h1>GeoMKY 3（GMK3）</h1>
     <p class="lead"><strong>复射影平面上的交互式几何构造与可视化软件。</strong>它基于复齐次坐标，以自由射影视角显示几何结构，专为圆锥曲线、射影几何与经典几何设计。</p>
     <p>GeoMKY 3 是一个几何构造、探索与可视化环境；<strong>几何证明是当前版本 GMK3 的预期目标，目前正在使用 Lean 进行形式化研究。</strong>GeoMKY 系列已经历三代：当前唯一持续推进的主线是 GeoMKY 3，GMK1 与 GMK2 作为已归档的历史原型保存在历史页。</p>
@@ -162,6 +161,19 @@
       <a class="btn" href="https://github.com/Duo-Star/gmk3" rel="noopener">查看 GitHub 源码</a>
       <a href="gmk3_doc/">深入了解 GeoMKY 3</a>
     </div>
+
+    <section class="home-wiki-search" aria-labelledby="home-wiki-search-title">
+      <div>
+        <p class="showcase-kicker">GeoMKY 维基 · 可搜索资料库</p>
+        <h2 id="home-wiki-search-title">搜索维基条目</h2>
+        <p>查找射影几何、圆锥曲线、复生量与 246 个方法的解释和示例。</p>
+      </div>
+      <form class="home-wiki-search-form" action="wiki/search/" method="get" role="search">
+        <label class="sr-only" for="home-wiki-search-input">搜索维基条目</label>
+        <input id="home-wiki-search-input" name="q" type="search" placeholder="搜索概念、定理或方法…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">搜索</button>
+      </form>
+    </section>
 
     <section class="examples-showcase" aria-labelledby="examples-home">
       <div class="showcase-head">
@@ -488,7 +500,7 @@
       </li>
       <li>
         <strong>它的核心能力</strong>
-        246 个注册方法（134 个构造方法 + 24 个实数（f64）方法 + 74 个谓词与布尔运算方法），覆盖圆锥曲线、极线与极点、切线、焦点与准线、四心、内外接圆、九点圆、对称、反演以及点在线上/曲线上、平行垂直、相切、退化判定和常用布尔运算等。其中 14 组为同义/参数顺序变体，详见 <a href="gmk3_doc/#methods">GMK3 深页</a>。动画由全局时间参数 <code>T!</code> 直接驱动：任意时间点可 O(1) 定位并单遍求值，无需时间轴状态机或逐帧累积；配合全函数、无环依赖与图灵不完备，求值必然停机。
+        246 个注册方法（134 构造 + 24 实数（f64）+ 74 谓词/布尔），覆盖圆锥曲线、经典几何与布尔运算；支持 <code>T!</code> 全局时间动画。
       </li>
       <li>
         <strong>它的表达方式</strong>
@@ -516,7 +528,7 @@
     <p>在“投掷代数计算器”示例中，点、直线与无穷远结构被组合成逻辑与算术部件：与非、加法、取负、减法、乘法、倒数、除法都能以射影关联与调和构造实现并动态展示。它说明这套环境不仅适合画标准图形，也能承载射影几何自身的计算结构。</p>
 
     <h2 id="capabilities">核心能力</h2>
-    <div class="grid">
+    <div class="grid grid-2">
       <article class="card">
         <h3>复射影几何内核与全函数构造</h3>
         <p>GMK3 把几何建立在复射影平面上，而不是“欧氏平面加一批特殊情况”：平行线在无穷远相交，圆统一经过虚圆点，虚交点、重合、退化、零对象都是合法的几何结果。</p>
@@ -532,6 +544,7 @@
       <article class="card">
         <h3>以圆锥曲线为中心的方法族</h3>
         <p>注册方法覆盖五点定曲线、四点与一点处切线、三点与两条切线、中心与曲线上三点、中心加切线、两点与切线定抛物线、四切线与一切点，以及极线、极点、切线、焦点、准线、渐近线、共轭关系等构造。</p>
+        <p>注册表共 246 个方法（134 个构造方法 + 24 个实数（f64）方法 + 74 个谓词与布尔运算方法；含 14 组同义/参数顺序变体），覆盖圆锥曲线、极线与极点、切线、焦点与准线、四心、内外接圆、九点圆、对称、反演、点在线上/曲线上、平行垂直、相切、退化判定与常用布尔运算；完整列表见 <a href="gmk3_doc/#methods">GMK3 深页</a>。</p>
         <p>配套示例涵盖布利安桑定理、帕斯卡定理、费尔巴哈定理、九点圆锥曲线、西姆松定理、根轴、圆锥曲线作图问题与投掷代数计算器等。</p>
       </article>
 
@@ -539,6 +552,7 @@
         <h3>文本驱动的 .gmk3 文档</h3>
         <p>一份 .gmk3 文档可以包含标题、副标题与注解，多个独立几何图表，每个图表各自的视图与可选导出预设，以及带样式属性的构造语句。构造语句只能引用之前的对象，形成清晰的数据流。</p>
         <p>支持 <code>//</code>、<code>/* */</code> 与整行 <code>#</code> 注释，并随文档保存和导出。代码页支持编辑与自动应用，解析失败时给出带行列的结构化诊断；文档级撤销与重做保存在内存中，不写入 .gmk3。</p>
+        <p>动画由全局时间参数 <code>T!</code> 直接驱动：任意时间点可 O(1) 定位并单遍求值，无需时间轴状态机或逐帧累积；配合全函数、无环依赖与图灵不完备，求值必然停机（预期终止）。</p>
         <p><a href="examples/">浏览示例库：全部 21 个带语法高亮的 .gmk3 示例</a></p>
       </article>
 
