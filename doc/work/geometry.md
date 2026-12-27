@@ -376,17 +376,21 @@ pub struct Diagnostic {
 - 结构变更（add/remove/set_args/import）清空 `solved`；
 - 仅样式变更（set_style）不影响几何，不需要重新解算。
 
-## 6. 绘制
+## 6. 场景构建与绘制
 
-`solve::draw_into(monkey, plotter, dark, &ViewState)`：
+`scene::build_into(&mut SceneFrame, &SceneInput)` 把解算结果、视图与瞬时表现态
+派生为可绘制/可查询的场景帧（只读 `Monkey`，不写回 IR）：
 
 - 跳过 `is_zero()`、`!is_real()`、`!style.visible`；
-- `ViewState` 决定高亮/正常/淡化；
+- `SceneInput.state: &ViewState` 决定高亮/正常/淡化；`previews: &[GeoObject]`
+  作为待定构造的幽灵预览追加在正式图元之后（无标签、不可拾取）；
 - 复合类型展开：
   - `XLine` → 两条直线；
   - `DXLine` → 四条直线；
   - `Qdot` → 四个点；
   - `Ddot` → 两个点；
+  - `Tdot` → 三个点 / `TLine` → 三条线 / `Tcir` → 三条曲线；
+- `StyleSpec + FrameStyle.dark` 解析为 `scene::style` 的 `DotStyle/LineStyle/ConicStyle/DdotStyle`；
 - 选中/高亮：直线/曲线先画一条宽×5 的光晕，再画本体；
 - 选中/高亮的骈点带 GMK2 风格动态波浪：`Ddot` 一条，`Qdot`（一对骈点）两条，`Tdot`（三个点）三条边互连；
   世界仿射坐标按 `û = rot90(v)/|v|`、`env=t(1-t)` 采样，并对点距 `|v|` 做双曲饱和：
@@ -395,20 +399,27 @@ pub struct Diagnostic {
   小距离保持 GMK2 的线性增长，远距离振幅（峰幅上限 0.45）与周期数（上限 5）逐渐饱和；
   投影到 NDC 后以主笔画（2.5×粗细倍率）+ 同色低透明度 4×光晕绘制；采样至少 96 段、
   按每波周期 ≥24 点自适应（上限 512），并用共享顶点的连续三角带挤出避免拐点缝隙；
-  跨越灭线断开，无穷远/非有限端点跳过；仅在绘制层生成，不进 IR、不参与导出图；
-- 标签目前**只画点**（`collect_labels` 只处理 `GeoObject::Dot`）；
-  直线/曲线的 `label_visible` 状态可切换，但尚未绘制标签（已知待办）。
+  跨越灭线断开，无穷远/非有限端点跳过；仅在场景/渲染阶段生成，不进 IR；
+- 标签在 `scene::labels` 中生成 `CanvasLabel`（刻度/轴名 + 对象名），追加到
+  `SceneFrame.labels`；目前对象标签**只画点**（`GeoObject::Dot`），
+  直线/曲线的 `label_visible` 状态可切换但尚未绘制标签（已知待办）；
+- `canvas::prepare::prepare_draw_data(&SceneFrame, &ViewData, &FrameStyle, ...)`
+  再按 `ViewProjection` 投影/截断挤出/生成 GPU 实例；渲染层不接触 `Monkey`/`StyleSpec`。
 
-## 7. 拾取
+## 7. 拾取与场景查询
 
-`Monkey::pick` / `pick_filtered`：
+`scene::query::pick(monkey, view, viewport_pt, pos_ndc, mask)`（以及
+`snap_point`、`world_at_ndc`、`nearest_on_line/conic`、`kinds_present`）：
 
 - 全部在投影后的 NDC 空间用像素距离计算，天然兼容 `Mat33` 视角变形；
 - 点类命中半径：视觉半径 ×1.5，最小 8pt；
 - 线类：线宽 + 8.5pt；
 - 优先级：点/骈点/合点 > 线/曲线（点在线/曲线上时优先点）；
 - 跳过零/非实/不可见；
-- `pick_filtered(mask)` 只让 `KindMask` 内的类型参与，实现"点穿"。
+- `mask`（`Option<KindMask>`）只让允许类型参与，实现"点穿"；
+- 吸附与绘制共用 `view::grid` 的网格模式/步长/三角相位，空白不吸附、
+  点状只吸附交点、正三角吸附三角格点；
+- `actions/point.rs` 只负责工具优先级与写回 IR，不再自己计算投影距离。
 
 ## 8. 圆锥曲线分类
 
@@ -433,7 +444,8 @@ pub struct Diagnostic {
 - `monkey/gmk.rs`：样例解析、往返序列化、错误诊断；
 - `monkey/method.rs`：名字唯一、名字与签名码一致、别名/解释非空、
   英文解释无汉字、占位符一致；
-- `monkey/solve.rs`：样例几何与内核一致、零/虚对象、复合类型绘制、
-  选中光晕、拾取优先级；
+- `monkey/solve.rs`：纯解算、样例几何与内核一致、零/虚对象；
+- `scene/build.rs` / `scene/query.rs`：复合类型绘制、选中光晕、标签、拾取优先级、
+  极小齐次尺度、压缩视图；
 - `monkey/mod.rs`：自动命名、删除级联、解算缓存失效、构造解释；
 - `pakoo_forest/geo/*`：各几何构造的数学性质（共轭、极线、焦点、准线等）。

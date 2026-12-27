@@ -2,14 +2,15 @@
 //! 画布点击 → 点来源的解析。
 //!
 //! 优先级：已有点 > 线上参数点 > 曲线上参数点 > 网格吸附自由点。
-//! 全部使用逻辑 pt 做命中（与 `Monkey::pick` 一致），网格吸附复用绘图器的
-//! 主网格步长，保证与拖拽手感一致。
+//! 全部使用逻辑 pt 做命中（与 `scene::query::pick` 一致），网格吸附复用
+//! `scene::query::snap_point`（与画布网格显示共享 `view::grid` 步长），保证与拖拽手感一致。
 
-use crate::canvas::plotter::Plotter;
-use crate::monkey::conic_param::{nearest_theta, point_at_theta};
-use crate::monkey::view::KindMask;
+use crate::monkey::conic_param::point_at_theta;
 use crate::monkey::{GeoKind, GeoObject, Monkey};
+use crate::scene::query;
+use crate::scene::state::KindMask;
 use crate::pakoo_forest::geo::Dot;
+use crate::view::ViewData;
 
 use super::{ActionManager, Awaiting, LiteralFill, Outcome, PointChoice};
 
@@ -18,7 +19,7 @@ use super::{ActionManager, Awaiting, LiteralFill, Outcome, PointChoice};
 pub fn handle_click(
     mgr: &mut ActionManager,
     monkey: &mut Monkey,
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
     viewport_pt: [f32; 2],
@@ -26,19 +27,19 @@ pub fn handle_click(
 ) -> Outcome {
     match mgr.awaiting() {
         Awaiting::Point | Awaiting::Ref(GeoKind::Dot) => {
-            match resolve(monkey, plotter, ndc, aspect, viewport_pt, viewport_px) {
+            match resolve(monkey, view, ndc, aspect, viewport_pt, viewport_px) {
                 Some(choice) => mgr.apply_point(monkey, choice),
                 None => Outcome::Ignored,
             }
         }
         Awaiting::Ref(kind) => {
-            match monkey.pick_filtered(plotter, viewport_pt, ndc, KindMask::of(kind)) {
+            match query::pick(monkey, view, viewport_pt, ndc, Some(KindMask::of(kind))) {
                 Some(id) => mgr.pick_object(monkey, id),
                 None => Outcome::Ignored,
             }
         }
         Awaiting::Literal(LiteralFill::CanvasPoint) => {
-            match world_point_snapped(plotter, ndc, aspect, viewport_px) {
+            match world_point_snapped(view, ndc, aspect, viewport_px) {
                 Some((x, y)) => mgr.fill_literals(monkey, &[x, y]),
                 None => Outcome::Ignored,
             }
@@ -47,31 +48,29 @@ pub fn handle_click(
             let Some(line_id) = mgr.bound_slot(slot) else {
                 return Outcome::Ignored;
             };
-            let Some((wx, wy)) = world_of(plotter, ndc, aspect) else {
+            let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect) else {
                 return Outcome::Ignored;
             };
             let Some(GeoObject::Line(l)) = monkey.value_of(line_id) else {
                 return Outcome::Ignored;
             };
-            let t = l.param_of(&Dot::from_affine_f64(wx, wy));
-            if t.is_finite() {
-                mgr.fill_literals(monkey, &[t])
-            } else {
-                Outcome::Ignored
+            match query::nearest_on_line(l, &Dot::from_affine_f64(wx, wy)) {
+                Some(t) => mgr.fill_literals(monkey, &[t]),
+                None => Outcome::Ignored,
             }
         }
         Awaiting::Literal(LiteralFill::OnCurve { slot }) => {
             let Some(conic_id) = mgr.bound_slot(slot) else {
                 return Outcome::Ignored;
             };
-            let Some((wx, wy)) = world_of(plotter, ndc, aspect) else {
+            let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect) else {
                 return Outcome::Ignored;
             };
             let Some(GeoObject::Conic(c)) = monkey.value_of(conic_id) else {
                 return Outcome::Ignored;
             };
             let target = Dot::from_affine_f64(wx, wy);
-            match nearest_theta(c, &target) {
+            match query::nearest_on_conic(c, &target) {
                 Some(theta) => mgr.fill_literals(monkey, &[theta]),
                 None => Outcome::Ignored,
             }
@@ -132,13 +131,13 @@ pub struct PointPreview {
 /// 解析一次画布点击。
 pub fn resolve(
     monkey: &Monkey,
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
 ) -> Option<PointChoice> {
-    resolve_detail(monkey, plotter, ndc, aspect, viewport_pt, viewport_px).map(|r| match r {
+    resolve_detail(monkey, view, ndc, aspect, viewport_pt, viewport_px).map(|r| match r {
         PointResolution::Existing(id) => PointChoice::Existing(id),
         PointResolution::OnLine { line, t } => PointChoice::OnLine { line, t },
         PointResolution::OnConic { conic, theta } => PointChoice::OnConic { conic, theta },
@@ -149,31 +148,30 @@ pub fn resolve(
 /// 与 [`resolve`] 相同的优先级，但保留预览所需的来源信息。
 pub(crate) fn resolve_detail(
     monkey: &Monkey,
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
 ) -> Option<PointResolution> {
     // 1. 已有点（点优先于线，与绘制/拾取优先级一致）
-    if let Some(id) = monkey.pick_filtered(plotter, viewport_pt, ndc, KindMask::of(GeoKind::Dot)) {
+    if let Some(id) = query::pick(monkey, view, viewport_pt, ndc, Some(KindMask::of(GeoKind::Dot))) {
         return Some(PointResolution::Existing(id));
     }
 
     // 2. 线 / 曲线上的参数点
     let mask = KindMask::of(GeoKind::Line).union(KindMask::of(GeoKind::Conic));
-    if let Some(id) = monkey.pick_filtered(plotter, viewport_pt, ndc, mask) {
-        if let Some((wx, wy)) = world_of(plotter, ndc, aspect) {
+    if let Some(id) = query::pick(monkey, view, viewport_pt, ndc, Some(mask)) {
+        if let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect) {
             let target = Dot::from_affine_f64(wx, wy);
             match monkey.value_of(id) {
                 Some(GeoObject::Line(l)) => {
-                    let t = l.param_of(&target);
-                    if t.is_finite() {
+                    if let Some(t) = query::nearest_on_line(l, &target) {
                         return Some(PointResolution::OnLine { line: id, t });
                     }
                 }
                 Some(GeoObject::Conic(c)) => {
-                    if let Some(theta) = nearest_theta(c, &target) {
+                    if let Some(theta) = query::nearest_on_conic(c, &target) {
                         return Some(PointResolution::OnConic { conic: id, theta });
                     }
                 }
@@ -183,7 +181,7 @@ pub(crate) fn resolve_detail(
     }
 
     // 3. 空白处：自由点（按当前网格模式自动吸附）
-    world_point_snapped_detail(plotter, ndc, aspect, viewport_px).map(|(x, y, grid_snapped)| {
+    world_point_snapped_detail(view, ndc, aspect, viewport_px).map(|(x, y, grid_snapped)| {
         PointResolution::Free {
             x,
             y,
@@ -195,13 +193,13 @@ pub(crate) fn resolve_detail(
 /// 构造画布预览虚影；与点击解析使用同一套优先级。
 pub fn preview(
     monkey: &Monkey,
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
 ) -> Option<PointPreview> {
-    let resolution = resolve_detail(monkey, plotter, ndc, aspect, viewport_pt, viewport_px)?;
+    let resolution = resolve_detail(monkey, view, ndc, aspect, viewport_pt, viewport_px)?;
     match resolution {
         PointResolution::Existing(id) => match monkey.value_of(id) {
             Some(GeoObject::Dot(dot)) if !dot.is_zero() && dot.is_real() => Some(PointPreview {
@@ -250,11 +248,11 @@ pub fn preview(
 pub fn preview_literal(
     mgr: &ActionManager,
     monkey: &Monkey,
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
 ) -> Option<PointPreview> {
-    let (wx, wy) = world_of(plotter, ndc, aspect)?;
+    let (wx, wy) = query::world_at_ndc(view, ndc, aspect)?;
     let target = Dot::from_affine_f64(wx, wy);
     match mgr.awaiting() {
         Awaiting::Literal(LiteralFill::OnLine { slot }) => {
@@ -262,19 +260,15 @@ pub fn preview_literal(
             let Some(GeoObject::Line(l)) = monkey.value_of(line_id) else {
                 return None;
             };
-            let t = l.param_of(&target);
-            if t.is_finite() {
-                preview_dot(l.point_at(t), PointPreviewKind::OnLine, Some(line_id), Some(t))
-            } else {
-                None
-            }
+            let t = query::nearest_on_line(l, &target)?;
+            preview_dot(l.point_at(t), PointPreviewKind::OnLine, Some(line_id), Some(t))
         }
         Awaiting::Literal(LiteralFill::OnCurve { slot }) => {
             let conic_id = mgr.bound_slot(slot)?;
             let Some(GeoObject::Conic(c)) = monkey.value_of(conic_id) else {
                 return None;
             };
-            let theta = nearest_theta(c, &target)?;
+            let theta = query::nearest_on_conic(c, &target)?;
             preview_dot(
                 point_at_theta(c, theta),
                 PointPreviewKind::OnConic,
@@ -301,32 +295,32 @@ fn preview_dot(
 }
 
 /// NDC → 世界仿射坐标。
-pub fn world_of(plotter: &Plotter, ndc: [f64; 2], _aspect: f64) -> Option<(f64, f64)> {
-    plotter.ndc_to_world_affine(ndc, _aspect)
+pub fn world_of(view: &ViewData, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
+    query::world_at_ndc(view, ndc, aspect)
 }
 
 /// NDC → 世界坐标 + 当前网格自动吸附。
 pub fn world_point_snapped(
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
     viewport_px: [f32; 2],
 ) -> Option<(f64, f64)> {
-    world_point_snapped_detail(plotter, ndc, aspect, viewport_px).map(|(x, y, _)| (x, y))
+    world_point_snapped_detail(view, ndc, aspect, viewport_px).map(|(x, y, _)| (x, y))
 }
 
 /// 与 [`world_point_snapped`] 相同，并返回是否吸附到了当前网格。
 ///
-/// 吸附规则统一由 [`Plotter::snap_point`] 提供：空白网格不吸附，
+/// 吸附规则统一由 `scene::query::snap_point` 提供：空白网格不吸附，
 /// 主要/主要+次要/点状网格按主要网格线分轴吸附，正三角网格吸附到最近正三角格点。
 fn world_point_snapped_detail(
-    plotter: &Plotter,
+    view: &ViewData,
     ndc: [f64; 2],
     aspect: f64,
     viewport_px: [f32; 2],
 ) -> Option<(f64, f64, bool)> {
-    let (wx, wy) = world_of(plotter, ndc, aspect)?;
-    Some(plotter.snap_point(wx, wy, aspect, viewport_px))
+    let (wx, wy) = query::world_at_ndc(view, ndc, aspect)?;
+    Some(query::snap_point(view, wx, wy, aspect, viewport_px))
 }
 
 #[cfg(test)]
@@ -353,11 +347,11 @@ mod tests {
         )[0]
     }
 
-    fn world_to_ndc(plotter: &Plotter, x: f64, y: f64, aspect: f64) -> [f64; 2] {
-        let (h, _) = plotter
-        .projective_camera()
-        .expect("world_to_ndc helper 只用于平面视图测试")
-        .ndc_transforms(aspect);
+    fn world_to_ndc(view: &ViewData, x: f64, y: f64, aspect: f64) -> [f64; 2] {
+        let (h, _) = match view.to_projection() {
+            crate::view::ViewProjection::Projective(cam) => cam.ndc_transforms(aspect),
+            _ => panic!("world_to_ndc helper 只用于平面视图测试"),
+        };
         let p = h.mul_vec(Dot::from_affine_f64(x, y).to_3f64());
         [p[0] / p[2], p[1] / p[2]]
     }
@@ -375,17 +369,17 @@ mod tests {
     fn full_click_flow_creates_circle_from_two_free_points() {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
         let action = action_for(None, "c_circle_cp_d_d");
         assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
 
-        let ndc0 = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let ndc0 = world_to_ndc(&view, 0.0, 0.0, aspect);
         assert_eq!(
             handle_click(
                 &mut mgr,
                 &mut m,
-                &plotter,
+                &view,
                 ndc0,
                 aspect,
                 [800.0, 600.0],
@@ -393,12 +387,12 @@ mod tests {
             ),
             Outcome::Filled
         );
-        let ndc1 = world_to_ndc(&plotter, 2.0, 0.0, aspect);
+        let ndc1 = world_to_ndc(&view, 2.0, 0.0, aspect);
         assert!(matches!(
             handle_click(
                 &mut mgr,
                 &mut m,
-                &plotter,
+                &view,
                 ndc1,
                 aspect,
                 [800.0, 600.0],
@@ -422,14 +416,14 @@ mod tests {
         let action = action_for(Some(GeoKind::Dot), "d_mid_d_d");
         assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
 
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
-        let ndc = world_to_ndc(&plotter, 2.0, 2.0, aspect);
+        let ndc = world_to_ndc(&view, 2.0, 2.0, aspect);
         assert!(matches!(
             handle_click(
                 &mut mgr,
                 &mut m,
-                &plotter,
+                &view,
                 ndc,
                 aspect,
                 [800.0, 600.0],
@@ -454,14 +448,14 @@ mod tests {
         let action = action_for(Some(GeoKind::Dot), "d_mid_d_d");
         assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
 
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
-        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let ndc = world_to_ndc(&view, 0.0, 0.0, aspect);
         assert!(matches!(
             handle_click(
                 &mut mgr,
                 &mut m,
-                &plotter,
+                &view,
                 ndc,
                 aspect,
                 [800.0, 600.0],
@@ -480,12 +474,12 @@ mod tests {
         let mut m = Monkey::new();
         let a = dot(&mut m, 0.0, 0.0);
         m.solve();
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
-        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let ndc = world_to_ndc(&view, 0.0, 0.0, aspect);
         let choice = resolve(
             &m,
-            &plotter,
+            &view,
             ndc,
             aspect,
             [800.0, 600.0],
@@ -501,13 +495,13 @@ mod tests {
         let b = dot(&mut m, 2.0, 0.0);
         let l = line(&mut m, a, b);
         m.solve();
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
         // 线上但离两个端点足够远
-        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
+        let ndc = world_to_ndc(&view, 0.0, 0.0, aspect);
         let choice = resolve(
             &m,
-            &plotter,
+            &view,
             ndc,
             aspect,
             [800.0, 600.0],
@@ -524,21 +518,21 @@ mod tests {
 
     #[test]
     fn empty_click_snaps_to_major_grid() {
-        use crate::canvas::plotter::GridMode;
+        use crate::view::grid::GridMode;
         let mut m = Monkey::new();
         m.solve();
-        let mut plotter = Plotter::new();
-        plotter.grid_mode = GridMode::Full;
+        let mut view = ViewData::default();
+        view.grid_mode = GridMode::Full;
         let aspect = 4.0 / 3.0;
-        let step = plotter.major_grid_step(aspect, [800.0, 600.0]);
+        let step = query::major_grid_step(&view, aspect, [800.0, 600.0]);
         assert!(step.is_finite() && step > 0.0);
         // 点在网格交点附近（阈值内）
         let x = step * 2.0 + step * 0.05;
         let y = step * 3.0 - step * 0.05;
-        let ndc = world_to_ndc(&plotter, x, y, aspect);
+        let ndc = world_to_ndc(&view, x, y, aspect);
         let choice = resolve(
             &m,
-            &plotter,
+            &view,
             ndc,
             aspect,
             [800.0, 600.0],
@@ -561,24 +555,24 @@ mod tests {
         let c = dot(&mut m, 2.0, 1.0);
         let _l = line(&mut m, b, c);
         m.solve();
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
         let vp = [800.0, 600.0];
 
-        let ndc = world_to_ndc(&plotter, 0.0, 0.0, aspect);
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("已有点应有预览");
+        let ndc = world_to_ndc(&view, 0.0, 0.0, aspect);
+        let p = preview(&m, &view, ndc, aspect, vp, vp).expect("已有点应有预览");
         assert_eq!(p.kind, PointPreviewKind::Existing);
         assert_eq!(p.source, Some(a));
         assert_eq!(p.param, None);
         assert_eq!(p.dot.to_affine_f64(), Some((0.0, 0.0)));
         assert_eq!(
-            resolve(&m, &plotter, ndc, aspect, vp, vp),
+            resolve(&m, &view, ndc, aspect, vp, vp),
             Some(PointChoice::Existing(a))
         );
 
         // 线上远离已有点的位置
-        let ndc = world_to_ndc(&plotter, 0.0, 1.0, aspect);
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("线上应有预览");
+        let ndc = world_to_ndc(&view, 0.0, 1.0, aspect);
+        let p = preview(&m, &view, ndc, aspect, vp, vp).expect("线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnLine);
         assert_eq!(p.source, Some(_l));
         assert!(p.param.is_some(), "线上预览应带参数 t");
@@ -599,7 +593,7 @@ mod tests {
             vec![Arg::Id(center), Arg::Id(radius_dot)],
         )[0];
         m.solve();
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
 
         // 直线上取点：预览落在绑定直线与鼠标的最近点上。
@@ -611,8 +605,8 @@ mod tests {
             mgr.awaiting(),
             Awaiting::Literal(LiteralFill::OnLine { .. })
         ));
-        let ndc = world_to_ndc(&plotter, 0.5, 0.5, aspect);
-        let p = preview_literal(&mgr, &m, &plotter, ndc, aspect).expect("直线上应有预览");
+        let ndc = world_to_ndc(&view, 0.5, 0.5, aspect);
+        let p = preview_literal(&mgr, &m, &view, ndc, aspect).expect("直线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnLine);
         assert_eq!(p.source, Some(l));
         assert!(p.param.is_some(), "字面量线上预览应带参数 t");
@@ -628,8 +622,8 @@ mod tests {
             mgr.awaiting(),
             Awaiting::Literal(LiteralFill::OnCurve { .. })
         ));
-        let ndc = world_to_ndc(&plotter, 2.2, 0.0, aspect);
-        let p = preview_literal(&mgr, &m, &plotter, ndc, aspect).expect("曲线上应有预览");
+        let ndc = world_to_ndc(&view, 2.2, 0.0, aspect);
+        let p = preview_literal(&mgr, &m, &view, ndc, aspect).expect("曲线上应有预览");
         assert_eq!(p.kind, PointPreviewKind::OnConic);
         assert_eq!(p.source, Some(circle));
         assert!(p.param.is_some(), "曲线上预览应带参数 t");
@@ -663,14 +657,14 @@ mod tests {
         let action = action_for(Some(GeoKind::Dot), "d_mid_d_d");
         assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
 
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let aspect = 4.0 / 3.0;
-        let ndc = world_to_ndc(&plotter, 0.0, 2.0, aspect);
+        let ndc = world_to_ndc(&view, 0.0, 2.0, aspect);
         assert!(matches!(
             handle_click(
                 &mut mgr,
                 &mut m,
-                &plotter,
+                &view,
                 ndc,
                 aspect,
                 [800.0, 600.0],
@@ -705,19 +699,19 @@ mod tests {
 
     #[test]
     fn preview_snaps_to_triangular_vertex_in_triangle_mode() {
-        use crate::canvas::plotter::GridMode;
+        use crate::view::grid::GridMode;
         let mut m = Monkey::new();
         m.solve();
-        let mut plotter = Plotter::new();
-        plotter.grid_mode = GridMode::Triangle;
+        let mut view = ViewData::default();
+        view.grid_mode = GridMode::Triangle;
         let aspect = 4.0 / 3.0;
         let vp = [800.0, 600.0];
-        let step = plotter.major_grid_step(aspect, vp);
+        let step = query::major_grid_step(&view, aspect, vp);
         let sqrt3 = 3.0_f64.sqrt();
         let vx = 2.0 * step;
         let vy = 4.0 * step / sqrt3;
-        let ndc = world_to_ndc(&plotter, vx + step * 0.05, vy - step * 0.05, aspect);
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("自由点应有预览");
+        let ndc = world_to_ndc(&view, vx + step * 0.05, vy - step * 0.05, aspect);
+        let p = preview(&m, &view, ndc, aspect, vp, vp).expect("自由点应有预览");
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
         let (x, y) = p.dot.to_affine_f64().expect("预览点应有限");
         assert!(
@@ -728,20 +722,20 @@ mod tests {
 
     #[test]
     fn preview_marks_grid_snap() {
-        use crate::canvas::plotter::GridMode;
+        use crate::view::grid::GridMode;
         let mut m = Monkey::new();
         m.solve();
-        let mut plotter = Plotter::new();
-        plotter.grid_mode = GridMode::Full;
+        let mut view = ViewData::default();
+        view.grid_mode = GridMode::Full;
         let aspect = 4.0 / 3.0;
         let vp = [800.0, 600.0];
-        let step = plotter.major_grid_step(aspect, vp);
+        let step = query::major_grid_step(&view, aspect, vp);
         let x = step * 2.0 + step * 0.05;
         let y = step * 3.0 - step * 0.05;
-        let ndc = world_to_ndc(&plotter, x, y, aspect);
+        let ndc = world_to_ndc(&view, x, y, aspect);
 
         // 主要+次要网格：自动吸附到主要网格。
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("自由点应有预览");
+        let p = preview(&m, &view, ndc, aspect, vp, vp).expect("自由点应有预览");
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
         assert_eq!(p.source, None);
         assert_eq!(p.param, None);
@@ -751,8 +745,8 @@ mod tests {
         );
 
         // 空白网格：不吸附，预览与点击都保持鼠标处自由点。
-        plotter.grid_mode = GridMode::Off;
-        let p = preview(&m, &plotter, ndc, aspect, vp, vp).expect("空白网格仍有预览");
+        view.grid_mode = GridMode::Off;
+        let p = preview(&m, &view, ndc, aspect, vp, vp).expect("空白网格仍有预览");
         assert_eq!(p.kind, PointPreviewKind::Free);
         assert_eq!(p.source, None);
         assert_eq!(p.param, None);

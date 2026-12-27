@@ -4,7 +4,7 @@
 use crate::i18n::Text;
 use crate::lang::Lang;
 use eframe::egui;
-use egui::{Button, Color32, CornerRadius, Image, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Color32, CornerRadius, Stroke, StrokeKind, pos2, vec2};
 
 /// 移动端底部导航栏的四个栏目。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -77,15 +77,4 @@ pub fn draw_tab_icon(painter: &egui::Painter, center: egui::Pos2, tab: MobileTab
             }
         }
     }
-}
-
-pub use crate::export::labels::draw_canvas_labels;
-
-/// 圆角方形图片按钮（占位）。
-#[allow(dead_code)]
-pub fn rounded_square_icon_button(ui: &mut Ui, image: Image<'_>) -> egui::Response {
-    let size = vec2(40.0, 40.0);
-    let img = image.fit_to_exact_size(vec2(24.0, 24.0));
-    let button = Button::image(img).corner_radius(CornerRadius::same(8));
-    ui.add_sized(size, button)
 }

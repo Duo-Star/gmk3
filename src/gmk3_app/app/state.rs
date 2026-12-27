@@ -13,6 +13,7 @@ use web_time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 
+use super::view_motion::ViewAnim;
 use crate::gmk3_app::theme::Theme;
 
 #[cfg(target_os = "android")]
@@ -222,7 +223,6 @@ pub(crate) struct UiState {
     pub(crate) code_page: CodePageState,
     pub(crate) page_edit: Option<PageEdit>,
     pub(crate) header_edit_before: Option<Document>,
-    pub(crate) loaded_view: Option<usize>,
     pub(crate) view_rename: Option<(String, usize, String)>,
     pub(crate) geometry_rename: Option<(String, String)>,
     pub(crate) geometry_delete: Option<String>,
@@ -235,7 +235,6 @@ pub(crate) struct UiState {
     pub(crate) comment_edit: Option<CommentEdit>,
     pub(crate) literal_edit: Option<LiteralEdit>,
     pub(crate) dsl_dialog: Option<DslDialogState>,
-    pub(crate) canvas_labels: Vec<crate::canvas::labels::CanvasLabel>,
     pub(crate) was_multi_touch: bool,
     pub(crate) mobile_active_tab: Option<crate::gmk3_app::widgets::MobileTab>,
     pub(crate) mobile_last_tab: Option<crate::gmk3_app::widgets::MobileTab>,
@@ -254,7 +253,6 @@ impl Default for UiState {
             code_page: CodePageState::default(),
             page_edit: None,
             header_edit_before: None,
-            loaded_view: None,
             view_rename: None,
             geometry_rename: None,
             geometry_delete: None,
@@ -266,7 +264,6 @@ impl Default for UiState {
             comment_edit: None,
             literal_edit: None,
             dsl_dialog: None,
-            canvas_labels: Vec::with_capacity(48),
             was_multi_touch: false,
             mobile_active_tab: None,
             mobile_last_tab: None,
@@ -287,6 +284,8 @@ pub(crate) struct RuntimeState {
     pub(crate) swap_buttons: bool,
     pub(crate) theme: Theme,
     pub(crate) lang: Lang,
+    /// 视角动画瞬时状态（不进入 Document）
+    pub(crate) view_anim: ViewAnim,
     #[cfg(target_arch = "wasm32")]
     pub(crate) web_color_hex: Option<String>,
     #[cfg(target_os = "android")]
@@ -305,6 +304,7 @@ impl RuntimeState {
             swap_buttons: false,
             theme,
             lang,
+            view_anim: ViewAnim::default(),
             #[cfg(target_arch = "wasm32")]
             web_color_hex: None,
             #[cfg(target_os = "android")]

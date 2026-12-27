@@ -2,11 +2,11 @@
 
 ## 1. 目标与边界
 
-- 导出图片复用现有几何解算与画布着色器：`Monkey::solve` → `Plotter::draw_into` →
-  `PreparedDrawData` + `CanvasLabel`。
+- 导出图片复用现有几何解算、场景构建与画布着色器：`Monkey::solve` →
+  `scene::build_into` → `canvas::prepare::prepare_draw_data` → `PreparedDrawData` + `SceneFrame.labels`。
 - **交互画布不经过导出帧**：屏幕仍走原内联热路径，每帧无 clone、无额外渲染 pass、
   无额外分配；导出资源第一次真正导出时才创建。
-- 共享层无 egui/wgpu：`canvas::export` 保存纯设置，`export` 模块生成 `ExportFrame`；
+- 共享数据层无 egui/wgpu：`view::export` 保存纯设置，`export` 模块生成 `ExportFrame`；
   egui 仅在 PNG 后端内部作为文字光栅化适配器（与主界面共用
   `draw_canvas_labels` 和字体定义）。
 
@@ -28,7 +28,7 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
   `[views]`，保证往返不丢配置。
 - 缺省：画布 `1920×1080@1`，主题默认 Gruvbox 日间。
 
-主题在文档中只存纯枚举 `canvas::theme::ThemeId`；egui 界面主题
+主题在文档中只存纯枚举 `view::theme::ThemeId`；egui 界面主题
 `gmk3_app::theme::Theme` 映射到同一个 `ThemeId`，不把 `Visuals` 带进文档模型。
 
 ## 3. 纯导出 API（`src/export/`）
@@ -40,8 +40,8 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
   - `export_geometry_active_view(doc, geometry_index, overrides)`：指定几何 + 该几何
     自己的 `ViewSet.active`（即使它不是当前全局活动图表）。
 - 解析优先级：显式覆写 > 视图 DSL 预设 > 默认值。
-- 导出是纯读操作：克隆目标 `Monkey`/`ViewData`，独立 `Plotter` 解算绘制，
-  不碰交互 `Plotter`、不可变历史、不切活动图表。
+- 导出是纯读操作：克隆目标 `Monkey`，在同一份 `ViewData`/`FrameStyle` 下构建独立
+  `SceneFrame` 并准备渲染数据；不碰交互文档/历史、不切活动图表。
 - 中性演示态：`ViewState::default()`，无选中/悬停/构造预览；保留对象样式、
   主题、网格、坐标轴/刻度、灭线等视图显示设置。
 - `ExportFrame { width_px, height_px, logical_size_pt, pixels_per_point,
@@ -53,8 +53,8 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
 ## 4. 离屏 PNG 后端（`src/export/png.rs`）
 
 - 实现位于 `src/export/png.rs`，GUI 总览预览与桌面 CLI `gmk3-cli render` 共用；
-  `src/gmk3_app/export.rs` 仅保留兼容 re-export，`src/export/labels.rs` 提供共享的
-  `draw_canvas_labels`。
+  `src/export/labels.rs` 提供共享的 `draw_canvas_labels`，内嵌字体安装位于
+  `src/canvas/fonts.rs`（CLI/无头渲染不依赖 `gmk3_app`）。
 - 懒创建独立 `CanvasGpuResources`（`Rgba8Unorm` 伽马空间，与 egui 主帧缓冲一致）
   和 `egui_wgpu::Renderer`，不与 GUI 回调共享动态缓冲。
 - 流程：

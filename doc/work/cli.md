@@ -161,8 +161,9 @@ gmk3-cli render a.gmk3 --size 1600x1200@2 --font /path/font.ttf
 5. 完整 PNG 字节生成后才写目标文件。
 
 共享后端位置：`src/export/png.rs`（`ExportGpu` / `OffscreenRenderer` / `snapshot_font_definitions` /
-`request_headless_device`）与 `src/export/labels.rs`（`draw_canvas_labels`）；`src/gmk3_app/export.rs`
-仅保留兼容 re-export，GUI 总览预览和交互画布热路径未改变。
+`request_headless_device`）、`src/export/labels.rs`（`draw_canvas_labels`）与
+`src/canvas/fonts.rs`（内嵌 Jost 安装）；`export`/CLI 不依赖 `gmk3_app`，GUI 总览预览与
+CLI 共享同一 `scene::build_into → canvas::prepare` 路径。
 
 ### 4.1 尚未实现
 

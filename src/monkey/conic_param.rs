@@ -145,7 +145,10 @@ mod tests {
                         < 1e-6,
                 "θ={theta} nearest={nearest}"
             );
-            assert!((nearest - theta).abs() < 1e-5 || ((nearest - theta).abs() - std::f64::consts::PI).abs() < 1e-5);
+            assert!(
+                (nearest - theta).abs() < 1e-5
+                    || ((nearest - theta).abs() - std::f64::consts::PI).abs() < 1e-5
+            );
         }
     }
 }

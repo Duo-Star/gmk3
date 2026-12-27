@@ -60,11 +60,8 @@ impl Gmk3App {
             );
         }
         let weak = ui.visuals().weak_text_color();
-        let active_text = crate::gmk3_app::components::colors::mix(
-            accent,
-            pal.on_primary_container,
-            0.45,
-        );
+        let active_text =
+            crate::gmk3_app::components::colors::mix(accent, pal.on_primary_container, 0.45);
         painter.text(
             egui::pos2(row.left() + 8.0, row.center().y),
             egui::Align2::LEFT_CENTER,
@@ -101,7 +98,10 @@ impl Gmk3App {
                 ui.close();
             }
             if ui
-                .add_enabled(can_close, egui::Button::new(Text::Close.text(self.runtime.lang)))
+                .add_enabled(
+                    can_close,
+                    egui::Button::new(Text::Close.text(self.runtime.lang)),
+                )
                 .clicked()
             {
                 action = Some(PageRowAction::Close);

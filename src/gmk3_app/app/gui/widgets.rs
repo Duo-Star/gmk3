@@ -149,9 +149,7 @@ pub(crate) fn page_text_field(
     let editing = edit.as_ref().is_some_and(|state| state.field == field);
     if editing {
         let font = egui::FontId::proportional(size);
-        let hint = egui::RichText::new(fallback)
-            .font(font.clone())
-            .size(size);
+        let hint = egui::RichText::new(fallback).font(font.clone()).size(size);
         let response = if multiline {
             ui.add(
                 egui::TextEdit::multiline(text)
@@ -216,7 +214,6 @@ pub(crate) fn page_text_field(
     }
 }
 
-
 /// 全局页占位（居中标题 + 提示）。
 pub(crate) fn draw_placeholder_pane(ui: &mut egui::Ui, title: &str, hint: &str) {
     ui.centered_and_justified(|ui| {
@@ -233,7 +230,6 @@ pub(crate) fn draw_placeholder_pane(ui: &mut egui::Ui, title: &str, hint: &str) 
     });
 }
 
-
 /// 移动端「页面」sheet 顶部子标签页文案。
 pub(crate) fn mobile_page_tab_label(lang: Lang, tab: MobilePageTab) -> &'static str {
     match tab {
@@ -242,7 +238,6 @@ pub(crate) fn mobile_page_tab_label(lang: Lang, tab: MobilePageTab) -> &'static 
         MobilePageTab::Ai => Text::Ai.text(lang),
     }
 }
-
 
 /// 底部图表栏左侧的三个面板显隐切换按钮。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -298,18 +293,13 @@ pub(crate) fn panel_toggle(ui: &mut egui::Ui, kind: PanelToggle, visible: bool) 
             egui::StrokeKind::Inside,
         );
         let pane = match kind {
-            PanelToggle::ActionBar => egui::Rect::from_min_size(
-                icon.min,
-                vec2(icon.width(), 4.0),
-            ),
-            PanelToggle::ObjectList => egui::Rect::from_min_size(
-                icon.min,
-                vec2(5.5, icon.height()),
-            ),
-            PanelToggle::Properties => egui::Rect::from_min_max(
-                pos2(icon.right() - 5.5, icon.top()),
-                icon.max,
-            ),
+            PanelToggle::ActionBar => egui::Rect::from_min_size(icon.min, vec2(icon.width(), 4.0)),
+            PanelToggle::ObjectList => {
+                egui::Rect::from_min_size(icon.min, vec2(5.5, icon.height()))
+            }
+            PanelToggle::Properties => {
+                egui::Rect::from_min_max(pos2(icon.right() - 5.5, icon.top()), icon.max)
+            }
         };
         painter.rect_filled(pane, CornerRadius::same(1), fill);
     }
@@ -319,7 +309,12 @@ pub(crate) fn panel_toggle(ui: &mut egui::Ui, kind: PanelToggle, visible: bool) 
 /// 底部图表栏 / 全局栏里的标签页（表格页签风格）。
 ///
 /// 选中：顶部主题色条 + 氛围色背景；未选中：透明，悬停时浅色。
-pub(crate) fn chart_tab(ui: &mut egui::Ui, label: &str, selected: bool, min_width: f32) -> egui::Response {
+pub(crate) fn chart_tab(
+    ui: &mut egui::Ui,
+    label: &str,
+    selected: bool,
+    min_width: f32,
+) -> egui::Response {
     let font = egui::FontId::proportional(12.5);
     let galley =
         ui.painter()
@@ -360,4 +355,3 @@ pub(crate) fn chart_tab(ui: &mut egui::Ui, label: &str, selected: bool, min_widt
     }
     resp
 }
-

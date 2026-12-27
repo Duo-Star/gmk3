@@ -11,7 +11,7 @@
 //! - 解析诊断在 [`crate::monkey::gmk`] 里保存为结构化数据，
 //!   到绘制时才通过 [`diagnostic`] 渲染成当前语言的句子。
 
-use crate::canvas::plotter::GridMode;
+use crate::view::grid::GridMode;
 use crate::lang::Lang;
 use crate::monkey::GeoKind;
 use crate::monkey::gmk::{DiagKind, Diagnostic, HeaderError};

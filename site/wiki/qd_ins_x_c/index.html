@@ -157,11 +157,7 @@ Q : qd_ins_x_c X C # sun</template>
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| {
-    one(GeoObject::Qdot(
-        xline(args, 0).meet_conic(&amp;conic(args, 1)),
-    ))
-}</code></pre>
+<pre><code class="language-rust">|args| one(GeoObject::Qdot(xline(args, 0).meet_conic(&amp;conic(args, 1))))</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L81" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:81</code></a></p>
 <pre><code class="language-rust">pub fn meet_conic(&amp;self, c: &amp;Conic) -&gt; Qdot {

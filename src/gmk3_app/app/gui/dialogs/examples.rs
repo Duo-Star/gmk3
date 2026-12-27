@@ -122,7 +122,10 @@ impl Gmk3App {
 
                 ui.add_space(12.0);
                 use crate::gmk3_app::components::chips::Chip;
-                if Chip::new(Text::Cancel.text(self.runtime.lang)).show(ui).clicked() {
+                if Chip::new(Text::Cancel.text(self.runtime.lang))
+                    .show(ui)
+                    .clicked()
+                {
                     open = false;
                 }
             });

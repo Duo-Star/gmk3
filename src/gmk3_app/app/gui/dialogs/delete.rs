@@ -10,7 +10,8 @@ impl Gmk3App {
             return;
         };
         let preview = self
-            .session.doc
+            .session
+            .doc
             .active_monkey()
             .remove_preview_ids(id)
             .unwrap_or_default();
@@ -52,8 +53,11 @@ impl Gmk3App {
                     );
                 } else {
                     ui.label(
-                        egui::RichText::new(i18n::delete_dependents(self.runtime.lang, preview.len()))
-                            .color(pal.on_surface_variant),
+                        egui::RichText::new(i18n::delete_dependents(
+                            self.runtime.lang,
+                            preview.len(),
+                        ))
+                        .color(pal.on_surface_variant),
                     );
                     ui.add_space(6.0);
                     egui::ScrollArea::vertical()
@@ -78,7 +82,10 @@ impl Gmk3App {
                 ui.add_space(16.0);
                 ui.horizontal(|ui| {
                     use crate::gmk3_app::components::chips::{Chip, ChipStyle};
-                    if Chip::new(Text::Cancel.text(self.runtime.lang)).show(ui).clicked() {
+                    if Chip::new(Text::Cancel.text(self.runtime.lang))
+                        .show(ui)
+                        .clicked()
+                    {
                         open = false;
                     }
                     if Chip::new(Text::Delete.text(self.runtime.lang))

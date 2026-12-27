@@ -5,7 +5,7 @@
 use eframe::egui;
 use egui::pos2;
 
-use crate::canvas::labels::{CanvasLabel, LabelAnchor};
+use crate::scene::labels::{CanvasLabel, LabelAnchor};
 
 fn label_anchor_to_egui(anchor: LabelAnchor) -> egui::Align2 {
     match anchor {

@@ -30,22 +30,11 @@ impl DocumentSession {
 
     pub(crate) fn record_edit(&mut self, before: Document, label: &'static str) {
         let geometry = self.doc.active_geometry_name().to_owned();
-        self.history.commit(
-            before,
-            &self.doc,
-            label,
-            geometry.clone(),
-            geometry,
-            None,
-        );
+        self.history
+            .commit(before, &self.doc, label, geometry.clone(), geometry, None);
     }
 
-    pub(crate) fn record_gesture(
-        &mut self,
-        before: Document,
-        label: &'static str,
-        merge_key: u64,
-    ) {
+    pub(crate) fn record_gesture(&mut self, before: Document, label: &'static str, merge_key: u64) {
         let geometry = self.doc.active_geometry_name().to_owned();
         self.history.commit(
             before,

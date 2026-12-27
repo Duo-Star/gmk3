@@ -3,10 +3,10 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use crate::canvas::export::CanvasSpec;
-use crate::canvas::theme::ThemeId;
-use crate::export::{ExportOverrides, ExportError, RenderedImage};
-use crate::gmk3_app::export::{ExportGpu, RenderError};
+use crate::export::png::{ExportGpu, RenderError};
+use crate::export::{ExportError, ExportOverrides, RenderedImage};
+use crate::view::export::CanvasSpec;
+use crate::view::theme::ThemeId;
 
 /// 单个总览单元格期望的预览快照标识。
 #[derive(Clone, Debug, PartialEq)]
@@ -80,7 +80,6 @@ impl OverviewPreviews {
             entry.failed = true;
         }
     }
-
 }
 
 /// App 侧导出服务：当前只有总览预览消费；后续文件导出可复用同一 GPU 队列。
@@ -90,10 +89,7 @@ pub(crate) struct ExportState {
 }
 
 impl ExportState {
-    pub(crate) fn new(
-        device: Option<wgpu::Device>,
-        queue: Option<wgpu::Queue>,
-    ) -> Self {
+    pub(crate) fn new(device: Option<wgpu::Device>, queue: Option<wgpu::Queue>) -> Self {
         Self {
             gpu: ExportGpu::new(device, queue),
             overview: OverviewPreviews::default(),
@@ -175,7 +171,7 @@ impl ExportState {
             }
         };
         match self.gpu.start(&frame, || {
-            crate::gmk3_app::export::snapshot_font_definitions(ctx)
+            crate::export::png::snapshot_font_definitions(ctx)
         }) {
             Ok(()) => {
                 self.overview.pending_key = Some(key);
@@ -209,7 +205,6 @@ impl ExportState {
             }
         }
     }
-
 }
 
 fn upload_preview_texture(

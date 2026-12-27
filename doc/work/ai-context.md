@@ -74,12 +74,15 @@
 | 改 DSL 语法/诊断 | `src/monkey/gmk.rs`、`i18n.rs` |
 | 改注释 IR / 解析 / 导出 | `doc/comments.md`、`src/monkey/mod.rs`、`src/monkey/gmk.rs` |
 | 改注释显示/编辑/右键菜单 | `src/gmk3_app/app/gui/object_list.rs`、`src/gmk3_app/app/gui/widgets.rs`、`gmk3_app/components/comment.rs` |
-| 改多视图/多几何/标签页/投影 | `src/document.rs`、`src/canvas/projection.rs`、`src/canvas/plotter.rs`、`src/gmk3_app/app/{document,gui/view_tabs,gui/chart_bar}.rs` |
+| 改多视图/多几何/投影/网格 | `src/document.rs`、`src/view/{model,projection,camera,grid}.rs`、`src/gmk3_app/app/{document,gui/view_tabs,gui/chart_bar,view_motion}.rs` |
+| 改场景绘制/标签/拾取查询 | `src/scene/{build,frame,labels,query,state,style}.rs` |
+| 改渲染准备/GPU | `src/canvas/{prepare,gpu,renderer}.rs`、`src/canvas/shaders.wgsl` |
 | 改 DSL 分区/文件头/诊断 | `src/monkey/gmk.rs`、`src/document.rs`、`src/i18n.rs` |
-| 改解算/绘制/拾取 | `src/monkey/solve.rs`、`canvas/plotter.rs` |
-| 改相机/视角 | `src/canvas/camera.rs`、`plotter.rs` |
-| 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs`、`canvas/theme.rs` |
-| 改图片导出/总览预览/导出 DSL | `doc/work/export.md`、`src/export/mod.rs`、`src/export/png.rs`、`src/export/labels.rs`、`src/canvas/export.rs`、`src/gmk3_app/app/export_state.rs`、`src/gmk3_app/app/gui/overview.rs` |
+| 改解算 | `src/monkey/solve.rs` |
+| 改场景构建/绘制/标签/拾取查询 | `src/scene/`、`src/canvas/prepare.rs` |
+| 改相机/视角 | `src/view/camera.rs`、`src/gmk3_app/app/view_motion.rs` |
+| 改主题 | `gmk3_app/theme.rs`、`gruvbox.rs`、`scene/style.rs`、`view/theme.rs` |
+| 改图片导出/总览预览/导出 DSL | `doc/work/export.md`、`src/export/mod.rs`、`src/export/png.rs`、`src/export/labels.rs`、`src/view/export.rs`、`src/canvas/fonts.rs`、`src/gmk3_app/app/export_state.rs`、`src/gmk3_app/app/gui/overview.rs` |
 | 改 CLI / 方法搜索 / 方法目录 | `doc/work/cli.md`、`src/bin/gmk3-cli/`、`data/methods/`、`tools/` |
 | 改组件/菜单 | `gmk3_app/components/` |
 | 改快捷键/面板/对话框 | `src/gmk3_app/app/shortcuts.rs`、`src/gmk3_app/app/gui/` |
@@ -129,26 +132,37 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 
 ## 关键入口
 
-- `src/gmk3_app/app/mod.rs`：`Gmk3App::ui`（面板组合）；
+- `src/gmk3_app/app/mod.rs`：`Gmk3App::ui`（面板组合），字段
+  `scene / session / actions / ui / runtime / export`；`view_motion.rs`：相机动画瞬时态；
   `gui/`：面板与弹窗；`session.rs` / `history.rs`：无 egui 的会话与历史；
   `shortcuts.rs`：快捷键；`export_state.rs`：总览预览缓存/异步导出。
+- `src/view/`：视图模型（model）/投影（projection）/相机（camera）/网格（grid）/导出预设（export）/主题标识（theme）。
+- `src/scene/`：`build_into` → `SceneFrame`；`labels`（刻度+对象名）；`query`（pick/snap/nearest/world_at_ndc）；
+  `state`（KindMask/ViewState/Emphasis）；`style`（CanvasColors/绘制样式与配色解析）。
+- `src/canvas/prepare.rs`：`SceneFrame + ViewData + FrameStyle -> PreparedDrawData`；
+  `src/canvas/renderer.rs` / `gpu.rs` / `fonts.rs`。
 - `src/export/mod.rs`：纯导出帧入口 `export_geometry_view` /
-  `export_geometry_active_view`；`src/export/png.rs`：共享离屏 wgpu + 无头 egui
-  （`gmk3_app/export.rs` 仅 re-export）；`src/bin/gmk3-cli/`：CLI check/solve/render/search；
+  `export_geometry_active_view`（复用 `scene::build_into` / `canvas::prepare`）；
+  `src/export/png.rs`：共享离屏 wgpu + 无头 egui；`src/bin/gmk3-cli/`：CLI check/solve/render/search；
   `data/methods/` + `tools/`：共享方法目录与机械源码片段生成
   标签 + 读回；`src/gmk3_app/app/gui/overview.rs`：4:3 预览矩阵。
-- `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`。
+- `src/monkey/mod.rs`：`Monkey::add` / `remove` / `set_style` / `explain`；`solve.rs` 仅解算。
+- `src/scene/query.rs`：`pick` / `snap_point` / `nearest_on_line/conic`；
+  `src/scene/build.rs`：`build_into`。
 - `src/gmk3_app/actions/mod.rs`：`ActionManager::arm` / `pick_object` /
   `apply_point` / `cancel` / `commit_numbers`。
-- `src/gmk3_app/actions/point.rs`：`resolve` / `handle_click`。
+- `src/gmk3_app/actions/point.rs`：`resolve` / `handle_click`（调用 `scene::query`）。
 - `src/gmk3_app/actions/layout.rs`：手排布局表。
 - `src/gmk3_app/app/gui/object_list.rs`：注释显示 / 就地编辑 / 右键菜单（方法名跳转维基）。
-- `src/canvas/camera.rs`：`rotate_by_ndc`（改 `proj_matrix`）、视角预设。
+- `src/view/camera.rs`：`rotate_by_ndc`（改 `proj_matrix`）、视角预设；
+  `src/view/grid.rs`：`snap_point`/`build_grid_inv_matrix`。
 
 ## 下一步候选
 
-1. 其他上下文的操作图标逐步替换为按构造语义设计的矢量图标（画布已完成）。
-2. 待定条精修（参数 chip 可移除/重填、数值输入布局）。
+1. `interaction` 目录边界继续收口：`actions` 中无 egui 状态机/布局/点获取与 egui 渲染文件可继续拆开；
+   `telescope.rs` 纯图标规划与绘制可拆为子模块。
+2. 其他上下文的操作图标逐步替换为按构造语义设计的矢量图标（画布已完成）。
+3. 待定条精修（参数 chip 可移除/重填、数值输入布局）。
 3. 直线/曲线名字标签绘制。
 4. 文档面板：`.gmk` 内嵌 Markdown 区域。
 5. 可选：undo/redo、ghost 预览、更完整的 wasm CJK 字体。

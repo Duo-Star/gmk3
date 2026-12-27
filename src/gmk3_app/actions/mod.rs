@@ -18,7 +18,7 @@ pub mod render;
 use crate::i18n::Text;
 use crate::lang::Lang;
 use crate::monkey::method::{ArgValue, MethodId, ParamKind, method_by_name};
-use crate::monkey::view::{KindMask, ViewState};
+use crate::scene::state::{KindMask, ViewState};
 use crate::monkey::{Arg, GeoKind, GeoObject, Monkey, NameError, ObjectId};
 
 /// 操作栏上下文：画布（无选中）或某类型的单个选中对象。
@@ -842,21 +842,22 @@ impl ActionManager {
 
     /// 等待对象参数时，鼠标贴近的候选对象。
     ///
-    /// 使用与 `handle_click` 完全相同的 `pick_filtered` + `KindMask::of(kind)`，
+    /// 使用与 `handle_click` 完全相同的 `scene::query::pick` + `KindMask::of(kind)`，
     /// 因此高亮的对象就是点击会选中的对象。点参数走实时点预览，不返回候选。
     pub fn hover_candidate(
         &self,
         monkey: &Monkey,
-        plotter: &crate::canvas::plotter::Plotter,
+        view: &crate::view::ViewData,
         viewport_pt: [f32; 2],
         ndc: [f64; 2],
     ) -> Option<ObjectId> {
         match self.awaiting() {
-            Awaiting::Ref(kind) if kind != GeoKind::Dot => monkey.pick_filtered(
-                plotter,
+            Awaiting::Ref(kind) if kind != GeoKind::Dot => crate::scene::query::pick(
+                monkey,
+                view,
                 viewport_pt,
                 ndc,
-                KindMask::of(kind),
+                Some(KindMask::of(kind)),
             ),
             _ => None,
         }
@@ -1064,7 +1065,7 @@ impl ActionManager {
     /// 按钮是否可用：除"点"以外的引用类型必须已存在；
     /// 带 `bind` 的操作必须有类型匹配的选中对象。
     pub fn action_enabled(&self, monkey: &Monkey, action: &'static Action) -> bool {
-        self.action_enabled_with(monkey, monkey.kinds_present(), action)
+        self.action_enabled_with(monkey, crate::scene::query::kinds_present(monkey), action)
     }
 
     /// 同上，但复用调用方已算好的"文档中存在哪些类型"。
@@ -1142,7 +1143,7 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) ->
 mod tests {
     use super::*;
     use crate::monkey::method::method_by_name;
-    use crate::monkey::view::Emphasis;
+    use crate::scene::state::Emphasis;
     use crate::monkey::{Arg, Monkey};
 
     fn action(ctx: Option<GeoKind>, name: &'static str) -> &'static Action {
@@ -1570,7 +1571,7 @@ mod tests {
 
     #[test]
     fn hover_candidate_matches_click_pick_for_awaited_kind() {
-        use crate::canvas::plotter::Plotter;
+        use crate::view::model::ViewData;
         use crate::pakoo_forest::geo::Dot;
 
         let mut m = Monkey::new();
@@ -1584,17 +1585,16 @@ mod tests {
         m.solve();
 
         let mut mgr = ActionManager::new();
-        let plotter = Plotter::new();
+        let view = ViewData::default();
         let viewport = [800.0, 600.0];
         let ndc_at = |x, y| {
-            plotter
-                .world_dot_to_ndc(&Dot::from_affine_f64(x, y), 800.0 / 600.0)
+            crate::scene::query::dot_to_ndc(&view, &Dot::from_affine_f64(x, y), 800.0 / 600.0)
                 .unwrap()
         };
 
         // 空闲态没有候选。
         assert_eq!(
-            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(2.0, 0.0)),
+            mgr.hover_candidate(&m, &view, viewport, ndc_at(2.0, 0.0)),
             None
         );
 
@@ -1606,25 +1606,26 @@ mod tests {
         );
         assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Line));
         assert_eq!(
-            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(2.0, 0.0)),
+            mgr.hover_candidate(&m, &view, viewport, ndc_at(2.0, 0.0)),
             Some(line)
         );
         assert_eq!(
-            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(1.0, 3.0)),
+            mgr.hover_candidate(&m, &view, viewport, ndc_at(1.0, 3.0)),
             None
         );
         let _ = c;
 
         // 命中结果与点击拾取一致。
-        let click = m.pick_filtered(
-            &plotter,
+        let click = crate::scene::query::pick(
+            &m,
+            &view,
             viewport,
             ndc_at(2.0, 0.0),
-            KindMask::of(GeoKind::Line),
+            Some(KindMask::of(GeoKind::Line)),
         );
         assert_eq!(click, Some(line));
-        let view = mgr.view_state_with_hover(Some(line));
-        assert_eq!(view.emphasis(line, GeoKind::Line), Emphasis::Highlighted);
+        let state = mgr.view_state_with_hover(Some(line));
+        assert_eq!(state.emphasis(line, GeoKind::Line), Emphasis::Highlighted);
 
         // 点参数走实时点预览，不走通用候选高亮。
         mgr.cancel(&mut m);
@@ -1636,7 +1637,7 @@ mod tests {
         );
         assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Dot));
         assert_eq!(
-            mgr.hover_candidate(&m, &plotter, viewport, ndc_at(4.0, 0.0)),
+            mgr.hover_candidate(&m, &view, viewport, ndc_at(4.0, 0.0)),
             None
         );
     }

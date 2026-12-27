@@ -10,7 +10,8 @@ impl Gmk3App {
             return;
         };
         let exists = self
-            .session.doc
+            .session
+            .doc
             .geometry(&geometry)
             .is_some_and(|g| idx < g.views.views.len());
         if !exists {
@@ -149,7 +150,12 @@ impl Gmk3App {
         let Some(name) = self.ui.geometry_delete.take() else {
             return;
         };
-        let Some(view_count) = self.session.doc.geometry(&name).map(|g| g.views.views.len()) else {
+        let Some(view_count) = self
+            .session
+            .doc
+            .geometry(&name)
+            .map(|g| g.views.views.len())
+        else {
             return;
         };
         let mut open = true;
@@ -200,12 +206,11 @@ impl Gmk3App {
             open = false;
         }
         if confirmed {
-            self.store_active_view();
             let before = self.session.doc.clone();
             let _ = self.session.doc.remove_geometry(&name);
             let redo_geometry = self.session.doc.active_geometry_name().to_owned();
             self.record_document_edit_to(before, "删除图表", name.clone(), redo_geometry);
-            self.load_active_view();
+            self.cancel_view_anim();
             self.reset_action_manager();
             self.ui.delete_confirm = None;
             self.ui.comment_edit = None;

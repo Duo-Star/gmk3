@@ -10,10 +10,10 @@
 use eframe::egui::{self, Visuals};
 
 use super::gruvbox;
-use crate::canvas::styles::CanvasColors;
-use crate::canvas::theme::ThemeId;
 use crate::i18n::Text;
 use crate::lang::Lang;
+use crate::scene::style::{CanvasColors, canvas_colors};
+use crate::view::theme::ThemeId;
 
 /// 四套主题。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -80,7 +80,7 @@ impl Theme {
 
     /// 对应的画布底图配色（家族 × 亮暗）。
     pub const fn canvas_colors(self) -> CanvasColors {
-        self.id().canvas_colors()
+        canvas_colors(self.id())
     }
 
     /// 由系统亮暗偏好选默认主题（Gruvbox 家族）。

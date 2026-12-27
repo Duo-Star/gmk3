@@ -169,9 +169,7 @@ impl Gmk3App {
             .selected()
             .map(|id| self.session.doc.active_monkey().name_of(id).to_owned());
         let title = match (ctx, selected_name.as_deref()) {
-            (Some(kind), Some(name)) => {
-                i18n::act_for_object(lang, i18n::kind(lang, kind), name)
-            }
+            (Some(kind), Some(name)) => i18n::act_for_object(lang, i18n::kind(lang, kind), name),
             _ => Text::ActTabConstruct.text(lang).to_owned(),
         };
 
@@ -343,14 +341,13 @@ impl Gmk3App {
                                     .max_height(avail_h)
                                     .auto_shrink([false, false])
                                     .show(ui, |ui| {
-                                        picked =
-                                            crate::gmk3_app::actions::render::mobile_actions(
-                                                ui,
-                                                &self.actions,
-                                                self.session.doc.active_monkey(),
-                                                self.runtime.lang,
-                                                active_tab,
-                                            );
+                                        picked = crate::gmk3_app::actions::render::mobile_actions(
+                                            ui,
+                                            &self.actions,
+                                            self.session.doc.active_monkey(),
+                                            self.runtime.lang,
+                                            active_tab,
+                                        );
                                     });
                                 if let Some(action) = picked {
                                     if self.actions.is_busy() {
@@ -379,8 +376,7 @@ impl Gmk3App {
                     }
 
                     // 竖屏总览右下角 MD2 浮动圆形按钮：新建图表并打开（不收起 sheet）。
-                    if tab == MobileTab::Pages
-                        && self.ui.mobile_page_tab == MobilePageTab::Overview
+                    if tab == MobileTab::Pages && self.ui.mobile_page_tab == MobilePageTab::Overview
                     {
                         self.draw_mobile_overview_fab(ui);
                     }

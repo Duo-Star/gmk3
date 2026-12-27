@@ -6,13 +6,16 @@
 pub mod labels;
 pub mod png;
 
-pub use crate::canvas::export::{CanvasSpec, ViewExportSettings};
-pub use crate::canvas::theme::ThemeId;
+pub use crate::view::export::{CanvasSpec, ViewExportSettings};
+pub use crate::view::theme::ThemeId;
 
-use crate::canvas::labels::CanvasLabel;
-use crate::canvas::plotter::Plotter;
+use crate::canvas::prepare::prepare_draw_data;
 use crate::document::Document;
-use crate::monkey::view::ViewState;
+use crate::scene::build::build_into;
+use crate::scene::frame::{FrameStyle, SceneFrame, SceneInput};
+use crate::scene::labels::CanvasLabel;
+use crate::scene::state::ViewState;
+use crate::scene::style::canvas_colors;
 
 /// 调用方对文档导出预设的覆写；`Some` 会完全忽略文档中的对应设置。
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -30,7 +33,7 @@ pub struct ExportFrame {
     pub pixels_per_point: f32,
     pub background: [f32; 3],
     pub dark: bool,
-    pub draw: crate::canvas::camera::PreparedDrawData,
+    pub draw: crate::canvas::gpu::PreparedDrawData,
     pub labels: Vec<CanvasLabel>,
 }
 
@@ -120,24 +123,33 @@ pub fn export_geometry_view(
     let theme = resolve_theme(view.export, overrides);
     let logical_size_pt = spec.logical_size_pt();
     let viewport_px = [spec.width_px as f32, spec.height_px as f32];
-    let colors = theme.canvas_colors();
-    let dark = theme.dark();
+    let style = FrameStyle {
+        dark: theme.dark(),
+        colors: canvas_colors(theme),
+    };
+    let colors = style.colors;
+    let dark = style.dark;
 
-    // 独立快照：不触碰交互 Plotter / 解算缓存 / 文档与历史。
-    let mut plotter = Plotter::new();
-    plotter.load_view(view);
-    plotter.set_colors(colors);
+    // 独立快照：不触碰交互文档 / 解算缓存 / 历史；走与 GUI 相同的场景/渲染准备路径。
     let mut monkey = geometry.monkey.clone();
+    monkey.solve_at(0.0);
     let neutral = ViewState::default();
-    plotter.update(0.0, |p| {
-        monkey.solve();
-        monkey.draw_into(p, dark, &neutral);
-    });
-
-    let draw = plotter.prepare_draw_data(viewport_px, spec.pixels_per_point);
-    let mut labels = Vec::with_capacity(64);
-    plotter.prepare_labels_into(viewport_px, spec.pixels_per_point, &mut labels);
-    monkey.collect_labels(&plotter, viewport_px, dark, &neutral, &mut labels);
+    let mut scene = SceneFrame::new();
+    build_into(
+        &mut scene,
+        &SceneInput {
+            monkey: &monkey,
+            view,
+            viewport_px,
+            pixels_per_point: spec.pixels_per_point,
+            style,
+            state: &neutral,
+            previews: &[],
+            time: 0.0,
+        },
+    );
+    let draw = prepare_draw_data(&scene, view, &style, viewport_px, spec.pixels_per_point);
+    let labels = scene.labels;
 
     Ok(ExportFrame {
         width_px: spec.width_px,
@@ -171,8 +183,8 @@ pub fn export_geometry_active_view(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canvas::export::{DEFAULT_EXPORT_HEIGHT, DEFAULT_EXPORT_WIDTH, ViewExportSettings};
     use crate::document::Document;
+    use crate::view::export::{DEFAULT_EXPORT_HEIGHT, DEFAULT_EXPORT_WIDTH, ViewExportSettings};
 
     fn sample_doc() -> Document {
         Document::from_dsl(
@@ -216,7 +228,7 @@ mod tests {
         assert_eq!(frame.draw.uniforms.viewport_px, [640.0, 480.0]);
         assert_eq!(
             frame.background,
-            ThemeId::AtomNight.canvas_colors().background
+            crate::scene::style::canvas_colors(ThemeId::AtomNight).background
         );
         assert!(frame.dark);
         assert!(!frame.labels.is_empty(), "应包含坐标轴/对象标签");
@@ -238,7 +250,7 @@ mod tests {
         assert_eq!(frame.logical_size_pt, [800.0, 600.0]);
         assert_eq!(
             frame.background,
-            ThemeId::AtomDay.canvas_colors().background
+            crate::scene::style::canvas_colors(ThemeId::AtomDay).background
         );
         assert!(!frame.dark);
     }
@@ -253,7 +265,7 @@ mod tests {
         );
         assert_eq!(
             frame.background,
-            ThemeId::default().canvas_colors().background
+            crate::scene::style::canvas_colors(ThemeId::default()).background
         );
     }
 

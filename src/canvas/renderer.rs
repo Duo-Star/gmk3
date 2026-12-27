@@ -1,8 +1,8 @@
-use crate::canvas::camera::{
+use crate::canvas::gpu::{
     CanvasUniforms, CompactCurveInstance, ConicInstance, LineVertex, PointInstance,
     PreparedDrawData,
 };
-use crate::canvas::styles::CanvasColors;
+use crate::scene::style::CanvasColors;
 use eframe::egui_wgpu::{CallbackResources, CallbackTrait, ScreenDescriptor};
 use egui::PaintCallbackInfo;
 use wgpu::util::DeviceExt;

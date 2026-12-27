@@ -57,6 +57,9 @@
 | 底部图表栏 | chart bar | 贯穿全宽，切换几何图表 + 全局标签页 |
 | 全局标签页 | global tab | 总览 / 代码 / AI，与图表切换互斥单选 |
 | 活动几何图表 | active geometry | 由 `Document.active_geometry` 下标决定 |
+| 视图层 | `view` | 持久视图模型 + 投影/相机/网格数学；不依赖 monkey/scene/canvas |
+| 场景层 | `scene` | 每帧从 IR + 视图 + 瞬时表现态派生 `SceneFrame` 与只读查询 |
+| 场景帧 | `SceneFrame` | 场景图元缓冲 + `CanvasLabel`；每帧复用，不持久化 |
 
 ## 3. DSL 类型码
 
@@ -121,15 +124,17 @@
 | 想知道… | 看 |
 |---|---|
 | 应用入口 / 面板 / 快捷键 | `src/gmk3_app/app/`（`mod.rs` + `gui/` + `shortcuts.rs`） |
-| 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`canvas/styles.rs` |
+| 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`src/scene/style.rs`、`src/view/theme.rs` |
 | 操作栏 / 布局 / 待定条 | `src/gmk3_app/actions/` |
 | 图片导出 / 总览预览 / CLI render | `doc/work/export.md`、`src/export/`（`mod.rs` / `png.rs` / `labels.rs`）、`src/bin/gmk3-cli/render.rs` |
 | 组件 / 菜单 | `src/gmk3_app/components/` |
 | DSL 解析 / 诊断 | `src/monkey/gmk.rs` |
 | 方法注册表 | `src/monkey/method.rs` |
-| 解算 / 绘制 / 拾取 | `src/monkey/solve.rs` |
-| 相机 / 矩阵 / 视角 | `src/canvas/camera.rs` |
-| wgpu 渲染 | `src/canvas/renderer.rs`、`shaders.wgsl` |
+| IR / 解算 | `src/monkey/mod.rs`、`src/monkey/solve.rs` |
+| 场景构建 / 标签 / 拾取查询 | `src/scene/`（`build.rs` / `labels.rs` / `query.rs` / `frame.rs`） |
+| 视图模型 / 投影 / 网格 | `src/view/`（`model.rs` / `projection.rs` / `camera.rs` / `grid.rs` / `export.rs` / `theme.rs`） |
+| 场景渲染准备 / wgpu | `src/canvas/prepare.rs`、`src/canvas/renderer.rs`、`src/canvas/gpu.rs`、`shaders.wgsl` |
+| 内嵌字体 | `src/canvas/fonts.rs` |
 | 射影计算库 | `src/pakoo_forest/` |
 | 中英文案 | `src/i18n.rs`、`src/lang.rs` |
 | 示例内嵌 | `build.rs`、`examples/` |

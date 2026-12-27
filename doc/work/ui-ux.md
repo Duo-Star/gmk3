@@ -194,7 +194,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 等待非点对象参数（`Awaiting::Ref(kind)`，`kind != Dot`）时，鼠标在画布内贴近
 候选对象会按**选中高亮**绘制：
 
-- 候选解析与点击完全相同：`pick_filtered(..., KindMask::of(kind))`，
+- 候选解析与点击完全相同：`scene::query::pick(..., Some(KindMask::of(kind)))`，
   沿用同一命中半径与优先级，保证高亮的就是点下去会选中的；
 - 视觉复用 `ViewState::hovered` → `Emphasis::Highlighted`（线/曲线光晕、
   点强调环、骰点波浪等），不写回几何、不改变当前选中与待定参数；
@@ -315,7 +315,8 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 - 每个 `Geometry { name, monkey, views }` 拥有自己的视图集合；`ViewData` 不再含 `geometry`；
 - 活动图表由 `active_geometry` 下标决定，写入 `[document] active=<名>`；
   当前视图由 `active_geometry().views.active` 决定；
-- 只有活动视图装入 `Plotter`，非活动视图只存相机/显示参数；
+- `Document` 的 `ViewData` 是唯一视图事实源（相机/显示参数直接保存在此）；
+  渲染由每帧从 `ViewData` 派生的 `ViewProjection`/`SceneFrame` 完成，不再有 `Plotter` 相机副本；
 - 桌面布局（自上而下）：顶栏 → 操作栏（仅画布态）→ 画布 →
   底部图表栏；对象列表 / 属性栏在画布左右两侧，止于图表栏之上；
 - **底部图表栏贯穿全宽**：最左侧是三个二态面板切换按钮（操作栏 / 对象栏 / 属性栏），

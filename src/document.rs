@@ -3,13 +3,14 @@
 //! `Geometry`（各自一个 `Monkey` 与一个 `ViewSet`），并负责 `.gmk3` 的
 //! `[document]` / `[geometry 名字]` / `[views 名字]` 分区解析与序列化。
 
-use crate::canvas::camera::Mat3F64;
-use crate::canvas::export::CanvasSpec;
-use crate::canvas::theme::ThemeId;
-use crate::canvas::plotter::GridMode;
-use crate::canvas::projection::{CompactCamera, ViewData, ViewKind, ViewSet};
 use crate::monkey::Monkey;
 use crate::monkey::gmk::{self, DiagKind, Diagnostic};
+use crate::view::camera::Mat3F64;
+use crate::view::export::CanvasSpec;
+use crate::view::grid::GridMode;
+use crate::view::model::{ViewData, ViewKind, ViewSet};
+use crate::view::projection::CompactCamera;
+use crate::view::theme::ThemeId;
 
 /// 一个几何图表：名字 + 独立的几何 IR + 该图表的视图集合。
 #[derive(Clone, Debug)]
@@ -159,11 +160,15 @@ impl Document {
     }
 
     pub fn geometry(&self, name: &str) -> Option<&Geometry> {
-        self.geometries.iter().find(|geometry| geometry.name == name)
+        self.geometries
+            .iter()
+            .find(|geometry| geometry.name == name)
     }
 
     pub fn geometry_mut(&mut self, name: &str) -> Option<&mut Geometry> {
-        self.geometries.iter_mut().find(|geometry| geometry.name == name)
+        self.geometries
+            .iter_mut()
+            .find(|geometry| geometry.name == name)
     }
 
     pub fn active_geometry_index(&self) -> usize {
@@ -314,11 +319,9 @@ impl Document {
         self.show_properties = current.show_properties;
         let same_count = self.geometries.len() == current.geometries.len();
         for (index, geometry) in self.geometries.iter_mut().enumerate() {
-            let cur = current.geometry(&geometry.name).or_else(|| {
-                same_count
-                    .then(|| current.geometries.get(index))
-                    .flatten()
-            });
+            let cur = current
+                .geometry(&geometry.name)
+                .or_else(|| same_count.then(|| current.geometries.get(index)).flatten());
             let Some(cur) = cur else {
                 continue;
             };
@@ -375,12 +378,14 @@ impl Document {
 
         // `[document]`：当前图表非首个时写 active；隐藏的面板写 =off。
         // 全部默认（首个图表且三栏都显示）时省略整个分区。
-        let has_panels =
-            !self.show_action_bar || !self.show_object_list || !self.show_properties;
+        let has_panels = !self.show_action_bar || !self.show_object_list || !self.show_properties;
         if self.active_geometry != 0 || has_panels {
             out.push_str("[document]\n");
             if self.active_geometry != 0
-                && let Some(name) = self.geometries.get(self.active_geometry).map(|g| g.name.as_str())
+                && let Some(name) = self
+                    .geometries
+                    .get(self.active_geometry)
+                    .map(|g| g.name.as_str())
             {
                 out.push_str("active=");
                 out.push_str(name);
@@ -439,9 +444,10 @@ impl Document {
 /// 视图结构是否相同（忽略活动视图与相机导航状态）。
 fn same_view_structure(a: &ViewSet, b: &ViewSet) -> bool {
     a.views.len() == b.views.len()
-        && a.views.iter().zip(&b.views).all(|(av, bv)| {
-            av.kind == bv.kind && av.name == bv.name && av.export == bv.export
-        })
+        && a.views
+            .iter()
+            .zip(&b.views)
+            .all(|(av, bv)| av.kind == bv.kind && av.name == bv.name && av.export == bv.export)
 }
 
 /// 唯一且为默认平面视图时省略 `[views]` 分区。
@@ -854,10 +860,7 @@ fn format_view_line(view: &ViewData) -> String {
                 "n={},{},{}",
                 view.normal[0], view.normal[1], view.normal[2]
             ));
-            parts.push(format!(
-                "e1={},{},{}",
-                view.e1[0], view.e1[1], view.e1[2]
-            ));
+            parts.push(format!("e1={},{},{}", view.e1[0], view.e1[1], view.e1[2]));
         }
     }
     parts.push(format!(
@@ -917,8 +920,8 @@ mod tests {
 
     #[test]
     fn no_views_creates_default_projective() {
-        let doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 1 2\n")
-            .expect("解析成功");
+        let doc =
+            Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 1 2\n").expect("解析成功");
         assert_eq!(doc.active_monkey().stmts().len(), 1);
         assert_eq!(doc.active_views().views.len(), 1);
         assert_eq!(doc.active_views().active, Some(0));
@@ -940,7 +943,10 @@ mod tests {
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("[geometry]"));
         assert!(dsl.contains("[views]"));
-        assert!(!dsl.contains("old_inf"), "紧凑视图不应再导出 old_inf：{dsl}");
+        assert!(
+            !dsl.contains("old_inf"),
+            "紧凑视图不应再导出 old_inf：{dsl}"
+        );
         assert!(dsl.contains("horizon=0"), "{dsl}");
 
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
@@ -968,7 +974,10 @@ mod tests {
         assert_eq!(doc.geometries()[1].name, "sheet2");
         assert_eq!(doc.active_geometry_name(), "sheet2");
         assert_eq!(doc.geometries()[0].views.views.len(), 1);
-        assert_eq!(doc.geometries()[0].views.views[0].name.as_deref(), Some("主视图"));
+        assert_eq!(
+            doc.geometries()[0].views.views[0].name.as_deref(),
+            Some("主视图")
+        );
         assert_eq!(doc.geometries()[1].views.views.len(), 2);
         assert_eq!(doc.geometries()[1].views.active, Some(1));
         assert_eq!(doc.geometries()[1].views.views[0].kind, ViewKind::Compact);
@@ -977,7 +986,10 @@ mod tests {
         assert!(dsl.contains("[geometry sheet2]"));
         assert!(dsl.contains("[views sheet2]"));
         assert!(dsl.contains("active=sheet2"));
-        assert!(!dsl.contains("geometry="), "视图行不应再有 geometry=：{dsl}");
+        assert!(
+            !dsl.contains("geometry="),
+            "视图行不应再有 geometry=：{dsl}"
+        );
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
         assert_eq!(parsed.title, doc.title);
         assert_eq!(parsed.subtitle, doc.subtitle);
@@ -1054,8 +1066,10 @@ mod tests {
 
     #[test]
     fn document_active_geometry_persists() {
-        let mut doc = Document::from_dsl("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry sheet2]\nb: d_xy_f_f 1 1\n")
-            .unwrap();
+        let mut doc = Document::from_dsl(
+            "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[geometry sheet2]\nb: d_xy_f_f 1 1\n",
+        )
+        .unwrap();
         assert_eq!(doc.active_geometry_name(), "main");
         assert!(doc.set_active_geometry_by_name("sheet2"));
         let dsl = doc.export_dsl(true);
@@ -1102,7 +1116,10 @@ mod tests {
             ViewKind::Compact
         );
         assert!(doc.rename_geometry("chart1", "1bad").is_err());
-        assert!(doc.rename_geometry("chart1", "chart1").is_ok(), "同名重命名应无害");
+        assert!(
+            doc.rename_geometry("chart1", "chart1").is_ok(),
+            "同名重命名应无害"
+        );
     }
 
     #[test]
@@ -1113,7 +1130,11 @@ mod tests {
         .unwrap();
         doc.set_active_geometry_by_name("c");
         doc.remove_geometry("c").unwrap();
-        assert_eq!(doc.active_geometry_name(), "b", "删除末尾当前图表应落到上一个");
+        assert_eq!(
+            doc.active_geometry_name(),
+            "b",
+            "删除末尾当前图表应落到上一个"
+        );
 
         doc.remove_geometry("main").unwrap();
         assert_eq!(doc.active_geometry_name(), "b");
@@ -1210,7 +1231,8 @@ mod tests {
         let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 0\nview mode=projective\n[views]\nactive 0\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
-            err.iter().any(|d| d.kind == DiagKind::DuplicateViewsSection),
+            err.iter()
+                .any(|d| d.kind == DiagKind::DuplicateViewsSection),
             "{err:?}"
         );
     }
@@ -1228,7 +1250,8 @@ mod tests {
 
     #[test]
     fn view_unknown_geometry_rejected() {
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views nope]\nview mode=projective\n";
+        let src =
+            "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views nope]\nview mode=projective\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
             err.iter()
@@ -1253,7 +1276,8 @@ mod tests {
         let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[document]\nactive=main\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
-            err.iter().any(|d| d.kind == DiagKind::DocumentAfterGeometry),
+            err.iter()
+                .any(|d| d.kind == DiagKind::DocumentAfterGeometry),
             "{err:?}"
         );
     }
@@ -1291,7 +1315,8 @@ mod tests {
 
     #[test]
     fn invalid_active_view_is_diagnosed() {
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 3\nview mode=projective\n";
+        let src =
+            "// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n[views]\nactive 3\nview mode=projective\n";
         let err = Document::from_dsl(src).unwrap_err();
         assert!(
             err.iter()
@@ -1341,13 +1366,19 @@ mod tests {
         assert!(doc.show_object_list);
         assert!(doc.show_properties);
         let dsl = doc.export_dsl(true);
-        assert!(!dsl.contains("[document]"), "默认不应写出空 [document]：\n{dsl}");
+        assert!(
+            !dsl.contains("[document]"),
+            "默认不应写出空 [document]：\n{dsl}"
+        );
 
         let mut hidden = Document::new();
         hidden.show_action_bar = false;
         hidden.show_properties = false;
         let dsl = hidden.export_dsl(true);
-        assert!(dsl.contains("[document]\naction_bar=off\nproperties=off\n"), "{dsl}");
+        assert!(
+            dsl.contains("[document]\naction_bar=off\nproperties=off\n"),
+            "{dsl}"
+        );
         assert!(!dsl.contains("object_list="), "{dsl}");
         let parsed = Document::from_dsl(&dsl).unwrap();
         assert!(!parsed.show_action_bar);
@@ -1362,7 +1393,10 @@ mod tests {
         multi.set_active_geometry_by_name("sheet2");
         multi.show_object_list = false;
         let dsl = multi.export_dsl(true);
-        assert!(dsl.contains("[document]\nactive=sheet2\nobject_list=off\n"), "{dsl}");
+        assert!(
+            dsl.contains("[document]\nactive=sheet2\nobject_list=off\n"),
+            "{dsl}"
+        );
         let parsed = Document::from_dsl(&dsl).unwrap();
         assert_eq!(parsed.active_geometry_name(), "sheet2");
         assert!(parsed.show_action_bar);
@@ -1422,7 +1456,10 @@ mod export_setting_tests {
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("image=1280x720@2"), "{dsl}");
         assert!(dsl.contains("export_theme=gruvbox-night"), "{dsl}");
-        assert!(dsl.contains("[views]"), "有导出设置时不能省略视图分区：{dsl}");
+        assert!(
+            dsl.contains("[views]"),
+            "有导出设置时不能省略视图分区：{dsl}"
+        );
         let back = Document::from_dsl(&dsl).unwrap();
         assert_eq!(back.active_views().views[0].export, export);
     }

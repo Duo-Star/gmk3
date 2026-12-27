@@ -45,7 +45,11 @@ R : b_eq_qd_qd QD QD # sun
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Bool(qdot(args, 0).approx_eq(&amp;qdot(args, 1), PRED_EPS)))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Bool(
+        qdot(args, 0).approx_eq(&amp;qdot(args, 1), PRED_EPS),
+    ))
+}</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L138" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:138</code></a></p>
 <pre><code class="language-rust">pub fn approx_eq(&amp;self, other: &amp;Qdot, eps: f64) -&gt; bool {

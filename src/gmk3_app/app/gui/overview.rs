@@ -1,10 +1,9 @@
 //! 总览页：标题 / 副标题 / 注解原地编辑 + 几何图表预览矩阵。
 
-use crate::canvas::export::CanvasSpec;
+use crate::view::export::CanvasSpec;
 
 use super::super::*;
 use super::widgets::page_text_field;
-
 
 /// 总览预览矩阵的列数。
 ///
@@ -129,10 +128,7 @@ impl Gmk3App {
             .iter()
             .enumerate()
             .map(|(i, g)| {
-                let active = g
-                    .views
-                    .active
-                    .filter(|&a| a < g.views.views.len());
+                let active = g.views.active.filter(|&a| a < g.views.views.len());
                 (i, g.name.clone(), active)
             })
             .collect();
@@ -193,10 +189,7 @@ impl Gmk3App {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 for (idx, name, active) in row {
-                    let (rect, resp) = ui.allocate_exact_size(
-                        vec2(cell_w, card_h),
-                        Sense::click(),
-                    );
+                    let (rect, resp) = ui.allocate_exact_size(vec2(cell_w, card_h), Sense::click());
                     let resp = resp
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
                         .on_hover_text(name);
@@ -250,10 +243,8 @@ impl Gmk3App {
                         egui::StrokeKind::Inside,
                     );
 
-                    let caption_rect = egui::Rect::from_min_max(
-                        pos2(rect.left(), image_rect.bottom()),
-                        rect.max,
-                    );
+                    let caption_rect =
+                        egui::Rect::from_min_max(pos2(rect.left(), image_rect.bottom()), rect.max);
                     let caption = if resp.hovered() {
                         ui.visuals().strong_text_color()
                     } else {
@@ -322,15 +313,14 @@ mod tests {
     use super::*;
 
     fn empty_app() -> Gmk3App {
-        let mut app = Gmk3App {
-            plotter: Plotter::new(),
+        let app = Gmk3App {
+            scene: SceneFrame::new(),
             session: DocumentSession::new(crate::document::Document::new()),
             actions: ActionManager::new(),
             ui: UiState::default(),
             runtime: RuntimeState::new(crate::gmk3_app::theme::Theme::GruvboxDay, Lang::Zh),
             export: ExportState::new(None, None),
         };
-        app.load_active_view();
         app
     }
 
@@ -351,9 +341,7 @@ mod tests {
             .unwrap();
         assert!(app.ui.global_tab.is_none());
         assert!(app.ui.mobile_page_tab == MobilePageTab::Overview);
-        assert!(
-            app.ui.mobile_active_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages)
-        );
+        assert!(app.ui.mobile_active_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages));
         assert_eq!(app.session.doc.active_geometry_name(), "加法");
 
         // 错误选择不替换当前文档（原子性）
@@ -387,12 +375,8 @@ mod tests {
         portrait.load_example(idx, true);
         assert!(portrait.ui.global_tab.is_none());
         assert!(portrait.ui.mobile_page_tab == MobilePageTab::Overview);
-        assert!(
-            portrait.ui.mobile_active_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages)
-        );
-        assert!(
-            portrait.ui.mobile_last_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages)
-        );
+        assert!(portrait.ui.mobile_active_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages));
+        assert!(portrait.ui.mobile_last_tab == Some(crate::gmk3_app::widgets::MobileTab::Pages));
 
         let mut startup = empty_app();
         startup.open_overview_on_start();
@@ -403,25 +387,24 @@ mod tests {
 
     #[test]
     fn overview_preview_matrix_produces_textures_incrementally() {
-        let Some((device, queue)) = crate::gmk3_app::export::create_headless_device() else {
+        let Some((device, queue)) = crate::export::png::create_headless_device() else {
             eprintln!("跳过总览预览测试：无可用 wgpu 适配器");
             return;
         };
         let ctx = egui::Context::default();
-        crate::gmk3_app::fonts::install(&ctx);
+        crate::canvas::fonts::install(&ctx);
         let doc = crate::document::Document::from_dsl(
             "// gmk3 0.0.5\n// 总览\n[geometry 甲]\na: d_xy_f_f 1 2\nb: d_xy_f_f 3 4\nc: l_join_d_d a b\n\n[geometry 乙]\nd: d_xy_f_f -1 1\n\n[views 乙]\nview mode=compact\n",
         )
         .unwrap();
         let mut app = Gmk3App {
-            plotter: Plotter::new(),
+            scene: SceneFrame::new(),
             session: DocumentSession::new(doc),
             actions: ActionManager::new(),
             ui: UiState::default(),
             runtime: RuntimeState::new(crate::gmk3_app::theme::Theme::GruvboxDay, Lang::Zh),
             export: ExportState::new(Some(device), Some(queue)),
         };
-        app.load_active_view();
         app.enter_global_tab(GlobalTab::Overview);
         let n = app.session.doc.geometries().len();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);

@@ -39,12 +39,15 @@ mod tests {
                 defs.font_data.contains_key("jost"),
             )
         });
-        assert_eq!(first.as_deref(), Some("jost"), "Jost 应排在 Proportional 首位");
+        assert_eq!(
+            first.as_deref(),
+            Some("jost"),
+            "Jost 应排在 Proportional 首位"
+        );
         assert!(has_data, "字体数据应已注册");
 
-        let has_glyphs = ctx.fonts_mut(|f| {
-            f.has_glyphs(&eframe::egui::FontId::proportional(16.0), "Jost 0123")
-        });
+        let has_glyphs =
+            ctx.fonts_mut(|f| f.has_glyphs(&eframe::egui::FontId::proportional(16.0), "Jost 0123"));
         assert!(has_glyphs, "拉丁字符应有字形");
     }
 }

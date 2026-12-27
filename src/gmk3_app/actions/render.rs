@@ -130,7 +130,7 @@ pub fn ribbon(
 ) -> Option<&'static Action> {
     let ctx = mgr.selected().and_then(|id| monkey.kind_of(id));
     let layout = layout::for_selected(ctx);
-    let present = monkey.kinds_present();
+    let present = crate::scene::query::kinds_present(monkey);
     let busy = mgr.is_busy();
     let armed = mgr.armed_action();
     let mut clicked = None;
@@ -277,7 +277,7 @@ pub fn mobile_actions(
 ) -> Option<&'static Action> {
     let ctx = mgr.selected().and_then(|id| monkey.kind_of(id));
     let layout = layout::for_selected(ctx);
-    let present = monkey.kinds_present();
+    let present = crate::scene::query::kinds_present(monkey);
     let busy = mgr.is_busy();
     let armed = mgr.armed_action();
     let mut clicked = None;
@@ -357,7 +357,7 @@ fn button(
     ui: &mut egui::Ui,
     mgr: &ActionManager,
     monkey: &Monkey,
-    present: crate::monkey::view::KindMask,
+    present: crate::scene::state::KindMask,
     lang: Lang,
     action: &'static Action,
     width: f32,

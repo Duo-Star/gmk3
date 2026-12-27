@@ -180,15 +180,15 @@ struct Pending {
 `actions/point::resolve` 的优先级：
 
 ```
-1. 已有点（pick_filtered Dot）
+1. 已有点（`scene::query::pick(..., Some(KindMask::of(Dot)))`）
 2. 线 / 曲线上的参数点
    - Line  -> d_onl_l_f(line, t)
    - Conic -> d_param_c_f(conic, θ)  # 外层弧度角度，求值时 tan θ 转发到内核 t
 3. 空白处 -> 网格吸附自由点 d_xy_f_f(x, y)
 ```
 
-- 命中半径/优先级与 `Monkey::pick` 一致（逻辑 pt）。
-- 网格吸附与拖拽共用 `Plotter::snap_point` 与 `major_grid_step`，显示哪种网格就
+- 命中半径/优先级与 `scene::query::pick` 一致（逻辑 pt）。
+- 网格吸附与拖拽共用 `scene::query::snap_point` 与 `view::grid::major_grid_step`，显示哪种网格就
   自动吸附哪种（无独立开关）：空白不吸附；主要/主要+次要网格按轴吸附到最近主要
   网格线；点状网格只吸附到最近主要网格交点（不吸附单独横/竖线）；正三角网格吸附到
   最近的正三角格点（阈值均为主网格步长的 0.2 倍）。
@@ -233,17 +233,17 @@ chip 同源。默认值在开始构造时就已就绪；所有槽就绪后底部
 | 其他复合类型 | 对应类型 | 对应类型 |
 | 字面量 / 点工具 | `None`（不淡化） | `KindMask::NONE`（全灰） |
 
-- 画布：`Monkey::draw_into(..., &ViewState)` → `Emphasis::Dimmed` 降低 alpha；
+- 画布：`scene::build_into(..., &ViewState)` → `Emphasis::Dimmed` 降低 alpha；
 - 列表：`TelescopeSpec.dimmed`；
-- 拾取：`Monkey::pick_filtered(mask)` 只命中允许类型（可点穿）。
+- 拾取：`scene::query::pick(monkey, view, ..., Some(mask))` 只命中允许类型（可点穿）。
 - 锚点/已填参数永远高亮，优先于淡化。
 - 等待非点对象参数时，画布把鼠标贴近的候选对象写入 `ViewState::hovered`，
   同样按 `Highlighted` 渲染；候选由 `ActionManager::hover_candidate` 用与点击
-  相同的 `pick_filtered(mask)` 解析，列表不参与悬停高亮。
+  相同的 `scene::query::pick(..., Some(mask))` 解析，列表不参与悬停高亮。
 - 只剩最后一个参数（或数值槽均已默认就绪）时，`ActionManager::pending_preview`
   把唯一缺槽的实时预览值代入 `MethodDef::eval` 求值，得到临时预览 `GeoObject`，
-  由 `Monkey::draw_preview_objects` 以幽灵样式（约 55% 不透明度、无标签、不可拾取）
-  直接画到 Plotter；不进入 `Monkey` / 对象列表 / 历史。
+  作为 `SceneInput.previews` 传给 `scene::build_into`，以幽灵样式（约 55% 不透明度、
+  无标签、不可拾取）追加到场景帧；不进入 `Monkey` / 对象列表 / 历史。
 - 好处：单一事实源、无失效、O(1) 位测试、画布/列表可有不同可用集合。
 
 ### 实数操作栏

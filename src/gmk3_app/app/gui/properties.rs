@@ -9,14 +9,15 @@ impl Gmk3App {
         if let Some(id) = self.actions.selected() {
             let name = self.session.doc.active_monkey().name_of(id).to_string();
             let kind = self
-                .session.doc
+                .session
+                .doc
                 .active_monkey()
                 .kind_of(id)
                 .map(|k| i18n::kind(self.runtime.lang, k))
                 .unwrap_or(Text::ObjectFallback.text(self.runtime.lang));
             ui.heading(i18n::props_title(self.runtime.lang, kind, &name));
         } else {
-            let kind = match self.plotter.view() {
+            let kind = match self.active_projection() {
                 ViewProjection::Projective(_) => Text::ViewProjective.text(self.runtime.lang),
                 ViewProjection::Compact(_) => Text::ViewCompact.text(self.runtime.lang),
             };
@@ -47,24 +48,37 @@ impl Gmk3App {
         let dark = ui.visuals().dark_mode;
 
         ui.label(i18n::field_name(self.runtime.lang, &stmt.name));
-        ui.label(i18n::field_index(self.runtime.lang, id.0 - FIRST_USER_ID + 1));
-        ui.label(i18n::field_type(self.runtime.lang, i18n::kind(self.runtime.lang, kind)));
+        ui.label(i18n::field_index(
+            self.runtime.lang,
+            id.0 - FIRST_USER_ID + 1,
+        ));
+        ui.label(i18n::field_type(
+            self.runtime.lang,
+            i18n::kind(self.runtime.lang, kind),
+        ));
         ui.separator();
 
         // 构造解释
-        if let Some(explain) = self.session.doc.active_monkey().explain(id, self.runtime.lang) {
+        if let Some(explain) = self
+            .session
+            .doc
+            .active_monkey()
+            .explain(id, self.runtime.lang)
+        {
             ui.label(explain);
             ui.separator();
         }
 
         // 注释：与对象列表共用同一套 comment block / 编辑器状态。
         let above = self
-            .session.doc
+            .session
+            .doc
             .active_monkey()
             .note(id, NoteSlot::Above)
             .map(str::to_owned);
         let inline = self
-            .session.doc
+            .session
+            .doc
             .active_monkey()
             .note(id, NoteSlot::Inline)
             .map(str::to_owned);
@@ -230,26 +244,28 @@ impl Gmk3App {
         // ---- 显示 ----
         ui.label(Text::SectionDisplay.text(lang));
         ui.label(Text::GridType.text(lang));
-        crate::gmk3_app::components::grid_picker::grid_mode_picker(
-            ui,
-            &mut self.plotter.grid_mode,
-            lang,
-        );
-        crate::gmk3_app::components::checkbox::checkbox(
-            ui,
-            &mut self.plotter.show_axes,
-            Text::ShowAxes.text(lang),
-        );
-        crate::gmk3_app::components::checkbox::checkbox(
-            ui,
-            &mut self.plotter.show_tick_labels,
-            Text::ShowTickLabels.text(lang),
-        );
-        crate::gmk3_app::components::checkbox::checkbox(
-            ui,
-            &mut self.plotter.show_horizon,
-            Text::ShowHorizon.text(lang),
-        );
+        if let Some(view) = self.active_view_mut() {
+            crate::gmk3_app::components::grid_picker::grid_mode_picker(
+                ui,
+                &mut view.grid_mode,
+                lang,
+            );
+            crate::gmk3_app::components::checkbox::checkbox(
+                ui,
+                &mut view.show_axes,
+                Text::ShowAxes.text(lang),
+            );
+            crate::gmk3_app::components::checkbox::checkbox(
+                ui,
+                &mut view.show_tick_labels,
+                Text::ShowTickLabels.text(lang),
+            );
+            crate::gmk3_app::components::checkbox::checkbox(
+                ui,
+                &mut view.show_horizon,
+                Text::ShowHorizon.text(lang),
+            );
+        }
         ui.separator();
 
         // ---- 交互 ----
@@ -261,131 +277,141 @@ impl Gmk3App {
         );
         ui.separator();
 
-        let is_compact = matches!(self.plotter.view(), ViewProjection::Compact(_));
+        let is_compact = self
+            .active_view()
+            .is_some_and(|v| v.kind == ViewKind::Compact);
         if is_compact {
             let mut reset_orientation = false;
-            if let ViewProjection::Compact(camera) = self.plotter.view_mut() {
-                ui.label(Text::SectionInfo.text(lang));
-                use crate::gmk3_app::components::drag_value::M3DragValue;
-                ui.horizontal(|ui| {
-                    ui.label(i18n::center_open(lang));
-                    M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
-                    ui.label(i18n::center_comma(lang));
-                    M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
-                    ui.label(i18n::center_close(lang));
-                });
-                ui.horizontal(|ui| {
-                    ui.label(Text::ViewRadius.text(lang));
-                    M3DragValue::new(&mut camera.radius)
-                        .speed(0.05)
-                        .range(1e-3..=1e6)
-                        .show(ui);
-                });
-                let roll = camera.roll();
-                let mut normal = camera.normal;
-                let mut roll_value = roll;
-                let mut normal_changed = false;
-                let mut roll_changed = false;
-                ui.horizontal(|ui| {
-                    ui.label(Text::ViewNormal.text(lang));
-                    normal_changed |= M3DragValue::new(&mut normal[0])
-                        .speed(0.005)
-                        .range(-2.0..=2.0)
-                        .show(ui)
-                        .changed();
-                    normal_changed |= M3DragValue::new(&mut normal[1])
-                        .speed(0.005)
-                        .range(-2.0..=2.0)
-                        .show(ui)
-                        .changed();
-                    normal_changed |= M3DragValue::new(&mut normal[2])
-                        .speed(0.005)
-                        .range(-2.0..=2.0)
-                        .show(ui)
-                        .changed();
-                });
-                ui.horizontal(|ui| {
-                    ui.label(Text::ViewRoll.text(lang));
-                    roll_changed |= M3DragValue::new(&mut roll_value)
-                        .speed(0.01)
-                        .range(-std::f64::consts::PI..=std::f64::consts::PI)
-                        .show(ui)
-                        .changed();
-                });
-                if normal_changed {
-                    camera.set_from_normal_and_roll(normal, roll);
+            if let Some(view) = self.active_view_mut() {
+                let mut proj = view.to_projection();
+                if let ViewProjection::Compact(camera) = &mut proj {
+                    ui.label(Text::SectionInfo.text(lang));
+                    use crate::gmk3_app::components::drag_value::M3DragValue;
+                    ui.horizontal(|ui| {
+                        ui.label(i18n::center_open(lang));
+                        M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
+                        ui.label(i18n::center_comma(lang));
+                        M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
+                        ui.label(i18n::center_close(lang));
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label(Text::ViewRadius.text(lang));
+                        M3DragValue::new(&mut camera.radius)
+                            .speed(0.05)
+                            .range(1e-3..=1e6)
+                            .show(ui);
+                    });
+                    let roll = camera.roll();
+                    let mut normal = camera.normal;
+                    let mut roll_value = roll;
+                    let mut normal_changed = false;
+                    let mut roll_changed = false;
+                    ui.horizontal(|ui| {
+                        ui.label(Text::ViewNormal.text(lang));
+                        normal_changed |= M3DragValue::new(&mut normal[0])
+                            .speed(0.005)
+                            .range(-2.0..=2.0)
+                            .show(ui)
+                            .changed();
+                        normal_changed |= M3DragValue::new(&mut normal[1])
+                            .speed(0.005)
+                            .range(-2.0..=2.0)
+                            .show(ui)
+                            .changed();
+                        normal_changed |= M3DragValue::new(&mut normal[2])
+                            .speed(0.005)
+                            .range(-2.0..=2.0)
+                            .show(ui)
+                            .changed();
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label(Text::ViewRoll.text(lang));
+                        roll_changed |= M3DragValue::new(&mut roll_value)
+                            .speed(0.01)
+                            .range(-std::f64::consts::PI..=std::f64::consts::PI)
+                            .show(ui)
+                            .changed();
+                    });
+                    if normal_changed {
+                        camera.set_from_normal_and_roll(normal, roll);
+                    }
+                    if roll_changed {
+                        camera.set_roll(roll_value);
+                    }
+                    use crate::gmk3_app::components::chips;
+                    if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
+                        reset_orientation = true;
+                    }
                 }
-                if roll_changed {
-                    camera.set_roll(roll_value);
-                }
-                use crate::gmk3_app::components::chips;
-                if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
-                    reset_orientation = true;
-                }
+                view.apply_projection(&proj);
             }
             if reset_orientation {
-                self.plotter.animate_compact_reset();
+                self.animate_compact_reset();
             }
         } else {
             let mut changed = false;
             let mut reset_view: Option<Mat3F64> = None;
-            if let ViewProjection::Projective(camera) = self.plotter.view_mut() {
-                ui.label(Text::ViewMatrix.text(lang));
-                egui::Grid::new("proj_matrix_grid")
-                    .spacing([6.0, 6.0])
-                    .show(ui, |ui| {
-                        for row in 0..3 {
-                            for col in 0..3 {
-                                let response =
-                                    crate::gmk3_app::components::drag_value::M3DragValue::new(
-                                        &mut camera.proj_matrix.m[row][col],
-                                    )
-                                    .speed(0.005)
-                                    .range(-100.0..=100.0)
-                                    .show(ui);
-                                changed |= response.changed();
+            if let Some(view) = self.active_view_mut() {
+                let mut proj = view.to_projection();
+                if let ViewProjection::Projective(camera) = &mut proj {
+                    ui.label(Text::ViewMatrix.text(lang));
+                    egui::Grid::new("proj_matrix_grid")
+                        .spacing([6.0, 6.0])
+                        .show(ui, |ui| {
+                            for row in 0..3 {
+                                for col in 0..3 {
+                                    let response =
+                                        crate::gmk3_app::components::drag_value::M3DragValue::new(
+                                            &mut camera.proj_matrix.m[row][col],
+                                        )
+                                        .speed(0.005)
+                                        .range(-100.0..=100.0)
+                                        .show(ui);
+                                    changed |= response.changed();
+                                }
+                                ui.end_row();
                             }
-                            ui.end_row();
+                        });
+                    ui.horizontal(|ui| {
+                        use crate::gmk3_app::components::chips;
+                        if chips::tonal(ui, Text::ResetTopView.text(lang)).clicked() {
+                            reset_view = Some(Mat3F64::IDENTITY);
+                        }
+                        if chips::chip(ui, Text::FrontView.text(lang)).clicked() {
+                            reset_view = Some(Mat3F64::FRONT_VIEW);
+                        }
+                        if chips::chip(ui, Text::SideView.text(lang)).clicked() {
+                            reset_view = Some(Mat3F64::SIDE_VIEW);
                         }
                     });
-                ui.horizontal(|ui| {
-                    use crate::gmk3_app::components::chips;
-                    if chips::tonal(ui, Text::ResetTopView.text(lang)).clicked() {
-                        reset_view = Some(Mat3F64::IDENTITY);
-                    }
-                    if chips::chip(ui, Text::FrontView.text(lang)).clicked() {
-                        reset_view = Some(Mat3F64::FRONT_VIEW);
-                    }
-                    if chips::chip(ui, Text::SideView.text(lang)).clicked() {
-                        reset_view = Some(Mat3F64::SIDE_VIEW);
-                    }
-                });
-                ui.separator();
-                ui.label(Text::SectionInfo.text(lang));
-                use crate::gmk3_app::components::drag_value::M3DragValue;
-                ui.horizontal(|ui| {
-                    ui.label(i18n::center_open(lang));
-                    M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
-                    ui.label(i18n::center_comma(lang));
-                    M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
-                    ui.label(i18n::center_close(lang));
-                });
-                ui.horizontal(|ui| {
-                    ui.label(Text::HalfHeight.text(lang));
-                    M3DragValue::new(&mut camera.half_height)
-                        .speed(0.05)
-                        .show(ui);
-                });
-                ui.label(i18n::invertible(
-                    lang,
-                    camera.proj_matrix.inverse().is_some(),
-                ));
+                    ui.separator();
+                    ui.label(Text::SectionInfo.text(lang));
+                    use crate::gmk3_app::components::drag_value::M3DragValue;
+                    ui.horizontal(|ui| {
+                        ui.label(i18n::center_open(lang));
+                        M3DragValue::new(&mut camera.center[0]).speed(0.01).show(ui);
+                        ui.label(i18n::center_comma(lang));
+                        M3DragValue::new(&mut camera.center[1]).speed(0.01).show(ui);
+                        ui.label(i18n::center_close(lang));
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label(Text::HalfHeight.text(lang));
+                        M3DragValue::new(&mut camera.half_height)
+                            .speed(0.05)
+                            .show(ui);
+                    });
+                    ui.label(i18n::invertible(
+                        lang,
+                        camera.proj_matrix.inverse().is_some(),
+                    ));
+                }
+                view.apply_projection(&proj);
             }
             if changed {
-                self.plotter.cancel_proj_anim();
+                self.cancel_view_anim();
             }
             if let Some(target) = reset_view {
-                self.plotter.animate_proj_matrix_to(target);
+                self.animate_proj_matrix_to(target);
             }
         }
 

@@ -1,0 +1,137 @@
+//! 场景帧与表现输入：每帧从几何 IR + 视图 + 瞬时表现态派生的只读绘制数据。
+
+use crate::monkey::{GeoObject, Monkey};
+use crate::pakoo_forest::geo::{Conic, Ddot, Dot, Line};
+use crate::scene::labels::CanvasLabel;
+use crate::scene::state::ViewState;
+use crate::scene::style::{
+    CanvasColors, ConicStyle, DdotStyle, DotStyle, LineStyle, canvas_colors,
+};
+use crate::view::{ThemeId, ViewData};
+
+/// 本帧解析后的外观上下文（暗亮 + 画布中性色）。
+#[derive(Clone, Copy, Debug)]
+pub struct FrameStyle {
+    pub dark: bool,
+    pub colors: CanvasColors,
+}
+
+impl FrameStyle {
+    /// 从持久主题标识解析本帧颜色。
+    pub const fn from_theme(theme: ThemeId) -> Self {
+        Self {
+            dark: theme.dark(),
+            colors: canvas_colors(theme),
+        }
+    }
+}
+
+/// 构建场景帧的全部只读输入。
+pub struct SceneInput<'a> {
+    pub monkey: &'a Monkey,
+    pub view: &'a ViewData,
+    pub viewport_px: [f32; 2],
+    pub pixels_per_point: f32,
+    pub style: FrameStyle,
+    pub state: &'a ViewState<'a>,
+    /// 待定构造的临时预览对象：仅作为幽灵图元绘制，不入 IR、不可拾取。
+    pub previews: &'a [GeoObject],
+    pub time: f64,
+}
+
+/// 骈点选中的波浪绘制请求（合点可提交两条，对应其两个骈点）。
+pub(crate) struct DdotWave {
+    pub(crate) d_dot: Ddot,
+    pub(crate) style: DdotStyle,
+}
+
+/// 一帧场景：已展开、已过滤、已解析样式的基础图元与画布标签。
+///
+/// 每帧派生、不持久化；调用方复用以避免重复分配缓冲。
+#[derive(Default)]
+pub struct SceneFrame {
+    pub(crate) dots: Vec<Dot>,
+    pub(crate) dot_styles: Vec<DotStyle>,
+    pub(crate) lines: Vec<Line>,
+    pub(crate) line_styles: Vec<LineStyle>,
+    pub(crate) conics: Vec<Conic>,
+    pub(crate) conic_styles: Vec<ConicStyle>,
+    pub(crate) d_dots: Vec<Ddot>,
+    pub(crate) d_dot_styles: Vec<DdotStyle>,
+    pub(crate) d_dot_waves: Vec<DdotWave>,
+    pub(crate) time_sec: f64,
+    pub labels: Vec<CanvasLabel>,
+}
+
+impl SceneFrame {
+    pub fn new() -> Self {
+        Self {
+            labels: Vec::with_capacity(48),
+            ..Self::default()
+        }
+    }
+
+    /// 清空本帧缓冲（保留容量）。
+    pub fn clear(&mut self) {
+        self.dots.clear();
+        self.dot_styles.clear();
+        self.lines.clear();
+        self.line_styles.clear();
+        self.conics.clear();
+        self.conic_styles.clear();
+        self.d_dots.clear();
+        self.d_dot_styles.clear();
+        self.d_dot_waves.clear();
+        self.labels.clear();
+        self.time_sec = 0.0;
+    }
+
+    #[inline]
+    pub(crate) fn draw_dot_with(&mut self, dot: Dot, style: DotStyle) {
+        self.dots.push(dot);
+        self.dot_styles.push(style);
+    }
+
+    #[inline]
+    pub(crate) fn draw_d_dot_with(&mut self, d_dot: Ddot, style: DdotStyle) {
+        self.d_dots.push(d_dot);
+        self.d_dot_styles.push(style);
+    }
+
+    #[inline]
+    pub(crate) fn draw_d_dot_wave_with(&mut self, d_dot: Ddot, style: DdotStyle) {
+        self.d_dot_waves.push(DdotWave { d_dot, style });
+    }
+
+    #[inline]
+    pub(crate) fn draw_line_with(&mut self, line: Line, style: LineStyle) {
+        self.lines.push(line);
+        self.line_styles.push(style);
+    }
+
+    #[inline]
+    pub(crate) fn draw_conic_with(&mut self, conic: Conic, style: ConicStyle) {
+        self.conics.push(conic);
+        self.conic_styles.push(style);
+    }
+
+    pub fn dots(&self) -> (&[Dot], &[DotStyle]) {
+        (&self.dots, &self.dot_styles)
+    }
+
+    pub fn d_dots(&self) -> (&[Ddot], &[DdotStyle]) {
+        (&self.d_dots, &self.d_dot_styles)
+    }
+
+    pub fn lines(&self) -> (&[Line], &[LineStyle]) {
+        (&self.lines, &self.line_styles)
+    }
+
+    pub fn conics(&self) -> (&[Conic], &[ConicStyle]) {
+        (&self.conics, &self.conic_styles)
+    }
+
+    pub fn d_dot_wave_count(&self) -> usize {
+        self.d_dot_waves.len()
+    }
+}

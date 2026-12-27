@@ -37,11 +37,7 @@ C : c_mat_f_f_f_f_f_f_f_f_f 1 0 0 0 1 0 0 0 -1 # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| {
     let c = |i: usize| Complex::from_f64(lit(args, i));
-    let matrix = Mat3C::new([
-        [c(0), c(1), c(2)],
-        [c(3), c(4), c(5)],
-        [c(6), c(7), c(8)],
-    ]);
+    let matrix = Mat3C::new([[c(0), c(1), c(2)], [c(3), c(4), c(5)], [c(6), c(7), c(8)]]);
     one(GeoObject::Conic(Conic::from_matrix(matrix)))
 }</code></pre>
 

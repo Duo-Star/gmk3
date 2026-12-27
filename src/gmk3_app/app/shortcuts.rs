@@ -160,29 +160,31 @@ impl Gmk3App {
             }
         } else {
             if c {
-                match self.plotter.view_mut() {
-                    ViewProjection::Projective(cam) => cam.center = [0.0, 0.0],
-                    ViewProjection::Compact(cam) => cam.center = [0.0, 0.0],
+                if let Some(view) = self.active_view_mut() {
+                    view.center = [0.0, 0.0];
                 }
             }
             if r || down {
-                match self.plotter.view() {
-                    ViewProjection::Projective(_) => {
-                        self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+                match self.active_view().map(|v| v.kind) {
+                    Some(ViewKind::Projective) => {
+                        self.animate_proj_matrix_to(Mat3F64::IDENTITY);
                     }
-                    ViewProjection::Compact(_) => self.plotter.animate_compact_reset(),
+                    Some(ViewKind::Compact) => self.animate_compact_reset(),
+                    None => {}
                 }
             }
-            if matches!(self.plotter.view(), ViewProjection::Projective(_)) {
+            if matches!(
+                self.active_view().map(|v| v.kind),
+                Some(ViewKind::Projective)
+            ) {
                 if up {
-                    self.plotter.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
+                    self.animate_proj_matrix_to(Mat3F64::FRONT_VIEW);
                 }
                 if right {
-                    self.plotter.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
+                    self.animate_proj_matrix_to(Mat3F64::SIDE_VIEW);
                 }
                 if left {
-                    self.plotter
-                        .animate_proj_matrix_to(Mat3F64::SIDE_VIEW_MIRROR);
+                    self.animate_proj_matrix_to(Mat3F64::SIDE_VIEW_MIRROR);
                 }
             }
         }

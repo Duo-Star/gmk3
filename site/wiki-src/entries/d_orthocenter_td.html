@@ -53,15 +53,7 @@ view mode=projective center=0.8077,0.0488 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Dot(tdot(args, 0).orthocenter()))</code></pre>
-<p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L117" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:117</code></a></p>
-<pre><code class="language-rust">pub fn orthocenter(&amp;self) -&gt; Dot {
-    let bc = self.q.join(self.r);
-    let ca = self.r.join(self.p);
-    bc.perpendicular_through(&amp;self.p)
-        .meet(ca.perpendicular_through(&amp;self.q))
-}</code></pre>
+<pre><code class="language-rust">|args| one(GeoObject::Dot(orthocenter_td(tdot(args, 0))))</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

@@ -147,7 +147,11 @@ R : b_perp_l_l l m # sun</template>
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS)))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Bool(
+        line(args, 0).is_vert(line(args, 1), PRED_EPS),
+    ))
+}</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L297" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:297</code></a></p>
 <pre><code class="language-rust">pub fn is_vert(&amp;self, other: Line, eps: f64) -&gt; bool {

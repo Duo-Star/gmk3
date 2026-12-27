@@ -67,7 +67,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 393,
+          "line": 422,
           "source": "|args| one(GeoObject::Dot(conic(args, 0).as_dot()))"
         },
         "cores": [
@@ -144,7 +144,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 329,
+          "line": 358,
           "source": "|args| one(GeoObject::Dot(conic(args, 0).conic_center()))"
         },
         "cores": [
@@ -219,7 +219,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 339,
+          "line": 368,
           "source": "|args| one(GeoObject::Dot(ddot(args, 0).center()))"
         },
         "cores": [
@@ -298,7 +298,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 359,
+          "line": 388,
           "source": "|args| one(GeoObject::Dot(qdot(args, 0).center()))"
         },
         "cores": [
@@ -397,7 +397,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 349,
+          "line": 378,
           "source": "|args| one(GeoObject::Dot(xline(args, 0).center()))"
         },
         "cores": [
@@ -471,7 +471,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1657,
+          "line": 1678,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).centroid()))"
         },
         "cores": [
@@ -546,7 +546,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1667,
+          "line": 1688,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).circumcenter()))"
         },
         "cores": [
@@ -619,7 +619,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 403,
+          "line": 432,
           "source": "|args| one(GeoObject::Dot(dot(args, 0).conj()))"
         },
         "cores": [
@@ -703,7 +703,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1611,
+          "line": 1632,
           "source": "|args| {\n            let [p, q, r] = tdot(args, 0).dots();\n            vec![GeoObject::Dot(p), GeoObject::Dot(q), GeoObject::Dot(r)]\n        }"
         },
         "cores": []
@@ -779,7 +779,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1895,
+          "line": 1916,
           "source": "|args| {\n            let (p, q) = ddot(args, 0).dissoc();\n            vec![GeoObject::Dot(p), GeoObject::Dot(q)]\n        }"
         },
         "cores": [
@@ -870,7 +870,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1881,
+          "line": 1902,
           "source": "|args| {\n            let dd = conic(args, 0).intersect_line(&line(args, 1));\n            vec![GeoObject::Dot(dd.p()), GeoObject::Dot(dd.q())]\n        }"
         },
         "cores": [
@@ -957,7 +957,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1139,
+          "line": 1164,
           "source": "|args| one(GeoObject::Dot(ddot(args, 0).dissoc_excl(&dot(args, 1))))"
         },
         "cores": [
@@ -1041,7 +1041,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1767,
+          "line": 1788,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).gergonne()))"
         },
         "cores": [
@@ -1124,7 +1124,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1687,
+          "line": 1708,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).incenter()))"
         },
         "cores": [
@@ -1198,7 +1198,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 319,
+          "line": 348,
           "source": "|args| one(GeoObject::Dot(line(args, 0).inf_point()))"
         },
         "cores": [
@@ -1279,7 +1279,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1922,
+          "line": 1943,
           "source": "|args| {\n            one(GeoObject::Dot(\n                conic(args, 1).circle_invert_dot(&dot(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -1361,7 +1361,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 274,
+          "line": 303,
           "source": "|args| one(GeoObject::Dot(line(args, 0).meet(line(args, 1))))"
         },
         "cores": [
@@ -1439,7 +1439,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 284,
+          "line": 313,
           "source": "|args| one(GeoObject::Dot(dot(args, 0).mid(&dot(args, 1))))"
         },
         "cores": [
@@ -1515,7 +1515,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1777,
+          "line": 1798,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).nagel()))"
         },
         "cores": [
@@ -1598,7 +1598,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1807,
+          "line": 1828,
           "source": "|args| one(GeoObject::Dot(tdot(args, 0).ninepoint_center()))"
         },
         "cores": [
@@ -1696,7 +1696,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 309,
+          "line": 338,
           "source": "|args| one(GeoObject::Dot(line(args, 0).point_at(lit(args, 1))))"
         },
         "cores": [
@@ -1792,18 +1792,10 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1677,
-          "source": "|args| one(GeoObject::Dot(tdot(args, 0).orthocenter()))"
+          "line": 1698,
+          "source": "|args| one(GeoObject::Dot(orthocenter_td(tdot(args, 0))))"
         },
-        "cores": [
-          {
-            "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 117,
-            "item": "Tdot::orthocenter",
-            "signature": "pub fn orthocenter(&self) -> Dot",
-            "source": "pub fn orthocenter(&self) -> Dot {\n        let bc = self.q.join(self.r);\n        let ca = self.r.join(self.p);\n        bc.perpendicular_through(&self.p)\n            .meet(ca.perpendicular_through(&self.q))\n    }"
-          }
-        ]
+        "cores": []
       }
     },
     {
@@ -1871,7 +1863,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 294,
+          "line": 323,
           "source": "|args| {\n            one(GeoObject::Dot(crate::monkey::conic_param::point_at_theta(\n                &conic(args, 0),\n                lit(args, 1),\n            )))\n        }"
         },
         "cores": []
@@ -1947,7 +1939,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 508,
+          "line": 537,
           "source": "|args| one(GeoObject::Dot(conic(args, 1).pole(&line(args, 0))))"
         },
         "cores": [
@@ -2042,7 +2034,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 379,
+          "line": 408,
           "source": "|args| {\n            one(GeoObject::Dot(\n                conic(args, 0).circle_radical_center(&conic(args, 1), &conic(args, 2)),\n            ))\n        }"
         },
         "cores": [
@@ -2135,7 +2127,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1837,
+          "line": 1858,
           "source": "|args| one(GeoObject::Dot(tcir(args, 0).radical_center()))"
         },
         "cores": [
@@ -2213,7 +2205,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 413,
+          "line": 442,
           "source": "|args| {\n            one(GeoObject::Dot(symmetry::point_about_point(\n                dot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -2294,7 +2286,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 428,
+          "line": 457,
           "source": "|args| {\n            one(GeoObject::Dot(symmetry::point_about_line(\n                dot(args, 0),\n                line(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -2365,7 +2357,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 243,
+          "line": 272,
           "source": "|args| {\n            one(GeoObject::Dot(Dot::from_affine_f64(\n                lit(args, 0),\n                lit(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -2441,7 +2433,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 258,
+          "line": 287,
           "source": "|args| {\n            one(GeoObject::Dot(Dot::from_f64s(\n                lit(args, 0),\n                lit(args, 1),\n                lit(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -2517,7 +2509,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 454,
+          "line": 483,
           "source": "|args| {\n            one(GeoObject::Line(Line::from_f64s(\n                lit(args, 0),\n                lit(args, 1),\n                lit(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -2593,7 +2585,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 542,
+          "line": 571,
           "source": "|args| one(GeoObject::Line(conic(args, 0).as_line()))"
         },
         "cores": [
@@ -2673,7 +2665,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 552,
+          "line": 581,
           "source": "|args| one(GeoObject::Line(line(args, 0).conj()))"
         },
         "cores": [
@@ -2765,7 +2757,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 592,
+          "line": 621,
           "source": "|args| {\n            one(GeoObject::Line(\n                conic(args, 0).conic_conjugate_diameter(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -2866,7 +2858,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 606,
+          "line": 635,
           "source": "|args| one(GeoObject::Line(qdot(args, 0).line()))"
         },
         "cores": [
@@ -2959,7 +2951,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1817,
+          "line": 1838,
           "source": "|args| one(GeoObject::Line(tdot(args, 0).euler_line()))"
         },
         "cores": [
@@ -3056,7 +3048,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 444,
+          "line": 473,
           "source": "|args| one(GeoObject::Line(dot(args, 0).join(dot(args, 1))))"
         },
         "cores": [
@@ -3138,7 +3130,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1908,
+          "line": 1929,
           "source": "|args| {\n            let (lm, ln) = xline(args, 0).dissoc();\n            vec![GeoObject::Line(lm), GeoObject::Line(ln)]\n        }"
         },
         "cores": [
@@ -3225,7 +3217,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1624,
+          "line": 1645,
           "source": "|args| {\n            let [l, m, n] = tline(args, 0).lines();\n            vec![GeoObject::Line(l), GeoObject::Line(m), GeoObject::Line(n)]\n        }"
         },
         "cores": []
@@ -3290,7 +3282,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 518,
+          "line": 547,
           "source": "|args| one(GeoObject::Line(ddot(args, 0).line()))"
         },
         "cores": [
@@ -3380,7 +3372,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 470,
+          "line": 499,
           "source": "|args| {\n            one(GeoObject::Line(\n                line(args, 1).parallel_through(&dot(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -3477,7 +3469,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 484,
+          "line": 513,
           "source": "|args| {\n            one(GeoObject::Line(\n                line(args, 1).perpendicular_through(&dot(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -3569,7 +3561,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 498,
+          "line": 527,
           "source": "|args| one(GeoObject::Line(conic(args, 1).polar(&dot(args, 0))))"
         },
         "cores": [
@@ -3657,7 +3649,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 528,
+          "line": 557,
           "source": "|args| {\n            one(GeoObject::Line(\n                conic(args, 0).circle_radical_axis(&conic(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -3737,7 +3729,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 562,
+          "line": 591,
           "source": "|args| {\n            one(GeoObject::Line(symmetry::line_about_point(\n                line(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -3819,7 +3811,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 577,
+          "line": 606,
           "source": "|args| {\n            one(GeoObject::Line(symmetry::line_about_line(\n                line(args, 0),\n                line(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -3892,7 +3884,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1084,
+          "line": 1109,
           "source": "|args| one(GeoObject::Conic(dot(args, 0).as_conic()))"
         },
         "cores": [
@@ -3967,7 +3959,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1094,
+          "line": 1119,
           "source": "|args| one(GeoObject::Conic(line(args, 0).as_conic()))"
         },
         "cores": [
@@ -4046,7 +4038,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1104,
+          "line": 1129,
           "source": "|args| one(GeoObject::Conic(xline(args, 0).as_conic()))"
         },
         "cores": [
@@ -4133,7 +4125,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1863,
+          "line": 1884,
           "source": "|args| {\n            let [c1, c2, c3] = tcir(args, 0).circles();\n            vec![\n                GeoObject::Conic(c1),\n                GeoObject::Conic(c2),\n                GeoObject::Conic(c3),\n            ]\n        }"
         },
         "cores": []
@@ -4210,7 +4202,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 632,
+          "line": 661,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::circle_from_3_dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -4302,7 +4294,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 648,
+          "line": 677,
           "source": "|args| {\n            one(GeoObject::Conic(\n                TLine::new(line(args, 0), line(args, 1), line(args, 2)).incircle(),\n            ))\n        }"
         },
         "cores": [
@@ -4395,7 +4387,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 617,
+          "line": 646,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::circle_from_center_point(\n                dot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -4470,7 +4462,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 672,
+          "line": 701,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::circle_from_center_r_f64(\n                dot(args, 0),\n                lit(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -4551,7 +4543,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 662,
+          "line": 691,
           "source": "|args| one(GeoObject::Conic(Conic::circle_from_diameter(ddot(args, 0))))"
         },
         "cores": [
@@ -4628,7 +4620,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1697,
+          "line": 1718,
           "source": "|args| one(GeoObject::Conic(tdot(args, 0).circumcircle()))"
         },
         "cores": [
@@ -4731,7 +4723,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 687,
+          "line": 716,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_5_dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -4858,7 +4850,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 705,
+          "line": 734,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_5_lines(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n                line(args, 3),\n                line(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -4960,7 +4952,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 758,
+          "line": 787,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_3dots_2tangent_points(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -5071,7 +5063,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 740,
+          "line": 769,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_4dots_tangent_point(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -5189,7 +5181,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 793,
+          "line": 822,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_4lines_contact(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n                line(args, 3),\n                dot(args, 4),\n            )))\n        }"
         },
         "cores": [
@@ -5281,7 +5273,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 811,
+          "line": 840,
           "source": "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_center_conjugate_ellipse(\n                    dot(args, 0),\n                    dot(args, 1),\n                    dot(args, 2),\n                ),\n            ))\n        }"
         },
         "cores": [
@@ -5373,7 +5365,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 829,
+          "line": 858,
           "source": "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_center_conjugate_hyperbola(\n                    dot(args, 0),\n                    dot(args, 1),\n                    dot(args, 2),\n                ),\n            ))\n        }"
         },
         "cores": [
@@ -5470,7 +5462,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 776,
+          "line": 805,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_center_3dots(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -5575,7 +5567,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 723,
+          "line": 752,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_center_tangent(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -5680,7 +5672,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 847,
+          "line": 876,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_focus_directrix_ecc_f64(\n                dot(args, 0),\n                line(args, 1),\n                lit(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -5763,7 +5755,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 997,
+          "line": 1026,
           "source": "|args| one(GeoObject::Conic(conic(args, 0).conj()))"
         },
         "cores": [
@@ -5839,7 +5831,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1037,
+          "line": 1066,
           "source": "|args| one(GeoObject::Conic(conic(args, 0).conic_conjugate_hyperbola()))"
         },
         "cores": [
@@ -5928,7 +5920,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 987,
+          "line": 1016,
           "source": "|args| one(GeoObject::Conic(conic(args, 0).dual()))"
         },
         "cores": [
@@ -6012,7 +6004,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 940,
+          "line": 969,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_2_foci_point_ellipse(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -6112,7 +6104,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 910,
+          "line": 939,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_foci_point_ellipse(\n                ddot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -6207,7 +6199,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 972,
+          "line": 1001,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_asymptotes_dot(\n                xline(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -6305,7 +6297,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 956,
+          "line": 985,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_2_foci_point_hyperbola(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -6404,7 +6396,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 925,
+          "line": 954,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_foci_point_hyperbola(\n                ddot(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -6488,7 +6480,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1727,
+          "line": 1748,
           "source": "|args| one(GeoObject::Conic(tdot(args, 0).incircle()))"
         },
         "cores": [
@@ -6584,7 +6576,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1114,
+          "line": 1139,
           "source": "|args| {\n            one(GeoObject::Conic(\n                conic(args, 1).circle_invert_conic_as_circle(&conic(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -6666,7 +6658,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2023,
+          "line": 2044,
           "source": "|args| {\n            one(GeoObject::Conic(\n                conic(args, 1).circle_invert_line(&line(args, 0)),\n            ))\n        }"
         },
         "cores": [
@@ -6773,8 +6765,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1066,
-          "source": "|args| {\n            let c = |i: usize| Complex::from_f64(lit(args, i));\n            let matrix = Mat3C::new([\n                [c(0), c(1), c(2)],\n                [c(3), c(4), c(5)],\n                [c(6), c(7), c(8)],\n            ]);\n            one(GeoObject::Conic(Conic::from_matrix(matrix)))\n        }"
+          "line": 1095,
+          "source": "|args| {\n            let c = |i: usize| Complex::from_f64(lit(args, i));\n            let matrix = Mat3C::new([[c(0), c(1), c(2)], [c(3), c(4), c(5)], [c(6), c(7), c(8)]]);\n            one(GeoObject::Conic(Conic::from_matrix(matrix)))\n        }"
         },
         "cores": []
       }
@@ -6841,7 +6833,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1797,
+          "line": 1818,
           "source": "|args| one(GeoObject::Conic(tdot(args, 0).ninepoint_circle()))"
         },
         "cores": [
@@ -6935,7 +6927,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 896,
+          "line": 925,
           "source": "|args| {\n            one(GeoObject::Conic(\n                Conic::conic_from_parabola_focus_directrix(dot(args, 0), line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -7027,7 +7019,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 863,
+          "line": 892,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_parabola_tangent(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -7123,7 +7115,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 879,
+          "line": 908,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::conic_from_parabola_tangents(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -7230,7 +7222,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1047,
+          "line": 1076,
           "source": "|args| {\n            one(GeoObject::Conic(Conic::from_f64s(\n                lit(args, 0),\n                lit(args, 1),\n                lit(args, 2),\n                lit(args, 3),\n                lit(args, 4),\n                lit(args, 5),\n            )))\n        }"
         },
         "cores": [
@@ -7312,7 +7304,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1007,
+          "line": 1036,
           "source": "|args| {\n            one(GeoObject::Conic(symmetry::conic_about_point(\n                conic(args, 0),\n                dot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -7396,7 +7388,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1022,
+          "line": 1051,
           "source": "|args| {\n            one(GeoObject::Conic(symmetry::conic_about_line(\n                conic(args, 0),\n                line(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -7483,7 +7475,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 369,
+          "line": 398,
           "source": "|args| one(GeoObject::Ddot(dxline(args, 0).center()))"
         },
         "cores": [
@@ -7572,7 +7564,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1227,
+          "line": 1252,
           "source": "|args| one(GeoObject::Ddot(qdot(args, 0).d_dot()))"
         },
         "cores": [
@@ -7650,7 +7642,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1187,
+          "line": 1212,
           "source": "|args| one(GeoObject::Ddot(conic(args, 0).conic_inf_dots()))"
         },
         "cores": [
@@ -7739,7 +7731,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1173,
+          "line": 1198,
           "source": "|args| {\n            one(GeoObject::Ddot(\n                conic(args, 0).circle_intersect_circle(&conic(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -7842,7 +7834,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1159,
+          "line": 1184,
           "source": "|args| {\n            one(GeoObject::Ddot(\n                conic(args, 0).intersect_line(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -7935,7 +7927,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1238,
+          "line": 1263,
           "source": "|args| one(GeoObject::Ddot(xline(args, 0).meet_line(line(args, 1))))"
         },
         "cores": [
@@ -8016,7 +8008,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1149,
+          "line": 1174,
           "source": "|args| one(GeoObject::Ddot(ddot(args, 1).mid_with(&dot(args, 0))))"
         },
         "cores": [
@@ -8111,7 +8103,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1207,
+          "line": 1232,
           "source": "|args| one(GeoObject::Ddot(qdot(args, 0).ddot_1()))"
         },
         "cores": []
@@ -8190,7 +8182,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1217,
+          "line": 1242,
           "source": "|args| one(GeoObject::Ddot(qdot(args, 0).ddot_2()))"
         },
         "cores": []
@@ -8262,7 +8254,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1129,
+          "line": 1154,
           "source": "|args| one(GeoObject::Ddot(Ddot::new(dot(args, 0), dot(args, 1))))"
         },
         "cores": []
@@ -8343,7 +8335,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2122,
+          "line": 2143,
           "source": "|args| one(GeoObject::Ddot(xline(args, 0).polar_points(conic(args, 1))))"
         },
         "cores": [
@@ -8428,7 +8420,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1197,
+          "line": 1222,
           "source": "|args| one(GeoObject::Ddot(conic(args, 0).conic_real_foci()))"
         },
         "cores": [
@@ -8517,7 +8509,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1366,
+          "line": 1391,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).as_xline()))"
         },
         "cores": [
@@ -8594,7 +8586,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1336,
+          "line": 1361,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_asymptotes()))"
         },
         "cores": [
@@ -8686,7 +8678,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1346,
+          "line": 1371,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_axes()))"
         },
         "cores": [
@@ -8778,7 +8770,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1285,
+          "line": 1310,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d_d_d(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": [
@@ -8876,7 +8868,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1268,
+          "line": 1293,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d4(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": [
@@ -8964,7 +8956,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1301,
+          "line": 1326,
           "source": "|args| {\n            one(GeoObject::XLine(XLine::from_d_dd(\n                dot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -9054,7 +9046,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1258,
+          "line": 1283,
           "source": "|args| one(GeoObject::XLine(XLine::new(line(args, 0), line(args, 1))))"
         },
         "cores": []
@@ -9129,7 +9121,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2108,
+          "line": 2129,
           "source": "|args| {\n            one(GeoObject::XLine(\n                ddot(args, 0).parallel_lines(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -9219,7 +9211,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2094,
+          "line": 2115,
           "source": "|args| {\n            one(GeoObject::XLine(\n                ddot(args, 0).perpendicular_lines(&line(args, 1)),\n            ))\n        }"
         },
         "cores": [
@@ -9316,7 +9308,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1326,
+          "line": 1351,
           "source": "|args| one(GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))))"
         },
         "cores": [
@@ -9400,7 +9392,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1356,
+          "line": 1381,
           "source": "|args| one(GeoObject::XLine(conic(args, 0).conic_real_directrices()))"
         },
         "cores": [
@@ -9501,7 +9493,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1316,
+          "line": 1341,
           "source": "|args| one(GeoObject::XLine(conic(args, 1).tangents(&dot(args, 0))))"
         },
         "cores": [
@@ -9611,7 +9603,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1534,
+          "line": 1555,
           "source": "|args| one(GeoObject::DXLine(qdot(args, 0).dxl()))"
         },
         "cores": [
@@ -9697,7 +9689,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1524,
+          "line": 1545,
           "source": "|args| one(GeoObject::DXLine(conic(args, 0).conic_directrices()))"
         },
         "cores": [
@@ -9795,7 +9787,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1509,
+          "line": 1530,
           "source": "|args| {\n            one(GeoObject::DXLine(DXLine::from_ddot2_join(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -9897,7 +9889,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1479,
+          "line": 1500,
           "source": "|args| {\n            one(GeoObject::DXLine(DXLine::new(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }"
         },
         "cores": []
@@ -9978,7 +9970,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1544,
+          "line": 1565,
           "source": "|args| {\n            let q = qdot(args, 1);\n            let c = conic(args, 0);\n            one(GeoObject::DXLine(DXLine::new(\n                q.ddot_1().polar(c),\n                q.ddot_2().polar(c),\n            )))\n        }"
         },
         "cores": [
@@ -10077,7 +10069,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1377,
+          "line": 1402,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n                dot(args, 3),\n            )))\n        }"
         },
         "cores": []
@@ -10154,7 +10146,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1414,
+          "line": 1439,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                ddot(args, 0),\n                ddot(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -10233,7 +10225,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1394,
+          "line": 1419,
           "source": "|args| one(GeoObject::Qdot(conic(args, 0).conic_foci()))"
         },
         "cores": [
@@ -10337,8 +10329,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1444,
-          "source": "|args| {\n            one(GeoObject::Qdot(\n                xline(args, 0).meet_conic(&conic(args, 1)),\n            ))\n        }"
+          "line": 1469,
+          "source": "|args| one(GeoObject::Qdot(xline(args, 0).meet_conic(&conic(args, 1))))"
         },
         "cores": [
           {
@@ -10444,7 +10436,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1429,
+          "line": 1454,
           "source": "|args| {\n            one(GeoObject::Qdot(Qdot::from_x_x_intersect(\n                xline(args, 0),\n                xline(args, 1),\n            )))\n        }"
         },
         "cores": [
@@ -10560,7 +10552,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1458,
+          "line": 1479,
           "source": "|args| one(GeoObject::Qdot(dxline(args, 0).meet_line(line(args, 1))))"
         },
         "cores": [
@@ -10663,7 +10655,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1561,
+          "line": 1582,
           "source": "|args| {\n            let dx = dxline(args, 0);\n            let c = conic(args, 1);\n            one(GeoObject::Qdot(Qdot::from_ddot2(\n                dx.xlm().polar_points(c),\n                dx.xln().polar_points(c),\n            )))\n        }"
         },
         "cores": [
@@ -10755,7 +10747,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1404,
+          "line": 1429,
           "source": "|args| one(GeoObject::Qdot(conic(args, 0).conic_vertices()))"
         },
         "cores": [
@@ -10866,7 +10858,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1847,
+          "line": 1868,
           "source": "|args| {\n            one(GeoObject::Tcir(Tcir::new(\n                conic(args, 0),\n                conic(args, 1),\n                conic(args, 2),\n            )))\n        }"
         },
         "cores": []
@@ -10936,7 +10928,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1737,
+          "line": 1758,
           "source": "|args| one(GeoObject::Tcir(tdot(args, 0).excircles()))"
         },
         "cores": [
@@ -11038,7 +11030,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1827,
+          "line": 1848,
           "source": "|args| one(GeoObject::Tdot(tcir(args, 0).centers()))"
         },
         "cores": [
@@ -11124,7 +11116,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1579,
+          "line": 1600,
           "source": "|args| {\n            one(GeoObject::Tdot(Tdot::new(\n                dot(args, 0),\n                dot(args, 1),\n                dot(args, 2),\n            )))\n        }"
         },
         "cores": []
@@ -11194,7 +11186,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1747,
+          "line": 1768,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).excenters()))"
         },
         "cores": [
@@ -11271,7 +11263,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1757,
+          "line": 1778,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).extouch()))"
         },
         "cores": [
@@ -11363,7 +11355,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1717,
+          "line": 1738,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).intouch()))"
         },
         "cores": [
@@ -11454,7 +11446,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1787,
+          "line": 1808,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).medial()))"
         },
         "cores": [
@@ -11531,7 +11523,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1707,
+          "line": 1728,
           "source": "|args| one(GeoObject::Tdot(tdot(args, 0).orthic()))"
         },
         "cores": [
@@ -11610,7 +11602,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1647,
+          "line": 1668,
           "source": "|args| one(GeoObject::Tdot(tline(args, 0).vertices()))"
         },
         "cores": [
@@ -11699,7 +11691,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1595,
+          "line": 1616,
           "source": "|args| {\n            one(GeoObject::TLine(TLine::new(\n                line(args, 0),\n                line(args, 1),\n                line(args, 2),\n            )))\n        }"
         },
         "cores": []
@@ -11767,7 +11759,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 1637,
+          "line": 1658,
           "source": "|args| one(GeoObject::TLine(tdot(args, 0).sides()))"
         },
         "cores": [
@@ -11846,7 +11838,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2342,
+          "line": 2363,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_all_real()))"
         },
         "cores": [
@@ -11919,7 +11911,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2322,
+          "line": 2343,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -11993,7 +11985,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2352,
+          "line": 2373,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12072,7 +12064,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2382,
+          "line": 2403,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12149,7 +12141,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2332,
+          "line": 2353,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12223,7 +12215,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2362,
+          "line": 2383,
           "source": "|args| one(GeoObject::Bool(qdot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12303,7 +12295,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2412,
+          "line": 2433,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12377,7 +12369,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2392,
+          "line": 2413,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12455,7 +12447,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2402,
+          "line": 2423,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12533,7 +12525,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2372,
+          "line": 2393,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_all_real()))"
         },
         "cores": [
@@ -12617,7 +12609,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2803,
+          "line": 2918,
           "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) && bool_arg(args, 1)))"
         },
         "cores": []
@@ -12687,7 +12679,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2732,
+          "line": 2823,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_circle(PRED_EPS)))"
         },
         "cores": [
@@ -12775,8 +12767,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2642,
-          "source": "|args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS)))"
+          "line": 2715,
+          "source": "|args| {\n            one(GeoObject::Bool(dot(args, 0).is_collinear(\n                dot(args, 1),\n                dot(args, 2),\n                PRED_EPS,\n            )))\n        }"
         },
         "cores": [
           {
@@ -12870,8 +12862,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2782,
-          "source": "|args| one(GeoObject::Bool(conic(args, 0).conic_are_conjugate_directions(&line(args, 1), &line(args, 2), PRED_EPS)))"
+          "line": 2889,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 0).conic_are_conjugate_directions(\n                    &line(args, 1),\n                    &line(args, 2),\n                    PRED_EPS,\n                ),\n            ))\n        }"
         },
         "cores": [
           {
@@ -12962,7 +12954,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2722,
+          "line": 2813,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_degenerate(PRED_EPS)))"
         },
         "cores": [
@@ -13047,7 +13039,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2702,
+          "line": 2793,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_dot(PRED_EPS)))"
         },
         "cores": [
@@ -13143,8 +13135,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2532,
-          "source": "|args| one(GeoObject::Bool(conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS)))"
+          "line": 2561,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13219,8 +13211,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2512,
-          "source": "|args| one(GeoObject::Bool(dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS)))"
+          "line": 2533,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13296,8 +13288,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2542,
-          "source": "|args| one(GeoObject::Bool(ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS)))"
+          "line": 2575,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13378,8 +13370,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2572,
-          "source": "|args| one(GeoObject::Bool(dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS)))"
+          "line": 2617,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13458,8 +13450,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2522,
-          "source": "|args| one(GeoObject::Bool(line(args, 0).approx_eq(&line(args, 1), PRED_EPS)))"
+          "line": 2547,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                line(args, 0).approx_eq(&line(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13535,8 +13527,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2552,
-          "source": "|args| one(GeoObject::Bool(qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS)))"
+          "line": 2589,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13618,8 +13610,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2602,
-          "source": "|args| one(GeoObject::Bool(tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS)))"
+          "line": 2659,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13695,8 +13687,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2582,
-          "source": "|args| one(GeoObject::Bool(tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS)))"
+          "line": 2631,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13776,8 +13768,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2592,
-          "source": "|args| one(GeoObject::Bool(tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS)))"
+          "line": 2645,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13857,8 +13849,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2562,
-          "source": "|args| one(GeoObject::Bool(xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS)))"
+          "line": 2603,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -13936,7 +13928,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2442,
+          "line": 2463,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_finite()))"
         },
         "cores": [
@@ -14009,7 +14001,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2422,
+          "line": 2443,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_finite()))"
         },
         "cores": [
@@ -14083,7 +14075,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2452,
+          "line": 2473,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).is_finite()))"
         },
         "cores": [
@@ -14162,7 +14154,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2472,
+          "line": 2493,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).is_finite()))"
         },
         "cores": [
@@ -14239,7 +14231,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2432,
+          "line": 2453,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_finite()))"
         },
         "cores": [
@@ -14319,7 +14311,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2502,
+          "line": 2523,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_finite()))"
         },
         "cores": [
@@ -14393,7 +14385,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2482,
+          "line": 2503,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_finite()))"
         },
         "cores": [
@@ -14471,7 +14463,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2492,
+          "line": 2513,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_finite()))"
         },
         "cores": [
@@ -14549,7 +14541,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2462,
+          "line": 2483,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_finite()))"
         },
         "cores": [
@@ -14626,8 +14618,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2742,
-          "source": "|args| one(GeoObject::Bool(conic(args, 0).is_generalized_circle(PRED_EPS)))"
+          "line": 2833,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 0).is_generalized_circle(PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -14718,8 +14710,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2762,
-          "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_generalized_circles(PRED_EPS)))"
+          "line": 2861,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                tcir(args, 0).is_generalized_circles(PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -14797,8 +14789,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2752,
-          "source": "|args| one(GeoObject::Bool(conic(args, 0).is_generalized_line(PRED_EPS)))"
+          "line": 2847,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 0).is_generalized_line(PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -14888,7 +14880,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2863,
+          "line": 2978,
           "source": "|args| one(GeoObject::Bool(!bool_arg(args, 0) || bool_arg(args, 1)))"
         },
         "cores": []
@@ -14957,8 +14949,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2632,
-          "source": "|args| one(GeoObject::Bool(ddot(args, 1).contains(&dot(args, 0), PRED_EPS)))"
+          "line": 2701,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                ddot(args, 1).contains(&dot(args, 0), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -15030,7 +15022,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2202,
+          "line": 2223,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_at_infinity()))"
         },
         "cores": [
@@ -15107,7 +15099,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2212,
+          "line": 2233,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_at_infinity()))"
         },
         "cores": [
@@ -15187,7 +15179,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2682,
+          "line": 2773,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_line(PRED_EPS)))"
         },
         "cores": [
@@ -15278,7 +15270,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2833,
+          "line": 2948,
           "source": "|args| one(GeoObject::Bool(!(bool_arg(args, 0) && bool_arg(args, 1))))"
         },
         "cores": []
@@ -15354,7 +15346,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2843,
+          "line": 2958,
           "source": "|args| one(GeoObject::Bool(!(bool_arg(args, 0) || bool_arg(args, 1))))"
         },
         "cores": []
@@ -15424,7 +15416,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2793,
+          "line": 2908,
           "source": "|args| one(GeoObject::Bool(!bool_arg(args, 0)))"
         },
         "cores": []
@@ -15499,8 +15491,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2622,
-          "source": "|args| one(GeoObject::Bool(conic(args, 1).contains(&dot(args, 0), PRED_EPS)))"
+          "line": 2687,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 1).contains(&dot(args, 0), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -15594,8 +15586,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2612,
-          "source": "|args| one(GeoObject::Bool(dot(args, 0).is_on_line(line(args, 1), PRED_EPS)))"
+          "line": 2673,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                dot(args, 0).is_on_line(line(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -15685,7 +15677,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2813,
+          "line": 2928,
           "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) || bool_arg(args, 1)))"
         },
         "cores": []
@@ -15761,8 +15753,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2772,
-          "source": "|args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS)))"
+          "line": 2875,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -15848,8 +15840,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2652,
-          "source": "|args| one(GeoObject::Bool(line(args, 0).is_pall(line(args, 1), PRED_EPS)))"
+          "line": 2731,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                line(args, 0).is_pall(line(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -15936,8 +15928,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2662,
-          "source": "|args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS)))"
+          "line": 2745,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                line(args, 0).is_vert(line(args, 1), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -16022,7 +16014,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2242,
+          "line": 2263,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_real()))"
         },
         "cores": [
@@ -16102,7 +16094,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2222,
+          "line": 2243,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_real()))"
         },
         "cores": [
@@ -16183,7 +16175,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2252,
+          "line": 2273,
           "source": "|args| one(GeoObject::Bool(ddot(args, 0).is_real()))"
         },
         "cores": [
@@ -16262,7 +16254,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2282,
+          "line": 2303,
           "source": "|args| one(GeoObject::Bool(dxline(args, 0).is_real()))"
         },
         "cores": [
@@ -16339,7 +16331,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2232,
+          "line": 2253,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_real()))"
         },
         "cores": [
@@ -16420,7 +16412,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2262,
+          "line": 2283,
           "source": "|args| one(GeoObject::Bool(qdot(args, 0).is_real()))"
         },
         "cores": [
@@ -16500,7 +16492,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2312,
+          "line": 2333,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_real()))"
         },
         "cores": [
@@ -16574,7 +16566,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2292,
+          "line": 2313,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_real()))"
         },
         "cores": [
@@ -16652,7 +16644,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2302,
+          "line": 2323,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_real()))"
         },
         "cores": [
@@ -16730,7 +16722,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2272,
+          "line": 2293,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_real()))"
         },
         "cores": [
@@ -16807,7 +16799,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2712,
+          "line": 2803,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_symmetric()))"
         },
         "cores": [
@@ -16891,8 +16883,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2672,
-          "source": "|args| one(GeoObject::Bool(conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS)))"
+          "line": 2759,
+          "source": "|args| {\n            one(GeoObject::Bool(\n                conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS),\n            ))\n        }"
         },
         "cores": [
           {
@@ -17006,7 +16998,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2692,
+          "line": 2783,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_xline(PRED_EPS)))"
         },
         "cores": [
@@ -17096,7 +17088,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2853,
+          "line": 2968,
           "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) == bool_arg(args, 1)))"
         },
         "cores": []
@@ -17172,7 +17164,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2823,
+          "line": 2938,
           "source": "|args| one(GeoObject::Bool(bool_arg(args, 0) ^ bool_arg(args, 1)))"
         },
         "cores": []
@@ -17243,7 +17235,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2152,
+          "line": 2173,
           "source": "|args| one(GeoObject::Bool(conic(args, 0).is_zero()))"
         },
         "cores": [
@@ -17316,7 +17308,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2132,
+          "line": 2153,
           "source": "|args| one(GeoObject::Bool(dot(args, 0).is_zero()))"
         },
         "cores": [
@@ -17393,7 +17385,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2142,
+          "line": 2163,
           "source": "|args| one(GeoObject::Bool(line(args, 0).is_zero()))"
         },
         "cores": [
@@ -17473,7 +17465,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2192,
+          "line": 2213,
           "source": "|args| one(GeoObject::Bool(tcir(args, 0).is_zero()))"
         },
         "cores": [
@@ -17547,7 +17539,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2172,
+          "line": 2193,
           "source": "|args| one(GeoObject::Bool(tdot(args, 0).is_zero()))"
         },
         "cores": [
@@ -17625,7 +17617,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2182,
+          "line": 2203,
           "source": "|args| one(GeoObject::Bool(tline(args, 0).is_zero()))"
         },
         "cores": [
@@ -17703,7 +17695,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2162,
+          "line": 2183,
           "source": "|args| one(GeoObject::Bool(xline(args, 0).is_zero()))"
         },
         "cores": [
@@ -17773,7 +17765,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2974,
+          "line": 3089,
           "source": "|args| one(GeoObject::Float(lit(args, 0).abs()))"
         },
         "cores": []
@@ -17835,7 +17827,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3064,
+          "line": 3192,
           "source": "|args| one(GeoObject::Float(lit(args, 0).acos()))"
         },
         "cores": []
@@ -17900,7 +17892,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2874,
+          "line": 2989,
           "source": "|args| one(GeoObject::Float(lit(args, 0) + lit(args, 1)))"
         },
         "cores": []
@@ -17962,7 +17954,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3054,
+          "line": 3182,
           "source": "|args| one(GeoObject::Float(lit(args, 0).asin()))"
         },
         "cores": []
@@ -18027,7 +18019,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2954,
+          "line": 3069,
           "source": "|args| one(GeoObject::Float(lit(args, 0).atan2(lit(args, 1))))"
         },
         "cores": []
@@ -18089,7 +18081,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3074,
+          "line": 3202,
           "source": "|args| one(GeoObject::Float(lit(args, 0).atan()))"
         },
         "cores": []
@@ -18151,7 +18143,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3094,
+          "line": 3222,
           "source": "|args| one(GeoObject::Float(lit(args, 0).ceil()))"
         },
         "cores": []
@@ -18213,7 +18205,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3034,
+          "line": 3162,
           "source": "|args| one(GeoObject::Float(lit(args, 0).cos()))"
         },
         "cores": []
@@ -18278,7 +18270,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2904,
+          "line": 3019,
           "source": "|args| one(GeoObject::Float(lit(args, 0) / lit(args, 1)))"
         },
         "cores": []
@@ -18340,7 +18332,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3004,
+          "line": 3132,
           "source": "|args| one(GeoObject::Float(lit(args, 0).exp()))"
         },
         "cores": []
@@ -18402,7 +18394,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3084,
+          "line": 3212,
           "source": "|args| one(GeoObject::Float(lit(args, 0).floor()))"
         },
         "cores": []
@@ -18467,7 +18459,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2944,
+          "line": 3059,
           "source": "|args| one(GeoObject::Float(lit(args, 0).hypot(lit(args, 1))))"
         },
         "cores": []
@@ -18529,7 +18521,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3014,
+          "line": 3142,
           "source": "|args| one(GeoObject::Float(lit(args, 0).ln()))"
         },
         "cores": []
@@ -18594,7 +18586,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2934,
+          "line": 3049,
           "source": "|args| one(GeoObject::Float(lit(args, 0).max(lit(args, 1))))"
         },
         "cores": []
@@ -18659,7 +18651,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2924,
+          "line": 3039,
           "source": "|args| one(GeoObject::Float(lit(args, 0).min(lit(args, 1))))"
         },
         "cores": []
@@ -18724,7 +18716,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2894,
+          "line": 3009,
           "source": "|args| one(GeoObject::Float(lit(args, 0) * lit(args, 1)))"
         },
         "cores": []
@@ -18786,7 +18778,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2964,
+          "line": 3079,
           "source": "|args| one(GeoObject::Float(-lit(args, 0)))"
         },
         "cores": []
@@ -18851,7 +18843,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2914,
+          "line": 3029,
           "source": "|args| one(GeoObject::Float(lit(args, 0).powf(lit(args, 1))))"
         },
         "cores": []
@@ -18913,7 +18905,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3104,
+          "line": 3232,
           "source": "|args| one(GeoObject::Float(lit(args, 0).round()))"
         },
         "cores": []
@@ -18975,8 +18967,8 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2984,
-          "source": "|args| one(GeoObject::Float({ let x = lit(args, 0); if x.is_nan() { f64::NAN } else if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 } }))"
+          "line": 3099,
+          "source": "|args| {\n            one(GeoObject::Float({\n                let x = lit(args, 0);\n                if x.is_nan() {\n                    f64::NAN\n                } else if x > 0.0 {\n                    1.0\n                } else if x < 0.0 {\n                    -1.0\n                } else {\n                    0.0\n                }\n            }))\n        }"
         },
         "cores": []
       }
@@ -19037,7 +19029,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3024,
+          "line": 3152,
           "source": "|args| one(GeoObject::Float(lit(args, 0).sin()))"
         },
         "cores": []
@@ -19099,7 +19091,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2994,
+          "line": 3122,
           "source": "|args| one(GeoObject::Float(lit(args, 0).sqrt()))"
         },
         "cores": []
@@ -19164,7 +19156,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 2884,
+          "line": 2999,
           "source": "|args| one(GeoObject::Float(lit(args, 0) - lit(args, 1)))"
         },
         "cores": []
@@ -19226,7 +19218,7 @@
       "rust": {
         "eval": {
           "path": "src/monkey/method.rs",
-          "line": 3044,
+          "line": 3172,
           "source": "|args| one(GeoObject::Float(lit(args, 0).tan()))"
         },
         "cores": []

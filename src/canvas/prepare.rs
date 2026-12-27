@@ -1,0 +1,995 @@
+//! 渲染准备：把场景帧按当前视图投影/挤出为 wgpu 实例数据。
+//!
+//! 只消费 `SceneFrame`、`ViewData` 与已解析的 `FrameStyle`；不持有相机/视图状态。
+
+use crate::canvas::gpu::{
+    CanvasUniforms, CompactCurveInstance, ConicInstance, LineVertex, PointInstance,
+    PreparedDrawData, extrude_line_quad,
+};
+use crate::pakoo_forest::geo::d_dot::Ddot;
+use crate::pakoo_forest::geo::dot::Dot;
+use crate::scene::frame::{FrameStyle, SceneFrame};
+use crate::scene::style::DdotStyle;
+use crate::view::ViewData;
+use crate::view::camera::{Mat3F64, ProjectiveCamera, clip_line_to_ndc};
+use crate::view::grid::{
+    MAJOR_EVERY, build_grid_inv_matrix, grid_minor_step, grid_minor_step_compact, grid_origin_snap,
+};
+use crate::view::projection::{CompactCamera, ViewProjection, disk_ndc_radii, normalized_dot_re};
+
+/// 次/主网格线像素线宽与坐标轴线宽（颜色见 `CanvasColors`）
+const GRID_MINOR_LINE_PX: f32 = 1.0;
+const GRID_MAJOR_LINE_PX: f32 = 1.15;
+const AXIS_WIDTH_PX: f32 = 1.3;
+
+/// 灭线：核心细线半宽与光晕高斯宽度（px）
+const HORIZON_LINE_PX: f32 = 0.8;
+const HORIZON_GLOW_PX: f32 = 16.0;
+
+fn push_world_line(
+    l_world: [f64; 3],
+    h_inv: &Mat3F64,
+    w_px: f32,
+    h_px: f32,
+    half_width_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<LineVertex>,
+) {
+    let l_ndc = h_inv.mul_cov(l_world);
+    if let Some((p0, p1)) = clip_line_to_ndc(l_ndc) {
+        extrude_line_quad(p0, p1, w_px, h_px, half_width_px, color, out);
+    }
+}
+
+#[inline]
+fn push_projected_dot(
+    dot: &Dot,
+    h: &Mat3F64,
+    radius_px: f32,
+    color: [f32; 4],
+    shape: u32,
+    selected: u32,
+    out: &mut Vec<PointInstance>,
+) {
+    let Some(dot_re) = normalized_dot_re(dot) else {
+        return;
+    };
+    let p = h.mul_vec(dot_re);
+    if p[2].abs() > 1e-12 {
+        let x = (p[0] / p[2]) as f32;
+        let y = (p[1] / p[2]) as f32;
+        if x.abs() <= 1.2 && y.abs() <= 1.2 {
+            out.push(PointInstance {
+                center_ndc: [x, y],
+                radius_px,
+                color,
+                shape,
+                selected,
+            });
+        }
+    }
+}
+
+#[inline]
+fn push_compact_line(
+    l_world: [f64; 3],
+    m_t: &Mat3F64,
+    half_width_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<CompactCurveInstance>,
+) {
+    let l_q = m_t.mul_vec(l_world);
+    let max_abs = l_q[0].abs().max(l_q[1].abs()).max(l_q[2].abs());
+    if max_abs > 1e-15 {
+        let s = 1.0 / max_abs;
+        out.push(CompactCurveInstance {
+            quad_abc: [0.0; 3],
+            quad_def: [0.0; 3],
+            linear_xyz: [
+                (l_q[0] * s) as f32,
+                (l_q[1] * s) as f32,
+                (l_q[2] * s) as f32,
+            ],
+            half_width_px,
+            color,
+        });
+    }
+}
+
+#[inline]
+fn push_compact_conic(
+    q_world: [[f64; 3]; 3],
+    m: &Mat3F64,
+    m_t: &Mat3F64,
+    half_width_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<CompactCurveInstance>,
+) {
+    let q_q = m_t.mul_mat(&Mat3F64 { m: q_world }).mul_mat(m);
+    let a = q_q.m[0][0];
+    let b = 0.5 * (q_q.m[0][1] + q_q.m[1][0]);
+    let c = q_q.m[1][1];
+    let d = 0.5 * (q_q.m[0][2] + q_q.m[2][0]);
+    let e = 0.5 * (q_q.m[1][2] + q_q.m[2][1]);
+    let f = q_q.m[2][2];
+    let max_abs = [a, b, c, d, e, f]
+        .into_iter()
+        .map(f64::abs)
+        .fold(0.0_f64, f64::max);
+    if max_abs > 1e-15 {
+        let s = 1.0 / max_abs;
+        out.push(CompactCurveInstance {
+            quad_abc: [(a * s) as f32, (b * s) as f32, (c * s) as f32],
+            quad_def: [(d * s) as f32, (e * s) as f32, (f * s) as f32],
+            linear_xyz: [0.0; 3],
+            half_width_px,
+            color,
+        });
+    }
+}
+
+#[inline]
+fn push_compact_dot(
+    dot: &Dot,
+    cam: &CompactCamera,
+    aspect: f64,
+    radius_px: f32,
+    color: [f32; 4],
+    shape: u32,
+    selected: u32,
+    out: &mut Vec<PointInstance>,
+) {
+    if let Some([x, y]) = cam.world_hom_to_ndc(dot.to_3f64(), aspect) {
+        out.push(PointInstance {
+            center_ndc: [x as f32, y as f32],
+            radius_px,
+            color,
+            shape,
+            selected,
+        });
+    }
+}
+
+/// 骈点选中波浪参数：参考 GMK2 gOBJPainter 的 DPoint 动态波浪。
+const DDOT_WAVE_AMPLITUDE: f64 = 0.18;
+const DDOT_WAVE_FREQ: f64 = 10.0;
+const DDOT_WAVE_PHASE_SPEED: f64 = 2.5;
+/// 距离驱动的双曲饱和：
+/// - 小距离保持 GMK2 的线性斜率（`amp_len ≈ len`、`cycles ≈ FREQ * len / TAU`）；
+/// - 远距离分别趋近振幅上限（峰幅 `0.18 * 0.25 * 10 = 0.45`）与周期数上限。
+const DDOT_WAVE_AMPLITUDE_HALF_LEN: f64 = 10.0;
+const DDOT_WAVE_MAX_CYCLES: f64 = 5.0;
+const DDOT_WAVE_COUNT_HALF_LEN: f64 = DDOT_WAVE_MAX_CYCLES * std::f64::consts::TAU / DDOT_WAVE_FREQ;
+/// 参考 GMK2：光晕 alpha 80/255，宽笔画 10.0 / 主笔画 2.5 = 4 倍。
+const DDOT_WAVE_HALO_ALPHA: f32 = 80.0 / 255.0;
+const DDOT_WAVE_HALO_SCALE: f32 = 4.0;
+const DDOT_WAVE_MIN_SEGMENTS: usize = 96;
+const DDOT_WAVE_MAX_SEGMENTS: usize = 512;
+/// 每个完整波周期采样点数（周期封顶后无需随距离无限加密）。
+const DDOT_WAVE_SAMPLES_PER_CYCLE: f64 = 24.0;
+/// 视口外的保守截断范围；超过此范围视为跨越无穷远/极端远点，断开波浪。
+const DDOT_WAVE_NDC_LIMIT: f64 = 8.0;
+
+/// 双曲饱和长度：小距离近似 `len`，大距离趋近 `half_len`。
+fn ddot_wave_saturating_len(len: f64, half_len: f64) -> f64 {
+    if !len.is_finite() || len <= 0.0 {
+        return 0.0;
+    }
+    half_len * len / (len + half_len)
+}
+
+/// 当前点距对应的等效振幅长度（世界单位），上限为 `DDOT_WAVE_AMPLITUDE_HALF_LEN`。
+fn ddot_wave_amplitude_len(len: f64) -> f64 {
+    ddot_wave_saturating_len(len, DDOT_WAVE_AMPLITUDE_HALF_LEN)
+}
+
+/// 当前点距对应的波浪周期数，上限为 `DDOT_WAVE_MAX_CYCLES`。
+fn ddot_wave_cycles(len: f64) -> f64 {
+    ddot_wave_saturating_len(len, DDOT_WAVE_COUNT_HALF_LEN) * DDOT_WAVE_FREQ / std::f64::consts::TAU
+}
+
+/// 把一条连续波浪折线挤出成无接缝三角带（顶点共享左右偏移，避免分段矩形在拐点处产生缝隙/重叠加亮）。
+fn push_wave_strip(
+    pts: &[[f64; 2]],
+    half_width_px: f32,
+    half_ext_px: f32,
+    w_px: f32,
+    h_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<LineVertex>,
+) {
+    if pts.len() < 2 {
+        return;
+    }
+    let half_w = 0.5 * w_px;
+    let half_h = 0.5 * h_px;
+    let n = pts.len();
+    let mut seg_normals: Vec<[f64; 2]> = Vec::with_capacity(n - 1);
+    for i in 0..n - 1 {
+        let dx = (pts[i + 1][0] - pts[i][0]) * f64::from(half_w);
+        let dy = (pts[i + 1][1] - pts[i][1]) * f64::from(half_h);
+        let len = (dx * dx + dy * dy).sqrt();
+        if len < 1e-9 {
+            seg_normals.push([0.0, 0.0]);
+        } else {
+            seg_normals.push([-dy / len, dx / len]);
+        }
+    }
+
+    let mut offsets: Vec<[f64; 2]> = Vec::with_capacity(n);
+    for i in 0..n {
+        let (nx, ny, miter) = if i == 0 {
+            let m = seg_normals[0];
+            (m[0], m[1], 1.0)
+        } else if i == n - 1 {
+            let m = seg_normals[n - 2];
+            (m[0], m[1], 1.0)
+        } else {
+            let a = seg_normals[i - 1];
+            let b = seg_normals[i];
+            let sx = a[0] + b[0];
+            let sy = a[1] + b[1];
+            let sl = (sx * sx + sy * sy).sqrt();
+            if sl < 1e-9 {
+                (b[0], b[1], 1.0)
+            } else {
+                let mx = sx / sl;
+                let my = sy / sl;
+                // 限制 miter 长度，尖锐折返时避免尖刺。
+                let dot = (mx * a[0] + my * a[1]).max(0.25);
+                (mx, my, 1.0 / dot)
+            }
+        };
+        // 像素空间法线偏移量换算回 NDC（x/y 各自按半视口尺寸缩放）。
+        let ox = nx * miter * f64::from(half_ext_px) / f64::from(half_w);
+        let oy = ny * miter * f64::from(half_ext_px) / f64::from(half_h);
+        offsets.push([ox, oy]);
+    }
+
+    let make = |i: usize, sign: f32| LineVertex {
+        pos_ndc: [
+            (pts[i][0] + f64::from(sign) * offsets[i][0]) as f32,
+            (pts[i][1] + f64::from(sign) * offsets[i][1]) as f32,
+        ],
+        edge_dist_px: sign * half_ext_px,
+        half_width_px,
+        color,
+    };
+    for i in 0..n - 1 {
+        let l0 = make(i, 1.0);
+        let l1 = make(i + 1, 1.0);
+        let r0 = make(i, -1.0);
+        let r1 = make(i + 1, -1.0);
+        out.extend_from_slice(&[l0, l1, r0, r0, l1, r1]);
+    }
+}
+
+/// 生成选中骈点的动态波浪：世界仿射坐标按 GMK2 公式采样，投影到当前视图后挤出连续三角带。
+fn append_ddot_wave(
+    d_dot: &Ddot,
+    style: &DdotStyle,
+    time_sec: f64,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+    project: impl Fn([f64; 3]) -> Option<([f64; 2], f64)>,
+    out: &mut Vec<LineVertex>,
+) {
+    let Some((p1x, p1y)) = d_dot.p().to_affine_f64() else {
+        return;
+    };
+    let Some((p2x, p2y)) = d_dot.q().to_affine_f64() else {
+        return;
+    };
+    let vx = p1x - p2x;
+    let vy = p1y - p2y;
+    let len = (vx * vx + vy * vy).sqrt();
+    if !len.is_finite() || len < 1e-9 {
+        return;
+    }
+    let (ux, uy) = (-vy / len, vx / len);
+    let amp_len = ddot_wave_amplitude_len(len);
+    let cycles = ddot_wave_cycles(len);
+    let segments = ((cycles * DDOT_WAVE_SAMPLES_PER_CYCLE).ceil() as usize)
+        .clamp(DDOT_WAVE_MIN_SEGMENTS, DDOT_WAVE_MAX_SEGMENTS);
+
+    let mut samples: Vec<Option<([f64; 2], f64)>> = Vec::with_capacity(segments + 1);
+    for i in 0..=segments {
+        let t = i as f64 / segments as f64;
+        let env = t * (1.0 - t);
+        let phase = std::f64::consts::TAU * cycles * t + DDOT_WAVE_PHASE_SPEED * time_sec;
+        let off = phase.sin() * DDOT_WAVE_AMPLITUDE * amp_len * env;
+        let wx = p2x + t * vx + ux * off;
+        let wy = p2y + t * vy + uy * off;
+        samples.push(project([wx, wy, 1.0]).and_then(|(ndc, w)| {
+            (w.is_finite() && ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, w))
+        }));
+    }
+
+    // 连续有效区间：有限点、视口范围合理、且不跨越射影灭线（w 变号）。
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    let mut run_start: Option<usize> = None;
+    let mut run_sign: Option<bool> = None;
+    let close_run = |runs: &mut Vec<(usize, usize)>, start: usize, end: usize| {
+        if end >= start + 2 {
+            runs.push((start, end));
+        }
+    };
+    for (i, sample) in samples.iter().enumerate() {
+        let sign = match sample {
+            Some((p, w))
+                if p[0].abs() <= DDOT_WAVE_NDC_LIMIT && p[1].abs() <= DDOT_WAVE_NDC_LIMIT =>
+            {
+                Some(*w >= 0.0)
+            }
+            _ => None,
+        };
+        match sign {
+            Some(s) => {
+                if run_start.is_none() || run_sign != Some(s) {
+                    if let Some(st) = run_start {
+                        close_run(&mut runs, st, i);
+                    }
+                    run_start = Some(i);
+                    run_sign = Some(s);
+                }
+            }
+            None => {
+                if let Some(st) = run_start {
+                    close_run(&mut runs, st, i);
+                    run_start = None;
+                    run_sign = None;
+                }
+            }
+        }
+    }
+    if let Some(st) = run_start {
+        close_run(&mut runs, st, samples.len());
+    }
+    if runs.is_empty() {
+        return;
+    }
+
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let main_half = 0.5 * style.wave_width_px.max(0.1) * pixels_per_point;
+    let halo_half = main_half * DDOT_WAVE_HALO_SCALE;
+    let main_color = style.color;
+    let halo_color = [
+        main_color[0],
+        main_color[1],
+        main_color[2],
+        main_color[3].clamp(0.0, 1.0) * DDOT_WAVE_HALO_ALPHA,
+    ];
+
+    // 先画全部光晕带，再画全部主笔画带，避免透明光晕相互叠加。
+    for (half_width, color) in [(halo_half, halo_color), (main_half, main_color)] {
+        let half_ext = half_width + 1.0;
+        for &(start, end) in &runs {
+            let pts: Vec<[f64; 2]> = samples[start..end]
+                .iter()
+                .filter_map(|s| s.map(|(p, _)| p))
+                .collect();
+            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, color, out);
+        }
+    }
+}
+
+pub fn prepare_draw_data(
+    frame: &SceneFrame,
+    view: &ViewData,
+    style: &FrameStyle,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+) -> PreparedDrawData {
+    match view.to_projection() {
+        ViewProjection::Projective(camera) => {
+            prepare_projective_draw_data(frame, view, &camera, style, viewport_px, pixels_per_point)
+        }
+        ViewProjection::Compact(camera) => {
+            prepare_compact_draw_data(frame, view, &camera, style, viewport_px, pixels_per_point)
+        }
+    }
+}
+
+fn prepare_projective_draw_data(
+    frame: &SceneFrame,
+    view: &ViewData,
+    camera: &ProjectiveCamera,
+    style: &FrameStyle,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+) -> PreparedDrawData {
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let aspect = (w_px as f64) / (h_px as f64);
+
+    let (h, h_inv) = camera.ndc_transforms(aspect);
+    let h_inv_t = h_inv.transpose();
+
+    // 0. 无限射影网格矩阵（由 GPU 片元着色器在全画布求值）
+    let minor_step = grid_minor_step(camera, aspect, viewport_px);
+    let grid_inv = build_grid_inv_matrix(camera, &h_inv, minor_step, view.grid_mode);
+
+    // 1. 世界坐标系坐标轴（仅 2 条线，排在用户直线之前）
+    let mut line_vertices = Vec::with_capacity(frame.lines.len() * 6 + 12);
+    if view.show_axes {
+        for l_world in [[0.0, 1.0, 0.0], [1.0, 0.0, 0.0]] {
+            push_world_line(
+                l_world,
+                &h_inv,
+                w_px,
+                h_px,
+                0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                style.colors.axis,
+                &mut line_vertices,
+            );
+        }
+    }
+    let axis_vertex_count = line_vertices.len();
+
+    // 2. 用户直线 + 细节信息 -> 截断挤出
+    for (line, style) in frame.lines.iter().zip(&frame.line_styles) {
+        if !style.visible {
+            continue;
+        }
+        let line_re = line.to_3f64();
+        push_world_line(
+            line_re,
+            &h_inv,
+            w_px,
+            h_px,
+            0.5 * style.width_px * pixels_per_point,
+            style.color,
+            &mut line_vertices,
+        );
+    }
+
+    // 2.5 选中的骈点/合点：动态波浪（世界坐标采样 -> 投影到 NDC -> 挤出线段）
+    let h_proj = h;
+    for wave in &frame.d_dot_waves {
+        if !wave.style.visible {
+            continue;
+        }
+        append_ddot_wave(
+            &wave.d_dot,
+            &wave.style,
+            frame.time_sec,
+            [w_px, h_px],
+            pixels_per_point,
+            |p| {
+                let q = h_proj.mul_vec(p);
+                if q[2].abs() <= 1e-12 || !q[2].is_finite() {
+                    return None;
+                }
+                let x = q[0] / q[2];
+                let y = q[1] / q[2];
+                (x.is_finite() && y.is_finite()).then_some(([x, y], q[2]))
+            },
+            &mut line_vertices,
+        );
+    }
+
+    // 3. 圆锥曲线 + 细节信息 -> 隐式二次型系数
+    let mut conic_instances = Vec::with_capacity(frame.conics.len());
+    for (conic, style) in frame.conics.iter().zip(&frame.conic_styles) {
+        if !style.visible {
+            continue;
+        }
+        let q_re = conic.to_3x3f64();
+        let q_ndc = h_inv_t.mul_mat(&Mat3F64 { m: q_re }).mul_mat(&h_inv);
+
+        let a = q_ndc.m[0][0];
+        let b = 0.5 * (q_ndc.m[0][1] + q_ndc.m[1][0]);
+        let c = q_ndc.m[1][1];
+        let d = 0.5 * (q_ndc.m[0][2] + q_ndc.m[2][0]);
+        let e = 0.5 * (q_ndc.m[1][2] + q_ndc.m[2][1]);
+        let f = q_ndc.m[2][2];
+
+        let max_abs = [a, b, c, d, e, f]
+            .into_iter()
+            .map(f64::abs)
+            .fold(0.0_f64, f64::max);
+        if max_abs > 1e-15 {
+            let s = 1.0 / max_abs;
+            conic_instances.push(ConicInstance {
+                quad_abc: [(a * s) as f32, (b * s) as f32, (c * s) as f32],
+                quad_def: [(d * s) as f32, (e * s) as f32, (f * s) as f32],
+                half_width_px: 0.5 * style.width_px * pixels_per_point,
+                color: style.color,
+            });
+        }
+    }
+
+    // 4. 点与骈点 + 细节信息 -> 透视除法得到 NDC
+    let mut point_instances = Vec::with_capacity(frame.dots.len() + frame.d_dots.len() * 2);
+    for (dot, style) in frame.dots.iter().zip(&frame.dot_styles) {
+        if !style.visible {
+            continue;
+        }
+        push_projected_dot(
+            dot,
+            &h,
+            style.radius_px * pixels_per_point,
+            style.color,
+            style.shape.shader_code(),
+            u32::from(style.selected),
+            &mut point_instances,
+        );
+    }
+    for (d_dot, style) in frame.d_dots.iter().zip(&frame.d_dot_styles) {
+        if !style.visible {
+            continue;
+        }
+        let r = style.radius_px * pixels_per_point;
+        push_projected_dot(
+            &d_dot.p(),
+            &h,
+            r,
+            style.color,
+            0,
+            u32::from(style.selected),
+            &mut point_instances,
+        );
+        push_projected_dot(
+            &d_dot.q(),
+            &h,
+            r,
+            style.color,
+            0,
+            u32::from(style.selected),
+            &mut point_instances,
+        );
+    }
+
+    // 5. 灭线（无穷远直线）在 NDC 的系数（归一化，|(a,b)| = 1）
+    let l_inf_ndc = h_inv.mul_cov([0.0, 0.0, 1.0]);
+    let n_inf = (l_inf_ndc[0] * l_inf_ndc[0] + l_inf_ndc[1] * l_inf_ndc[1]).sqrt();
+    let horizon_abc = if n_inf > 1e-12 {
+        [
+            (l_inf_ndc[0] / n_inf) as f32,
+            (l_inf_ndc[1] / n_inf) as f32,
+            (l_inf_ndc[2] / n_inf) as f32,
+            0.0,
+        ]
+    } else {
+        [0.0, 0.0, 1.0, 0.0]
+    };
+
+    let gm = &grid_inv.m;
+    PreparedDrawData {
+        uniforms: CanvasUniforms {
+            viewport_px: [w_px, h_px],
+            grid_mode: view.grid_mode.as_u32(),
+            minor_line_px: GRID_MINOR_LINE_PX * pixels_per_point,
+            grid_inv_col0: [gm[0][0] as f32, gm[1][0] as f32, gm[2][0] as f32, 0.0],
+            grid_inv_col1: [gm[0][1] as f32, gm[1][1] as f32, gm[2][1] as f32, 0.0],
+            grid_inv_col2: [gm[0][2] as f32, gm[1][2] as f32, gm[2][2] as f32, 0.0],
+            grid_minor_color: style.colors.grid_minor,
+            grid_major_color: style.colors.grid_major,
+            major_line_px: GRID_MAJOR_LINE_PX * pixels_per_point,
+            major_every: MAJOR_EVERY as f32,
+            show_horizon: u32::from(view.show_horizon),
+            horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
+            horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
+            view_kind: 0,
+            _pad_compact: 0,
+            compact_radius_grid: 1.0,
+            horizon_abc,
+            horizon_color: style.colors.horizon,
+            compact_e1: [1.0, 0.0, 0.0, 1.0],
+            compact_e2: [0.0, 1.0, 0.0, 1.0],
+            compact_normal: [0.0, 0.0, -1.0, 0.0],
+            compact_grid_shift: [0.0; 4],
+            compact_old_inf_color: style.colors.horizon,
+            compact_outer_bg: [
+                style.colors.background[0],
+                style.colors.background[1],
+                style.colors.background[2],
+                1.0,
+            ],
+        },
+        axis_vertex_count,
+        line_vertices,
+        conic_instances,
+        compact_axis_count: 0,
+        compact_curve_instances: Vec::new(),
+        point_instances,
+    }
+}
+
+fn prepare_compact_draw_data(
+    frame: &SceneFrame,
+    view: &ViewData,
+    cam: &CompactCamera,
+    style: &FrameStyle,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+) -> PreparedDrawData {
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let aspect = (w_px as f64) / (h_px as f64);
+    let [rx, ry] = disk_ndc_radii(aspect);
+
+    let minor_step = grid_minor_step_compact(cam, aspect, viewport_px);
+    let major_step = minor_step * (MAJOR_EVERY as f64);
+    let (snap_x, snap_y) =
+        grid_origin_snap(cam.center[0], cam.center[1], major_step, view.grid_mode);
+
+    let m = cam.sphere_to_world_matrix();
+    let m_t = m.transpose();
+
+    let mut compact_curve_instances =
+        Vec::with_capacity(frame.lines.len() + frame.conics.len() + 2);
+    if view.show_axes {
+        for l_world in [[0.0, 1.0, 0.0], [1.0, 0.0, 0.0]] {
+            push_compact_line(
+                l_world,
+                &m_t,
+                0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                style.colors.axis,
+                &mut compact_curve_instances,
+            );
+        }
+    }
+    let compact_axis_count = compact_curve_instances.len();
+
+    // 圆锥曲线与直线按「圆锥曲线先、用户直线后」提交，与平面视图层序保持一致
+    for (conic, style) in frame.conics.iter().zip(&frame.conic_styles) {
+        if !style.visible {
+            continue;
+        }
+        push_compact_conic(
+            conic.to_3x3f64(),
+            &m,
+            &m_t,
+            0.5 * style.width_px * pixels_per_point,
+            style.color,
+            &mut compact_curve_instances,
+        );
+    }
+    for (line, style) in frame.lines.iter().zip(&frame.line_styles) {
+        if !style.visible {
+            continue;
+        }
+        push_compact_line(
+            line.to_3f64(),
+            &m_t,
+            0.5 * style.width_px * pixels_per_point,
+            style.color,
+            &mut compact_curve_instances,
+        );
+    }
+
+    let mut point_instances = Vec::with_capacity(frame.dots.len() + frame.d_dots.len() * 2);
+    for (dot, style) in frame.dots.iter().zip(&frame.dot_styles) {
+        if !style.visible {
+            continue;
+        }
+        push_compact_dot(
+            dot,
+            cam,
+            aspect,
+            style.radius_px * pixels_per_point,
+            style.color,
+            style.shape.shader_code(),
+            u32::from(style.selected),
+            &mut point_instances,
+        );
+    }
+    for (d_dot, style) in frame.d_dots.iter().zip(&frame.d_dot_styles) {
+        if !style.visible {
+            continue;
+        }
+        let r = style.radius_px * pixels_per_point;
+        push_compact_dot(
+            &d_dot.p(),
+            cam,
+            aspect,
+            r,
+            style.color,
+            0,
+            u32::from(style.selected),
+            &mut point_instances,
+        );
+        push_compact_dot(
+            &d_dot.q(),
+            cam,
+            aspect,
+            r,
+            style.color,
+            0,
+            u32::from(style.selected),
+            &mut point_instances,
+        );
+    }
+
+    // 紧致视图的选中骈点波浪：投影到 NDC 后复用 screen-space line_pipeline。
+    let mut line_vertices = Vec::new();
+    let cam_copy = *cam;
+    for wave in &frame.d_dot_waves {
+        if !wave.style.visible {
+            continue;
+        }
+        append_ddot_wave(
+            &wave.d_dot,
+            &wave.style,
+            frame.time_sec,
+            [w_px, h_px],
+            pixels_per_point,
+            |p| cam_copy.world_hom_to_ndc(p, aspect).map(|ndc| (ndc, 1.0)),
+            &mut line_vertices,
+        );
+    }
+
+    let bg = style.colors.background;
+    let is_dark = (bg[0] + bg[1] + bg[2]) < 1.5;
+    let outer_bg = if is_dark {
+        [
+            (bg[0] * 0.72).clamp(0.0, 1.0),
+            (bg[1] * 0.72).clamp(0.0, 1.0),
+            (bg[2] * 0.72).clamp(0.0, 1.0),
+            1.0,
+        ]
+    } else {
+        [
+            (bg[0] * 0.93).clamp(0.0, 1.0),
+            (bg[1] * 0.93).clamp(0.0, 1.0),
+            (bg[2] * 0.93).clamp(0.0, 1.0),
+            1.0,
+        ]
+    };
+    let mut old_inf_color = style.colors.horizon;
+    old_inf_color[3] = (old_inf_color[3] * 0.80).max(0.55);
+
+    PreparedDrawData {
+        uniforms: CanvasUniforms {
+            viewport_px: [w_px, h_px],
+            grid_mode: view.grid_mode.as_u32(),
+            minor_line_px: GRID_MINOR_LINE_PX * pixels_per_point,
+            grid_inv_col0: [1.0, 0.0, 0.0, 0.0],
+            grid_inv_col1: [0.0, 1.0, 0.0, 0.0],
+            grid_inv_col2: [0.0, 0.0, 1.0, 0.0],
+            grid_minor_color: style.colors.grid_minor,
+            grid_major_color: style.colors.grid_major,
+            major_line_px: GRID_MAJOR_LINE_PX * pixels_per_point,
+            major_every: MAJOR_EVERY as f32,
+            show_horizon: u32::from(view.show_horizon),
+            horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
+            horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
+            view_kind: 1,
+            _pad_compact: 0,
+            compact_radius_grid: (cam.radius / minor_step) as f32,
+            horizon_abc: [0.0, 0.0, 1.0, 0.0],
+            horizon_color: style.colors.horizon,
+            compact_e1: [
+                cam.e1[0] as f32,
+                cam.e1[1] as f32,
+                cam.e1[2] as f32,
+                rx as f32,
+            ],
+            compact_e2: [
+                cam.e2[0] as f32,
+                cam.e2[1] as f32,
+                cam.e2[2] as f32,
+                ry as f32,
+            ],
+            compact_normal: [
+                cam.normal[0] as f32,
+                cam.normal[1] as f32,
+                cam.normal[2] as f32,
+                0.0,
+            ],
+            compact_grid_shift: [
+                ((cam.center[0] - snap_x) / minor_step) as f32,
+                ((cam.center[1] - snap_y) / minor_step) as f32,
+                0.0,
+                0.0,
+            ],
+            compact_old_inf_color: old_inf_color,
+            compact_outer_bg: outer_bg,
+        },
+        axis_vertex_count: 0,
+        line_vertices,
+        conic_instances: Vec::new(),
+        compact_axis_count,
+        compact_curve_instances,
+        point_instances,
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pakoo_forest::geo::Line;
+    use crate::scene::frame::SceneFrame;
+    use crate::scene::style::{CanvasColors, DdotStyle, LineStyle};
+    use crate::view::ViewData;
+    use crate::view::grid::GridMode;
+    use crate::view::model::ViewKind;
+
+    fn default_style(dark: bool) -> FrameStyle {
+        FrameStyle {
+            dark,
+            colors: if dark {
+                CanvasColors::DARK
+            } else {
+                CanvasColors::LIGHT
+            },
+        }
+    }
+
+    #[test]
+    fn prepare_draws_plane_view_defaults_and_axes() {
+        // 默认平面视图：空白网格、坐标轴与刻度关闭、灭线开启。
+        let view = ViewData::default();
+        assert_eq!(view.grid_mode, GridMode::Off);
+        assert!(!view.show_axes && !view.show_tick_labels && view.show_horizon);
+        let frame = SceneFrame::new();
+        let data = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        assert_eq!(data.uniforms.grid_mode, 0);
+        assert_eq!(data.uniforms.show_horizon, 1);
+        assert_eq!(data.axis_vertex_count, 0);
+
+        // 显式开启主要+次要网格与坐标轴：仅 2 条坐标轴在直线缓冲里。
+        let mut view2 = ViewData::default();
+        view2.grid_mode = GridMode::Full;
+        view2.show_axes = true;
+        let data2 = prepare_draw_data(&frame, &view2, &default_style(true), [800.0, 600.0], 1.0);
+        assert_eq!(data2.uniforms.grid_mode, 2);
+        assert_eq!(data2.axis_vertex_count, 12);
+        assert_eq!(data2.line_vertices.len(), 12);
+        assert!(
+            data2
+                .line_vertices
+                .iter()
+                .all(|v| v.color == CanvasColors::DARK.axis)
+        );
+    }
+
+    #[test]
+    fn grid_modes_map_to_uniform() {
+        let frame = SceneFrame::new();
+        let mut view = ViewData::default();
+        for (mode, code) in [
+            (GridMode::Off, 0),
+            (GridMode::Major, 1),
+            (GridMode::Full, 2),
+            (GridMode::Dots, 3),
+            (GridMode::Triangle, 4),
+        ] {
+            view.grid_mode = mode;
+            let data = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+            assert_eq!(data.uniforms.grid_mode, code, "{mode:?}");
+        }
+    }
+
+    #[test]
+    fn horizon_line_is_normalized_ndc_coefficients() {
+        let frame = SceneFrame::new();
+        let mut view = ViewData::default();
+        view.show_horizon = true;
+        // 前视视角：灭线进入画面
+        view.proj_matrix = Mat3F64::FRONT_VIEW.m;
+        let data = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        assert_eq!(data.uniforms.show_horizon, 1);
+        let n =
+            (data.uniforms.horizon_abc[0].powi(2) + data.uniforms.horizon_abc[1].powi(2)).sqrt();
+        assert!((n - 1.0).abs() < 1e-6, "灭线系数 (a,b) 应归一化");
+        // 前视：灭线在 NDC 为 y = const 的横线（a ≈ 0）
+        assert!(data.uniforms.horizon_abc[0].abs() < 1e-6);
+    }
+
+    #[test]
+    fn axis_layer_precedes_user_geometry() {
+        let mut view = ViewData::default();
+        view.show_axes = true;
+        let mut frame = SceneFrame::new();
+        frame.draw_line_with(Line::from_f64s(1.0, 0.0, 0.0), LineStyle::default());
+        let data = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        assert_eq!(data.axis_vertex_count, 12);
+        assert!(data.line_vertices.len() > data.axis_vertex_count);
+    }
+
+    #[test]
+    fn ddot_wave_growth_saturates_with_distance() {
+        let tiny = 1e-4_f64;
+        assert!((ddot_wave_amplitude_len(tiny) / tiny - 1.0).abs() < 1e-3);
+        assert!(
+            (ddot_wave_cycles(tiny) / tiny - DDOT_WAVE_FREQ / std::f64::consts::TAU).abs() < 1e-3
+        );
+
+        let mut prev_amp = 0.0_f64;
+        let mut prev_cycles = 0.0_f64;
+        for len in [0.25_f64, 1.0, 3.0, 10.0, 40.0, 200.0, 1000.0] {
+            let amp = ddot_wave_amplitude_len(len);
+            let cycles = ddot_wave_cycles(len);
+            assert!(amp > prev_amp, "振幅应随距离单调增加：{len}");
+            assert!(cycles > prev_cycles, "周期数应随距离单调增加：{len}");
+            assert!(amp < DDOT_WAVE_AMPLITUDE_HALF_LEN);
+            assert!(cycles < DDOT_WAVE_MAX_CYCLES);
+            prev_amp = amp;
+            prev_cycles = cycles;
+        }
+        assert!(ddot_wave_amplitude_len(1000.0) > 9.9);
+        assert!(ddot_wave_cycles(1000.0) > 4.9);
+    }
+
+    #[test]
+    fn selected_ddot_wave_animates_and_respects_degenerate_input() {
+        let ddot = Ddot::new(
+            Dot::from_affine_f64(0.0, 0.0),
+            Dot::from_affine_f64(3.0, 0.0),
+        );
+        let mut style = DdotStyle::default();
+        style.selected = true;
+        style.color = [1.0, 0.2, 0.2, 1.0];
+        style.wave_width_px = 2.5;
+
+        let view = ViewData::default();
+        let mut frame = SceneFrame::new();
+        frame.time_sec = 0.0;
+        frame.draw_d_dot_wave_with(ddot, style.clone());
+        let a = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        assert!(!a.line_vertices.is_empty(), "选中骈点应生成波浪线段");
+        assert!(
+            a.line_vertices
+                .iter()
+                .any(|v| (v.color[3] - 1.0).abs() < 1e-6),
+            "应有主波浪线"
+        );
+        assert!(
+            a.line_vertices.iter().any(|v| v.color[3] < 0.5),
+            "应有 GMK2 式低 alpha 光晕波浪"
+        );
+        let positions_a: Vec<[f32; 2]> = a.line_vertices.iter().map(|v| v.pos_ndc).collect();
+
+        frame.time_sec = 0.5;
+        let b = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        let positions_b: Vec<[f32; 2]> = b.line_vertices.iter().map(|v| v.pos_ndc).collect();
+        assert_ne!(positions_a, positions_b, "时间推进后波浪应移动");
+
+        let c = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        let positions_c: Vec<[f32; 2]> = c.line_vertices.iter().map(|v| v.pos_ndc).collect();
+        assert_eq!(positions_b, positions_c, "同一时间绘制应确定一致");
+
+        // 未选中不提交波浪
+        let empty = SceneFrame::new();
+        assert!(
+            prepare_draw_data(&empty, &view, &default_style(true), [800.0, 600.0], 1.0)
+                .line_vertices
+                .is_empty()
+        );
+
+        // 无穷远/非有限端点不生成波浪
+        let bad = Ddot::new(Dot::I, Dot::from_affine_f64(1.0, 2.0));
+        let mut frame3 = SceneFrame::new();
+        frame3.draw_d_dot_wave_with(bad, style);
+        assert!(
+            prepare_draw_data(&frame3, &view, &default_style(true), [800.0, 600.0], 1.0)
+                .line_vertices
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn selected_ddot_wave_works_in_compact_view() {
+        let ddot = Ddot::new(
+            Dot::from_affine_f64(-1.0, 0.0),
+            Dot::from_affine_f64(1.0, 0.0),
+        );
+        let mut style = DdotStyle::default();
+        style.selected = true;
+        let view = ViewData::default_for(ViewKind::Compact);
+        let mut frame = SceneFrame::new();
+        frame.draw_d_dot_wave_with(ddot, style);
+        let data = prepare_draw_data(&frame, &view, &default_style(true), [800.0, 600.0], 1.0);
+        assert!(
+            !data.line_vertices.is_empty(),
+            "紧凑视图也应生成 NDC 波浪线段"
+        );
+        assert!(
+            data.line_vertices
+                .iter()
+                .all(|v| { v.pos_ndc[0].is_finite() && v.pos_ndc[1].is_finite() })
+        );
+    }
+}

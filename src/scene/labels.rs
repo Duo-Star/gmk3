@@ -1,7 +1,7 @@
-use crate::canvas::camera::{Mat3F64, ProjectiveCamera};
-use crate::canvas::plotter::{MAJOR_EVERY, grid_minor_step, grid_minor_step_compact};
-use crate::canvas::projection::{CompactCamera, ViewProjection, disk_ndc_radii};
-use crate::canvas::styles::CanvasColors;
+use crate::scene::style::CanvasColors;
+use crate::view::camera::{Mat3F64, ProjectiveCamera};
+use crate::view::grid::{MAJOR_EVERY, grid_minor_step, grid_minor_step_compact};
+use crate::view::projection::{CompactCamera, ViewProjection, disk_ndc_radii};
 
 /// 字号（逻辑点 pt）
 const TICK_FONT_SIZE_PT: f32 = 11.5;
@@ -1143,7 +1143,15 @@ mod tests {
         cam.half_height = 4.0;
 
         let mut labels = Vec::new();
-        collect_canvas_labels_projective(&cam, true, true, [800.0, 600.0], 1.0, &CanvasColors::DARK, &mut labels);
+        collect_canvas_labels_projective(
+            &cam,
+            true,
+            true,
+            [800.0, 600.0],
+            1.0,
+            &CanvasColors::DARK,
+            &mut labels,
+        );
 
         assert!(!labels.is_empty());
         // 第二象限：所有 X 刻度均贴下边缘 (y_ndc = -1)，所有 Y 刻度均贴右边缘 (x_ndc = +1)
@@ -1178,7 +1186,15 @@ mod tests {
     fn origin_view_draws_axes_names_and_single_zero() {
         let cam = ProjectiveCamera::default();
         let mut labels = Vec::new();
-        collect_canvas_labels_projective(&cam, true, true, [800.0, 600.0], 1.0, &CanvasColors::DARK, &mut labels);
+        collect_canvas_labels_projective(
+            &cam,
+            true,
+            true,
+            [800.0, 600.0],
+            1.0,
+            &CanvasColors::DARK,
+            &mut labels,
+        );
 
         let zeros = labels.iter().filter(|l| l.text == "0").count();
         assert_eq!(zeros, 1);
@@ -1202,7 +1218,15 @@ mod tests {
             m: [[1.0, 0.15, 0.0], [0.05, 1.0, 0.0], [0.35, 0.45, 1.0]],
         };
         let mut labels = Vec::new();
-        collect_canvas_labels_projective(&cam, true, true, [1200.0, 900.0], 1.0, &CanvasColors::DARK, &mut labels);
+        collect_canvas_labels_projective(
+            &cam,
+            true,
+            true,
+            [1200.0, 900.0],
+            1.0,
+            &CanvasColors::DARK,
+            &mut labels,
+        );
 
         assert!(labels.len() < 128);
         assert!(labels.iter().all(|l| l.alpha > 0.0 && l.alpha <= 1.0));

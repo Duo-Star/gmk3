@@ -206,21 +206,22 @@
   历史与会话层不依赖 egui/wgpu；`gui/*` 才是当前 egui 前端。
 - **理由**：避免 5400 行单体继续膨胀；为未来 SVG/PNG 单帧导出或 TUI 前端保留
   可复用边界——它们消费 `Document`、`DocumentSession`、`Monkey::solve` 与
-  `ViewProjection`，而不必经过 egui 面板或 `Plotter`。本轮不提前抽象渲染器 trait。
-- **代价**：跨模块方法需要 `pub(crate)` 可见性；`Gmk3App` 字段已收拢为
-  `plotter / session / actions / ui / runtime`，GUI 文件仍通过 `impl Gmk3App`
+  `ViewProjection` 与 `scene`，而不必经过 egui 面板或 GPU 渲染器。本轮不提前抽象渲染器 trait。
+- **代价**：跨模块方法需要 `pub(crate)` 可见性；`Gmk3App` 字段为
+  `scene / session / actions / ui / runtime / export`（D28 后 `plotter` 已由
+  `SceneFrame` + `Document` 内 `ViewData` 取代），GUI 文件仍通过 `impl Gmk3App`
   访问这些状态，但不直接接触会话内部事务实现。
 
 ## D25. 图片导出：导出侧 CanvasFrame + 视图预设 + 离屏 PNG
 
-- **决策**：交互画布不经过 `CanvasFrame`，保持原内联热路径；导出侧从文档快照
-  构建 `ExportFrame`，复用 `Monkey::solve` / `Plotter` / `PreparedDrawData` /
-  `CanvasLabel` 等底层函数。`.gmk3` 每个视图行新增可选 `image=WxH@scale`
+- **决策**：导出侧从文档快照构建 `ExportFrame`，与交互画布共用 `scene::build_into`
+  → `canvas::prepare_draw_data` → `PreparedDrawData` / `SceneFrame.labels` 路径
+  （D28 后 `Plotter` 退役；`export`/CLI 不依赖 `gmk3_app`）。`.gmk3` 每个视图行新增可选 `image=WxH@scale`
   与 `export_theme=<主题id>`；导出 API 的 `ExportOverrides` 可显式覆写并忽略
   文档预设。入口分 `export_geometry_view`（指定视图）与
   `export_geometry_active_view`（该几何自己的 active 视图）。
 - **理由**：屏幕渲染对每帧性能敏感，不能为统一抽象引入 clone/额外分配；
-  导出是低频路径，负担得起独立 `Plotter`、离屏纹理与读回。把导出预设写进
+  导出是低频路径，负担得起独立场景帧、离屏纹理与读回。把导出预设写进
   视图行让 DSL 可复现图片尺寸与主题；主题 ID 保持纯 Rust，避免 Document 依赖 egui。
   PNG 后端用独立离屏 wgpu 管线 + 无头 egui 标签（共享字体配置和
   `draw_canvas_labels`），不引入新字体栈；共享层仍无 egui。
@@ -258,3 +259,26 @@
 - **代价**：生成器/CI 增加 `--check` 漂移校验与 `syn` 仅开发依赖；`data/methods`
   有 197 个文件需维护；`render` 首版仅 PNG 且依赖 wgpu 适配器/字体环境；
   GUI/CLI 共享 PNG 后端需保持交互热路径不新增每帧开销。
+
+## D28. 视图 / 场景分层：`view` 与 `scene`
+
+- **决策**：把 `canvas` 中混放的持久视图模型、投影/相机/网格数学拆为纯 `view` 层；
+  在 IR（`monkey`）与交互/渲染之间新增只读派生的 `scene` 层：
+  - `monkey::solve` 只产出 `Solved`，移除 `draw_into/collect_labels/pick*` 与 canvas 依赖；
+  - `view` 拥有 `ViewKind/ViewData/ViewSet/GridMode/ViewExportSettings/ThemeId`、
+    `ProjectiveCamera/CompactCamera/ViewProjection` 与 `view::grid` 网格/吸附纯数学；
+  - `scene` 拥有 `SceneFrame/SceneInput/FrameStyle`、`ViewState/KindMask/Emphasis`、
+    `CanvasColors`/绘制样式、样式解析、复合展开、标签（`CanvasLabel`）和只读查询
+    （`pick/snap_point/world_at_ndc/nearest_on_line/conic`）；
+  - `canvas` 只保留渲染准备（`canvas::prepare`）、GPU 数据结构（`canvas::gpu`）与
+    wgpu 管线（`canvas::renderer`）；`Plotter` 退役，相机状态唯一保存在 `Document`
+    的 `ViewData`，视角动画为 `RuntimeState.view_anim` 瞬时态；内嵌字体移到 `canvas::fonts`。
+  - 依赖方向变为 `pakoo_forest ← monkey/view ← document/scene ← canvas/actions/export ← gmk3_app`。
+- **理由**：消除 `monkey -> canvas` 与 `document -> canvas` 的反向依赖，让交互查询、标签、
+  导出、CLI 与未来 SVG/TUI 前端共享同一套视图/场景规则；绘制、标签与拾取使用同一份
+  投影与可见性事实，同时保持 SceneFrame 缓冲复用、无 trait object、每帧 O(n) 的模型。
+  视图状态回到 `Document` 唯一事实源后，`loaded_view/store_active_view/load_active_view`
+  手工同步也被删除。
+- **代价**：新文件与模块增加；相机操作需经 `ViewData::with_projection` 写回；现有
+  测试与文档中的 `Plotter`/`monkey::view`/`canvas::projection` 路径必须同步迁移；
+  `actions` 中 egui 渲染文件与状态机暂仍同目录，后续可继续分离。

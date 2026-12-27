@@ -3,8 +3,8 @@
 //! 普通顶层网页不会安装监听器（`ENABLED=false`），每帧只做一次原子读；
 //! 仅在确实被嵌入 iframe 时启用监听、握手并处理消息。
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
@@ -56,10 +56,7 @@ pub(crate) fn install_listener(ctx: &egui::Context) {
     let closure = Closure::<dyn FnMut(MessageEvent)>::new(move |event: MessageEvent| {
         handle_message(&event, &ctx_for_msg);
     });
-    let _ = window.add_event_listener_with_callback(
-        "message",
-        closure.as_ref().unchecked_ref(),
-    );
+    let _ = window.add_event_listener_with_callback("message", closure.as_ref().unchecked_ref());
     closure.forget();
     log::debug!("gmk3 embed: message listener installed");
     send_ready("*");
@@ -240,8 +237,7 @@ fn optional_usize(data: &JsValue, key: &str) -> Result<Option<usize>, String> {
 
 fn request_id_from(data: &JsValue) -> Option<String> {
     let v = js_sys::Reflect::get(data, &JsValue::from_str("requestId")).ok()?;
-    v.as_string()
-        .or_else(|| v.as_f64().map(|n| n.to_string()))
+    v.as_string().or_else(|| v.as_f64().map(|n| n.to_string()))
 }
 
 fn parent_window() -> Option<Window> {
@@ -256,15 +252,27 @@ fn send_parent(target_origin: &str, msg: &JsValue) {
 
 fn send_ready(target_origin: &str) {
     let obj = js_sys::Object::new();
-    let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("type"), &JsValue::from_str("gmk3:ready"));
+    let _ = js_sys::Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("gmk3:ready"),
+    );
     send_parent(target_origin, &obj.into());
 }
 
 fn send_loaded(target_origin: &str, request_id: Option<&str>) {
     let obj = js_sys::Object::new();
-    let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("type"), &JsValue::from_str("gmk3:loaded"));
+    let _ = js_sys::Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("gmk3:loaded"),
+    );
     if let Some(id) = request_id {
-        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("requestId"), &JsValue::from_str(id));
+        let _ = js_sys::Reflect::set(
+            &obj,
+            &JsValue::from_str("requestId"),
+            &JsValue::from_str(id),
+        );
     }
     send_parent(target_origin, &obj.into());
 }
@@ -276,21 +284,45 @@ fn send_error(
     diagnostics: Option<&[crate::monkey::gmk::Diagnostic]>,
 ) {
     let obj = js_sys::Object::new();
-    let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("type"), &JsValue::from_str("gmk3:error"));
+    let _ = js_sys::Reflect::set(
+        &obj,
+        &JsValue::from_str("type"),
+        &JsValue::from_str("gmk3:error"),
+    );
     if let Some(id) = request_id {
-        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("requestId"), &JsValue::from_str(id));
+        let _ = js_sys::Reflect::set(
+            &obj,
+            &JsValue::from_str("requestId"),
+            &JsValue::from_str(id),
+        );
     }
     if let Some(message) = message {
-        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("message"), &JsValue::from_str(message));
+        let _ = js_sys::Reflect::set(
+            &obj,
+            &JsValue::from_str("message"),
+            &JsValue::from_str(message),
+        );
     }
     if let Some(diags) = diagnostics {
         let arr = js_sys::Array::new();
         for d in diags {
             let item = js_sys::Object::new();
-            let _ = js_sys::Reflect::set(&item, &JsValue::from_str("line"), &JsValue::from_f64(d.line as f64));
-            let _ = js_sys::Reflect::set(&item, &JsValue::from_str("col"), &JsValue::from_f64(d.col as f64));
+            let _ = js_sys::Reflect::set(
+                &item,
+                &JsValue::from_str("line"),
+                &JsValue::from_f64(d.line as f64),
+            );
+            let _ = js_sys::Reflect::set(
+                &item,
+                &JsValue::from_str("col"),
+                &JsValue::from_f64(d.col as f64),
+            );
             let text = crate::i18n::diagnostic(Lang::En, d);
-            let _ = js_sys::Reflect::set(&item, &JsValue::from_str("message"), &JsValue::from_str(&text));
+            let _ = js_sys::Reflect::set(
+                &item,
+                &JsValue::from_str("message"),
+                &JsValue::from_str(&text),
+            );
             arr.push(&item.into());
         }
         let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("diagnostics"), &arr.into());
@@ -364,13 +396,8 @@ impl Gmk3App {
                     view,
                     request_id,
                 } => {
-                    match self.load_embed_dsl(
-                        &dsl,
-                        display,
-                        geometry.as_deref(),
-                        view,
-                        is_portrait,
-                    ) {
+                    match self.load_embed_dsl(&dsl, display, geometry.as_deref(), view, is_portrait)
+                    {
                         Ok(()) => send_loaded(&msg.origin, request_id.as_deref()),
                         Err(EmbedLoadError::Parse(diags)) => send_error(
                             &msg.origin,

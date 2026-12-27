@@ -19,7 +19,9 @@ use std::collections::HashMap;
 
 use crate::monkey::method::{ParamKind, method_by_name};
 use crate::monkey::theme::{StyleSpec, is_reserved_token};
-use crate::monkey::{Arg, CONSTANTS, GeoKind, Monkey, NoteSlot, ObjectId, TIME_SYMBOL, clean_note_text};
+use crate::monkey::{
+    Arg, CONSTANTS, GeoKind, Monkey, NoteSlot, ObjectId, TIME_SYMBOL, clean_note_text,
+};
 
 /// `.gmk` 版本（文件首行 `// gmk3 0.0.5`）。
 pub const GMK_NAME: &str = "gmk3";
@@ -192,7 +194,10 @@ fn code_outside_comments(line: &str, in_block: &mut bool) -> String {
 }
 
 fn header_col(line: &str) -> usize {
-    line.chars().position(|c| c == '[').map(|p| p + 1).unwrap_or(1)
+    line.chars()
+        .position(|c| c == '[')
+        .map(|p| p + 1)
+        .unwrap_or(1)
 }
 
 fn parse_header(code: &str, col: usize) -> Option<Header> {
@@ -285,7 +290,10 @@ fn parse_preamble(
     {
         comments.remove(0);
     }
-    let title = comments.first().map(|c| single_line(&c.text)).unwrap_or_default();
+    let title = comments
+        .first()
+        .map(|c| single_line(&c.text))
+        .unwrap_or_default();
     let subtitle = comments
         .get(1)
         .map(|c| single_line(&c.text))
@@ -300,10 +308,7 @@ fn parse_preamble(
 }
 
 pub fn split_sections(text: &str) -> SectionSplit {
-    let lines: Vec<&str> = text
-        .split('\n')
-        .map(|l| l.trim_end_matches('\r'))
-        .collect();
+    let lines: Vec<&str> = text.split('\n').map(|l| l.trim_end_matches('\r')).collect();
     let n = lines.len();
     let mut diags: Vec<Diagnostic> = Vec::new();
     let mut in_block = false;
@@ -1546,11 +1551,19 @@ r: d_meet_l_l bad q
 ",
         )
         .unwrap_err();
-        assert_eq!(err.len(), 2, "应保留 ArgCount 与独立的 TypeMismatch：{err:?}");
+        assert_eq!(
+            err.len(),
+            2,
+            "应保留 ArgCount 与独立的 TypeMismatch：{err:?}"
+        );
         assert_eq!(err[0].line, 2);
         assert!(matches!(
             err[0].kind,
-            DiagKind::ArgCount { need: 2, got: 1, .. }
+            DiagKind::ArgCount {
+                need: 2,
+                got: 1,
+                ..
+            }
         ));
         assert_eq!(err[1].line, 5);
         assert!(matches!(
@@ -1633,7 +1646,8 @@ a: d_xy_f_f 1 1
         // `!` 不属于合法标识符：带叹号的内置符号天然不能被定义。
         let err = parse("XA!: d_xy_f_f 1 1\n").unwrap_err();
         assert!(
-            err.iter().any(|d| matches!(d.kind, DiagKind::IllegalName(_))),
+            err.iter()
+                .any(|d| matches!(d.kind, DiagKind::IllegalName(_))),
             "{err:?}"
         );
     }
@@ -1688,8 +1702,7 @@ a: d_xy_f_f 1 1
 
     #[test]
     fn ref_where_literal_expected_rejected() {
-        let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d XA! YA!\np: d_onl_l_f l l\n")
-            .unwrap_err();
+        let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d XA! YA!\np: d_onl_l_f l l\n").unwrap_err();
         assert!(
             err.iter().any(|d| matches!(
                 d.kind,
@@ -1732,14 +1745,17 @@ a: d_xy_f_f 1 1
         // T! 只能用于 f 参数，不能作为几何对象引用。
         let err = parse("a: d_xy_f_f 1 1\nl: l_join_d_d T! T!\n").unwrap_err();
         assert!(
-            err.iter().filter(|d| matches!(
-                d.kind,
-                DiagKind::TypeMismatch {
-                    need: GeoKind::Dot,
-                    got: GeoKind::Float,
-                    ..
-                }
-            )).count() == 2,
+            err.iter()
+                .filter(|d| matches!(
+                    d.kind,
+                    DiagKind::TypeMismatch {
+                        need: GeoKind::Dot,
+                        got: GeoKind::Float,
+                        ..
+                    }
+                ))
+                .count()
+                == 2,
             "{err:?}"
         );
     }
@@ -1760,7 +1776,8 @@ a: d_xy_f_f 1 1
         assert!(dsl.contains("b : f_add_f_f a 1"), "{dsl}");
         assert!(dsl.contains("P : d_xy_f_f b 0"), "{dsl}");
         program.solve_at(0.5);
-        let Some(crate::monkey::GeoObject::Float(a)) = program.value_of(ObjectId(5)).copied() else {
+        let Some(crate::monkey::GeoObject::Float(a)) = program.value_of(ObjectId(5)).copied()
+        else {
             panic!("a 应为 Float");
         };
         let Some(crate::monkey::GeoObject::Dot(p)) = program.value_of(ObjectId(7)).copied() else {

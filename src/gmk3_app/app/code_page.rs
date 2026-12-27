@@ -38,7 +38,7 @@ impl Gmk3App {
                 self.ui.view_rename = None;
                 self.ui.geometry_rename = None;
                 self.ui.geometry_delete = None;
-                self.load_active_view();
+                self.cancel_view_anim();
                 self.reset_action_manager();
                 self.ui.drag = None;
                 self.ui.delete_confirm = None;
@@ -46,7 +46,7 @@ impl Gmk3App {
                 self.ui.literal_edit = None;
                 self.ui.page_edit = None;
                 self.ui.header_edit_before = None;
-                            }
+            }
             Err(diags) => {
                 self.ui.code_page.error = Some(diags);
             }

@@ -11,6 +11,8 @@ pub mod i18n;
 pub mod lang;
 pub mod monkey;
 pub mod pakoo_forest;
+pub mod scene;
+pub mod view;
 
 pub mod gmk3_app;
 

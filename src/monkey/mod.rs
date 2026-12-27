@@ -1,8 +1,8 @@
 // src/monkey/mod.rs
 //! Monkey：文本驱动几何构造的**主要类**，几何信息的唯一主人。
 //!
-//! 完整链路都在 Monkey 手中：`.gmk` 文本 ⇄ 中间表示 ⇄ 解算出的实际几何
-//! （[`GeoObject`]）⇄ 交给绘图器（canvas）绘制。
+//! Monkey 持有 `.gmk` 文本 ⇄ 中间表示 ⇄ 解算出的实际几何（[`GeoObject`]）；
+//! 渲染、标签与拾取属于 `scene` 层，不写回本层。
 //!
 //! # 行语法
 //!
@@ -30,7 +30,7 @@
 //! - `theme.rs`：主题配置（色板 / 形状 / 绘图属性 + 属性 token 解析）；
 //! - `gmk.rs`：`.gmk` 文本格式的解析与序列化（含诊断）；
 //! - `method.rs`：几何方法对接口（方法注册表 + 对接计算库的实现）；
-//! - `solve.rs`：按顺序解算中间表示得到几何数据，并把数据与样式提交绘图器。
+//! - `solve.rs`：按顺序解算中间表示得到几何数据（纯几何，不依赖 canvas）。
 //!
 //! # ID 约定
 //!
@@ -43,14 +43,13 @@
 //! 重新连续编号、实参引用同步重映射。因此 **ObjectId 不长期有效**：
 //! 外部应把 ID 视为"本次操作内有效"的句柄，跨帧 / 跨变更后用名字重新解析。
 //!
-//! 依赖方向：`canvas ← monkey → pakoo_forest`；`app` / `gmk3_app` 只使用公开 API。
+//! 依赖方向：`monkey → pakoo_forest`；`scene` 只读 `Monkey` 的解算结果与样式。
 
 pub mod conic_param;
 pub mod gmk;
 pub mod method;
 pub mod solve;
 pub mod theme;
-pub mod view;
 
 use std::collections::HashMap;
 
@@ -59,9 +58,7 @@ use crate::monkey::method::MethodId;
 #[cfg(debug_assertions)]
 use crate::monkey::method::ParamKind;
 use crate::monkey::solve::Solved;
-use crate::pakoo_forest::geo::{
-    Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine,
-};
+use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine};
 
 // ---------------------------------------------------------------------------
 // 语句与类型系统（语言的核心词汇）
@@ -189,10 +186,10 @@ pub enum GeoKind {
 }
 
 impl GeoKind {
-    /// 类型数量（[`view::KindMask`] 的位宽）。
+    /// 类型数量（`KindMask` 的位宽）。
     pub const COUNT: usize = 12;
 
-    /// 类型在 [`view::KindMask`] 中的位下标（0..11）。
+    /// 类型在 `KindMask` 中的位下标（0..11）。
     #[inline]
     pub const fn index(self) -> u8 {
         match self {
@@ -445,7 +442,7 @@ impl Monkey {
     }
 
     // ------------------------------------------------------------------
-    // 解算与绘制
+    // 解算（纯几何；绘制/拾取由 scene 层派生）
     // ------------------------------------------------------------------
 
     /// 解算一帧：顺序执行全部语句，结果缓存在自身。
@@ -456,79 +453,19 @@ impl Monkey {
     /// 指定全局时间 `T!` 的值解算整个程序。
     ///
     /// `solve()` 等价于 `solve_at(0.0)`，保证静态导出 / 测试确定性；
-    /// 画布动画每帧由 app 传入当前全局时间。
+    /// 画布动画每帧由调用方传入当前全局时间。
     pub fn solve_at(&mut self, time: f64) {
         solve::solve(self, time);
     }
 
-    /// 绘制一帧：清空绘图器并提交本帧解算出的几何。
-    ///
-    /// 必须先调用 [`Monkey::solve`]（否则不提交任何内容）。
-    pub fn draw(
-        &self,
-        plotter: &mut crate::canvas::plotter::Plotter,
-        dark: bool,
-        view: &view::ViewState<'_>,
-    ) {
-        plotter.clear();
-        self.draw_into(plotter, dark, view);
+    /// 解算缓存是否与语句序列一致。
+    pub fn is_solved(&self) -> bool {
+        self.solved.len() == self.stmts.len()
     }
 
-    /// 仅提交几何（不清空绘图器），供外部已清空缓冲的绘图器使用。
-    pub fn draw_into(
-        &self,
-        plotter: &mut crate::canvas::plotter::Plotter,
-        dark: bool,
-        view: &view::ViewState<'_>,
-    ) {
-        solve::draw_into(self, plotter, dark, view);
-    }
-
-    /// 把待定构造的临时预览输出画到绘图器上（幽灵样式、无标签、不参与拾取）。
-    pub fn draw_preview_objects(
-        plotter: &mut crate::canvas::plotter::Plotter,
-        dark: bool,
-        objects: &[GeoObject],
-    ) {
-        solve::draw_preview_objects(plotter, dark, objects);
-    }
-
-    /// 生成对象名标签（本轮仅点），与坐标轴标签合并进同一缓冲。
-    pub fn collect_labels(
-        &self,
-        plotter: &crate::canvas::plotter::Plotter,
-        viewport_px: [f32; 2],
-        dark: bool,
-        view: &view::ViewState<'_>,
-        out: &mut Vec<crate::canvas::labels::CanvasLabel>,
-    ) {
-        solve::collect_labels(self, plotter, viewport_px, dark, view, out);
-    }
-
-    /// 画布命中检测：返回距离点击位置最近的对象（全部超出阈值则 `None`）。
-    ///
-    /// 距离在投影后的 NDC 空间按像素各向异性精确计算，天然兼容 `Mat33` 视角变形；
-    /// 跳过零对象与不可见对象，内置常量不可选，平手取文档序靠前者。
-    pub fn pick(
-        &self,
-        plotter: &crate::canvas::plotter::Plotter,
-        viewport_px: [f32; 2],
-        pos_ndc: [f64; 2],
-    ) -> Option<ObjectId> {
-        solve::pick(self, plotter, viewport_px, pos_ndc, None)
-    }
-
-    /// 带类型筛选的命中检测：只有 `mask` 内的类型参与拾取。
-    ///
-    /// 构造流程用它实现"点穿"：等待点时可以忽略挡在前面的直线。
-    pub fn pick_filtered(
-        &self,
-        plotter: &crate::canvas::plotter::Plotter,
-        viewport_px: [f32; 2],
-        pos_ndc: [f64; 2],
-        mask: view::KindMask,
-    ) -> Option<ObjectId> {
-        solve::pick(self, plotter, viewport_px, pos_ndc, Some(mask))
+    /// 按语句下标读取对应解算结果（未解算或越界返回 `None`）。
+    pub fn solved_object(&self, index: usize) -> Option<&GeoObject> {
+        self.solved.get(index).map(|s| &s.object)
     }
 
     // ------------------------------------------------------------------
@@ -580,15 +517,6 @@ impl Monkey {
         self.stmts
             .get((id.0 - FIRST_USER_ID) as usize)
             .map(|s| s.method.def().outs[s.out_index as usize])
-    }
-
-    /// 文档中已存在的类型集合（操作栏可用性判断）。
-    pub fn kinds_present(&self) -> view::KindMask {
-        let mut mask = view::KindMask::NONE;
-        for stmt in &self.stmts {
-            mask.insert(stmt.method.def().outs[stmt.out_index as usize]);
-        }
-        mask
     }
 
     /// 按类型查询所有对象（文档顺序），返回 `(名字, ID)`。
@@ -794,13 +722,7 @@ impl Monkey {
         let mut ids = Vec::with_capacity(def.outs.len());
         for (out_index, name) in names.iter().enumerate() {
             let id = self
-                .push_output(
-                    name.clone(),
-                    method,
-                    args.clone(),
-                    style,
-                    out_index as u16,
-                )
+                .push_output(name.clone(), method, args.clone(), style, out_index as u16)
                 .map_err(|_| NameError::Taken)?;
             ids.push(id);
         }
@@ -1282,9 +1204,15 @@ mod tests {
     #[test]
     fn suggest_names_avoids_batch_duplicates() {
         let m = Monkey::new();
-        assert_eq!(m.suggest_names(&[GeoKind::Dot, GeoKind::Dot]), vec!["d1", "d2"]);
+        assert_eq!(
+            m.suggest_names(&[GeoKind::Dot, GeoKind::Dot]),
+            vec!["d1", "d2"]
+        );
         let m = program("d1: d_xy_f_f 0 0\n");
-        assert_eq!(m.suggest_names(&[GeoKind::Dot, GeoKind::Dot]), vec!["d2", "d3"]);
+        assert_eq!(
+            m.suggest_names(&[GeoKind::Dot, GeoKind::Dot]),
+            vec!["d2", "d3"]
+        );
     }
 
     #[test]

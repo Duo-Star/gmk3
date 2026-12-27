@@ -8,39 +8,42 @@
 //! - `gui/*`：仅 egui/wgpu 前端的面板、画布、弹窗与移动端界面；
 //! - 顶层 `Gmk3App` 负责组合上述模块与 `eframe::App` 生命周期。
 
-use crate::canvas::camera::Mat3F64;
-use crate::canvas::plotter::Plotter;
-use crate::canvas::projection::{ViewKind, ViewProjection};
 use crate::canvas::renderer::{CanvasCallback, CanvasGpuResources};
 use crate::document::Document;
+use crate::export::labels::draw_canvas_labels;
 use crate::gmk3_app::actions::{Action, ActionManager, Outcome};
 use crate::gmk3_app::components::code_editor::HighlightCache;
 use crate::gmk3_app::components::top_menu::{self, TopMenuAction};
 use crate::gmk3_app::components::value_field;
-use crate::gmk3_app::widgets::{MobileTab, draw_canvas_labels, draw_tab_icon};
+use crate::gmk3_app::widgets::{MobileTab, draw_tab_icon};
 use crate::i18n::{self, Text};
 use crate::lang::Lang;
 use crate::monkey::gmk::Diagnostic;
 use crate::monkey::theme::{Palette, Shape};
-use crate::monkey::view::Emphasis;
 use crate::monkey::{Arg, FIRST_USER_ID, GeoKind, GeoObject, Monkey, NoteSlot, ObjectId};
 use crate::pakoo_forest::geo::Dot;
+use crate::scene::frame::SceneFrame;
+use crate::scene::state::Emphasis;
+use crate::view::camera::Mat3F64;
+use crate::view::model::{ViewData, ViewKind};
+use crate::view::projection::ViewProjection;
 use eframe::{egui, egui_wgpu};
 use egui::{Color32, CornerRadius, Sense, Stroke, pos2, vec2};
 
 #[cfg(target_os = "android")]
 use std::time::Instant;
 
-mod state;
+mod export_state;
 mod history;
 mod session;
-mod export_state;
+mod state;
+mod view_motion;
 #[cfg(target_arch = "wasm32")]
 mod web_messages;
 
-use state::*;
-use session::*;
 use export_state::*;
+use session::*;
+use state::*;
 
 // 内嵌示例文件：由 build.rs 扫描 `examples/*.gmk3` 生成（编译期，运行时零开销）。
 include!(concat!(env!("OUT_DIR"), "/examples.rs"));
@@ -116,15 +119,15 @@ fn percent_decode(s: &str) -> String {
 const OBJECT_WIDTH_MIN: f32 = 0.75;
 const OBJECT_WIDTH_MAX: f32 = 2.0;
 
-mod document;
 mod code_page;
+mod document;
 mod editing;
 mod gui;
 mod shortcuts;
 
-
 pub struct Gmk3App {
-    pub plotter: Plotter,
+    /// 本帧派生的场景数据（复用缓冲；持久几何/视图在 Document 中）
+    pub(crate) scene: SceneFrame,
     /// 文档、撤销重做与构造事务（无 egui 依赖的会话状态）
     session: DocumentSession,
     /// 操作管理器：唯一选中 + 构造状态机（选中不属于几何 IR）
@@ -140,7 +143,7 @@ pub struct Gmk3App {
 impl Gmk3App {
     pub fn new(cc: &eframe::CreationContext<'_>, doc: Document) -> Self {
         // 内嵌字体：Jost（拉丁字符 / 数字 / 常用符号）
-        crate::gmk3_app::fonts::install(&cc.egui_ctx);
+        crate::canvas::fonts::install(&cc.egui_ctx);
 
         #[cfg(target_os = "android")]
         {
@@ -185,18 +188,66 @@ impl Gmk3App {
             Some(rs) => (Some(rs.device.clone()), Some(rs.queue.clone())),
             None => (None, None),
         };
-        let mut app = Self {
-            plotter: Plotter::new(),
+        let app = Self {
+            scene: SceneFrame::new(),
             session: DocumentSession::new(doc),
             actions: ActionManager::new(),
             ui: UiState::default(),
             runtime: RuntimeState::new(theme, lang),
             export: ExportState::new(gpu_device, gpu_queue),
         };
-        app.load_active_view();
         #[cfg(target_arch = "wasm32")]
         web_messages::install_listener(&cc.egui_ctx);
         app
+    }
+
+    /// 当前活动视图（应用不变量：文档至少有一个活动视图；空集时返回 `None`）。
+    pub(crate) fn active_view(&self) -> Option<&ViewData> {
+        self.session.doc.active_views().active_view()
+    }
+
+    /// 当前活动视图的可变引用。
+    pub(crate) fn active_view_mut(&mut self) -> Option<&mut ViewData> {
+        self.session.doc.active_views_mut().active_view_mut()
+    }
+
+    /// 当前投影的临时快照（供渲染/查询/坐标换算使用）。
+    pub(crate) fn active_projection(&self) -> ViewProjection {
+        self.active_view()
+            .map(ViewData::to_projection)
+            .unwrap_or_default()
+    }
+
+    /// 启动/切换视图时取消正在进行的相机动画。
+    pub(crate) fn cancel_view_anim(&mut self) {
+        self.runtime.view_anim.cancel();
+    }
+
+    /// 启动投影矩阵动画（从当前视图矩阵过渡到 `target`）。
+    pub(crate) fn animate_proj_matrix_to(&mut self, target: Mat3F64) {
+        let now = self.runtime.time_sec;
+        if let Some(view) = self.session.doc.active_views().active_view() {
+            self.runtime
+                .view_anim
+                .animate_proj_matrix_to(view, target, now);
+        }
+    }
+
+    /// 启动压缩视图复位动画。
+    pub(crate) fn animate_compact_reset(&mut self) {
+        let now = self.runtime.time_sec;
+        if let Some(view) = self.session.doc.active_views().active_view() {
+            self.runtime.view_anim.animate_compact_reset(view, now);
+        }
+    }
+
+    /// 推进当前活动视图的相机动画。
+    pub(crate) fn tick_view_anim(&mut self) {
+        let now = self.runtime.time_sec;
+        let anim = &mut self.runtime.view_anim;
+        if let Some(view) = self.session.doc.active_views_mut().active_view_mut() {
+            anim.tick(view, now);
+        }
     }
 
     /// 标记启动后第一帧进入总览。
@@ -328,7 +379,10 @@ impl eframe::App for Gmk3App {
 
         // 每帧全量解算提前到面板之前：对象列表 / 属性栏的 telescope 示意图
         // 需要当帧新鲜的解算缓存（画布绘制直接复用）
-        self.session.doc.active_monkey_mut().solve_at(self.runtime.time_sec);
+        self.session
+            .doc
+            .active_monkey_mut()
+            .solve_at(self.runtime.time_sec);
 
         // Android：整块 UI 收进安全区（状态栏/刘海之下、手势导航条之上）；
         // 其他平台 Margin::ZERO，布局行为完全不变
@@ -389,8 +443,8 @@ impl eframe::App for Gmk3App {
                     .frame(top_frame)
                     .show(ui, |ui| self.draw_top_bar(ui));
                 if !self.page_mode() && self.session.doc.show_action_bar {
-                    let act_frame = egui::Frame::side_top_panel(ui.style())
-                        .inner_margin(egui::Margin {
+                    let act_frame =
+                        egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
                             left: 0,
                             right: 8,
                             top: 0,
@@ -430,18 +484,14 @@ impl eframe::App for Gmk3App {
                 };
                 egui::CentralPanel::default()
                     .frame(central_frame)
-                    .show(ui, |ui| {
-                    match self.ui.global_tab {
+                    .show(ui, |ui| match self.ui.global_tab {
                         Some(GlobalTab::Overview) => self.draw_overview_pane(ui),
                         Some(GlobalTab::Code) => self.draw_code_pane(ui),
                         Some(GlobalTab::Ai) => self.draw_ai_pane(ui),
                         None => self.draw_canvas(ui, false, None),
-                    }
-                });
+                    });
             }
         });
-
-        self.store_active_view();
 
         if !self.runtime.paused || self.export.is_busy() {
             ui.ctx().request_repaint();

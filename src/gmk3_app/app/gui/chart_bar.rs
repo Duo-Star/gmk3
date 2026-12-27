@@ -45,7 +45,8 @@ impl Gmk3App {
             ui.add_space(8.0);
 
             let names: Vec<String> = self
-                .session.doc
+                .session
+                .doc
                 .geometries()
                 .iter()
                 .map(|g| g.name.clone())
@@ -87,8 +88,13 @@ impl Gmk3App {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
                 for tab in GlobalTab::ALL.into_iter().rev() {
-                    if chart_tab(ui, tab.label(self.runtime.lang), self.ui.global_tab == Some(tab), 58.0)
-                        .clicked()
+                    if chart_tab(
+                        ui,
+                        tab.label(self.runtime.lang),
+                        self.ui.global_tab == Some(tab),
+                        58.0,
+                    )
+                    .clicked()
                     {
                         global_pick = Some(tab);
                     }

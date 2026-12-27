@@ -3,28 +3,6 @@
 use super::*;
 
 impl Gmk3App {
-    /// 把当前 Plotter 的相机/显示状态写回活动视图。
-    pub(crate) fn store_active_view(&mut self) {
-        if let Some(idx) = self.ui.loaded_view {
-            if self.session.doc.active_views().active == Some(idx) {
-                if let Some(view) = self.session.doc.active_views_mut().views.get_mut(idx) {
-                    self.plotter.save_view(view);
-                }
-            }
-        }
-    }
-
-    /// 把当前活动视图装入 Plotter。
-    pub(crate) fn load_active_view(&mut self) {
-        self.ui.loaded_view = self.session.doc.active_views().active;
-        if let Some(idx) = self.ui.loaded_view {
-            if let Some(view) = self.session.doc.active_views().views.get(idx) {
-                let view = view.clone();
-                self.plotter.load_view(&view);
-            }
-        }
-    }
-
     /// 是否在全局标签页（非画布）上。
     pub(crate) fn page_mode(&self) -> bool {
         self.ui.global_tab.is_some()
@@ -42,7 +20,7 @@ impl Gmk3App {
         self.ui.delete_confirm = None;
         self.ui.literal_edit = None;
         self.finish_page_edit();
-                if tab == GlobalTab::Overview {
+        if tab == GlobalTab::Overview {
             self.export.request_overview_refresh();
         }
         self.ui.global_tab = Some(tab);
@@ -59,18 +37,23 @@ impl Gmk3App {
     pub(crate) fn switch_geometry(&mut self, name: &str) {
         // 代码页可能刚改过图表列表，先落盘再按名字查找。
         self.apply_code_if_dirty();
-        let Some(index) = self.session.doc.geometries().iter().position(|g| g.name == name) else {
+        let Some(index) = self
+            .session
+            .doc
+            .geometries()
+            .iter()
+            .position(|g| g.name == name)
+        else {
             return;
         };
         let same = index == self.session.doc.active_geometry_index();
         self.finish_page_edit();
         if !same {
-            self.store_active_view();
             self.flush_comment_edit();
             self.cancel_pending_if_busy();
             self.reset_geometry_ui();
             self.session.doc.set_active_geometry(index);
-            self.load_active_view();
+            self.cancel_view_anim();
         }
         self.ui.global_tab = None;
     }
@@ -84,25 +67,23 @@ impl Gmk3App {
         if self.session.doc.active_views().active == Some(idx) {
             return;
         }
-        self.store_active_view();
         self.flush_comment_edit();
         self.ui.drag = None;
         self.session.doc.active_views_mut().active = Some(idx);
-        self.load_active_view();
+        self.cancel_view_anim();
         self.ui.global_tab = None;
     }
 
     /// 在当前图表新增一个视图并激活。
     pub(crate) fn add_view(&mut self, kind: ViewKind) {
         let geometry = self.session.doc.active_geometry_name().to_owned();
-        self.store_active_view();
         self.flush_comment_edit();
         self.finish_page_edit();
         self.ui.drag = None;
         let before = self.session.doc.clone();
         if self.session.doc.add_view(&geometry, kind).is_ok() {
             self.record_document_edit_to(before, "新建视图", geometry.clone(), geometry);
-            self.load_active_view();
+            self.cancel_view_anim();
         }
         self.ui.global_tab = None;
     }
@@ -116,7 +97,7 @@ impl Gmk3App {
         let undo_geometry = before.active_geometry_name().to_owned();
         let new_name = self.session.doc.add_empty_geometry();
         self.record_document_edit_to(before, "新建图表", undo_geometry, new_name);
-        self.load_active_view();
+        self.cancel_view_anim();
         self.ui.global_tab = None;
     }
 
@@ -134,7 +115,6 @@ impl Gmk3App {
     pub(crate) fn clone_view_in(&mut self, geometry: &str, idx: usize) {
         let is_active = geometry == self.session.doc.active_geometry_name();
         if is_active {
-            self.store_active_view();
             self.flush_comment_edit();
             self.finish_page_edit();
             self.ui.drag = None;
@@ -154,7 +134,7 @@ impl Gmk3App {
         }
         if is_active {
             if reload {
-                self.load_active_view();
+                self.cancel_view_anim();
             }
             self.ui.global_tab = None;
         }
@@ -167,7 +147,6 @@ impl Gmk3App {
             if self.session.doc.active_views().views.len() <= 1 {
                 return;
             }
-            self.store_active_view();
             self.flush_comment_edit();
             self.finish_page_edit();
             self.ui.drag = None;
@@ -189,7 +168,7 @@ impl Gmk3App {
         }
         if is_active {
             if reload {
-                self.load_active_view();
+                self.cancel_view_anim();
             }
         }
     }
@@ -217,7 +196,8 @@ impl Gmk3App {
             ViewKind::Compact => Text::ViewCompact.text(self.runtime.lang),
         };
         let ordinal = self
-            .session.doc
+            .session
+            .doc
             .active_views()
             .views
             .iter()
@@ -274,14 +254,14 @@ impl Gmk3App {
         self.ui.geometry_rename = None;
         self.ui.geometry_delete = None;
         self.ui.mobile_page_tab = MobilePageTab::Overview;
-        self.load_active_view();
+        self.cancel_view_anim();
         self.reset_action_manager();
         self.ui.drag = None;
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
         self.ui.page_edit = None;
-            }
+    }
 
     pub(crate) fn open_import_dialog(&mut self) {
         self.ui.dsl_dialog = Some(DslDialogState::new(
@@ -294,7 +274,6 @@ impl Gmk3App {
     pub(crate) fn open_export_dialog(&mut self) {
         self.apply_code_if_dirty();
         self.finish_page_edit();
-        self.store_active_view();
         let include_views = true;
         let text = self.session.doc.export_dsl(include_views);
         let mut dialog = DslDialogState::new(DslDialogKind::Export, text, None);
@@ -338,14 +317,14 @@ impl Gmk3App {
         self.ui.mobile_page_tab = MobilePageTab::Overview;
         self.ui.mobile_active_tab = None;
         self.ui.mobile_last_tab = None;
-        self.load_active_view();
+        self.cancel_view_anim();
         self.reset_action_manager();
         self.ui.drag = None;
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
         self.ui.page_edit = None;
-                if display == EmbedDisplay::Overview {
+        if display == EmbedDisplay::Overview {
             self.enter_overview_for_layout(is_portrait);
         }
     }

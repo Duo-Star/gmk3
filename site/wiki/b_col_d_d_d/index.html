@@ -139,7 +139,13 @@ R : b_col_d_d_d A O B # sun</template>
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS)))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Bool(dot(args, 0).is_collinear(
+        dot(args, 1),
+        dot(args, 2),
+        PRED_EPS,
+    )))
+}</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L210" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:210</code></a></p>
 <pre><code class="language-rust">pub fn is_collinear(&amp;self, p0: Dot, p1: Dot, eps: f64) -&gt; bool {

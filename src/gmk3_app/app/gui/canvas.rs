@@ -2,14 +2,17 @@
 
 use super::super::*;
 use crate::monkey::conic_param::nearest_theta;
+use crate::scene::frame::{FrameStyle, SceneInput};
+use crate::scene::labels::CanvasLabel;
+use crate::scene::query;
 
 pub(crate) fn dot_to_canvas_pos(
-    plotter: &Plotter,
+    view: &ViewData,
     canvas_rect: egui::Rect,
     aspect: f64,
     dot: &Dot,
 ) -> Option<egui::Pos2> {
-    let [x, y] = plotter.view().world_dot_to_ndc(dot, aspect)?;
+    let [x, y] = view.to_projection().world_dot_to_ndc(dot, aspect)?;
     if !x.is_finite() || !y.is_finite() {
         return None;
     }
@@ -20,19 +23,19 @@ pub(crate) fn dot_to_canvas_pos(
 }
 
 impl Gmk3App {
-    /// NDC → 世界仿射坐标（`h_inv` 变换）。
-    pub(crate) fn world_of(&self, ndc: [f64; 2], aspect: f64) -> Option<(f64, f64)> {
-        self.plotter.ndc_to_world_affine(ndc, aspect)
-    }
-
     /// 尝试在 `ndc` 处开始拖拽对象；命中可拖点则进入拖拽模式并返回 `true`。
     /// `viewport_pt` 为画布逻辑尺寸（pt，命中检测统一单位）。
     pub(crate) fn try_start_drag(&mut self, ndc: [f64; 2], viewport_pt: [f32; 2]) -> bool {
-        let Some(id) = self
-            .session.doc
-            .active_monkey()
-            .pick(&self.plotter, viewport_pt, ndc)
-        else {
+        let Some(view) = self.active_view() else {
+            return false;
+        };
+        let Some(id) = query::pick(
+            self.session.doc.active_monkey(),
+            view,
+            viewport_pt,
+            ndc,
+            None,
+        ) else {
             return false;
         };
         let Some(stmt) = self.session.doc.active_monkey().stmt_of(id) else {
@@ -91,18 +94,22 @@ impl Gmk3App {
         };
         let id = drag.id;
         let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
-        let Some((mut wx, mut wy)) = self.world_of(ndc, aspect) else {
+        let Some(view) = self.active_view() else {
+            return;
+        };
+        let Some((mut wx, mut wy)) = query::world_at_ndc(view, ndc, aspect) else {
             return;
         };
         // 只有自由点按当前网格自动吸附；直线/曲线上的参数点必须落在对象上。
         if matches!(drag.mode, DragMode::Free) {
-            (wx, wy, _) = self.plotter.snap_point(wx, wy, aspect, viewport_px);
+            (wx, wy, _) = query::snap_point(view, wx, wy, aspect, viewport_px);
         }
 
         match drag.mode {
             DragMode::Free => {
                 let _ = self
-                    .session.doc
+                    .session
+                    .doc
                     .active_monkey_mut()
                     .set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
             }
@@ -121,7 +128,14 @@ impl Gmk3App {
                 if !value.is_finite() {
                     return;
                 }
-                let mut args = self.session.doc.active_monkey().stmt_of(id).unwrap().args.clone();
+                let mut args = self
+                    .session
+                    .doc
+                    .active_monkey()
+                    .stmt_of(id)
+                    .unwrap()
+                    .args
+                    .clone();
                 args[lit_slot] = Arg::Lit(value);
                 let _ = self.session.doc.active_monkey_mut().set_args(id, args);
             }
@@ -168,10 +182,11 @@ impl Gmk3App {
             (-(pos.y - canvas_rect.center().y) / (0.5 * canvas_rect.height())) as f64,
         ];
         let monkey = self.session.doc.active_monkey();
+        let view = self.active_view()?;
         if is_point_pick {
             crate::gmk3_app::actions::point::preview(
                 monkey,
-                &self.plotter,
+                view,
                 ndc,
                 aspect,
                 viewport_pt,
@@ -181,7 +196,7 @@ impl Gmk3App {
             crate::gmk3_app::actions::point::preview_literal(
                 &self.actions,
                 monkey,
-                &self.plotter,
+                view,
                 ndc,
                 aspect,
             )
@@ -199,28 +214,23 @@ impl Gmk3App {
         let Some(preview) = preview else {
             return;
         };
-        let Some(screen) = dot_to_canvas_pos(&self.plotter, canvas_rect, aspect, &preview.dot)
-        else {
+        let Some(view_data) = self.active_view() else {
             return;
         };
-        let pos = ui
-            .input(|i| i.pointer.hover_pos())
-            .unwrap_or(screen);
+        let Some(screen) = dot_to_canvas_pos(view_data, canvas_rect, aspect, &preview.dot) else {
+            return;
+        };
+        let pos = ui.input(|i| i.pointer.hover_pos()).unwrap_or(screen);
         let monkey = self.session.doc.active_monkey();
 
         use crate::gmk3_app::actions::point::PointPreviewKind;
 
         let rgba32 = |c: [f32; 4]| {
             let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
-            Color32::from_rgba_unmultiplied(
-                f(c[0]),
-                f(c[1]),
-                f(c[2]),
-                f(c[3]),
-            )
+            Color32::from_rgba_unmultiplied(f(c[0]), f(c[1]), f(c[2]), f(c[3]))
         };
         // 网格吸附 / 未吸附用网格色；吸附到对象则用该对象自身的色板颜色。
-        let grid_color = rgba32(self.plotter.colors.grid_major);
+        let grid_color = rgba32(self.runtime.theme.canvas_colors().grid_major);
         let color = match preview.kind {
             PointPreviewKind::Free | PointPreviewKind::FreeGrid => grid_color,
             _ => {
@@ -229,10 +239,7 @@ impl Gmk3App {
                     .and_then(|id| monkey.style_of(id))
                     .map(|s| s.color)
                     .unwrap_or_default();
-                crate::gmk3_app::components::colors::palette_color(
-                    palette,
-                    ui.visuals().dark_mode,
-                )
+                crate::gmk3_app::components::colors::palette_color(palette, ui.visuals().dark_mode)
             }
         };
         let painter = ui.painter_at(canvas_rect);
@@ -324,18 +331,17 @@ impl Gmk3App {
             {
                 let dx_ndc = (mt.translation_delta.x / (0.5 * canvas_rect.width())) as f64;
                 let dy_ndc = (-mt.translation_delta.y / (0.5 * canvas_rect.height())) as f64;
-                if dx_ndc.abs() > 0.0 || dy_ndc.abs() > 0.0 {
-                    self.plotter
-                        .view_mut()
-                        .pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
-                }
-
                 let zoom = mt.zoom_delta as f64;
-                if zoom.is_finite() && zoom > 0.0 && (zoom - 1.0).abs() > 1e-5 {
-                    let focus_ndc = pos_to_ndc(mt.center_pos);
-                    self.plotter
-                        .view_mut()
-                        .zoom_by_at_ndc(zoom, focus_ndc, aspect);
+                let focus_ndc = pos_to_ndc(mt.center_pos);
+                if let Some(view) = self.active_view_mut() {
+                    view.with_projection(|proj| {
+                        if dx_ndc.abs() > 0.0 || dy_ndc.abs() > 0.0 {
+                            proj.pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
+                        }
+                        if zoom.is_finite() && zoom > 0.0 && (zoom - 1.0).abs() > 1e-5 {
+                            proj.zoom_by_at_ndc(zoom, focus_ndc, aspect);
+                        }
+                    });
                 }
                 true
             }
@@ -349,11 +355,16 @@ impl Gmk3App {
                     if self.actions.is_busy() {
                         self.handle_construction_click(ndc, viewport_pt, viewport_px);
                     } else {
-                        match self
-                            .session.doc
-                            .active_monkey()
-                            .pick(&self.plotter, viewport_pt, ndc)
-                        {
+                        let picked = self.active_view().and_then(|view| {
+                            query::pick(
+                                self.session.doc.active_monkey(),
+                                view,
+                                viewport_pt,
+                                ndc,
+                                None,
+                            )
+                        });
+                        match picked {
                             Some(id) => self.actions.select(id),
                             None => self.actions.select_none(),
                         }
@@ -387,11 +398,12 @@ impl Gmk3App {
             (egui::PointerButton::Primary, egui::PointerButton::Secondary)
         };
         if !multi_touch_active && !pointer_blocked && response.double_clicked_by(tilt_btn) {
-            match self.plotter.view() {
-                ViewProjection::Projective(_) => {
-                    self.plotter.animate_proj_matrix_to(Mat3F64::IDENTITY);
+            match self.active_view().map(|v| v.kind) {
+                Some(ViewKind::Projective) => {
+                    self.animate_proj_matrix_to(Mat3F64::IDENTITY);
                 }
-                ViewProjection::Compact(_) => self.plotter.animate_compact_reset(),
+                Some(ViewKind::Compact) => self.animate_compact_reset(),
+                None => {}
             }
         }
         // 4. 拖动倾斜键：转动射影视角（直接更新 proj_matrix，并取消进行中的动画）
@@ -400,16 +412,20 @@ impl Gmk3App {
             && self.ui.drag.is_none()
             && response.dragged_by(tilt_btn)
         {
-            self.plotter.cancel_proj_anim();
+            self.cancel_view_anim();
             let delta = response.drag_delta();
             let dx_ndc = (2.6 * delta.x / (0.5 * canvas_rect.width())) as f64;
             let dy_ndc = (2.6 * (-delta.y) / (0.5 * canvas_rect.height())) as f64;
-            match self.plotter.view_mut() {
-                ViewProjection::Projective(cam) => cam.tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect),
-                ViewProjection::Compact(cam) => {
-                    // 屏幕拖动方向与半球法向的轨道旋转方向相反，视觉上才“跟着手走”。
-                    cam.rotate_trackball_by_ndc_delta(-dx_ndc * 0.2, -dy_ndc * 0.2, aspect)
-                }
+            if let Some(view) = self.active_view_mut() {
+                view.with_projection(|proj| match proj {
+                    ViewProjection::Projective(cam) => {
+                        cam.tilt_by_ndc_delta(dx_ndc, dy_ndc, aspect)
+                    }
+                    ViewProjection::Compact(cam) => {
+                        // 屏幕拖动方向与半球法向的轨道旋转方向相反，视觉上才“跟着手走”。
+                        cam.rotate_trackball_by_ndc_delta(-dx_ndc * 0.2, -dy_ndc * 0.2, aspect)
+                    }
+                });
             }
         }
         // 5. 拖动平移键 / 中键：平移画布（屏蔽双指期间及刚抬起一指的过渡帧）
@@ -422,9 +438,9 @@ impl Gmk3App {
             let delta = response.drag_delta();
             let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
             let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
-            self.plotter
-                .view_mut()
-                .pan_by_ndc_delta(dx_ndc, dy_ndc, aspect);
+            if let Some(view) = self.active_view_mut() {
+                view.with_projection(|proj| proj.pan_by_ndc_delta(dx_ndc, dy_ndc, aspect));
+            }
         }
 
         self.ui.was_multi_touch = multi_touch_active;
@@ -456,35 +472,38 @@ impl Gmk3App {
                 if let Some(id) = self.actions.selected() {
                     self.adjust_width_scroll(id, shift_scroll);
                 } else {
-                    self.plotter.cancel_proj_anim();
-                    match self.plotter.view_mut() {
-                        ViewProjection::Projective(cam) => {
-                            cam.rotate_by_ndc(shift_scroll as f64 * 0.002, focus_ndc, aspect)
-                        }
-                        ViewProjection::Compact(cam) => {
-                            cam.rotate_disk(shift_scroll as f64 * 0.002)
-                        }
+                    self.cancel_view_anim();
+                    if let Some(view) = self.active_view_mut() {
+                        view.with_projection(|proj| match proj {
+                            ViewProjection::Projective(cam) => {
+                                cam.rotate_by_ndc(shift_scroll as f64 * 0.002, focus_ndc, aspect)
+                            }
+                            ViewProjection::Compact(cam) => {
+                                cam.rotate_disk(shift_scroll as f64 * 0.002)
+                            }
+                        });
                     }
                 }
             } else if scroll_y.abs() > 0.0 {
-                self.plotter.view_mut().zoom_by_at_ndc(
-                    (scroll_y as f64 * 0.002).exp(),
-                    focus_ndc,
-                    aspect,
-                );
+                if let Some(view) = self.active_view_mut() {
+                    view.with_projection(|proj| {
+                        proj.zoom_by_at_ndc((scroll_y as f64 * 0.002).exp(), focus_ndc, aspect)
+                    });
+                }
             } else if pinch_zoom > 0.0 && (pinch_zoom - 1.0).abs() > 1e-5 {
-                self.plotter
-                    .view_mut()
-                    .zoom_by_at_ndc(pinch_zoom as f64, focus_ndc, aspect);
+                if let Some(view) = self.active_view_mut() {
+                    view.with_projection(|proj| {
+                        proj.zoom_by_at_ndc(pinch_zoom as f64, focus_ndc, aspect)
+                    });
+                }
             }
         }
 
         // 每帧全量解算已提前到 `ui()` 开头；但拖动 / 编辑会在本帧内清空解算缓存
         // （`set_args` 使缓存失效），故绘制前必须再解算一次，否则拖动帧会整屏消失。
-        let dark = ui.visuals().dark_mode;
-        // 底图配色（背景 / 网格 / 坐标轴 / 标签）跟随主题家族与亮暗
-        self.plotter.set_colors(self.runtime.theme.canvas_colors());
+        let style = FrameStyle::from_theme(self.runtime.theme.id());
         let t = self.runtime.time_sec;
+        self.tick_view_anim();
 
         // 点参数 / 线上参数的实时点预览（供待定条与临时预览对象共用）。
         let point_preview = self.resolve_point_preview(
@@ -510,9 +529,10 @@ impl Gmk3App {
                 .filter(|pos| canvas_rect.contains(*pos))
                 .and_then(|pos| {
                     let ndc = pos_to_ndc(pos);
+                    let view = self.active_view()?;
                     self.actions.hover_candidate(
                         self.session.doc.active_monkey(),
-                        &self.plotter,
+                        view,
                         viewport_pt,
                         ndc,
                     )
@@ -525,24 +545,35 @@ impl Gmk3App {
             point_preview,
             hovered_candidate,
         );
-        let view = self.actions.view_state_with_hover(hovered_candidate);
-        let monkey = self.session.doc.active_monkey_mut();
+        let view_state = self.actions.view_state_with_hover(hovered_candidate);
         #[cfg(target_os = "android")]
         let solve_start = Instant::now();
-        self.plotter.update(t, |p| {
-            monkey.solve_at(t);
-            monkey.draw_into(p, dark, &view);
-            if let Some(objects) = pending_preview.as_deref() {
-                Monkey::draw_preview_objects(p, dark, objects);
-            }
-        });
+        self.session.doc.active_geometry_mut().monkey.solve_at(t);
         #[cfg(target_os = "android")]
         {
             self.runtime.perf.solve_ms += solve_start.elapsed().as_secs_f64() * 1e3;
         }
+        let geometry = self.session.doc.active_geometry();
+        let Some(view_data) = geometry.views.active_view() else {
+            return;
+        };
+        let previews = pending_preview.as_deref().unwrap_or(&[]);
+        crate::scene::build_into(
+            &mut self.scene,
+            &SceneInput {
+                monkey: &geometry.monkey,
+                view: view_data,
+                viewport_px,
+                pixels_per_point: ppp,
+                style,
+                state: &view_state,
+                previews,
+                time: t,
+            },
+        );
 
         // 黑底 + wgpu 绘制回调 + 坐标文字 + 细框线
-        let colors = self.plotter.colors;
+        let colors = style.colors;
         let painter = ui.painter_at(canvas_rect);
         painter.rect_filled(
             canvas_rect,
@@ -554,16 +585,12 @@ impl Gmk3App {
             ),
         );
 
-        let draw_data = self.plotter.prepare_draw_data(viewport_px, ppp);
-        self.plotter
-            .prepare_labels_into(viewport_px, ppp, &mut self.ui.canvas_labels);
-        // 对象名标签（本轮仅点），与刻度标签合并绘制
-        self.session.doc.active_monkey().collect_labels(
-            &self.plotter,
+        let draw_data = crate::canvas::prepare::prepare_draw_data(
+            &self.scene,
+            view_data,
+            &style,
             viewport_px,
-            dark,
-            &view,
-            &mut self.ui.canvas_labels,
+            ppp,
         );
 
         painter.add(egui_wgpu::Callback::new_paint_callback(
@@ -571,7 +598,8 @@ impl Gmk3App {
             CanvasCallback { data: draw_data },
         ));
 
-        draw_canvas_labels(&painter, canvas_rect, &self.ui.canvas_labels);
+        let labels: &[CanvasLabel] = &self.scene.labels;
+        draw_canvas_labels(&painter, canvas_rect, labels);
 
         // 构造等待点时：鼠标位置的预览虚影（吸附对象 / 网格的视觉反馈）。
         self.draw_point_preview(ui, canvas_rect, aspect, point_preview);
@@ -592,8 +620,8 @@ impl Gmk3App {
                     .fixed_pos(canvas_rect.right_top() + vec2(-12.0, 12.0))
                     .pivot(egui::Align2::RIGHT_TOP)
                     .show(&ctx, |ui| {
-                        let resp =
-                            crate::gmk3_app::actions::render::pending_frame(ui).show(ui, |ui| {
+                        let resp = crate::gmk3_app::actions::render::pending_frame(ui)
+                            .show(ui, |ui| {
                                 crate::gmk3_app::actions::render::pending_bar(
                                     ui,
                                     &mut self.actions,
@@ -625,10 +653,14 @@ impl Gmk3App {
         viewport_px: [f32; 2],
     ) {
         let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
+        let geometry = self.session.doc.active_geometry_mut();
+        let Some(view) = geometry.views.active_view() else {
+            return;
+        };
         let _ = crate::gmk3_app::actions::point::handle_click(
             &mut self.actions,
-            self.session.doc.active_monkey_mut(),
-            &self.plotter,
+            &mut geometry.monkey,
+            view,
             ndc,
             aspect,
             viewport_pt,
@@ -644,16 +676,17 @@ impl Gmk3App {
 
 #[cfg(test)]
 mod tests {
+    use crate::view::model::ViewData;
 
     #[test]
     fn dot_projects_to_canvas_center() {
-        let plotter = crate::canvas::plotter::Plotter::new();
+        let view = ViewData::default();
         let rect = eframe::egui::Rect::from_min_size(
             eframe::egui::pos2(0.0, 0.0),
             eframe::egui::vec2(800.0, 600.0),
         );
         let dot = crate::pakoo_forest::geo::Dot::from_affine_f64(0.0, 0.0);
-        let pos = super::dot_to_canvas_pos(&plotter, rect, 4.0 / 3.0, &dot).expect("原点可投影");
+        let pos = super::dot_to_canvas_pos(&view, rect, 4.0 / 3.0, &dot).expect("原点可投影");
         assert!((pos - rect.center()).length() < 1e-3);
     }
 }

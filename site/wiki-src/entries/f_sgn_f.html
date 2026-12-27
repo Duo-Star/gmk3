@@ -39,7 +39,20 @@ P : d_xy_f_f v 0 # sun
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Float({ let x = lit(args, 0); if x.is_nan() { f64::NAN } else if x &gt; 0.0 { 1.0 } else if x &lt; 0.0 { -1.0 } else { 0.0 } }))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Float({
+        let x = lit(args, 0);
+        if x.is_nan() {
+            f64::NAN
+        } else if x &gt; 0.0 {
+            1.0
+        } else if x &lt; 0.0 {
+            -1.0
+        } else {
+            0.0
+        }
+    }))
+}</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>
 <ul>

@@ -12,7 +12,7 @@ use eframe::egui::{
 };
 
 use super::colors::{STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha};
-use crate::canvas::plotter::GridMode;
+use crate::view::grid::GridMode;
 use crate::i18n;
 use crate::lang::Lang;
 

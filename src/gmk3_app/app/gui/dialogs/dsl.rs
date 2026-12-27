@@ -192,7 +192,6 @@ impl Gmk3App {
         }
 
         if flags.views_changed {
-            self.store_active_view();
             let include = self.ui.dsl_dialog.as_ref().is_some_and(|d| d.include_views);
             let text = self.session.doc.export_dsl(include);
             if let Some(dialog) = self.ui.dsl_dialog.as_mut() {
@@ -211,7 +210,9 @@ impl Gmk3App {
         }
         if flags.confirm {
             if is_import {
-                let text = self.ui.dsl_dialog
+                let text = self
+                    .ui
+                    .dsl_dialog
                     .as_ref()
                     .map(|d| d.text.clone())
                     .unwrap_or_default();
@@ -224,14 +225,14 @@ impl Gmk3App {
                         self.ui.geometry_rename = None;
                         self.ui.geometry_delete = None;
                         self.ui.mobile_page_tab = MobilePageTab::Overview;
-                        self.load_active_view();
+                        self.cancel_view_anim();
                         self.reset_action_manager();
                         self.ui.drag = None;
                         self.ui.delete_confirm = None;
                         self.ui.comment_edit = None;
                         self.ui.literal_edit = None;
                         self.ui.page_edit = None;
-                                                flags.close = true;
+                        flags.close = true;
                     }
                     Err(diags) => {
                         if let Some(dialog) = self.ui.dsl_dialog.as_mut() {

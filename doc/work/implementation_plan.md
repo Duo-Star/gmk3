@@ -1,4 +1,5 @@
 > 状态：已实现（2026-12-11）。实际格式与行为以 geometry.md / architecture.md / ui-ux.md / decisions.md 为准；本文保留当时的设计过程。
+> 注：后续 D28（2026-12-27）已把视图模型/投影拆到 `view/`，并把场景/查询拆到 `scene/`，`canvas/plotter.rs` 与 `monkey/view.rs` 等旧路径已退役；现架构见 `architecture.md`。
 
 # 标签页与压缩视图实施计划（修订版）
 

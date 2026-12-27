@@ -9,10 +9,13 @@ impl Gmk3App {
         use crate::gmk3_app::telescope::{self, NAME_FONT_SIZE, TELESCOPE_HEIGHT};
 
         // 文档被替换 / 对象被删除后，清掉失效的实数编辑弹框。
-        if self.ui.literal_edit
-            .as_ref()
-            .is_some_and(|edit| self.session.doc.active_monkey().stmt_of(edit.head).is_none())
-        {
+        if self.ui.literal_edit.as_ref().is_some_and(|edit| {
+            self.session
+                .doc
+                .active_monkey()
+                .stmt_of(edit.head)
+                .is_none()
+        }) {
             self.ui.literal_edit = None;
         }
 
@@ -360,7 +363,9 @@ impl Gmk3App {
 
         if let Some(id) = clicked {
             if self.actions.is_busy() {
-                let _ = self.actions.pick_object(self.session.doc.active_monkey_mut(), id);
+                let _ = self
+                    .actions
+                    .pick_object(self.session.doc.active_monkey_mut(), id);
                 self.finish_construction_if_done();
             } else {
                 self.actions.select(id);

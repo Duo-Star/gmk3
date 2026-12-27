@@ -31,9 +31,7 @@ use crate::lang::Lang;
 use crate::monkey::{GeoKind, GeoObject};
 use crate::pakoo_forest::calc::{Complex, Mat3C};
 use crate::pakoo_forest::geo::symmetry;
-use crate::pakoo_forest::geo::{
-    Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine,
-};
+use crate::pakoo_forest::geo::{Conic, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine};
 
 /// 求值期实参（已由解算器解析）。
 pub enum ArgValue<'a> {
@@ -1096,11 +1094,7 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is the conic defined by a 3×3 matrix (nine real entries, row-major)",
         eval: |args| {
             let c = |i: usize| Complex::from_f64(lit(args, i));
-            let matrix = Mat3C::new([
-                [c(0), c(1), c(2)],
-                [c(3), c(4), c(5)],
-                [c(6), c(7), c(8)],
-            ]);
+            let matrix = Mat3C::new([[c(0), c(1), c(2)], [c(3), c(4), c(5)], [c(6), c(7), c(8)]]);
             one(GeoObject::Conic(Conic::from_matrix(matrix)))
         },
     },
@@ -1472,11 +1466,7 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "QuDot of CrossLine-conic intersections",
         explain_zh: "[out 0] 是叉线 [in 0] 的两条直线分别与曲线 [in 1] 的交点构成的合点，每个骈点的两个单点位于叉线同一支上",
         explain_en: "[out 0] is the QuDot of intersections of the two lines of CrossLine [in 0] with conic [in 1]; the two points of each DuDot lie on one line of the CrossLine",
-        eval: |args| {
-            one(GeoObject::Qdot(
-                xline(args, 0).meet_conic(&conic(args, 1)),
-            ))
-        },
+        eval: |args| one(GeoObject::Qdot(xline(args, 0).meet_conic(&conic(args, 1)))),
     },
     MethodDef {
         name: "qd_meet_dx_l",
@@ -2540,7 +2530,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                dot(args, 0).approx_eq(&dot(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_l_l",
@@ -2550,7 +2544,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(line(args, 0).approx_eq(&line(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                line(args, 0).approx_eq(&line(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_c_c",
@@ -2560,7 +2558,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 0).approx_eq(&conic(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_dd_dd",
@@ -2570,7 +2572,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                ddot(args, 0).approx_eq(&ddot(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_qd_qd",
@@ -2580,7 +2586,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                qdot(args, 0).approx_eq(&qdot(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_x_x",
@@ -2590,7 +2600,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                xline(args, 0).approx_eq(&xline(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_dx_dx",
@@ -2600,7 +2614,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                dxline(args, 0).approx_eq(&dxline(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_td_td",
@@ -2610,7 +2628,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                tdot(args, 0).approx_eq(&tdot(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_tl_tl",
@@ -2620,7 +2642,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                tline(args, 0).approx_eq(&tline(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_eq_tc_tc",
@@ -2630,7 +2656,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Approx equal",
         explain_zh: "[out 0] 判定 [in 0] 与 [in 1] 是否射影近似相等",
         explain_en: "[out 0] checks whether [in 0] and [in 1] are projectively approximately equal",
-        eval: |args| one(GeoObject::Bool(tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                tcir(args, 0).approx_eq(&tcir(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_on_d_l",
@@ -2640,7 +2670,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Point on line",
         explain_zh: "[out 0] 判定点 [in 0] 是否在直线 [in 1] 上",
         explain_en: "[out 0] checks whether point [in 0] lies on line [in 1]",
-        eval: |args| one(GeoObject::Bool(dot(args, 0).is_on_line(line(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                dot(args, 0).is_on_line(line(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_on_d_c",
@@ -2650,7 +2684,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Point on conic",
         explain_zh: "[out 0] 判定点 [in 0] 是否在曲线 [in 1] 上",
         explain_en: "[out 0] checks whether point [in 0] lies on conic [in 1]",
-        eval: |args| one(GeoObject::Bool(conic(args, 1).contains(&dot(args, 0), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 1).contains(&dot(args, 0), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_in_d_dd",
@@ -2660,7 +2698,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Point in DuDot",
         explain_zh: "[out 0] 判定点 [in 0] 是否属于骈点 [in 1]",
         explain_en: "[out 0] checks whether point [in 0] belongs to DuDot [in 1]",
-        eval: |args| one(GeoObject::Bool(ddot(args, 1).contains(&dot(args, 0), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                ddot(args, 1).contains(&dot(args, 0), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_col_d_d_d",
@@ -2670,7 +2712,13 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Collinear",
         explain_zh: "[out 0] 判定点 [in 0]、[in 1]、[in 2] 是否共线",
         explain_en: "[out 0] checks whether points [in 0], [in 1] and [in 2] are collinear",
-        eval: |args| one(GeoObject::Bool(dot(args, 0).is_collinear(dot(args, 1), dot(args, 2), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(dot(args, 0).is_collinear(
+                dot(args, 1),
+                dot(args, 2),
+                PRED_EPS,
+            )))
+        },
     },
     MethodDef {
         name: "b_par_l_l",
@@ -2680,7 +2728,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Parallel lines",
         explain_zh: "[out 0] 判定直线 [in 0] 与 [in 1] 是否平行",
         explain_en: "[out 0] checks whether lines [in 0] and [in 1] are parallel",
-        eval: |args| one(GeoObject::Bool(line(args, 0).is_pall(line(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                line(args, 0).is_pall(line(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_perp_l_l",
@@ -2690,7 +2742,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Perpendicular lines",
         explain_zh: "[out 0] 判定直线 [in 0] 与 [in 1] 是否垂直",
         explain_en: "[out 0] checks whether lines [in 0] and [in 1] are perpendicular",
-        eval: |args| one(GeoObject::Bool(line(args, 0).is_vert(line(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                line(args, 0).is_vert(line(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_tang_l_c",
@@ -2700,7 +2756,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Line tangent to conic",
         explain_zh: "[out 0] 判定直线 [in 0] 是否与曲线 [in 1] 相切",
         explain_en: "[out 0] checks whether line [in 0] is tangent to conic [in 1]",
-        eval: |args| one(GeoObject::Bool(conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 1).is_tangent_line(&line(args, 0), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_line_c",
@@ -2770,7 +2830,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Is generalized circle",
         explain_zh: "[out 0] 判定曲线 [in 0] 是否属于广义圆空间",
         explain_en: "[out 0] checks whether conic [in 0] is a generalized circle",
-        eval: |args| one(GeoObject::Bool(conic(args, 0).is_generalized_circle(PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 0).is_generalized_circle(PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_genline_c",
@@ -2780,7 +2844,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Is generalized line",
         explain_zh: "[out 0] 判定曲线 [in 0] 是否为广义圆意义下的直线",
         explain_en: "[out 0] checks whether conic [in 0] is a generalized line",
-        eval: |args| one(GeoObject::Bool(conic(args, 0).is_generalized_line(PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 0).is_generalized_line(PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_gencircles_tc",
@@ -2790,7 +2858,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "All generalized circles",
         explain_zh: "[out 0] 判定汆圆 [in 0] 的三个成员是否都属于广义圆",
         explain_en: "[out 0] checks whether all three members of TriCircle [in 0] are generalized circles",
-        eval: |args| one(GeoObject::Bool(tcir(args, 0).is_generalized_circles(PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                tcir(args, 0).is_generalized_circles(PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_orth_c_c",
@@ -2800,7 +2872,11 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Orthogonal circles",
         explain_zh: "[out 0] 判定广义圆 [in 0] 与 [in 1] 是否正交",
         explain_en: "[out 0] checks whether generalized circles [in 0] and [in 1] are orthogonal",
-        eval: |args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 0).circle_orthogonal(&conic(args, 1), PRED_EPS),
+            ))
+        },
     },
     MethodDef {
         name: "b_conjdir_c_l_l",
@@ -2810,7 +2886,15 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Conjugate directions",
         explain_zh: "[out 0] 判定直线 [in 1] 与 [in 2] 的方向是否关于曲线 [in 0] 共轭",
         explain_en: "[out 0] checks whether directions of lines [in 1] and [in 2] are conjugate with respect to conic [in 0]",
-        eval: |args| one(GeoObject::Bool(conic(args, 0).conic_are_conjugate_directions(&line(args, 1), &line(args, 2), PRED_EPS))),
+        eval: |args| {
+            one(GeoObject::Bool(
+                conic(args, 0).conic_are_conjugate_directions(
+                    &line(args, 1),
+                    &line(args, 2),
+                    PRED_EPS,
+                ),
+            ))
+        },
     },
     // ---- 布尔运算 ----
     MethodDef {
@@ -3012,7 +3096,20 @@ pub static METHODS: &[MethodDef] = &[
         alias_en: "Sign",
         explain_zh: "[out 0] 是 [in 0] 的符号（-1 / 0 / 1）",
         explain_en: "[out 0] is the sign of [in 0] (-1 / 0 / 1)",
-        eval: |args| one(GeoObject::Float({ let x = lit(args, 0); if x.is_nan() { f64::NAN } else if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 } })),
+        eval: |args| {
+            one(GeoObject::Float({
+                let x = lit(args, 0);
+                if x.is_nan() {
+                    f64::NAN
+                } else if x > 0.0 {
+                    1.0
+                } else if x < 0.0 {
+                    -1.0
+                } else {
+                    0.0
+                }
+            }))
+        },
     },
     MethodDef {
         name: "f_sqrt_f",
@@ -3134,7 +3231,6 @@ pub static METHODS: &[MethodDef] = &[
         explain_en: "[out 0] is [in 0] rounded to nearest",
         eval: |args| one(GeoObject::Float(lit(args, 0).round())),
     },
-
 ];
 
 #[cfg(test)]
@@ -3223,7 +3319,9 @@ mod tests {
     #[test]
     fn float_methods_eval_and_accept_float_refs() {
         let eval = |name: &str, args: &[ArgValue<'_>]| {
-            let def = method_by_name(name).unwrap_or_else(|| panic!("缺少方法 {name}")).def();
+            let def = method_by_name(name)
+                .unwrap_or_else(|| panic!("缺少方法 {name}"))
+                .def();
             assert_eq!(def.outs, &[GeoKind::Float], "{name}");
             match (def.eval)(args).as_slice() {
                 [GeoObject::Float(x)] => *x,
@@ -3232,15 +3330,44 @@ mod tests {
         };
         let two = GeoObject::Float(2.0);
         let half = GeoObject::Float(0.5);
-        assert_eq!(eval("f_add_f_f", &[ArgValue::Lit(1.5), ArgValue::Ref(&two)]), 3.5);
-        assert_eq!(eval("f_sub_f_f", &[ArgValue::Ref(&two), ArgValue::Lit(0.5)]), 1.5);
-        assert_eq!(eval("f_mul_f_f", &[ArgValue::Lit(3.0), ArgValue::Ref(&two)]), 6.0);
-        assert_eq!(eval("f_div_f_f", &[ArgValue::Lit(3.0), ArgValue::Ref(&two)]), 1.5);
-        assert_eq!(eval("f_pow_f_f", &[ArgValue::Ref(&two), ArgValue::Lit(3.0)]), 8.0);
-        assert_eq!(eval("f_min_f_f", &[ArgValue::Ref(&two), ArgValue::Ref(&half)]), 0.5);
-        assert_eq!(eval("f_max_f_f", &[ArgValue::Ref(&two), ArgValue::Ref(&half)]), 2.0);
-        assert_eq!(eval("f_hypot_f_f", &[ArgValue::Lit(3.0), ArgValue::Lit(4.0)]), 5.0);
-        assert!((eval("f_atan2_f_f", &[ArgValue::Lit(1.0), ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_4).abs() < 1e-12);
+        assert_eq!(
+            eval("f_add_f_f", &[ArgValue::Lit(1.5), ArgValue::Ref(&two)]),
+            3.5
+        );
+        assert_eq!(
+            eval("f_sub_f_f", &[ArgValue::Ref(&two), ArgValue::Lit(0.5)]),
+            1.5
+        );
+        assert_eq!(
+            eval("f_mul_f_f", &[ArgValue::Lit(3.0), ArgValue::Ref(&two)]),
+            6.0
+        );
+        assert_eq!(
+            eval("f_div_f_f", &[ArgValue::Lit(3.0), ArgValue::Ref(&two)]),
+            1.5
+        );
+        assert_eq!(
+            eval("f_pow_f_f", &[ArgValue::Ref(&two), ArgValue::Lit(3.0)]),
+            8.0
+        );
+        assert_eq!(
+            eval("f_min_f_f", &[ArgValue::Ref(&two), ArgValue::Ref(&half)]),
+            0.5
+        );
+        assert_eq!(
+            eval("f_max_f_f", &[ArgValue::Ref(&two), ArgValue::Ref(&half)]),
+            2.0
+        );
+        assert_eq!(
+            eval("f_hypot_f_f", &[ArgValue::Lit(3.0), ArgValue::Lit(4.0)]),
+            5.0
+        );
+        assert!(
+            (eval("f_atan2_f_f", &[ArgValue::Lit(1.0), ArgValue::Lit(1.0)])
+                - std::f64::consts::FRAC_PI_4)
+                .abs()
+                < 1e-12
+        );
         assert_eq!(eval("f_neg_f", &[ArgValue::Ref(&two)]), -2.0);
         assert_eq!(eval("f_abs_f", &[ArgValue::Lit(-2.0)]), 2.0);
         assert_eq!(eval("f_sgn_f", &[ArgValue::Lit(-2.0)]), -1.0);
@@ -3250,12 +3377,20 @@ mod tests {
         assert_eq!(eval("f_sqrt_f", &[ArgValue::Lit(9.0)]), 3.0);
         assert!((eval("f_exp_f", &[ArgValue::Lit(0.0)]) - 1.0).abs() < 1e-12);
         assert!((eval("f_ln_f", &[ArgValue::Lit(1.0)])).abs() < 1e-12);
-        assert!((eval("f_sin_f", &[ArgValue::Lit(std::f64::consts::FRAC_PI_2)]) - 1.0).abs() < 1e-12);
+        assert!(
+            (eval("f_sin_f", &[ArgValue::Lit(std::f64::consts::FRAC_PI_2)]) - 1.0).abs() < 1e-12
+        );
         assert!((eval("f_cos_f", &[ArgValue::Lit(0.0)]) - 1.0).abs() < 1e-12);
-        assert!((eval("f_tan_f", &[ArgValue::Lit(std::f64::consts::FRAC_PI_4)]) - 1.0).abs() < 1e-12);
-        assert!((eval("f_asin_f", &[ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_2).abs() < 1e-12);
+        assert!(
+            (eval("f_tan_f", &[ArgValue::Lit(std::f64::consts::FRAC_PI_4)]) - 1.0).abs() < 1e-12
+        );
+        assert!(
+            (eval("f_asin_f", &[ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_2).abs() < 1e-12
+        );
         assert!((eval("f_acos_f", &[ArgValue::Lit(1.0)])).abs() < 1e-12);
-        assert!((eval("f_atan_f", &[ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_4).abs() < 1e-12);
+        assert!(
+            (eval("f_atan_f", &[ArgValue::Lit(1.0)]) - std::f64::consts::FRAC_PI_4).abs() < 1e-12
+        );
         assert_eq!(eval("f_floor_f", &[ArgValue::Lit(1.7)]), 1.0);
         assert_eq!(eval("f_ceil_f", &[ArgValue::Lit(1.2)]), 2.0);
         assert_eq!(eval("f_round_f", &[ArgValue::Lit(1.6)]), 2.0);
@@ -3273,15 +3408,23 @@ mod tests {
         let l = def("l_abc_f_f_f");
         let out = (l.eval)(&[ArgValue::Lit(0.0), ArgValue::Lit(1.0), ArgValue::Lit(-2.0)]);
         match out.as_slice() {
-            [GeoObject::Line(line)] => assert!(line.contains(&Dot::from_f64s(3.0, 2.0, 1.0), 1e-12)),
+            [GeoObject::Line(line)] => {
+                assert!(line.contains(&Dot::from_f64s(3.0, 2.0, 1.0), 1e-12))
+            }
             other => panic!("应为直线：{other:?}"),
         }
         let c = def("c_mat_f_f_f_f_f_f_f_f_f");
         // 非对称输入按 (Q+Qᵀ)/2 对称化：上三角 [1,0,0; 0,1,0; 0,0,-1]。
         let out = (c.eval)(&[
-            ArgValue::Lit(1.0), ArgValue::Lit(0.0), ArgValue::Lit(0.0),
-            ArgValue::Lit(0.0), ArgValue::Lit(1.0), ArgValue::Lit(0.0),
-            ArgValue::Lit(0.0), ArgValue::Lit(0.0), ArgValue::Lit(-1.0),
+            ArgValue::Lit(1.0),
+            ArgValue::Lit(0.0),
+            ArgValue::Lit(0.0),
+            ArgValue::Lit(0.0),
+            ArgValue::Lit(1.0),
+            ArgValue::Lit(0.0),
+            ArgValue::Lit(0.0),
+            ArgValue::Lit(0.0),
+            ArgValue::Lit(-1.0),
         ]);
         match out.as_slice() {
             [GeoObject::Conic(conic)] => {
@@ -3295,10 +3438,7 @@ mod tests {
     #[test]
     fn lit_helper_accepts_time_float_reference() {
         let value = GeoObject::Float(2.5);
-        let args = [
-            ArgValue::Lit(1.0),
-            ArgValue::Ref(&value),
-        ];
+        let args = [ArgValue::Lit(1.0), ArgValue::Ref(&value)];
         assert_eq!(lit(&args, 0), 1.0);
         assert_eq!(lit(&args, 1), 2.5);
     }
@@ -3344,10 +3484,16 @@ mod tests {
         };
         assert!(eval("b_on_d_l", &[ArgValue::Ref(&p), ArgValue::Ref(&lx)]));
         assert!(eval("b_on_d_l", &[ArgValue::Ref(&q), ArgValue::Ref(&lx)]));
-        assert!(!eval("b_on_d_c", &[ArgValue::Ref(&p), ArgValue::Ref(&circle)]));
+        assert!(!eval(
+            "b_on_d_c",
+            &[ArgValue::Ref(&p), ArgValue::Ref(&circle)]
+        ));
         assert!(eval("b_in_d_dd", &[ArgValue::Ref(&p), ArgValue::Ref(&dd)]));
         assert!(eval("b_par_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&lx)]));
-        assert!(eval("b_perp_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&ly)]));
+        assert!(eval(
+            "b_perp_l_l",
+            &[ArgValue::Ref(&lx), ArgValue::Ref(&ly)]
+        ));
         assert!(eval("b_circle_c", &[ArgValue::Ref(&circle)]));
         assert!(!eval("b_deg_c", &[ArgValue::Ref(&circle)]));
     }
@@ -3580,7 +3726,10 @@ mod tests {
         assert!(matches!(meet.as_slice(), [GeoObject::Ddot(_)]));
 
         let dd2 = eval("dd_pair_d_d", &[ArgValue::Ref(&r), ArgValue::Ref(&s)]);
-        let dx_j = eval("dx_join_dd_dd", &[ArgValue::Ref(&dd[0]), ArgValue::Ref(&dd2[0])]);
+        let dx_j = eval(
+            "dx_join_dd_dd",
+            &[ArgValue::Ref(&dd[0]), ArgValue::Ref(&dd2[0])],
+        );
         assert!(matches!(dx_j.as_slice(), [GeoObject::DXLine(_)]));
 
         let x2 = eval("x_pair_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&ly)]);
@@ -3593,10 +3742,16 @@ mod tests {
             &[ArgValue::Ref(&x), ArgValue::Ref(&unit_conic)],
         );
         assert!(matches!(qd_xc.as_slice(), [GeoObject::Qdot(_)]));
-        let dx_pol = eval("dx_polar_c_qd", &[ArgValue::Ref(&unit_conic), ArgValue::Ref(&qd[0])]);
+        let dx_pol = eval(
+            "dx_polar_c_qd",
+            &[ArgValue::Ref(&unit_conic), ArgValue::Ref(&qd[0])],
+        );
         assert!(matches!(dx_pol.as_slice(), [GeoObject::DXLine(_)]));
 
-        let qd_pol = eval("qd_polar_dx_c", &[ArgValue::Ref(&dx), ArgValue::Ref(&unit_conic)]);
+        let qd_pol = eval(
+            "qd_polar_dx_c",
+            &[ArgValue::Ref(&dx), ArgValue::Ref(&unit_conic)],
+        );
         assert!(matches!(qd_pol.as_slice(), [GeoObject::Qdot(_)]));
 
         let dissoc_d = eval("d_d_dissoc_dd", &[ArgValue::Ref(&dd[0])]);
@@ -3627,26 +3782,28 @@ mod tests {
 
         let td = eval(
             "td_d_d_d",
-            &[
-                ArgValue::Ref(&p),
-                ArgValue::Ref(&q),
-                ArgValue::Ref(&r),
-            ],
+            &[ArgValue::Ref(&p), ArgValue::Ref(&q), ArgValue::Ref(&r)],
         );
         let GeoObject::Tdot(td) = td[0] else {
             panic!("期望汆点");
         };
 
-        let tl = eval("tl_l_l_l", &[ArgValue::Ref(&lx), ArgValue::Ref(&ly), ArgValue::Ref(&l3)]);
+        let tl = eval(
+            "tl_l_l_l",
+            &[ArgValue::Ref(&lx), ArgValue::Ref(&ly), ArgValue::Ref(&l3)],
+        );
         assert!(matches!(tl.as_slice(), [GeoObject::TLine(_)]));
         let GeoObject::TLine(tl) = tl[0] else {
             panic!("期望汆线");
         };
-        assert!(tl.vertices().approx_eq(&Tdot::new(
-            Dot::from_affine_f64(0.0, 0.0),
-            Dot::from_affine_f64(0.0, 1.0),
-            Dot::from_affine_f64(1.0, 0.0),
-        ), 1e-10));
+        assert!(tl.vertices().approx_eq(
+            &Tdot::new(
+                Dot::from_affine_f64(0.0, 0.0),
+                Dot::from_affine_f64(0.0, 1.0),
+                Dot::from_affine_f64(1.0, 0.0),
+            ),
+            1e-10
+        ));
 
         let td_obj = GeoObject::Tdot(td);
         let verts = eval("d_d_d_td", &[ArgValue::Ref(&td_obj)]);
@@ -3709,13 +3866,19 @@ mod tests {
             "td_extouch_td",
         ] {
             assert!(
-                matches!(eval(name, &[ArgValue::Ref(&td_obj)]).as_slice(), [GeoObject::Tdot(_)]),
+                matches!(
+                    eval(name, &[ArgValue::Ref(&td_obj)]).as_slice(),
+                    [GeoObject::Tdot(_)]
+                ),
                 "{name}"
             );
         }
         for name in ["c_incircle_td", "c_ninepoint_td"] {
             assert!(
-                matches!(eval(name, &[ArgValue::Ref(&td_obj)]).as_slice(), [GeoObject::Conic(_)]),
+                matches!(
+                    eval(name, &[ArgValue::Ref(&td_obj)]).as_slice(),
+                    [GeoObject::Conic(_)]
+                ),
                 "{name}"
             );
         }
@@ -3811,15 +3974,14 @@ mod tests {
         let l3 = GeoObject::Line(Line::from_f64s(3.0, 4.0, -12.0));
         let out = eval(
             "c_circle_3l_l_l_l",
-            &[
-                ArgValue::Ref(&l1),
-                ArgValue::Ref(&l2),
-                ArgValue::Ref(&l3),
-            ],
+            &[ArgValue::Ref(&l1), ArgValue::Ref(&l2), ArgValue::Ref(&l3)],
         );
         match out[0] {
             GeoObject::Conic(c) => {
-                assert!(c.circle_center().approx_eq(&Dot::from_affine_f64(1.0, 1.0), 1e-9));
+                assert!(
+                    c.circle_center()
+                        .approx_eq(&Dot::from_affine_f64(1.0, 1.0), 1e-9)
+                );
                 assert!((c.circle_radius().re - 1.0).abs() < 1e-9);
             }
             ref other => panic!("{other:?}"),
@@ -3887,10 +4049,9 @@ mod tests {
             ],
         );
         match qc[0] {
-            GeoObject::Conic(q) => assert!(q.approx_eq(
-                &Conic::from_f64s(1.0, 0.0, 4.0, 0.0, 0.0, -4.0),
-                1e-9
-            )),
+            GeoObject::Conic(q) => {
+                assert!(q.approx_eq(&Conic::from_f64s(1.0, 0.0, 4.0, 0.0, 0.0, -4.0), 1e-9))
+            }
             ref other => panic!("{other:?}"),
         }
 

@@ -153,7 +153,11 @@ R : b_orth_c_c circ gl # sun</template>
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Bool(conic(args, 0).circle_orthogonal(&amp;conic(args, 1), PRED_EPS)))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Bool(
+        conic(args, 0).circle_orthogonal(&amp;conic(args, 1), PRED_EPS),
+    ))
+}</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_as_circle.rs#L226" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_as_circle.rs:226</code></a></p>
 <pre><code class="language-rust">pub fn circle_orthogonal(&amp;self, other: &amp;Conic, eps: f64) -&gt; bool {

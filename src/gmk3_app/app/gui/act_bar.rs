@@ -7,7 +7,9 @@ impl Gmk3App {
     ///
     /// 构造进行中时固定到 armed 操作所属分类；其余情况优先保留用户选择，
     /// 若该分类在新上下文不存在则回退到第一个分类。
-    pub(crate) fn action_tab_state(&self) -> (Option<GeoKind>, Option<crate::gmk3_app::actions::ActionTab>) {
+    pub(crate) fn action_tab_state(
+        &self,
+    ) -> (Option<GeoKind>, Option<crate::gmk3_app::actions::ActionTab>) {
         let ctx = self
             .actions
             .selected()

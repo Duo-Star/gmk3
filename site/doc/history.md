@@ -2,6 +2,10 @@
 
 > 记录站点工程、文档与结构的演进；页面文本与上站内容直接维护在 HTML 中，不在本文件保存草稿。
 
+## 2026-12-27
+
+- **核心分层重构（view / scene）**：把持久视图模型、投影/相机与网格数学从 `canvas` 拆到 `view/`；新增只读派生的 `scene/` 层承载样式解析、复合展开、标签、场景帧与拾取/吸附查询；`monkey` 恢复纯 IR/解算，`document` 直接依赖 `view`；`canvas` 仅保留渲染准备与 GPU 后端，`Plotter` 退役，相机状态统一由 `Document` 中的 `ViewData` 持有。示例、方法目录与维基源码片段已同步再生，现有测试全部通过。
+
 ## 2026-12-26
 
 - **新增探索椭圆/探索抛物线并更新椭圆曲线示例组**：加入 `about_ellipse.gmk3`（探索椭圆）与 `about_parabola.gmk3`（探索抛物线），扩展 `about_hyperbola.gmk3` 为五个图表（探索双曲线，新增包络抛物线）；同步更新 `conic_ruler.gmk3`、`simson_theorem.gmk3` 源码与统计。示例库更新为 21 个示例 / 62 个 geometry 预览（124 张双主题 WebP），重新生成 `manifest.json`，新增中英文 `examples/about_ellipse/`、`examples/about_parabola/` 详情页，重命名双曲线详情页为“探索双曲线”；并同步 `/examples/`、首页橱窗、GMK3 深页、`llms.txt`、`sitemap.xml`（296 个可索引 URL）与站点文档计数。

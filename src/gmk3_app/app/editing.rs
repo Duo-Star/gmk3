@@ -22,7 +22,9 @@ impl Gmk3App {
     pub(crate) fn arm_construction(&mut self, action: &'static Action) {
         let before = self.session.doc.clone();
         let geometry = self.session.doc.active_geometry_name().to_owned();
-        let outcome = self.actions.arm(self.session.doc.active_monkey_mut(), action);
+        let outcome = self
+            .actions
+            .arm(self.session.doc.active_monkey_mut(), action);
         match outcome {
             Outcome::Armed => {
                 self.session.construction_history.begin(before, geometry);
@@ -38,7 +40,8 @@ impl Gmk3App {
 
     pub(crate) fn finish_construction_if_done(&mut self) {
         if !self.actions.is_busy() {
-            self.session.construction_history
+            self.session
+                .construction_history
                 .finish(&mut self.session.history, &self.session.doc);
         }
     }
@@ -60,7 +63,7 @@ impl Gmk3App {
         self.ui.literal_edit = None;
         self.ui.delete_confirm = None;
         self.finish_page_edit();
-            }
+    }
 
     /// 记录当前活动图表上的离散编辑。
     pub(crate) fn record_document_edit(&mut self, before: Document, label: &'static str) {
@@ -112,7 +115,7 @@ impl Gmk3App {
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
-                self.load_active_view();
+        self.cancel_view_anim();
     }
 
     pub(crate) fn prepare_for_history_navigation(&mut self) -> bool {
@@ -125,7 +128,6 @@ impl Gmk3App {
         }
         self.flush_comment_edit();
         self.finish_page_edit();
-        self.store_active_view();
         true
     }
 
@@ -150,12 +152,14 @@ impl Gmk3App {
     pub(crate) fn apply_note(&mut self, target: NoteTarget, text: &str) {
         match target {
             NoteTarget::Above(id) => {
-                self.session.doc
+                self.session
+                    .doc
                     .active_monkey_mut()
                     .set_note(id, NoteSlot::Above, text)
             }
             NoteTarget::Inline(id) => {
-                self.session.doc
+                self.session
+                    .doc
                     .active_monkey_mut()
                     .set_note(id, NoteSlot::Inline, text)
             }
@@ -173,7 +177,13 @@ impl Gmk3App {
     }
 
     /// Shift+V / Shift+D / Shift+L 的样式开关。
-    pub(crate) fn toggle_selected_style(&mut self, id: ObjectId, visible: bool, draggable: bool, label: bool) {
+    pub(crate) fn toggle_selected_style(
+        &mut self,
+        id: ObjectId,
+        visible: bool,
+        draggable: bool,
+        label: bool,
+    ) {
         let Some(style) = self.session.doc.active_monkey().style_of(id).copied() else {
             return;
         };

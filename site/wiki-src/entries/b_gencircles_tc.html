@@ -57,7 +57,11 @@ R : b_gencircles_tc TC # sun
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Bool(tcir(args, 0).is_generalized_circles(PRED_EPS)))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Bool(
+        tcir(args, 0).is_generalized_circles(PRED_EPS),
+    ))
+}</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L90" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:90</code></a></p>
 <pre><code class="language-rust">pub fn is_generalized_circles(&amp;self, eps: f64) -&gt; bool {

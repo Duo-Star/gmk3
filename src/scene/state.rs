@@ -1,5 +1,5 @@
 // src/monkey/view.rs
-//! 渲染 / 交互视图态。
+//! 场景层的瞬时表现态：选中/高亮/悬停/筛选与强调级别。
 //!
 //! 这些类型描述的是"**怎么看**"，不是几何对象本身：
 //! - [`KindMask`]：一组几何类型的位掩码（筛选、拾取）；
@@ -7,7 +7,7 @@
 //! - [`Emphasis`]：某个对象本帧视觉上的强调级别。
 //!
 //! 关键约定：这些状态**不存进 `Monkey`**，每帧由操作管理器派生后传入
-//! [`crate::monkey::Monkey::draw_into`] / 拾取接口。这样几何 IR 保持纯净，
+//! 场景/拾取接口。这样几何 IR 保持纯净，
 //! 视觉与命中检测永远共享同一个事实源，不会出现"看着灰但还能点"的失配。
 
 use crate::monkey::{GeoKind, ObjectId};
@@ -76,9 +76,7 @@ impl ViewState<'_> {
     /// 是否高亮（选中、构造参数或等待参数时的鼠标候选）。
     #[inline]
     pub fn is_highlighted(&self, id: ObjectId) -> bool {
-        self.selected == Some(id)
-            || self.hovered == Some(id)
-            || self.highlighted.contains(&id)
+        self.selected == Some(id) || self.hovered == Some(id) || self.highlighted.contains(&id)
     }
 
     /// 某对象的强调级别（高亮优先于淡化）。

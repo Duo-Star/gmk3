@@ -98,7 +98,7 @@ impl CanvasSpec {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ViewExportSettings {
     pub canvas: Option<CanvasSpec>,
-    pub theme: Option<crate::canvas::theme::ThemeId>,
+    pub theme: Option<crate::view::ThemeId>,
 }
 
 impl ViewExportSettings {
@@ -122,14 +122,39 @@ mod tests {
         assert_eq!(CanvasSpec::parse_token("1280x720@2"), Some(spec));
         assert_eq!(CanvasSpec::parse_token(&spec.format_token()), Some(spec));
         assert_eq!(spec.logical_size_pt(), [640.0, 360.0]);
-        assert_eq!(CanvasSpec::parse_token("1280x720"), Some(CanvasSpec { width_px: 1280, height_px: 720, pixels_per_point: 1.0 }));
+        assert_eq!(
+            CanvasSpec::parse_token("1280x720"),
+            Some(CanvasSpec {
+                width_px: 1280,
+                height_px: 720,
+                pixels_per_point: 1.0
+            })
+        );
     }
 
     #[test]
     fn canvas_spec_rejects_invalid_values() {
-        for bad in ["", "0x100", "100x0", "100", "100x100@0", "100x100@nan", "99999x100", "1920x1080@9", "10x10@x"] {
+        for bad in [
+            "",
+            "0x100",
+            "100x0",
+            "100",
+            "100x100@0",
+            "100x100@nan",
+            "99999x100",
+            "1920x1080@9",
+            "10x10@x",
+        ] {
             assert!(CanvasSpec::parse_token(bad).is_none(), "应拒绝 {bad}");
         }
-        assert!(CanvasSpec { width_px: 8192, height_px: 8192, pixels_per_point: 1.0 }.validate().is_err());
+        assert!(
+            CanvasSpec {
+                width_px: 8192,
+                height_px: 8192,
+                pixels_per_point: 1.0
+            }
+            .validate()
+            .is_err()
+        );
     }
 }

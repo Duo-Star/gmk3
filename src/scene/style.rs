@@ -1,5 +1,7 @@
 // src/canvas/styles.rs
-//! 画布层绘图样式（由 monkey 桥接自 DSL 绘图属性，勿与 DSL 层混淆）。
+//! 场景/画布的具体外观样式（由 DSL 样式属性解析而来）。
+//!
+//! 只依赖 `view::ThemeId` 的纯标识，不依赖 monkey/egui/wgpu；场景层与渲染后端共用。
 
 /// 点形状（与 DSL 点形状语义一一对应）：
 /// `solid` 实心圆；`hollow` 空心圆环；`cross`（DSL `dashed`）十字；
@@ -232,6 +234,31 @@ impl CanvasColors {
             Self::GRUVBOX_DARK
         } else {
             Self::GRUVBOX_LIGHT
+        }
+    }
+}
+
+/// 主题标识 → 画布底图配色。
+pub const fn canvas_colors(theme: crate::view::ThemeId) -> CanvasColors {
+    use crate::view::ThemeId;
+    match theme {
+        ThemeId::GruvboxNight => CanvasColors::GRUVBOX_DARK,
+        ThemeId::GruvboxDay => CanvasColors::GRUVBOX_LIGHT,
+        ThemeId::AtomNight => CanvasColors::DARK,
+        ThemeId::AtomDay => CanvasColors::LIGHT,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view::ThemeId;
+
+    #[test]
+    fn theme_canvas_colors_follow_dark_flag() {
+        for id in ThemeId::ALL {
+            let dark_bg = canvas_colors(id).background.iter().sum::<f32>() < 1.5;
+            assert_eq!(dark_bg, id.dark(), "{id:?}");
         }
     }
 }

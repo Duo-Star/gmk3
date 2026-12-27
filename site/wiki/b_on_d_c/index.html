@@ -151,7 +151,11 @@ R : b_on_d_c B circ # sun</template>
 
 <h2 id="rust">Rust 计算源码</h2>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
-<pre><code class="language-rust">|args| one(GeoObject::Bool(conic(args, 1).contains(&amp;dot(args, 0), PRED_EPS)))</code></pre>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Bool(
+        conic(args, 1).contains(&amp;dot(args, 0), PRED_EPS),
+    ))
+}</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic.rs#L197" rel="noopener"><code>src/pakoo_forest/geo/conic/conic.rs:197</code></a></p>
 <pre><code class="language-rust">pub fn contains(&amp;self, p: &amp;Dot, eps: f64) -&gt; bool {

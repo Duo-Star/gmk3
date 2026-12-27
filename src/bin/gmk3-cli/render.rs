@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use egui::{ViewportId, ViewportInfo};
-use gmk3::canvas::export::CanvasSpec;
-use gmk3::canvas::theme::ThemeId;
+use gmk3::view::export::CanvasSpec;
+use gmk3::view::theme::ThemeId;
 use gmk3::document::Document;
 use gmk3::export::labels::draw_canvas_labels;
 use gmk3::export::png::{ExportGpu, RenderError, snapshot_font_definitions};
@@ -149,7 +149,7 @@ pub fn run(opts: RenderOptions) -> i32 {
     ctx.add_font_provider(Arc::new(
         egui_system_font_provider::SystemFontProvider::new(),
     ));
-    gmk3::gmk3_app::fonts::install(&ctx);
+    gmk3::canvas::fonts::install(&ctx);
     for (path, bytes) in font_blobs {
         ctx.add_font(egui::FontInsert {
             name: format!("cli-font:{path}"),

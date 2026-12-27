@@ -453,7 +453,7 @@ mod tests {
             return;
         };
         let ctx = egui::Context::default();
-        crate::gmk3_app::fonts::install(&ctx);
+        crate::canvas::fonts::install(&ctx);
         let doc = crate::document::Document::from_dsl(
             "// gmk3 0.0.5\n// test\n[geometry]\na: d_xy_f_f 1 2\nb: d_xy_f_f 3 4\nc: l_join_d_d a b\n\n[views]\nview mode=projective image=320x240@1 export_theme=gruvbox-day\n",
         )

@@ -44,7 +44,10 @@ impl Gmk3App {
                 );
                 ui.add_space(16.0);
                 use crate::gmk3_app::components::chips::Chip;
-                if Chip::new(Text::Close.text(self.runtime.lang)).show(ui).clicked() {
+                if Chip::new(Text::Close.text(self.runtime.lang))
+                    .show(ui)
+                    .clicked()
+                {
                     open = false;
                 }
             });
