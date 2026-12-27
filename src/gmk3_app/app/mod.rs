@@ -162,7 +162,11 @@ impl Gmk3App {
         }
 
         if let Some(render_state) = cc.wgpu_render_state.as_ref() {
-            let gpu_res = CanvasGpuResources::new(&render_state.device, render_state.target_format);
+            let gpu_res = CanvasGpuResources::new(
+                &render_state.device,
+                &render_state.queue,
+                render_state.target_format,
+            );
             render_state
                 .renderer
                 .write()

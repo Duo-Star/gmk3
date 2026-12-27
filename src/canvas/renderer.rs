@@ -58,6 +58,9 @@ impl DynamicGpuBuffer {
 pub struct CanvasGpuResources {
     uniform_buffer: wgpu::Buffer,
     uniform_bind_group: wgpu::BindGroup,
+    _ink_noise_texture: wgpu::Texture,
+    _ink_noise_view: wgpu::TextureView,
+    _ink_noise_sampler: wgpu::Sampler,
 
     grid_pipeline: wgpu::RenderPipeline,
     line_pipeline: wgpu::RenderPipeline,
@@ -83,7 +86,11 @@ pub struct CanvasGpuResources {
 }
 
 impl CanvasGpuResources {
-    pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
+    pub fn new(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        target_format: wgpu::TextureFormat,
+    ) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("gmk3_canvas_shaders"),
             source: wgpu::ShaderSource::Wgsl(include_str!("shaders.wgsl").into()),
@@ -136,25 +143,100 @@ impl CanvasGpuResources {
 
         let bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("gmk3_canvas_bgl"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform,
-                    has_dynamic_offset: false,
-                    min_binding_size: None,
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
                 },
-                count: None,
-            }],
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                    count: None,
+                },
+            ],
+        });
+
+        // 内置油墨噪声 LUT：512×512 RG8，重复采样 + 双线性过滤。
+        let ink_noise_texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("gmk3_ink_noise_lut"),
+            size: wgpu::Extent3d {
+                width: crate::canvas::ink::NOISE_TEX_SIZE,
+                height: crate::canvas::ink::NOISE_TEX_SIZE,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rg8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        let ink_noise_data = crate::canvas::ink::noise_texture_rg8();
+        queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &ink_noise_texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            &ink_noise_data,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(crate::canvas::ink::NOISE_TEX_SIZE * 2),
+                rows_per_image: Some(crate::canvas::ink::NOISE_TEX_SIZE),
+            },
+            wgpu::Extent3d {
+                width: crate::canvas::ink::NOISE_TEX_SIZE,
+                height: crate::canvas::ink::NOISE_TEX_SIZE,
+                depth_or_array_layers: 1,
+            },
+        );
+        let ink_noise_view = ink_noise_texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let ink_noise_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("gmk3_ink_noise_sampler"),
+            address_mode_u: wgpu::AddressMode::Repeat,
+            address_mode_v: wgpu::AddressMode::Repeat,
+            address_mode_w: wgpu::AddressMode::Repeat,
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            mipmap_filter: wgpu::MipmapFilterMode::Nearest,
+            ..Default::default()
         });
 
         let uniform_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("gmk3_canvas_bg"),
             layout: &bind_group_layout,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: uniform_buffer.as_entire_binding(),
-            }],
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: uniform_buffer.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&ink_noise_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::Sampler(&ink_noise_sampler),
+                },
+            ],
         });
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -363,6 +445,9 @@ impl CanvasGpuResources {
         Self {
             uniform_buffer,
             uniform_bind_group,
+            _ink_noise_texture: ink_noise_texture,
+            _ink_noise_view: ink_noise_view,
+            _ink_noise_sampler: ink_noise_sampler,
             grid_pipeline,
             line_pipeline,
             conic_pipeline,

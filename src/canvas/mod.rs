@@ -4,5 +4,6 @@
 
 pub mod fonts;
 pub mod gpu;
+pub mod ink;
 pub mod prepare;
 pub mod renderer;

@@ -117,6 +117,7 @@ fn line_style(
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
         stroke_seed,
+        ink: true,
         label,
         label_visible: s.label_visible,
         selected,
@@ -139,6 +140,7 @@ fn conic_style(
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
         stroke_seed,
+        ink: true,
         label,
         label_visible: s.label_visible,
         selected,
@@ -258,6 +260,7 @@ fn draw_object(
                 );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                halo.ink = false;
                 frame.draw_line_with(*l, halo);
             }
             frame.draw_line_with(
@@ -278,6 +281,7 @@ fn draw_object(
                 );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                halo.ink = false;
                 frame.draw_conic_with(*c, halo);
             }
             frame.draw_conic_with(
@@ -298,6 +302,7 @@ fn draw_object(
                 );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                halo.ink = false;
                 frame.draw_line_with(xl.lm(), halo.clone());
                 frame.draw_line_with(xl.ln(), halo);
             }
@@ -324,6 +329,7 @@ fn draw_object(
                 );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                halo.ink = false;
                 for l in lines {
                     frame.draw_line_with(l, halo.clone());
                 }
@@ -373,6 +379,7 @@ fn draw_object(
                 );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                halo.ink = false;
                 for l in lines {
                     frame.draw_line_with(l, halo.clone());
                 }
@@ -396,6 +403,7 @@ fn draw_object(
                 );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
+                halo.ink = false;
                 for c in circles {
                     frame.draw_conic_with(c, halo.clone());
                 }
@@ -637,6 +645,10 @@ mod tests {
         assert!(styles[0].width_px > styles[1].width_px);
         assert_eq!(styles[0].width_px / styles[1].width_px, 5.0);
         assert!(styles[0].color[3] < styles[1].color[3]);
+        assert!(
+            !styles[0].ink && styles[1].ink,
+            "选中光晕不做油墨，主体线条做油墨"
+        );
         // 光晕用主题衍生色（日间 alpha 0.35），不再只是本体色 ×0.3
         let halo_light = crate::monkey::theme::Palette::Atom.halo(false);
         assert!((styles[0].color[3] - halo_light[3]).abs() < 1e-6);

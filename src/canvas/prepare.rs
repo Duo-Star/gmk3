@@ -264,7 +264,7 @@ fn push_wave_strip(
         edge_dist_px: sign * half_ext_px,
         half_width_px,
         color,
-        stroke_seed: 0.0,
+        stroke_seed: -1.0,
     };
     for i in 0..n - 1 {
         let l0 = make(i, 1.0);
@@ -434,7 +434,7 @@ fn prepare_projective_draw_data(
                 h_px,
                 0.5 * AXIS_WIDTH_PX * pixels_per_point,
                 style.colors.axis,
-                0.0,
+                -1.0,
                 &mut line_vertices,
             );
         }
@@ -454,7 +454,7 @@ fn prepare_projective_draw_data(
             h_px,
             0.5 * style.width_px * pixels_per_point,
             style.color,
-            style.stroke_seed,
+            if style.ink { style.stroke_seed } else { -1.0 },
             &mut line_vertices,
         );
     }
@@ -511,7 +511,7 @@ fn prepare_projective_draw_data(
                 quad_def: [(d * s) as f32, (e * s) as f32, (f * s) as f32],
                 half_width_px: 0.5 * style.width_px * pixels_per_point,
                 color: style.color,
-                stroke_seed: style.stroke_seed,
+                stroke_seed: if style.ink { style.stroke_seed } else { -1.0 },
             });
         }
     }
@@ -669,7 +669,7 @@ fn prepare_compact_draw_data(
                 &m_t,
                 0.5 * AXIS_WIDTH_PX * pixels_per_point,
                 style.colors.axis,
-                0.0,
+                -1.0,
                 &mut compact_curve_instances,
             );
         }
@@ -687,7 +687,7 @@ fn prepare_compact_draw_data(
             &m_t,
             0.5 * style.width_px * pixels_per_point,
             style.color,
-            style.stroke_seed,
+            if style.ink { style.stroke_seed } else { -1.0 },
             &mut compact_curve_instances,
         );
     }
@@ -700,7 +700,7 @@ fn prepare_compact_draw_data(
             &m_t,
             0.5 * style.width_px * pixels_per_point,
             style.color,
-            style.stroke_seed,
+            if style.ink { style.stroke_seed } else { -1.0 },
             &mut compact_curve_instances,
         );
     }
@@ -1082,5 +1082,30 @@ mod tests {
         };
         let data = prepare_draw_data(&frame, &view, &normal_style, [800.0, 600.0], 1.0);
         assert_eq!(data.uniforms.line_style, 0);
+
+        // 非油墨笔画（光晕等）写负 seed，着色器据此跳过噪声。
+        let mut frame_no_ink = SceneFrame::new();
+        frame_no_ink.draw_line_with(
+            Line::from_f64s(0.0, 1.0, 0.0),
+            LineStyle {
+                stroke_seed: 5.0,
+                ink: false,
+                ..LineStyle::default()
+            },
+        );
+        let data = prepare_draw_data(&frame_no_ink, &view, &ink_style, [800.0, 600.0], 1.0);
+        assert!(data.line_vertices.iter().all(|v| v.stroke_seed < 0.0));
+
+        // 坐标轴也不使用油墨 seed。
+        let mut view_axes = ViewData::default();
+        view_axes.show_axes = true;
+        let data = prepare_draw_data(
+            &SceneFrame::new(),
+            &view_axes,
+            &ink_style,
+            [800.0, 600.0],
+            1.0,
+        );
+        assert!(data.line_vertices.iter().all(|v| v.stroke_seed < 0.0));
     }
 }

@@ -58,6 +58,7 @@ src/
 │   ├── renderer.rs         wgpu 管线 / uniform / callback
 │   ├── gpu.rs              wgpu 顶点/实例布局、CanvasUniforms、PreparedDrawData
 │   ├── fonts.rs            内嵌 Jost + IM Fell Great Primer（GUI 与无头 PNG 共用；按线型切换 Proportional 首位）
+│   ├── ink.rs              内置 512×512 RG8 可平铺油墨噪声 LUT 生成（启动一次）
 │   └── shaders.wgsl        画布着色器（网格、轴、曲线、点、灭线）
 │
 ├── gmk3_app/
@@ -344,7 +345,8 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 - 操作栏：布局表是 `'static` 数据；按钮/分组/图标每帧直接遍历，不分配。
 - 视图态：`KindMask` 是 `u16`，`ViewState` 可 `Copy`，无每帧分配。
 - 字体：Jost 与 IM Fell Great Primer `include_bytes!` 编入二进制（`canvas::fonts`）；无运行时文件 IO。
-- 油墨线条：仅线条/圆锥曲线覆盖率片元增加少量 2D 值噪声与 `fwidth` 计算；`normal` 分支跳过；无新增 pass/纹理。
+- 油墨线条：仅真实几何线条/圆锥曲线的覆盖率片元做一次内置噪声 LUT 纹理采样与 `fwidth` 淡出；
+  油墨半宽限制在原挤出 quad 内，不增加 quad 面积；`normal`、光晕、波浪与坐标轴跳过；无新增 pass。
 - 示例：`build.rs` 编译期 `include_str!`；无运行时文件 IO。
 
 ## 7. 扩展点

@@ -167,8 +167,8 @@ struct OffscreenRenderer {
 }
 
 impl OffscreenRenderer {
-    fn new(device: &wgpu::Device, font_defs: FontDefinitions) -> Self {
-        let canvas = CanvasGpuResources::new(device, OUTPUT_FORMAT);
+    fn new(device: &wgpu::Device, queue: &wgpu::Queue, font_defs: FontDefinitions) -> Self {
+        let canvas = CanvasGpuResources::new(device, queue, OUTPUT_FORMAT);
         let egui_renderer =
             egui_wgpu::Renderer::new(device, OUTPUT_FORMAT, egui_wgpu::RendererOptions::default());
         let label_ctx = egui::Context::default();
@@ -396,7 +396,7 @@ impl ExportGpu {
         let device = self.device.as_ref().ok_or(RenderError::NoGpu)?.clone();
         let queue = self.queue.as_ref().ok_or(RenderError::NoGpu)?.clone();
         if self.renderer.is_none() {
-            self.renderer = Some(OffscreenRenderer::new(&device, font_defs()));
+            self.renderer = Some(OffscreenRenderer::new(&device, &queue, font_defs()));
         }
         let pending = self
             .renderer

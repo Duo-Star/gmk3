@@ -35,6 +35,10 @@ struct CanvasUniforms {
 
 @group(0) @binding(0)
 var<uniform> u: CanvasUniforms;
+@group(0) @binding(1)
+var ink_noise_tex: texture_2d<f32>;
+@group(0) @binding(2)
+var ink_noise_sampler: sampler;
 
 // ------------------------------------------------------------------
 // 0. 无限射影网格（全屏 Quad + 解析导数 + 盒式滤波）
@@ -287,44 +291,31 @@ fn fs_grid(in: GridVertexOut) -> @location(0) vec4<f32> {
 }
 
 // ------------------------------------------------------------------
-// 0.5 油墨线条（ink）：世界坐标锚定的确定性 2D 值噪声
+// 0.5 油墨线条（ink）：世界坐标锚定的内置噪声 LUT
 // ------------------------------------------------------------------
-fn ink_hash(x: i32, y: i32) -> f32 {
-    var h = bitcast<u32>(x) * 374761393u + bitcast<u32>(y) * 668265263u;
-    h = (h ^ (h >> 13u)) * 1274126177u;
-    h = h ^ (h >> 16u);
-    return f32(h & 0x00ffffffu) / 8388607.5 - 1.0;
-}
+// 噪声纹理覆盖 64 个低频晶格单元（R 通道）与 160 个高频单元（G 通道），
+// 四边周期可无缝重复；每次采样同时拿两个八度，避免片元内多次哈希运算。
+const INK_TILE_CELLS: f32 = 64.0;
 
-fn ink_noise(p: vec2<f32>) -> f32 {
-    let ip = floor(p);
-    let fp = fract(p);
-    let w = fp * fp * (3.0 - 2.0 * fp);
-    let ix = i32(ip.x);
-    let iy = i32(ip.y);
-    let a = ink_hash(ix, iy);
-    let b = ink_hash(ix + 1, iy);
-    let c = ink_hash(ix, iy + 1);
-    let d = ink_hash(ix + 1, iy + 1);
-    return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
-}
-
-// 两个频段的 1D/2D 混合噪声；fw 为世界坐标每物理像素变化量，
-// 高频在缩放到亚像素密度前平滑淡出（避免摩尔纹/闪动）。
+// fw_cells 为世界坐标每物理像素对应多少个低频单元，用于亚像素淡出。
 fn ink_rough(world_xy: vec2<f32>, seed: f32, side: f32, fw_cells: f32) -> f32 {
     let base = world_xy * u.ink_freq;
     let off = vec2<f32>(seed * 1.713 + side * 13.7, seed * 2.317 + side * 7.9);
-    let n1 = ink_noise(base + off);
-    let n2 = ink_noise(base * 2.7 + off * 1.9 + vec2<f32>(3.1, 5.7));
+    let uv = (base + off) * (1.0 / INK_TILE_CELLS);
+    let n = textureSampleLevel(ink_noise_tex, ink_noise_sampler, uv, 0.0).rg * 2.0 - 1.0;
     let fade1 = 1.0 - smoothstep(0.28, 0.85, fw_cells);
-    let fade2 = 1.0 - smoothstep(0.24, 0.80, fw_cells * 2.7);
-    return n1 * 0.50 * fade1 + n2 * 0.50 * fade2;
+    let fade2 = 1.0 - smoothstep(0.24, 0.80, fw_cells * 2.5);
+    return n.x * 0.50 * fade1 + n.y * 0.50 * fade2;
 }
 
+// 油墨半宽限制在原挤出 quad 的 AA 边界内（quad 半宽 = hw + 1px，AA 外沿 +0.75px）：
+// 允许最多向外 +0.25px、向内形成不规则缺刻；不扩大四边形，避免额外片元。
 fn ink_half_width(hw: f32, rough: f32, ppp: f32) -> f32 {
-    let base = hw * 1.08;
-    let amp = min(hw * 0.85, 0.90 * max(ppp, 0.25));
-    return max(base + rough * amp, hw * 0.55);
+    let base = hw * 1.06;
+    let amp = min(hw * 0.55, 0.65 * max(ppp, 0.25));
+    let min_hw = max(hw - amp, hw * 0.50);
+    let max_hw = hw + 0.25;
+    return clamp(base + rough * amp, min_hw, max_hw);
 }
 
 fn ink_world_from_ndc(ndc: vec2<f32>) -> vec3<f32> {
@@ -370,7 +361,7 @@ fn fs_line(in: LineVertexOut) -> @location(0) vec4<f32> {
     let d = abs(in.edge_dist_px);
     var hw = in.half_width_px;
     // 仅平面视图应用油墨；压缩视图的 line_pipeline 只用于选中骈点波浪。
-    if (u.line_style == 1u && u.view_kind == 0u) {
+    if (u.line_style == 1u && u.view_kind == 0u && in.stroke_seed >= 0.0) {
         let h = ink_world_from_ndc(in.ndc);
         let ok = abs(h.z) > 1e-4;
         let safe_w = select(1.0, h.z, ok);
@@ -459,7 +450,7 @@ fn fs_conic(in: ConicVertexOut) -> @location(0) vec4<f32> {
     if (dist_px > hw * 1.7 + 1.5) {
         discard;
     }
-    if (u.line_style == 1u) {
+    if (u.line_style == 1u && in.stroke_seed >= 0.0) {
         let h = ink_world_from_ndc(in.ndc);
         let ok = abs(h.z) > 1e-4;
         let safe_w = select(1.0, h.z, ok);
@@ -785,7 +776,7 @@ fn fs_compact_curve(in: CompactCurveVertexOut) -> @location(0) vec4<f32> {
     if (dist_px > hw * 1.7 + 1.5) {
         discard;
     }
-    if (u.line_style == 1u) {
+    if (u.line_style == 1u && in.stroke_seed >= 0.0) {
         let ok = abs(q.z) > 1e-4;
         let wz = -q.z;
         let safe_w = select(1.0, wz, ok);

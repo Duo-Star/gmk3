@@ -102,6 +102,8 @@ pub struct LineStyle {
     pub shape: LineShape,
     /// 油墨线条噪声的确定性相位（按对象 id 派生；不进入 DSL）。
     pub stroke_seed: f32,
+    /// 是否允许油墨风格作用于该笔画（选中光晕等非几何层设为 false）。
+    pub ink: bool,
     pub label: String,
     pub label_visible: bool,
     pub selected: bool,
@@ -115,6 +117,7 @@ impl Default for LineStyle {
             width_px: 1.6,
             shape: LineShape::Solid,
             stroke_seed: 0.0,
+            ink: true,
             label: String::new(),
             label_visible: true,
             selected: false,
@@ -131,6 +134,8 @@ pub struct ConicStyle {
     pub shape: LineShape,
     /// 油墨线条噪声的确定性相位（按对象 id 派生；不进入 DSL）。
     pub stroke_seed: f32,
+    /// 是否允许油墨风格作用于该笔画（选中光晕等非几何层设为 false）。
+    pub ink: bool,
     pub label: String,
     pub label_visible: bool,
     pub selected: bool,
@@ -144,6 +149,7 @@ impl Default for ConicStyle {
             width_px: 1.6,
             shape: LineShape::Solid,
             stroke_seed: 0.0,
+            ink: true,
             label: String::new(),
             label_visible: true,
             selected: false,
