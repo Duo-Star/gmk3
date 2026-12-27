@@ -35,6 +35,7 @@ src/
 ├── view/                   L2 视图模型 + 投影/相机/网格纯数学（不依赖 monkey/document/scene）
 │   ├── model.rs            ViewKind / ViewData / ViewSet（持久视图，Document 持有）
 │   ├── export.rs           ViewExportSettings / CanvasSpec（随 `.gmk3` 视图行往返）
+│   ├── line_style.rs       LineStyleId（应用级 ink/normal 线条风格，不进入 DSL）
 │   ├── projection.rs       ViewProjection / CompactCamera、正逆映射、解析偏导
 │   ├── camera.rs           Mat3F64 / ProjectiveCamera / 视角预设 / 截断数学
 │   ├── grid.rs             GridMode、nice numbers、网格步长/相位、CPU 吸附数学
@@ -56,7 +57,7 @@ src/
 │   ├── prepare.rs          SceneFrame + ViewData -> PreparedDrawData（投影/截断挤出/实例数据）
 │   ├── renderer.rs         wgpu 管线 / uniform / callback
 │   ├── gpu.rs              wgpu 顶点/实例布局、CanvasUniforms、PreparedDrawData
-│   ├── fonts.rs            内嵌 Jost（GUI 与无头 PNG 共用）
+│   ├── fonts.rs            内嵌 Jost + IM Fell Great Primer（GUI 与无头 PNG 共用；按线型切换 Proportional 首位）
 │   └── shaders.wgsl        画布着色器（网格、轴、曲线、点、灭线）
 │
 ├── gmk3_app/
@@ -292,6 +293,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 | `GridMode` / `view::grid` | `view/grid.rs` | 网格模式与步长/相位/吸附纯数学 |
 | `ViewExportSettings` / `CanvasSpec` | `view/export.rs` | 视图行导出预设，随 `.gmk3` 往返 |
 | `ThemeId` | `view/theme.rs` | 纯主题标识，Document/导出与 UI 共用 |
+| `LineStyleId` | `view/line_style.rs` | 应用级线条风格（ink/normal），运行时/导出使用，不进 DSL |
 | `SceneFrame` / `SceneInput` / `FrameStyle` | `scene/frame.rs` | 一帧场景图元缓冲与只读输入 |
 | `KindMask` / `ViewState` / `Emphasis` | `scene/state.rs` | 类型集合、瞬时表现态与强调级别（不进 IR） |
 | `CanvasLabel` / `LabelAnchor` / `LabelKind` | `scene/labels.rs` | 纯数据画布标签（刻度/轴名/对象名） |
@@ -329,6 +331,8 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
     撤销/重做保留当前导航状态并回到目标图表画布。
 17. **全局时间与停机**：`T!` 由 `solve_at(time)` 注入；任意时间点可 O(1) 定位、
     单遍全函数求值，无需时间轴状态机；无环 SSA 依赖使 DSL 图灵不完备，求值必然停机。
+18. **线条风格边界**：`LineStyleId` 是应用级开关（默认 ink），不写入 `.gmk3`；
+    `ink` 仅由 `canvas` 片段着色器调制几何线条/圆锥曲线覆盖率，不改变几何求解、拾取与干净线型像素。
 
 ## 6. 性能模型
 
@@ -339,7 +343,8 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 - 视图操作：`ViewData::with_projection` 是轻量快照写回；动画每帧只修改当前 `ViewData` 的相机字段。
 - 操作栏：布局表是 `'static` 数据；按钮/分组/图标每帧直接遍历，不分配。
 - 视图态：`KindMask` 是 `u16`，`ViewState` 可 `Copy`，无每帧分配。
-- 字体：Jost `include_bytes!` 编入二进制（`canvas::fonts`）；无运行时文件 IO。
+- 字体：Jost 与 IM Fell Great Primer `include_bytes!` 编入二进制（`canvas::fonts`）；无运行时文件 IO。
+- 油墨线条：仅线条/圆锥曲线覆盖率片元增加少量 2D 值噪声与 `fwidth` 计算；`normal` 分支跳过；无新增 pass/纹理。
 - 示例：`build.rs` 编译期 `include_str!`；无运行时文件 IO。
 
 ## 7. 扩展点

@@ -6,6 +6,7 @@
 pub mod camera;
 pub mod export;
 pub mod grid;
+pub mod line_style;
 pub mod model;
 pub mod projection;
 pub mod theme;
@@ -13,6 +14,7 @@ pub mod theme;
 pub use camera::{Mat3F64, ProjectiveCamera};
 pub use export::{CanvasSpec, ViewExportSettings};
 pub use grid::GridMode;
+pub use line_style::LineStyleId;
 pub use model::{ViewData, ViewKind, ViewSet};
 pub use projection::ViewProjection;
 pub use theme::ThemeId;

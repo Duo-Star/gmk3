@@ -503,6 +503,7 @@ mod tests {
                 style: FrameStyle {
                     dark: false,
                     colors: CanvasColors::LIGHT,
+                    line_style: crate::view::LineStyleId::Normal,
                 },
                 state: &state,
                 previews: &[],
@@ -615,6 +616,7 @@ mod tests {
         let style = FrameStyle {
             dark: true,
             colors: CanvasColors::DARK,
+            line_style: crate::view::LineStyleId::Normal,
         };
         let data = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
         assert_eq!(
@@ -672,6 +674,7 @@ mod tests {
             &crate::scene::frame::FrameStyle {
                 dark: true,
                 colors: crate::scene::style::CanvasColors::DARK,
+                line_style: crate::view::LineStyleId::Normal,
             },
             [800.0, 600.0],
             1.0,

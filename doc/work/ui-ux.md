@@ -34,13 +34,26 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
   夜间 Gruvbox 已压暗到 `#171510` 一带。
 - 网页 `theme-color` 按实际 `panel_fill` 同步；Android 切换时同步系统栏。
 
+### 2.1 应用级线条风格（ink / normal）
+
+- 与颜色主题正交的运行时开关：`view::LineStyleId { Ink, Normal }`，默认启动
+  为 **ink**；只存在 `RuntimeState.line_style` 与导出覆写中，不写入 `.gmk3`。
+- 切换入口：顶部「设置」菜单中的 `ink` / `normal` 两行（与主题、语言同处）。
+- `ink`：几何直线与圆锥曲线（含压缩视图曲线）由片段着色器在覆盖率阶段叠加
+  世界坐标锚定的确定性 2D 值噪声，形成不规则边缘与笔宽起伏；**不做墨晕、不做断墨**。
+  噪声频率按视图尺度换算为约 9pt 单元密度，并用 `fwidth` 做亚像素淡出。
+- `normal`：保持既有干净线条渲染路径不变。
+- 网格、灭线、点、标签不改形状（标签字体随线条风格切换，见下节）。
+
 ## 3. 字体
 
 - **Jost**：内嵌可变字体（`assets/fonts/Jost-Variable.ttf`，SIL OFL 1.1），
-  以 `FontPriority::Highest` 插入 `Proportional` 族首位。
-  - 覆盖拉丁字母、数字、常用符号；英文 UI 全部走 Jost。
-  - 可变字体由 epaint/ab_glyph 使用默认实例（Regular 400）；
-    egui 不会合成加粗，`strong()` 只是同一字体。
+  用于 `normal` 线型的 `Proportional` 首位。
+- **IM Fell Great Primer**：内嵌 Regular（`assets/fonts/IMFellGreatPrimer-Regular.ttf`，
+  SIL OFL 1.1），用于 `ink` 线型的 `Proportional` 首位；标签、界面文字与
+  页面内容字体统一切换。IM Fell 缺少的字符回退到 Jost，再回退系统 CJK 字体。
+- 两套字体均由 `canvas::fonts` 用 `include_bytes!` 编入二进制，无运行时文件 IO；
+  切换只重排 `Proportional` 族顺序，不改变字号/布局逻辑。
 - **Monospace**：代码编辑器保持 egui 默认等宽字体，不改。
 - **中文**：
   - 桌面：eframe `system_fonts` 提供系统字体回退；

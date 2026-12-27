@@ -1,6 +1,7 @@
 //! wgpu 顶点/实例布局与线段挤出：仅渲染后端使用。
 
 /// 沿像素法线方向将线段挤出为 2 个三角形（6 个顶点）
+#[allow(clippy::too_many_arguments)]
 pub fn extrude_line_quad(
     p0: [f32; 2],
     p1: [f32; 2],
@@ -8,6 +9,7 @@ pub fn extrude_line_quad(
     h_px: f32,
     half_width_px: f32,
     color: [f32; 4],
+    stroke_seed: f32,
     out: &mut Vec<LineVertex>,
 ) {
     let half_w = 0.5 * w_px;
@@ -32,24 +34,28 @@ pub fn extrude_line_quad(
         edge_dist_px: half_ext_px,
         half_width_px,
         color,
+        stroke_seed,
     };
     let v0_neg = LineVertex {
         pos_ndc: [p0[0] - off_x, p0[1] - off_y],
         edge_dist_px: -half_ext_px,
         half_width_px,
         color,
+        stroke_seed,
     };
     let v1_pos = LineVertex {
         pos_ndc: [p1[0] + off_x, p1[1] + off_y],
         edge_dist_px: half_ext_px,
         half_width_px,
         color,
+        stroke_seed,
     };
     let v1_neg = LineVertex {
         pos_ndc: [p1[0] - off_x, p1[1] - off_y],
         edge_dist_px: -half_ext_px,
         half_width_px,
         color,
+        stroke_seed,
     };
 
     out.extend_from_slice(&[v0_pos, v1_pos, v0_neg, v0_neg, v1_pos, v1_neg]);
@@ -96,6 +102,20 @@ pub struct CanvasUniforms {
     pub compact_old_inf_color: [f32; 4],
     /// Compact：圆盘外部遮罩底色
     pub compact_outer_bg: [f32; 4],
+    /// 线条风格：0 = normal，1 = ink
+    pub line_style: u32,
+    /// 逻辑点 → 物理像素（ink 粗糙度幅度按逻辑像素设定）
+    pub pixels_per_point: f32,
+    /// 世界坐标 → 油墨噪声单元频率（按当前视图尺度换算，保持屏幕密度一致）
+    pub ink_freq: f32,
+    /// 对齐保留字段
+    pub _pad_style: f32,
+    /// Compact：xy = 球心世界坐标，z = 球半径
+    pub compact_world: [f32; 4],
+    /// Projective：NDC → 世界齐次 3x3 逆变换（按列存储）
+    pub world_inv_col0: [f32; 4],
+    pub world_inv_col1: [f32; 4],
+    pub world_inv_col2: [f32; 4],
 }
 
 #[repr(C)]
@@ -105,6 +125,7 @@ pub struct LineVertex {
     pub edge_dist_px: f32,
     pub half_width_px: f32,
     pub color: [f32; 4],
+    pub stroke_seed: f32,
 }
 
 #[repr(C)]
@@ -114,6 +135,7 @@ pub struct ConicInstance {
     pub quad_def: [f32; 3],
     pub half_width_px: f32,
     pub color: [f32; 4],
+    pub stroke_seed: f32,
 }
 
 /// 压缩视图曲线实例（统一承载球面上的弯曲直线与圆锥曲线）：
@@ -126,6 +148,7 @@ pub struct CompactCurveInstance {
     pub linear_xyz: [f32; 3],
     pub half_width_px: f32,
     pub color: [f32; 4],
+    pub stroke_seed: f32,
 }
 
 #[repr(C)]
@@ -162,7 +185,7 @@ mod tests {
     /// （WGSL vec4 对齐 16，Rust `[f32;4]` 对齐 4，偏移靠显式 padding 保证）。
     #[test]
     fn canvas_uniforms_layout_matches_wgsl() {
-        assert_eq!(size_of::<CanvasUniforms>(), 256);
+        assert_eq!(size_of::<CanvasUniforms>(), 336);
         assert_eq!(offset_of!(CanvasUniforms, viewport_px), 0);
         assert_eq!(offset_of!(CanvasUniforms, grid_mode), 8);
         assert_eq!(offset_of!(CanvasUniforms, grid_inv_col0), 16);
@@ -186,5 +209,13 @@ mod tests {
         assert_eq!(offset_of!(CanvasUniforms, compact_grid_shift), 208);
         assert_eq!(offset_of!(CanvasUniforms, compact_old_inf_color), 224);
         assert_eq!(offset_of!(CanvasUniforms, compact_outer_bg), 240);
+        assert_eq!(offset_of!(CanvasUniforms, line_style), 256);
+        assert_eq!(offset_of!(CanvasUniforms, pixels_per_point), 260);
+        assert_eq!(offset_of!(CanvasUniforms, ink_freq), 264);
+        assert_eq!(offset_of!(CanvasUniforms, _pad_style), 268);
+        assert_eq!(offset_of!(CanvasUniforms, compact_world), 272);
+        assert_eq!(offset_of!(CanvasUniforms, world_inv_col0), 288);
+        assert_eq!(offset_of!(CanvasUniforms, world_inv_col1), 304);
+        assert_eq!(offset_of!(CanvasUniforms, world_inv_col2), 320);
     }
 }

@@ -91,6 +91,17 @@ fn ddot_style(
     }
 }
 
+/// 按对象 id 派生稳定的油墨噪声相位（同一对象在拖动/重绘间保持不变）。
+fn stroke_seed(id: u32) -> f32 {
+    let mut x = id.wrapping_add(0x9E37_79B9);
+    x ^= x >> 16;
+    x = x.wrapping_mul(0x7FEB_352D);
+    x ^= x >> 15;
+    x = x.wrapping_mul(0x846C_A68B);
+    x ^= x >> 16;
+    (x & 0x00FF_FFFF) as f32 / 16_777_216.0 * 48.0
+}
+
 /// 直线样式（dashed/dotted/hollow 渲染下一轮落地，数据先行）。
 fn line_style(
     s: &StyleSpec,
@@ -99,11 +110,13 @@ fn line_style(
     selected: bool,
     dim: bool,
     alpha_scale: f32,
+    stroke_seed: f32,
 ) -> LineStyle {
     LineStyle {
         color: dimmed(s.color.resolve(dark), dim, alpha_scale),
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
+        stroke_seed,
         label,
         label_visible: s.label_visible,
         selected,
@@ -119,11 +132,13 @@ fn conic_style(
     selected: bool,
     dim: bool,
     alpha_scale: f32,
+    stroke_seed: f32,
 ) -> ConicStyle {
     ConicStyle {
         color: dimmed(s.color.resolve(dark), dim, alpha_scale),
         width_px: LINE_BASE_WIDTH_PX * s.width,
         shape: line_shape(s.shape),
+        stroke_seed,
         label,
         label_visible: s.label_visible,
         selected,
@@ -161,7 +176,17 @@ fn draw_into_inner(monkey: &Monkey, frame: &mut SceneFrame, dark: bool, view: &V
         let emphasis = view.emphasis(stmt.id, object.kind());
         let selected = emphasis == Emphasis::Highlighted;
         let dim = emphasis == Emphasis::Dimmed;
-        draw_object(frame, dark, object, &stmt.style, label, selected, dim, 1.0);
+        draw_object(
+            frame,
+            dark,
+            object,
+            &stmt.style,
+            label,
+            selected,
+            dim,
+            1.0,
+            stroke_seed(stmt.id.0 as u32),
+        );
     }
 }
 
@@ -170,7 +195,7 @@ const PREVIEW_ALPHA: f32 = 0.55;
 
 /// 把待定构造的临时预览输出画进场景帧（追加在正式对象之后）。
 fn draw_previews_inner(frame: &mut SceneFrame, dark: bool, objects: &[GeoObject]) {
-    for object in objects {
+    for (index, object) in objects.iter().enumerate() {
         if object.is_zero()
             || !object.is_real()
             || matches!(object, GeoObject::Bool(_) | GeoObject::Float(_))
@@ -188,6 +213,7 @@ fn draw_previews_inner(frame: &mut SceneFrame, dark: bool, objects: &[GeoObject]
             false,
             false,
             PREVIEW_ALPHA,
+            stroke_seed(index as u32 ^ 0xA5A5_5A5A),
         );
     }
 }
@@ -203,6 +229,7 @@ fn draw_object(
     selected: bool,
     dim: bool,
     alpha_scale: f32,
+    stroke_seed: f32,
 ) {
     match object {
         GeoObject::Dot(d) => {
@@ -220,37 +247,61 @@ fn draw_object(
         }
         GeoObject::Line(l) => {
             if selected {
-                let mut halo = line_style(style, dark, label.clone(), false, false, alpha_scale);
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                    stroke_seed,
+                );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                 frame.draw_line_with(*l, halo);
             }
             frame.draw_line_with(
                 *l,
-                line_style(style, dark, label, selected, dim, alpha_scale),
+                line_style(style, dark, label, selected, dim, alpha_scale, stroke_seed),
             );
         }
         GeoObject::Conic(c) => {
             if selected {
-                let mut halo = conic_style(style, dark, label.clone(), false, false, alpha_scale);
+                let mut halo = conic_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                    stroke_seed,
+                );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                 frame.draw_conic_with(*c, halo);
             }
             frame.draw_conic_with(
                 *c,
-                conic_style(style, dark, label, selected, dim, alpha_scale),
+                conic_style(style, dark, label, selected, dim, alpha_scale, stroke_seed),
             );
         }
         GeoObject::XLine(xl) => {
             if selected {
-                let mut halo = line_style(style, dark, label.clone(), false, false, alpha_scale);
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                    stroke_seed,
+                );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                 frame.draw_line_with(xl.lm(), halo.clone());
                 frame.draw_line_with(xl.ln(), halo);
             }
-            let ls = line_style(style, dark, label, selected, dim, alpha_scale);
+            let ls = line_style(style, dark, label, selected, dim, alpha_scale, stroke_seed);
             frame.draw_line_with(xl.lm(), ls.clone());
             frame.draw_line_with(xl.ln(), ls);
         }
@@ -262,14 +313,22 @@ fn draw_object(
                 dxl.xln().ln(),
             ];
             if selected {
-                let mut halo = line_style(style, dark, label.clone(), false, false, alpha_scale);
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                    stroke_seed,
+                );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                 for l in lines {
                     frame.draw_line_with(l, halo.clone());
                 }
             }
-            let ls = line_style(style, dark, label, selected, dim, alpha_scale);
+            let ls = line_style(style, dark, label, selected, dim, alpha_scale, stroke_seed);
             for l in lines {
                 frame.draw_line_with(l, ls.clone());
             }
@@ -303,14 +362,22 @@ fn draw_object(
         GeoObject::TLine(tl) => {
             let lines = tl.lines();
             if selected {
-                let mut halo = line_style(style, dark, label.clone(), false, false, alpha_scale);
+                let mut halo = line_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                    stroke_seed,
+                );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                 for l in lines {
                     frame.draw_line_with(l, halo.clone());
                 }
             }
-            let ls = line_style(style, dark, label, selected, dim, alpha_scale);
+            let ls = line_style(style, dark, label, selected, dim, alpha_scale, stroke_seed);
             for l in lines {
                 frame.draw_line_with(l, ls.clone());
             }
@@ -318,14 +385,22 @@ fn draw_object(
         GeoObject::Tcir(tc) => {
             let circles = tc.circles();
             if selected {
-                let mut halo = conic_style(style, dark, label.clone(), false, false, alpha_scale);
+                let mut halo = conic_style(
+                    style,
+                    dark,
+                    label.clone(),
+                    false,
+                    false,
+                    alpha_scale,
+                    stroke_seed,
+                );
                 halo.color = style.color.halo(dark);
                 halo.width_px *= SELECTED_HALO_WIDTH_MULT;
                 for c in circles {
                     frame.draw_conic_with(c, halo.clone());
                 }
             }
-            let cs = conic_style(style, dark, label, selected, dim, alpha_scale);
+            let cs = conic_style(style, dark, label, selected, dim, alpha_scale, stroke_seed);
             for c in circles {
                 frame.draw_conic_with(c, cs.clone());
             }
@@ -461,6 +536,7 @@ mod tests {
             } else {
                 CanvasColors::LIGHT
             },
+            line_style: crate::view::LineStyleId::Normal,
         };
         build_into(
             &mut frame,

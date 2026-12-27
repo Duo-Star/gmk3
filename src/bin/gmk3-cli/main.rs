@@ -77,8 +77,9 @@ fn print_search_help() {
 fn print_render_help() {
     println!(
         "USAGE: gmk3-cli render <file> [-o <output.png>] [--geometry <name>] [--view <index>]\n\
-       [--size <WxH[@scale]>] [--theme <id>] [--format png] [--font <path>]... [--lang zh|en]\n\
-默认输出与输入同基名的 .png；主题/尺寸覆写优先于视图 DSL 预设。"
+       [--size <WxH[@scale]>] [--theme <id>] [--line-style ink|normal] [--format png]\n\
+       [--font <path>]... [--lang zh|en]\n\
+默认输出与输入同基名的 .png；主题/尺寸覆写优先于视图 DSL 预设；线型默认 ink（应用级，不写入 DSL）。"
     );
 }
 
@@ -294,6 +295,7 @@ fn run_render(args: &[String]) -> i32 {
     let mut view = None;
     let mut size = None;
     let mut theme = None;
+    let mut line_style = gmk3::view::LineStyleId::Ink;
     let mut format = None;
     let mut fonts = Vec::new();
     let mut lang = gmk3::lang::Lang::En;
@@ -329,6 +331,16 @@ fn run_render(args: &[String]) -> i32 {
             },
             "--theme" => match need_value(args, &mut i, "--theme") {
                 Ok(s) => theme = Some(s),
+                Err(e) => {
+                    eprintln!("gmk3-cli render: {e}");
+                    return 2;
+                }
+            },
+            "--line-style" => match need_value(args, &mut i, "--line-style").and_then(|s| {
+                gmk3::view::LineStyleId::from_name(&s)
+                    .ok_or_else(|| format!("无效 --line-style：{s}"))
+            }) {
+                Ok(v) => line_style = v,
                 Err(e) => {
                     eprintln!("gmk3-cli render: {e}");
                     return 2;
@@ -387,6 +399,7 @@ fn run_render(args: &[String]) -> i32 {
         view,
         size,
         theme,
+        line_style,
         format,
         fonts,
         lang,

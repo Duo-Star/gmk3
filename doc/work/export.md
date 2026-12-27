@@ -33,19 +33,20 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
 
 ## 3. 纯导出 API（`src/export/`）
 
-- `ExportOverrides { canvas: Option<CanvasSpec>, theme: Option<ThemeId> }`：
-  显式 `Some` 完全忽略文档预设，用于总览等调用方按新标准导出。
+- `ExportOverrides { canvas: Option<CanvasSpec>, theme: Option<ThemeId>,
+  line_style: Option<LineStyleId> }`：显式 `Some` 完全忽略文档预设，用于总览等调用方
+  按新标准导出；`line_style` 缺省为应用启动默认 `ink`（不写入 DSL）。
 - 两个入口：
   - `export_geometry_view(doc, geometry_index, view_index, overrides)`：指定几何 + 指定视图；
   - `export_geometry_active_view(doc, geometry_index, overrides)`：指定几何 + 该几何
     自己的 `ViewSet.active`（即使它不是当前全局活动图表）。
-- 解析优先级：显式覆写 > 视图 DSL 预设 > 默认值。
+- 解析优先级：显式覆写 > 视图 DSL 预设 > 默认值（线条风格无 DSL 预设，默认 `ink`）。
 - 导出是纯读操作：克隆目标 `Monkey`，在同一份 `ViewData`/`FrameStyle` 下构建独立
   `SceneFrame` 并准备渲染数据；不碰交互文档/历史、不切活动图表。
 - 中性演示态：`ViewState::default()`，无选中/悬停/构造预览；保留对象样式、
   主题、网格、坐标轴/刻度、灭线等视图显示设置。
 - `ExportFrame { width_px, height_px, logical_size_pt, pixels_per_point,
-  background, dark, draw: PreparedDrawData, labels: Vec<CanvasLabel> }`。
+  background, dark, line_style, draw: PreparedDrawData, labels: Vec<CanvasLabel> }`。
 - 失败：`GeometryOutOfRange` / `ViewOutOfRange` / `NoActiveView` /
   `InvalidCanvas`；无视图时明确报错不 panic。
 - `RenderedImage { width, height, rgba }` 负责原样像素与 `encode_png()`。
@@ -53,8 +54,8 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
 ## 4. 离屏 PNG 后端（`src/export/png.rs`）
 
 - 实现位于 `src/export/png.rs`，GUI 总览预览与桌面 CLI `gmk3-cli render` 共用；
-  `src/export/labels.rs` 提供共享的 `draw_canvas_labels`，内嵌字体安装位于
-  `src/canvas/fonts.rs`（CLI/无头渲染不依赖 `gmk3_app`）。
+  `src/export/labels.rs` 提供共享的 `draw_canvas_labels`，内嵌字体安装与
+  ink/normal 字体切换位于 `src/canvas/fonts.rs`（CLI/无头渲染不依赖 `gmk3_app`）。
 - 懒创建独立 `CanvasGpuResources`（`Rgba8Unorm` 伽马空间，与 egui 主帧缓冲一致）
   和 `egui_wgpu::Renderer`，不与 GUI 回调共享动态缓冲。
 - 流程：
@@ -76,7 +77,7 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
 
 - 位置：桌面总览页与移动端 Pages → 总览子页的标题/副标题/注解下方。
 - 每个几何图表用 `export_geometry_active_view` 生成预览：
-  - **覆写** `theme = 当前应用主题`；
+  - **覆写** `theme = 当前应用主题` 与 `line_style = 当前应用线条风格`；
   - **覆写** `canvas = 单元格尺寸对应分辨率`（忽略视图 DSL 导出预设）；
   - 单元格统一 4:3；单张卡片最多按两列宽度排版（与两张卡片时单卡同尺寸），
     窄到放不下两列才退化为单列；宽度按屏幕 ppp 计算后量化到 32px 并限制 `128..=1024`
@@ -84,7 +85,7 @@ view mode=projective ... image=1920x1080@2 export_theme=gruvbox-day
     交互画布一致；
   - 标题由 egui 画在图片下方，不烘进图片；点击卡片切换到该几何图表并关闭总览。
 - **刷新时机**：只在进入/切回总览时请求刷新（generation 递增，使在途任务作废）；
-  主题变化或窗口尺寸跨量化档位时该单元格 key 失配也会重新生成。文档页模式
+  主题/线条风格变化或窗口尺寸跨量化档位时该单元格 key 失配也会重新生成。文档页模式
   下不可编辑几何，因此不在每帧重算。
 - 缓存：按几何下标保存 key + `egui::TextureHandle` + failed 标记；
   单任务串行渲染，`poll` 完成后上传纹理；离开总览时在途结果丢弃。

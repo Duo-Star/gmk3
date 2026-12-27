@@ -7,6 +7,7 @@ pub mod labels;
 pub mod png;
 
 pub use crate::view::export::{CanvasSpec, ViewExportSettings};
+pub use crate::view::line_style::LineStyleId;
 pub use crate::view::theme::ThemeId;
 
 use crate::canvas::prepare::prepare_draw_data;
@@ -22,6 +23,8 @@ use crate::scene::style::canvas_colors;
 pub struct ExportOverrides {
     pub canvas: Option<CanvasSpec>,
     pub theme: Option<ThemeId>,
+    /// 应用级线条风格覆盖；缺省时使用启动默认 `ink`（不写入文档/DSL）。
+    pub line_style: Option<LineStyleId>,
 }
 
 /// 一帧导出图片的完整 CPU 数据。
@@ -33,6 +36,7 @@ pub struct ExportFrame {
     pub pixels_per_point: f32,
     pub background: [f32; 3],
     pub dark: bool,
+    pub line_style: LineStyleId,
     pub draw: crate::canvas::gpu::PreparedDrawData,
     pub labels: Vec<CanvasLabel>,
 }
@@ -103,6 +107,11 @@ pub fn resolve_theme(view_export: ViewExportSettings, overrides: ExportOverrides
     overrides.theme.or(view_export.theme).unwrap_or_default()
 }
 
+/// 解析应用级线条风格：显式覆写 > 启动默认 `ink`。
+pub fn resolve_line_style(overrides: ExportOverrides) -> LineStyleId {
+    overrides.line_style.unwrap_or_default()
+}
+
 /// 导出指定几何图表的指定视图。
 pub fn export_geometry_view(
     doc: &Document,
@@ -121,11 +130,13 @@ pub fn export_geometry_view(
         .ok_or(ExportError::ViewOutOfRange)?;
     let spec = resolve_canvas(view.export, overrides)?;
     let theme = resolve_theme(view.export, overrides);
+    let line_style = resolve_line_style(overrides);
     let logical_size_pt = spec.logical_size_pt();
     let viewport_px = [spec.width_px as f32, spec.height_px as f32];
     let style = FrameStyle {
         dark: theme.dark(),
         colors: canvas_colors(theme),
+        line_style,
     };
     let colors = style.colors;
     let dark = style.dark;
@@ -158,6 +169,7 @@ pub fn export_geometry_view(
         pixels_per_point: spec.pixels_per_point,
         background: colors.background,
         dark,
+        line_style,
         draw,
         labels,
     })
@@ -244,6 +256,7 @@ mod tests {
                 pixels_per_point: 1.0,
             }),
             theme: Some(ThemeId::AtomDay),
+            ..Default::default()
         };
         let frame = export_geometry_active_view(&doc, 0, overrides).unwrap();
         assert_eq!(frame.width_px, 800);
@@ -253,6 +266,28 @@ mod tests {
             crate::scene::style::canvas_colors(ThemeId::AtomDay).background
         );
         assert!(!frame.dark);
+    }
+
+    #[test]
+    fn line_style_defaults_to_ink_and_can_be_overridden() {
+        let doc = sample_doc();
+        let ink = export_geometry_view(&doc, 0, 0, ExportOverrides::default()).unwrap();
+        assert_eq!(ink.line_style, LineStyleId::Ink);
+        assert_eq!(ink.draw.uniforms.line_style, 1);
+        assert!(ink.draw.uniforms.ink_freq > 0.0);
+
+        let normal = export_geometry_view(
+            &doc,
+            0,
+            0,
+            ExportOverrides {
+                line_style: Some(LineStyleId::Normal),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(normal.line_style, LineStyleId::Normal);
+        assert_eq!(normal.draw.uniforms.line_style, 0);
     }
 
     #[test]

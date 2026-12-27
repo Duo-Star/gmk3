@@ -6,6 +6,7 @@ use std::hash::{Hash, Hasher};
 use crate::export::png::{ExportGpu, RenderError};
 use crate::export::{ExportError, ExportOverrides, RenderedImage};
 use crate::view::export::CanvasSpec;
+use crate::view::line_style::LineStyleId;
 use crate::view::theme::ThemeId;
 
 /// 单个总览单元格期望的预览快照标识。
@@ -17,6 +18,7 @@ pub(crate) struct PreviewKey {
     pub geometry_name: String,
     pub active_view: Option<usize>,
     pub theme: ThemeId,
+    pub line_style: LineStyleId,
     pub canvas: CanvasSpec,
 }
 
@@ -126,6 +128,7 @@ impl ExportState {
         geometry_name: &str,
         active_view: Option<usize>,
         theme: ThemeId,
+        line_style: LineStyleId,
         canvas: CanvasSpec,
     ) -> PreviewKey {
         PreviewKey {
@@ -134,6 +137,7 @@ impl ExportState {
             geometry_name: geometry_name.to_owned(),
             active_view,
             theme,
+            line_style,
             canvas,
         }
     }
@@ -155,9 +159,11 @@ impl ExportState {
         if self.gpu.is_busy() || self.overview.pending_key.is_some() {
             return;
         }
+        let line_style = key.line_style;
         let overrides = ExportOverrides {
             canvas: Some(key.canvas),
             theme: Some(key.theme),
+            line_style: Some(line_style),
         };
         let frame = match crate::export::export_geometry_active_view(doc, index, overrides) {
             Ok(frame) => frame,
@@ -171,7 +177,10 @@ impl ExportState {
             }
         };
         match self.gpu.start(&frame, || {
-            crate::export::png::snapshot_font_definitions(ctx)
+            crate::canvas::fonts::order_definitions(
+                crate::export::png::snapshot_font_definitions(ctx),
+                line_style,
+            )
         }) {
             Ok(()) => {
                 self.overview.pending_key = Some(key);
@@ -232,12 +241,26 @@ mod tests {
         let mut state = ExportState::new(None, None);
         let spec = CanvasSpec::default();
         state.overview_ensure_len(1);
-        let first = state.desired_preview_key(0, "main", Some(0), ThemeId::default(), spec);
+        let first = state.desired_preview_key(
+            0,
+            "main",
+            Some(0),
+            ThemeId::default(),
+            LineStyleId::default(),
+            spec,
+        );
         state.overview.set_failed(first.clone());
         assert!(state.preview_matches(0, &first));
 
         state.request_overview_refresh();
-        let second = state.desired_preview_key(0, "main", Some(0), ThemeId::default(), spec);
+        let second = state.desired_preview_key(
+            0,
+            "main",
+            Some(0),
+            ThemeId::default(),
+            LineStyleId::default(),
+            spec,
+        );
         assert_ne!(first.generation, second.generation);
         assert!(!state.preview_matches(0, &second));
 
@@ -248,7 +271,14 @@ mod tests {
 
         // 另一个请求在未进入总览前多次递增，旧 key 继续失效。
         state.request_overview_refresh();
-        let third = state.desired_preview_key(0, "main", Some(0), ThemeId::default(), spec);
+        let third = state.desired_preview_key(
+            0,
+            "main",
+            Some(0),
+            ThemeId::default(),
+            LineStyleId::default(),
+            spec,
+        );
         assert_ne!(second.generation, third.generation);
     }
 }

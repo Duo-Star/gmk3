@@ -1,53 +1,131 @@
-// src/gmk3_app/fonts.rs
-//! 内嵌字体：Jost（SIL OFL 1.1，可变字体）。
+// src/canvas/fonts.rs
+//! 内嵌字体：Jost（正常线型）与 IM Fell Great Primer（油墨线型）。
 //!
-//! 只插入 `Proportional` 族的最前面：拉丁字母 / 数字 / 常用符号优先用 Jost；
-//! 中文等非拉丁字符继续按 egui 的字体回退往后找（系统 CJK 字体）。
-//! `Monospace` 族（代码编辑器）保持默认等宽字体，避免破坏对齐。
+//! 两套拉丁字体都只插入 `Proportional` 族；代码编辑器使用的 `Monospace` 族保持默认等宽字体。
+//! 中文等非拉丁字符继续按 egui 的字体回退往后找（系统 / Android / wasm 字体）。
+//!
+//! 线条风格是应用级开关：`set_line_style` 只调整 `Proportional` 族中两套字体的顺序，
+//! 不改变字号与布局逻辑，也不写入 `.gmk3`。
 
-use eframe::egui;
+use std::sync::Arc;
 
-/// 安装内嵌的 Jost 字体。
+use eframe::egui::{self, FontData, FontDefinitions};
+
+use crate::view::LineStyleId;
+
+const JOST_FONT: &str = "jost";
+const IM_FELL_FONT: &str = "im-fell-great-primer";
+
+const JOST_DATA: &[u8] = include_bytes!("../../assets/fonts/Jost-Variable.ttf");
+const IM_FELL_DATA: &[u8] = include_bytes!("../../assets/fonts/IMFellGreatPrimer-Regular.ttf");
+
+/// 安装内嵌字体；默认启动线型为 `ink`，因此 Proportional 首位是 IM Fell Great Primer。
 pub fn install(ctx: &egui::Context) {
-    ctx.add_font(egui::FontInsert {
-        name: "jost".to_owned(),
-        data: egui::FontData::from_static(include_bytes!("../../assets/fonts/Jost-Variable.ttf")),
-        families: vec![egui::InsertFontFamily {
-            family: egui::FontFamily::Proportional,
-            priority: egui::FontPriority::Highest,
-        }],
-    });
+    let mut defs = FontDefinitions::default();
+    defs.font_data.insert(
+        JOST_FONT.to_owned(),
+        Arc::new(FontData::from_static(JOST_DATA)),
+    );
+    defs.font_data.insert(
+        IM_FELL_FONT.to_owned(),
+        Arc::new(FontData::from_static(IM_FELL_DATA)),
+    );
+    set_proportional_order(&mut defs, LineStyleId::default());
+    ctx.set_fonts(defs);
+}
+
+/// 切换当前应用级线型对应的 Proportional 字体顺序。
+pub fn set_line_style(ctx: &egui::Context, style: LineStyleId) {
+    let mut defs = ctx.fonts_mut(|f| f.definitions().clone());
+    ensure_font_data(&mut defs);
+    if !set_proportional_order(&mut defs, style) {
+        return;
+    }
+    ctx.set_fonts(defs);
+}
+
+/// 按给定线型重排一份字体定义（供离屏导出在字体切换当帧也能得到正确标签字体）。
+pub(crate) fn order_definitions(mut defs: FontDefinitions, style: LineStyleId) -> FontDefinitions {
+    ensure_font_data(&mut defs);
+    set_proportional_order(&mut defs, style);
+    defs
+}
+
+fn ensure_font_data(defs: &mut FontDefinitions) {
+    defs.font_data
+        .entry(JOST_FONT.to_owned())
+        .or_insert_with(|| Arc::new(FontData::from_static(JOST_DATA)));
+    defs.font_data
+        .entry(IM_FELL_FONT.to_owned())
+        .or_insert_with(|| Arc::new(FontData::from_static(IM_FELL_DATA)));
+}
+
+/// 按线型重排 Proportional 字体族；返回定义是否有变化。
+fn set_proportional_order(defs: &mut FontDefinitions, style: LineStyleId) -> bool {
+    let list = defs
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default();
+    let before = list.clone();
+    list.retain(|name| name != JOST_FONT && name != IM_FELL_FONT);
+    match style {
+        LineStyleId::Ink => {
+            list.insert(0, IM_FELL_FONT.to_owned());
+            // IM Fell 缺少的符号/字符回退到 Jost，再回退系统 CJK 字体。
+            list.insert(1, JOST_FONT.to_owned());
+        }
+        LineStyleId::Normal => {
+            list.insert(0, JOST_FONT.to_owned());
+        }
+    }
+    *list != before
 }
 
 #[cfg(test)]
 mod tests {
-    use super::install;
+    use super::*;
+
+    fn first_proportional_font(ctx: &egui::Context) -> Option<String> {
+        let out = ctx.run_ui(Default::default(), |_ui| {});
+        out.drop_without_applying_deltas();
+        ctx.fonts_mut(|f| {
+            f.definitions()
+                .families
+                .get(&eframe::egui::FontFamily::Proportional)
+                .and_then(|v| v.first().cloned())
+        })
+    }
 
     #[test]
-    fn jost_is_first_latin_font() {
+    fn ink_and_normal_switch_latin_font() {
         let ctx = eframe::egui::Context::default();
         install(&ctx);
         let out = ctx.run_ui(Default::default(), |_ui| {});
         out.drop_without_applying_deltas();
-
-        let (first, has_data) = ctx.fonts_mut(|f| {
+        let (first, has_both) = ctx.fonts_mut(|f| {
             let defs = f.definitions();
             (
                 defs.families
                     .get(&eframe::egui::FontFamily::Proportional)
                     .and_then(|v| v.first().cloned()),
-                defs.font_data.contains_key("jost"),
+                defs.font_data.contains_key(JOST_FONT) && defs.font_data.contains_key(IM_FELL_FONT),
             )
         });
         assert_eq!(
             first.as_deref(),
-            Some("jost"),
-            "Jost 应排在 Proportional 首位"
+            Some(IM_FELL_FONT),
+            "默认 ink 应使用 IM Fell"
         );
-        assert!(has_data, "字体数据应已注册");
+        assert!(has_both, "两套字体数据都应已注册");
 
-        let has_glyphs =
-            ctx.fonts_mut(|f| f.has_glyphs(&eframe::egui::FontId::proportional(16.0), "Jost 0123"));
-        assert!(has_glyphs, "拉丁字符应有字形");
+        set_line_style(&ctx, LineStyleId::Normal);
+        assert_eq!(first_proportional_font(&ctx).as_deref(), Some(JOST_FONT));
+
+        set_line_style(&ctx, LineStyleId::Ink);
+        assert_eq!(first_proportional_font(&ctx).as_deref(), Some(IM_FELL_FONT));
+
+        let has_glyphs = ctx
+            .fonts_mut(|f| f.has_glyphs(&eframe::egui::FontId::proportional(16.0), "GeoMKY 0123"));
+        assert!(has_glyphs, "IM Fell 应覆盖拉丁字母与数字");
     }
 }

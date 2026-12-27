@@ -100,6 +100,8 @@ pub struct LineStyle {
     pub color: [f32; 4],
     pub width_px: f32,
     pub shape: LineShape,
+    /// 油墨线条噪声的确定性相位（按对象 id 派生；不进入 DSL）。
+    pub stroke_seed: f32,
     pub label: String,
     pub label_visible: bool,
     pub selected: bool,
@@ -112,6 +114,7 @@ impl Default for LineStyle {
             color: [1.0, 1.0, 1.0, 1.0],
             width_px: 1.6,
             shape: LineShape::Solid,
+            stroke_seed: 0.0,
             label: String::new(),
             label_visible: true,
             selected: false,
@@ -126,6 +129,8 @@ pub struct ConicStyle {
     pub color: [f32; 4],
     pub width_px: f32,
     pub shape: LineShape,
+    /// 油墨线条噪声的确定性相位（按对象 id 派生；不进入 DSL）。
+    pub stroke_seed: f32,
     pub label: String,
     pub label_visible: bool,
     pub selected: bool,
@@ -138,6 +143,7 @@ impl Default for ConicStyle {
             color: [1.0, 1.0, 1.0, 1.0],
             width_px: 1.6,
             shape: LineShape::Solid,
+            stroke_seed: 0.0,
             label: String::new(),
             label_visible: true,
             selected: false,

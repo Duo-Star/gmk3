@@ -7,21 +7,23 @@ use crate::scene::state::ViewState;
 use crate::scene::style::{
     CanvasColors, ConicStyle, DdotStyle, DotStyle, LineStyle, canvas_colors,
 };
-use crate::view::{ThemeId, ViewData};
+use crate::view::{LineStyleId, ThemeId, ViewData};
 
-/// 本帧解析后的外观上下文（暗亮 + 画布中性色）。
+/// 本帧解析后的外观上下文（暗亮 + 画布中性色 + 线条渲染风格）。
 #[derive(Clone, Copy, Debug)]
 pub struct FrameStyle {
     pub dark: bool,
     pub colors: CanvasColors,
+    pub line_style: LineStyleId,
 }
 
 impl FrameStyle {
-    /// 从持久主题标识解析本帧颜色。
-    pub const fn from_theme(theme: ThemeId) -> Self {
+    /// 从持久主题标识与应用级线型解析本帧外观。
+    pub const fn from_theme(theme: ThemeId, line_style: LineStyleId) -> Self {
         Self {
             dark: theme.dark(),
             colors: canvas_colors(theme),
+            line_style,
         }
     }
 }

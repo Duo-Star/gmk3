@@ -125,6 +125,7 @@
 |---|---|
 | 应用入口 / 面板 / 快捷键 | `src/gmk3_app/app/`（`mod.rs` + `gui/` + `shortcuts.rs`） |
 | 四主题 / 画布配色 | `src/gmk3_app/theme.rs`、`gruvbox.rs`、`src/scene/style.rs`、`src/view/theme.rs` |
+| 线条风格（ink / normal） | `src/view/line_style.rs`、`src/canvas/shaders.wgsl`、`src/canvas/prepare.rs` |
 | 操作栏 / 布局 / 待定条 | `src/gmk3_app/actions/` |
 | 图片导出 / 总览预览 / CLI render | `doc/work/export.md`、`src/export/`（`mod.rs` / `png.rs` / `labels.rs`）、`src/bin/gmk3-cli/render.rs` |
 | 组件 / 菜单 | `src/gmk3_app/components/` |
@@ -134,7 +135,7 @@
 | 场景构建 / 标签 / 拾取查询 | `src/scene/`（`build.rs` / `labels.rs` / `query.rs` / `frame.rs`） |
 | 视图模型 / 投影 / 网格 | `src/view/`（`model.rs` / `projection.rs` / `camera.rs` / `grid.rs` / `export.rs` / `theme.rs`） |
 | 场景渲染准备 / wgpu | `src/canvas/prepare.rs`、`src/canvas/renderer.rs`、`src/canvas/gpu.rs`、`shaders.wgsl` |
-| 内嵌字体 | `src/canvas/fonts.rs` |
+| 内嵌字体（Jost / IM Fell Great Primer） | `src/canvas/fonts.rs`、`assets/fonts/` |
 | 射影计算库 | `src/pakoo_forest/` |
 | 中英文案 | `src/i18n.rs`、`src/lang.rs` |
 | 示例内嵌 | `build.rs`、`examples/` |

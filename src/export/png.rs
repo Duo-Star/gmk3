@@ -482,7 +482,8 @@ mod tests {
             .zip(image_no_labels.rgba.chunks_exact(4))
             .filter(|(a, b)| a != b)
             .count();
-        assert!(diff > 30, "标签应产生可见像素差异，实际 diff={diff}");
+        // IM Fell Great Primer 字形较细，320×240 下两个点标签的可见差异约 20+ 像素。
+        assert!(diff > 20, "标签应产生可见像素差异，实际 diff={diff}");
         assert_ne!(image, image_no_labels);
 
         // 同像素尺寸、@2 密度：画布几何相同但标签应更大/不同（验证无头 ppp 生效）。

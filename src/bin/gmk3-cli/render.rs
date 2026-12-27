@@ -6,14 +6,15 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use egui::{ViewportId, ViewportInfo};
-use gmk3::view::export::CanvasSpec;
-use gmk3::view::theme::ThemeId;
 use gmk3::document::Document;
 use gmk3::export::labels::draw_canvas_labels;
 use gmk3::export::png::{ExportGpu, RenderError, snapshot_font_definitions};
 use gmk3::export::{
     ExportFrame, ExportOverrides, export_geometry_active_view, export_geometry_view,
 };
+use gmk3::view::export::CanvasSpec;
+use gmk3::view::line_style::LineStyleId;
+use gmk3::view::theme::ThemeId;
 
 use crate::diag::text_diagnostic;
 use crate::util::{read_input, write_output};
@@ -25,6 +26,7 @@ pub struct RenderOptions {
     pub view: Option<usize>,
     pub size: Option<String>,
     pub theme: Option<String>,
+    pub line_style: LineStyleId,
     pub format: Option<String>,
     pub fonts: Vec<String>,
     pub lang: gmk3::lang::Lang,
@@ -124,7 +126,11 @@ pub fn run(opts: RenderOptions) -> i32 {
         },
         None => doc.active_geometry_index(),
     };
-    let overrides = ExportOverrides { canvas, theme };
+    let overrides = ExportOverrides {
+        canvas,
+        theme,
+        line_style: Some(opts.line_style),
+    };
     let frame = match opts.view {
         Some(v) => export_geometry_view(&doc, geo_index, v, overrides),
         None => export_geometry_active_view(&doc, geo_index, overrides),
@@ -150,6 +156,9 @@ pub fn run(opts: RenderOptions) -> i32 {
         egui_system_font_provider::SystemFontProvider::new(),
     ));
     gmk3::canvas::fonts::install(&ctx);
+    if opts.line_style != LineStyleId::Ink {
+        gmk3::canvas::fonts::set_line_style(&ctx, opts.line_style);
+    }
     for (path, bytes) in font_blobs {
         ctx.add_font(egui::FontInsert {
             name: format!("cli-font:{path}"),
@@ -182,7 +191,10 @@ pub fn run(opts: RenderOptions) -> i32 {
             }
         }
         if Instant::now() >= deadline {
-            eprintln!("gmk3-cli render: {}", RenderError::Gpu("渲染超时".to_owned()));
+            eprintln!(
+                "gmk3-cli render: {}",
+                RenderError::Gpu("渲染超时".to_owned())
+            );
             return 3;
         }
         std::thread::sleep(Duration::from_millis(2));

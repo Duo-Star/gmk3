@@ -119,6 +119,14 @@ impl CanvasGpuResources {
                 CanvasColors::DARK.background[2],
                 1.0,
             ],
+            line_style: 1,
+            pixels_per_point: 1.0,
+            ink_freq: 1.0,
+            _pad_style: 0.0,
+            compact_world: [0.0; 4],
+            world_inv_col0: [1.0, 0.0, 0.0, 0.0],
+            world_inv_col1: [0.0, 1.0, 0.0, 0.0],
+            world_inv_col2: [0.0, 0.0, 1.0, 0.0],
         };
         let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("gmk3_canvas_uniforms"),
@@ -203,6 +211,11 @@ impl CanvasGpuResources {
                         offset: 16,
                         shader_location: 3,
                     },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32,
+                        offset: 32,
+                        shader_location: 4,
+                    },
                 ],
             })],
             color_target.clone(),
@@ -238,6 +251,11 @@ impl CanvasGpuResources {
                         format: wgpu::VertexFormat::Float32x4,
                         offset: 28,
                         shader_location: 3,
+                    },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32,
+                        offset: 44,
+                        shader_location: 4,
                     },
                 ],
             })],
@@ -290,6 +308,11 @@ impl CanvasGpuResources {
                         format: wgpu::VertexFormat::Float32x4,
                         offset: 40,
                         shader_location: 4,
+                    },
+                    wgpu::VertexAttribute {
+                        format: wgpu::VertexFormat::Float32,
+                        offset: 56,
+                        shader_location: 5,
                     },
                 ],
             })],
@@ -437,11 +460,7 @@ impl CanvasGpuResources {
         queue: &wgpu::Queue,
         data: &PreparedDrawData,
     ) {
-        queue.write_buffer(
-            &self.uniform_buffer,
-            0,
-            bytemuck::bytes_of(&data.uniforms),
-        );
+        queue.write_buffer(&self.uniform_buffer, 0, bytemuck::bytes_of(&data.uniforms));
 
         self.is_compact = data.uniforms.view_kind == 1;
         self.show_grid = data.uniforms.grid_mode != 0;
@@ -572,8 +591,7 @@ mod tests {
     #[test]
     fn shaders_wgsl_validates() {
         let source = include_str!("shaders.wgsl");
-        let module =
-            wgpu::naga::front::wgsl::parse_str(source).expect("WGSL 解析失败");
+        let module = wgpu::naga::front::wgsl::parse_str(source).expect("WGSL 解析失败");
         let mut validator = wgpu::naga::valid::Validator::new(
             wgpu::naga::valid::ValidationFlags::all(),
             wgpu::naga::valid::Capabilities::all(),

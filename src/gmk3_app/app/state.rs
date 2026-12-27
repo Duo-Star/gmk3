@@ -15,6 +15,7 @@ use std::time::Instant;
 
 use super::view_motion::ViewAnim;
 use crate::gmk3_app::theme::Theme;
+use crate::view::LineStyleId;
 
 #[cfg(target_os = "android")]
 pub(crate) struct PerfLog {
@@ -283,6 +284,8 @@ pub(crate) struct RuntimeState {
     pub(crate) time_sec: f64,
     pub(crate) swap_buttons: bool,
     pub(crate) theme: Theme,
+    /// 应用级线条渲染风格（不写入 .gmk3）；启动默认 ink。
+    pub(crate) line_style: LineStyleId,
     pub(crate) lang: Lang,
     /// 视角动画瞬时状态（不进入 Document）
     pub(crate) view_anim: ViewAnim,
@@ -303,6 +306,7 @@ impl RuntimeState {
             time_sec: 0.0,
             swap_buttons: false,
             theme,
+            line_style: LineStyleId::default(),
             lang,
             view_anim: ViewAnim::default(),
             #[cfg(target_arch = "wasm32")]

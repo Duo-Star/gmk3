@@ -7,6 +7,7 @@ use super::colors::{palette, with_alpha};
 use crate::gmk3_app::theme::Theme;
 use crate::i18n::Text;
 use crate::lang::Lang;
+use crate::view::LineStyleId;
 
 const MENU_W: f32 = 164.0;
 const ITEM_H: f32 = 24.0;
@@ -24,6 +25,7 @@ pub enum TopMenuAction {
     Github,
     Version,
     SetTheme(Theme),
+    SetLineStyle(LineStyleId),
     SetLanguage(Lang),
 }
 
@@ -66,24 +68,36 @@ pub fn top_menu(
                 close_all(ui);
             }
         });
-        trigger(ui, Text::MenuSettings.text(lang), &mut action, |ui, action| {
-            for t in Theme::ALL {
-                let label = t.label(lang);
-                if row(ui, label).clicked() {
-                    *action = Some(TopMenuAction::SetTheme(t));
-                    close_all(ui);
+        trigger(
+            ui,
+            Text::MenuSettings.text(lang),
+            &mut action,
+            |ui, action| {
+                for t in Theme::ALL {
+                    let label = t.label(lang);
+                    if row(ui, label).clicked() {
+                        *action = Some(TopMenuAction::SetTheme(t));
+                        close_all(ui);
+                    }
                 }
-            }
-            ui.separator();
-            for l in Lang::ALL {
-                let label = l.label();
-                if row(ui, label).clicked() {
-                    *action = Some(TopMenuAction::SetLanguage(l));
-                    close_all(ui);
+                ui.separator();
+                for style in LineStyleId::ALL {
+                    if row(ui, style.name()).clicked() {
+                        *action = Some(TopMenuAction::SetLineStyle(style));
+                        close_all(ui);
+                    }
                 }
-            }
-            let _ = theme;
-        });
+                ui.separator();
+                for l in Lang::ALL {
+                    let label = l.label();
+                    if row(ui, label).clicked() {
+                        *action = Some(TopMenuAction::SetLanguage(l));
+                        close_all(ui);
+                    }
+                }
+                let _ = theme;
+            },
+        );
         trigger(ui, Text::MenuHelp.text(lang), &mut action, |ui, action| {
             if row(ui, Text::MenuGitHub.text(lang)).clicked() {
                 *action = Some(TopMenuAction::Github);

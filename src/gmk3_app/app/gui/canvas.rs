@@ -501,7 +501,7 @@ impl Gmk3App {
 
         // 每帧全量解算已提前到 `ui()` 开头；但拖动 / 编辑会在本帧内清空解算缓存
         // （`set_args` 使缓存失效），故绘制前必须再解算一次，否则拖动帧会整屏消失。
-        let style = FrameStyle::from_theme(self.runtime.theme.id());
+        let style = FrameStyle::from_theme(self.runtime.theme.id(), self.runtime.line_style);
         let t = self.runtime.time_sec;
         self.tick_view_anim();
 

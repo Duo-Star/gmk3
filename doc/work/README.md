@@ -56,7 +56,7 @@
 - Rust 2024，`egui` / `eframe` / `egui-wgpu` **0.38**，`wgpu` 30；
 - 自定义 Material 3 风格组件 + 自绘 wgpu 画布；
 - 桌面（Linux/Windows/macOS）、网页（wasm/Trunk）、Android（NativeActivity + Gradle）；
-- 内嵌 Jost 字体；中文兜底在 Android 解析系统 `fonts.xml`，桌面靠系统字体；
+- 内嵌 Jost（normal 线型）与 IM Fell Great Primer（ink 线型，默认）字体；中文兜底在 Android 解析系统 `fonts.xml`，桌面靠系统字体；
 - 无第三方 i18n / UI 框架：文案表、组件、菜单都是手写的；
 - `site/`：纯静态 HTML/CSS + Python 构建脚本（维基生成、嵌入 DSL 校验），无前端框架/后端；网站开发与需求文档见 `site/doc/README.md`。
 

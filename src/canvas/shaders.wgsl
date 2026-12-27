@@ -23,6 +23,14 @@ struct CanvasUniforms {
     compact_grid_shift: vec4<f32>,
     compact_old_inf_color: vec4<f32>,
     compact_outer_bg: vec4<f32>,
+    line_style: u32,
+    pixels_per_point: f32,
+    ink_freq: f32,
+    _pad_style: f32,
+    compact_world: vec4<f32>,
+    world_inv_col0: vec4<f32>,
+    world_inv_col1: vec4<f32>,
+    world_inv_col2: vec4<f32>,
 };
 
 @group(0) @binding(0)
@@ -279,6 +287,53 @@ fn fs_grid(in: GridVertexOut) -> @location(0) vec4<f32> {
 }
 
 // ------------------------------------------------------------------
+// 0.5 油墨线条（ink）：世界坐标锚定的确定性 2D 值噪声
+// ------------------------------------------------------------------
+fn ink_hash(x: i32, y: i32) -> f32 {
+    var h = bitcast<u32>(x) * 374761393u + bitcast<u32>(y) * 668265263u;
+    h = (h ^ (h >> 13u)) * 1274126177u;
+    h = h ^ (h >> 16u);
+    return f32(h & 0x00ffffffu) / 8388607.5 - 1.0;
+}
+
+fn ink_noise(p: vec2<f32>) -> f32 {
+    let ip = floor(p);
+    let fp = fract(p);
+    let w = fp * fp * (3.0 - 2.0 * fp);
+    let ix = i32(ip.x);
+    let iy = i32(ip.y);
+    let a = ink_hash(ix, iy);
+    let b = ink_hash(ix + 1, iy);
+    let c = ink_hash(ix, iy + 1);
+    let d = ink_hash(ix + 1, iy + 1);
+    return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
+}
+
+// 两个频段的 1D/2D 混合噪声；fw 为世界坐标每物理像素变化量，
+// 高频在缩放到亚像素密度前平滑淡出（避免摩尔纹/闪动）。
+fn ink_rough(world_xy: vec2<f32>, seed: f32, side: f32, fw_cells: f32) -> f32 {
+    let base = world_xy * u.ink_freq;
+    let off = vec2<f32>(seed * 1.713 + side * 13.7, seed * 2.317 + side * 7.9);
+    let n1 = ink_noise(base + off);
+    let n2 = ink_noise(base * 2.7 + off * 1.9 + vec2<f32>(3.1, 5.7));
+    let fade1 = 1.0 - smoothstep(0.28, 0.85, fw_cells);
+    let fade2 = 1.0 - smoothstep(0.24, 0.80, fw_cells * 2.7);
+    return n1 * 0.50 * fade1 + n2 * 0.50 * fade2;
+}
+
+fn ink_half_width(hw: f32, rough: f32, ppp: f32) -> f32 {
+    let base = hw * 1.08;
+    let amp = min(hw * 0.85, 0.90 * max(ppp, 0.25));
+    return max(base + rough * amp, hw * 0.55);
+}
+
+fn ink_world_from_ndc(ndc: vec2<f32>) -> vec3<f32> {
+    return u.world_inv_col0.xyz * ndc.x
+        + u.world_inv_col1.xyz * ndc.y
+        + u.world_inv_col2.xyz;
+}
+
+// ------------------------------------------------------------------
 // 1. 直线（NDC 截断 + 法线挤出矩形）
 // ------------------------------------------------------------------
 struct LineVertexIn {
@@ -286,6 +341,7 @@ struct LineVertexIn {
     @location(1) edge_dist_px: f32,
     @location(2) half_width_px: f32,
     @location(3) color: vec4<f32>,
+    @location(4) stroke_seed: f32,
 };
 
 struct LineVertexOut {
@@ -293,6 +349,8 @@ struct LineVertexOut {
     @location(0) edge_dist_px: f32,
     @location(1) half_width_px: f32,
     @location(2) color: vec4<f32>,
+    @location(3) ndc: vec2<f32>,
+    @location(4) stroke_seed: f32,
 };
 
 @vertex
@@ -302,13 +360,27 @@ fn vs_line(in: LineVertexIn) -> LineVertexOut {
     out.edge_dist_px = in.edge_dist_px;
     out.half_width_px = in.half_width_px;
     out.color = in.color;
+    out.ndc = in.pos_ndc;
+    out.stroke_seed = in.stroke_seed;
     return out;
 }
 
 @fragment
 fn fs_line(in: LineVertexOut) -> @location(0) vec4<f32> {
     let d = abs(in.edge_dist_px);
-    let hw = in.half_width_px;
+    var hw = in.half_width_px;
+    // 仅平面视图应用油墨；压缩视图的 line_pipeline 只用于选中骈点波浪。
+    if (u.line_style == 1u && u.view_kind == 0u) {
+        let h = ink_world_from_ndc(in.ndc);
+        let ok = abs(h.z) > 1e-4;
+        let safe_w = select(1.0, h.z, ok);
+        let world_xy = select(vec2<f32>(0.0), h.xy / safe_w, ok);
+        let fw_vec = fwidth(world_xy);
+        let fw_cells = max(fw_vec.x, fw_vec.y) * u.ink_freq;
+        let side = select(-1.0, 1.0, in.edge_dist_px >= 0.0);
+        let rough = select(0.0, ink_rough(world_xy, in.stroke_seed, side, fw_cells), ok);
+        hw = ink_half_width(hw, rough, u.pixels_per_point);
+    }
     let alpha = 1.0 - smoothstep(max(hw - 0.75, 0.0), hw + 0.75, d);
     if (alpha <= 0.001) {
         discard;
@@ -324,6 +396,7 @@ struct ConicInstanceIn {
     @location(1) quad_def: vec3<f32>,
     @location(2) half_width_px: f32,
     @location(3) color: vec4<f32>,
+    @location(4) stroke_seed: f32,
 };
 
 struct ConicVertexOut {
@@ -333,6 +406,7 @@ struct ConicVertexOut {
     @location(2) quad_def: vec3<f32>,
     @location(3) half_width_px: f32,
     @location(4) color: vec4<f32>,
+    @location(5) stroke_seed: f32,
 };
 
 @vertex
@@ -354,6 +428,7 @@ fn vs_conic(@builtin(vertex_index) vid: u32, inst: ConicInstanceIn) -> ConicVert
     out.quad_def = inst.quad_def;
     out.half_width_px = inst.half_width_px;
     out.color = inst.color;
+    out.stroke_seed = inst.stroke_seed;
     return out;
 }
 
@@ -376,9 +451,25 @@ fn fs_conic(in: ConicVertexOut) -> @location(0) vec4<f32> {
         dv_dx * (2.0 / max(u.viewport_px.x, 1.0)),
         dv_dy * (2.0 / max(u.viewport_px.y, 1.0))
     );
-    let dist_px = abs(val) / max(length(grad_px), 1e-6);
+    let sd_px = val / max(length(grad_px), 1e-6);
+    let dist_px = abs(sd_px);
 
-    let hw = in.half_width_px;
+    var hw = in.half_width_px;
+    // 全屏四边形：先粗筛再计算油墨噪声，避免整屏像素支付噪声成本。
+    if (dist_px > hw * 1.7 + 1.5) {
+        discard;
+    }
+    if (u.line_style == 1u) {
+        let h = ink_world_from_ndc(in.ndc);
+        let ok = abs(h.z) > 1e-4;
+        let safe_w = select(1.0, h.z, ok);
+        let world_xy = select(vec2<f32>(0.0), h.xy / safe_w, ok);
+        let fw_vec = fwidth(world_xy);
+        let fw_cells = max(fw_vec.x, fw_vec.y) * u.ink_freq;
+        let side = select(-1.0, 1.0, val >= 0.0);
+        let rough = select(0.0, ink_rough(world_xy, in.stroke_seed, side, fw_cells), ok);
+        hw = ink_half_width(hw, rough, u.pixels_per_point);
+    }
     let alpha = 1.0 - smoothstep(max(hw - 0.75, 0.0), hw + 0.75, dist_px);
     if (alpha <= 0.001) {
         discard;
@@ -602,6 +693,7 @@ struct CompactCurveInstanceIn {
     @location(2) linear_xyz: vec3<f32>,
     @location(3) half_width_px: f32,
     @location(4) color: vec4<f32>,
+    @location(5) stroke_seed: f32,
 };
 
 struct CompactCurveVertexOut {
@@ -612,6 +704,7 @@ struct CompactCurveVertexOut {
     @location(3) linear_xyz: vec3<f32>,
     @location(4) half_width_px: f32,
     @location(5) color: vec4<f32>,
+    @location(6) stroke_seed: f32,
 };
 
 @vertex
@@ -636,6 +729,7 @@ fn vs_compact_curve(@builtin(vertex_index) vid: u32, inst: CompactCurveInstanceI
     out.linear_xyz = inst.linear_xyz;
     out.half_width_px = inst.half_width_px;
     out.color = inst.color;
+    out.stroke_seed = inst.stroke_seed;
     return out;
 }
 
@@ -684,9 +778,29 @@ fn fs_compact_curve(in: CompactCurveVertexOut) -> @location(0) vec4<f32> {
         dot(grad_q, dq_du) * du_dx_px,
         dot(grad_q, dq_dv) * dv_dy_px
     );
-    let dist_px = abs(val) / max(length(grad_px), 1e-6);
+    let sd_px = val / max(length(grad_px), 1e-6);
+    let dist_px = abs(sd_px);
 
-    let hw = in.half_width_px;
+    var hw = in.half_width_px;
+    if (dist_px > hw * 1.7 + 1.5) {
+        discard;
+    }
+    if (u.line_style == 1u) {
+        let ok = abs(q.z) > 1e-4;
+        let wz = -q.z;
+        let safe_w = select(1.0, wz, ok);
+        let p_w = vec3<f32>(
+            u.compact_world.z * q.x - u.compact_world.x * q.z,
+            u.compact_world.z * q.y - u.compact_world.y * q.z,
+            wz
+        );
+        let world_xy = select(vec2<f32>(0.0), p_w.xy / safe_w, ok);
+        let fw_vec = fwidth(world_xy);
+        let fw_cells = max(fw_vec.x, fw_vec.y) * u.ink_freq;
+        let side = select(-1.0, 1.0, val >= 0.0);
+        let rough = select(0.0, ink_rough(world_xy, in.stroke_seed, side, fw_cells), ok);
+        hw = ink_half_width(hw, rough, u.pixels_per_point);
+    }
     let alpha = (1.0 - smoothstep(max(hw - 0.75, 0.0), hw + 0.75, dist_px)) * rim_fade;
     if (alpha <= 0.001) {
         discard;

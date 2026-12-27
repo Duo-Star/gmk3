@@ -241,6 +241,7 @@ impl Gmk3App {
                 }
             }
             TopMenuAction::SetTheme(theme) => self.set_theme(ctx, theme),
+            TopMenuAction::SetLineStyle(style) => self.set_line_style(ctx, style),
             TopMenuAction::SetLanguage(lang) => self.runtime.lang = lang,
         }
     }

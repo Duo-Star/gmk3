@@ -158,11 +158,12 @@ impl Gmk3App {
             pixels_per_point: width_px as f32 / cell_w,
         };
         let theme = self.runtime.theme.id();
+        let line_style = self.runtime.line_style;
         let keys: Vec<_> = geoms
             .iter()
             .map(|(idx, name, active)| {
                 self.export
-                    .desired_preview_key(*idx, name, *active, theme, spec)
+                    .desired_preview_key(*idx, name, *active, theme, line_style, spec)
             })
             .collect();
 

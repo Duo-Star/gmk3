@@ -314,6 +314,17 @@ impl Gmk3App {
         #[cfg(target_os = "android")]
         crate::android::sync_system_bars(ctx);
     }
+
+    /// 切换应用级线条风格（ink / normal）：同步字体与总览预览缓存。
+    pub(crate) fn set_line_style(&mut self, ctx: &egui::Context, style: crate::view::LineStyleId) {
+        if self.runtime.line_style == style {
+            return;
+        }
+        self.runtime.line_style = style;
+        crate::canvas::fonts::set_line_style(ctx, style);
+        self.export.request_overview_refresh();
+        ctx.request_repaint();
+    }
 }
 
 impl eframe::App for Gmk3App {

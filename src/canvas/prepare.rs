@@ -26,6 +26,10 @@ const AXIS_WIDTH_PX: f32 = 1.3;
 const HORIZON_LINE_PX: f32 = 0.8;
 const HORIZON_GLOW_PX: f32 = 16.0;
 
+/// 油墨噪声基频对应的屏幕单元尺寸（逻辑点 pt）。
+const INK_CELL_PT: f64 = 9.0;
+
+#[allow(clippy::too_many_arguments)]
 fn push_world_line(
     l_world: [f64; 3],
     h_inv: &Mat3F64,
@@ -33,11 +37,12 @@ fn push_world_line(
     h_px: f32,
     half_width_px: f32,
     color: [f32; 4],
+    stroke_seed: f32,
     out: &mut Vec<LineVertex>,
 ) {
     let l_ndc = h_inv.mul_cov(l_world);
     if let Some((p0, p1)) = clip_line_to_ndc(l_ndc) {
-        extrude_line_quad(p0, p1, w_px, h_px, half_width_px, color, out);
+        extrude_line_quad(p0, p1, w_px, h_px, half_width_px, color, stroke_seed, out);
     }
 }
 
@@ -76,6 +81,7 @@ fn push_compact_line(
     m_t: &Mat3F64,
     half_width_px: f32,
     color: [f32; 4],
+    stroke_seed: f32,
     out: &mut Vec<CompactCurveInstance>,
 ) {
     let l_q = m_t.mul_vec(l_world);
@@ -92,17 +98,20 @@ fn push_compact_line(
             ],
             half_width_px,
             color,
+            stroke_seed,
         });
     }
 }
 
 #[inline]
+#[allow(clippy::too_many_arguments)]
 fn push_compact_conic(
     q_world: [[f64; 3]; 3],
     m: &Mat3F64,
     m_t: &Mat3F64,
     half_width_px: f32,
     color: [f32; 4],
+    stroke_seed: f32,
     out: &mut Vec<CompactCurveInstance>,
 ) {
     let q_q = m_t.mul_mat(&Mat3F64 { m: q_world }).mul_mat(m);
@@ -124,6 +133,7 @@ fn push_compact_conic(
             linear_xyz: [0.0; 3],
             half_width_px,
             color,
+            stroke_seed,
         });
     }
 }
@@ -254,6 +264,7 @@ fn push_wave_strip(
         edge_dist_px: sign * half_ext_px,
         half_width_px,
         color,
+        stroke_seed: 0.0,
     };
     for i in 0..n - 1 {
         let l0 = make(i, 1.0);
@@ -402,6 +413,8 @@ fn prepare_projective_draw_data(
     let w_px = viewport_px[0].max(1.0);
     let h_px = viewport_px[1].max(1.0);
     let aspect = (w_px as f64) / (h_px as f64);
+    let viewport_pt_y = f64::from(h_px) / f64::from(pixels_per_point.max(1e-3));
+    let ink_freq = (viewport_pt_y / (2.0 * camera.half_height.max(1e-6) * INK_CELL_PT)) as f32;
 
     let (h, h_inv) = camera.ndc_transforms(aspect);
     let h_inv_t = h_inv.transpose();
@@ -421,6 +434,7 @@ fn prepare_projective_draw_data(
                 h_px,
                 0.5 * AXIS_WIDTH_PX * pixels_per_point,
                 style.colors.axis,
+                0.0,
                 &mut line_vertices,
             );
         }
@@ -440,6 +454,7 @@ fn prepare_projective_draw_data(
             h_px,
             0.5 * style.width_px * pixels_per_point,
             style.color,
+            style.stroke_seed,
             &mut line_vertices,
         );
     }
@@ -496,6 +511,7 @@ fn prepare_projective_draw_data(
                 quad_def: [(d * s) as f32, (e * s) as f32, (f * s) as f32],
                 half_width_px: 0.5 * style.width_px * pixels_per_point,
                 color: style.color,
+                stroke_seed: style.stroke_seed,
             });
         }
     }
@@ -587,6 +603,29 @@ fn prepare_projective_draw_data(
                 style.colors.background[2],
                 1.0,
             ],
+            line_style: style.line_style.shader_code(),
+            pixels_per_point,
+            ink_freq,
+            _pad_style: 0.0,
+            compact_world: [0.0; 4],
+            world_inv_col0: [
+                h_inv.m[0][0] as f32,
+                h_inv.m[1][0] as f32,
+                h_inv.m[2][0] as f32,
+                0.0,
+            ],
+            world_inv_col1: [
+                h_inv.m[0][1] as f32,
+                h_inv.m[1][1] as f32,
+                h_inv.m[2][1] as f32,
+                0.0,
+            ],
+            world_inv_col2: [
+                h_inv.m[0][2] as f32,
+                h_inv.m[1][2] as f32,
+                h_inv.m[2][2] as f32,
+                0.0,
+            ],
         },
         axis_vertex_count,
         line_vertices,
@@ -609,6 +648,9 @@ fn prepare_compact_draw_data(
     let h_px = viewport_px[1].max(1.0);
     let aspect = (w_px as f64) / (h_px as f64);
     let [rx, ry] = disk_ndc_radii(aspect);
+    let disk_px_rad = 0.5 * (rx * f64::from(w_px)).min(ry * f64::from(h_px));
+    let world_per_pt = cam.radius * f64::from(pixels_per_point.max(1e-3)) / disk_px_rad.max(1e-6);
+    let ink_freq = (1.0 / (INK_CELL_PT * world_per_pt)) as f32;
 
     let minor_step = grid_minor_step_compact(cam, aspect, viewport_px);
     let major_step = minor_step * (MAJOR_EVERY as f64);
@@ -627,6 +669,7 @@ fn prepare_compact_draw_data(
                 &m_t,
                 0.5 * AXIS_WIDTH_PX * pixels_per_point,
                 style.colors.axis,
+                0.0,
                 &mut compact_curve_instances,
             );
         }
@@ -644,6 +687,7 @@ fn prepare_compact_draw_data(
             &m_t,
             0.5 * style.width_px * pixels_per_point,
             style.color,
+            style.stroke_seed,
             &mut compact_curve_instances,
         );
     }
@@ -656,6 +700,7 @@ fn prepare_compact_draw_data(
             &m_t,
             0.5 * style.width_px * pixels_per_point,
             style.color,
+            style.stroke_seed,
             &mut compact_curve_instances,
         );
     }
@@ -787,6 +832,19 @@ fn prepare_compact_draw_data(
             ],
             compact_old_inf_color: old_inf_color,
             compact_outer_bg: outer_bg,
+            line_style: style.line_style.shader_code(),
+            pixels_per_point,
+            ink_freq,
+            _pad_style: 0.0,
+            compact_world: [
+                cam.center[0] as f32,
+                cam.center[1] as f32,
+                cam.radius as f32,
+                0.0,
+            ],
+            world_inv_col0: [1.0, 0.0, 0.0, 0.0],
+            world_inv_col1: [0.0, 1.0, 0.0, 0.0],
+            world_inv_col2: [0.0, 0.0, 1.0, 0.0],
         },
         axis_vertex_count: 0,
         line_vertices,
@@ -814,6 +872,7 @@ mod tests {
             } else {
                 CanvasColors::LIGHT
             },
+            line_style: crate::view::LineStyleId::Normal,
         }
     }
 
@@ -991,5 +1050,37 @@ mod tests {
                 .iter()
                 .all(|v| { v.pos_ndc[0].is_finite() && v.pos_ndc[1].is_finite() })
         );
+    }
+    #[test]
+    fn ink_style_uniform_and_line_seed_propagate() {
+        use crate::pakoo_forest::geo::Line;
+        use crate::scene::style::LineStyle;
+        use crate::view::LineStyleId;
+
+        let view = ViewData::default();
+        let mut frame = SceneFrame::new();
+        frame.draw_line_with(
+            Line::from_f64s(0.0, 1.0, 0.0),
+            LineStyle {
+                stroke_seed: 17.0,
+                ..LineStyle::default()
+            },
+        );
+        let ink_style = FrameStyle {
+            dark: false,
+            colors: CanvasColors::LIGHT,
+            line_style: LineStyleId::Ink,
+        };
+        let data = prepare_draw_data(&frame, &view, &ink_style, [800.0, 600.0], 1.0);
+        assert_eq!(data.uniforms.line_style, 1);
+        assert_eq!(data.line_vertices.len(), 6);
+        assert!(data.line_vertices.iter().all(|v| v.stroke_seed == 17.0));
+
+        let normal_style = FrameStyle {
+            line_style: LineStyleId::Normal,
+            ..ink_style
+        };
+        let data = prepare_draw_data(&frame, &view, &normal_style, [800.0, 600.0], 1.0);
+        assert_eq!(data.uniforms.line_style, 0);
     }
 }
