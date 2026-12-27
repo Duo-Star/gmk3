@@ -325,6 +325,39 @@ fn ink_world_from_ndc(ndc: vec2<f32>) -> vec3<f32> {
         + u.world_inv_col2.xyz;
 }
 
+// 平面视图：解析求 world_xy 对物理像素的导数（不依赖导数内置函数，保持 uniform 控制流）。
+// world_xy = h.xy / h.z，h = H_inv * [ndc, 1]。
+fn ink_projective_fw_cells(world_xy: vec2<f32>, safe_w: f32) -> f32 {
+    let inv_w = 1.0 / safe_w;
+    let dw_dx = (u.world_inv_col0.xy - world_xy * u.world_inv_col0.z) * inv_w;
+    let dw_dy = (u.world_inv_col1.xy - world_xy * u.world_inv_col1.z) * inv_w;
+    let px = vec2<f32>(
+        2.0 / max(u.viewport_px.x, 1.0),
+        2.0 / max(u.viewport_px.y, 1.0)
+    );
+    let dx = dw_dx * px.x;
+    let dy = dw_dy * px.y;
+    let fw_world = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y));
+    return fw_world * u.ink_freq;
+}
+
+// 压缩视图：world_xy = R * q.xy / (-q.z) + center，解析求对物理像素的导数。
+fn ink_compact_fw_cells(
+    q: vec3<f32>,
+    dq_dx: vec3<f32>,
+    dq_dy: vec3<f32>,
+    safe_w: f32
+) -> f32 {
+    let r_scale = u.compact_world.z;
+    let inv_z2 = 1.0 / max(safe_w * safe_w, 1e-12);
+    let dx_x = r_scale * (dq_dx.x * safe_w + q.x * dq_dx.z) * inv_z2;
+    let dx_y = r_scale * (dq_dx.y * safe_w + q.y * dq_dx.z) * inv_z2;
+    let dy_x = r_scale * (dq_dy.x * safe_w + q.x * dq_dy.z) * inv_z2;
+    let dy_y = r_scale * (dq_dy.y * safe_w + q.y * dq_dy.z) * inv_z2;
+    let fw_world = max(abs(dx_x) + abs(dy_x), abs(dx_y) + abs(dy_y));
+    return fw_world * u.ink_freq;
+}
+
 // ------------------------------------------------------------------
 // 1. 直线（NDC 截断 + 法线挤出矩形）
 // ------------------------------------------------------------------
@@ -367,8 +400,7 @@ fn fs_line(in: LineVertexOut) -> @location(0) vec4<f32> {
         let ok = abs(h.z) > 1e-4;
         let safe_w = select(1.0, h.z, ok);
         let world_xy = select(vec2<f32>(0.0), h.xy / safe_w, ok);
-        let fw_vec = fwidth(world_xy);
-        let fw_cells = max(fw_vec.x, fw_vec.y) * u.ink_freq;
+        let fw_cells = ink_projective_fw_cells(world_xy, safe_w);
         let side = select(-1.0, 1.0, in.edge_dist_px >= 0.0);
         let rough = select(0.0, ink_rough(world_xy, in.stroke_seed, side, fw_cells), ok);
         hw = ink_half_width(hw, rough, u.pixels_per_point);
@@ -456,8 +488,7 @@ fn fs_conic(in: ConicVertexOut) -> @location(0) vec4<f32> {
         let ok = abs(h.z) > 1e-4;
         let safe_w = select(1.0, h.z, ok);
         let world_xy = select(vec2<f32>(0.0), h.xy / safe_w, ok);
-        let fw_vec = fwidth(world_xy);
-        let fw_cells = max(fw_vec.x, fw_vec.y) * u.ink_freq;
+        let fw_cells = ink_projective_fw_cells(world_xy, safe_w);
         let side = select(-1.0, 1.0, val >= 0.0);
         let rough = select(0.0, ink_rough(world_xy, in.stroke_seed, side, fw_cells), ok);
         hw = ink_half_width(hw, rough, u.pixels_per_point);
@@ -787,8 +818,12 @@ fn fs_compact_curve(in: CompactCurveVertexOut) -> @location(0) vec4<f32> {
             wz
         );
         let world_xy = select(vec2<f32>(0.0), p_w.xy / safe_w, ok);
-        let fw_vec = fwidth(world_xy);
-        let fw_cells = max(fw_vec.x, fw_vec.y) * u.ink_freq;
+        let fw_cells = ink_compact_fw_cells(
+            q,
+            dq_du * du_dx_px,
+            dq_dv * dv_dy_px,
+            safe_w
+        );
         let side = select(-1.0, 1.0, val >= 0.0);
         let rough = select(0.0, ink_rough(world_xy, in.stroke_seed, side, fw_cells), ok);
         hw = ink_half_width(hw, rough, u.pixels_per_point);

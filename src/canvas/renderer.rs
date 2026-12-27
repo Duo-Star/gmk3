@@ -673,6 +673,19 @@ mod tests {
     /// 用 naga 在编译期校验着色器（设备上才会暴露的校验错误提前在这里报出来），
     /// 并把 WGSL 的 `CanvasUniforms` 结构大小与 Rust 侧逐一比对，
     /// 防止 vec3 对齐（16）/ padding 等跨语言布局错位。
+    /// Chrome/WebGPU 的 Tint 要求导数内置函数只能出现在 uniform control flow；
+    /// 油墨 LOD 已改为解析像素足迹，禁止在条件分支/`discard` 后重新引入导数函数。
+    #[test]
+    fn shaders_do_not_use_derivative_builtins() {
+        let source = include_str!("shaders.wgsl");
+        for builtin in ["fwidth(", "dpdx(", "dpdy("] {
+            assert!(
+                !source.contains(builtin),
+                "WGSL 中不应使用 {builtin}（Chrome Tint 的 uniformity 校验会拒绝）"
+            );
+        }
+    }
+
     #[test]
     fn shaders_wgsl_validates() {
         let source = include_str!("shaders.wgsl");

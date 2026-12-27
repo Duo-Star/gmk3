@@ -325,3 +325,17 @@
 - **代价**：按钮/菜单/对话框触发的几何改动有一帧延迟；代码页应用、切换/新建图表等依赖
   链需按队列顺序入队（先 `ApplyCodePage` 再导航命令）；拖拽首帧也有一帧启动延迟，
   后续帧由解算前输入阶段当帧跟随。
+
+## D32. 油墨 LOD 改用解析像素足迹（避免 Chrome Tint 导数一致性拒绝）
+
+- **决策**：`shaders.wgsl` 不再使用 `fwidth/dpdx/dpdy`；平面视图由
+  `world_inv_col0/1` 解析求 `world_xy` 对物理像素的导数，压缩视图由已有
+  `dq_du/dq_dv` 与 `du_dx_px/dv_dy_px` 解析求导，统一折算为 `fw_cells`
+  传入 `ink_rough` 做亚像素淡出。
+- **理由**：Chrome WebGPU 使用 Tint 校验 WGSL，要求导数函数只能位于 uniform
+  control flow；此前把它放在 `in.stroke_seed >= 0` 分支（以及锥曲线 `discard` 之后）
+  会导致整个 `ShaderModule` 失效、所有画布管线无效、Chrome 黑屏，而 Firefox 的
+  WebGL2/Naga 路径不拦截。解析足迹既消除校验问题，也避免 normal 路径为油墨承担导数成本。
+- **验证**：`normal` 输出与修改前逐像素一致；inks 仅因解析足迹与硬件 2×2 差分舍入出现
+  极少量 ±1/±2 像素差；`cargo test` 增加禁止导数内置函数的回归测试，`trunk build --release`
+  后在 Chrome WebGPU 实测正常渲染。
