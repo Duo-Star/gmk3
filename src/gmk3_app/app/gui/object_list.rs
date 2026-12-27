@@ -315,17 +315,9 @@ impl Gmk3App {
                 });
         }
 
-        // 实数编辑在只读借用结束后统一写入 IR（不改变几何选中）。
+        // 实数编辑在只读借用结束后入队，下一帧解算前写入 IR（不改变几何选中）。
         if let Some((head, slot, value)) = literal_commit {
-            let before = self.session.doc.clone();
-            if let Some(stmt) = self.session.doc.active_monkey().stmt_of(head) {
-                let mut args = stmt.args.clone();
-                if let Some(arg) = args.get_mut(slot as usize) {
-                    *arg = value;
-                }
-                let _ = self.session.doc.active_monkey_mut().set_args(head, args);
-            }
-            self.record_document_edit(before, "修改参数");
+            self.queue_command(AppCommand::SetLiteral { head, slot, value });
         }
 
         // 注释提交在只读借用结束后统一写入 IR。
@@ -363,14 +355,24 @@ impl Gmk3App {
 
         if let Some(id) = clicked {
             if self.actions.is_busy() {
-                let _ = self
-                    .actions
-                    .pick_object(self.session.doc.active_monkey_mut(), id);
-                self.finish_construction_if_done();
+                self.queue_command(AppCommand::PickConstructionObject(id));
             } else {
                 self.actions.select(id);
             }
         }
+    }
+
+    /// 应用实数编辑：不在绘制中直接改参，命令在下一帧解算前调用。
+    pub(crate) fn apply_literal_commit(&mut self, head: ObjectId, slot: u8, value: Arg) {
+        let before = self.session.doc.clone();
+        if let Some(stmt) = self.session.doc.active_monkey().stmt_of(head) {
+            let mut args = stmt.args.clone();
+            if let Some(arg) = args.get_mut(slot as usize) {
+                *arg = value;
+            }
+            let _ = self.session.doc.active_monkey_mut().set_args(head, args);
+        }
+        self.record_document_edit(before, "修改参数");
     }
 
     /// 生成某对象的 telescope 内容（名字 / 类型 / 解算值 / 配色 / 选中态）。

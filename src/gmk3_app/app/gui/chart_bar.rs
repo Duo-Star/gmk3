@@ -103,10 +103,10 @@ impl Gmk3App {
         });
 
         if let Some(name) = switch {
-            self.switch_geometry(&name);
+            self.queue_switch_geometry(&name);
         }
         if new_geom {
-            self.new_geometry();
+            self.queue_new_geometry();
         }
         if let Some(kind) = toggle {
             // 代码页未应用修改先落盘，切换后同步代码文本。

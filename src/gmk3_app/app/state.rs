@@ -1,5 +1,6 @@
 //! egui 应用的临时界面状态（不进入 .gmk3，也不属于几何求解层）。
 
+use super::commands::AppCommand;
 use crate::document::Document;
 use crate::gmk3_app::components::code_editor::HighlightCache;
 use crate::i18n::Text;
@@ -132,6 +133,8 @@ pub(crate) struct CodePageState {
     pub(crate) error: Option<Vec<Diagnostic>>,
     /// 文本自上次应用后是否又被修改。
     pub(crate) dirty: bool,
+    /// 已排队等待下一帧提交的应用命令，避免重复入队。
+    pub(crate) apply_queued: bool,
     /// 上一帧代码页是否可见（用于“每次进入时规范化文本”）。
     pub(crate) visible: bool,
     pub(crate) highlight: HighlightCache,
@@ -143,6 +146,7 @@ impl Default for CodePageState {
             text: String::new(),
             error: None,
             dirty: false,
+            apply_queued: false,
             visible: false,
             highlight: HighlightCache::default(),
         }
@@ -216,6 +220,13 @@ impl DslDialogState {
     }
 }
 
+/// 上一帧画布输入区域快照：下一帧解算前用于续接进行中的拖拽手势。
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CanvasInputSnapshot {
+    pub(crate) rect: eframe::egui::Rect,
+    pub(crate) viewport_px: [f32; 2],
+}
+
 /// egui 侧全部临时界面状态（不进入 .gmk3）。
 pub(crate) struct UiState {
     pub(crate) global_tab: Option<GlobalTab>,
@@ -244,6 +255,10 @@ pub(crate) struct UiState {
     pub(crate) mobile_switch_anim: f32,
     /// 操作栏一级分类（桌面操作栏左侧分类列 / 竖屏操作页下拉）；按当前上下文校验回退。
     pub(crate) action_tab: Option<crate::gmk3_app::actions::ActionTab>,
+    /// 待下一帧开始应用的文档/几何命令队列（每帧只解算一次）。
+    pub(crate) pending_commands: Vec<AppCommand>,
+    /// 上一帧画布区域（用于解算前处理进行中的点拖拽）。
+    pub(crate) canvas_input: Option<CanvasInputSnapshot>,
 }
 
 impl Default for UiState {
@@ -272,6 +287,8 @@ impl Default for UiState {
             mobile_sheet_ratio: 0.3,
             mobile_switch_anim: 1.0,
             action_tab: None,
+            pending_commands: Vec::new(),
+            canvas_input: None,
         }
     }
 }

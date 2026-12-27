@@ -76,9 +76,9 @@ impl Gmk3App {
         }
         if let Some(action) = clicked {
             if self.actions.is_busy() {
-                self.cancel_construction();
+                self.queue_command(AppCommand::CancelConstruction);
             } else {
-                self.arm_construction(action);
+                self.queue_command(AppCommand::ArmConstruction(action));
             }
         }
     }

@@ -7,6 +7,7 @@ impl Gmk3App {
     pub(crate) fn sync_code_text_from_doc(&mut self) {
         self.ui.code_page.text = self.session.doc.export_dsl(true);
         self.ui.code_page.dirty = false;
+        self.ui.code_page.apply_queued = false;
         self.ui.code_page.highlight = HighlightCache::default();
     }
 
@@ -17,17 +18,24 @@ impl Gmk3App {
                 && self.ui.mobile_page_tab == MobilePageTab::Code)
     }
 
-    /// 代码页有未应用修改时立即应用；失败时只记录诊断，保留旧文档。
+    /// 代码页有未应用修改时排入下一帧开始应用的命令队列。
     pub(crate) fn apply_code_if_dirty(&mut self) {
+        self.queue_code_apply_if_dirty();
+    }
+
+    /// 解析代码页文本并同步替换文档（仅用于解算前的同步路径）。
+    pub(crate) fn apply_code_page_now(&mut self) {
         if self.code_page_visible() && self.ui.code_page.dirty {
-            self.apply_code_page();
+            let text = self.ui.code_page.text.clone();
+            self.apply_code_text_now(&text);
         }
     }
 
-    /// 解析代码页文本并替换文档；失败时保留旧文档与错误覆盖层。
-    pub(crate) fn apply_code_page(&mut self) {
+    /// 解析指定代码文本并替换文档；失败时保留旧文档与错误覆盖层。
+    pub(crate) fn apply_code_text_now(&mut self, text: &str) {
         self.ui.code_page.dirty = false;
-        match Document::from_dsl(&self.ui.code_page.text) {
+        self.ui.code_page.apply_queued = false;
+        match Document::from_dsl(text) {
             Ok(doc) => {
                 let before = self.session.doc.clone();
                 let undo_geometry = before.active_geometry_name().to_owned();
@@ -35,6 +43,8 @@ impl Gmk3App {
                 self.ui.code_page.error = None;
                 self.session.doc = doc;
                 self.record_document_edit_to(before, "编辑代码", undo_geometry, redo_geometry);
+                // 代码可能改变几何内容而图表名不变：确保总览预览缓存失效。
+                self.export.request_overview_refresh();
                 self.ui.view_rename = None;
                 self.ui.geometry_rename = None;
                 self.ui.geometry_delete = None;
@@ -57,6 +67,7 @@ impl Gmk3App {
     pub(crate) fn reset_code_page(&mut self) {
         self.ui.code_page.error = None;
         self.ui.code_page.dirty = false;
+        self.ui.code_page.apply_queued = false;
         self.ui.code_page.visible = false;
     }
 }

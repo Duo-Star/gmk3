@@ -218,20 +218,7 @@ impl Gmk3App {
                     .unwrap_or_default();
                 match Document::from_dsl(&text) {
                     Ok(doc) => {
-                        self.session.reset(doc);
-                        self.ui.header_edit_before = None;
-                        self.ui.global_tab = None;
-                        self.reset_code_page();
-                        self.ui.geometry_rename = None;
-                        self.ui.geometry_delete = None;
-                        self.ui.mobile_page_tab = MobilePageTab::Overview;
-                        self.cancel_view_anim();
-                        self.reset_action_manager();
-                        self.ui.drag = None;
-                        self.ui.delete_confirm = None;
-                        self.ui.comment_edit = None;
-                        self.ui.literal_edit = None;
-                        self.ui.page_edit = None;
+                        self.queue_command(AppCommand::ResetImportedDocument(doc));
                         flags.close = true;
                     }
                     Err(diags) => {

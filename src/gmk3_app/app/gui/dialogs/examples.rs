@@ -136,7 +136,10 @@ impl Gmk3App {
         if let Some(i) = chosen {
             let rect = ctx.content_rect();
             let is_portrait = rect.height() > rect.width();
-            self.load_example(i, is_portrait);
+            self.queue_command(AppCommand::LoadExample {
+                index: i,
+                is_portrait,
+            });
             open = false;
         }
         if !open {

@@ -101,7 +101,8 @@ impl Gmk3App {
             });
 
         if confirmed {
-            self.confirm_delete();
+            self.ui.delete_confirm = None;
+            self.queue_command(AppCommand::DeleteObject(id));
         } else if !open {
             self.ui.delete_confirm = None;
         }

@@ -64,7 +64,8 @@ src/
 ├── gmk3_app/
 │   ├── app/                egui 应用壳与界面实现
 │   │   ├── mod.rs          Gmk3App（scene/session/actions/ui/runtime/export）、new、eframe::App::ui、顶层组合
-│   │   ├── state.rs        UI 临时状态（对话框/拖拽/编辑缓冲/移动端）
+│   │   ├── state.rs        UI 临时状态（对话框/拖拽/编辑缓冲/移动端/命令队列）
+│   │   ├── commands.rs     帧命令队列：下一帧解算前应用；唯一 solve_frame 边界与进行中拖拽续接
 │   │   ├── view_motion.rs  视角矩阵/压缩视图复位动画（瞬时运行态，写回 ViewData）
 │   │   ├── session.rs      DocumentSession：文档、撤销重做、构造事务（无 egui）
 │   │   ├── history.rs      DocumentHistory / ConstructionHistory
@@ -147,6 +148,26 @@ monkey (L1)    view (L2)
 `ObjectId` 只在一次操作内有效：删除采用**压紧 + 重映射**，跨帧要用名字重查。
 
 ### 3.2 解算 → 场景 → 绘制
+
+每帧固定顺序（仍保持每帧完整更新，不做脏帧/跳帧）：
+
+```text
+advance_time()
+apply_pending_commands()      // 应用上一帧 UI 入队的文档/几何命令
+poll_web_messages()           // 嵌入加载（解算前）
+tick_active_drag()            // 续接进行中的点拖拽（解算前改参；松手时提交历史）
+end_gesture() / handle_shortcuts()   // 当帧输入，解算前生效
+solve_frame()                 // 每帧唯一一次 Monkey::solve_at(time)
+render UI                     // 面板/画布消费已解算快照
+  ├─ 会改几何/替换文档的按钮/菜单/对话框 → AppCommand 入队下一帧应用
+  └─ 样式/注释/标题/视图导航/相机 → 不使 solved 失效，可当帧生效
+```
+
+`Gmk3App::ui` 每帧只调用一次 `solve_frame()`；`draw_canvas` 只消费已解算快照，
+不再解算。离散编辑允许一帧延迟到下一帧解算前落地；拖拽在解算前由
+`tick_active_drag` 当帧更新。撤销/重做仍由命令应用时的 `record_document_edit*`
+写入同一 `DocumentHistory`，快照与合并语义不变；代码页应用与其他命令同队列，
+并按入队顺序先于依赖它的切换/新建命令执行。
 
 ```text
 Monkey::solve_at(time)
@@ -302,6 +323,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 | `PreparedDrawData` / `CanvasUniforms` | `canvas/gpu.rs` | GPU 顶点/实例/uniform 数据 |
 | `ExportFrame` / `ExportOverrides` | `export/mod.rs` | 导出快照与覆写 |
 | `DocumentHistory` / `DocumentSession` | `gmk3_app/app/history.rs`、`session.rs` | 内存撤销重做与构造事务 |
+| `AppCommand` | `gmk3_app/app/commands.rs` | 下一帧解算前应用的延迟命令（几何/文档替换/构造操作） |
 | `ViewAnim` | `gmk3_app/app/view_motion.rs` | 相机动画瞬时状态 |
 | `ActionManager` | `gmk3_app/actions/mod.rs` | 唯一选中 + 构造状态机 |
 | `Layout` | `gmk3_app/actions/layout.rs` | 手排操作栏表 |
@@ -332,12 +354,15 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
     撤销/重做保留当前导航状态并回到目标图表画布。
 17. **全局时间与停机**：`T!` 由 `solve_at(time)` 注入；任意时间点可 O(1) 定位、
     单遍全函数求值，无需时间轴状态机；无环 SSA 依赖使 DSL 图灵不完备，求值必然停机。
+18. **每帧一次解算**：`solve_frame()` 是唯一解算入口，位于应用命令/当帧输入之后、
+    UI 渲染之前；渲染期间的几何修改走 `AppCommand` 队列，下一帧解算前应用；禁止在
+    面板或画布绘制中直接 `solve_at`。
 18. **线条风格边界**：`LineStyleId` 是应用级开关（默认 ink），不写入 `.gmk3`；
     `ink` 仅由 `canvas` 片段着色器调制几何线条/圆锥曲线覆盖率，不改变几何求解、拾取与干净线型像素。
 
 ## 6. 性能模型
 
-- 解算：每帧 O(stmts) 单遍；解算缓存 `Monkey::solved` 在结构变更时失效。
+- 解算：每帧 O(stmts) 单遍（`solve_frame` 每帧仅一次）；解算缓存 `Monkey::solved` 在结构变更时失效。
 - 场景构建：每帧 O(对象数) 收集带样式图元与标签；`SceneFrame` 复用缓冲，不引入 trait object/哈希。
 - 渲染准备：每帧 O(图元数) 投影/挤出/实例化，保持 f64 射影变换 → f32 实例数据。
 - 拾取/吸附：仅点击/hover 时 O(对象数)，在 NDC 空间算像素距离；网格步长与渲染共享 `view::grid`。

@@ -33,6 +33,7 @@ use egui::{Color32, CornerRadius, Sense, Stroke, pos2, vec2};
 #[cfg(target_os = "android")]
 use std::time::Instant;
 
+mod commands;
 mod export_state;
 mod history;
 mod session;
@@ -41,6 +42,7 @@ mod view_motion;
 #[cfg(target_arch = "wasm32")]
 mod web_messages;
 
+use commands::AppCommand;
 use export_state::*;
 use session::*;
 use state::*;
@@ -362,6 +364,10 @@ impl eframe::App for Gmk3App {
             self.enter_overview_for_layout(is_portrait);
         }
 
+        // 帧提交阶段：先应用上一帧 UI 入队的文档/几何命令，再处理当帧输入；
+        // 面板与画布随后都消费同一份、本帧只解算一次的快照。
+        self.apply_pending_commands();
+
         // 网页 iframe 嵌入：仅当本页确实被嵌入且收到 DSL 消息时才有工作；
         // 普通网页/发布页在开头直接返回，不产生每帧锁或分配。
         #[cfg(target_arch = "wasm32")]
@@ -373,6 +379,8 @@ impl eframe::App for Gmk3App {
                 && self.ui.mobile_page_tab == MobilePageTab::Overview);
         self.export.poll(ui.ctx(), overview_visible);
 
+        self.tick_active_drag(ui.ctx());
+
         // 指针/滚轮手势结束后封口，下一次同类编辑成为独立历史步骤。
         let pointer_down = ui.input(|i| i.pointer.any_down());
         let scrolling = ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO);
@@ -380,7 +388,7 @@ impl eframe::App for Gmk3App {
             self.session.history.end_gesture();
         }
 
-        // 全局快捷键（Esc / Del / Shift+…）
+        // 全局快捷键（Esc / Del / Shift+…）属于当帧输入，解算前同步生效。
         self.handle_shortcuts(ui.ctx());
 
         // 代码页离开后清掉“可见”标记：下次进入时重新规范化文本。
@@ -388,16 +396,12 @@ impl eframe::App for Gmk3App {
             self.ui.code_page.visible = false;
         }
 
+        // 每帧唯一一次全量解算：放在所有解算前输入之后、UI 渲染之前。
+        self.solve_frame();
+
         // 网页端：把当前主题同步到浏览器状态栏颜色（原生端不适用）
         #[cfg(target_arch = "wasm32")]
         self.sync_web_theme_color(ui.ctx());
-
-        // 每帧全量解算提前到面板之前：对象列表 / 属性栏的 telescope 示意图
-        // 需要当帧新鲜的解算缓存（画布绘制直接复用）
-        self.session
-            .doc
-            .active_monkey_mut()
-            .solve_at(self.runtime.time_sec);
 
         // Android：整块 UI 收进安全区（状态栏/刘海之下、手势导航条之上）；
         // 其他平台 Margin::ZERO，布局行为完全不变

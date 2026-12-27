@@ -206,17 +206,7 @@ impl Gmk3App {
             open = false;
         }
         if confirmed {
-            let before = self.session.doc.clone();
-            let _ = self.session.doc.remove_geometry(&name);
-            let redo_geometry = self.session.doc.active_geometry_name().to_owned();
-            self.record_document_edit_to(before, "删除图表", name.clone(), redo_geometry);
-            self.cancel_view_anim();
-            self.reset_action_manager();
-            self.ui.delete_confirm = None;
-            self.ui.comment_edit = None;
-            self.ui.literal_edit = None;
-            self.ui.drag = None;
-            self.ui.global_tab = None;
+            self.queue_command(AppCommand::DeleteGeometry(name));
         } else if !open {
             self.ui.geometry_delete = None;
         } else {

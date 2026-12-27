@@ -295,8 +295,8 @@ impl Gmk3App {
         }
         if let Some(name) = clicked {
             // 桌面端 switch_geometry 会关闭总览全局页；竖屏端面板保持展开，
-            // 只在总览中刷新当前图表高亮。
-            self.switch_geometry(&name);
+            // 只在总览中刷新当前图表高亮。命令在下一帧解算前应用。
+            self.queue_switch_geometry(&name);
         }
     }
 

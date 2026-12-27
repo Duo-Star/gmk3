@@ -91,7 +91,7 @@ impl Gmk3App {
                     self.ui.code_page.dirty = true;
                 }
                 if response.lost_focus() && self.ui.code_page.dirty {
-                    self.apply_code_page();
+                    self.apply_code_if_dirty();
                 }
             });
 

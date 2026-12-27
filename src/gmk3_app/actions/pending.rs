@@ -34,6 +34,10 @@ pub const MOBILE_HEIGHT: f32 = 64.0;
 pub struct PendingResponse {
     /// 点击了取消（仅移动端显示取消按钮）。
     pub cancel: bool,
+    /// 点击了构造。
+    pub commit: bool,
+    /// 点击了参数槽回退（需要移除自动创建点）。
+    pub rewind: Option<u8>,
     /// 点击了方法名链接：需要打开官网对应维基页。
     pub wiki_method: Option<&'static str>,
 }
@@ -60,7 +64,7 @@ pub fn frame(ui: &egui::Ui) -> egui::Frame {
 pub fn bar(
     ui: &mut egui::Ui,
     mgr: &mut ActionManager,
-    monkey: &mut Monkey,
+    monkey: &Monkey,
     lang: Lang,
     show_cancel: bool,
     live_point: Option<PointPreview>,
@@ -212,14 +216,10 @@ pub fn bar(
     if numbers_changed {
         mgr.write_numbers();
     }
-    if let Some(slot) = rewind {
-        mgr.rewind_to(monkey, slot);
-    }
-    if commit {
-        let _ = mgr.commit(monkey);
-    }
     PendingResponse {
         cancel,
+        commit,
+        rewind,
         wiki_method,
     }
 }
@@ -525,7 +525,8 @@ fn scalar_ref_slot(
             }
         });
     }
-    if !slot.bound && (response.clicked() || clear)
+    if !slot.bound
+        && (response.clicked() || clear)
         && let Some(index) = slot.index
     {
         mgr.clear_slot_arg(index);
@@ -577,8 +578,7 @@ fn empty_slot(ui: &mut egui::Ui, label: &str, current: bool, dark: bool) {
             ui.visuals().weak_text_color(),
         )
     };
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(6), fill);
+    ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
     dashed_rect(ui.painter(), rect, Stroke::new(1.2, stroke));
     ui.painter().text(
         rect.center(),
@@ -707,10 +707,10 @@ mod tests {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
         let _ = mgr.arm(&mut m, action("c_circle_3d_d_d_d"));
-        let _ = mgr.apply_point(&mut m, crate::gmk3_app::actions::PointChoice::Free {
-            x: 0.0,
-            y: 0.0,
-        });
+        let _ = mgr.apply_point(
+            &mut m,
+            crate::gmk3_app::actions::PointChoice::Free { x: 0.0, y: 0.0 },
+        );
         for lang in Lang::ALL {
             let ctx = egui::Context::default();
             let out = ctx.run_ui(Default::default(), |ui| {
@@ -808,7 +808,10 @@ mod tests {
         )[0];
         let line = m.add(
             crate::monkey::method::method_by_name("l_join_d_d").unwrap(),
-            vec![crate::monkey::Arg::Id(center), crate::monkey::Arg::Id(point)],
+            vec![
+                crate::monkey::Arg::Id(center),
+                crate::monkey::Arg::Id(point),
+            ],
         )[0];
         m.solve();
 
@@ -855,7 +858,8 @@ mod tests {
             "应显示实时参数 chip：{texts:?}"
         );
         assert!(
-            !texts.iter().any(|t| t == "实数") || texts.iter().filter(|t| t.as_str() == "实数").count() == 1,
+            !texts.iter().any(|t| t == "实数")
+                || texts.iter().filter(|t| t.as_str() == "实数").count() == 1,
             "曲线吸附只应有一个实数参数 chip：{texts:?}"
         );
 
@@ -909,9 +913,7 @@ mod tests {
                 .shapes
                 .iter()
                 .filter_map(|clipped| match &clipped.shape {
-                    egui::epaint::Shape::Text(t) if t.galley.text() == "实数" => {
-                        Some(t.pos.y)
-                    }
+                    egui::epaint::Shape::Text(t) if t.galley.text() == "实数" => Some(t.pos.y),
                     _ => None,
                 })
                 .collect();
@@ -970,8 +972,14 @@ mod tests {
             texts
         };
         let desktop = run(false);
-        assert!(!desktop.iter().any(|t| t == "取消"), "桌面端不应显示取消按钮");
-        assert!(run(true).iter().any(|t| t == "取消"), "移动端仍保留取消按钮");
+        assert!(
+            !desktop.iter().any(|t| t == "取消"),
+            "桌面端不应显示取消按钮"
+        );
+        assert!(
+            run(true).iter().any(|t| t == "取消"),
+            "移动端仍保留取消按钮"
+        );
     }
 
     #[test]

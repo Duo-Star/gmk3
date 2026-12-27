@@ -35,8 +35,8 @@ impl Gmk3App {
 
     /// 切换当前图表（底部图表栏，按名字）。
     pub(crate) fn switch_geometry(&mut self, name: &str) {
-        // 代码页可能刚改过图表列表，先落盘再按名字查找。
-        self.apply_code_if_dirty();
+        // 代码页可能刚改过图表列表，先同步落盘再按名字查找（命令应用/测试路径）。
+        self.apply_code_page_now();
         let Some(index) = self
             .session
             .doc
@@ -90,7 +90,7 @@ impl Gmk3App {
 
     /// 新建一个空几何图表（含默认平面视图）并切换过去。
     pub(crate) fn new_geometry(&mut self) {
-        self.apply_code_if_dirty();
+        self.apply_code_page_now();
         self.cancel_pending_if_busy();
         self.reset_geometry_ui();
         let before = self.session.doc.clone();
@@ -224,12 +224,12 @@ impl Gmk3App {
 
     pub(crate) fn handle_top_menu(&mut self, ctx: &egui::Context, action: TopMenuAction) {
         match action {
-            TopMenuAction::New => self.new_document(),
+            TopMenuAction::New => self.queue_command(AppCommand::NewDocument),
             TopMenuAction::Import => self.open_import_dialog(),
-            TopMenuAction::Export => self.open_export_dialog(),
+            TopMenuAction::Export => self.queue_open_export_dialog(),
             TopMenuAction::Examples => self.ui.examples_picker = true,
-            TopMenuAction::Undo => self.undo_document(),
-            TopMenuAction::Redo => self.redo_document(),
+            TopMenuAction::Undo => self.queue_command(AppCommand::Undo),
+            TopMenuAction::Redo => self.queue_command(AppCommand::Redo),
             TopMenuAction::Version => self.ui.version_dialog = true,
             TopMenuAction::Github => {
                 const URL: &str = "https://github.com/Duo-Star/gmk3";
@@ -273,7 +273,7 @@ impl Gmk3App {
     }
 
     pub(crate) fn open_export_dialog(&mut self) {
-        self.apply_code_if_dirty();
+        self.apply_code_page_now();
         self.finish_page_edit();
         let include_views = true;
         let text = self.session.doc.export_dsl(include_views);
@@ -300,6 +300,42 @@ impl Gmk3App {
                 ));
             }
         }
+    }
+
+    /// 导入对话框确认后的文档替换与 UI 清理（在下一帧解算前应用）。
+    pub(crate) fn reset_document_from_import(&mut self, doc: Document) {
+        self.session.reset(doc);
+        self.ui.header_edit_before = None;
+        self.ui.global_tab = None;
+        self.reset_code_page();
+        self.ui.geometry_rename = None;
+        self.ui.geometry_delete = None;
+        self.ui.mobile_page_tab = MobilePageTab::Overview;
+        self.cancel_view_anim();
+        self.reset_action_manager();
+        self.ui.drag = None;
+        self.ui.delete_confirm = None;
+        self.ui.comment_edit = None;
+        self.ui.literal_edit = None;
+        self.ui.page_edit = None;
+    }
+
+    /// 删除指定图表（在下一帧解算前应用）。
+    pub(crate) fn delete_geometry_now(&mut self, name: &str) {
+        if self.session.doc.geometry(name).is_none() {
+            return;
+        }
+        let before = self.session.doc.clone();
+        let _ = self.session.doc.remove_geometry(name);
+        let redo_geometry = self.session.doc.active_geometry_name().to_owned();
+        self.record_document_edit_to(before, "删除图表", name.to_owned(), redo_geometry);
+        self.cancel_view_anim();
+        self.reset_action_manager();
+        self.ui.delete_confirm = None;
+        self.ui.comment_edit = None;
+        self.ui.literal_edit = None;
+        self.ui.drag = None;
+        self.ui.global_tab = None;
     }
 
     /// 替换当前文档并清理所有依赖旧文档的临时 UI 状态；随后按 `display` 决定画布/总览。

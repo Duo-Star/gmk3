@@ -104,6 +104,7 @@ impl Gmk3App {
         self.ui.mobile_page_tab = MobilePageTab::Overview;
         self.ui.code_page.error = None;
         self.ui.code_page.dirty = false;
+        self.ui.code_page.apply_queued = false;
         self.ui.code_page.visible = false;
         self.ui.page_edit = None;
         self.ui.header_edit_before = None;
@@ -121,7 +122,7 @@ impl Gmk3App {
     pub(crate) fn prepare_for_history_navigation(&mut self) -> bool {
         self.cancel_pending_if_busy();
         if self.code_page_visible() && self.ui.code_page.dirty {
-            self.apply_code_page();
+            self.apply_code_page_now();
             if self.ui.code_page.error.is_some() {
                 return false;
             }
@@ -237,11 +238,16 @@ impl Gmk3App {
         }
     }
 
-    /// 执行删除（弹窗按钮与键盘共用）。
+    /// 执行删除（弹窗按钮与键盘共用；快捷键路径在解算前同步执行）。
     pub(crate) fn confirm_delete(&mut self) {
         let Some(id) = self.ui.delete_confirm.take() else {
             return;
         };
+        self.delete_object_now(id);
+    }
+
+    /// 直接删除指定对象并记录历史（供命令应用与快捷键共用）。
+    pub(crate) fn delete_object_now(&mut self, id: ObjectId) {
         let before = self.session.doc.clone();
         let _ = self.session.doc.active_monkey_mut().remove(id);
         self.record_document_edit(before, "删除对象");

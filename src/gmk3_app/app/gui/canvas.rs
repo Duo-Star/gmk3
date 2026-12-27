@@ -317,6 +317,10 @@ impl Gmk3App {
         let viewport_px = [canvas_rect.width() * ppp, canvas_rect.height() * ppp];
         // 命中检测用逻辑尺寸（pt），与屏幕像素密度无关
         let viewport_pt = [canvas_rect.width(), canvas_rect.height()];
+        self.ui.canvas_input = Some(CanvasInputSnapshot {
+            rect: canvas_rect,
+            viewport_px,
+        });
 
         // 1. 移动端多指手势（双指捏合缩放 + 双指拖动平移）
         let multi_touch = ui.input(|i| i.multi_touch());
@@ -353,7 +357,11 @@ impl Gmk3App {
             if response.clicked_by(egui::PointerButton::Primary) {
                 if let Some(ndc) = response.interact_pointer_pos().map(pos_to_ndc) {
                     if self.actions.is_busy() {
-                        self.handle_construction_click(ndc, viewport_pt, viewport_px);
+                        self.queue_command(AppCommand::ConstructionClick {
+                            ndc,
+                            viewport_pt,
+                            viewport_px,
+                        });
                     } else {
                         let picked = self.active_view().and_then(|view| {
                             query::pick(
@@ -376,12 +384,7 @@ impl Gmk3App {
                     let _ = self.try_start_drag(ndc, viewport_pt);
                 }
             }
-            if self.ui.drag.is_some() && response.dragged_by(egui::PointerButton::Primary) {
-                if let Some(pos) = response.interact_pointer_pos() {
-                    let ndc = pos_to_ndc(pos);
-                    self.update_drag(ndc, viewport_px);
-                }
-            }
+            // 拖拽更新在下一帧解算前由 `tick_active_drag` 处理，保证本帧只解算一次。
             if response.drag_stopped_by(egui::PointerButton::Primary) {
                 if let Some(drag) = self.ui.drag.take() {
                     self.record_document_edit(drag.before, "移动点");
@@ -499,8 +502,8 @@ impl Gmk3App {
             }
         }
 
-        // 每帧全量解算已提前到 `ui()` 开头；但拖动 / 编辑会在本帧内清空解算缓存
-        // （`set_args` 使缓存失效），故绘制前必须再解算一次，否则拖动帧会整屏消失。
+        // 每帧唯一解算已在 `ui()` 提交阶段完成；拖动更新由 `tick_active_drag` 在解算前应用，
+        // 这里只读取已解算快照并派生场景。
         let style = FrameStyle::from_theme(self.runtime.theme.id(), self.runtime.line_style);
         let t = self.runtime.time_sec;
         self.tick_view_anim();
@@ -546,13 +549,7 @@ impl Gmk3App {
             hovered_candidate,
         );
         let view_state = self.actions.view_state_with_hover(hovered_candidate);
-        #[cfg(target_os = "android")]
-        let solve_start = Instant::now();
-        self.session.doc.active_geometry_mut().monkey.solve_at(t);
-        #[cfg(target_os = "android")]
-        {
-            self.runtime.perf.solve_ms += solve_start.elapsed().as_secs_f64() * 1e3;
-        }
+        // 本帧解算已在 ui() 的提交阶段完成；这里只消费已解算快照。
         let geometry = self.session.doc.active_geometry();
         let Some(view_data) = geometry.views.active_view() else {
             return;
@@ -625,7 +622,7 @@ impl Gmk3App {
                                 crate::gmk3_app::actions::render::pending_bar(
                                     ui,
                                     &mut self.actions,
-                                    self.session.doc.active_monkey_mut(),
+                                    self.session.doc.active_monkey(),
                                     self.runtime.lang,
                                     false,
                                     self.ui.pending_point,
@@ -633,9 +630,11 @@ impl Gmk3App {
                             })
                             .inner;
                         if resp.cancel {
-                            self.cancel_construction();
-                        } else {
-                            self.finish_construction_if_done();
+                            self.queue_command(AppCommand::CancelConstruction);
+                        } else if resp.commit {
+                            self.queue_command(AppCommand::ConstructionCommit);
+                        } else if let Some(slot) = resp.rewind {
+                            self.queue_command(AppCommand::ConstructionRewind(slot));
                         }
                         if let Some(method) = resp.wiki_method {
                             self.open_method_wiki(method);

@@ -299,15 +299,17 @@ impl Gmk3App {
                             let resp = crate::gmk3_app::actions::render::pending_bar(
                                 ui,
                                 &mut self.actions,
-                                self.session.doc.active_monkey_mut(),
+                                self.session.doc.active_monkey(),
                                 self.runtime.lang,
                                 true,
                                 self.ui.pending_point,
                             );
                             if resp.cancel {
-                                self.cancel_construction();
-                            } else {
-                                self.finish_construction_if_done();
+                                self.queue_command(AppCommand::CancelConstruction);
+                            } else if resp.commit {
+                                self.queue_command(AppCommand::ConstructionCommit);
+                            } else if let Some(slot) = resp.rewind {
+                                self.queue_command(AppCommand::ConstructionRewind(slot));
                             }
                             if let Some(method) = resp.wiki_method {
                                 self.open_method_wiki(method);
@@ -351,9 +353,9 @@ impl Gmk3App {
                                     });
                                 if let Some(action) = picked {
                                     if self.actions.is_busy() {
-                                        self.cancel_construction();
+                                        self.queue_command(AppCommand::CancelConstruction);
                                     } else {
-                                        self.arm_construction(action);
+                                        self.queue_command(AppCommand::ArmConstruction(action));
                                     }
                                 }
                             } else {
@@ -435,7 +437,7 @@ impl Gmk3App {
             );
         }
         if resp.clicked() {
-            self.new_geometry();
+            self.queue_new_geometry();
         }
     }
 }
