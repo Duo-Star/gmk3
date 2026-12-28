@@ -72,7 +72,7 @@ src/
 │   │   ├── document.rs     图表/视图切换与增删、新建/导入/导出、菜单路由
 │   │   ├── code_page.rs    代码页文本同步、应用、诊断状态
 │   │   ├── editing.rs      编辑事务、注释/样式/删除、构造点击
-│   │   ├── export_state.rs 导出运行时：总览预览缓存、generation、异步任务接线
+│   │   ├── export_state.rs 导出运行时：总览/示例预览缓存、generation、渐显时间与共享 GPU 任务接线
 │   │   ├── shortcuts.rs    键盘快捷键与删除状态机
 │   │   └── gui/            egui 表现层：top/view/chart/act/properties/object_list/
 │   │                       overview/code/mobile/canvas/widgets + dialogs/

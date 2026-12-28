@@ -159,6 +159,8 @@ impl Gmk3App {
         };
         let theme = self.runtime.theme.id();
         let line_style = self.runtime.line_style;
+        let placeholder_bg = preview_background(theme);
+        let now = ui.input(|i| i.time);
         let keys: Vec<_> = geoms
             .iter()
             .map(|(idx, name, active)| {
@@ -167,8 +169,9 @@ impl Gmk3App {
             })
             .collect();
 
-        // 单任务串行：只启动第一个缺失/过期的单元格。
-        if !self.export.is_busy()
+        // 单任务串行：只启动第一个缺失/过期的单元格；示例弹框打开时让出 GPU 队列。
+        if !self.ui.examples_picker
+            && !self.export.is_busy()
             && let Some(i) = keys
                 .iter()
                 .enumerate()
@@ -183,6 +186,7 @@ impl Gmk3App {
         let total_geoms = count;
         let mut geometry_menu: Option<(String, bool)> = None;
         let mut clicked: Option<String> = None;
+        let mut animating = false;
         for (row_idx, row) in geoms.chunks(cols).enumerate() {
             if row_idx > 0 {
                 ui.add_space(gap);
@@ -197,17 +201,27 @@ impl Gmk3App {
                     let image_rect = egui::Rect::from_min_size(rect.min, vec2(cell_w, image_h));
                     let key = keys.get(*idx);
                     let entry = self.export.overview_preview(*idx);
-                    let matches = entry.is_some_and(|e| e.key.as_ref() == key);
+                    let matches = entry.zip(key).is_some_and(|(e, k)| e.matches(k));
                     let failed = entry.is_some_and(|e| e.failed && matches);
                     let texture = entry.and_then(|e| e.texture.as_ref());
+                    let alpha = entry
+                        .map(|e| reveal_alpha(now, e.reveal_started_at))
+                        .unwrap_or(1.0);
+                    if texture.is_some() && alpha < 0.999 {
+                        animating = true;
+                    }
 
                     let painter = ui.painter();
+                    painter.rect_filled(image_rect, CornerRadius::same(4), placeholder_bg);
                     if let Some(texture) = texture {
                         let uv = egui::Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
-                        painter.image(texture.id(), image_rect, uv, Color32::WHITE);
+                        let tint = if alpha >= 0.999 {
+                            Color32::WHITE
+                        } else {
+                            Color32::from_white_alpha((alpha * 255.0).round() as u8)
+                        };
+                        painter.image(texture.id(), image_rect, uv, tint);
                     } else {
-                        let fill = ui.visuals().widgets.noninteractive.bg_fill;
-                        painter.rect_filled(image_rect, CornerRadius::same(4), fill);
                         let hint = if active.is_none() {
                             Text::PreviewNoView
                         } else if failed {
@@ -292,6 +306,9 @@ impl Gmk3App {
             } else {
                 self.ui.geometry_rename = Some((name.clone(), name));
             }
+        }
+        if animating {
+            ui.ctx().request_repaint();
         }
         if let Some(name) = clicked {
             // 桌面端 switch_geometry 会关闭总览全局页；竖屏端面板保持展开，
