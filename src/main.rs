@@ -23,12 +23,11 @@ fn main() -> eframe::Result {
     let viewport = eframe::egui::ViewportBuilder::default()
         .with_title("gmk3")
         .with_inner_size([1100.0, 760.0]);
-    let viewport = match eframe::icon_data::from_png_bytes(include_bytes!(
-        "../assets/icons/gmk3-256.png"
-    )) {
-        Ok(icon) => viewport.with_icon(std::sync::Arc::new(icon)),
-        Err(_) => viewport,
-    };
+    let viewport =
+        match eframe::icon_data::from_png_bytes(include_bytes!("../assets/icons/gmk3-256.png")) {
+            Ok(icon) => viewport.with_icon(std::sync::Arc::new(icon)),
+            Err(_) => viewport,
+        };
     let options = eframe::NativeOptions {
         viewport,
         renderer: eframe::Renderer::Wgpu,

@@ -155,10 +155,7 @@ mod tests {
     #[test]
     fn vertices_of_three_lines() {
         let t = tl().vertices();
-        assert!(t.approx_eq(
-            &Tdot::new(d(0.0, 0.0), d(1.0, 0.0), d(0.0, 1.0)),
-            EPS
-        ));
+        assert!(t.approx_eq(&Tdot::new(d(0.0, 0.0), d(1.0, 0.0), d(0.0, 1.0)), EPS));
     }
 
     #[test]

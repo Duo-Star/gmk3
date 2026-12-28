@@ -12,9 +12,9 @@ use eframe::egui::{
 };
 
 use super::colors::{STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha};
-use crate::view::grid::GridMode;
 use crate::i18n;
 use crate::lang::Lang;
+use crate::view::grid::GridMode;
 
 const BUTTON_SIZE: f32 = 38.0;
 const ICON_SIZE: f32 = 20.0;

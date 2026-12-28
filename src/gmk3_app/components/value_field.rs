@@ -63,9 +63,7 @@ fn format_literal_sci(x: f64) -> String {
     let Some((mantissa, exponent)) = s.split_once('e') else {
         return s;
     };
-    let mantissa = mantissa
-        .trim_end_matches('0')
-        .trim_end_matches('.');
+    let mantissa = mantissa.trim_end_matches('0').trim_end_matches('.');
     format!("{mantissa}e{exponent}")
 }
 
@@ -119,10 +117,7 @@ fn paint_under(ui: &Ui, rect: Rect, color: Color32, active: bool) {
     let y = rect.bottom() - 3.0;
     let inset = 6.0;
     ui.painter().line_segment(
-        [
-            pos2(rect.left() + inset, y),
-            pos2(rect.right() - inset, y),
-        ],
+        [pos2(rect.left() + inset, y), pos2(rect.right() - inset, y)],
         Stroke::new(1.0, with_alpha(color, if active { 1.0 } else { 0.32 })),
     );
 }
@@ -367,7 +362,11 @@ mod tests {
         ] {
             let text = format_literal_edit(x);
             let parsed = parse_literal(&text).unwrap_or_else(|| panic!("无法解析 {text}"));
-            assert_eq!(parsed.to_bits(), x.to_bits(), "{x:?} -> {text} -> {parsed:?}");
+            assert_eq!(
+                parsed.to_bits(),
+                x.to_bits(),
+                "{x:?} -> {text} -> {parsed:?}"
+            );
         }
         assert_eq!(format_literal_edit(2.0), "2");
         assert_eq!(format_literal_edit(8.123456), "8.123456");

@@ -152,11 +152,7 @@ impl<'a> M3DragValue<'a> {
                 if let Some(display_fmt) = formatter {
                     if let Some(edit_fmt) = edit_formatter {
                         drag = drag.custom_formatter(move |v, _| {
-                            if editing {
-                                edit_fmt(v)
-                            } else {
-                                display_fmt(v)
-                            }
+                            if editing { edit_fmt(v) } else { display_fmt(v) }
                         });
                     } else {
                         drag = drag.custom_formatter(move |v, _| display_fmt(v));

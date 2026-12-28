@@ -161,8 +161,7 @@ pub fn ribbon(
                             }
                         }
                         if !big_predicates.is_empty() && !small_predicates.is_empty() {
-                            let (rect, _) =
-                                ui.allocate_exact_size(vec2(1.0, BIG), Sense::hover());
+                            let (rect, _) = ui.allocate_exact_size(vec2(1.0, BIG), Sense::hover());
                             ui.painter().vline(
                                 rect.center().x,
                                 rect.y_range(),
@@ -195,10 +194,7 @@ pub fn ribbon(
             let groups: Vec<&'static Group> = layout
                 .groups
                 .iter()
-                .filter(|g| {
-                    g.actions()
-                        .any(|a| layout::action_tab(ctx, a) == tab)
-                })
+                .filter(|g| g.actions().any(|a| layout::action_tab(ctx, a) == tab))
                 .collect();
             if groups.is_empty() {
                 ui.label(RichText::new(Text::ActEmpty.text(lang)).weak());
@@ -343,7 +339,9 @@ pub fn mobile_actions(
 }
 
 /// 待定条（实现见 [`super::pending`]）。
-pub use super::pending::{bar as pending_bar, frame as pending_frame, MOBILE_HEIGHT as MOBILE_HEADER_HEIGHT};
+pub use super::pending::{
+    MOBILE_HEIGHT as MOBILE_HEADER_HEIGHT, bar as pending_bar, frame as pending_frame,
+};
 
 /// armed（构造中选中）按钮配色：主色实心底 + 反色（on-primary）图标与文字。
 fn armed_colors(dark: bool) -> (egui::Color32, egui::Color32) {
@@ -467,11 +465,7 @@ fn button(
 
     // 所有操作按钮的 tooltip：第一行别名，第二行原始指令名。
     let response = if response.hovered() {
-        response.on_hover_text(format!(
-            "{}\n{}",
-            action.label(lang),
-            action.method_name()
-        ))
+        response.on_hover_text(format!("{}\n{}", action.label(lang), action.method_name()))
     } else {
         response
     };
@@ -607,6 +601,10 @@ mod tests {
             assert_eq!(fg, pal.on_primary);
             assert_ne!(bg, fg);
         }
-        assert_ne!(armed_colors(false), armed_colors(true), "亮暗主题应使用各自主色");
+        assert_ne!(
+            armed_colors(false),
+            armed_colors(true),
+            "亮暗主题应使用各自主色"
+        );
     }
 }

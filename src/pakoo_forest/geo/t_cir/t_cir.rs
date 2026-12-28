@@ -81,8 +81,7 @@ impl Tcir {
     #[inline]
     #[must_use]
     pub fn radical_center(&self) -> Dot {
-        self.c1
-            .circle_radical_center(&self.c2, &self.c3)
+        self.c1.circle_radical_center(&self.c2, &self.c3)
     }
 
     /// 三个成员是否都属于广义圆空间。
@@ -161,7 +160,11 @@ mod tests {
     }
 
     fn tcir() -> Tcir {
-        Tcir::new(circle(0.0, 0.0, 1.0), circle(2.0, 0.0, 1.0), circle(0.0, 2.0, 1.0))
+        Tcir::new(
+            circle(0.0, 0.0, 1.0),
+            circle(2.0, 0.0, 1.0),
+            circle(0.0, 2.0, 1.0),
+        )
     }
 
     #[test]

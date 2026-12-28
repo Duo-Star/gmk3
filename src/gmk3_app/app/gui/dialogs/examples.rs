@@ -23,11 +23,11 @@ const EXAMPLE_THUMB_SPEC: CanvasSpec = CanvasSpec {
 pub(crate) fn example_thumb_spec() -> CanvasSpec {
     EXAMPLE_THUMB_SPEC
 }
-const THUMB_W: f32 = 84.0;
-const THUMB_H: f32 = 63.0;
-const THUMB_CAPTION_H: f32 = 16.0;
-const THUMB_GAP: f32 = 8.0;
-const THUMB_BLOCK_H: f32 = THUMB_H + THUMB_CAPTION_H;
+const THUMB_W: f32 = 84.0 * 1.2;
+const THUMB_H: f32 = 63.0 * 1.2;
+const THUMB_GAP: f32 = 10.0;
+const ROW_PAD_TOP: f32 = 10.0;
+const ROW_GAP: f32 = 12.0;
 
 /// 示例文件的简介：取第一条非版本头的 `//` 注释。
 pub(crate) fn example_summary(text: &str) -> Option<&str> {
@@ -52,16 +52,16 @@ pub(crate) fn example_row(
     animating: &mut bool,
 ) -> bool {
     let width = ui.available_width().max(1.0);
-    let row_h = if summary.is_some() { 134.0 } else { 118.0 };
+    let strip_top = if summary.is_some() { 52.0 } else { 34.0 };
+    let row_h = strip_top + THUMB_H + 10.0;
     let (rect, response) = ui.allocate_exact_size(vec2(width, row_h), Sense::click());
     let mut clicked = response.clicked();
     // 包含手指/鼠标悬停在下方缩略图上时，也高亮整个示例条目。
     let hovered = response.hovered() || ui.rect_contains_pointer(rect);
 
-    let strip_top = rect.top() + if summary.is_some() { 46.0 } else { 30.0 };
     let strip_rect = Rect::from_min_max(
-        pos2(rect.left() + 10.0, strip_top),
-        pos2(rect.right() - 10.0, rect.bottom() - 8.0),
+        pos2(rect.left() + 10.0, rect.top() + strip_top),
+        pos2(rect.right() - 10.0, rect.top() + strip_top + THUMB_H),
     );
 
     if ui.is_rect_visible(rect) {
@@ -75,12 +75,12 @@ pub(crate) fn example_row(
         }
 
         let info_rect = Rect::from_min_max(
-            pos2(rect.left() + 10.0, rect.top() + 8.0),
-            pos2(rect.right() - 28.0, strip_rect.top() - 4.0),
+            pos2(rect.left() + 10.0, rect.top() + ROW_PAD_TOP),
+            pos2(rect.right() - 28.0, strip_rect.top() - 8.0),
         );
         let text_painter = painter.with_clip_rect(info_rect.intersect(ui.clip_rect()));
         text_painter.text(
-            pos2(info_rect.left(), rect.top() + 9.0),
+            pos2(info_rect.left(), rect.top() + ROW_PAD_TOP),
             Align2::LEFT_TOP,
             &row.name,
             FontId::proportional(13.5),
@@ -88,7 +88,7 @@ pub(crate) fn example_row(
         );
         if let Some(summary) = summary {
             text_painter.text(
-                pos2(info_rect.left(), rect.top() + 26.0),
+                pos2(info_rect.left(), rect.top() + ROW_PAD_TOP + 19.0),
                 Align2::LEFT_TOP,
                 summary,
                 FontId::proportional(11.0),
@@ -96,7 +96,7 @@ pub(crate) fn example_row(
             );
         }
         painter.text(
-            pos2(rect.right() - 10.0, rect.top() + 18.0),
+            pos2(rect.right() - 10.0, rect.top() + ROW_PAD_TOP + 10.0),
             Align2::RIGHT_CENTER,
             "›",
             FontId::proportional(14.0),
@@ -112,7 +112,7 @@ pub(crate) fn example_row(
                 .layout(Layout::top_down(Align::Min)),
         );
         strip_ui.set_clip_rect(strip_rect.intersect(ui.clip_rect()));
-        // 浮层滚动条不占布局高度，避免缩略图下方标题被裁掉。
+        // 浮层滚动条不占布局高度，避免挤占预览卡片空间。
         strip_ui.style_mut().spacing.scroll.floating = true;
         egui::ScrollArea::horizontal()
             .id_salt(("example_strip_scroll", index))
@@ -122,7 +122,7 @@ pub(crate) fn example_row(
                     ui.spacing_mut().item_spacing.x = THUMB_GAP;
                     for geom in &row.geometries {
                         let (thumb_rect, thumb_resp) =
-                            ui.allocate_exact_size(vec2(THUMB_W, THUMB_BLOCK_H), Sense::click());
+                            ui.allocate_exact_size(vec2(THUMB_W, THUMB_H), Sense::click());
                         let thumb_resp = thumb_resp
                             .on_hover_cursor(egui::CursorIcon::PointingHand)
                             .on_hover_text(&geom.name);
@@ -168,22 +168,6 @@ pub(crate) fn example_row(
                             Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color),
                             StrokeKind::Inside,
                         );
-                        let cap_rect = Rect::from_min_max(
-                            pos2(thumb_rect.left(), img_rect.bottom()),
-                            thumb_rect.max,
-                        );
-                        painter
-                            .with_clip_rect(cap_rect.intersect(ui.clip_rect()))
-                            .text(
-                                pos2(
-                                    thumb_rect.center().x,
-                                    img_rect.bottom() + THUMB_CAPTION_H * 0.5,
-                                ),
-                                Align2::CENTER_CENTER,
-                                &geom.name,
-                                FontId::proportional(9.5),
-                                pal.on_surface_variant,
-                            );
                     }
                 });
             });
@@ -270,7 +254,11 @@ impl Gmk3App {
                         .max_height(max_h)
                         .auto_shrink([false, true])
                         .show(ui, |ui| {
+                            ui.spacing_mut().item_spacing.y = 0.0;
                             for (i, row) in rows.iter().enumerate() {
+                                if i > 0 {
+                                    ui.add_space(ROW_GAP);
+                                }
                                 let summary =
                                     EXAMPLES.get(i).and_then(|(_, text)| example_summary(text));
                                 if example_row(
@@ -386,7 +374,7 @@ mod tests {
             },
         );
         let debug = format!("{:?}", out.shapes);
-        assert!(debug.contains("甲几何"), "几何名称应被绘制");
+        assert!(!debug.contains("甲几何"), "预览卡片下方不再显示几何名称");
         assert!(debug.contains("demo.gmk3"));
         assert!(debug.contains("简介"));
         out.drop_without_applying_deltas();

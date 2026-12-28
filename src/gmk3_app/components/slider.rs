@@ -106,11 +106,7 @@ impl<'a> M3Slider<'a> {
             })
             .unwrap_or(0.0);
         let trailing = (if label.is_some() { GAP + label_w } else { 0.0 })
-            + if show_value {
-                VALUE_GAP + VALUE_W
-            } else {
-                0.0
-            };
+            + if show_value { VALUE_GAP + VALUE_W } else { 0.0 };
         let (rect, _) = ui.allocate_exact_size(vec2(width + trailing, HEIGHT), Sense::hover());
         if !ui.is_rect_visible(rect) {
             return ui.allocate_response(egui::Vec2::ZERO, Sense::hover());
@@ -148,7 +144,10 @@ impl<'a> M3Slider<'a> {
             pos2(rect.left() + width * 0.5, rect.center().y),
             vec2(width, TRACK),
         );
-        let thumb_center = pos2(track_rect.left() + t * track_rect.width(), track_rect.center().y);
+        let thumb_center = pos2(
+            track_rect.left() + t * track_rect.width(),
+            track_rect.center().y,
+        );
         let hovered = response.hovered();
         let pressed = response.is_pointer_button_down_on();
 

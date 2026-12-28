@@ -14,7 +14,8 @@
 
 use eframe::egui;
 use egui::{
-    Align2, Color32, CornerRadius, CursorIcon, FontId, Response, Sense, Stroke, StrokeKind, Ui, vec2,
+    Align2, Color32, CornerRadius, CursorIcon, FontId, Response, Sense, Stroke, StrokeKind, Ui,
+    vec2,
 };
 
 use super::colors::{
@@ -116,7 +117,12 @@ impl<'a> Chip<'a> {
     /// 绘制并返回交互响应。
     pub fn show(self, ui: &mut Ui) -> Response {
         let (height, pad_x, radius, font_size) = if self.compact {
-            (COMPACT_HEIGHT, COMPACT_PAD_X, COMPACT_RADIUS, COMPACT_FONT_SIZE)
+            (
+                COMPACT_HEIGHT,
+                COMPACT_PAD_X,
+                COMPACT_RADIUS,
+                COMPACT_FONT_SIZE,
+            )
         } else {
             (HEIGHT, PAD_X, RADIUS, FONT_SIZE)
         };
@@ -218,7 +224,11 @@ impl<'a> Chip<'a> {
             painter.rect_filled(rect, CornerRadius::same(radius), fill);
         }
         if let Some(opacity) = layer_opacity {
-            painter.rect_filled(rect, CornerRadius::same(radius), with_alpha(layer_color, opacity));
+            painter.rect_filled(
+                rect,
+                CornerRadius::same(radius),
+                with_alpha(layer_color, opacity),
+            );
         }
         painter.rect_stroke(
             rect,
@@ -226,7 +236,13 @@ impl<'a> Chip<'a> {
             Stroke::new(1.0, border),
             StrokeKind::Inside,
         );
-        painter.text(rect.center(), Align2::CENTER_CENTER, &label, font, text_color);
+        painter.text(
+            rect.center(),
+            Align2::CENTER_CENTER,
+            &label,
+            font,
+            text_color,
+        );
 
         if enabled {
             response.on_hover_cursor(CursorIcon::PointingHand)

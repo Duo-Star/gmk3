@@ -7,9 +7,7 @@ use egui::{
     pos2, vec2,
 };
 
-use super::colors::{
-    STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha,
-};
+use super::colors::{STATE_HOVER_OPACITY, STATE_PRESSED_OPACITY, palette, with_alpha};
 
 /// 方框边长（M3 18dp）。
 const BOX: f32 = 18.0;
@@ -63,9 +61,9 @@ impl<'a> M3Checkbox<'a> {
             response.mark_changed();
         }
 
-        let t = ui
-            .ctx()
-            .animate_bool_with_time(response.id.with("check"), *self.checked, ANIM_SECS);
+        let t =
+            ui.ctx()
+                .animate_bool_with_time(response.id.with("check"), *self.checked, ANIM_SECS);
         let pressed = response.is_pointer_button_down_on();
         let hovered = response.hovered();
 
@@ -90,7 +88,11 @@ impl<'a> M3Checkbox<'a> {
         }
 
         // 状态层（M3：40dp 圆形，选中时用 primary，未选中用 on-surface）
-        let layer_color = if *self.checked { pal.primary } else { pal.on_surface };
+        let layer_color = if *self.checked {
+            pal.primary
+        } else {
+            pal.on_surface
+        };
         let layer_alpha = if !enabled {
             None
         } else if pressed {
@@ -101,11 +103,7 @@ impl<'a> M3Checkbox<'a> {
             None
         };
         if let Some(alpha) = layer_alpha {
-            painter.circle_filled(
-                box_rect.center(),
-                18.0,
-                with_alpha(layer_color, alpha),
-            );
+            painter.circle_filled(box_rect.center(), 18.0, with_alpha(layer_color, alpha));
         }
 
         // 方框：选中时填充 primary，未选中时描边

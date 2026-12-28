@@ -3,7 +3,10 @@
 //!
 //! 下拉项无图标、无选中状态指示；选中结果由调用方处理。
 
-use eframe::egui::{self, Align2, Color32, CornerRadius, CursorIcon, FontId, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use eframe::egui::{
+    self, Align2, Color32, CornerRadius, CursorIcon, FontId, Sense, Stroke, StrokeKind, Ui, pos2,
+    vec2,
+};
 
 use super::colors::{STATE_HOVER_OPACITY, palette, with_alpha};
 
@@ -39,8 +42,7 @@ impl<'a> M3Select<'a> {
     pub fn show(self, ui: &mut Ui) -> Option<usize> {
         let pal = palette(ui.visuals().dark_mode);
         let font = FontId::proportional(13.0);
-        let (rect, response) =
-            ui.allocate_exact_size(vec2(self.width, TRIGGER_H), Sense::click());
+        let (rect, response) = ui.allocate_exact_size(vec2(self.width, TRIGGER_H), Sense::click());
         if !ui.is_rect_visible(rect) {
             return None;
         }
@@ -125,11 +127,7 @@ impl<'a> M3Select<'a> {
 }
 
 /// 便捷函数。
-pub fn select<'a>(
-    ui: &mut Ui,
-    current: &'a str,
-    options: &'a [&'a str],
-) -> Option<usize> {
+pub fn select<'a>(ui: &mut Ui, current: &'a str, options: &'a [&'a str]) -> Option<usize> {
     M3Select::new(current, options).show(ui)
 }
 

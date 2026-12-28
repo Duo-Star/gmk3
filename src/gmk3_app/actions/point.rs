@@ -7,9 +7,9 @@
 
 use crate::monkey::conic_param::point_at_theta;
 use crate::monkey::{GeoKind, GeoObject, Monkey};
+use crate::pakoo_forest::geo::Dot;
 use crate::scene::query;
 use crate::scene::state::KindMask;
-use crate::pakoo_forest::geo::Dot;
 use crate::view::ViewData;
 
 use super::{ActionManager, Awaiting, LiteralFill, Outcome, PointChoice};
@@ -155,7 +155,13 @@ pub(crate) fn resolve_detail(
     viewport_px: [f32; 2],
 ) -> Option<PointResolution> {
     // 1. 已有点（点优先于线，与绘制/拾取优先级一致）
-    if let Some(id) = query::pick(monkey, view, viewport_pt, ndc, Some(KindMask::of(GeoKind::Dot))) {
+    if let Some(id) = query::pick(
+        monkey,
+        view,
+        viewport_pt,
+        ndc,
+        Some(KindMask::of(GeoKind::Dot)),
+    ) {
         return Some(PointResolution::Existing(id));
     }
 
@@ -181,13 +187,8 @@ pub(crate) fn resolve_detail(
     }
 
     // 3. 空白处：自由点（按当前网格模式自动吸附）
-    world_point_snapped_detail(view, ndc, aspect, viewport_px).map(|(x, y, grid_snapped)| {
-        PointResolution::Free {
-            x,
-            y,
-            grid_snapped,
-        }
-    })
+    world_point_snapped_detail(view, ndc, aspect, viewport_px)
+        .map(|(x, y, grid_snapped)| PointResolution::Free { x, y, grid_snapped })
 }
 
 /// 构造画布预览虚影；与点击解析使用同一套优先级。
@@ -261,7 +262,12 @@ pub fn preview_literal(
                 return None;
             };
             let t = query::nearest_on_line(l, &target)?;
-            preview_dot(l.point_at(t), PointPreviewKind::OnLine, Some(line_id), Some(t))
+            preview_dot(
+                l.point_at(t),
+                PointPreviewKind::OnLine,
+                Some(line_id),
+                Some(t),
+            )
         }
         Awaiting::Literal(LiteralFill::OnCurve { slot }) => {
             let conic_id = mgr.bound_slot(slot)?;
@@ -477,14 +483,7 @@ mod tests {
         let view = ViewData::default();
         let aspect = 4.0 / 3.0;
         let ndc = world_to_ndc(&view, 0.0, 0.0, aspect);
-        let choice = resolve(
-            &m,
-            &view,
-            ndc,
-            aspect,
-            [800.0, 600.0],
-            [800.0, 600.0],
-        );
+        let choice = resolve(&m, &view, ndc, aspect, [800.0, 600.0], [800.0, 600.0]);
         assert_eq!(choice, Some(PointChoice::Existing(a)));
     }
 
@@ -499,14 +498,7 @@ mod tests {
         let aspect = 4.0 / 3.0;
         // 线上但离两个端点足够远
         let ndc = world_to_ndc(&view, 0.0, 0.0, aspect);
-        let choice = resolve(
-            &m,
-            &view,
-            ndc,
-            aspect,
-            [800.0, 600.0],
-            [800.0, 600.0],
-        );
+        let choice = resolve(&m, &view, ndc, aspect, [800.0, 600.0], [800.0, 600.0]);
         match choice {
             Some(PointChoice::OnLine { line, t }) => {
                 assert_eq!(line, l);
@@ -530,14 +522,7 @@ mod tests {
         let x = step * 2.0 + step * 0.05;
         let y = step * 3.0 - step * 0.05;
         let ndc = world_to_ndc(&view, x, y, aspect);
-        let choice = resolve(
-            &m,
-            &view,
-            ndc,
-            aspect,
-            [800.0, 600.0],
-            [800.0, 600.0],
-        );
+        let choice = resolve(&m, &view, ndc, aspect, [800.0, 600.0], [800.0, 600.0]);
         match choice {
             Some(PointChoice::Free { x, y }) => {
                 assert!((x - step * 2.0).abs() < 1e-9, "x 应吸附到网格: {x}");
@@ -714,10 +699,7 @@ mod tests {
         let p = preview(&m, &view, ndc, aspect, vp, vp).expect("自由点应有预览");
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
         let (x, y) = p.dot.to_affine_f64().expect("预览点应有限");
-        assert!(
-            (x - vx).abs() < 1e-9 && (y - vy).abs() < 1e-9,
-            "({x},{y})"
-        );
+        assert!((x - vx).abs() < 1e-9 && (y - vy).abs() < 1e-9, "({x},{y})");
     }
 
     #[test]
@@ -739,10 +721,7 @@ mod tests {
         assert_eq!(p.kind, PointPreviewKind::FreeGrid);
         assert_eq!(p.source, None);
         assert_eq!(p.param, None);
-        assert_eq!(
-            p.dot.to_affine_f64(),
-            Some((step * 2.0, step * 3.0))
-        );
+        assert_eq!(p.dot.to_affine_f64(), Some((step * 2.0, step * 3.0)));
 
         // 空白网格：不吸附，预览与点击都保持鼠标处自由点。
         view.grid_mode = GridMode::Off;

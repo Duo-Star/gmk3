@@ -95,7 +95,10 @@ pub static CANVAS: Layout = Layout {
                 big(m("c_circle_3l_l_l_l", &[]), ActIcon::CircleThreeLines),
                 Cell::Stack2([
                     small(m("c_circle_dia_dd", &[]), ActIcon::CircleDiameter),
-                    small(num("c_circle_cr_d_f", &[], &[1.0]), ActIcon::CircleCenterRadius),
+                    small(
+                        num("c_circle_cr_d_f", &[], &[1.0]),
+                        ActIcon::CircleCenterRadius,
+                    ),
                 ]),
             ],
         },
@@ -1657,11 +1660,7 @@ mod tests {
                             continue;
                         }
                         if kind == GeoKind::Float {
-                            assert_eq!(
-                                tab,
-                                ActionTab::Real,
-                                "{method} 的实数运算应归入实数分类"
-                            );
+                            assert_eq!(tab, ActionTab::Real, "{method} 的实数运算应归入实数分类");
                             continue;
                         }
                         let def = method_by_name(method).unwrap().def();
@@ -1780,8 +1779,7 @@ mod tests {
             .iter()
             .filter(|m| {
                 m.name.starts_with("b_")
-                    && m
-                        .ins
+                    && m.ins
                         .iter()
                         .any(|p| matches!(p, ParamKind::Ref(GeoKind::Bool)))
             })

@@ -58,8 +58,6 @@ fn embed_windows_icon() {
     if !res.exists() {
         return;
     }
-    let res = env::current_dir()
-        .expect("读取当前目录失败")
-        .join(res);
+    let res = env::current_dir().expect("读取当前目录失败").join(res);
     println!("cargo:rustc-link-arg-bin=gmk3-gui={}", res.display());
 }

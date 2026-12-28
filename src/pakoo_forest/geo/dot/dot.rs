@@ -98,7 +98,6 @@ impl Dot {
         self.try_to_affine_f64(1e-12)
     }
 
-
     /// 导出实齐次坐标（带去全局复相位与虚部容差检测）；非射影实点或含非有限分量返回 `None`。
     pub fn try_to_3f64(&self, eps: f64) -> Option<[f64; 3]> {
         let v = &self.p.v;

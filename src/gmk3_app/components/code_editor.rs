@@ -215,12 +215,7 @@ fn source_line_count(text: &str) -> usize {
 }
 
 /// 在 editors 的左侧留白槽内绘制逻辑行号与分隔线。
-fn paint_line_numbers(
-    ui: &Ui,
-    output: &TextEditOutput,
-    gutter_width: f32,
-    font: &FontId,
-) {
+fn paint_line_numbers(ui: &Ui, output: &TextEditOutput, gutter_width: f32, font: &FontId) {
     let rect = output.response.response.rect;
     let clip = rect.intersect(ui.clip_rect());
     if clip.width() <= 0.0 || clip.height() <= 0.0 {

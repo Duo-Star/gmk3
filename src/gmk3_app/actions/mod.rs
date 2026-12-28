@@ -18,8 +18,8 @@ pub mod render;
 use crate::i18n::Text;
 use crate::lang::Lang;
 use crate::monkey::method::{ArgValue, MethodId, ParamKind, method_by_name};
-use crate::scene::state::{KindMask, ViewState};
 use crate::monkey::{Arg, GeoKind, GeoObject, Monkey, NameError, ObjectId};
+use crate::scene::state::{KindMask, ViewState};
 
 /// 操作栏上下文：画布（无选中）或某类型的单个选中对象。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -521,9 +521,7 @@ impl ActionManager {
         }
         let mut cleared = Vec::new();
         for i in index..p.args.len() {
-            if matches!(p.ins[i], ParamKind::Ref(_))
-                && !p.is_bound(i as u8)
-                && p.args[i].is_some()
+            if matches!(p.ins[i], ParamKind::Ref(_)) && !p.is_bound(i as u8) && p.args[i].is_some()
             {
                 p.args[i] = None;
                 cleared.push(i as u8);
@@ -852,13 +850,9 @@ impl ActionManager {
         ndc: [f64; 2],
     ) -> Option<ObjectId> {
         match self.awaiting() {
-            Awaiting::Ref(kind) if kind != GeoKind::Dot => crate::scene::query::pick(
-                monkey,
-                view,
-                viewport_pt,
-                ndc,
-                Some(KindMask::of(kind)),
-            ),
+            Awaiting::Ref(kind) if kind != GeoKind::Dot => {
+                crate::scene::query::pick(monkey, view, viewport_pt, ndc, Some(KindMask::of(kind)))
+            }
             _ => None,
         }
     }
@@ -1106,11 +1100,9 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) ->
     let (method, args, source) = match choice {
         PointChoice::Existing(_) => return None,
         PointChoice::Free { x, y } => ("d_xy_f_f", vec![Arg::Lit(x), Arg::Lit(y)], None),
-        PointChoice::OnLine { line, t } => (
-            "d_onl_l_f",
-            vec![Arg::Id(line), Arg::Lit(t)],
-            Some(line),
-        ),
+        PointChoice::OnLine { line, t } => {
+            ("d_onl_l_f", vec![Arg::Id(line), Arg::Lit(t)], Some(line))
+        }
         PointChoice::OnConic { conic, theta } => (
             "d_param_c_f",
             vec![Arg::Id(conic), Arg::Lit(theta)],
@@ -1121,16 +1113,17 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) ->
     let id = match name {
         Some(name) => {
             let names = [name.to_owned()];
-            monkey.add_named(mid, args, &names).ok()?.into_iter().next()?
+            monkey
+                .add_named(mid, args, &names)
+                .ok()?
+                .into_iter()
+                .next()?
         }
         None => monkey.add(mid, args).into_iter().next()?,
     };
     // 吸附到对象生成的参数点：自动继承该对象的色板颜色。
     if let Some(source) = source {
-        let color = monkey
-            .style_of(source)
-            .map(|s| s.color)
-            .unwrap_or_default();
+        let color = monkey.style_of(source).map(|s| s.color).unwrap_or_default();
         if let Some(mut style) = monkey.style_of(id).copied() {
             style.color = color;
             let _ = monkey.set_style(id, style);
@@ -1143,8 +1136,8 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) ->
 mod tests {
     use super::*;
     use crate::monkey::method::method_by_name;
-    use crate::scene::state::Emphasis;
     use crate::monkey::{Arg, Monkey};
+    use crate::scene::state::Emphasis;
 
     fn action(ctx: Option<GeoKind>, name: &'static str) -> &'static Action {
         // 从对应上下文的布局里找，保证测试用的就是真实按钮。
@@ -1367,10 +1360,7 @@ mod tests {
         assert!(!bool_value(&m, not_ids[0]));
 
         mgr.select(p);
-        assert_eq!(
-            mgr.arm(&mut m, bool_action("b_and_b_b")),
-            Outcome::Armed
-        );
+        assert_eq!(mgr.arm(&mut m, bool_action("b_and_b_b")), Outcome::Armed);
         assert_eq!(mgr.awaiting(), Awaiting::Ref(GeoKind::Bool));
         let out = mgr.pick_object(&mut m, q);
         let Outcome::Committed(and_ids) = out else {
@@ -1571,8 +1561,8 @@ mod tests {
 
     #[test]
     fn hover_candidate_matches_click_pick_for_awaited_kind() {
-        use crate::view::model::ViewData;
         use crate::pakoo_forest::geo::Dot;
+        use crate::view::model::ViewData;
 
         let mut m = Monkey::new();
         let a = dot(&mut m, 0.0, 0.0);
@@ -1649,18 +1639,17 @@ mod tests {
 
         // 五点圆锥曲线：填完前四点后，用第五点的实时预览求值。
         let mut m = Monkey::new();
-        let dot4 = [
-            (1.0, 0.0),
-            (0.0, 1.0),
-            (-1.0, 0.0),
-            (0.0, -1.0),
-        ]
-        .map(|(x, y)| dot(&mut m, x, y));
+        let dot4 =
+            [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)].map(|(x, y)| dot(&mut m, x, y));
         m.solve();
         let mut mgr = ActionManager::new();
         let act = action(None, "c_conic5d_d_d_d_d_d");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
-        assert_eq!(mgr.pending_preview(&m, 0.0, None, None), None, "缺多个参数不预览");
+        assert_eq!(
+            mgr.pending_preview(&m, 0.0, None, None),
+            None,
+            "缺多个参数不预览"
+        );
         for id in dot4[..3].iter().copied() {
             assert_eq!(mgr.pick_object(&mut m, id), Outcome::Filled);
         }
@@ -1850,7 +1839,10 @@ mod tests {
             Outcome::Armed
         );
         assert_eq!(mgr.pending_info(&m).unwrap().slots[0].arg, Some(Arg::Id(x)));
-        assert_eq!(mgr.awaiting(), Awaiting::Literal(LiteralFill::Number { defaults: &[1.0] }));
+        assert_eq!(
+            mgr.awaiting(),
+            Awaiting::Literal(LiteralFill::Number { defaults: &[1.0] })
+        );
         let Outcome::Committed(ids) = mgr.pick_object(&mut m, y) else {
             panic!("对象列表点选实数变量应填入实数槽并提交");
         };

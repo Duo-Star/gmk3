@@ -11,10 +11,10 @@
 //! - 解析诊断在 [`crate::monkey::gmk`] 里保存为结构化数据，
 //!   到绘制时才通过 [`diagnostic`] 渲染成当前语言的句子。
 
-use crate::view::grid::GridMode;
 use crate::lang::Lang;
 use crate::monkey::GeoKind;
 use crate::monkey::gmk::{DiagKind, Diagnostic, HeaderError};
+use crate::view::grid::GridMode;
 
 macro_rules! texts {
     ($($variant:ident = ($zh:literal, $en:literal $(,)?),)+ $(,)?) => {
@@ -713,12 +713,7 @@ impl Diagnostic {
 
 /// 把一条结构化诊断渲染成当前语言的完整句子（含定位）。
 pub fn diagnostic(lang: Lang, d: &Diagnostic) -> String {
-    diag_location(
-        lang,
-        d.line,
-        d.col,
-        &diagnostic_message(lang, d),
-    )
+    diag_location(lang, d.line, d.col, &diagnostic_message(lang, d))
 }
 
 /// 把一条结构化诊断渲染成当前语言的纯消息（不含行/列定位）。
@@ -762,9 +757,9 @@ pub fn diagnostic_message(lang: Lang, d: &Diagnostic) -> String {
         },
         DiagKind::NeedReal(token) => match lang {
             Lang::Zh => format!("此处需要实数（f64）、实数变量或 T!，得到「{token}」"),
-            Lang::En => format!(
-                "expected a real (f64) number, real variable or T! here, got \"{token}\""
-            ),
+            Lang::En => {
+                format!("expected a real (f64) number, real variable or T! here, got \"{token}\"")
+            }
         },
         DiagKind::TypeMismatch {
             method,
@@ -797,9 +792,7 @@ pub fn diagnostic_message(lang: Lang, d: &Diagnostic) -> String {
                 HeaderError::GeometryArguments => {
                     "分区头格式错误：geometry 只能有一个名字".to_owned()
                 }
-                HeaderError::ViewsArguments => {
-                    "分区头格式错误：views 只能有一个名字".to_owned()
-                }
+                HeaderError::ViewsArguments => "分区头格式错误：views 只能有一个名字".to_owned(),
                 HeaderError::DocumentArguments => {
                     "分区头格式错误：[document] 不接受参数".to_owned()
                 }

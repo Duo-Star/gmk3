@@ -17,11 +17,7 @@ impl Ddot {
     pub fn dissoc_excl(&self, known: &Dot) -> Dot {
         let dp = self.p().distance_f64(known);
         let dq = self.q().distance_f64(known);
-        if dp <= dq {
-            self.q()
-        } else {
-            self.p()
-        }
+        if dp <= dq { self.q() } else { self.p() }
     }
 }
 

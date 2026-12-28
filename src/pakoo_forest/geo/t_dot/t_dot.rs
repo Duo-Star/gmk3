@@ -84,7 +84,11 @@ impl Tdot {
     /// 三边：`PQ, QR, RP`。
     #[inline]
     pub fn sides(&self) -> TLine {
-        TLine::new(self.p.join(self.q), self.q.join(self.r), self.r.join(self.p))
+        TLine::new(
+            self.p.join(self.q),
+            self.q.join(self.r),
+            self.r.join(self.p),
+        )
     }
 
     /// 重心：`(P+Q+R)/3`。仿射概念，用齐次多项式实现。
@@ -252,9 +256,7 @@ impl Tdot {
     #[must_use]
     pub fn gergonne(&self) -> Dot {
         let touch = self.intouch().dots();
-        self.p
-            .join(touch[0])
-            .meet(self.q.join(touch[1]))
+        self.p.join(touch[0]).meet(self.q.join(touch[1]))
     }
 
     /// 奈格尔点（Nagel point）：顶点与对应旁切圆在边上的切点连线，
@@ -263,9 +265,7 @@ impl Tdot {
     #[must_use]
     pub fn nagel(&self) -> Dot {
         let touch = self.extouch().dots();
-        self.p
-            .join(touch[0])
-            .meet(self.q.join(touch[1]))
+        self.p.join(touch[0]).meet(self.q.join(touch[1]))
     }
 
     /// 中点汆点（medial triangle）：三边中点。
@@ -441,7 +441,11 @@ mod tests {
             t.r().scaled(Complex::new(-1.0, 1.0)),
         );
         assert!(dot_proj_approx_eq(t.centroid(), scaled.centroid(), EPS));
-        assert!(dot_proj_approx_eq(t.circumcenter(), scaled.circumcenter(), EPS));
+        assert!(dot_proj_approx_eq(
+            t.circumcenter(),
+            scaled.circumcenter(),
+            EPS
+        ));
         assert!(dot_proj_approx_eq(t.incenter(), scaled.incenter(), EPS));
     }
 
@@ -534,7 +538,12 @@ mod tests {
         assert!((x - 1.0).abs() < 1e-9 && (y - 0.75).abs() < 1e-9);
 
         let euler = t.euler_line();
-        for p in [t.circumcenter(), t.centroid(), t.orthocenter(), t.ninepoint_center()] {
+        for p in [
+            t.circumcenter(),
+            t.centroid(),
+            t.orthocenter(),
+            t.ninepoint_center(),
+        ] {
             assert!(euler.contains(&p, 1e-9), "欧拉线应过 {p:?}");
         }
     }

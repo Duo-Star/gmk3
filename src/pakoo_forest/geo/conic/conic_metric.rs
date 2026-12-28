@@ -194,12 +194,7 @@ impl Conic {
     /// `B` 在切线与切线之间移动时，曲线会在椭圆 / 双曲线之间连续变化；
     /// 当 `O` 在无穷远时自然得到抛物线型退化，不做特殊分支。
     #[must_use]
-    pub fn conic_from_center_tangent(
-        center: Dot,
-        a: Dot,
-        tangent_point: Dot,
-        b: Dot,
-    ) -> Conic {
+    pub fn conic_from_center_tangent(center: Dot, a: Dot, tangent_point: Dot, b: Dot) -> Conic {
         // 输入归一化只改变整体尺度，不改变几何；可避免高阶外积的数量级爆炸。
         let o = center.normalize().unwrap_or(center);
         let a = a.normalize().unwrap_or(a);
@@ -212,9 +207,8 @@ impl Conic {
         let dir_inf = tangent.meet(Line::INF);
         let tangent_prime = a_prime.join(dir_inf);
 
-        let outer = |u: Line, v: Line| {
-            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-        };
+        let outer =
+            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
         let q_tangents = outer(tangent, tangent_prime).add(&outer(tangent_prime, tangent));
         let q_diameter = outer(diameter, diameter);
 
@@ -255,9 +249,8 @@ impl Conic {
         let t_a = a.join(p);
         let t_b = b.join(p);
         let c = a.join(b);
-        let outer = |u: Line, v: Line| {
-            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-        };
+        let outer =
+            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
         let t = outer(t_a, t_b).add(&outer(t_b, t_a));
         let u = outer(c, c);
 
@@ -275,12 +268,7 @@ impl Conic {
     /// `T_A` 与 `A` 连线是 `A` 处切线，`T_B` 与 `B` 连线是 `B` 处切线；
     /// 先求两切线交点，再走 [`Conic::conic_from_parabola_tangent`]。
     #[must_use]
-    pub fn conic_from_parabola_tangents(
-        a: Dot,
-        a_tangent: Dot,
-        b: Dot,
-        b_tangent: Dot,
-    ) -> Conic {
+    pub fn conic_from_parabola_tangents(a: Dot, a_tangent: Dot, b: Dot, b_tangent: Dot) -> Conic {
         let t_a = a.join(a_tangent);
         let t_b = b.join(b_tangent);
         Conic::conic_from_parabola_tangent(a, b, t_a.meet(t_b))
@@ -310,9 +298,8 @@ impl Conic {
         let l_ab = a.join(b);
         let l_ac = a.join(c);
         let l_bc = b.join(c);
-        let outer = |u: Line, v: Line| {
-            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-        };
+        let outer =
+            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
         let q1 = outer(t, l_bc).add(&outer(l_bc, t));
         let q2 = outer(l_ab, l_ac).add(&outer(l_ac, l_ab));
 
@@ -348,13 +335,7 @@ impl Conic {
     /// Q  = s₁²·q₁ − 2s₂·q₂
     /// ```
     #[must_use]
-    pub fn conic_from_3dots_2tangents(
-        a: Dot,
-        b: Dot,
-        c: Dot,
-        t_a: Line,
-        t_b: Line,
-    ) -> Conic {
+    pub fn conic_from_3dots_2tangents(a: Dot, b: Dot, c: Dot, t_a: Line, t_b: Line) -> Conic {
         let a = a.normalize().unwrap_or(a);
         let b = b.normalize().unwrap_or(b);
         let c = c.normalize().unwrap_or(c);
@@ -362,9 +343,8 @@ impl Conic {
         let t_b = t_b.normalize().unwrap_or(t_b);
 
         let l_ab = a.join(b);
-        let outer = |u: Line, v: Line| {
-            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-        };
+        let outer =
+            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
         let q1 = outer(t_a, t_b).add(&outer(t_b, t_a));
         let q2 = outer(l_ab, l_ab);
 
@@ -414,9 +394,8 @@ impl Conic {
         let l_abp = a.join(b_prime);
         let l_apb = a_prime.join(b);
 
-        let outer = |u: Line, v: Line| {
-            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-        };
+        let outer =
+            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
         let q1 = outer(l_ab, l_apbp).add(&outer(l_apbp, l_ab));
         let q2 = outer(l_abp, l_apb).add(&outer(l_apb, l_abp));
 
@@ -448,7 +427,9 @@ impl Conic {
             line_to_dot_coords(&l4),
             dot_to_line_coords(&contact),
         );
-        let out = Conic { q: dual.q.adjugate() };
+        let out = Conic {
+            q: dual.q.adjugate(),
+        };
         out.normalize().unwrap_or(out)
     }
 
@@ -1159,13 +1140,8 @@ mod tests {
         assert!(q.polar(&a).approx_eq(&ta, EPS));
         assert!(q.polar(&b).approx_eq(&tb, EPS));
 
-        let q2 = Conic::conic_from_3dots_2tangent_points(
-            a,
-            b,
-            c,
-            affine(1.0, 1.0),
-            affine(1.0, 1.0),
-        );
+        let q2 =
+            Conic::conic_from_3dots_2tangent_points(a, b, c, affine(1.0, 1.0), affine(1.0, 1.0));
         assert!(q2.approx_eq(&unit, EPS));
     }
 
@@ -1322,11 +1298,7 @@ mod tests {
         let center = affine(cx, cy);
 
         // 圆心 + 半径
-        assert_foci_at_circle_center(
-            &Conic::circle_from_center_r_f64(center, r),
-            cx,
-            cy,
-        );
+        assert_foci_at_circle_center(&Conic::circle_from_center_r_f64(center, r), cx, cy);
 
         // 圆心 + 圆上一点（移动圆上点不能改变圆心重根）
         for i in 0..24 {

@@ -79,10 +79,7 @@ impl XLine {
     #[inline]
     #[must_use]
     pub fn meet_conic(&self, c: &Conic) -> Qdot {
-        Qdot::from_ddot2(
-            c.intersect_line(&self.lm),
-            c.intersect_line(&self.ln),
-        )
+        Qdot::from_ddot2(c.intersect_line(&self.lm), c.intersect_line(&self.ln))
     }
 
     /// 解构为两条直线 `(lm, ln)`。

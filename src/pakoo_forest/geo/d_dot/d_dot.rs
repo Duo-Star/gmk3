@@ -82,10 +82,7 @@ impl Ddot {
     #[inline]
     #[must_use]
     pub fn parallel_lines(&self, l: &Line) -> XLine {
-        XLine::new(
-            l.parallel_through(&self.p),
-            l.parallel_through(&self.q),
-        )
+        XLine::new(l.parallel_through(&self.p), l.parallel_through(&self.q))
     }
 
     /// 各自对曲线的极线组成交叉直线

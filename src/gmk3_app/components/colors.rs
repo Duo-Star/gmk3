@@ -211,7 +211,10 @@ mod tests {
         let c = Color32::from_rgb(100, 120, 140);
         assert_eq!(with_alpha(c, 0.0).a(), 0);
         assert_eq!(with_alpha(c, 1.0).a(), 255);
-        assert_eq!(mix(Color32::BLACK, Color32::WHITE, 0.5), Color32::from_rgb(128, 128, 128));
+        assert_eq!(
+            mix(Color32::BLACK, Color32::WHITE, 0.5),
+            Color32::from_rgb(128, 128, 128)
+        );
         assert_eq!(on_color(Color32::WHITE), Color32::from_rgb(20, 18, 19));
         assert_eq!(on_color(Color32::BLACK), Color32::WHITE);
     }

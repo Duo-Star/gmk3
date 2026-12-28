@@ -1,8 +1,8 @@
 // src/pakoo_forest/geo/conic/conic_classify.rs
 
 use crate::pakoo_forest::calc::Mat3C;
-use crate::pakoo_forest::geo::conic::tools::schur_complement;
 use crate::pakoo_forest::geo::Conic;
+use crate::pakoo_forest::geo::conic::tools::schur_complement;
 
 /// 二次曲线的结构化分类（供 UI / 图示等消费；字符串 API 由它生成）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

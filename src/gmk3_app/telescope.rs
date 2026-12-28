@@ -21,7 +21,7 @@ use crate::lang::Lang;
 use crate::monkey::theme::Palette;
 use crate::monkey::{GeoKind, GeoObject};
 use crate::pakoo_forest::geo::{
-    Conic, ConicClass, Ddot, Dot, DXLine, Line, Qdot, TLine, Tcir, Tdot, XLine,
+    Conic, ConicClass, DXLine, Ddot, Dot, Line, Qdot, TLine, Tcir, Tdot, XLine,
 };
 use eframe::egui;
 use egui::{
@@ -321,7 +321,10 @@ fn dot_plan(d: &Dot) -> IconPlan {
         }
     } else {
         IconPlan {
-            prims: vec![Prim::Dot { c: [0.0, 0.0], r: 0.34 }],
+            prims: vec![Prim::Dot {
+                c: [0.0, 0.0],
+                r: 0.34,
+            }],
             faded: false,
         }
     }
@@ -432,7 +435,12 @@ fn real_eccentricity(c: &Conic) -> Option<f64> {
 fn farthest_vertex(c: &Conic, center: [f64; 2]) -> Option<([f64; 2], f64)> {
     let qd = c.conic_vertices();
     let mut best: Option<([f64; 2], f64)> = None;
-    for p in [qd.ddot_1().p(), qd.ddot_1().q(), qd.ddot_2().p(), qd.ddot_2().q()] {
+    for p in [
+        qd.ddot_1().p(),
+        qd.ddot_1().q(),
+        qd.ddot_2().p(),
+        qd.ddot_2().q(),
+    ] {
         let Some(a) = affine(&p) else { continue };
         let v = [a[0] - center[0], a[1] - center[1]];
         let r2 = v[0] * v[0] + v[1] * v[1];
@@ -495,10 +503,7 @@ fn parabola_icon_dir(c: &Conic) -> Option<[f32; 2]> {
 
 fn parabola_icon_dir_from_coeffs(c: &Conic) -> Option<[f32; 2]> {
     let m = c.try_to_3x3f64(1e-12)?;
-    let scale = m
-        .iter()
-        .flatten()
-        .fold(0.0_f64, |acc, v| acc.max(v.abs()));
+    let scale = m.iter().flatten().fold(0.0_f64, |acc, v| acc.max(v.abs()));
     if !scale.is_finite() || scale <= 0.0 {
         return None;
     }
@@ -600,7 +605,10 @@ fn hyperbola_plan(c: &Conic) -> Option<IconPlan> {
         -1.6,
         1.6,
     ));
-    Some(IconPlan { prims, faded: false })
+    Some(IconPlan {
+        prims,
+        faded: false,
+    })
 }
 
 fn parabola_plan(c: &Conic) -> Option<IconPlan> {
@@ -635,7 +643,10 @@ fn crossed_lines_plan(c: &Conic) -> Option<IconPlan> {
             b: [di[0] * 0.92, di[1] * 0.92],
         });
     }
-    Some(IconPlan { prims, faded: false })
+    Some(IconPlan {
+        prims,
+        faded: false,
+    })
 }
 
 fn parallel_lines_plan(c: &Conic) -> Option<IconPlan> {
@@ -651,7 +662,10 @@ fn parallel_lines_plan(c: &Conic) -> Option<IconPlan> {
             b: [o[0] + di[0] * 0.95, o[1] + di[1] * 0.95],
         });
     }
-    Some(IconPlan { prims, faded: false })
+    Some(IconPlan {
+        prims,
+        faded: false,
+    })
 }
 
 fn double_line_plan(c: &Conic) -> Option<IconPlan> {
@@ -696,9 +710,9 @@ fn conic_plan(c: &Conic) -> IconPlan {
         // 极扁椭圆在 1e-12 分类容差下可能被归入 ImaginaryEllipse/CriticalEllipse
         // （归一化后的 Schur 补符号被抵消误差翻转）；图标层再用真实离心率与实顶点兜底，
         // 只有确实能取到实顶点且 0 <= e < 1 才按椭圆画，否则仍走淡化占位。
-        ConicClass::RealEllipse
-        | ConicClass::CriticalEllipse
-        | ConicClass::ImaginaryEllipse => ellipse_plan(c).unwrap_or_else(faded_placeholder),
+        ConicClass::RealEllipse | ConicClass::CriticalEllipse | ConicClass::ImaginaryEllipse => {
+            ellipse_plan(c).unwrap_or_else(faded_placeholder)
+        }
         ConicClass::RealHyperbola | ConicClass::EquilateralHyperbola => {
             hyperbola_plan(c).unwrap_or_else(faded_placeholder)
         }
@@ -706,9 +720,7 @@ fn conic_plan(c: &Conic) -> IconPlan {
         ConicClass::RealCrossingLines | ConicClass::RealPerpendicularLines => {
             crossed_lines_plan(c).unwrap_or_else(faded_placeholder)
         }
-        ConicClass::RealParallelLines => {
-            parallel_lines_plan(c).unwrap_or_else(faded_placeholder)
-        }
+        ConicClass::RealParallelLines => parallel_lines_plan(c).unwrap_or_else(faded_placeholder),
         ConicClass::RealDoubleLine => double_line_plan(c).unwrap_or_else(faded_placeholder),
         // 虚圆 / 虚椭圆 / 仿射空集 / 复类 / 零型 / 无效型：统一淡化虚线圆
         _ => faded_placeholder(),
@@ -727,7 +739,10 @@ fn ddot_plan(dd: &Ddot) -> IconPlan {
     if !len.is_finite() || len <= 1e-9 {
         // 重合：单点
         return IconPlan {
-            prims: vec![Prim::Dot { c: [0.0, 0.0], r: 0.3 }],
+            prims: vec![Prim::Dot {
+                c: [0.0, 0.0],
+                r: 0.3,
+            }],
             faded: false,
         };
     }
@@ -774,7 +789,10 @@ fn qdot_plan(qd: &Qdot) -> IconPlan {
     if !max_r.is_finite() || max_r <= 1e-12 {
         // 四点同心：单点
         return IconPlan {
-            prims: vec![Prim::Dot { c: [0.0, 0.0], r: 0.3 }],
+            prims: vec![Prim::Dot {
+                c: [0.0, 0.0],
+                r: 0.3,
+            }],
             faded: false,
         };
     }
@@ -785,10 +803,16 @@ fn qdot_plan(qd: &Qdot) -> IconPlan {
         let rn = (v[0] * v[0] + v[1] * v[1]).sqrt();
         let x = (rn / max_r) as f32;
         let rp = R0 * x / (1.0 + x * x).sqrt();
-        let p = icon_dir([(v[0] / rn * rp as f64) as f32, (v[1] / rn * rp as f64) as f32]);
+        let p = icon_dir([
+            (v[0] / rn * rp as f64) as f32,
+            (v[1] / rn * rp as f64) as f32,
+        ]);
         prims.push(Prim::Dot { c: p, r: 0.13 });
     }
-    IconPlan { prims, faded: false }
+    IconPlan {
+        prims,
+        faded: false,
+    }
 }
 
 /// 汆点：三个顶点。图标用固定比例三角形，避免退化三角形在 22pt 内不可辨。
@@ -909,7 +933,10 @@ fn xline_plan(xl: &XLine) -> IconPlan {
             b: [di[0] * 0.92, di[1] * 0.92],
         });
     }
-    IconPlan { prims, faded: false }
+    IconPlan {
+        prims,
+        faded: false,
+    }
 }
 
 /// 一对交叉直线：两中心的中点居原点；两中心沿其连线方向以软饱和压缩
@@ -955,7 +982,10 @@ fn dxline_plan(dxl: &DXLine) -> IconPlan {
     // 中心标记（小空心点）
     prims.push(Prim::Circle { c: a1, r: 0.07 });
     prims.push(Prim::Circle { c: a2, r: 0.07 });
-    IconPlan { prims, faded: false }
+    IconPlan {
+        prims,
+        faded: false,
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1001,13 +1031,7 @@ fn paint_plan(painter: &egui::Painter, icon_rect: Rect, plan: &IconPlan, content
                 for i in 0..n {
                     let a0 = (i as f32 / n as f32) * std::f32::consts::TAU;
                     let a1 = ((i as f32 + 0.55) / n as f32) * std::f32::consts::TAU;
-                    painter.line_segment(
-                        [
-                            m(c_of(a0, r)),
-                            m(c_of(a1, r)),
-                        ],
-                        stroke,
-                    );
+                    painter.line_segment([m(c_of(a0, r)), m(c_of(a1, r))], stroke);
                 }
             }
             Prim::DashedDiag => {
@@ -1221,7 +1245,13 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
         return response;
     }
 
-    let fade = |c: Color32| if spec.dimmed { c.gamma_multiply(0.32) } else { c };
+    let fade = |c: Color32| {
+        if spec.dimmed {
+            c.gamma_multiply(0.32)
+        } else {
+            c
+        }
+    };
     let base = fade(rgba32(spec.palette.resolve(spec.dark)));
     let chip = fade(rgba32(spec.palette.chip(spec.dark)));
     let on_chip = fade(rgba32(spec.palette.on_chip(spec.dark)));
@@ -1312,8 +1342,8 @@ pub fn telescope(ui: &mut Ui, spec: &TelescopeSpec<'_>) -> egui::Response {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pakoo_forest::geo::{Conic, Ddot, Dot, Line, XLine};
     use crate::pakoo_forest::calc::Complex;
+    use crate::pakoo_forest::geo::{Conic, Ddot, Dot, Line, XLine};
 
     fn seg_angle(seg: &Prim) -> f32 {
         let Prim::Seg { a, b } = *seg else {
@@ -1362,7 +1392,12 @@ mod tests {
             (GeoObject::Ddot(Ddot::new(p, q)), GeoKind::Ddot),
             (GeoObject::XLine(XLine::XY_AXIS), GeoKind::XLine),
             (
-                GeoObject::Qdot(Qdot::new(p, q, Dot::from_affine_f64(4.0, 2.0), Dot::from_affine_f64(0.0, 0.0))),
+                GeoObject::Qdot(Qdot::new(
+                    p,
+                    q,
+                    Dot::from_affine_f64(4.0, 2.0),
+                    Dot::from_affine_f64(0.0, 0.0),
+                )),
                 GeoKind::Qdot,
             ),
             (
@@ -1406,7 +1441,10 @@ mod tests {
         let plan = icon_plan(&GeoObject::Float(1.5));
         assert_eq!(plan.prims, vec![Prim::Text { s: "f" }]);
         assert!(!plan.faded);
-        assert_eq!(kind_icon_plan(GeoKind::Float).prims, vec![Prim::Text { s: "f" }]);
+        assert_eq!(
+            kind_icon_plan(GeoKind::Float).prims,
+            vec![Prim::Text { s: "f" }]
+        );
     }
 
     #[test]
@@ -1446,11 +1484,15 @@ mod tests {
     fn xline_clamps_small_and_large_angles() {
         // 近平行对 → 钳到 22°
         let xl = XLine::new(
-            Line::from_f64s(1.0, -1.0, 0.0),          // y = x
-            Line::from_f64s(1.0, -1.001, 0.0),        // 夹角 ~0.03°
+            Line::from_f64s(1.0, -1.0, 0.0),   // y = x
+            Line::from_f64s(1.0, -1.001, 0.0), // 夹角 ~0.03°
         );
         let plan = xline_plan(&xl);
-        let segs: Vec<&Prim> = plan.prims.iter().filter(|p| matches!(p, Prim::Seg { .. })).collect();
+        let segs: Vec<&Prim> = plan
+            .prims
+            .iter()
+            .filter(|p| matches!(p, Prim::Seg { .. }))
+            .collect();
         assert_eq!(segs.len(), 2);
         assert!(
             seg_delta_deg(segs[0], segs[1]) >= X_MIN_ANGLE.to_degrees() - 0.5,
@@ -1459,7 +1501,11 @@ mod tests {
         // 垂直对 → 钳到 85°
         let xl2 = XLine::new(Line::X_AXIS, Line::Y_AXIS);
         let plan2 = xline_plan(&xl2);
-        let segs2: Vec<&Prim> = plan2.prims.iter().filter(|p| matches!(p, Prim::Seg { .. })).collect();
+        let segs2: Vec<&Prim> = plan2
+            .prims
+            .iter()
+            .filter(|p| matches!(p, Prim::Seg { .. }))
+            .collect();
         assert!(
             seg_delta_deg(segs2[0], segs2[1]) <= X_MAX_ANGLE.to_degrees() + 0.5,
             "大夹角被钳小"
@@ -1476,15 +1522,18 @@ mod tests {
             Dot::from_affine_f64(50.0, 0.0), // 远点
         );
         let plan = qdot_plan(&qd);
-        let dots: Vec<&Prim> = plan.prims.iter().filter(|p| matches!(p, Prim::Dot { .. })).collect();
+        let dots: Vec<&Prim> = plan
+            .prims
+            .iter()
+            .filter(|p| matches!(p, Prim::Dot { .. }))
+            .collect();
         assert_eq!(dots.len(), 4);
         for d in dots.iter() {
-            let Prim::Dot { c, r } = **d else { unreachable!() };
+            let Prim::Dot { c, r } = **d else {
+                unreachable!()
+            };
             let rad = (c[0] * c[0] + c[1] * c[1]).sqrt();
-            assert!(
-                rad + r <= 1.0 + 1e-4,
-                "点 ({c:?}, r={r}) 应在图标内"
-            );
+            assert!(rad + r <= 1.0 + 1e-4, "点 ({c:?}, r={r}) 应在图标内");
         }
         // 远点在软饱和下被压到图标半径 ~57%（0.8/√2）处，而非出界
         let Prim::Dot { c: far, .. } = *dots[3] else {
@@ -1518,10 +1567,7 @@ mod tests {
         for prim in &plan.prims {
             if let Prim::Circle { c, r } = *prim {
                 let rad = (c[0] * c[0] + c[1] * c[1]).sqrt();
-                assert!(
-                    rad <= 0.5 + 1e-4,
-                    "交叉中心 ({c:?}) 应在 50% 内切圆内"
-                );
+                assert!(rad <= 0.5 + 1e-4, "交叉中心 ({c:?}) 应在 50% 内切圆内");
                 assert!(r > 0.0);
             }
         }
@@ -1538,7 +1584,9 @@ mod tests {
     fn conic_icon_classes() {
         // 实圆 → 正圆
         let plan = conic_plan(&Conic::UNIT_CIRCLE);
-        assert!(matches!(plan.prims.as_slice(), [Prim::Circle { r, .. }] if (*r - 0.42).abs() < 1e-6));
+        assert!(
+            matches!(plan.prims.as_slice(), [Prim::Circle { r, .. }] if (*r - 0.42).abs() < 1e-6)
+        );
 
         // 点圆 x² + y² = 0 → 小号空心正圆
         let point_circle = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, 0.0);
@@ -1553,9 +1601,7 @@ mod tests {
         // 虚圆 x² + y² + z² = 0 → 淡化虚线圆
         let imaginary = Conic::from_f64s(1.0, 0.0, 1.0, 0.0, 0.0, 1.0);
         let plan = conic_plan(&imaginary);
-        assert!(
-            plan.faded && matches!(plan.prims.as_slice(), [Prim::DashedCircle { .. }])
-        );
+        assert!(plan.faded && matches!(plan.prims.as_slice(), [Prim::DashedCircle { .. }]));
 
         // 二重直线 y² = 0 → 单条水平线
         let double = Conic::from_f64s(0.0, 0.0, 1.0, 0.0, 0.0, 0.0);
@@ -1674,7 +1720,10 @@ mod tests {
             Dot::from_affine_f64(0.0, 1e6),
         );
         let plan = conic_plan(&extreme);
-        assert!(!plan.faded && plan.prims.len() > 40, "极端离心率仍应画成双曲线");
+        assert!(
+            !plan.faded && plan.prims.len() > 40,
+            "极端离心率仍应画成双曲线"
+        );
         let pts = conic_sample_points(&plan);
         assert!(
             pts.iter().all(|p| p[0].abs() <= 3.0 && p[1].abs() <= 3.0),
@@ -1720,7 +1769,10 @@ mod tests {
         );
         let plan = conic_plan(&down);
         let pts = conic_sample_points(&plan);
-        assert!(pts.iter().any(|p| p[1] > 0.35), "焦点在下 → 图标向下张口（y 正）");
+        assert!(
+            pts.iter().any(|p| p[1] > 0.35),
+            "焦点在下 → 图标向下张口（y 正）"
+        );
         assert!(pts.iter().any(|p| p[1] < -0.35), "向下张口也应贯穿图标");
     }
 
@@ -1730,8 +1782,7 @@ mod tests {
         let mut prev: Option<[f32; 2]> = None;
         let steps = 720;
         for i in 0..steps {
-            let theta =
-                -std::f64::consts::PI + (i as f64 / steps as f64) * std::f64::consts::TAU;
+            let theta = -std::f64::consts::PI + (i as f64 / steps as f64) * std::f64::consts::TAU;
             let (sn, cs) = theta.sin_cos();
             let vx = 0.35 * (i as f64 * 0.07).sin();
             let vy = 0.35 * (i as f64 * 0.05).cos();
@@ -1743,8 +1794,7 @@ mod tests {
             let dir = parabola_icon_dir(&conic).expect("抛物线应有图标方向");
             let expected = [cs as f32, -sn as f32];
             assert!(
-                (dir[0] - expected[0]).abs() < 2e-3
-                    && (dir[1] - expected[1]).abs() < 2e-3,
+                (dir[0] - expected[0]).abs() < 2e-3 && (dir[1] - expected[1]).abs() < 2e-3,
                 "角度 {theta} 方向应随开口：got {dir:?}, expected {expected:?}"
             );
             if let Some(last) = prev {
@@ -1755,9 +1805,8 @@ mod tests {
 
             // 同一曲线的整体符号翻转不应改变图标方向。
             let m = conic.to_3x3f64();
-            let flipped = Conic::from_f64s(
-                -m[0][0], -m[0][1], -m[1][1], -m[0][2], -m[1][2], -m[2][2],
-            );
+            let flipped =
+                Conic::from_f64s(-m[0][0], -m[0][1], -m[1][1], -m[0][2], -m[1][2], -m[2][2]);
             let dir2 = parabola_icon_dir(&flipped).expect("翻转符号仍应有方向");
             assert!(
                 (dir2[0] - dir[0]).abs() < 2e-3 && (dir2[1] - dir[1]).abs() < 2e-3,
@@ -1769,8 +1818,9 @@ mod tests {
     #[test]
     fn sample_produces_finite_plans() {
         // 样例全部对象产出有限方案（虚/退化走占位）
-        let mut monkey = crate::monkey::Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3"))
-            .expect("样例解析成功");
+        let mut monkey =
+            crate::monkey::Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3"))
+                .expect("样例解析成功");
         monkey.solve();
         for stmt in monkey.stmts() {
             let Some(obj) = monkey.value_of(stmt.id) else {
@@ -1964,8 +2014,9 @@ mod tests {
     fn widget_smoke_renders_sample_without_panic() {
         // headless egui：对样例全部对象真实跑一遍控件光栅化（含文本测量），
         // 验证无 panic、控件矩形有限
-        let mut monkey = crate::monkey::Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3"))
-            .expect("样例解析成功");
+        let mut monkey =
+            crate::monkey::Monkey::from_dsl(include_str!("../../tests/fixtures/sample.gmk3"))
+                .expect("样例解析成功");
         monkey.solve();
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {

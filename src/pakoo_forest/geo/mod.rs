@@ -37,9 +37,9 @@ pub mod d_x_line;
 pub mod q_dot;
 pub mod x_line;
 
+pub mod t_cir;
 pub mod t_dot;
 pub mod t_line;
-pub mod t_cir;
 
 pub mod symmetry;
 

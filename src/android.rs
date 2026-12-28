@@ -7,17 +7,17 @@
 
 #![cfg(target_os = "android")]
 
-use android_activity::AndroidApp;
-use crate::gmk3_app::app::Gmk3App;
 use crate::document::Document;
+use crate::gmk3_app::app::Gmk3App;
 use crate::lang::Lang;
+use android_activity::AndroidApp;
 use eframe::egui;
-use jni::objects::{Global, JClass};
 use jni::JValue;
 use jni::JavaVM;
-use std::ffi::{c_void, CStr};
-use std::sync::atomic::{AtomicI32, Ordering};
+use jni::objects::{Global, JClass};
+use std::ffi::{CStr, c_void};
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::Duration;
 
 /// JavaVM（android_main 里初始化一次），主题切换时用来附加当前线程
@@ -35,7 +35,12 @@ pub fn init_vm(vm: JavaVM) {
 /// 安全区边衬（像素）：[上, 下, 左, 右]。
 /// 由 Java 侧 Gmk3Activity 的 OnApplyWindowInsetsListener 通过 JNI 实时更新
 /// （状态栏/刘海/手势导航条变化、旋转、导航模式切换都会触发回调）。
-static INSETS: [AtomicI32; 4] = [AtomicI32::new(0), AtomicI32::new(0), AtomicI32::new(0), AtomicI32::new(0)];
+static INSETS: [AtomicI32; 4] = [
+    AtomicI32::new(0),
+    AtomicI32::new(0),
+    AtomicI32::new(0),
+    AtomicI32::new(0),
+];
 
 /// Gmk3Activity.nativeUpdateInsets 的 JNI 实现（由 libgmk3.so 导出，
 /// 系统解析 `com.duo.gmk3.Gmk3Activity` 的 native 方法时自动找到）。
@@ -50,7 +55,10 @@ pub extern "system" fn Java_com_duo_gmk3_Gmk3Activity_nativeUpdateInsets(
 ) {
     // 首次回调时缓存 JClass 全局引用（供反向调用 setSystemBarsStyle 使用）
     if ACTIVITY_CLASS.get().is_none() {
-        match env.with_env(|env| env.new_global_ref(&class)).into_outcome() {
+        match env
+            .with_env(|env| env.new_global_ref(&class))
+            .into_outcome()
+        {
             jni::Outcome::Ok(g) => {
                 let _ = ACTIVITY_CLASS.set(g);
             }
@@ -104,7 +112,9 @@ pub fn sync_system_bars(ctx: &egui::Context) {
 
 fn set_system_bars(dark: bool, argb: u32) {
     let Some(vm) = VM.get() else { return };
-    let Some(class) = ACTIVITY_CLASS.get() else { return };
+    let Some(class) = ACTIVITY_CLASS.get() else {
+        return;
+    };
     let name = jni::strings::JNIString::from("setSystemBarsStyle");
     let _ = vm.attach_current_thread(|env| -> std::result::Result<(), jni::errors::Error> {
         env.call_static_method(
@@ -122,7 +132,9 @@ fn set_system_bars(dark: bool, argb: u32) {
 /// 文本经 `nativeClipboardText` 同步回调写入剪贴板信箱。
 pub fn request_clipboard_text() {
     let Some(vm) = VM.get() else { return };
-    let Some(class) = ACTIVITY_CLASS.get() else { return };
+    let Some(class) = ACTIVITY_CLASS.get() else {
+        return;
+    };
     let name = jni::strings::JNIString::from("requestClipboardText");
     let _ = vm.attach_current_thread(|env| -> std::result::Result<(), jni::errors::Error> {
         env.call_static_method(class, &name, jni::jni_sig!("()V"), &[])?;
@@ -183,7 +195,10 @@ pub fn install_cjk_fallback(ctx: &egui::Context) {
         let Ok(doc) = roxmltree::Document::parse(&xml) else {
             continue;
         };
-        for family in doc.descendants().filter(|n| n.tag_name().name() == "family") {
+        for family in doc
+            .descendants()
+            .filter(|n| n.tag_name().name() == "family")
+        {
             let lang = family.attribute("lang").unwrap_or("");
             let Some(lang_rank) = LANG_PREFS
                 .iter()
@@ -315,9 +330,7 @@ pub fn android_main(app: AndroidApp) {
     log::info!("gmk3 android_main 启动");
 
     // 记录 JavaVM（主题切换时反向调用 Java 用）
-    init_vm(unsafe {
-        JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM)
-    });
+    init_vm(unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM) });
 
     // 高刷屏上把窗口帧率从默认的 60fps 提到 120fps（见函数注释）
     request_high_refresh(&app);
@@ -327,7 +340,12 @@ pub fn android_main(app: AndroidApp) {
         Ok(doc) => doc,
         Err(diags) => {
             for d in &diags {
-                log::error!("样例 DSL 第 {} 行第 {} 列: {}", d.line, d.col, d.message(Lang::Zh));
+                log::error!(
+                    "样例 DSL 第 {} 行第 {} 列: {}",
+                    d.line,
+                    d.col,
+                    d.message(Lang::Zh)
+                );
             }
             panic!("样例 DSL 解析失败");
         }

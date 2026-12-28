@@ -103,9 +103,10 @@ mod tests {
         assert!(cl.parallel_through(&cp).is_pall(cl, 0.0));
         assert!(cp.is_on_line(cl.parallel_through(&cp), 1e-12));
         // p 为与方向不同的无穷远点 ⇒ 两无穷远点的连线即无穷远直线
-        assert!(l
-            .parallel_through(&Dot::from_f64s(1.0, 0.0, 0.0))
-            .is_at_infinity());
+        assert!(
+            l.parallel_through(&Dot::from_f64s(1.0, 0.0, 0.0))
+                .is_at_infinity()
+        );
     }
 
     #[test]
@@ -129,9 +130,10 @@ mod tests {
         assert!(cm.is_vert(cl, 0.0));
         assert!(cp.is_on_line(cm, 1e-12));
         // p 为与法向不同的无穷远点 ⇒ 连线为无穷远直线
-        assert!(l
-            .perpendicular_through(&Dot::from_f64s(1.0, 0.0, 0.0))
-            .is_at_infinity());
+        assert!(
+            l.perpendicular_through(&Dot::from_f64s(1.0, 0.0, 0.0))
+                .is_at_infinity()
+        );
     }
 
     // ---- 两线交点 ----
