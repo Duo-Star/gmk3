@@ -19,7 +19,7 @@
       "source": "examples/about_ellipse.gmk3",
       "main": {
         "geometry_index": 0,
-        "geometry": "geometry1",
+        "geometry": "椭圆圆",
         "view_index": 0,
         "images": {
           "day": "assets/examples/about_ellipse/geometry-0-day.webp",
@@ -29,7 +29,7 @@
       "geometries": [
         {
           "index": 0,
-          "name": "geometry1",
+          "name": "椭圆圆",
           "view_index": 0,
           "view_kind": "projective",
           "view_name": null,
@@ -99,18 +99,6 @@
           "images": {
             "day": "assets/examples/about_hyperbola/geometry-3-day.webp",
             "night": "assets/examples/about_hyperbola/geometry-3-night.webp"
-          },
-          "main": false
-        },
-        {
-          "index": 4,
-          "name": "包络抛物线",
-          "view_index": 0,
-          "view_kind": "projective",
-          "view_name": null,
-          "images": {
-            "day": "assets/examples/about_hyperbola/geometry-4-day.webp",
-            "night": "assets/examples/about_hyperbola/geometry-4-night.webp"
           },
           "main": false
         }
@@ -747,12 +735,12 @@
       "slug": "pakoo",
       "source": "examples/pakoo.gmk3",
       "main": {
-        "geometry_index": 0,
-        "geometry": "椭圆",
+        "geometry_index": 1,
+        "geometry": "双曲线",
         "view_index": 0,
         "images": {
-          "day": "assets/examples/pakoo/geometry-0-day.webp",
-          "night": "assets/examples/pakoo/geometry-0-night.webp"
+          "day": "assets/examples/pakoo/geometry-1-day.webp",
+          "night": "assets/examples/pakoo/geometry-1-night.webp"
         }
       },
       "geometries": [
@@ -766,7 +754,7 @@
             "day": "assets/examples/pakoo/geometry-0-day.webp",
             "night": "assets/examples/pakoo/geometry-0-night.webp"
           },
-          "main": true
+          "main": false
         },
         {
           "index": 1,
@@ -778,7 +766,7 @@
             "day": "assets/examples/pakoo/geometry-1-day.webp",
             "night": "assets/examples/pakoo/geometry-1-night.webp"
           },
-          "main": false
+          "main": true
         },
         {
           "index": 2,
@@ -842,6 +830,57 @@
             "night": "assets/examples/pascal_theorem/geometry-2-night.webp"
           },
           "main": false
+        }
+      ]
+    },
+    {
+      "slug": "polarity",
+      "source": "examples/polarity.gmk3",
+      "main": {
+        "geometry_index": 2,
+        "geometry": "包络双曲线",
+        "view_index": 0,
+        "images": {
+          "day": "assets/examples/polarity/geometry-2-day.webp",
+          "night": "assets/examples/polarity/geometry-2-night.webp"
+        }
+      },
+      "geometries": [
+        {
+          "index": 0,
+          "name": "包络椭圆",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/polarity/geometry-0-day.webp",
+            "night": "assets/examples/polarity/geometry-0-night.webp"
+          },
+          "main": false
+        },
+        {
+          "index": 1,
+          "name": "包络抛物线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/polarity/geometry-1-day.webp",
+            "night": "assets/examples/polarity/geometry-1-night.webp"
+          },
+          "main": false
+        },
+        {
+          "index": 2,
+          "name": "包络双曲线",
+          "view_index": 0,
+          "view_kind": "projective",
+          "view_name": null,
+          "images": {
+            "day": "assets/examples/polarity/geometry-2-day.webp",
+            "night": "assets/examples/polarity/geometry-2-night.webp"
+          },
+          "main": true
         }
       ]
     },

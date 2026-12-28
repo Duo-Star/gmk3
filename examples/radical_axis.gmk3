@@ -3,27 +3,26 @@
 
 [geometry]
 d6 : d_xy_f_f 15.242637495784372 16.09665236273811
-d7 : d_xy_f_f 6.124874056934403 6.021179083805721
+d7 : d_xy_f_f 5 25
 c2 : c_circle_cp_d_d d6 d7 # red
-d8 : d_xy_f_f 29.567640784409335 10.850496304473156
+d8 : d_xy_f_f 60 20
 d9 : d_xy_f_f 34.083369890331504 7.662455632973169
 c3 : c_circle_cp_d_d d8 d9
 l1 : l_radaxis_c_c c2 c3 // 两个相交的圆的根轴
-d1 : d_xy_f_f 20.643801257138026 38.601168538245396
+d1 : d_xy_f_f 10 50
 d2 : d_xy_f_f 23.431946708141954 37.593687762233834
 c1 : c_circle_cp_d_d d1 d2
 l2 : l_radaxis_c_c c1 c2 // 两个相离的圆的根轴
-d3 : d_xy_f_f 8.839967003775488 14.161051292665764
+d3 : d_xy_f_f 10 10
 c4 : c_asconic_d d3
 l3 : l_radaxis_c_c c4 c2 // 点圆对圆的根轴，极点 - 极线
 c5 : c_asconic_d d6
 l4 : l_radaxis_c_c c5 c2 # ube // 无穷远直线
-d4 : d_xy_f_f -17.420394256761487 -29.771688883882252
-d5 : d_xy_f_f -27.07011543527307 -31.224091952489967
+d4 : d_xy_f_f -20 -40
+d5 : d_xy_f_f -30 -30
 c6 : c_circle_cp_d_d d4 d5
 dd1 : dd_ins_c_c c6 c2 // 相离也没关系，不过是虚交点
 l5 : l_line_dd dd1 // 实直线，根轴
 
 [views]
-active 0
-view mode=projective center=0,0 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0
+view mode=projective center=30.77631783743912,5.447477326289781 half_height=83.62097108624918 proj=1,0,0,0,1,0,0,0,1 grid=full axes=1 ticks=1 horizon=0

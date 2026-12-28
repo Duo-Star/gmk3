@@ -62,13 +62,28 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
 
 | 文件 | 主题 |
 |---|---|
+| `about_ellipse.gmk3` | 探索椭圆（切线反射与辅助圆） |
+| `about_hyperbola.gmk3` | 探索双曲线（4 个图表） |
+| `about_parabola.gmk3` | 探索抛物线 |
+| `animation.gmk3` | 动画（全局时间符号 T! 驱动） |
+| `boring.gmk3` | 无聊：大规模构图压力示例 |
 | `brianchon.gmk3` | 布利安桑定理（帕斯卡对偶） |
-| `conic_directrix.gmk3` | 圆锥曲线准线 |
+| `calculate.gmk3` | 投掷代数计算器 |
+| `conic_birthday.gmk3` | 圆锥曲线构造相关 |
 | `conic_ruler.gmk3` | 圆锥曲线尺（帕斯卡） |
-| `nine_point_conic.gmk3` | 九点圆锥曲线 |
-| `radical_axis.gmk3` | 根轴演示 |
+| `construction.gmk3` | 圆锥曲线作图问题 |
+| `desargues_theorem.gmk3` | 笛沙格定理 |
+| `duo_tangent_bisector_theorem.gmk3` | 朵·相切平分定理 |
+| `grocery.gmk3` | 杂货铺 |
+| `newton.gmk3` | 牛顿三大几何定理 |
+| `nine_point_conic.gmk3` | 九点圆锥曲线定理 |
 | `pakoo.gmk3` | 果谷定理（椭圆 / 双曲线 / 抛物线） |
+| `pascal_theorem.gmk3` | 帕斯卡定理 |
+| `polarity.gmk3` | 极化与极倒曲线（包络椭圆 / 抛物线 / 双曲线） |
 | `pole_polar.gmk3` | 极点极线：四个经典性质（7 个图表） |
+| `radical_axis.gmk3` | 根轴演示 |
+| `simson_theorem.gmk3` | 西姆松定理 |
+| `triangle.gmk3` | 三角形（费尔巴哈定理等 5 图） |
 
 - 测试固定样例已迁到 `tests/fixtures/sample.gmk3`，由多处测试 `include_str!` 引用；`examples/` 目录是用户示例数据，不要为测试改动它。
 - 启动示例在 `src/main.rs`：`conic_directrix.gmk3`。
@@ -106,7 +121,7 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/toolchains/llvm/prebuilt/linux-x8
   - 网页启动 URL 约定（目前 `https://gmk3.mduo.cloud/?ex=<完整文件名>`）；
   - 在线入口地址、版本/发布信息等公开事实。
 - 方法编辑数据位于 `data/methods/*.json`；`python3 tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 Rust 源码 AST 片段，生成 `data/methods.catalog.json` 与 CLI 编译期数据 `src/bin/gmk3-cli/generated_method_catalog.rs`；`site/scripts/gen_method_wiki.py` 从该目录渲染 232 个方法条目（134 构造 + 24 实数（f64） + 74 谓词/布尔运算），`site/scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`site/scripts/build_wiki.py` 生成 `site/wiki/` 与 `search-index.json`。（旧 `site/scripts/wiki_methods/` / `meta.json` 已删除。）
-- 站点检索索引：`site/scripts/gen_sitemap.py` 扫描实际可索引 HTML（排除 `noindex` 重定向/搜索页）生成 `site/sitemap.xml`（当前 296 URL，含全部 245 个维基条目与中英文 50 页），同步 `site/llms.txt` 的维基条目索引并校验 `robots.txt` 的 sitemap 声明；`gen_sitemap.py --check` 可用于 CI。
+- 站点检索索引：`site/scripts/gen_sitemap.py` 扫描实际可索引 HTML（排除 `noindex` 重定向/搜索页）生成 `site/sitemap.xml`（当前 298 URL，含全部 245 个维基条目与中英文 52 页），同步 `site/llms.txt` 的维基条目索引并校验 `robots.txt` 的 sitemap 声明；`gen_sitemap.py --check` 可用于 CI。
 - 本地预览：`cd site && npx serve .`（VS Code launch 配置 `Site: npx serve .`，winc 配置 `site`）；嵌入 iframe 联调可用 `GMK3_EMBED_URL=http://localhost:8080/ python3 scripts/build_wiki.py`。
 - 部署由 `.github/workflows/deploy-site.yml` 在 release gate 通过后执行（`VERCEL_GMK_SITE_PROJECT_ID`，与 gmk3 网页的 `VERCEL_PROJECT_ID` 区分）；完整说明见 `site/doc/README.md`。
 - 官网文档中可能还残留旧的 Windows 路径；以本仓库 `site/` 为准。

@@ -2,7 +2,7 @@
 
 > GeoMKY 系列的官方集中信息源与分发入口：以 GeoMKY 3（GMK3）为当前唯一持续推进的主线，并保存 GMK1、GMK2 已归档历史原型的轨迹。
 
-Last updated: 2026-12-26
+Last updated: 2026-12-28
 Canonical: https://geomky.cloud/
 
 ## Pages
@@ -11,12 +11,12 @@ Canonical: https://geomky.cloud/
 - [Home (English)](https://geomky.cloud/en/): English homepage with GeoMKY 3 overview, example showcase, capabilities, boundaries, FAQ and author links.
 - [GMK3 文档](https://geomky.cloud/gmk3_doc/): 复射影几何模型、246 个注册方法、对偶对象、.gmk3 文档、架构与工程、教育 / 科普 / AI 协作意义、竞品对比与路线图。
 - [GMK3 Docs (English)](https://geomky.cloud/en/gmk3_doc/): English docs covering the complex projective model, 246 methods, dual objects, .gmk3 DSL, architecture, comparison and roadmap.
-- [示例库](https://geomky.cloud/examples/): GMK3 仓库 `examples/` 中现有全部 21 个 `.gmk3` 示例的总览；每个示例有独立页面、完整源码、静态语法高亮、在线预览与结构统计。
-- [Examples (English)](https://geomky.cloud/en/examples/): English overview of all 21 `.gmk3` examples, each with its own page, live preview, complete source and static syntax highlighting.
+- [示例库](https://geomky.cloud/examples/): GMK3 仓库 `examples/` 中现有全部 22 个 `.gmk3` 示例的总览；每个示例有独立页面、完整源码、静态语法高亮、在线预览与结构统计。
+- [Examples (English)](https://geomky.cloud/en/examples/): English overview of all 22 `.gmk3` examples, each with its own page, live preview, complete source and static syntax highlighting.
 - [历史画廊](https://geomky.cloud/gallery/): GMK1 → GMK2 → GMK3 演进、三代对照、归档入口与历史 FAQ，并整合三代展品画廊（GMK1 界面/手稿、GMK2 海报/演示、GMK3 主题/配色/DSL/几何定理）。
 - [History & Gallery (English)](https://geomky.cloud/en/gallery/): English history page covering the GMK1 → GMK2 → GMK3 evolution, archive links and FAQ, with the integrated exhibit gallery of all three generations.
 
-## Examples library — all 21 `.gmk3` examples
+## Examples library — all 22 `.gmk3` examples
 
 每个示例页包含完整源码、静态语法高亮（作用域参考 `editors/vscode/syntaxes/gmk3.tmLanguage.json` 的 VS Code TextMate 语法）、几何图表、构造语句与所用方法统计。示例来自 GMK3 仓库 `examples/`，可在 GMK3 中通过“文件 → 加载示例”打开。
 
@@ -34,9 +34,10 @@ Canonical: https://geomky.cloud/
 - [圆锥曲线尺](https://geomky.cloud/examples/conic_ruler/): 用帕斯卡定理构造圆锥曲线尺：当点 p0 在圆上运动时，点 pp 扫出由 A、B、C、D、E 五点确定的圆锥曲线。（1 个图表、19 条构造语句） · [English](https://geomky.cloud/en/examples/conic_ruler/)
 - [圆锥曲线构造相关](https://geomky.cloud/examples/conic_birthday/): 六个图表系统演示混合约束圆锥曲线构造：两点与切线或两切线定抛物线、四点加一点切线、三点加两切线、中心加三点、四切线加切点。（6 个图表、47 条构造语句） · [English](https://geomky.cloud/en/examples/conic_birthday/)
 - [圆锥曲线作图问题](https://geomky.cloud/examples/construction/): 四个作图问题：由圆锥曲线上的点构造中心、按给定轴与切线作抛物线、按中心/过点/切线作椭圆，以及求椭圆上对给定方向的近点与远点。（4 个图表、73 条构造语句） · [English](https://geomky.cloud/en/examples/construction/)
-- [探索椭圆](https://geomky.cloud/examples/about_ellipse/): 以椭圆上一点为圆心作圆，椭圆上五点关于该圆的极线确定包络圆锥曲线；动点关于该圆的极线再关于包络曲线取极点，展示动态极点—极线关系。（1 个图表、20 条构造语句） · [English](https://geomky.cloud/en/examples/about_ellipse/)
+- [探索椭圆](https://geomky.cloud/examples/about_ellipse/): 由两焦点与椭圆上一点构造椭圆；动点处的切线（极线）上，焦点关于切线的对称点落在以另一焦点为圆心的圆上，焦点到切线的垂足落在以椭圆中心为圆心、长轴为直径的辅助圆上。（1 个图表、12 条构造语句） · [English](https://geomky.cloud/en/examples/about_ellipse/)
 - [探索抛物线](https://geomky.cloud/examples/about_parabola/): 用全局时间符号 T! 驱动抛物线上的动点，其切线与另外两条定切线围成三角形，垂心始终落在准线上；同时构造准线对的极点骈点。（1 个图表、15 条构造语句） · [English](https://geomky.cloud/en/examples/about_parabola/)
-- [探索双曲线](https://geomky.cloud/examples/about_hyperbola/): 五个双曲线主题图表：切点平分极线与其渐近线截线段、共轭双曲线、射影视角下的圆、焦点对/渐近线/轴与准线的综合展示，以及五点极线确定包络抛物线并对动点极线取极点的构造。（5 个图表、52 条构造语句） · [English](https://geomky.cloud/en/examples/about_hyperbola/)
+- [探索双曲线](https://geomky.cloud/examples/about_hyperbola/): 四个双曲线主题图表：切点平分极线与其渐近线截线段、共轭双曲线、射影视角下的圆、焦点对/渐近线/轴与准线的综合展示。（4 个图表、32 条构造语句） · [English](https://geomky.cloud/en/examples/about_hyperbola/)
+- [极化与极倒曲线](https://geomky.cloud/examples/polarity/): 把圆锥曲线上的动点（由全局时间符号 T! 驱动）关于圆取极线，五个定点的极线确定包络圆锥曲线，再对动点极线关于包络曲线取极点，展示极倒（Polar Reciprocal）对偶变换；含包络椭圆、包络抛物线、包络双曲线三个图表。（3 个图表、60 条构造语句） · [English](https://geomky.cloud/en/examples/polarity/)
 - [极点极线：四个经典性质](https://geomky.cloud/examples/pole_polar/): 七个极点极线经典构图：自配极三角形、共线点极线共点、共点线极点共线、完全四点形调和共轭、拉伊尔定理、切线关系与虚切线；粗线表示结论，细线表示辅助构造。（7 个图表、94 条构造语句） · [English](https://geomky.cloud/en/examples/pole_polar/)
 - [三角形](https://geomky.cloud/examples/triangle/): 五个三角形主题图表：内切圆和三旁切圆、六心与欧拉线、科斯尼塔点、九点圆与费尔巴哈定理；集中展示汆点、汆线、汆圆与三角形中心构造。（5 个图表、70 条构造语句） · [English](https://geomky.cloud/en/examples/triangle/)
 - [无聊：大规模构图压力示例](https://geomky.cloud/examples/boring/): 压力与图案测试示例：包含“线线”“星星”“坏苹果”三个几何图表与七千余条构造语句，用来展示大规模圆锥曲线与点线场景的加载和绘制。（3 个图表、7434 条构造语句） · [English](https://geomky.cloud/en/examples/boring/)
@@ -299,7 +300,7 @@ Canonical: https://geomky.cloud/
 - Math model: 复射影平面 CP²、齐次坐标、无穷远直线、虚圆点 I/J、f64 复数；12 类对象：Dot、Line、Conic、Ddot、XLine、Tdot、TLine、Tcir、Qdot、DXLine、Bool、Float。
 - Methods: 246 个注册方法（134 个构造方法 + 24 个实数（f64）方法 + 74 个谓词/布尔运算方法；含 14 组同义/参数顺序变体）。
 - Document format: `.gmk3` 文本 DSL，支持多几何图表、每图表多视图、标题/副标题/注解、注释（`//`、`/* */`、整行 `#`）、样式属性与可选导出预设；是画布、对象列表、操作栏与代码页的唯一事实源。
-- Examples: GMK3 仓库 `examples/` 中现有全部 21 个 `.gmk3` 示例已收录于 https://geomky.cloud/examples/ ，逐示例提供完整源码与静态语法高亮。
+- Examples: GMK3 仓库 `examples/` 中现有全部 22 个 `.gmk3` 示例已收录于 https://geomky.cloud/examples/ ，逐示例提供完整源码与静态语法高亮。
 - Implementation: Rust 2024、egui/eframe/egui-wgpu 0.38、wgpu 30；源码面向桌面（Linux / Windows / macOS）、Web（wasm / Trunk）与 Android。
 - UI: 中文 / 英文；四主题（Gruvbox / Atom × 亮暗）；单选；多几何与多视图；总览、代码、AI（占位）全局页。
 - Animation: 全局时间参数 `T!` 直接驱动动画：任意时间点可 O(1) 定位并单遍求值，无需时间轴状态机或逐帧累积；配合全函数、无环依赖与图灵不完备，求值必然停机（预期终止）。

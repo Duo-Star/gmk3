@@ -1,0 +1,84 @@
+// gmk3 0.0.5
+// 极化或极点极线对偶变换 - Polarity
+// 把圆锥曲线 c 上的点映射成线族 l，这些线的包络就是关于 c 的极倒曲线 Polar Reciprocal
+
+[document]
+active=包络双曲线
+
+[geometry 包络椭圆]
+d1 : d_xy_f_f -0 0
+d2 : d_xy_f_f 1 2.5
+d3 : d_xy_f_f 3 0
+c1 : c_conic_cde_d_d_d d1 d2 d3 # ube
+d4 : d_xy_f_f -2 -0.5 # red
+c2 : c_circle_cr_d_f d4 1 # red
+d5 : d_param_c_f c1 T! # ube
+l1 : l_polar_d_c d5 c2 # sun
+p1 : d_param_c_f c1 0.2 # hidden
+p2 : d_param_c_f c1 0.7 # hidden
+p3 : d_param_c_f c1 1.2 # hidden
+p4 : d_param_c_f c1 1.9 # hidden
+p5 : d_param_c_f c1 2.6 # hidden
+t1 : l_polar_d_c p1 c2 # hidden
+t2 : l_polar_d_c p2 c2 # hidden
+t3 : l_polar_d_c p3 c2 # hidden
+t4 : l_polar_d_c p4 c2 # hidden
+t5 : l_polar_d_c p5 c2 # hidden
+// l1 的包络曲线是椭圆 par
+par : c_conic5l_l_l_l_l_l t1 t2 t3 t4 t5 # cyan
+d6 : d_polar_l_c l1 par # sun
+
+[views 包络椭圆]
+view mode=projective center=-0.015939405311603094,-0.03187885880470276 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=dots axes=0 ticks=0 horizon=1
+
+[geometry 包络抛物线]
+d1 : d_xy_f_f -0 0
+d2 : d_xy_f_f -1 -2.5
+d3 : d_xy_f_f 3 0
+c1 : c_conic_cde_d_d_d d1 d2 d3 # ube
+d4 : d_xy_f_f 1 2.5 # red
+c2 : c_circle_cr_d_f d4 1 # red
+d5 : d_param_c_f c1 T! # ube
+l1 : l_polar_d_c d5 c2 # sun
+p1 : d_param_c_f c1 0.2 # hidden
+p2 : d_param_c_f c1 0.7 # hidden
+p3 : d_param_c_f c1 1.2 # hidden
+p4 : d_param_c_f c1 1.9 # hidden
+p5 : d_param_c_f c1 2.6 # hidden
+t1 : l_polar_d_c p1 c2 # hidden
+t2 : l_polar_d_c p2 c2 # hidden
+t3 : l_polar_d_c p3 c2 # hidden
+t4 : l_polar_d_c p4 c2 # hidden
+t5 : l_polar_d_c p5 c2 # hidden
+// l1 的包络曲线是抛物线 par
+par : c_conic5l_l_l_l_l_l t1 t2 t3 t4 t5 # cyan
+d6 : d_polar_l_c l1 par # sun
+
+[views 包络抛物线]
+view mode=projective center=0.49412231789571903,0.9563657641410828 half_height=4 proj=1,0,0,0,1,0,0,0,1 grid=dots axes=0 ticks=0 horizon=1
+
+[geometry 包络双曲线]
+d1 : d_xy_f_f -0 0
+d2 : d_xy_f_f 1 2.5
+d3 : d_xy_f_f 3 0
+c1 : c_conic_cde_d_d_d d1 d2 d3 # ube
+d4 : d_xy_f_f -2.2633988806009837 2.67383936047554 # red
+c2 : c_circle_cr_d_f d4 1 # red
+d5 : d_param_c_f c1 T! # ube
+l1 : l_polar_d_c d5 c2 # sun
+p1 : d_param_c_f c1 0.2 # hidden
+p2 : d_param_c_f c1 0.7 # hidden
+p3 : d_param_c_f c1 1.2 # hidden
+p4 : d_param_c_f c1 1.9 # hidden
+p5 : d_param_c_f c1 2.6 # hidden
+t1 : l_polar_d_c p1 c2 # hidden
+t2 : l_polar_d_c p2 c2 # hidden
+t3 : l_polar_d_c p3 c2 # hidden
+t4 : l_polar_d_c p4 c2 # hidden
+t5 : l_polar_d_c p5 c2 # hidden
+// l1 的包络曲线是双曲线 par
+par : c_conic5l_l_l_l_l_l t1 t2 t3 t4 t5 # cyan
+d6 : d_polar_l_c l1 par # sun
+
+[views 包络双曲线]
+view mode=projective center=-0.0040580246717061555,0.25979483119501623 half_height=4.885611052879435 proj=1,0,0,0,1,0,0,0,1 grid=dots axes=0 ticks=0 horizon=1
