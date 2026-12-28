@@ -59,7 +59,7 @@ C : c_parab_tangent_d_d_d A B P # sun
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L250" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:250</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L244" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:244</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -&gt; Conic {
     let a = a.normalize().unwrap_or(a);
     let b = b.normalize().unwrap_or(b);
@@ -68,9 +68,8 @@ C : c_parab_tangent_d_d_d A B P # sun
     let t_a = a.join(p);
     let t_b = b.join(p);
     let c = a.join(b);
-    let outer = |u: Line, v: Line| {
-        Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-    };
+    let outer =
+        |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
     let t = outer(t_a, t_b).add(&amp;outer(t_b, t_a));
     let u = outer(c, c);
 
@@ -82,7 +81,7 @@ C : c_parab_tangent_d_d_d A B P # sun
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L194" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:194</code></a></p>
 <pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
     let v = self.p.cross(other.p);
     Line::new(v.v[0], v.v[1], v.v[2])

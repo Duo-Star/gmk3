@@ -153,14 +153,12 @@ view mode=projective center=0.4346,0.6721 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Dot(tdot(args, 0).gergonne()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L253" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:253</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L257" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:257</code></a></p>
 <pre><code class="language-rust">pub fn gergonne(&amp;self) -&gt; Dot {
     let touch = self.intouch().dots();
-    self.p
-        .join(touch[0])
-        .meet(self.q.join(touch[1]))
+    self.p.join(touch[0]).meet(self.q.join(touch[1]))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L188" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:188</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L192" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:192</code></a></p>
 <pre><code class="language-rust">pub fn intouch(&amp;self) -&gt; Tdot {
     self.pedal(&amp;self.incenter())
 }</code></pre>

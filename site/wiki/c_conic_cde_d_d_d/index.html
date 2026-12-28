@@ -155,11 +155,11 @@ C : c_conic_cde_d_d_d O P1 P2 # sun</template>
     ))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L546" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:546</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L527" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:527</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_center_conjugate_ellipse(center: Dot, p1: Dot, p2: Dot) -&gt; Conic {
     Conic::conic_from_center_conjugate(center, p1, p2, Complex::ONE)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L518" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:518</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L499" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:499</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_center_conjugate(center: Dot, p1: Dot, p2: Dot, s: Complex) -&gt; Conic {
     let c = center.normalize().unwrap_or(center);
     let q1 = p1.normalize().unwrap_or(p1);

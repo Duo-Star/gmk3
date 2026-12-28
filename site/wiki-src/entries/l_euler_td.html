@@ -63,19 +63,19 @@ view mode=projective center=0.4176,0.9621 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">pub fn euler_line(&amp;self) -&gt; Line {
     self.circumcenter().join(self.orthocenter())
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L194" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:194</code></a></p>
 <pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
     let v = self.p.cross(other.p);
     Line::new(v.v[0], v.v[1], v.v[2])
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L105" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:105</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L109" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:109</code></a></p>
 <pre><code class="language-rust">pub fn circumcenter(&amp;self) -&gt; Dot {
     let ab = self.p.join(self.q);
     let bc = self.q.join(self.r);
     ab.perpendicular_through(&amp;self.p.mid(&amp;self.q))
         .meet(bc.perpendicular_through(&amp;self.q.mid(&amp;self.r)))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L117" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:117</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L121" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:121</code></a></p>
 <pre><code class="language-rust">pub fn orthocenter(&amp;self) -&gt; Dot {
     let bc = self.q.join(self.r);
     let ca = self.r.join(self.p);

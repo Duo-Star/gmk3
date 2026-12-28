@@ -149,7 +149,7 @@ C : c_ellip_f2p_d_d_d F1 F2 P # sun</template>
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L573" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:573</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L554" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:554</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_2_foci_point_ellipse(f1: Dot, f2: Dot, p: Dot) -&gt; Conic {
     let d1 = f1.distance_complex(&amp;p);
     let d2 = f2.distance_complex(&amp;p);
@@ -158,11 +158,11 @@ C : c_ellip_f2p_d_d_d F1 F2 P # sun</template>
     let lambda = (sum * sum - d12_sqr).mul_f64(0.25);
     conic_from_confocal_lambda(f1, f2, lambda)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L278" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:278</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L277" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:277</code></a></p>
 <pre><code class="language-rust">pub fn distance_complex(&amp;self, other: &amp;Dot) -&gt; Complex {
     self.distance_sqr_complex(other).sqrt()
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L265" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:265</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L264" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:264</code></a></p>
 <pre><code class="language-rust">pub fn distance_sqr_complex(&amp;self, other: &amp;Dot) -&gt; Complex {
     let (p, q) = (&amp;self.p.v, &amp;other.p.v);
     let (z1, z2) = (p[2], q[2]);

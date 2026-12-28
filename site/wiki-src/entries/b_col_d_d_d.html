@@ -51,13 +51,13 @@ R : b_col_d_d_d A O B # sun
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L210" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:210</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L209" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:209</code></a></p>
 <pre><code class="language-rust">pub fn is_collinear(&amp;self, p0: Dot, p1: Dot, eps: f64) -&gt; bool {
     let det = Mat3C::from_3vec(self.p, p0.p, p1.p).det();
     let s = eps * (1.0 + self.norm() * p0.norm() * p1.norm());
     det.abs() &lt;= s
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L243" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:243</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L242" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:242</code></a></p>
 <pre><code class="language-rust">pub fn norm(&amp;self) -&gt; f64 {
     self.p.norm()
 }</code></pre>

@@ -57,8 +57,7 @@ R : d_radcenter_tc TC # sun
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L83" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:83</code></a></p>
 <pre><code class="language-rust">pub fn radical_center(&amp;self) -&gt; Dot {
-    self.c1
-        .circle_radical_center(&amp;self.c2, &amp;self.c3)
+    self.c1.circle_radical_center(&amp;self.c2, &amp;self.c3)
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

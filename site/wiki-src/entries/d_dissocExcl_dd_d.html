@@ -63,13 +63,9 @@ P : d_dissocExcl_dd_d DD R # sun
 <pre><code class="language-rust">pub fn dissoc_excl(&amp;self, known: &amp;Dot) -&gt; Dot {
     let dp = self.p().distance_f64(known);
     let dq = self.q().distance_f64(known);
-    if dp &lt;= dq {
-        self.q()
-    } else {
-        self.p()
-    }
+    if dp &lt;= dq { self.q() } else { self.p() }
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L251" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:251</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L250" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:250</code></a></p>
 <pre><code class="language-rust">pub fn distance_f64(&amp;self, other: &amp;Dot) -&gt; f64 {
     let (p, q) = (&amp;self.p.v, &amp;other.p.v);
     let (z1, z2) = (p[2], q[2]);

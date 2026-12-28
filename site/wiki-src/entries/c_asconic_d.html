@@ -43,7 +43,7 @@ C : c_asconic_d P # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Conic(dot(args, 0).as_conic()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L146" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:146</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L145" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:145</code></a></p>
 <pre><code class="language-rust">pub fn as_conic(&amp;self) -&gt; Conic {
     let (x, y, z) = (self.x(), self.y(), self.z());
     let z2 = z * z;

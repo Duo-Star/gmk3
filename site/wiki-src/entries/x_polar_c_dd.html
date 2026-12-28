@@ -61,7 +61,7 @@ X : x_polar_c_dd C DD # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::XLine(ddot(args, 1).polar(conic(args, 0))))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L93" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:93</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L90" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:90</code></a></p>
 <pre><code class="language-rust">pub fn polar(&amp;self, c: Conic) -&gt; XLine {
     XLine::new(c.polar(&amp;self.p), c.polar(&amp;self.q))
 }</code></pre>

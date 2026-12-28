@@ -150,7 +150,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 619,
+            "line": 600,
             "item": "Conic::conic_center",
             "signature": "pub fn conic_center(&self) -> Dot",
             "source": "pub fn conic_center(&self) -> Dot {\n        let v = self.q.adjugate().mul_vec(Vec3C::E2);\n        Dot::from_vec3c(v.normalize().unwrap_or(v))\n    }"
@@ -477,7 +477,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 93,
+            "line": 97,
             "item": "Tdot::centroid",
             "signature": "pub fn centroid(&self) -> Dot",
             "source": "pub fn centroid(&self) -> Dot {\n        affine_combo(\n            [Complex::ONE, Complex::ONE, Complex::ONE],\n            [self.p, self.q, self.r],\n        )\n    }"
@@ -552,7 +552,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 105,
+            "line": 109,
             "item": "Tdot::circumcenter",
             "signature": "pub fn circumcenter(&self) -> Dot",
             "source": "pub fn circumcenter(&self) -> Dot {\n        let ab = self.p.join(self.q);\n        let bc = self.q.join(self.r);\n        ab.perpendicular_through(&self.p.mid(&self.q))\n            .meet(bc.perpendicular_through(&self.q.mid(&self.r)))\n    }"
@@ -625,7 +625,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 223,
+            "line": 222,
             "item": "Dot::conj",
             "signature": "pub fn conj(&self) -> Dot",
             "source": "pub fn conj(&self) -> Dot {\n        Dot::from_vec3c(self.p.conj())\n    }"
@@ -785,7 +785,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 99,
+            "line": 96,
             "item": "Ddot::dissoc",
             "signature": "pub const fn dissoc(&self) -> (Dot, Dot)",
             "source": "pub const fn dissoc(&self) -> (Dot, Dot) {\n        (self.p, self.q)\n    }"
@@ -966,11 +966,11 @@
             "line": 17,
             "item": "Ddot::dissoc_excl",
             "signature": "pub fn dissoc_excl(&self, known: &Dot) -> Dot",
-            "source": "pub fn dissoc_excl(&self, known: &Dot) -> Dot {\n        let dp = self.p().distance_f64(known);\n        let dq = self.q().distance_f64(known);\n        if dp <= dq {\n            self.q()\n        } else {\n            self.p()\n        }\n    }"
+            "source": "pub fn dissoc_excl(&self, known: &Dot) -> Dot {\n        let dp = self.p().distance_f64(known);\n        let dq = self.q().distance_f64(known);\n        if dp <= dq { self.q() } else { self.p() }\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 251,
+            "line": 250,
             "item": "Dot::distance_f64",
             "signature": "pub fn distance_f64(&self, other: &Dot) -> f64",
             "source": "pub fn distance_f64(&self, other: &Dot) -> f64 {\n        let (p, q) = (&self.p.v, &other.p.v);\n        let (z1, z2) = (p[2], q[2]);\n        let dx = p[0] * z2 - q[0] * z1;\n        let dy = p[1] * z2 - q[1] * z1;\n        let dz = z1 * z2;\n        let d2 = dx.norm_sqr() + dy.norm_sqr();\n        d2.sqrt() / dz.abs()\n    }"
@@ -1047,14 +1047,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 253,
+            "line": 257,
             "item": "Tdot::gergonne",
             "signature": "pub fn gergonne(&self) -> Dot",
-            "source": "pub fn gergonne(&self) -> Dot {\n        let touch = self.intouch().dots();\n        self.p\n            .join(touch[0])\n            .meet(self.q.join(touch[1]))\n    }"
+            "source": "pub fn gergonne(&self) -> Dot {\n        let touch = self.intouch().dots();\n        self.p.join(touch[0]).meet(self.q.join(touch[1]))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 188,
+            "line": 192,
             "item": "Tdot::intouch",
             "signature": "pub fn intouch(&self) -> Tdot",
             "source": "pub fn intouch(&self) -> Tdot {\n        self.pedal(&self.incenter())\n    }"
@@ -1130,7 +1130,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 130,
+            "line": 134,
             "item": "Tdot::incenter",
             "signature": "pub fn incenter(&self) -> Dot",
             "source": "pub fn incenter(&self) -> Dot {\n        let a = self.q.distance_complex(&self.r);\n        let b = self.r.distance_complex(&self.p);\n        let c = self.p.distance_complex(&self.q);\n        affine_combo([a, b, c], [self.p, self.q, self.r])\n    }"
@@ -1445,7 +1445,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 285,
+            "line": 284,
             "item": "Dot::mid",
             "signature": "pub fn mid(&self, other: &Dot) -> Dot",
             "source": "pub fn mid(&self, other: &Dot) -> Dot {\n        // 中点不是射影概念，属于仿射概念\n        // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度\n        // 这里使用任意齐次坐标下的代表元无关公式\n        // P = (X_1:Y_1:Z_1), Q = (X_2:Y_2:Z_2), 且 Z_1  Z_2 ！=0 则\n        // M = (X_1 Z_2 + X_2 Z_1 : Y_1 Z_2 + Y_2 Z_1 : 2 Z_1 Z_2),\n        let (p, q) = (&self.p.v, &other.p.v);\n        let (z1, z2) = (p[2], q[2]);\n        Dot {\n            p: Vec3C::new(\n                z2 * p[0] + z1 * q[0],\n                z2 * p[1] + z1 * q[1],\n                z1 * z2 * Complex::from_f64(2.0),\n            ),\n        }\n    }"
@@ -1521,14 +1521,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 264,
+            "line": 266,
             "item": "Tdot::nagel",
             "signature": "pub fn nagel(&self) -> Dot",
-            "source": "pub fn nagel(&self) -> Dot {\n        let touch = self.extouch().dots();\n        self.p\n            .join(touch[0])\n            .meet(self.q.join(touch[1]))\n    }"
+            "source": "pub fn nagel(&self) -> Dot {\n        let touch = self.extouch().dots();\n        self.p.join(touch[0]).meet(self.q.join(touch[1]))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 239,
+            "line": 243,
             "item": "Tdot::extouch",
             "signature": "pub fn extouch(&self) -> Tdot",
             "source": "pub fn extouch(&self) -> Tdot {\n        let ex = self.excenters();\n        let [bc, ca, ab] = self.side_lines();\n        Tdot::new(\n            Self::foot(bc, &ex.p()),\n            Self::foot(ca, &ex.q()),\n            Self::foot(ab, &ex.r()),\n        )\n    }"
@@ -1611,21 +1611,21 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 285,
+            "line": 284,
             "item": "Dot::mid",
             "signature": "pub fn mid(&self, other: &Dot) -> Dot",
             "source": "pub fn mid(&self, other: &Dot) -> Dot {\n        // 中点不是射影概念，属于仿射概念\n        // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度\n        // 这里使用任意齐次坐标下的代表元无关公式\n        // P = (X_1:Y_1:Z_1), Q = (X_2:Y_2:Z_2), 且 Z_1  Z_2 ！=0 则\n        // M = (X_1 Z_2 + X_2 Z_1 : Y_1 Z_2 + Y_2 Z_1 : 2 Z_1 Z_2),\n        let (p, q) = (&self.p.v, &other.p.v);\n        let (z1, z2) = (p[2], q[2]);\n        Dot {\n            p: Vec3C::new(\n                z2 * p[0] + z1 * q[0],\n                z2 * p[1] + z1 * q[1],\n                z1 * z2 * Complex::from_f64(2.0),\n            ),\n        }\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 105,
+            "line": 109,
             "item": "Tdot::circumcenter",
             "signature": "pub fn circumcenter(&self) -> Dot",
             "source": "pub fn circumcenter(&self) -> Dot {\n        let ab = self.p.join(self.q);\n        let bc = self.q.join(self.r);\n        ab.perpendicular_through(&self.p.mid(&self.q))\n            .meet(bc.perpendicular_through(&self.q.mid(&self.r)))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 117,
+            "line": 121,
             "item": "Tdot::orthocenter",
             "signature": "pub fn orthocenter(&self) -> Dot",
             "source": "pub fn orthocenter(&self) -> Dot {\n        let bc = self.q.join(self.r);\n        let ca = self.r.join(self.p);\n        bc.perpendicular_through(&self.p)\n            .meet(ca.perpendicular_through(&self.q))\n    }"
@@ -2136,7 +2136,7 @@
             "line": 83,
             "item": "Tcir::radical_center",
             "signature": "pub fn radical_center(&self) -> Dot",
-            "source": "pub fn radical_center(&self) -> Dot {\n        self.c1\n            .circle_radical_center(&self.c2, &self.c3)\n    }"
+            "source": "pub fn radical_center(&self) -> Dot {\n        self.c1.circle_radical_center(&self.c2, &self.c3)\n    }"
           }
         ]
       }
@@ -2763,7 +2763,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 663,
+            "line": 644,
             "item": "Conic::conic_conjugate_diameter",
             "signature": "pub fn conic_conjugate_diameter(&self, l: &Line) -> Line",
             "source": "pub fn conic_conjugate_diameter(&self, l: &Line) -> Line {\n        self.polar(&l.inf_point())\n    }"
@@ -2964,21 +2964,21 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 105,
+            "line": 109,
             "item": "Tdot::circumcenter",
             "signature": "pub fn circumcenter(&self) -> Dot",
             "source": "pub fn circumcenter(&self) -> Dot {\n        let ab = self.p.join(self.q);\n        let bc = self.q.join(self.r);\n        ab.perpendicular_through(&self.p.mid(&self.q))\n            .meet(bc.perpendicular_through(&self.q.mid(&self.r)))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 117,
+            "line": 121,
             "item": "Tdot::orthocenter",
             "signature": "pub fn orthocenter(&self) -> Dot",
             "source": "pub fn orthocenter(&self) -> Dot {\n        let bc = self.q.join(self.r);\n        let ca = self.r.join(self.p);\n        bc.perpendicular_through(&self.p)\n            .meet(ca.perpendicular_through(&self.q))\n    }"
@@ -3054,7 +3054,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -3136,7 +3136,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 90,
+            "line": 87,
             "item": "XLine::dissoc",
             "signature": "pub const fn dissoc(&self) -> (Line, Line)",
             "source": "pub const fn dissoc(&self) -> (Line, Line) {\n        (self.lm, self.ln)\n    }"
@@ -3385,7 +3385,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -3482,7 +3482,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -3890,7 +3890,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 146,
+            "line": 145,
             "item": "Dot::as_conic",
             "signature": "pub fn as_conic(&self) -> Conic",
             "source": "pub fn as_conic(&self) -> Conic {\n        let (x, y, z) = (self.x(), self.y(), self.z());\n        let z2 = z * z;\n        Conic::new(z2, Complex::ZERO, z2, -x * z, -y * z, x * x + y * y)\n    }"
@@ -4044,7 +4044,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 97,
+            "line": 94,
             "item": "XLine::as_conic",
             "signature": "pub fn as_conic(&self) -> Conic",
             "source": "pub fn as_conic(&self) -> Conic {\n        let m = Mat3C::from_outer(Vec3C::from_array(self.lm.to_array()), self.ln.to_cov3c());\n        Conic::from_matrix(m)\n    }"
@@ -4307,7 +4307,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 198,
+            "line": 202,
             "item": "Tdot::incircle",
             "signature": "pub fn incircle(&self) -> Conic",
             "source": "pub fn incircle(&self) -> Conic {\n        let i = self.incenter();\n        let [bc, _, _] = self.side_lines();\n        Conic::circle_from_center_point(i, Self::foot(bc, &i))\n    }"
@@ -4626,7 +4626,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 142,
+            "line": 146,
             "item": "Tdot::circumcircle",
             "signature": "pub fn circumcircle(&self) -> Conic",
             "source": "pub fn circumcircle(&self) -> Conic {\n        Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)\n    }"
@@ -4736,14 +4736,14 @@
           },
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 97,
+            "line": 94,
             "item": "XLine::as_conic",
             "signature": "pub fn as_conic(&self) -> Conic",
             "source": "pub fn as_conic(&self) -> Conic {\n        let m = Mat3C::from_outer(Vec3C::from_array(self.lm.to_array()), self.ln.to_cov3c());\n        Conic::from_matrix(m)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -4856,7 +4856,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 457,
+            "line": 438,
             "item": "Conic::conic_from_5_lines",
             "signature": "pub fn conic_from_5_lines(l0: Line, l1: Line, l2: Line, l3: Line, l4: Line) -> Conic",
             "source": "pub fn conic_from_5_lines(l0: Line, l1: Line, l2: Line, l3: Line, l4: Line) -> Conic {\n        let dual = Conic::conic_from_5_dots(\n            line_to_dot_coords(&l0),\n            line_to_dot_coords(&l1),\n            line_to_dot_coords(&l2),\n            line_to_dot_coords(&l3),\n            line_to_dot_coords(&l4),\n        );\n        let out = Conic {\n            q: dual.q.adjugate(),\n        };\n        out.normalize().unwrap_or(out)\n    }"
@@ -4958,21 +4958,21 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 383,
+            "line": 363,
             "item": "Conic::conic_from_3dots_2tangent_points",
             "signature": "pub fn conic_from_3dots_2tangent_points( a: Dot, b: Dot, c: Dot, t_a_point: Dot, t_b_point: Dot, ) -> Conic",
             "source": "pub fn conic_from_3dots_2tangent_points(\n        a: Dot,\n        b: Dot,\n        c: Dot,\n        t_a_point: Dot,\n        t_b_point: Dot,\n    ) -> Conic {\n        Conic::conic_from_3dots_2tangents(a, b, c, a.join(t_a_point), b.join(t_b_point))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 351,
+            "line": 338,
             "item": "Conic::conic_from_3dots_2tangents",
-            "signature": "pub fn conic_from_3dots_2tangents( a: Dot, b: Dot, c: Dot, t_a: Line, t_b: Line, ) -> Conic",
-            "source": "pub fn conic_from_3dots_2tangents(\n        a: Dot,\n        b: Dot,\n        c: Dot,\n        t_a: Line,\n        t_b: Line,\n    ) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n        let t_a = t_a.normalize().unwrap_or(t_a);\n        let t_b = t_b.normalize().unwrap_or(t_b);\n\n        let l_ab = a.join(b);\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let q1 = outer(t_a, t_b).add(&outer(t_b, t_a));\n        let q2 = outer(l_ab, l_ab);\n\n        let s1 = l_ab.evaluate(&c);\n        let s2 = t_a.evaluate(&c) * t_b.evaluate(&c);\n\n        let q = q1\n            .mul_complex(s1 * s1)\n            .sub(&q2.mul_complex(s2.mul_f64(2.0)));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "signature": "pub fn conic_from_3dots_2tangents(a: Dot, b: Dot, c: Dot, t_a: Line, t_b: Line) -> Conic",
+            "source": "pub fn conic_from_3dots_2tangents(a: Dot, b: Dot, c: Dot, t_a: Line, t_b: Line) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n        let t_a = t_a.normalize().unwrap_or(t_a);\n        let t_b = t_b.normalize().unwrap_or(t_b);\n\n        let l_ab = a.join(b);\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let q1 = outer(t_a, t_b).add(&outer(t_b, t_a));\n        let q2 = outer(l_ab, l_ab);\n\n        let s1 = l_ab.evaluate(&c);\n        let s2 = t_a.evaluate(&c) * t_b.evaluate(&c);\n\n        let q = q1\n            .mul_complex(s1 * s1)\n            .sub(&q2.mul_complex(s2.mul_f64(2.0)));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -5069,21 +5069,21 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 329,
+            "line": 316,
             "item": "Conic::conic_from_4dots_tangent_point",
             "signature": "pub fn conic_from_4dots_tangent_point( a: Dot, b: Dot, c: Dot, d: Dot, tangent_point: Dot, ) -> Conic",
             "source": "pub fn conic_from_4dots_tangent_point(\n        a: Dot,\n        b: Dot,\n        c: Dot,\n        d: Dot,\n        tangent_point: Dot,\n    ) -> Conic {\n        Conic::conic_from_4dots_tangent(a, b, c, d, a.join(tangent_point))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 303,
+            "line": 291,
             "item": "Conic::conic_from_4dots_tangent",
             "signature": "pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic",
-            "source": "pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n        let d = d.normalize().unwrap_or(d);\n        let t = tangent.normalize().unwrap_or(tangent);\n\n        let l_ab = a.join(b);\n        let l_ac = a.join(c);\n        let l_bc = b.join(c);\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let q1 = outer(t, l_bc).add(&outer(l_bc, t));\n        let q2 = outer(l_ab, l_ac).add(&outer(l_ac, l_ab));\n\n        let s1 = l_ab.evaluate(&d) * l_ac.evaluate(&d);\n        let s2 = t.evaluate(&d) * l_bc.evaluate(&d);\n\n        let q = q1.mul_complex(s1).sub(&q2.mul_complex(s2));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "source": "pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n        let d = d.normalize().unwrap_or(d);\n        let t = tangent.normalize().unwrap_or(tangent);\n\n        let l_ab = a.join(b);\n        let l_ac = a.join(c);\n        let l_bc = b.join(c);\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let q1 = outer(t, l_bc).add(&outer(l_bc, t));\n        let q2 = outer(l_ab, l_ac).add(&outer(l_ac, l_ab));\n\n        let s1 = l_ab.evaluate(&d) * l_ac.evaluate(&d);\n        let s2 = t.evaluate(&d) * l_bc.evaluate(&d);\n\n        let q = q1.mul_complex(s1).sub(&q2.mul_complex(s2));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -5187,17 +5187,17 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 437,
+            "line": 416,
             "item": "Conic::conic_from_4lines_contact",
             "signature": "pub fn conic_from_4lines_contact( l1: Line, l2: Line, l3: Line, l4: Line, contact: Dot, ) -> Conic",
-            "source": "pub fn conic_from_4lines_contact(\n        l1: Line,\n        l2: Line,\n        l3: Line,\n        l4: Line,\n        contact: Dot,\n    ) -> Conic {\n        let dual = Conic::conic_from_4dots_tangent(\n            line_to_dot_coords(&l1),\n            line_to_dot_coords(&l2),\n            line_to_dot_coords(&l3),\n            line_to_dot_coords(&l4),\n            dot_to_line_coords(&contact),\n        );\n        let out = Conic { q: dual.q.adjugate() };\n        out.normalize().unwrap_or(out)\n    }"
+            "source": "pub fn conic_from_4lines_contact(\n        l1: Line,\n        l2: Line,\n        l3: Line,\n        l4: Line,\n        contact: Dot,\n    ) -> Conic {\n        let dual = Conic::conic_from_4dots_tangent(\n            line_to_dot_coords(&l1),\n            line_to_dot_coords(&l2),\n            line_to_dot_coords(&l3),\n            line_to_dot_coords(&l4),\n            dot_to_line_coords(&contact),\n        );\n        let out = Conic {\n            q: dual.q.adjugate(),\n        };\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 303,
+            "line": 291,
             "item": "Conic::conic_from_4dots_tangent",
             "signature": "pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic",
-            "source": "pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n        let d = d.normalize().unwrap_or(d);\n        let t = tangent.normalize().unwrap_or(tangent);\n\n        let l_ab = a.join(b);\n        let l_ac = a.join(c);\n        let l_bc = b.join(c);\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let q1 = outer(t, l_bc).add(&outer(l_bc, t));\n        let q2 = outer(l_ab, l_ac).add(&outer(l_ac, l_ab));\n\n        let s1 = l_ab.evaluate(&d) * l_ac.evaluate(&d);\n        let s2 = t.evaluate(&d) * l_bc.evaluate(&d);\n\n        let q = q1.mul_complex(s1).sub(&q2.mul_complex(s2));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "source": "pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n        let d = d.normalize().unwrap_or(d);\n        let t = tangent.normalize().unwrap_or(tangent);\n\n        let l_ab = a.join(b);\n        let l_ac = a.join(c);\n        let l_bc = b.join(c);\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let q1 = outer(t, l_bc).add(&outer(l_bc, t));\n        let q2 = outer(l_ab, l_ac).add(&outer(l_ac, l_ab));\n\n        let s1 = l_ab.evaluate(&d) * l_ac.evaluate(&d);\n        let s2 = t.evaluate(&d) * l_bc.evaluate(&d);\n\n        let q = q1.mul_complex(s1).sub(&q2.mul_complex(s2));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           }
         ]
       }
@@ -5279,14 +5279,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 546,
+            "line": 527,
             "item": "Conic::conic_from_center_conjugate_ellipse",
             "signature": "pub fn conic_from_center_conjugate_ellipse(center: Dot, p1: Dot, p2: Dot) -> Conic",
             "source": "pub fn conic_from_center_conjugate_ellipse(center: Dot, p1: Dot, p2: Dot) -> Conic {\n        Conic::conic_from_center_conjugate(center, p1, p2, Complex::ONE)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 518,
+            "line": 499,
             "item": "Conic::conic_from_center_conjugate",
             "signature": "pub fn conic_from_center_conjugate(center: Dot, p1: Dot, p2: Dot, s: Complex) -> Conic",
             "source": "pub fn conic_from_center_conjugate(center: Dot, p1: Dot, p2: Dot, s: Complex) -> Conic {\n        let c = center.normalize().unwrap_or(center);\n        let q1 = p1.normalize().unwrap_or(p1);\n        let q2 = p2.normalize().unwrap_or(p2);\n        let (zc, z1, z2) = (c.z(), q1.z(), q2.z());\n\n        let u =\n            q1.p.mul_complex(zc)\n                .sub(c.p.mul_complex(z1))\n                .mul_complex(z2);\n        let v =\n            q2.p.mul_complex(zc)\n                .sub(c.p.mul_complex(z2))\n                .mul_complex(z1);\n        let o = c.p.mul_complex(z1 * z2);\n\n        let m = Mat3C::from_3vec(u, v, o);\n        let adj = m.adjugate();\n        let d = Mat3C::from_diag([Complex::ONE, s, Complex::NEG_ONE]);\n        let out = Conic {\n            q: adj.transpose().mul(&d).mul(&adj),\n        };\n        out.normalize().unwrap_or(out)\n    }"
@@ -5371,14 +5371,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 553,
+            "line": 534,
             "item": "Conic::conic_from_center_conjugate_hyperbola",
             "signature": "pub fn conic_from_center_conjugate_hyperbola(center: Dot, p1: Dot, p2: Dot) -> Conic",
             "source": "pub fn conic_from_center_conjugate_hyperbola(center: Dot, p1: Dot, p2: Dot) -> Conic {\n        Conic::conic_from_center_conjugate(center, p1, p2, Complex::NEG_ONE)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 518,
+            "line": 499,
             "item": "Conic::conic_from_center_conjugate",
             "signature": "pub fn conic_from_center_conjugate(center: Dot, p1: Dot, p2: Dot, s: Complex) -> Conic",
             "source": "pub fn conic_from_center_conjugate(center: Dot, p1: Dot, p2: Dot, s: Complex) -> Conic {\n        let c = center.normalize().unwrap_or(center);\n        let q1 = p1.normalize().unwrap_or(p1);\n        let q2 = p2.normalize().unwrap_or(p2);\n        let (zc, z1, z2) = (c.z(), q1.z(), q2.z());\n\n        let u =\n            q1.p.mul_complex(zc)\n                .sub(c.p.mul_complex(z1))\n                .mul_complex(z2);\n        let v =\n            q2.p.mul_complex(zc)\n                .sub(c.p.mul_complex(z2))\n                .mul_complex(z1);\n        let o = c.p.mul_complex(z1 * z2);\n\n        let m = Mat3C::from_3vec(u, v, o);\n        let adj = m.adjugate();\n        let d = Mat3C::from_diag([Complex::ONE, s, Complex::NEG_ONE]);\n        let out = Conic {\n            q: adj.transpose().mul(&d).mul(&adj),\n        };\n        out.normalize().unwrap_or(out)\n    }"
@@ -5468,14 +5468,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 404,
+            "line": 384,
             "item": "Conic::conic_from_center_3dots",
             "signature": "pub fn conic_from_center_3dots(o: Dot, a: Dot, b: Dot, c: Dot) -> Conic",
-            "source": "pub fn conic_from_center_3dots(o: Dot, a: Dot, b: Dot, c: Dot) -> Conic {\n        let o = o.normalize().unwrap_or(o);\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n\n        let a_prime = reflect_point(o, a);\n        let b_prime = reflect_point(o, b);\n        let l_ab = a.join(b);\n        let l_apbp = a_prime.join(b_prime);\n        let l_abp = a.join(b_prime);\n        let l_apb = a_prime.join(b);\n\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let q1 = outer(l_ab, l_apbp).add(&outer(l_apbp, l_ab));\n        let q2 = outer(l_abp, l_apb).add(&outer(l_apb, l_abp));\n\n        let s1 = l_ab.evaluate(&c) * l_apbp.evaluate(&c);\n        let s2 = l_abp.evaluate(&c) * l_apb.evaluate(&c);\n\n        let q = q1.mul_complex(s2).sub(&q2.mul_complex(s1));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "source": "pub fn conic_from_center_3dots(o: Dot, a: Dot, b: Dot, c: Dot) -> Conic {\n        let o = o.normalize().unwrap_or(o);\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let c = c.normalize().unwrap_or(c);\n\n        let a_prime = reflect_point(o, a);\n        let b_prime = reflect_point(o, b);\n        let l_ab = a.join(b);\n        let l_apbp = a_prime.join(b_prime);\n        let l_abp = a.join(b_prime);\n        let l_apb = a_prime.join(b);\n\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let q1 = outer(l_ab, l_apbp).add(&outer(l_apbp, l_ab));\n        let q2 = outer(l_abp, l_apb).add(&outer(l_apb, l_abp));\n\n        let s1 = l_ab.evaluate(&c) * l_apbp.evaluate(&c);\n        let s2 = l_abp.evaluate(&c) * l_apb.evaluate(&c);\n\n        let q = q1.mul_complex(s2).sub(&q2.mul_complex(s1));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -5575,12 +5575,12 @@
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
             "line": 197,
             "item": "Conic::conic_from_center_tangent",
-            "signature": "pub fn conic_from_center_tangent( center: Dot, a: Dot, tangent_point: Dot, b: Dot, ) -> Conic",
-            "source": "pub fn conic_from_center_tangent(\n        center: Dot,\n        a: Dot,\n        tangent_point: Dot,\n        b: Dot,\n    ) -> Conic {\n        // 输入归一化只改变整体尺度，不改变几何；可避免高阶外积的数量级爆炸。\n        let o = center.normalize().unwrap_or(center);\n        let a = a.normalize().unwrap_or(a);\n        let t = tangent_point.normalize().unwrap_or(tangent_point);\n        let b = b.normalize().unwrap_or(b);\n\n        let a_prime = reflect_point(o, a);\n        let diameter = a.join(o);\n        let tangent = a.join(t);\n        let dir_inf = tangent.meet(Line::INF);\n        let tangent_prime = a_prime.join(dir_inf);\n\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let q_tangents = outer(tangent, tangent_prime).add(&outer(tangent_prime, tangent));\n        let q_diameter = outer(diameter, diameter);\n\n        let s_a = tangent.evaluate(&b);\n        let s_ap = tangent_prime.evaluate(&b);\n        let s_l = diameter.evaluate(&b);\n\n        let q = q_tangents\n            .mul_complex(s_l * s_l)\n            .sub(&q_diameter.mul_complex((s_a * s_ap).mul_f64(2.0)));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "signature": "pub fn conic_from_center_tangent(center: Dot, a: Dot, tangent_point: Dot, b: Dot) -> Conic",
+            "source": "pub fn conic_from_center_tangent(center: Dot, a: Dot, tangent_point: Dot, b: Dot) -> Conic {\n        // 输入归一化只改变整体尺度，不改变几何；可避免高阶外积的数量级爆炸。\n        let o = center.normalize().unwrap_or(center);\n        let a = a.normalize().unwrap_or(a);\n        let t = tangent_point.normalize().unwrap_or(tangent_point);\n        let b = b.normalize().unwrap_or(b);\n\n        let a_prime = reflect_point(o, a);\n        let diameter = a.join(o);\n        let tangent = a.join(t);\n        let dir_inf = tangent.meet(Line::INF);\n        let tangent_prime = a_prime.join(dir_inf);\n\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let q_tangents = outer(tangent, tangent_prime).add(&outer(tangent_prime, tangent));\n        let q_diameter = outer(diameter, diameter);\n\n        let s_a = tangent.evaluate(&b);\n        let s_ap = tangent_prime.evaluate(&b);\n        let s_l = diameter.evaluate(&b);\n\n        let q = q_tangents\n            .mul_complex(s_l * s_l)\n            .sub(&q_diameter.mul_complex((s_a * s_ap).mul_f64(2.0)));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -5678,14 +5678,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 500,
+            "line": 481,
             "item": "Conic::conic_from_focus_directrix_ecc_f64",
             "signature": "pub fn conic_from_focus_directrix_ecc_f64(focus: Dot, directrix: Line, ecc: f64) -> Conic",
             "source": "pub fn conic_from_focus_directrix_ecc_f64(focus: Dot, directrix: Line, ecc: f64) -> Conic {\n        Conic::conic_from_focus_directrix_ecc(focus, directrix, Complex::from_f64(ecc))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 481,
+            "line": 462,
             "item": "Conic::conic_from_focus_directrix_ecc",
             "signature": "pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -> Conic",
             "source": "pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -> Conic {\n        let fn_ = focus.normalize().unwrap_or(focus);\n        let ln = directrix.normalize().unwrap_or(directrix);\n        let ab2 = ln.x() * ln.x() + ln.y() * ln.y();\n        let zf2 = fn_.z() * fn_.z();\n        let q_pt = fn_.as_conic();\n        let q_ln = ln.as_conic();\n        let out = Conic {\n            q: q_pt\n                .q\n                .mul_complex(ab2)\n                .sub(&q_ln.q.mul_complex(ecc * ecc * zf2)),\n        };\n        out.normalize().unwrap_or(out)\n    }"
@@ -5837,14 +5837,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 681,
+            "line": 662,
             "item": "Conic::conic_conjugate_hyperbola",
             "signature": "pub fn conic_conjugate_hyperbola(&self) -> Conic",
             "source": "pub fn conic_conjugate_hyperbola(&self) -> Conic {\n        let qn = self.normalize().unwrap_or(*self);\n        let o = qn.conic_center();\n        let oz2 = o.z() * o.z();\n        let oqo = qn.evaluate(&o);\n        let out = Conic {\n            q: qn\n                .q\n                .mul_complex(oz2)\n                .sub(&L_INF_SQR.mul_complex(oqo.mul_f64(2.0))),\n        };\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 619,
+            "line": 600,
             "item": "Conic::conic_center",
             "signature": "pub fn conic_center(&self) -> Dot",
             "source": "pub fn conic_center(&self) -> Dot {\n        let v = self.q.adjugate().mul_vec(Vec3C::E2);\n        Dot::from_vec3c(v.normalize().unwrap_or(v))\n    }"
@@ -6010,21 +6010,21 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 573,
+            "line": 554,
             "item": "Conic::conic_from_2_foci_point_ellipse",
             "signature": "pub fn conic_from_2_foci_point_ellipse(f1: Dot, f2: Dot, p: Dot) -> Conic",
             "source": "pub fn conic_from_2_foci_point_ellipse(f1: Dot, f2: Dot, p: Dot) -> Conic {\n        let d1 = f1.distance_complex(&p);\n        let d2 = f2.distance_complex(&p);\n        let d12_sqr = f1.distance_sqr_complex(&f2);\n        let sum = d1 + d2;\n        let lambda = (sum * sum - d12_sqr).mul_f64(0.25);\n        conic_from_confocal_lambda(f1, f2, lambda)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 278,
+            "line": 277,
             "item": "Dot::distance_complex",
             "signature": "pub fn distance_complex(&self, other: &Dot) -> Complex",
             "source": "pub fn distance_complex(&self, other: &Dot) -> Complex {\n        self.distance_sqr_complex(other).sqrt()\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 265,
+            "line": 264,
             "item": "Dot::distance_sqr_complex",
             "signature": "pub fn distance_sqr_complex(&self, other: &Dot) -> Complex",
             "source": "pub fn distance_sqr_complex(&self, other: &Dot) -> Complex {\n        let (p, q) = (&self.p.v, &other.p.v);\n        let (z1, z2) = (p[2], q[2]);\n        let dx = p[0] * z2 - q[0] * z1;\n        let dy = p[1] * z2 - q[1] * z1;\n        let dz = z1 * z2;\n        (dx * dx + dy * dy) / (dz * dz)\n    }"
@@ -6110,14 +6110,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 560,
+            "line": 541,
             "item": "Conic::conic_from_foci_point_ellipse",
             "signature": "pub fn conic_from_foci_point_ellipse(foci: Ddot, p: Dot) -> Conic",
             "source": "pub fn conic_from_foci_point_ellipse(foci: Ddot, p: Dot) -> Conic {\n        Conic::conic_from_2_foci_point_ellipse(foci.p(), foci.q(), p)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 573,
+            "line": 554,
             "item": "Conic::conic_from_2_foci_point_ellipse",
             "signature": "pub fn conic_from_2_foci_point_ellipse(f1: Dot, f2: Dot, p: Dot) -> Conic",
             "source": "pub fn conic_from_2_foci_point_ellipse(f1: Dot, f2: Dot, p: Dot) -> Conic {\n        let d1 = f1.distance_complex(&p);\n        let d2 = f2.distance_complex(&p);\n        let d12_sqr = f1.distance_sqr_complex(&f2);\n        let sum = d1 + d2;\n        let lambda = (sum * sum - d12_sqr).mul_f64(0.25);\n        conic_from_confocal_lambda(f1, f2, lambda)\n    }"
@@ -6205,14 +6205,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 597,
+            "line": 578,
             "item": "Conic::conic_from_asymptotes_dot",
             "signature": "pub fn conic_from_asymptotes_dot(asy: XLine, p: Dot) -> Conic",
             "source": "pub fn conic_from_asymptotes_dot(asy: XLine, p: Dot) -> Conic {\n        let q_asy = asy.as_conic();\n        let q_asy = q_asy.normalize().unwrap_or(q_asy);\n        let pn = p.normalize().unwrap_or(p);\n        let pz2 = pn.z() * pn.z();\n        let eval = q_asy.evaluate(&pn);\n        let out = Conic {\n            q: q_asy.q.mul_complex(pz2).sub(&L_INF_SQR.mul_complex(eval)),\n        };\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 97,
+            "line": 94,
             "item": "XLine::as_conic",
             "signature": "pub fn as_conic(&self) -> Conic",
             "source": "pub fn as_conic(&self) -> Conic {\n        let m = Mat3C::from_outer(Vec3C::from_array(self.lm.to_array()), self.ln.to_cov3c());\n        Conic::from_matrix(m)\n    }"
@@ -6303,21 +6303,21 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 584,
+            "line": 565,
             "item": "Conic::conic_from_2_foci_point_hyperbola",
             "signature": "pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -> Conic",
             "source": "pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -> Conic {\n        let d1 = f1.distance_complex(&p);\n        let d2 = f2.distance_complex(&p);\n        let d12_sqr = f1.distance_sqr_complex(&f2);\n        let diff = d1 - d2;\n        let lambda = (diff * diff - d12_sqr).mul_f64(0.25);\n        conic_from_confocal_lambda(f1, f2, lambda)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 278,
+            "line": 277,
             "item": "Dot::distance_complex",
             "signature": "pub fn distance_complex(&self, other: &Dot) -> Complex",
             "source": "pub fn distance_complex(&self, other: &Dot) -> Complex {\n        self.distance_sqr_complex(other).sqrt()\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 265,
+            "line": 264,
             "item": "Dot::distance_sqr_complex",
             "signature": "pub fn distance_sqr_complex(&self, other: &Dot) -> Complex",
             "source": "pub fn distance_sqr_complex(&self, other: &Dot) -> Complex {\n        let (p, q) = (&self.p.v, &other.p.v);\n        let (z1, z2) = (p[2], q[2]);\n        let dx = p[0] * z2 - q[0] * z1;\n        let dy = p[1] * z2 - q[1] * z1;\n        let dz = z1 * z2;\n        (dx * dx + dy * dy) / (dz * dz)\n    }"
@@ -6402,14 +6402,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 567,
+            "line": 548,
             "item": "Conic::conic_from_foci_point_hyperbola",
             "signature": "pub fn conic_from_foci_point_hyperbola(foci: Ddot, p: Dot) -> Conic",
             "source": "pub fn conic_from_foci_point_hyperbola(foci: Ddot, p: Dot) -> Conic {\n        Conic::conic_from_2_foci_point_hyperbola(foci.p(), foci.q(), p)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 584,
+            "line": 565,
             "item": "Conic::conic_from_2_foci_point_hyperbola",
             "signature": "pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -> Conic",
             "source": "pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -> Conic {\n        let d1 = f1.distance_complex(&p);\n        let d2 = f2.distance_complex(&p);\n        let d12_sqr = f1.distance_sqr_complex(&f2);\n        let diff = d1 - d2;\n        let lambda = (diff * diff - d12_sqr).mul_f64(0.25);\n        conic_from_confocal_lambda(f1, f2, lambda)\n    }"
@@ -6486,14 +6486,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 198,
+            "line": 202,
             "item": "Tdot::incircle",
             "signature": "pub fn incircle(&self) -> Conic",
             "source": "pub fn incircle(&self) -> Conic {\n        let i = self.incenter();\n        let [bc, _, _] = self.side_lines();\n        Conic::circle_from_center_point(i, Self::foot(bc, &i))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 130,
+            "line": 134,
             "item": "Tdot::incenter",
             "signature": "pub fn incenter(&self) -> Dot",
             "source": "pub fn incenter(&self) -> Dot {\n        let a = self.q.distance_complex(&self.r);\n        let b = self.r.distance_complex(&self.p);\n        let c = self.p.distance_complex(&self.q);\n        affine_combo([a, b, c], [self.p, self.q, self.r])\n    }"
@@ -6846,7 +6846,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 142,
+            "line": 146,
             "item": "Tdot::circumcircle",
             "signature": "pub fn circumcircle(&self) -> Conic",
             "source": "pub fn circumcircle(&self) -> Conic {\n        Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)\n    }"
@@ -6933,14 +6933,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 507,
+            "line": 488,
             "item": "Conic::conic_from_parabola_focus_directrix",
             "signature": "pub fn conic_from_parabola_focus_directrix(focus: Dot, directrix: Line) -> Conic",
             "source": "pub fn conic_from_parabola_focus_directrix(focus: Dot, directrix: Line) -> Conic {\n        Conic::conic_from_focus_directrix_ecc(focus, directrix, Complex::ONE)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 481,
+            "line": 462,
             "item": "Conic::conic_from_focus_directrix_ecc",
             "signature": "pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -> Conic",
             "source": "pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -> Conic {\n        let fn_ = focus.normalize().unwrap_or(focus);\n        let ln = directrix.normalize().unwrap_or(directrix);\n        let ab2 = ln.x() * ln.x() + ln.y() * ln.y();\n        let zf2 = fn_.z() * fn_.z();\n        let q_pt = fn_.as_conic();\n        let q_ln = ln.as_conic();\n        let out = Conic {\n            q: q_pt\n                .q\n                .mul_complex(ab2)\n                .sub(&q_ln.q.mul_complex(ecc * ecc * zf2)),\n        };\n        out.normalize().unwrap_or(out)\n    }"
@@ -7025,14 +7025,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 250,
+            "line": 244,
             "item": "Conic::conic_from_parabola_tangent",
             "signature": "pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic",
-            "source": "pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let p = p.normalize().unwrap_or(p);\n\n        let t_a = a.join(p);\n        let t_b = b.join(p);\n        let c = a.join(b);\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let t = outer(t_a, t_b).add(&outer(t_b, t_a));\n        let u = outer(c, c);\n\n        let n = t.get(0, 0) * t.get(1, 1) - t.get(0, 1) * t.get(0, 1);\n        let d = t.get(0, 0) * u.get(1, 1) + t.get(1, 1) * u.get(0, 0)\n            - (t.get(0, 1) * u.get(0, 1)).mul_f64(2.0);\n\n        let q = t.mul_complex(d).sub(&u.mul_complex(n));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "source": "pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let p = p.normalize().unwrap_or(p);\n\n        let t_a = a.join(p);\n        let t_b = b.join(p);\n        let c = a.join(b);\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let t = outer(t_a, t_b).add(&outer(t_b, t_a));\n        let u = outer(c, c);\n\n        let n = t.get(0, 0) * t.get(1, 1) - t.get(0, 1) * t.get(0, 1);\n        let d = t.get(0, 0) * u.get(1, 1) + t.get(1, 1) * u.get(0, 0)\n            - (t.get(0, 1) * u.get(0, 1)).mul_f64(2.0);\n\n        let q = t.mul_complex(d).sub(&u.mul_complex(n));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -7121,24 +7121,24 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 278,
+            "line": 271,
             "item": "Conic::conic_from_parabola_tangents",
-            "signature": "pub fn conic_from_parabola_tangents( a: Dot, a_tangent: Dot, b: Dot, b_tangent: Dot, ) -> Conic",
-            "source": "pub fn conic_from_parabola_tangents(\n        a: Dot,\n        a_tangent: Dot,\n        b: Dot,\n        b_tangent: Dot,\n    ) -> Conic {\n        let t_a = a.join(a_tangent);\n        let t_b = b.join(b_tangent);\n        Conic::conic_from_parabola_tangent(a, b, t_a.meet(t_b))\n    }"
+            "signature": "pub fn conic_from_parabola_tangents(a: Dot, a_tangent: Dot, b: Dot, b_tangent: Dot) -> Conic",
+            "source": "pub fn conic_from_parabola_tangents(a: Dot, a_tangent: Dot, b: Dot, b_tangent: Dot) -> Conic {\n        let t_a = a.join(a_tangent);\n        let t_b = b.join(b_tangent);\n        Conic::conic_from_parabola_tangent(a, b, t_a.meet(t_b))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 250,
+            "line": 244,
             "item": "Conic::conic_from_parabola_tangent",
             "signature": "pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic",
-            "source": "pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let p = p.normalize().unwrap_or(p);\n\n        let t_a = a.join(p);\n        let t_b = b.join(p);\n        let c = a.join(b);\n        let outer = |u: Line, v: Line| {\n            Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())\n        };\n        let t = outer(t_a, t_b).add(&outer(t_b, t_a));\n        let u = outer(c, c);\n\n        let n = t.get(0, 0) * t.get(1, 1) - t.get(0, 1) * t.get(0, 1);\n        let d = t.get(0, 0) * u.get(1, 1) + t.get(1, 1) * u.get(0, 0)\n            - (t.get(0, 1) * u.get(0, 1)).mul_f64(2.0);\n\n        let q = t.mul_complex(d).sub(&u.mul_complex(n));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
+            "source": "pub fn conic_from_parabola_tangent(a: Dot, b: Dot, p: Dot) -> Conic {\n        let a = a.normalize().unwrap_or(a);\n        let b = b.normalize().unwrap_or(b);\n        let p = p.normalize().unwrap_or(p);\n\n        let t_a = a.join(p);\n        let t_b = b.join(p);\n        let c = a.join(b);\n        let outer =\n            |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());\n        let t = outer(t_a, t_b).add(&outer(t_b, t_a));\n        let u = outer(c, c);\n\n        let n = t.get(0, 0) * t.get(1, 1) - t.get(0, 1) * t.get(0, 1);\n        let d = t.get(0, 0) * u.get(1, 1) + t.get(1, 1) * u.get(0, 0)\n            - (t.get(0, 1) * u.get(0, 1)).mul_f64(2.0);\n\n        let q = t.mul_complex(d).sub(&u.mul_complex(n));\n        let out = Conic::from_matrix(q);\n        out.normalize().unwrap_or(out)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/line/line.rs",
@@ -7648,7 +7648,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 627,
+            "line": 608,
             "item": "Conic::conic_inf_dots",
             "signature": "pub fn conic_inf_dots(&self) -> Ddot",
             "source": "pub fn conic_inf_dots(&self) -> Ddot {\n        self.intersect_line(&Line::INF)\n    }"
@@ -8021,7 +8021,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 285,
+            "line": 284,
             "item": "Dot::mid",
             "signature": "pub fn mid(&self, other: &Dot) -> Dot",
             "source": "pub fn mid(&self, other: &Dot) -> Dot {\n        // 中点不是射影概念，属于仿射概念\n        // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度\n        // 这里使用任意齐次坐标下的代表元无关公式\n        // P = (X_1:Y_1:Z_1), Q = (X_2:Y_2:Z_2), 且 Z_1  Z_2 ！=0 则\n        // M = (X_1 Z_2 + X_2 Z_1 : Y_1 Z_2 + Y_2 Z_1 : 2 Z_1 Z_2),\n        let (p, q) = (&self.p.v, &other.p.v);\n        let (z1, z2) = (p[2], q[2]);\n        Dot {\n            p: Vec3C::new(\n                z2 * p[0] + z1 * q[0],\n                z2 * p[1] + z1 * q[1],\n                z1 * z2 * Complex::from_f64(2.0),\n            ),\n        }\n    }"
@@ -8426,14 +8426,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 840,
+            "line": 821,
             "item": "Conic::conic_real_foci",
             "signature": "pub fn conic_real_foci(&self) -> Ddot",
             "source": "pub fn conic_real_foci(&self) -> Ddot {\n        self.conic_foci_pair().0\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 769,
+            "line": 750,
             "item": "Conic::conic_foci_pair",
             "signature": "pub fn conic_foci_pair(&self) -> (Ddot, Ddot)",
             "source": "pub fn conic_foci_pair(&self) -> (Ddot, Ddot) {\n        let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));\n\n        // 圆必须走重根快速分支：正圆的焦点铅笔判别式\n        // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下\n        // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到\n        // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的\n        // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对，\n        // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点，\n        // 也跳过后续求根与两次直线分解。\n        if let Some(center) = self.circle_center_if_circle() {\n            let pair = Ddot::new(center, center);\n            return (pair, pair);\n        }\n\n        let q_dual = match (Conic {\n            q: self.q.adjugate(),\n        })\n        .normalize()\n        {\n            Some(n) => n.q,\n            None => return (zero, zero),\n        };\n\n        let m = &q_dual.m;\n        let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]);\n        let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]);\n\n        let c2 = u22;\n        let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12);\n        let c0 = q_dual.det();\n\n        let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0);\n        let m1 = Conic {\n            q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)),\n        };\n        let m2 = Conic {\n            q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)),\n        };\n\n        let split_to_ddot = |mc: Conic| -> Ddot {\n            match mc.decompose_lines(1e-12) {\n                Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)),\n                None => zero,\n            }\n        };\n\n        let d1 = split_to_ddot(m1);\n        let d2 = split_to_ddot(m2);\n\n        let is_ddot_real = |d: &Ddot| -> bool {\n            d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some()\n        };\n        if !is_ddot_real(&d1) && is_ddot_real(&d2) {\n            (d2, d1)\n        } else {\n            (d1, d2)\n        }\n    }"
@@ -8592,14 +8592,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 634,
+            "line": 615,
             "item": "Conic::conic_asymptotes",
             "signature": "pub fn conic_asymptotes(&self) -> XLine",
             "source": "pub fn conic_asymptotes(&self) -> XLine {\n        let d_inf = self.conic_inf_dots();\n        XLine::new(self.polar(&d_inf.p()), self.polar(&d_inf.q()))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 627,
+            "line": 608,
             "item": "Conic::conic_inf_dots",
             "signature": "pub fn conic_inf_dots(&self) -> Ddot",
             "source": "pub fn conic_inf_dots(&self) -> Ddot {\n        self.intersect_line(&Line::INF)\n    }"
@@ -8684,7 +8684,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 868,
+            "line": 849,
             "item": "Conic::conic_axes",
             "signature": "pub fn conic_axes(&self) -> XLine",
             "source": "pub fn conic_axes(&self) -> XLine {\n        let qn = self.normalize().unwrap_or(*self);\n        let (a, b, c) = (qn.a(), qn.b(), qn.c());\n        let diff = a - c;\n\n        let (d1, d2) = if diff.abs() <= 1e-12 && b.abs() <= 1e-12 {\n            // 圆或退化至各向同性对称：取标准正交方向\n            (\n                Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO),\n                Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO),\n            )\n        } else {\n            let b2 = b.mul_f64(2.0);\n            let r_raw = (diff * diff + b2 * b2).sqrt();\n            let r = if (diff.conj() * r_raw).re >= 0.0 {\n                r_raw\n            } else {\n                -r_raw\n            };\n            let u1 = diff + r;\n            let v1 = b2;\n            (\n                Dot::new(u1, v1, Complex::ZERO),\n                Dot::new(-v1, u1, Complex::ZERO),\n            )\n        };\n\n        let l1 = qn.polar(&d2);\n        let l2 = qn.polar(&d1);\n        XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))\n    }"
@@ -8881,7 +8881,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -9130,7 +9130,7 @@
             "line": 84,
             "item": "Ddot::parallel_lines",
             "signature": "pub fn parallel_lines(&self, l: &Line) -> XLine",
-            "source": "pub fn parallel_lines(&self, l: &Line) -> XLine {\n        XLine::new(\n            l.parallel_through(&self.p),\n            l.parallel_through(&self.q),\n        )\n    }"
+            "source": "pub fn parallel_lines(&self, l: &Line) -> XLine {\n        XLine::new(l.parallel_through(&self.p), l.parallel_through(&self.q))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/line/line.rs",
@@ -9314,7 +9314,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 93,
+            "line": 90,
             "item": "Ddot::polar",
             "signature": "pub fn polar(&self, c: Conic) -> XLine",
             "source": "pub fn polar(&self, c: Conic) -> XLine {\n        XLine::new(c.polar(&self.p), c.polar(&self.q))\n    }"
@@ -9398,14 +9398,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 858,
+            "line": 839,
             "item": "Conic::conic_real_directrices",
             "signature": "pub fn conic_real_directrices(&self) -> XLine",
             "source": "pub fn conic_real_directrices(&self) -> XLine {\n        let d1 = self.conic_real_foci();\n        XLine::new(self.polar(&d1.p()), self.polar(&d1.q()))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 840,
+            "line": 821,
             "item": "Conic::conic_real_foci",
             "signature": "pub fn conic_real_foci(&self) -> Ddot",
             "source": "pub fn conic_real_foci(&self) -> Ddot {\n        self.conic_foci_pair().0\n    }"
@@ -9695,14 +9695,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 847,
+            "line": 828,
             "item": "Conic::conic_directrices",
             "signature": "pub fn conic_directrices(&self) -> DXLine",
             "source": "pub fn conic_directrices(&self) -> DXLine {\n        let (d1, d2) = self.conic_foci_pair();\n        DXLine::new(\n            XLine::new(self.polar(&d1.p()), self.polar(&d1.q())),\n            XLine::new(self.polar(&d2.p()), self.polar(&d2.q())),\n        )\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 769,
+            "line": 750,
             "item": "Conic::conic_foci_pair",
             "signature": "pub fn conic_foci_pair(&self) -> (Ddot, Ddot)",
             "source": "pub fn conic_foci_pair(&self) -> (Ddot, Ddot) {\n        let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));\n\n        // 圆必须走重根快速分支：正圆的焦点铅笔判别式\n        // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下\n        // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到\n        // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的\n        // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对，\n        // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点，\n        // 也跳过后续求根与两次直线分解。\n        if let Some(center) = self.circle_center_if_circle() {\n            let pair = Ddot::new(center, center);\n            return (pair, pair);\n        }\n\n        let q_dual = match (Conic {\n            q: self.q.adjugate(),\n        })\n        .normalize()\n        {\n            Some(n) => n.q,\n            None => return (zero, zero),\n        };\n\n        let m = &q_dual.m;\n        let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]);\n        let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]);\n\n        let c2 = u22;\n        let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12);\n        let c0 = q_dual.det();\n\n        let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0);\n        let m1 = Conic {\n            q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)),\n        };\n        let m2 = Conic {\n            q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)),\n        };\n\n        let split_to_ddot = |mc: Conic| -> Ddot {\n            match mc.decompose_lines(1e-12) {\n                Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)),\n                None => zero,\n            }\n        };\n\n        let d1 = split_to_ddot(m1);\n        let d2 = split_to_ddot(m2);\n\n        let is_ddot_real = |d: &Ddot| -> bool {\n            d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some()\n        };\n        if !is_ddot_real(&d1) && is_ddot_real(&d2) {\n            (d2, d1)\n        } else {\n            (d1, d2)\n        }\n    }"
@@ -9800,7 +9800,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 195,
+            "line": 194,
             "item": "Dot::join",
             "signature": "pub fn join(&self, other: Dot) -> Line",
             "source": "pub fn join(&self, other: Dot) -> Line {\n        let v = self.p.cross(other.p);\n        Line::new(v.v[0], v.v[1], v.v[2])\n    }"
@@ -9976,7 +9976,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 93,
+            "line": 90,
             "item": "Ddot::polar",
             "signature": "pub fn polar(&self, c: Conic) -> XLine",
             "source": "pub fn polar(&self, c: Conic) -> XLine {\n        XLine::new(c.polar(&self.p), c.polar(&self.q))\n    }"
@@ -10231,14 +10231,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 832,
+            "line": 813,
             "item": "Conic::conic_foci",
             "signature": "pub fn conic_foci(&self) -> Qdot",
             "source": "pub fn conic_foci(&self) -> Qdot {\n        let (d1, d2) = self.conic_foci_pair();\n        Qdot::from_ddot2(d1, d2)\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 769,
+            "line": 750,
             "item": "Conic::conic_foci_pair",
             "signature": "pub fn conic_foci_pair(&self) -> (Ddot, Ddot)",
             "source": "pub fn conic_foci_pair(&self) -> (Ddot, Ddot) {\n        let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));\n\n        // 圆必须走重根快速分支：正圆的焦点铅笔判别式\n        // `c1² − 4·c2·c0` 理论上恰为 0，但 `q_dual.normalize()` 后两项相消会留下\n        // ~1e-17 的舍入残差；`solve_quadratic_homogeneous` 对其开方会把误差放大到\n        // ~1e-8，再经 `decompose_lines` 得到一对距圆心约 1e-4、方向随舍入乱跳的\n        // 伪焦点（拖动圆时表现为闪烁）。圆的焦点按定义就是圆心重根对，\n        // 这里直接用 `Q*·L∞` 求出圆心并返回两份相同的骈点，既消除噪点，\n        // 也跳过后续求根与两次直线分解。\n        if let Some(center) = self.circle_center_if_circle() {\n            let pair = Ddot::new(center, center);\n            return (pair, pair);\n        }\n\n        let q_dual = match (Conic {\n            q: self.q.adjugate(),\n        })\n        .normalize()\n        {\n            Some(n) => n.q,\n            None => return (zero, zero),\n        };\n\n        let m = &q_dual.m;\n        let (u00, _u01, u02) = (m[0][0], m[0][1], m[0][2]);\n        let (u11, u12, u22) = (m[1][1], m[1][2], m[2][2]);\n\n        let c2 = u22;\n        let c1 = -(u22 * (u00 + u11) - u02 * u02 - u12 * u12);\n        let c0 = q_dual.det();\n\n        let ((ln1, ld1), (ln2, ld2)) = solve_quadratic_homogeneous(c2, c1, c0);\n        let m1 = Conic {\n            q: q_dual.mul_complex(ld1).sub(&C_INF_DUAL.mul_complex(ln1)),\n        };\n        let m2 = Conic {\n            q: q_dual.mul_complex(ld2).sub(&C_INF_DUAL.mul_complex(ln2)),\n        };\n\n        let split_to_ddot = |mc: Conic| -> Ddot {\n            match mc.decompose_lines(1e-12) {\n                Some((la, lb)) => Ddot::new(line_to_dot_coords(&la), line_to_dot_coords(&lb)),\n                None => zero,\n            }\n        };\n\n        let d1 = split_to_ddot(m1);\n        let d2 = split_to_ddot(m2);\n\n        let is_ddot_real = |d: &Ddot| -> bool {\n            d.p().try_to_3f64(1e-9).is_some() && d.q().try_to_3f64(1e-9).is_some()\n        };\n        if !is_ddot_real(&d1) && is_ddot_real(&d2) {\n            (d2, d1)\n        } else {\n            (d1, d2)\n        }\n    }"
@@ -10338,7 +10338,7 @@
             "line": 81,
             "item": "XLine::meet_conic",
             "signature": "pub fn meet_conic(&self, c: &Conic) -> Qdot",
-            "source": "pub fn meet_conic(&self, c: &Conic) -> Qdot {\n        Qdot::from_ddot2(\n            c.intersect_line(&self.lm),\n            c.intersect_line(&self.ln),\n        )\n    }"
+            "source": "pub fn meet_conic(&self, c: &Conic) -> Qdot {\n        Qdot::from_ddot2(c.intersect_line(&self.lm), c.intersect_line(&self.ln))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/q_dot.rs",
@@ -10753,14 +10753,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 907,
+            "line": 888,
             "item": "Conic::conic_vertices",
             "signature": "pub fn conic_vertices(&self) -> Qdot",
             "source": "pub fn conic_vertices(&self) -> Qdot {\n        let axes = self.conic_axes();\n        Qdot::from_ddot2(\n            self.intersect_line(&axes.lm()),\n            self.intersect_line(&axes.ln()),\n        )\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 868,
+            "line": 849,
             "item": "Conic::conic_axes",
             "signature": "pub fn conic_axes(&self) -> XLine",
             "source": "pub fn conic_axes(&self) -> XLine {\n        let qn = self.normalize().unwrap_or(*self);\n        let (a, b, c) = (qn.a(), qn.b(), qn.c());\n        let diff = a - c;\n\n        let (d1, d2) = if diff.abs() <= 1e-12 && b.abs() <= 1e-12 {\n            // 圆或退化至各向同性对称：取标准正交方向\n            (\n                Dot::new(Complex::ONE, Complex::ZERO, Complex::ZERO),\n                Dot::new(Complex::ZERO, Complex::ONE, Complex::ZERO),\n            )\n        } else {\n            let b2 = b.mul_f64(2.0);\n            let r_raw = (diff * diff + b2 * b2).sqrt();\n            let r = if (diff.conj() * r_raw).re >= 0.0 {\n                r_raw\n            } else {\n                -r_raw\n            };\n            let u1 = diff + r;\n            let v1 = b2;\n            (\n                Dot::new(u1, v1, Complex::ZERO),\n                Dot::new(-v1, u1, Complex::ZERO),\n            )\n        };\n\n        let l1 = qn.polar(&d2);\n        let l2 = qn.polar(&d1);\n        XLine::new(l1.normalize().unwrap_or(l1), l2.normalize().unwrap_or(l2))\n    }"
@@ -10934,14 +10934,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 226,
+            "line": 230,
             "item": "Tdot::excircles",
             "signature": "pub fn excircles(&self) -> Tcir",
             "source": "pub fn excircles(&self) -> Tcir {\n        let ex = self.excenters();\n        let [bc, ca, ab] = self.side_lines();\n        Tcir::new(\n            Conic::circle_from_center_point(ex.p(), Self::foot(bc, &ex.p())),\n            Conic::circle_from_center_point(ex.q(), Self::foot(ca, &ex.q())),\n            Conic::circle_from_center_point(ex.r(), Self::foot(ab, &ex.r())),\n        )\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 210,
+            "line": 214,
             "item": "Tdot::excenters",
             "signature": "pub fn excenters(&self) -> Tdot",
             "source": "pub fn excenters(&self) -> Tdot {\n        let a = self.q.distance_complex(&self.r);\n        let b = self.r.distance_complex(&self.p);\n        let c = self.p.distance_complex(&self.q);\n        Tdot::new(\n            affine_combo([-a, b, c], [self.p, self.q, self.r]),\n            affine_combo([a, -b, c], [self.p, self.q, self.r]),\n            affine_combo([a, b, -c], [self.p, self.q, self.r]),\n        )\n    }"
@@ -11192,7 +11192,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 210,
+            "line": 214,
             "item": "Tdot::excenters",
             "signature": "pub fn excenters(&self) -> Tdot",
             "source": "pub fn excenters(&self) -> Tdot {\n        let a = self.q.distance_complex(&self.r);\n        let b = self.r.distance_complex(&self.p);\n        let c = self.p.distance_complex(&self.q);\n        Tdot::new(\n            affine_combo([-a, b, c], [self.p, self.q, self.r]),\n            affine_combo([a, -b, c], [self.p, self.q, self.r]),\n            affine_combo([a, b, -c], [self.p, self.q, self.r]),\n        )\n    }"
@@ -11269,14 +11269,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 239,
+            "line": 243,
             "item": "Tdot::extouch",
             "signature": "pub fn extouch(&self) -> Tdot",
             "source": "pub fn extouch(&self) -> Tdot {\n        let ex = self.excenters();\n        let [bc, ca, ab] = self.side_lines();\n        Tdot::new(\n            Self::foot(bc, &ex.p()),\n            Self::foot(ca, &ex.q()),\n            Self::foot(ab, &ex.r()),\n        )\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 210,
+            "line": 214,
             "item": "Tdot::excenters",
             "signature": "pub fn excenters(&self) -> Tdot",
             "source": "pub fn excenters(&self) -> Tdot {\n        let a = self.q.distance_complex(&self.r);\n        let b = self.r.distance_complex(&self.p);\n        let c = self.p.distance_complex(&self.q);\n        Tdot::new(\n            affine_combo([-a, b, c], [self.p, self.q, self.r]),\n            affine_combo([a, -b, c], [self.p, self.q, self.r]),\n            affine_combo([a, b, -c], [self.p, self.q, self.r]),\n        )\n    }"
@@ -11361,21 +11361,21 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 188,
+            "line": 192,
             "item": "Tdot::intouch",
             "signature": "pub fn intouch(&self) -> Tdot",
             "source": "pub fn intouch(&self) -> Tdot {\n        self.pedal(&self.incenter())\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 168,
+            "line": 172,
             "item": "Tdot::pedal",
             "signature": "pub fn pedal(&self, p: &Dot) -> Tdot",
             "source": "pub fn pedal(&self, p: &Dot) -> Tdot {\n        let [bc, ca, ab] = self.side_lines();\n        Tdot::new(Self::foot(bc, p), Self::foot(ca, p), Self::foot(ab, p))\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 130,
+            "line": 134,
             "item": "Tdot::incenter",
             "signature": "pub fn incenter(&self) -> Dot",
             "source": "pub fn incenter(&self) -> Dot {\n        let a = self.q.distance_complex(&self.r);\n        let b = self.r.distance_complex(&self.p);\n        let c = self.p.distance_complex(&self.q);\n        affine_combo([a, b, c], [self.p, self.q, self.r])\n    }"
@@ -11529,7 +11529,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_dot/t_dot.rs",
-            "line": 176,
+            "line": 180,
             "item": "Tdot::orthic",
             "signature": "pub fn orthic(&self) -> Tdot",
             "source": "pub fn orthic(&self) -> Tdot {\n        let [bc, ca, ab] = self.side_lines();\n        Tdot::new(\n            Self::foot(bc, &self.p),\n            Self::foot(ca, &self.q),\n            Self::foot(ab, &self.r),\n        )\n    }"
@@ -11768,7 +11768,7 @@
             "line": 86,
             "item": "Tdot::sides",
             "signature": "pub fn sides(&self) -> TLine",
-            "source": "pub fn sides(&self) -> TLine {\n        TLine::new(self.p.join(self.q), self.q.join(self.r), self.r.join(self.p))\n    }"
+            "source": "pub fn sides(&self) -> TLine {\n        TLine::new(\n            self.p.join(self.q),\n            self.q.join(self.r),\n            self.r.join(self.p),\n        )\n    }"
           }
         ]
       }
@@ -11991,7 +11991,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 117,
+            "line": 114,
             "item": "Ddot::is_all_real",
             "signature": "pub fn is_all_real(&self) -> bool",
             "source": "pub fn is_all_real(&self) -> bool {\n        self.p.is_all_real() && self.q.is_all_real()\n    }"
@@ -12301,7 +12301,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_cir/t_cir.rs",
-            "line": 110,
+            "line": 109,
             "item": "Tcir::is_all_real",
             "signature": "pub fn is_all_real(&self) -> bool",
             "source": "pub fn is_all_real(&self) -> bool {\n        self.c1.is_all_real() && self.c2.is_all_real() && self.c3.is_all_real()\n    }"
@@ -12531,7 +12531,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 116,
+            "line": 113,
             "item": "XLine::is_all_real",
             "signature": "pub fn is_all_real(&self) -> bool",
             "source": "pub fn is_all_real(&self) -> bool {\n        self.lm.is_all_real() && self.ln.is_all_real()\n    }"
@@ -12773,14 +12773,14 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 210,
+            "line": 209,
             "item": "Dot::is_collinear",
             "signature": "pub fn is_collinear(&self, p0: Dot, p1: Dot, eps: f64) -> bool",
             "source": "pub fn is_collinear(&self, p0: Dot, p1: Dot, eps: f64) -> bool {\n        let det = Mat3C::from_3vec(self.p, p0.p, p1.p).det();\n        let s = eps * (1.0 + self.norm() * p0.norm() * p1.norm());\n        det.abs() <= s\n    }"
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 243,
+            "line": 242,
             "item": "Dot::norm",
             "signature": "pub fn norm(&self) -> f64",
             "source": "pub fn norm(&self) -> f64 {\n        self.p.norm()\n    }"
@@ -12868,7 +12868,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/conic/conic_metric.rs",
-            "line": 669,
+            "line": 650,
             "item": "Conic::conic_are_conjugate_directions",
             "signature": "pub fn conic_are_conjugate_directions(&self, l1: &Line, l2: &Line, eps: f64) -> bool",
             "source": "pub fn conic_are_conjugate_directions(&self, l1: &Line, l2: &Line, eps: f64) -> bool {\n        let qn = self.normalize().unwrap_or(*self);\n        let d1 = l1.inf_point().p.normalize().unwrap_or(l1.inf_point().p);\n        let d2 = l2.inf_point().p.normalize().unwrap_or(l2.inf_point().p);\n        let val = d1.transpose().dot(qn.q.mul_vec(d2));\n        val.abs() <= eps * (1.0 + qn.norm())\n    }"
@@ -13294,7 +13294,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 129,
+            "line": 126,
             "item": "Ddot::approx_eq",
             "signature": "pub fn approx_eq(&self, other: &Ddot, eps: f64) -> bool",
             "source": "pub fn approx_eq(&self, other: &Ddot, eps: f64) -> bool {\n        (dot_proj_approx_eq(self.p, other.p, eps) && dot_proj_approx_eq(self.q, other.q, eps))\n            || (dot_proj_approx_eq(self.p, other.q, eps)\n                && dot_proj_approx_eq(self.q, other.p, eps))\n    }"
@@ -13616,7 +13616,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_cir/t_cir.rs",
-            "line": 122,
+            "line": 121,
             "item": "Tcir::approx_eq",
             "signature": "pub fn approx_eq(&self, other: &Tcir, eps: f64) -> bool",
             "source": "pub fn approx_eq(&self, other: &Tcir, eps: f64) -> bool {\n        let a = [self.c1, self.c2, self.c3];\n        let b = [other.c1, other.c2, other.c3];\n        const PERM: [[usize; 3]; 6] = [\n            [0, 1, 2],\n            [0, 2, 1],\n            [1, 0, 2],\n            [1, 2, 0],\n            [2, 0, 1],\n            [2, 1, 0],\n        ];\n        PERM.iter().any(|perm| {\n            a[0].approx_eq(&b[perm[0]], eps)\n                && a[1].approx_eq(&b[perm[1]], eps)\n                && a[2].approx_eq(&b[perm[2]], eps)\n        })\n    }"
@@ -13855,7 +13855,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 128,
+            "line": 125,
             "item": "XLine::approx_eq",
             "signature": "pub fn approx_eq(&self, other: &XLine, eps: f64) -> bool",
             "source": "pub fn approx_eq(&self, other: &XLine, eps: f64) -> bool {\n        (self.lm.approx_eq(&other.lm, eps) && self.ln.approx_eq(&other.ln, eps))\n            || (self.lm.approx_eq(&other.ln, eps) && self.ln.approx_eq(&other.lm, eps))\n    }"
@@ -14081,7 +14081,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 105,
+            "line": 102,
             "item": "Ddot::is_finite",
             "signature": "pub fn is_finite(&self) -> bool",
             "source": "pub fn is_finite(&self) -> bool {\n        self.p.is_finite() && self.q.is_finite()\n    }"
@@ -14317,7 +14317,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_cir/t_cir.rs",
-            "line": 98,
+            "line": 97,
             "item": "Tcir::is_finite",
             "signature": "pub fn is_finite(&self) -> bool",
             "source": "pub fn is_finite(&self) -> bool {\n        self.c1.is_finite() && self.c2.is_finite() && self.c3.is_finite()\n    }"
@@ -14547,7 +14547,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 104,
+            "line": 101,
             "item": "XLine::is_finite",
             "signature": "pub fn is_finite(&self) -> bool",
             "source": "pub fn is_finite(&self) -> bool {\n        self.lm.is_finite() && self.ln.is_finite()\n    }"
@@ -14716,7 +14716,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_cir/t_cir.rs",
-            "line": 90,
+            "line": 89,
             "item": "Tcir::is_generalized_circles",
             "signature": "pub fn is_generalized_circles(&self, eps: f64) -> bool",
             "source": "pub fn is_generalized_circles(&self, eps: f64) -> bool {\n        self.c1.is_generalized_circle(eps)\n            && self.c2.is_generalized_circle(eps)\n            && self.c3.is_generalized_circle(eps)\n    }"
@@ -14955,7 +14955,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 123,
+            "line": 120,
             "item": "Ddot::contains",
             "signature": "pub fn contains(&self, d: &Dot, eps: f64) -> bool",
             "source": "pub fn contains(&self, d: &Dot, eps: f64) -> bool {\n        dot_proj_approx_eq(self.p, *d, eps) || dot_proj_approx_eq(self.q, *d, eps)\n    }"
@@ -15504,7 +15504,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 243,
+            "line": 242,
             "item": "Dot::norm",
             "signature": "pub fn norm(&self) -> f64",
             "source": "pub fn norm(&self) -> f64 {\n        self.p.norm()\n    }"
@@ -15592,7 +15592,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 203,
+            "line": 202,
             "item": "Dot::is_on_line",
             "signature": "pub fn is_on_line(&self, l: Line, eps: f64) -> bool",
             "source": "pub fn is_on_line(&self, l: Line, eps: f64) -> bool {\n        l.contains(self, eps)\n    }"
@@ -16107,7 +16107,7 @@
           },
           {
             "path": "src/pakoo_forest/geo/dot/dot.rs",
-            "line": 103,
+            "line": 102,
             "item": "Dot::try_to_3f64",
             "signature": "pub fn try_to_3f64(&self, eps: f64) -> Option<[f64; 3]>",
             "source": "pub fn try_to_3f64(&self, eps: f64) -> Option<[f64; 3]> {\n        let v = &self.p.v;\n        let mut max_idx = 0usize;\n        let mut max_abs = 0.0f64;\n        for (i, c) in v.iter().enumerate() {\n            if !c.is_finite() {\n                return None;\n            }\n            let a = c.abs();\n            if a > max_abs {\n                max_abs = a;\n                max_idx = i;\n            }\n        }\n        if max_abs == 0.0 {\n            return Some([0.0; 3]);\n        }\n        let tol = eps * max_abs;\n        if v.iter().all(|c| c.im.abs() <= tol) {\n            return Some([v[0].re, v[1].re, v[2].re]);\n        }\n        let phase_conj = v[max_idx].conj().div_f64(max_abs);\n        let mut out = [0.0; 3];\n        for i in 0..3 {\n            let z = v[i] * phase_conj;\n            if z.im.abs() > tol {\n                return None;\n            }\n            out[i] = z.re;\n        }\n        Some(out)\n    }"
@@ -16181,7 +16181,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/d_dot/d_dot.rs",
-            "line": 111,
+            "line": 108,
             "item": "Ddot::is_real",
             "signature": "pub fn is_real(&self) -> bool",
             "source": "pub fn is_real(&self) -> bool {\n        self.p.is_real() && self.q.is_real()\n    }"
@@ -16498,7 +16498,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_cir/t_cir.rs",
-            "line": 104,
+            "line": 103,
             "item": "Tcir::is_real",
             "signature": "pub fn is_real(&self) -> bool",
             "source": "pub fn is_real(&self) -> bool {\n        self.c1.is_real() && self.c2.is_real() && self.c3.is_real()\n    }"
@@ -16728,7 +16728,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 110,
+            "line": 107,
             "item": "XLine::is_real",
             "signature": "pub fn is_real(&self) -> bool",
             "source": "pub fn is_real(&self) -> bool {\n        self.lm.is_real() && self.ln.is_real()\n    }"
@@ -17471,7 +17471,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/t_cir/t_cir.rs",
-            "line": 116,
+            "line": 115,
             "item": "Tcir::is_zero",
             "signature": "pub fn is_zero(&self) -> bool",
             "source": "pub fn is_zero(&self) -> bool {\n        self.c1.is_zero() || self.c2.is_zero() || self.c3.is_zero()\n    }"
@@ -17701,7 +17701,7 @@
         "cores": [
           {
             "path": "src/pakoo_forest/geo/x_line.rs",
-            "line": 122,
+            "line": 119,
             "item": "XLine::is_zero",
             "signature": "pub fn is_zero(&self) -> bool",
             "source": "pub fn is_zero(&self) -> bool {\n        self.lm.is_zero() || self.ln.is_zero()\n    }"

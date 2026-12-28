@@ -158,7 +158,7 @@ C : c_conic_center3_d_d_d_d O A B C1 # sun</template>
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L404" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:404</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L384" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:384</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_center_3dots(o: Dot, a: Dot, b: Dot, c: Dot) -&gt; Conic {
     let o = o.normalize().unwrap_or(o);
     let a = a.normalize().unwrap_or(a);
@@ -172,9 +172,8 @@ C : c_conic_center3_d_d_d_d O A B C1 # sun</template>
     let l_abp = a.join(b_prime);
     let l_apb = a_prime.join(b);
 
-    let outer = |u: Line, v: Line| {
-        Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-    };
+    let outer =
+        |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
     let q1 = outer(l_ab, l_apbp).add(&amp;outer(l_apbp, l_ab));
     let q2 = outer(l_abp, l_apb).add(&amp;outer(l_apb, l_abp));
 
@@ -185,7 +184,7 @@ C : c_conic_center3_d_d_d_d O A B C1 # sun</template>
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L194" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:194</code></a></p>
 <pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
     let v = self.p.cross(other.p);
     Line::new(v.v[0], v.v[1], v.v[2])

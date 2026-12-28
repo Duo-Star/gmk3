@@ -155,7 +155,7 @@ view mode=projective center=0.3127,0.763 half_height=2.0 proj=1,0,0,0,1,0,0,0,1 
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Dot(tdot(args, 0).centroid()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L93" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:93</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L97" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:97</code></a></p>
 <pre><code class="language-rust">pub fn centroid(&amp;self) -&gt; Dot {
     affine_combo(
         [Complex::ONE, Complex::ONE, Complex::ONE],

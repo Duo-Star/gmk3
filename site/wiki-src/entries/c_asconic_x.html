@@ -55,7 +55,7 @@ C : c_asconic_x X # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Conic(xline(args, 0).as_conic()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L97" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:97</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L94" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:94</code></a></p>
 <pre><code class="language-rust">pub fn as_conic(&amp;self) -&gt; Conic {
     let m = Mat3C::from_outer(Vec3C::from_array(self.lm.to_array()), self.ln.to_cov3c());
     Conic::from_matrix(m)

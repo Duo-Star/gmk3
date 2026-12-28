@@ -163,7 +163,7 @@ C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T # sun</template>
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L329" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:329</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L316" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:316</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_4dots_tangent_point(
     a: Dot,
     b: Dot,
@@ -173,7 +173,7 @@ C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T # sun</template>
 ) -&gt; Conic {
     Conic::conic_from_4dots_tangent(a, b, c, d, a.join(tangent_point))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L303" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:303</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L291" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:291</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_4dots_tangent(a: Dot, b: Dot, c: Dot, d: Dot, tangent: Line) -&gt; Conic {
     let a = a.normalize().unwrap_or(a);
     let b = b.normalize().unwrap_or(b);
@@ -184,9 +184,8 @@ C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T # sun</template>
     let l_ab = a.join(b);
     let l_ac = a.join(c);
     let l_bc = b.join(c);
-    let outer = |u: Line, v: Line| {
-        Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-    };
+    let outer =
+        |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
     let q1 = outer(t, l_bc).add(&amp;outer(l_bc, t));
     let q2 = outer(l_ab, l_ac).add(&amp;outer(l_ac, l_ab));
 
@@ -197,7 +196,7 @@ C : c_conic_4d_tangent_d_d_d_d_d A B C1 D T # sun</template>
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L194" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:194</code></a></p>
 <pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
     let v = self.p.cross(other.p);
     Line::new(v.v[0], v.v[1], v.v[2])

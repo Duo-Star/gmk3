@@ -155,7 +155,7 @@ view mode=projective center=0.3699,0.7233 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <pre><code class="language-rust">pub fn ninepoint_center(&amp;self) -&gt; Dot {
     self.circumcenter().mid(&amp;self.orthocenter())
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L285" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:285</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L284" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:284</code></a></p>
 <pre><code class="language-rust">pub fn mid(&amp;self, other: &amp;Dot) -&gt; Dot {
     // 中点不是射影概念，属于仿射概念
     // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度
@@ -172,14 +172,14 @@ view mode=projective center=0.3699,0.7233 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
         ),
     }
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L105" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:105</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L109" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:109</code></a></p>
 <pre><code class="language-rust">pub fn circumcenter(&amp;self) -&gt; Dot {
     let ab = self.p.join(self.q);
     let bc = self.q.join(self.r);
     ab.perpendicular_through(&amp;self.p.mid(&amp;self.q))
         .meet(bc.perpendicular_through(&amp;self.q.mid(&amp;self.r)))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L117" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:117</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L121" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:121</code></a></p>
 <pre><code class="language-rust">pub fn orthocenter(&amp;self) -&gt; Dot {
     let bc = self.q.join(self.r);
     let ca = self.r.join(self.p);

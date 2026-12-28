@@ -162,7 +162,7 @@ C : c_hyper_ad_x_d X P # sun</template>
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L597" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:597</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L578" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:578</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_asymptotes_dot(asy: XLine, p: Dot) -&gt; Conic {
     let q_asy = asy.as_conic();
     let q_asy = q_asy.normalize().unwrap_or(q_asy);
@@ -174,7 +174,7 @@ C : c_hyper_ad_x_d X P # sun</template>
     };
     out.normalize().unwrap_or(out)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L97" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:97</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L94" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:94</code></a></p>
 <pre><code class="language-rust">pub fn as_conic(&amp;self) -&gt; Conic {
     let m = Mat3C::from_outer(Vec3C::from_array(self.lm.to_array()), self.ln.to_cov3c());
     Conic::from_matrix(m)

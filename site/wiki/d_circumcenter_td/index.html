@@ -151,7 +151,7 @@ view mode=projective center=1.1311,0.3772 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Dot(tdot(args, 0).circumcenter()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L105" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:105</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L109" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:109</code></a></p>
 <pre><code class="language-rust">pub fn circumcenter(&amp;self) -&gt; Dot {
     let ab = self.p.join(self.q);
     let bc = self.q.join(self.r);

@@ -161,10 +161,7 @@ Q : qd_ins_x_c X C # sun</template>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L81" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:81</code></a></p>
 <pre><code class="language-rust">pub fn meet_conic(&amp;self, c: &amp;Conic) -&gt; Qdot {
-    Qdot::from_ddot2(
-        c.intersect_line(&amp;self.lm),
-        c.intersect_line(&amp;self.ln),
-    )
+    Qdot::from_ddot2(c.intersect_line(&amp;self.lm), c.intersect_line(&amp;self.ln))
 }</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/q_dot.rs#L42" rel="noopener"><code>src/pakoo_forest/geo/q_dot.rs:42</code></a></p>
 <pre><code class="language-rust">pub const fn from_ddot2(ddot_1: Ddot, ddot_2: Ddot) -&gt; Qdot {

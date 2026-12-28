@@ -55,7 +55,7 @@ R : b_finite_x X # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Bool(xline(args, 0).is_finite()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L104" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:104</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L101" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:101</code></a></p>
 <pre><code class="language-rust">pub fn is_finite(&amp;self) -&gt; bool {
     self.lm.is_finite() &amp;&amp; self.ln.is_finite()
 }</code></pre>

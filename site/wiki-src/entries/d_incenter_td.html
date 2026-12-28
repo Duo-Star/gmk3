@@ -55,7 +55,7 @@ view mode=projective center=0.8267,0.3756 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Dot(tdot(args, 0).incenter()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L130" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:130</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L134" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:134</code></a></p>
 <pre><code class="language-rust">pub fn incenter(&amp;self) -&gt; Dot {
     let a = self.q.distance_complex(&amp;self.r);
     let b = self.r.distance_complex(&amp;self.p);

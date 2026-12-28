@@ -59,7 +59,7 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Tdot(tdot(args, 0).orthic()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L176" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:176</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L180" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:180</code></a></p>
 <pre><code class="language-rust">pub fn orthic(&amp;self) -&gt; Tdot {
     let [bc, ca, ab] = self.side_lines();
     Tdot::new(

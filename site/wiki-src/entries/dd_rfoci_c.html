@@ -54,11 +54,11 @@ FF : dd_rfoci_c C # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Ddot(conic(args, 0).conic_real_foci()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L840" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:840</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L821" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:821</code></a></p>
 <pre><code class="language-rust">pub fn conic_real_foci(&amp;self) -&gt; Ddot {
     self.conic_foci_pair().0
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L769" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:769</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L750" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:750</code></a></p>
 <pre><code class="language-rust">pub fn conic_foci_pair(&amp;self) -&gt; (Ddot, Ddot) {
     let zero = Ddot::new(Dot::from_vec3c(Vec3C::ZERO), Dot::from_vec3c(Vec3C::ZERO));
 

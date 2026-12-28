@@ -153,7 +153,7 @@ view mode=projective center=0.7524,1.0936 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Tdot(tdot(args, 0).excenters()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L210" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:210</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L214" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:214</code></a></p>
 <pre><code class="language-rust">pub fn excenters(&amp;self) -&gt; Tdot {
     let a = self.q.distance_complex(&amp;self.r);
     let b = self.r.distance_complex(&amp;self.p);

@@ -160,7 +160,7 @@ C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L383" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:383</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L363" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:363</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_3dots_2tangent_points(
     a: Dot,
     b: Dot,
@@ -170,14 +170,8 @@ C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
 ) -&gt; Conic {
     Conic::conic_from_3dots_2tangents(a, b, c, a.join(t_a_point), b.join(t_b_point))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L351" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:351</code></a></p>
-<pre><code class="language-rust">pub fn conic_from_3dots_2tangents(
-    a: Dot,
-    b: Dot,
-    c: Dot,
-    t_a: Line,
-    t_b: Line,
-) -&gt; Conic {
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L338" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:338</code></a></p>
+<pre><code class="language-rust">pub fn conic_from_3dots_2tangents(a: Dot, b: Dot, c: Dot, t_a: Line, t_b: Line) -&gt; Conic {
     let a = a.normalize().unwrap_or(a);
     let b = b.normalize().unwrap_or(b);
     let c = c.normalize().unwrap_or(c);
@@ -185,9 +179,8 @@ C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
     let t_b = t_b.normalize().unwrap_or(t_b);
 
     let l_ab = a.join(b);
-    let outer = |u: Line, v: Line| {
-        Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-    };
+    let outer =
+        |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
     let q1 = outer(t_a, t_b).add(&amp;outer(t_b, t_a));
     let q2 = outer(l_ab, l_ab);
 
@@ -200,7 +193,7 @@ C : c_conic_3d_2tangent_d_d_d_d_d A B C1 TA TB # sun</template>
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L194" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:194</code></a></p>
 <pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
     let v = self.p.cross(other.p);
     Line::new(v.v[0], v.v[1], v.v[2])

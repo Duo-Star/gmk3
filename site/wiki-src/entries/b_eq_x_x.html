@@ -59,7 +59,7 @@ R : b_eq_x_x X X # sun
     ))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L128" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:128</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/x_line.rs#L125" rel="noopener"><code>src/pakoo_forest/geo/x_line.rs:125</code></a></p>
 <pre><code class="language-rust">pub fn approx_eq(&amp;self, other: &amp;XLine, eps: f64) -&gt; bool {
     (self.lm.approx_eq(&amp;other.lm, eps) &amp;&amp; self.ln.approx_eq(&amp;other.ln, eps))
         || (self.lm.approx_eq(&amp;other.ln, eps) &amp;&amp; self.ln.approx_eq(&amp;other.lm, eps))

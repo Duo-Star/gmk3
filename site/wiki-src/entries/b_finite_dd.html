@@ -47,7 +47,7 @@ R : b_finite_dd DD # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Bool(ddot(args, 0).is_finite()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L105" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:105</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L102" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:102</code></a></p>
 <pre><code class="language-rust">pub fn is_finite(&amp;self) -&gt; bool {
     self.p.is_finite() &amp;&amp; self.q.is_finite()
 }</code></pre>

@@ -155,10 +155,7 @@ X : x_par_dd_l DD l # sun</template>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L84" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:84</code></a></p>
 <pre><code class="language-rust">pub fn parallel_lines(&amp;self, l: &amp;Line) -&gt; XLine {
-    XLine::new(
-        l.parallel_through(&amp;self.p),
-        l.parallel_through(&amp;self.q),
-    )
+    XLine::new(l.parallel_through(&amp;self.p), l.parallel_through(&amp;self.q))
 }</code></pre>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/line/line.rs#L228" rel="noopener"><code>src/pakoo_forest/geo/line/line.rs:228</code></a></p>
 <pre><code class="language-rust">pub fn parallel_through(&amp;self, p: &amp;Dot) -&gt; Line {

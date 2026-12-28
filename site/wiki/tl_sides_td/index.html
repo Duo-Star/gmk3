@@ -153,7 +153,11 @@ view mode=projective center=0.7524,1.0936 half_height=1.9 proj=1,0,0,0,1,0,0,0,1
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L86" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:86</code></a></p>
 <pre><code class="language-rust">pub fn sides(&amp;self) -&gt; TLine {
-    TLine::new(self.p.join(self.q), self.q.join(self.r), self.r.join(self.p))
+    TLine::new(
+        self.p.join(self.q),
+        self.q.join(self.r),
+        self.r.join(self.p),
+    )
 }</code></pre>
 
 <h2 id="caveats">退化与数值注意</h2>

@@ -63,11 +63,11 @@ C : c_hyper_fp_dd_d FF P # sun
     )))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L567" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:567</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L548" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:548</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_foci_point_hyperbola(foci: Ddot, p: Dot) -&gt; Conic {
     Conic::conic_from_2_foci_point_hyperbola(foci.p(), foci.q(), p)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L584" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:584</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L565" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:565</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_2_foci_point_hyperbola(f1: Dot, f2: Dot, p: Dot) -&gt; Conic {
     let d1 = f1.distance_complex(&amp;p);
     let d2 = f2.distance_complex(&amp;p);

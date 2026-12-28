@@ -147,7 +147,7 @@ ASY : x_asy_c C # dashed</template>
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Ddot(conic(args, 0).conic_inf_dots()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L627" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:627</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L608" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:608</code></a></p>
 <pre><code class="language-rust">pub fn conic_inf_dots(&amp;self) -&gt; Ddot {
     self.intersect_line(&amp;Line::INF)
 }</code></pre>

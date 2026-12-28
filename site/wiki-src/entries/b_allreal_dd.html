@@ -47,7 +47,7 @@ R : b_allreal_dd DD # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Bool(ddot(args, 0).is_all_real()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L117" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:117</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L114" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:114</code></a></p>
 <pre><code class="language-rust">pub fn is_all_real(&amp;self) -&gt; bool {
     self.p.is_all_real() &amp;&amp; self.q.is_all_real()
 }</code></pre>

@@ -66,12 +66,7 @@ view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
 }</code></pre>
 <p>几何内核计算片段：</p>
 <p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L197" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:197</code></a></p>
-<pre><code class="language-rust">pub fn conic_from_center_tangent(
-    center: Dot,
-    a: Dot,
-    tangent_point: Dot,
-    b: Dot,
-) -&gt; Conic {
+<pre><code class="language-rust">pub fn conic_from_center_tangent(center: Dot, a: Dot, tangent_point: Dot, b: Dot) -&gt; Conic {
     // 输入归一化只改变整体尺度，不改变几何；可避免高阶外积的数量级爆炸。
     let o = center.normalize().unwrap_or(center);
     let a = a.normalize().unwrap_or(a);
@@ -84,9 +79,8 @@ view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
     let dir_inf = tangent.meet(Line::INF);
     let tangent_prime = a_prime.join(dir_inf);
 
-    let outer = |u: Line, v: Line| {
-        Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c())
-    };
+    let outer =
+        |u: Line, v: Line| Mat3C::from_outer(Vec3C::from_array(u.to_array()), v.to_cov3c());
     let q_tangents = outer(tangent, tangent_prime).add(&amp;outer(tangent_prime, tangent));
     let q_diameter = outer(diameter, diameter);
 
@@ -100,7 +94,7 @@ view mode=projective center=0.0465,0.7074 half_height=2.6 proj=1,0,0,0,1,0,0,0,1
     let out = Conic::from_matrix(q);
     out.normalize().unwrap_or(out)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L195" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:195</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L194" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:194</code></a></p>
 <pre><code class="language-rust">pub fn join(&amp;self, other: Dot) -&gt; Line {
     let v = self.p.cross(other.p);
     Line::new(v.v[0], v.v[1], v.v[2])

@@ -59,7 +59,7 @@ R : b_zero_tc TC # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Bool(tcir(args, 0).is_zero()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L116" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:116</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_cir/t_cir.rs#L115" rel="noopener"><code>src/pakoo_forest/geo/t_cir/t_cir.rs:115</code></a></p>
 <pre><code class="language-rust">pub fn is_zero(&amp;self) -&gt; bool {
     self.c1.is_zero() || self.c2.is_zero() || self.c3.is_zero()
 }</code></pre>

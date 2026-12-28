@@ -151,13 +151,13 @@ view mode=projective center=0.7956,0.0852 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Conic(tdot(args, 0).incircle()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L198" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:198</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L202" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:202</code></a></p>
 <pre><code class="language-rust">pub fn incircle(&amp;self) -&gt; Conic {
     let i = self.incenter();
     let [bc, _, _] = self.side_lines();
     Conic::circle_from_center_point(i, Self::foot(bc, &amp;i))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L130" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:130</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L134" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:134</code></a></p>
 <pre><code class="language-rust">pub fn incenter(&amp;self) -&gt; Dot {
     let a = self.q.distance_complex(&amp;self.r);
     let b = self.r.distance_complex(&amp;self.p);

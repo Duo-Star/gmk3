@@ -53,11 +53,11 @@ C : c_parab_fd_d_l F l # sun
     ))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L507" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:507</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L488" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:488</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_parabola_focus_directrix(focus: Dot, directrix: Line) -&gt; Conic {
     Conic::conic_from_focus_directrix_ecc(focus, directrix, Complex::ONE)
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L481" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:481</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/conic/conic_metric.rs#L462" rel="noopener"><code>src/pakoo_forest/geo/conic/conic_metric.rs:462</code></a></p>
 <pre><code class="language-rust">pub fn conic_from_focus_directrix_ecc(focus: Dot, directrix: Line, ecc: Complex) -&gt; Conic {
     let fn_ = focus.normalize().unwrap_or(focus);
     let ln = directrix.normalize().unwrap_or(directrix);

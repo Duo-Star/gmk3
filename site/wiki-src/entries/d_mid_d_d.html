@@ -45,7 +45,7 @@ M : d_mid_d_d A B # sun
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Dot(dot(args, 0).mid(&amp;dot(args, 1))))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L285" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:285</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/dot/dot.rs#L284" rel="noopener"><code>src/pakoo_forest/geo/dot/dot.rs:284</code></a></p>
 <pre><code class="language-rust">pub fn mid(&amp;self, other: &amp;Dot) -&gt; Dot {
     // 中点不是射影概念，属于仿射概念
     // 在扩大欧氏平面里当然可以算，但它只用到了“无穷远直线”，不需要两个虚圆点，也不需要角度/长度

@@ -55,14 +55,12 @@ view mode=projective center=0.8096,0.2869 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Dot(tdot(args, 0).nagel()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L264" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:264</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L266" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:266</code></a></p>
 <pre><code class="language-rust">pub fn nagel(&amp;self) -&gt; Dot {
     let touch = self.extouch().dots();
-    self.p
-        .join(touch[0])
-        .meet(self.q.join(touch[1]))
+    self.p.join(touch[0]).meet(self.q.join(touch[1]))
 }</code></pre>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L239" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:239</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L243" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:243</code></a></p>
 <pre><code class="language-rust">pub fn extouch(&amp;self) -&gt; Tdot {
     let ex = self.excenters();
     let [bc, ca, ab] = self.side_lines();

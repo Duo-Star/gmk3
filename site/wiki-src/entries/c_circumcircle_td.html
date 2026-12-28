@@ -55,7 +55,7 @@ view mode=projective center=1.1497,0.3593 half_height=2.0 proj=1,0,0,0,1,0,0,0,1
 <p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
 <pre><code class="language-rust">|args| one(GeoObject::Conic(tdot(args, 0).circumcircle()))</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L142" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:142</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/t_dot/t_dot.rs#L146" rel="noopener"><code>src/pakoo_forest/geo/t_dot/t_dot.rs:146</code></a></p>
 <pre><code class="language-rust">pub fn circumcircle(&amp;self) -&gt; Conic {
     Conic::conic_from_5_dots(self.p, self.q, self.r, Dot::I, Dot::J)
 }</code></pre>

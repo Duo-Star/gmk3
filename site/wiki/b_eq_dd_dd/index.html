@@ -147,7 +147,7 @@ R : b_eq_dd_dd DD DD # sun</template>
     ))
 }</code></pre>
 <p>几何内核计算片段：</p>
-<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L129" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:129</code></a></p>
+<p><a href="https://github.com/Duo-Star/gmk3/blob/master/src/pakoo_forest/geo/d_dot/d_dot.rs#L126" rel="noopener"><code>src/pakoo_forest/geo/d_dot/d_dot.rs:126</code></a></p>
 <pre><code class="language-rust">pub fn approx_eq(&amp;self, other: &amp;Ddot, eps: f64) -&gt; bool {
     (dot_proj_approx_eq(self.p, other.p, eps) &amp;&amp; dot_proj_approx_eq(self.q, other.q, eps))
         || (dot_proj_approx_eq(self.p, other.q, eps)
