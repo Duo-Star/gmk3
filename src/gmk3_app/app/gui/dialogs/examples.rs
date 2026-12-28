@@ -52,31 +52,17 @@ pub(crate) fn example_row(
     animating: &mut bool,
 ) -> bool {
     let width = ui.available_width().max(1.0);
-    let wide = width >= 600.0;
-    let row_h = if wide {
-        96.0
-    } else if summary.is_some() {
-        134.0
-    } else {
-        118.0
-    };
+    let row_h = if summary.is_some() { 134.0 } else { 118.0 };
     let (rect, response) = ui.allocate_exact_size(vec2(width, row_h), Sense::click());
     let mut clicked = response.clicked();
-    let hovered = response.hovered();
+    // 包含手指/鼠标悬停在下方缩略图上时，也高亮整个示例条目。
+    let hovered = response.hovered() || ui.rect_contains_pointer(rect);
 
-    let strip_rect = if wide {
-        let info_w = (width * 0.27).clamp(160.0, 220.0);
-        Rect::from_min_max(
-            pos2(rect.left() + 10.0 + info_w + 12.0, rect.top() + 8.0),
-            pos2(rect.right() - 24.0, rect.bottom() - 8.0),
-        )
-    } else {
-        let top = rect.top() + if summary.is_some() { 46.0 } else { 30.0 };
-        Rect::from_min_max(
-            pos2(rect.left() + 10.0, top),
-            pos2(rect.right() - 10.0, rect.bottom() - 8.0),
-        )
-    };
+    let strip_top = rect.top() + if summary.is_some() { 46.0 } else { 30.0 };
+    let strip_rect = Rect::from_min_max(
+        pos2(rect.left() + 10.0, strip_top),
+        pos2(rect.right() - 10.0, rect.bottom() - 8.0),
+    );
 
     if ui.is_rect_visible(rect) {
         let painter = ui.painter();
@@ -88,38 +74,21 @@ pub(crate) fn example_row(
             );
         }
 
-        let info_rect = if wide {
-            Rect::from_min_max(
-                pos2(rect.left() + 10.0, rect.top() + 8.0),
-                pos2(strip_rect.left() - 12.0, rect.bottom() - 8.0),
-            )
-        } else {
-            Rect::from_min_max(
-                pos2(rect.left() + 10.0, rect.top() + 8.0),
-                pos2(rect.right() - 28.0, strip_rect.top() - 4.0),
-            )
-        };
+        let info_rect = Rect::from_min_max(
+            pos2(rect.left() + 10.0, rect.top() + 8.0),
+            pos2(rect.right() - 28.0, strip_rect.top() - 4.0),
+        );
         let text_painter = painter.with_clip_rect(info_rect.intersect(ui.clip_rect()));
-        let name_y = if wide {
-            rect.center().y - if summary.is_some() { 15.0 } else { 8.0 }
-        } else {
-            rect.top() + 9.0
-        };
         text_painter.text(
-            pos2(info_rect.left(), name_y),
+            pos2(info_rect.left(), rect.top() + 9.0),
             Align2::LEFT_TOP,
             &row.name,
             FontId::proportional(13.5),
             pal.on_surface,
         );
         if let Some(summary) = summary {
-            let summary_y = if wide {
-                rect.center().y + 2.0
-            } else {
-                rect.top() + 26.0
-            };
             text_painter.text(
-                pos2(info_rect.left(), summary_y),
+                pos2(info_rect.left(), rect.top() + 26.0),
                 Align2::LEFT_TOP,
                 summary,
                 FontId::proportional(11.0),
@@ -127,7 +96,7 @@ pub(crate) fn example_row(
             );
         }
         painter.text(
-            pos2(rect.right() - 10.0, rect.center().y),
+            pos2(rect.right() - 10.0, rect.top() + 18.0),
             Align2::RIGHT_CENTER,
             "›",
             FontId::proportional(14.0),
@@ -154,7 +123,9 @@ pub(crate) fn example_row(
                     for geom in &row.geometries {
                         let (thumb_rect, thumb_resp) =
                             ui.allocate_exact_size(vec2(THUMB_W, THUMB_BLOCK_H), Sense::click());
-                        let thumb_resp = thumb_resp.on_hover_text(&geom.name);
+                        let thumb_resp = thumb_resp
+                            .on_hover_cursor(egui::CursorIcon::PointingHand)
+                            .on_hover_text(&geom.name);
                         if thumb_resp.clicked() {
                             clicked = true;
                         }
@@ -181,31 +152,20 @@ pub(crate) fn example_row(
                                 Color32::from_white_alpha((alpha * 255.0).round() as u8)
                             };
                             painter.image(texture.id(), img_rect, uv, tint);
-                        } else {
-                            let failed = entry.failed && entry.matches(expected_key);
-                            let hint = if failed {
-                                Text::PreviewUnavailable
-                            } else {
-                                Text::PreviewLoading
-                            };
+                        } else if entry.failed && entry.matches(expected_key) {
                             painter.text(
                                 img_rect.center(),
                                 Align2::CENTER_CENTER,
-                                hint.text(lang),
+                                Text::PreviewUnavailable.text(lang),
                                 FontId::proportional(9.0),
                                 ui.visuals().weak_text_color(),
                             );
                         }
-                        let border_color = if thumb_resp.hovered() {
-                            crate::gmk3_app::components::ACCENT
-                        } else {
-                            ui.visuals().widgets.noninteractive.bg_stroke.color
-                        };
-                        let border_w = if thumb_resp.hovered() { 1.5 } else { 1.0 };
+                        // 悬停只高亮整个示例条目，不给单个预览图加高亮边框。
                         painter.rect_stroke(
                             img_rect,
                             CornerRadius::same(3),
-                            Stroke::new(border_w, border_color),
+                            Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color),
                             StrokeKind::Inside,
                         );
                         let cap_rect = Rect::from_min_max(

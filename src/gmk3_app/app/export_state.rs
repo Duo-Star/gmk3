@@ -11,7 +11,7 @@ use crate::view::line_style::LineStyleId;
 use crate::view::theme::ThemeId;
 
 /// 预览图首次出现时的渐显时长（秒）。
-pub(crate) const PREVIEW_FADE_SECS: f64 = 0.24;
+pub(crate) const PREVIEW_FADE_SECS: f64 = 1.0;
 
 /// 预览图渐显透明度：0 → 1 的 ease-out cubic。
 pub(crate) fn reveal_alpha(now: f64, started_at: Option<f64>) -> f32 {
@@ -604,9 +604,9 @@ mod tests {
     fn reveal_alpha_eases_from_zero_to_one() {
         assert!(reveal_alpha(10.0, None) >= 0.999);
         assert!(reveal_alpha(10.0, Some(10.0)) <= 0.001);
-        let mid = reveal_alpha(10.12, Some(10.0));
-        assert!(mid > 0.5 && mid < 1.0, "mid alpha={mid}");
-        assert!(reveal_alpha(10.5, Some(10.0)) >= 0.999);
+        let mid = reveal_alpha(10.5, Some(10.0));
+        assert!(mid > 0.8 && mid < 1.0, "mid alpha={mid}");
+        assert!(reveal_alpha(11.0, Some(10.0)) >= 0.999);
     }
 
     #[test]
@@ -623,7 +623,6 @@ mod tests {
             "// gmk3 0.0.5\n[geometry 甲]\na: d_xy_f_f 1 2\n",
         )];
         state.begin_examples(&items);
-        let spec = CanvasSpec::default();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         let mut ready = false;
         while !ready {

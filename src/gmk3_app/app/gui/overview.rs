@@ -222,20 +222,23 @@ impl Gmk3App {
                         };
                         painter.image(texture.id(), image_rect, uv, tint);
                     } else {
+                        // 尚未生成时不显示“生成预览…”文字，保持空白占位底色即可。
                         let hint = if active.is_none() {
-                            Text::PreviewNoView
+                            Some(Text::PreviewNoView)
                         } else if failed {
-                            Text::PreviewUnavailable
+                            Some(Text::PreviewUnavailable)
                         } else {
-                            Text::PreviewLoading
+                            None
                         };
-                        painter.text(
-                            image_rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            hint.text(self.runtime.lang),
-                            egui::FontId::proportional(12.0),
-                            ui.visuals().weak_text_color(),
-                        );
+                        if let Some(hint) = hint {
+                            painter.text(
+                                image_rect.center(),
+                                egui::Align2::CENTER_CENTER,
+                                hint.text(self.runtime.lang),
+                                egui::FontId::proportional(12.0),
+                                ui.visuals().weak_text_color(),
+                            );
+                        }
                     }
 
                     let is_active = mobile && *name == active_name;
