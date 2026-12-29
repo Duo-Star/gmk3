@@ -78,12 +78,15 @@
 ## GeoMKY 从这里走来！
 
 > **[gmk1 ^ Duo-Star/gmk1](https://github.com/Duo-Star/gmk1)**
+> 
 > 2024 初代版本，创作于高中刚开始学圆锥曲线的时光，回忆满满！
 
 > **[gmk2 ^ Duo-Star/gmk2](https://github.com/Duo-Star/gmk2)**
+> 
 > 2025 一年后用 Flutter 重写，但半途而废了
 
 > **[gmk3 ^ Duo-Star/gmk3](https://github.com/Duo-Star/gmk3)**
+> 
 > 扩展欧氏几何可视化和探索软件，基于复齐次坐标；以自由射影视角显示，专为圆锥曲线设计
 > 几何自动推理和证明
 
@@ -127,4 +130,5 @@
 ## 协议
 
 > GNU AFFERO GENERAL PUBLIC LICENSE Version 3
+> 
 > **[LICENSE](LICENSE)**
