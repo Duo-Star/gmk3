@@ -512,9 +512,11 @@ li {
 .example-embed iframe {
   display: block;
   width: 100%;
-  height: clamp(420px, 75vh, 720px);
+  height: clamp(487px, 87vh, 835px);
   border: 0;
 }
+
+
 
 .category-nav {
   display: flex;
