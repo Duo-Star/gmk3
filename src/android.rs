@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Duo-Star
+// SPDX-License-Identifier: AGPL-3.0-only
+
 // src/android.rs
 //! Android（NativeActivity）入口。
 //!

@@ -1,6 +1,9 @@
+// Copyright (C) 2026 Duo-Star
+// SPDX-License-Identifier: AGPL-3.0-only
+
 // src/lib.rs
 
-//! gmk3 —— 交互式几何软件的核心库。
+//! gmk3 —— 交互式几何软件核心库
 //!
 //! 数学内核位于 [`pakoo_forest`]。
 

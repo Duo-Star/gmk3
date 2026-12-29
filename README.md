@@ -38,13 +38,12 @@
 
 ![用户可以轻松使用射影视角看见「圆心对圆的极线是无穷远直线」](doc/res/Screenshot_0.png)
 
-
 <p align="center">
   <img src="doc/res/Screenshot_1.png" width="48%"/>
   <img src="doc/res/Screenshot_2.png" width="45.5%" />
 </p>
 
-更多图片：**[前往画廊](doc/gallery.md)**
+更多图片：**[前往画廊](doc/gallery.md)** 或 
 
 ## 命令式数值计算几何
 
@@ -78,9 +77,15 @@
 
 ## GeoMKY 从这里走来！
 
-- **[GMK1 -- Duo-Star/gmk1](https://github.com/Duo-Star/gmk1)**  初代版本，创作于刚开始学圆锥曲线的时光，回忆满满！
-- **[GMK2 -- Duo-Star/gmk2](https://github.com/Duo-Star/gmk2)**  一年后用 Flutter 重写，但半途而废了
+> **[gmk1 ^ Duo-Star/gmk1](https://github.com/Duo-Star/gmk1)**
+> 2024 初代版本，创作于高中刚开始学圆锥曲线的时光，回忆满满！
 
+> **[gmk2 ^ Duo-Star/gmk2](https://github.com/Duo-Star/gmk2)**
+> 2025 一年后用 Flutter 重写，但半途而废了
+
+> **[gmk3 ^ Duo-Star/gmk3](https://github.com/Duo-Star/gmk3)**
+> 扩展欧氏几何可视化和探索软件，基于复齐次坐标；以自由射影视角显示，专为圆锥曲线设计
+> 几何自动推理和证明
 
 ## 人工智能合作
 
@@ -89,7 +94,6 @@
 事实上，我（Duo）将会持续保证工程严谨，架构清晰可持续，性能和运行时开销，程序行为在人类掌握之中
 
 开发文档：[doc/work/README.md](doc/work/README.md)（架构 / 几何 / UI / 操作栏 / 工作流 / 决策）
-
 
 ## 开始
 
@@ -105,17 +109,22 @@
 
 
 ## TODO
+
+- [x] geomky.cloud
 - [ ] gmk3 _2img
   - [ ] _2svg 
-  - [ ] _2png 
+  - [x] _2png 
   - [ ] _2pdf
 - [ ] ai
-- [ ] gmk3 in md, web
+- [x] gmk3 in web
+- [ ] gmk3 in md
 - [ ] puzzle
 - [ ] api 1.0
 - [x] 投掷代数示例
-
+- [x] ink style
+- [x] T! animation
 
 ## 协议
 
-**[LICENSE](LICENSE)**
+> GNU AFFERO GENERAL PUBLIC LICENSE Version 3
+> **[LICENSE](LICENSE)**

@@ -3,6 +3,7 @@ name = "gmk3"
 version = "0.1.0"
 edition = "2024"
 default-run = "gmk3-gui"
+license = "AGPL-3.0-only"
 
 # cdylib：Android 端导出 libgmk3.so（NativeActivity 加载的入口库）
 [lib]

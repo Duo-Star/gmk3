@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Duo-Star
+// SPDX-License-Identifier: AGPL-3.0-only
+
 // Windows 发布版不弹出额外的控制台窗口
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
