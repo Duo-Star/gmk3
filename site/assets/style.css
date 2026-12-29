@@ -455,6 +455,11 @@ li {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* 示例库总览：宽屏最多 4 列，窄屏随容器自动降列 */
+.example-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
 @media (max-width: 600px) {
   .grid.grid-2 {
     grid-template-columns: 1fr;
