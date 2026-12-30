@@ -9,30 +9,17 @@
 > 在线使用 -> **[open GeoMKY 3](https://gmk3.mduo.cloud/)**
 
 ## 官网 geomky.cloud
+<p align="center">
+  <a href="https://geomky.cloud/" title="Geomky">
+    <img src="site/assets/branding/og-image.png" alt="Geomky OG Image" width="460" />
+  </a>
+</p>
 
-<div align="center">
-  <table>
-    <tr>
-      <td width="460" valign="middle">
-        <a href="https://geomky.cloud/">
-          <img src="site/assets/branding/og-image.png" alt="Geomky OG Image" width="460" />
-        </a>
-      </td>
-      <td valign="middle" align="left">
-        <ul>
-          <li><strong><a href="https://geomky.cloud/">主页</a></strong></li>
-          <li><a href="https://www.geomky.cloud/wiki/">维基</a></li>
-          <li><a href="https://www.geomky.cloud/gallery/">画廊</a></li>
-          <li><a href="https://www.geomky.cloud/examples/">示例库</a></li>
-          <li><a href="https://www.geomky.cloud/gmk3_doc/">文档</a></li>
-        </ul>
-      </td>
-    </tr>
-  </table>
-</div>
-
-
----
+* **[主页](https://geomky.cloud/)**
+* [维基](https://www.geomky.cloud/wiki/)
+* [画廊](https://www.geomky.cloud/gallery/)
+* [示例库](https://www.geomky.cloud/examples/)
+* [文档](https://www.geomky.cloud/gmk3_doc/)
 
 ## 图片
 

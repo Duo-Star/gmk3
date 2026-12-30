@@ -254,9 +254,21 @@ mod tests {
         tx.begin(before, geometry);
 
         let choices = [
-            PointChoice::Free { x: 0.0, y: 0.0 },
-            PointChoice::Free { x: 2.0, y: 0.0 },
-            PointChoice::Free { x: 0.0, y: 2.0 },
+            PointChoice::Free {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+            },
+            PointChoice::Free {
+                x: 2.0,
+                y: 0.0,
+                z: 1.0,
+            },
+            PointChoice::Free {
+                x: 0.0,
+                y: 2.0,
+                z: 1.0,
+            },
         ];
         for (i, choice) in choices.into_iter().enumerate() {
             let outcome = mgr.apply_point(&mut doc.active_monkey_mut(), choice);
@@ -308,7 +320,11 @@ mod tests {
         assert!(matches!(
             mgr.apply_point(
                 &mut doc.active_monkey_mut(),
-                PointChoice::Free { x: 0.0, y: 0.0 }
+                PointChoice::Free {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 1.0
+                }
             ),
             Outcome::Filled
         ));

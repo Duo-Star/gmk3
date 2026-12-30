@@ -81,7 +81,18 @@ pub fn handle_click(
     }
 }
 
-/// 内部解析结果：比 `PointChoice` 多带“是否吸附网格”等预览信息。
+/// 自由点吸附来源。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FreeSnap {
+    /// 未吸附（纯自由点）。
+    None,
+    /// 吸附到当前网格。
+    Grid,
+    /// 吸附到显示中的灭线（无穷远点，z=0）。
+    Horizon,
+}
+
+/// 内部解析结果：比 `PointChoice` 多带吸附来源等预览信息。
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum PointResolution {
     Existing(crate::monkey::ObjectId),
@@ -97,7 +108,8 @@ pub(crate) enum PointResolution {
     Free {
         x: f64,
         y: f64,
-        grid_snapped: bool,
+        z: f64,
+        snap: FreeSnap,
     },
 }
 
@@ -114,6 +126,8 @@ pub enum PointPreviewKind {
     Free,
     /// 自由点，已吸附到主网格。
     FreeGrid,
+    /// 自由点，已吸附到灭线（无穷远点 z=0）。
+    FreeHorizon,
 }
 
 /// 画布上的点的预览虚影。
@@ -141,7 +155,7 @@ pub fn resolve(
         PointResolution::Existing(id) => PointChoice::Existing(id),
         PointResolution::OnLine { line, t } => PointChoice::OnLine { line, t },
         PointResolution::OnConic { conic, theta } => PointChoice::OnConic { conic, theta },
-        PointResolution::Free { x, y, .. } => PointChoice::Free { x, y },
+        PointResolution::Free { x, y, z, .. } => PointChoice::Free { x, y, z },
     })
 }
 
@@ -186,9 +200,36 @@ pub(crate) fn resolve_detail(
         }
     }
 
-    // 3. 空白处：自由点（按当前网格模式自动吸附）
-    world_point_snapped_detail(view, ndc, aspect, viewport_px)
-        .map(|(x, y, grid_snapped)| PointResolution::Free { x, y, grid_snapped })
+    // 3. 空白处：自由点（灭线吸附优先于网格吸附）
+    free_point_snapped(view, ndc, aspect, viewport_pt, viewport_px, true)
+        .map(|([x, y, z], snap)| PointResolution::Free { x, y, z, snap })
+}
+
+/// 解析自由点：显示灭线时先尝试吸附灭线，否则做网格吸附并返回 `z=1`。
+/// `allow_horizon=false` 用于旧 `d_xy_f_f` 自由点拖拽（不能表达无穷远点）。
+pub(crate) fn free_point_snapped(
+    view: &ViewData,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    viewport_px: [f32; 2],
+    allow_horizon: bool,
+) -> Option<([f64; 3], FreeSnap)> {
+    if allow_horizon {
+        if let Some(hom) = query::snap_horizon(view, ndc, aspect, viewport_pt) {
+            return Some((hom, FreeSnap::Horizon));
+        }
+    }
+    let (wx, wy) = query::world_at_ndc(view, ndc, aspect)?;
+    let (x, y, grid_snapped) = query::snap_point(view, wx, wy, aspect, viewport_px);
+    Some((
+        [x, y, 1.0],
+        if grid_snapped {
+            FreeSnap::Grid
+        } else {
+            FreeSnap::None
+        },
+    ))
 }
 
 /// 构造画布预览虚影；与点击解析使用同一套优先级。
@@ -226,14 +267,14 @@ pub fn preview(
             ),
             _ => None,
         },
-        PointResolution::Free { x, y, grid_snapped } => {
-            let dot = Dot::from_affine_f64(x, y);
+        PointResolution::Free { x, y, z, snap } => {
+            let dot = Dot::from_f64s(x, y, z);
             Some(PointPreview {
                 dot,
-                kind: if grid_snapped {
-                    PointPreviewKind::FreeGrid
-                } else {
-                    PointPreviewKind::Free
+                kind: match snap {
+                    FreeSnap::Horizon => PointPreviewKind::FreeHorizon,
+                    FreeSnap::Grid => PointPreviewKind::FreeGrid,
+                    FreeSnap::None => PointPreviewKind::Free,
                 },
                 source: None,
                 param: None,
@@ -524,9 +565,10 @@ mod tests {
         let ndc = world_to_ndc(&view, x, y, aspect);
         let choice = resolve(&m, &view, ndc, aspect, [800.0, 600.0], [800.0, 600.0]);
         match choice {
-            Some(PointChoice::Free { x, y }) => {
+            Some(PointChoice::Free { x, y, z }) => {
                 assert!((x - step * 2.0).abs() < 1e-9, "x 应吸附到网格: {x}");
                 assert!((y - step * 3.0).abs() < 1e-9, "y 应吸附到网格: {y}");
+                assert_eq!(z, 1.0, "有限自由点 z 分量应为 1");
             }
             other => panic!("应得到自由点，得到 {other:?}"),
         }
@@ -731,5 +773,53 @@ mod tests {
         assert_eq!(p.param, None);
         let (fx, fy) = p.dot.to_affine_f64().expect("自由点应有限");
         assert!((fx - x).abs() < 1e-9 && (fy - y).abs() < 1e-9);
+    }
+
+    #[test]
+    fn horizon_snap_creates_homogeneous_infinity_point() {
+        let mut m = Monkey::new();
+        m.solve();
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let mut view = ViewData::default();
+        // 倾斜平面视图，让灭线进入视口
+        view.proj_matrix = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.5, 1.0]];
+        let inf = Dot::from_f64s(0.0, 1.0, 0.0);
+        let ndc = view
+            .to_projection()
+            .world_dot_to_ndc(&inf, aspect)
+            .expect("无穷远点应投到灭线");
+        let near = [ndc[0], ndc[1] - 4.0 * 2.0 / f64::from(vp[1])];
+
+        let p = preview(&m, &view, near, aspect, vp, vp).expect("灭线附近应有预览");
+        assert_eq!(p.kind, PointPreviewKind::FreeHorizon);
+        assert_eq!(p.dot.to_3f64()[2], 0.0);
+        match resolve(&m, &view, near, aspect, vp, vp) {
+            Some(PointChoice::Free { x, y, z }) => {
+                assert_eq!(z, 0.0);
+                assert!(x.abs() < 1e-6 && (y - 1.0).abs() < 1e-6, "({x},{y},{z})");
+            }
+            other => panic!("应解析为齐次无穷远自由点，得到 {other:?}"),
+        }
+
+        // 关闭「显示灭线」后不再触发灭线吸附（退化为有限网格/自由点）
+        view.show_horizon = false;
+        match resolve(&m, &view, near, aspect, vp, vp) {
+            Some(PointChoice::Free { z, .. }) => assert_eq!(z, 1.0),
+            other => panic!("关闭灭线后应返回有限自由点，得到 {other:?}"),
+        }
+
+        // 点工具点击后生成 d_xyz_f_f_f x y 0
+        let mut mgr = ActionManager::new();
+        mgr.arm(&mut m, action_for(None, "@point"));
+        view.show_horizon = true;
+        assert!(matches!(
+            handle_click(&mut mgr, &mut m, &view, near, aspect, vp, vp),
+            Outcome::Committed(_)
+        ));
+        let stmt = m.stmts().last().expect("应创建点");
+        assert_eq!(stmt.method.def().name, "d_xyz_f_f_f");
+        assert_eq!(stmt.args.len(), 3);
+        assert!(matches!(stmt.args[2], Arg::Lit(z) if z == 0.0));
     }
 }

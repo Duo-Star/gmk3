@@ -1569,10 +1569,11 @@ mod tests {
             }
         }
         for m in crate::monkey::method::METHODS {
-            // 自由点由 CreatePoint 覆盖（点击画布自动选自由/参数点）。
+            // UI 自由点由 CreatePoint 生成 d_xyz_f_f_f（点击画布自动选自由/参数点）。
             // 以下方法保留在方法表，但按需求隐藏操作栏按钮：
+            // - d_xy_f_f：旧仿射自由点保留兼容；
             // - d_xyz_f_f_f / l_abc_f_f_f / c_mat_f_f_f_f_f_f_f_f_f：
-            //   齐次点 / 齐次直线 / 矩阵圆锥曲线按钮已从操作栏移除；
+            //   齐次点由 CreatePoint 使用但不再单独显示按钮；齐次直线 / 矩阵圆锥曲线按钮已移除；
             // - dd_mid_d_dd / qd_d4_d_d_d_d / x_d3_d_d_d / x_d4_d_d_d_d /
             //   x_join_d_dd：点上下文的「组合」分组按钮已删；
             // - c_parab_tangents_d_d_d_d：抛物线按钮已删；

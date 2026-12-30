@@ -4,9 +4,9 @@
 
 [geometry 与非]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
-ey : d_xy_f_f 0 1 # hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
+ey : d_xyz_f_f_f 0 1 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
@@ -16,9 +16,9 @@ linf : l_join_d_d ix iy # hidden
 a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 把 b 从 x 轴射影到 y 轴，得到 B_y = (0, b)
-u : d_xy_f_f -2 1 # hidden fixed
-v : d_xy_f_f 2 -1 # hidden fixed
-w : d_xy_f_f 2 1 # hidden fixed
+u : d_xyz_f_f_f -2 1 1 # hidden fixed
+v : d_xyz_f_f_f 2 -1 1 # hidden fixed
+w : d_xyz_f_f_f 2 1 1 # hidden fixed
 m : l_join_d_d e w # hidden
 ub : l_join_d_d u b # hidden
 n1 : d_meet_l_l ub m # hidden
@@ -34,7 +34,7 @@ n2 : d_meet_l_l vn2 m # hidden
 un2 : l_join_d_d u n2 # hidden
 c : d_meet_l_l un2 lx # ube
 // 调和共轭求负：neg = -c
-q : d_xy_f_f 0 2 # hidden fixed
+q : d_xyz_f_f_f 0 2 1 # hidden fixed
 h : l_join_d_d ey ix # hidden
 qc : l_join_d_d q c # hidden
 r : d_meet_l_l qc h # hidden
@@ -57,9 +57,9 @@ view mode=projective center=0.4101887377521436,0.02256071219765967 half_height=0
 
 [geometry 加法]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
-ey : d_xy_f_f 0 1 # hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
+ey : d_xyz_f_f_f 0 1 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
@@ -67,7 +67,7 @@ ix : d_inf_l lx # hidden
 a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 射影加法器：out = a + b
-w : d_xy_f_f 2 1 # hidden fixed
+w : d_xyz_f_f_f 2 1 1 # hidden fixed
 aw : l_join_d_d a w # hidden
 m : d_meet_l_l aw ly # hidden
 bu : l_join_d_d b ey # hidden
@@ -81,15 +81,15 @@ view mode=projective center=0.7027243290027755,0.15717481953626564 half_height=0
 
 [geometry 取负]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
-ey : d_xy_f_f 0 1 # hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
+ey : d_xyz_f_f_f 0 1 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ix : d_inf_l lx # hidden
 // 输入（初始 0.6，输出 -0.6）
 a : d_onl_l_f lx 0.6 # sky
 // 调和共轭求负：out = -a
-q : d_xy_f_f 0 2 # hidden fixed
+q : d_xyz_f_f_f 0 2 1 # hidden fixed
 h : l_join_d_d ey ix # hidden
 qa : l_join_d_d q a # hidden
 r : d_meet_l_l qa h # hidden
@@ -104,9 +104,9 @@ view mode=projective center=0.16421469271165068,0.0523661562509702 half_height=2
 
 [geometry 减法]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
-ey : d_xy_f_f 0 1 # hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
+ey : d_xyz_f_f_f 0 1 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
@@ -114,7 +114,7 @@ ix : d_inf_l lx # hidden
 a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 先取负：negb = -b
-q : d_xy_f_f 0 2 # hidden fixed
+q : d_xyz_f_f_f 0 2 1 # hidden fixed
 h : l_join_d_d ey ix # hidden
 qb : l_join_d_d q b # hidden
 r : d_meet_l_l qb h # hidden
@@ -124,7 +124,7 @@ s : d_meet_l_l orl qi # hidden
 es : l_join_d_d ey s # hidden
 negb : d_meet_l_l es lx # hidden
 // 再做加法：out = a + (-b)
-w : d_xy_f_f 2 1 # hidden fixed
+w : d_xyz_f_f_f 2 1 1 # hidden fixed
 aw : l_join_d_d a w # hidden
 m : d_meet_l_l aw ly # hidden
 nu : l_join_d_d negb ey # hidden
@@ -138,9 +138,9 @@ view mode=projective center=0.4498261938183202,-0.0510314067073117 half_height=1
 
 [geometry 乘法]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
-ey : d_xy_f_f 0 1 # hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
+ey : d_xyz_f_f_f 0 1 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
@@ -150,9 +150,9 @@ linf : l_join_d_d ix iy # hidden
 a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 把 b 从 x 轴射影到 y 轴，得到 B_y = (0, b)
-u : d_xy_f_f -2 1 # hidden fixed
-v : d_xy_f_f 2 -1 # hidden fixed
-w : d_xy_f_f 2 1 # hidden fixed
+u : d_xyz_f_f_f -2 1 1 # hidden fixed
+v : d_xyz_f_f_f 2 -1 1 # hidden fixed
+w : d_xyz_f_f_f 2 1 1 # hidden fixed
 m : l_join_d_d e w # hidden
 ub : l_join_d_d u b # hidden
 n1 : d_meet_l_l ub m # hidden
@@ -173,15 +173,15 @@ view mode=projective center=0.4642987801655736,-0.06818041479413764 half_height=
 
 [geometry 倒数]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
 lx : l_join_d_d o e # hidden
 // 输入（初始 0.5，输出 2）
 a : d_onl_l_f lx 0.5 # sky
 // 射影变换 x ↦ 1/x（a=0 时落到无穷远点 ix）
-p : d_xy_f_f 1 1 # hidden fixed
-u : d_xy_f_f -1 -3 # hidden fixed
-v : d_xy_f_f -1 3 # hidden fixed
+p : d_xyz_f_f_f 1 1 1 # hidden fixed
+u : d_xyz_f_f_f -1 -3 1 # hidden fixed
+v : d_xyz_f_f_f -1 3 1 # hidden fixed
 m : l_join_d_d e p # hidden
 ua : l_join_d_d u a # hidden
 n : d_meet_l_l ua m # hidden
@@ -193,9 +193,9 @@ view mode=projective center=0.9529391969958046,-0.27077004653401676 half_height=
 
 [geometry 除法]
 // 基准数轴：o=0，e=1
-o : d_xy_f_f 0 0 # label_hidden fixed
-e : d_xy_f_f 1 0 # label_hidden fixed
-ey : d_xy_f_f 0 1 # hidden fixed
+o : d_xyz_f_f_f 0 0 1 # label_hidden fixed
+e : d_xyz_f_f_f 1 0 1 # label_hidden fixed
+ey : d_xyz_f_f_f 0 1 1 # hidden fixed
 lx : l_join_d_d o e # hidden
 ly : l_join_d_d o ey # hidden
 ix : d_inf_l lx # hidden
@@ -205,18 +205,18 @@ linf : l_join_d_d ix iy # hidden
 a : d_onl_l_f lx 0.6 # sky
 b : d_onl_l_f lx 0.5 # sun
 // 先取倒数：invb = 1/b
-p : d_xy_f_f 1 1 # hidden fixed
-ur : d_xy_f_f -1 -3 # hidden fixed
-vr : d_xy_f_f -1 3 # hidden fixed
+p : d_xyz_f_f_f 1 1 1 # hidden fixed
+ur : d_xyz_f_f_f -1 -3 1 # hidden fixed
+vr : d_xyz_f_f_f -1 3 1 # hidden fixed
 mrec : l_join_d_d e p # hidden
 ur_b : l_join_d_d ur b # hidden
 nrec : d_meet_l_l ur_b mrec # hidden
 vr_n : l_join_d_d vr nrec # hidden
 invb : d_meet_l_l vr_n lx # hidden
 // 再乘 a：out = a·(1/b)
-u : d_xy_f_f -2 1 # hidden fixed
-v : d_xy_f_f 2 -1 # hidden fixed
-w : d_xy_f_f 2 1 # hidden fixed
+u : d_xyz_f_f_f -2 1 1 # hidden fixed
+v : d_xyz_f_f_f 2 -1 1 # hidden fixed
+w : d_xyz_f_f_f 2 1 1 # hidden fixed
 m : l_join_d_d e w # hidden
 u_inv : l_join_d_d u invb # hidden
 n1 : d_meet_l_l u_inv m # hidden

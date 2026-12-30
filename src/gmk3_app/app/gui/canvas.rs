@@ -64,8 +64,12 @@ impl Gmk3App {
             .collect();
 
         let mode = if lit_slots.len() == stmt.args.len() {
-            // 全字面量实参：自由点
-            DragMode::Free
+            // 全字面量实参：自由点（新文档为齐次点，旧文档保留双分量点）
+            match stmt.method.def().name {
+                "d_xyz_f_f_f" => DragMode::Free { homogeneous: true },
+                "d_xy_f_f" => DragMode::Free { homogeneous: false },
+                _ => return false,
+            }
         } else if lit_slots.len() == 1 && ref_slots.len() == 1 {
             // 1 字面量 + 1 引用（直线/曲线）：参数点（沿对象滑动）
             let (_, rid) = ref_slots[0];
@@ -88,32 +92,56 @@ impl Gmk3App {
     }
 
     /// 拖拽进行中：按语义改中间表示里的字面量实参（下帧解算自动反映）。
-    pub(crate) fn update_drag(&mut self, ndc: [f64; 2], viewport_px: [f32; 2]) {
+    pub(crate) fn update_drag(
+        &mut self,
+        ndc: [f64; 2],
+        viewport_pt: [f32; 2],
+        viewport_px: [f32; 2],
+    ) {
         let Some(drag) = self.ui.drag.as_ref() else {
             return;
         };
         let id = drag.id;
+        let mode = drag.mode;
         let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
         let Some(view) = self.active_view() else {
             return;
         };
-        let Some((mut wx, mut wy)) = query::world_at_ndc(view, ndc, aspect) else {
-            return;
-        };
-        // 只有自由点按当前网格自动吸附；直线/曲线上的参数点必须落在对象上。
-        if matches!(drag.mode, DragMode::Free) {
-            (wx, wy, _) = query::snap_point(view, wx, wy, aspect, viewport_px);
-        }
 
-        match drag.mode {
-            DragMode::Free => {
-                let _ = self
-                    .session
-                    .doc
-                    .active_monkey_mut()
-                    .set_args(id, vec![Arg::Lit(wx), Arg::Lit(wy)]);
+        match mode {
+            DragMode::Free { homogeneous } => {
+                if homogeneous {
+                    let Some(([x, y, z], _)) = crate::gmk3_app::actions::point::free_point_snapped(
+                        view,
+                        ndc,
+                        aspect,
+                        viewport_pt,
+                        viewport_px,
+                        true,
+                    ) else {
+                        return;
+                    };
+                    let _ = self
+                        .session
+                        .doc
+                        .active_monkey_mut()
+                        .set_args(id, vec![Arg::Lit(x), Arg::Lit(y), Arg::Lit(z)]);
+                } else {
+                    let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect) else {
+                        return;
+                    };
+                    let (x, y, _) = query::snap_point(view, wx, wy, aspect, viewport_px);
+                    let _ = self
+                        .session
+                        .doc
+                        .active_monkey_mut()
+                        .set_args(id, vec![Arg::Lit(x), Arg::Lit(y)]);
+                }
             }
             DragMode::Param { lit_slot, ref_id } => {
+                let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect) else {
+                    return;
+                };
                 // 参数 = 曲线上离鼠标位置最近的点的参数（全局最近点，跨分支可直接切换）
                 let target = Dot::from_affine_f64(wx, wy);
                 // 直线存线性参数 t；曲线存外层角度 θ（方法求值时再 tan 转发到内核）。
@@ -233,6 +261,7 @@ impl Gmk3App {
         let grid_color = rgba32(self.runtime.theme.canvas_colors().grid_major);
         let color = match preview.kind {
             PointPreviewKind::Free | PointPreviewKind::FreeGrid => grid_color,
+            PointPreviewKind::FreeHorizon => rgba32(self.runtime.theme.canvas_colors().horizon),
             _ => {
                 let palette = preview
                     .source
@@ -274,6 +303,13 @@ impl Gmk3App {
                 );
                 painter.line_segment(
                     [screen + vec2(0.0, -7.0), screen + vec2(0.0, 7.0)],
+                    Stroke::new(1.0, color.gamma_multiply(0.65)),
+                );
+            }
+            PointPreviewKind::FreeHorizon => {
+                painter.circle_stroke(screen, 4.5, Stroke::new(1.2, color));
+                painter.line_segment(
+                    [screen + vec2(-7.0, 0.0), screen + vec2(7.0, 0.0)],
                     Stroke::new(1.0, color.gamma_multiply(0.65)),
                 );
             }
@@ -319,6 +355,7 @@ impl Gmk3App {
         let viewport_pt = [canvas_rect.width(), canvas_rect.height()];
         self.ui.canvas_input = Some(CanvasInputSnapshot {
             rect: canvas_rect,
+            viewport_pt,
             viewport_px,
         });
 
@@ -675,7 +712,90 @@ impl Gmk3App {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use crate::view::model::ViewData;
+
+    fn app_with_doc(dsl: &str) -> Gmk3App {
+        Gmk3App {
+            scene: SceneFrame::new(),
+            session: DocumentSession::new(
+                crate::document::Document::from_dsl(dsl).expect("测试文档解析"),
+            ),
+            actions: ActionManager::new(),
+            ui: UiState::default(),
+            runtime: RuntimeState::new(crate::gmk3_app::theme::Theme::GruvboxDay, Lang::Zh),
+            export: ExportState::new(None, None),
+        }
+    }
+
+    #[test]
+    fn xyz_free_point_drag_writes_homogeneous_args_and_snaps_horizon() {
+        let mut app = app_with_doc("// gmk3 0.0.5\n[geometry]\na: d_xyz_f_f_f 0 0 1\n");
+        app.solve_frame();
+        let id = app.session.doc.active_monkey().id_of("a").unwrap();
+        let vp = [800.0_f32, 600.0_f32];
+        let aspect = 4.0 / 3.0;
+        let inf = Dot::from_f64s(0.0, 1.0, 0.0);
+        let horizon = {
+            let view = app
+                .session
+                .doc
+                .active_views_mut()
+                .active_view_mut()
+                .unwrap();
+            view.proj_matrix = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.5, 1.0]];
+            view.to_projection().world_dot_to_ndc(&inf, aspect).unwrap()
+        };
+        assert!(app.try_start_drag([0.0, 0.0], vp), "原点应可开始拖拽");
+        let near = [horizon[0], horizon[1] - 4.0 * 2.0 / f64::from(vp[1])];
+        app.update_drag(near, vp, vp);
+        let args = app
+            .session
+            .doc
+            .active_monkey()
+            .stmt_of(id)
+            .unwrap()
+            .args
+            .clone();
+        assert_eq!(args.len(), 3, "齐次自由点拖拽应保持三个分量：{args:?}");
+        assert!(matches!(args[2], Arg::Lit(z) if z == 0.0), "{args:?}");
+        assert!(
+            matches!(args[1], Arg::Lit(y) if (y - 1.0).abs() < 1e-6),
+            "{args:?}"
+        );
+
+        // 拖回视口中心恢复为有限点 z=1
+        app.update_drag([0.0, 0.0], vp, vp);
+        let args = app
+            .session
+            .doc
+            .active_monkey()
+            .stmt_of(id)
+            .unwrap()
+            .args
+            .clone();
+        assert_eq!(args.len(), 3);
+        assert!(matches!(args[2], Arg::Lit(z) if z == 1.0), "{args:?}");
+    }
+
+    #[test]
+    fn legacy_xy_free_point_drag_keeps_two_args() {
+        let mut app = app_with_doc("// gmk3 0.0.5\n[geometry]\na: d_xy_f_f 0 0\n");
+        app.solve_frame();
+        let id = app.session.doc.active_monkey().id_of("a").unwrap();
+        let vp = [800.0_f32, 600.0_f32];
+        assert!(app.try_start_drag([0.0, 0.0], vp));
+        app.update_drag([0.25, 0.25], vp, vp);
+        let args = app
+            .session
+            .doc
+            .active_monkey()
+            .stmt_of(id)
+            .unwrap()
+            .args
+            .clone();
+        assert_eq!(args.len(), 2, "旧 d_xy_f_f 拖拽保持两参数：{args:?}");
+    }
 
     #[test]
     fn dot_projects_to_canvas_center() {

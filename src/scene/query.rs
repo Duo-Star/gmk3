@@ -396,6 +396,25 @@ pub fn major_grid_step(view: &ViewData, aspect: f64, viewport_px: [f32; 2]) -> f
     grid::major_grid_step(&view.to_projection(), aspect, viewport_px)
 }
 
+/// 把画布 NDC 吸附到当前视图灭线（仅当视图开启「显示灭线」时）。
+/// 返回归一化的世界齐次方向 `[x, y, 0]`。
+pub fn snap_horizon(
+    view: &ViewData,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+) -> Option<[f64; 3]> {
+    view.show_horizon.then(|| {
+        grid::snap_horizon(
+            &view.to_projection(),
+            ndc,
+            aspect,
+            viewport_pt,
+            grid::HORIZON_SNAP_PT,
+        )
+    })?
+}
+
 /// 直线离目标最近点的参数（线性 t）。
 pub fn nearest_on_line(line: &Line, target: &Dot) -> Option<f64> {
     let t = line.param_of(target);

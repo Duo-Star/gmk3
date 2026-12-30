@@ -6,14 +6,14 @@
 active=双曲线
 
 [geometry 椭圆]
-d1 : d_xy_f_f 3 5 # forest
-d2 : d_xy_f_f 2.75 4.5 # forest
-d3 : d_xy_f_f 3.2 4.7 # forest
+d1 : d_xyz_f_f_f 3 5 1 # forest
+d2 : d_xyz_f_f_f 2.75 4.5 1 # forest
+d3 : d_xyz_f_f_f 3.2 4.7 1 # forest
 x1 : x_d3_d_d_d d1 d2 d3 # forest
-d4 : d_xy_f_f 3.5 6.5 # red
-d5 : d_xy_f_f 3.7704638231433956 7.5558553465178 # red
-d6 : d_xy_f_f 4.552807912462168 6.2367914205388875 # red
-d7 : d_xy_f_f 4.7588155446804805 6.6455574976302465 # red
+d4 : d_xyz_f_f_f 3.5 6.5 1 # red
+d5 : d_xyz_f_f_f 3.7704638231433956 7.5558553465178 1 # red
+d6 : d_xyz_f_f_f 4.552807912462168 6.2367914205388875 1 # red
+d7 : d_xyz_f_f_f 4.7588155446804805 6.6455574976302465 1 # red
 c1 : c_conic_center3_d_d_d_d d4 d5 d6 d7 # red
 q1 : qd_ins_x_c x1 c1 # cyan
 l1 : l_deriv_qd q1 # sun
@@ -26,14 +26,14 @@ dd2 : dd_center_dx dx2 # cherry
 view mode=projective center=3.8586946541051867,6.342825448645438 half_height=3.6924657869872384 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 双曲线]
-d1 : d_xy_f_f 0.75 5.5 # forest
-d2 : d_xy_f_f 1.75 5 # forest
-d3 : d_xy_f_f 1 5.65 # forest
+d1 : d_xyz_f_f_f 0.75 5.5 1 # forest
+d2 : d_xyz_f_f_f 1.75 5 1 # forest
+d3 : d_xyz_f_f_f 1 5.65 1 # forest
 x1 : x_d3_d_d_d d1 d2 d3 # forest
-d4 : d_xy_f_f 2.7367684956634983 6.327899056486785 # red
-d5 : d_xy_f_f 4.048234965286573 7.581384974531829 # red hidden
-d6 : d_xy_f_f 4.62964775642033 5.947695651396016 # red hidden
-d7 : d_xy_f_f 3.926831191590847 6.366828995756805 # red hidden
+d4 : d_xyz_f_f_f 2.7367684956634983 6.327899056486785 1 # red
+d5 : d_xyz_f_f_f 4.048234965286573 7.581384974531829 1 # red hidden
+d6 : d_xyz_f_f_f 4.62964775642033 5.947695651396016 1 # red hidden
+d7 : d_xyz_f_f_f 3.926831191590847 6.366828995756805 1 # red hidden
 c1 : c_conic_center3_d_d_d_d d4 d5 d6 d7 # red
 q1 : qd_ins_x_c x1 c1 # cyan
 l1 : l_deriv_qd q1 # sun
@@ -46,13 +46,13 @@ dd2 : dd_center_dx dx2 # cherry
 view mode=projective center=2.2625322532274708,5.979851185693149 half_height=2.4751335989434 proj=1,0,0,0,1,0,0,0,1 grid=off axes=0 ticks=0 horizon=0
 
 [geometry 抛物线]
-d1 : d_xy_f_f 2.5162771311871923 7.46775693865493 # forest
-d2 : d_xy_f_f 2.876237670118396 8.624358484521508 # forest
-d3 : d_xy_f_f 0.6551501455972217 7.739697229582817 # forest
+d1 : d_xyz_f_f_f 2.5162771311871923 7.46775693865493 1 # forest
+d2 : d_xyz_f_f_f 2.876237670118396 8.624358484521508 1 # forest
+d3 : d_xyz_f_f_f 0.6551501455972217 7.739697229582817 1 # forest
 x1 : x_d3_d_d_d d1 d2 d3 # forest
-d4 : d_xy_f_f 2.7367684956634983 6.327899056486785 # red hidden
-d5 : d_xy_f_f 3.7704638231433956 7.5558553465178 # red hidden
-d6 : d_xy_f_f 3.6748484619754525 6.635296207387001 # red hidden
+d4 : d_xyz_f_f_f 2.7367684956634983 6.327899056486785 1 # red hidden
+d5 : d_xyz_f_f_f 3.7704638231433956 7.5558553465178 1 # red hidden
+d6 : d_xyz_f_f_f 3.6748484619754525 6.635296207387001 1 # red hidden
 c1 : c_parab_tangent_d_d_d d4 d5 d6 # red
 q1 : qd_ins_x_c x1 c1 # cyan
 l1 : l_deriv_qd q1 # sun

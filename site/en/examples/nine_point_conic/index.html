@@ -126,7 +126,7 @@
     <p>Open <code>nine_point_conic.gmk3</code> in GMK3 via “File → Load Example”; you can also copy the complete .gmk3 source below, save it as a text file and import it, or view similar constructions in the <a href="https://gmk3.mduo.cloud/" rel="noopener">online version</a>.</p>
 
     <h2>Construction Methods Used (5)</h2>
-    <p><code>d_xy_f_f</code>、<code>l_join_d_d</code>、<code>d_mid_d_d</code>、<code>d_meet_l_l</code>、<code>c_conic5d_d_d_d_d_d</code></p>
+    <p><code>d_xyz_f_f_f</code>、<code>l_join_d_d</code>、<code>d_mid_d_d</code>、<code>d_meet_l_l</code>、<code>c_conic5d_d_d_d_d_d</code></p>
 
     <h2 id="source">Complete .gmk3 Source</h2>
     <figure class="code-card">
@@ -143,15 +143,15 @@
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span> <span class="c-section-name">双曲线</span><span class="c-punct-section">]</span>
 <span class="c-comment">// 演示双曲线下的九点圆锥曲线定理</span>
-<span class="c-identifier">A</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">7</span> <span class="c-number">3</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
-<span class="c-identifier">B</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">2.5</span> <span class="c-number">3.5</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
-<span class="c-identifier">C</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">6</span> <span class="c-number">6</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">A</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">7</span> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">B</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">2.5</span> <span class="c-number">3.5</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">C</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">6</span> <span class="c-number">6</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-comment">// 三线</span>
 <span class="c-identifier">lab</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-identifier">lbc</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-identifier">lac</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">C</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-comment">// 第四个点</span>
-<span class="c-identifier">D</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">5</span> <span class="c-number">2.5</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span>
+<span class="c-identifier">D</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">5</span> <span class="c-number">2.5</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span>
 <span class="c-comment">// 联向三点</span>
 <span class="c-identifier">lad</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">D</span>
 <span class="c-identifier">lbd</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">B</span> <span class="c-identifier">D</span>
@@ -176,15 +176,15 @@
 
 <span class="c-punct-section">[</span><span class="c-keyword-section">geometry</span> <span class="c-section-name">椭圆</span><span class="c-punct-section">]</span>
 <span class="c-comment">// 演示椭圆下的九点圆锥曲线定理</span>
-<span class="c-identifier">A</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">7</span> <span class="c-number">3</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
-<span class="c-identifier">B</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">2.5</span> <span class="c-number">3.5</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
-<span class="c-identifier">C</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">6</span> <span class="c-number">6</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">A</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">7</span> <span class="c-number">3</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">B</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">2.5</span> <span class="c-number">3.5</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
+<span class="c-identifier">C</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">6</span> <span class="c-number">6</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">navy</span>
 <span class="c-comment">// 三线</span>
 <span class="c-identifier">lab</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">B</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-identifier">lbc</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">B</span> <span class="c-identifier">C</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-identifier">lac</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">C</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">red</span>
 <span class="c-comment">// 第四个点</span>
-<span class="c-identifier">D</span> <span class="c-punct">:</span> <span class="c-function">d_xy_f_f</span> <span class="c-number">5.594455636079069</span> <span class="c-number">4.5640600221630985</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span>
+<span class="c-identifier">D</span> <span class="c-punct">:</span> <span class="c-function">d_xyz_f_f_f</span> <span class="c-number">5.594455636079069</span> <span class="c-number">4.5640600221630985</span> <span class="c-number">1</span> <span class="c-punct-attr">#</span> <span class="c-attr-color">forest</span>
 <span class="c-comment">// 联向三点</span>
 <span class="c-identifier">lad</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">A</span> <span class="c-identifier">D</span>
 <span class="c-identifier">lbd</span> <span class="c-punct">:</span> <span class="c-function">l_join_d_d</span> <span class="c-identifier">B</span> <span class="c-identifier">D</span>
@@ -228,7 +228,7 @@
       <a href="https://github.com/Duo-Star/gmk1" rel="noopener">GMK1 Archive</a>
       <a href="https://github.com/Duo-Star/gmk2" rel="noopener">GMK2 Archive</a>
     </nav>
-    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-20.</p>
+    <p>geomky.cloud is the official information source for the GeoMKY series, maintained by Duo / Duo-Star. Last updated: 2026-12-30.</p>
     <p>Example source comes from the GMK3 repository <code>examples/</code> under the MIT license; see the repository <code>LICENSE</code> for the exact terms.</p>
   </footer>
 </body>

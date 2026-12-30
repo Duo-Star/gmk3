@@ -537,11 +537,15 @@ fn slot_ui(
         }
         SlotInput::CanvasPoint => match live_point {
             Some(preview) => match preview.kind {
-                PointPreviewKind::Free | PointPreviewKind::FreeGrid => {
-                    if let Some((x, y)) = preview.dot.to_affine_f64() {
-                        // 与对象列表自由点的坐标参数保持一致：两个实时更新的实数 chip。
+                PointPreviewKind::Free
+                | PointPreviewKind::FreeGrid
+                | PointPreviewKind::FreeHorizon => {
+                    let [x, y, z] = preview.dot.to_3f64();
+                    if [x, y, z].iter().all(|v| v.is_finite()) {
+                        // 与 d_xyz_f_f_f 的三个齐次分量一致：三个实时更新的实数 chip。
                         value_field::literal_display(ui, x, dark, lang);
                         value_field::literal_display(ui, y, dark, lang);
+                        value_field::literal_display(ui, z, dark, lang);
                     } else {
                         canvas_point_placeholders(ui, slot.current, dark);
                     }
@@ -783,7 +787,11 @@ mod tests {
         let _ = mgr.arm(&mut m, action("c_circle_3d_d_d_d"));
         let _ = mgr.apply_point(
             &mut m,
-            crate::gmk3_app::actions::PointChoice::Free { x: 0.0, y: 0.0 },
+            crate::gmk3_app::actions::PointChoice::Free {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+            },
         );
         for lang in Lang::ALL {
             let ctx = egui::Context::default();
@@ -856,13 +864,48 @@ mod tests {
             .collect();
         assert!(texts.iter().any(|t| t == "2.248"), "缺少 x 坐标：{texts:?}");
         assert!(texts.iter().any(|t| t == "4.23"), "缺少 y 坐标：{texts:?}");
+        assert!(texts.iter().any(|t| t == "1"), "缺少齐次 z 坐标：{texts:?}");
         assert!(
             !texts.iter().any(|t| t == "在画布上点击"),
             "自由点待定条不应再显示点击占位：{texts:?}"
         );
         let lit_count = texts.iter().filter(|t| t.as_str() == "实数").count();
-        assert!(lit_count >= 2, "应显示两个实数 chip：{texts:?}");
+        assert!(lit_count >= 3, "应显示三个齐次实数 chip：{texts:?}");
         out.drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn point_tool_pending_bar_shows_horizon_infinity_coordinates() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("@point"));
+        let preview = PointPreview {
+            dot: crate::pakoo_forest::geo::Dot::from_f64s(1.0, 0.5, 0.0),
+            kind: PointPreviewKind::FreeHorizon,
+            source: None,
+            param: None,
+        };
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, false, Some(preview));
+                assert!(!resp.cancel);
+            });
+        });
+        let texts: Vec<String> = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        out.drop_without_applying_deltas();
+        assert!(texts.iter().any(|t| t == "1"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "0.5"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "0"), "{texts:?}");
+        let lit_count = texts.iter().filter(|t| t.as_str() == "实数").count();
+        assert!(lit_count >= 3, "应显示三个齐次实数 chip：{texts:?}");
     }
 
     #[test]

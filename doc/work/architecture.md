@@ -287,7 +287,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 
 用户点画布 / 对象列表
   └─ actions::point::handle_click
-       ├─ 等待点：scene::query::pick(Dot) > nearest_on_line/conic > snap_point 自由点
+       ├─ 等待点：scene::query::pick(Dot) > nearest_on_line/conic > snap_horizon（显示灭线时）> snap_point 自由点
        ├─ 等待其他引用：scene::query::pick(..., KindMask::of(kind))
        └─ 等待字面量：CanvasPoint / OnLine / OnCurve / Number
 
@@ -345,7 +345,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 11. **选中归属**：`ActionManager` 持有唯一选中；`Monkey` 不存 selection。
 12. **筛选派生**：不存 per-object 置灰 bool；用 `ViewState` + `KindMask` 每帧派生。
 13. **操作栏完整性**：布局表必须覆盖方法注册表中的每个方法
-    （`every_method_is_reachable` 测试；`d_xy_f_f` 由点工具覆盖）。
+    （`every_method_is_reachable` 测试；UI 自由点由点工具生成 `d_xyz_f_f_f`，`d_xy_f_f` 保留方法表）。
 14. **布局合法性**：`bind` 槽类型必须等于上下文类型；字面量槽必须有填充方式
     （`layouts_are_valid` 测试）。
 15. **示例**：`examples/*.gmk3` 必须都能解析（`bundled_examples_parse`）。

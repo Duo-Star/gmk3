@@ -29,8 +29,9 @@ pub(crate) struct PerfLog {
 /// 拖拽语义。
 #[derive(Clone, Copy)]
 pub(crate) enum DragMode {
-    /// 自由点：改其全部字面量实参（世界坐标）。
-    Free,
+    /// 自由点：`d_xyz_f_f_f` 写回齐次坐标（含灭线吸附 `z=0`），
+    /// 旧文档 `d_xy_f_f` 保持写回两个仿射分量。
+    Free { homogeneous: bool },
     /// 参数点：改其字面量实参（沿所引用的直线/曲线滑动求参数）。
     Param { lit_slot: usize, ref_id: ObjectId },
 }
@@ -224,6 +225,7 @@ impl DslDialogState {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CanvasInputSnapshot {
     pub(crate) rect: eframe::egui::Rect,
+    pub(crate) viewport_pt: [f32; 2],
     pub(crate) viewport_px: [f32; 2],
 }
 

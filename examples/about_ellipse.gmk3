@@ -2,9 +2,9 @@
 // 探索椭圆
 
 [geometry 椭圆圆]
-d1 : d_xy_f_f -1 -0
-d2 : d_xy_f_f 1 -0
-d3 : d_xy_f_f 1 -0.75
+d1 : d_xyz_f_f_f -1 -0 1
+d2 : d_xyz_f_f_f 1 -0 1
+d3 : d_xyz_f_f_f 1 -0.75 1
 c1 : c_ellip_f2p_d_d_d d1 d2 d3 # ube
 d4 : d_param_c_f c1 T!
 l1 : l_polar_d_c d4 c1 # wind
@@ -12,6 +12,6 @@ d5 : d_symm_d_l d1 l1 # forest
 c2 : c_circle_cp_d_d d2 d5 # forest
 l2 : l_join_d_d d5 d1 # breeze
 d6 : d_meet_l_l l1 l2 # cherry
-d7 : d_xy_f_f -0 0
+d7 : d_xyz_f_f_f -0 0 1
 c3 : c_circle_cp_d_d d7 d6 # cherry
 

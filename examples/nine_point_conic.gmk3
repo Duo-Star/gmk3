@@ -7,15 +7,15 @@ active=椭圆
 
 [geometry 双曲线]
 // 演示双曲线下的九点圆锥曲线定理
-A : d_xy_f_f 7 3 # navy
-B : d_xy_f_f 2.5 3.5 # navy
-C : d_xy_f_f 6 6 # navy
+A : d_xyz_f_f_f 7 3 1 # navy
+B : d_xyz_f_f_f 2.5 3.5 1 # navy
+C : d_xyz_f_f_f 6 6 1 # navy
 // 三线
 lab : l_join_d_d A B # red
 lbc : l_join_d_d B C # red
 lac : l_join_d_d A C # red
 // 第四个点
-D : d_xy_f_f 5 2.5 # forest
+D : d_xyz_f_f_f 5 2.5 1 # forest
 // 联向三点
 lad : l_join_d_d A D
 lbd : l_join_d_d B D
@@ -40,15 +40,15 @@ view mode=projective center=6.0547926223700586,4.3641526492556855 half_height=5.
 
 [geometry 椭圆]
 // 演示椭圆下的九点圆锥曲线定理
-A : d_xy_f_f 7 3 # navy
-B : d_xy_f_f 2.5 3.5 # navy
-C : d_xy_f_f 6 6 # navy
+A : d_xyz_f_f_f 7 3 1 # navy
+B : d_xyz_f_f_f 2.5 3.5 1 # navy
+C : d_xyz_f_f_f 6 6 1 # navy
 // 三线
 lab : l_join_d_d A B # red
 lbc : l_join_d_d B C # red
 lac : l_join_d_d A C # red
 // 第四个点
-D : d_xy_f_f 5.594455636079069 4.5640600221630985 # forest
+D : d_xyz_f_f_f 5.594455636079069 4.5640600221630985 1 # forest
 // 联向三点
 lad : l_join_d_d A D
 lbd : l_join_d_d B D

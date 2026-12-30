@@ -668,15 +668,14 @@ fn fs_compact_bg(in: GridVertexOut) -> @location(0) vec4<f32> {
         let dw_dy = vec3<f32>(ax * dq_dy.x - bx * dq_dy.z, ax * dq_dy.y - by * dq_dy.z, -dq_dy.z);
         let g = eval_grid_from_w(w, dw_dx, dw_dy);
 
-        // 2. 旧无穷远线（q.z = 0，虚线样式以区分新圆盘边界）；压缩视图的「显示灭线」由 u.show_horizon 控制
+        // 2. 旧无穷远线（q.z = 0，实线，与平面视图灭线一致）；压缩视图的「显示灭线」由 u.show_horizon 控制
         var inf_a: f32 = 0.0;
         if (u.show_horizon == 1u) {
             let grad_qz = vec2<f32>(dq_dx.z, dq_dy.z);
             let dist_inf_px = abs(q.z) / max(length(grad_qz), 1e-6);
             let hw = max(u.horizon_line_px * 1.15, 0.75);
             let line_cov = 1.0 - smoothstep(max(hw - 0.65, 0.0), hw + 0.65, dist_inf_px);
-            let dash = step(0.42, fract(atan2(q.y, q.x) * (20.0 / 6.2831853)));
-            inf_a = u.compact_old_inf_color.a * line_cov * dash;
+            inf_a = u.compact_old_inf_color.a * line_cov;
         }
 
         // 在圆盘内，网格、旧灭线、外部抗锯齿合成

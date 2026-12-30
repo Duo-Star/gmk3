@@ -143,7 +143,7 @@ impl Gmk3App {
                     ((pos.x - snapshot.rect.center().x) / (0.5 * snapshot.rect.width())) as f64;
                 let fy =
                     (-(pos.y - snapshot.rect.center().y) / (0.5 * snapshot.rect.height())) as f64;
-                self.update_drag([fx, fy], snapshot.viewport_px);
+                self.update_drag([fx, fy], snapshot.viewport_pt, snapshot.viewport_px);
             }
         } else if self.ui.drag.is_some() {
             // 抬手帧也先写入最终指针位置，再提交一次历史步骤。
@@ -152,7 +152,7 @@ impl Gmk3App {
                     ((pos.x - snapshot.rect.center().x) / (0.5 * snapshot.rect.width())) as f64;
                 let fy =
                     (-(pos.y - snapshot.rect.center().y) / (0.5 * snapshot.rect.height())) as f64;
-                self.update_drag([fx, fy], snapshot.viewport_px);
+                self.update_drag([fx, fy], snapshot.viewport_pt, snapshot.viewport_px);
             }
             if let Some(drag) = self.ui.drag.take() {
                 self.record_document_edit(drag.before, "移动点");

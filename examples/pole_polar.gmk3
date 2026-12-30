@@ -3,14 +3,14 @@
 
 [geometry 自配极三角形]
 // 椭圆 x^2/9 + y^2/4 = 1
-O : d_xy_f_f 0 0 # red
-U : d_xy_f_f 3 0 # red
-V : d_xy_f_f 0.5271000109544826 -2.30398913144854 # red
+O : d_xyz_f_f_f 0 0 1 # red
+U : d_xyz_f_f_f 3 0 1 # red
+V : d_xyz_f_f_f 0.5271000109544826 -2.30398913144854 1 # red
 c1 : c_conic_cde_d_d_d O U V # red
 // 椭圆内一点 P，过 P 作两条割线
-P : d_xy_f_f 1.5625391773695108 -1.129841388028207 # cherry
-Q1 : d_xy_f_f 2.366 -0.7 # hidden fixed
-Q2 : d_xy_f_f 1 -0.334 # hidden fixed
+P : d_xyz_f_f_f 1.5625391773695108 -1.129841388028207 1 # cherry
+Q1 : d_xyz_f_f_f 2.366 -0.7 1 # hidden fixed
+Q2 : d_xyz_f_f_f 1 -0.334 1 # hidden fixed
 l1 : l_join_d_d P Q1 # navy
 l2 : l_join_d_d P Q2 # navy
 A A2 : d_d_ins_c_l c1 l1 # navy 1.2000000476837158
@@ -31,12 +31,12 @@ lY : l_polar_d_c Y c1 # ube
 view mode=projective center=1.5720653510496314,-1.7941362160949936 half_height=4.885610677952855 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 共线点极线共点]
-d1 : d_xy_f_f 0.9895051899588778 0.049268563231453566 # cherry
-d2 : d_xy_f_f -0.01876171674167937 -1.0603885038406589 # cherry
-d3 : d_xy_f_f 0.48818804545207906 1.1589256556238983 # cherry
-d4 : d_xy_f_f -0.2553385575027165 0.42666463603964083 # cherry
+d1 : d_xyz_f_f_f 0.9895051899588778 0.049268563231453566 1 # cherry
+d2 : d_xyz_f_f_f -0.01876171674167937 -1.0603885038406589 1 # cherry
+d3 : d_xyz_f_f_f 0.48818804545207906 1.1589256556238983 1 # cherry
+d4 : d_xyz_f_f_f -0.2553385575027165 0.42666463603964083 1 # cherry
 c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4 # cherry
-d5 : d_xy_f_f 1.8794840638296815 0.3478057788219306 # sun
+d5 : d_xyz_f_f_f 1.8794840638296815 0.3478057788219306 1 # sun
 l1 : l_polar_d_c d5 c1 # sun
 d6 : d_onl_l_f l1 -0.5497895456443316 # sky
 d7 : d_onl_l_f l1 0.04551331425394456 # red
@@ -49,15 +49,15 @@ l4 : l_polar_d_c d8 c1 # forest
 view mode=projective center=2.8277268003133402,0.3675204770057462 half_height=2.9 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 共点线极点共线]
-d1 : d_xy_f_f 2.3438845881782324 0.6808072555344568
-d2 : d_xy_f_f 0.8346888301864239 2.0750167134683597
-d3 : d_xy_f_f -0.15706835371629913 1.1623125437181459
-d4 : d_xy_f_f 0.31006373901910766 0.02682244211901108
+d1 : d_xyz_f_f_f 2.3438845881782324 0.6808072555344568 1
+d2 : d_xyz_f_f_f 0.8346888301864239 2.0750167134683597 1
+d3 : d_xyz_f_f_f -0.15706835371629913 1.1623125437181459 1
+d4 : d_xyz_f_f_f 0.31006373901910766 0.02682244211901108 1
 c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4 # cherry
-d5 : d_xy_f_f 6.116682303949192 2.1318468363163863 # sun
-d6 : d_xy_f_f 6.5121395187810025 -0.5840425005415446 # sky
-d7 : d_xy_f_f 7.554203272270843 -0.6487223079660898 # red
-d8 : d_xy_f_f 8.625013447007364 -0.43312294988427213 # forest
+d5 : d_xyz_f_f_f 6.116682303949192 2.1318468363163863 1 # sun
+d6 : d_xyz_f_f_f 6.5121395187810025 -0.5840425005415446 1 # sky
+d7 : d_xyz_f_f_f 7.554203272270843 -0.6487223079660898 1 # red
+d8 : d_xyz_f_f_f 8.625013447007364 -0.43312294988427213 1 # forest
 l1 : l_join_d_d d6 d5 # sky
 l2 : l_join_d_d d7 d5 # red
 l3 : l_join_d_d d8 d5 # forest
@@ -71,10 +71,10 @@ view mode=projective center=4.581210402132565,0.9640167644448638 half_height=3.6
 
 [geometry 完全四点形调和共轭]
 // 完全四点形 A、B、C、D：三双对边交于对角点 P = AB∩CD，Q = AC∩BD，R = AD∩BC
-A : d_xy_f_f 0 0 # navy
-B : d_xy_f_f 2.3436296974842032 0.31671625375747675 # navy
-C : d_xy_f_f 1.2 2.4 # forest
-D : d_xy_f_f 2.2 1.4 # forest
+A : d_xyz_f_f_f 0 0 1 # navy
+B : d_xyz_f_f_f 2.3436296974842032 0.31671625375747675 1 # navy
+C : d_xyz_f_f_f 1.2 2.4 1 # forest
+D : d_xyz_f_f_f 2.2 1.4 1 # forest
 AB : l_join_d_d A B
 BC : l_join_d_d B C # 0.699999988079071
 CD : l_join_d_d C D # 0.699999988079071
@@ -94,11 +94,11 @@ view mode=projective center=1.6951666506150573,1.7139794193815456 half_height=2.
 
 [geometry 拉伊尔定理]
 // 同一椭圆与同一条极线 lP
-O : d_xy_f_f 1.9950874296667884 0.4599835754134321 # red
-U : d_xy_f_f -3.2271713828681405 -1.3847890622448171 # red
-V : d_xy_f_f 0 4 # red
+O : d_xyz_f_f_f 1.9950874296667884 0.4599835754134321 1 # red
+U : d_xyz_f_f_f -3.2271713828681405 -1.3847890622448171 1 # red
+V : d_xyz_f_f_f 0 4 1 # red
 c1 : c_conic_cde_d_d_d O U V # red
-P : d_xy_f_f 4.572864997296621 1.3282670006155965 # cherry
+P : d_xyz_f_f_f 4.572864997296621 1.3282670006155965 1 # cherry
 lP : l_polar_d_c P c1 # cherry
 Q : d_onl_l_f lP 1.0574460780009793 # forest
 // Q 的极线 lQ 必过 P；lP 与 lQ 交于 R
@@ -111,12 +111,12 @@ lR : l_polar_d_c R c1 # sun
 view mode=projective center=6.5831923944252635,2.1093560086161007 half_height=10.873128908783048 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 切线关系]
-d1 : d_xy_f_f 2.6206894166904493 3.53324506059289
-d2 : d_xy_f_f 3.129123085821731 5.49329349771142
-d3 : d_xy_f_f 5.464970198731999 2.965862635523081
-d4 : d_xy_f_f 3.1070173185753482 2.914282415062189
+d1 : d_xyz_f_f_f 2.6206894166904493 3.53324506059289 1
+d2 : d_xyz_f_f_f 3.129123085821731 5.49329349771142 1
+d3 : d_xyz_f_f_f 5.464970198731999 2.965862635523081 1
+d4 : d_xyz_f_f_f 3.1070173185753482 2.914282415062189 1
 c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4 # red
-d5 : d_xy_f_f 3.563870679520095 3.879569385200739 # navy
+d5 : d_xyz_f_f_f 3.563870679520095 3.879569385200739 1 # navy
 x1 : x_tangent_d_c d5 c1 # sky
 dd1 : dd_polar_x_c x1 c1 # red
 l1 : l_line_dd dd1 # sun
@@ -125,12 +125,12 @@ l1 : l_line_dd dd1 # sun
 view mode=projective center=2.512555389893394,3.358740872017964 half_height=3.2749230457888348 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 虚切线]
-d1 : d_xy_f_f 2.6206894166904493 3.53324506059289
-d2 : d_xy_f_f 3.129123085821731 5.49329349771142
-d3 : d_xy_f_f 5.464970198731999 2.965862635523081
-d4 : d_xy_f_f 3.1070173185753482 2.914282415062189
+d1 : d_xyz_f_f_f 2.6206894166904493 3.53324506059289 1
+d2 : d_xyz_f_f_f 3.129123085821731 5.49329349771142 1
+d3 : d_xyz_f_f_f 5.464970198731999 2.965862635523081 1
+d4 : d_xyz_f_f_f 3.1070173185753482 2.914282415062189 1
 c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4 # red
-d5 : d_xy_f_f 4.728109841293222 2.3911116495728493 # navy
+d5 : d_xyz_f_f_f 4.728109841293222 2.3911116495728493 1 # navy
 x1 : x_tangent_d_c d5 c1 # sky
 dd1 : dd_polar_x_c x1 c1 # red
 l1 : l_line_dd dd1 # sun

@@ -174,8 +174,8 @@ pub enum Awaiting {
 pub enum PointChoice {
     /// 点到已有对象。
     Existing(ObjectId),
-    /// 画布空白处（已吸附网格）。
-    Free { x: f64, y: f64 },
+    /// 画布空白处自由点（齐次坐标；有限点 z=1，灭线吸附点 z=0）。
+    Free { x: f64, y: f64, z: f64 },
     /// 点在直线上（参数已算好）。
     OnLine { line: ObjectId, t: f64 },
     /// 点在圆锥曲线上（外层角度参数 θ 已算好，弧度）。
@@ -1099,7 +1099,11 @@ impl ActionManager {
 fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) -> Option<ObjectId> {
     let (method, args, source) = match choice {
         PointChoice::Existing(_) => return None,
-        PointChoice::Free { x, y } => ("d_xy_f_f", vec![Arg::Lit(x), Arg::Lit(y)], None),
+        PointChoice::Free { x, y, z } => (
+            "d_xyz_f_f_f",
+            vec![Arg::Lit(x), Arg::Lit(y), Arg::Lit(z)],
+            None,
+        ),
         PointChoice::OnLine { line, t } => {
             ("d_onl_l_f", vec![Arg::Id(line), Arg::Lit(t)], Some(line))
         }
@@ -1225,11 +1229,22 @@ mod tests {
         let mut mgr = ActionManager::new();
         assert_eq!(mgr.arm(&mut m, action(None, "@point")), Outcome::Armed);
         assert_eq!(mgr.awaiting(), Awaiting::Point);
-        let out = mgr.apply_point(&mut m, PointChoice::Free { x: 1.5, y: 2.5 });
+        let out = mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 1.5,
+                y: 2.5,
+                z: 1.0,
+            },
+        );
         assert!(matches!(out, Outcome::Committed(_)));
         assert_eq!(m.stmts().len(), 1);
         assert_eq!(m.name_of(ObjectId(5)), "d1");
-        assert_eq!(m.stmts()[0].args, vec![Arg::Lit(1.5), Arg::Lit(2.5)]);
+        assert_eq!(m.stmts()[0].method.def().name, "d_xyz_f_f_f");
+        assert_eq!(
+            m.stmts()[0].args,
+            vec![Arg::Lit(1.5), Arg::Lit(2.5), Arg::Lit(1.0)]
+        );
     }
 
     #[test]
@@ -1241,11 +1256,25 @@ mod tests {
             Outcome::Armed
         );
         assert_eq!(
-            mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 }),
+            mgr.apply_point(
+                &mut m,
+                PointChoice::Free {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 1.0
+                }
+            ),
             Outcome::Filled
         );
         assert_eq!(m.name_of(ObjectId(5)), "d1");
-        let out = mgr.apply_point(&mut m, PointChoice::Free { x: 2.0, y: 0.0 });
+        let out = mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 2.0,
+                y: 0.0,
+                z: 1.0,
+            },
+        );
         assert!(matches!(out, Outcome::Committed(_)));
         let names: Vec<_> = m.stmts().iter().map(|s| s.name.as_str()).collect();
         assert_eq!(names, vec!["d1", "d2", "c1"]);
@@ -1429,8 +1458,22 @@ mod tests {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
         mgr.arm(&mut m, action(None, "c_circle_3d_d_d_d"));
-        mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 });
-        mgr.apply_point(&mut m, PointChoice::Free { x: 1.0, y: 0.0 });
+        mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+            },
+        );
+        mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 1.0,
+                y: 0.0,
+                z: 1.0,
+            },
+        );
         assert_eq!(m.stmts().len(), 2);
         mgr.cancel(&mut m);
         assert_eq!(m.stmts().len(), 0);
@@ -1441,7 +1484,14 @@ mod tests {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
         mgr.arm(&mut m, action(None, "c_circle_cp_d_d"));
-        mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 });
+        mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+            },
+        );
         assert_eq!(m.stmts().len(), 1);
         mgr.cancel(&mut m);
         assert_eq!(m.stmts().len(), 0, "取消后自动点被回滚");
@@ -1499,11 +1549,25 @@ mod tests {
         let act = action(None, "c_circle_3d_d_d_d");
         assert_eq!(mgr.arm(&mut m, act), Outcome::Armed);
         assert_eq!(
-            mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 }),
+            mgr.apply_point(
+                &mut m,
+                PointChoice::Free {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 1.0
+                }
+            ),
             Outcome::Filled
         );
         assert_eq!(
-            mgr.apply_point(&mut m, PointChoice::Free { x: 1.0, y: 0.0 }),
+            mgr.apply_point(
+                &mut m,
+                PointChoice::Free {
+                    x: 1.0,
+                    y: 0.0,
+                    z: 1.0
+                }
+            ),
             Outcome::Filled
         );
         assert_eq!(m.stmts().len(), 2);
@@ -1521,8 +1585,22 @@ mod tests {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
         mgr.arm(&mut m, action(None, "c_circle_3d_d_d_d"));
-        mgr.apply_point(&mut m, PointChoice::Free { x: 0.0, y: 0.0 });
-        mgr.apply_point(&mut m, PointChoice::Free { x: 1.0, y: 0.0 });
+        mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+            },
+        );
+        mgr.apply_point(
+            &mut m,
+            PointChoice::Free {
+                x: 1.0,
+                y: 0.0,
+                z: 1.0,
+            },
+        );
         assert!(mgr.step_back(&mut m));
         assert_eq!(m.stmts().len(), 1, "只删除最后一个自动点");
         let info = mgr.pending_info(&m).unwrap();
@@ -1678,6 +1756,7 @@ mod tests {
             PointChoice::Free {
                 x: 0.70710678,
                 y: 0.70710678,
+                z: 1.0,
             },
         ) else {
             panic!("应完成构造");

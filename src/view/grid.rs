@@ -237,6 +237,131 @@ pub fn snap_point(
     (x, y, snapped)
 }
 
+/// 灭线吸附阈值（逻辑 pt，与点/线拾取手感一致）。
+pub const HORIZON_SNAP_PT: f64 = 10.0;
+
+/// 把画布 NDC 指针吸附到当前视图灭线（世界无穷远直线 `z=0`），
+/// 返回归一化的世界齐次方向 `[x, y, 0]`。
+///
+/// 平面视图：灭线在 NDC 中是一条直线，按逻辑像素距离取垂足再逆投影；
+/// 压缩视图：灭线是球面赤道 `q.z=0` 在圆盘上的投影曲线，采样后用黄金分割求
+/// 指针到该曲线的最近点。指针距离超过 `threshold_pt` 时返回 `None`。
+pub fn snap_horizon(
+    view: &ViewProjection,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    threshold_pt: f64,
+) -> Option<[f64; 3]> {
+    if !ndc[0].is_finite() || !ndc[1].is_finite() || threshold_pt <= 0.0 {
+        return None;
+    }
+    let w = f64::from(viewport_pt[0]).max(1.0);
+    let h = f64::from(viewport_pt[1]).max(1.0);
+    match view {
+        ViewProjection::Projective(cam) => {
+            let (_, h_inv) = cam.ndc_transforms(aspect);
+            // 世界无穷远直线 z=0 在 NDC 的像（与 canvas/prepare.rs 一致）
+            let l = h_inv.mul_cov([0.0, 0.0, 1.0]);
+            let [a, b, c] = l;
+            let ab2 = a * a + b * b;
+            if !ab2.is_finite() || ab2 < 1e-24 {
+                return None;
+            }
+            let val = a * ndc[0] + b * ndc[1] + c;
+            if !val.is_finite() {
+                return None;
+            }
+            // 物理像素坐标下的法线缩放（1 逻辑 pt = 2/w、2/h NDC）
+            let ap = 2.0 * a / w;
+            let bp = 2.0 * b / h;
+            let den2 = ap * ap + bp * bp;
+            if !den2.is_finite() || den2 < 1e-30 {
+                return None;
+            }
+            let dist = val.abs() / den2.sqrt();
+            if dist > threshold_pt {
+                return None;
+            }
+            // 指针与垂足（在逻辑像素空间中保持垂直）
+            let px = (ndc[0] + 1.0) * 0.5 * w;
+            let py = (ndc[1] + 1.0) * 0.5 * h;
+            let cp = c - a - b;
+            let v = ap * px + bp * py + cp;
+            let fx_px = px - ap * v / den2;
+            let fy_px = py - bp * v / den2;
+            let foot = [2.0 * fx_px / w - 1.0, 2.0 * fy_px / h - 1.0];
+            if foot[0].abs() > 1.05 || foot[1].abs() > 1.05 {
+                return None;
+            }
+            let p = h_inv.mul_vec([foot[0], foot[1], 1.0]);
+            normalize_horizon_point(p)
+        }
+        ViewProjection::Compact(cam) => {
+            // 无穷远方向（射影等价 ±，取 φ ∈ [0, π)）投影到圆盘上的曲线
+            let eval = |phi: f64| -> Option<[f64; 2]> {
+                cam.world_hom_to_ndc([phi.cos(), phi.sin(), 0.0], aspect)
+            };
+            let pixel =
+                |p: [f64; 2]| -> (f64, f64) { ((p[0] + 1.0) * 0.5 * w, (p[1] + 1.0) * 0.5 * h) };
+            let (tx, ty) = pixel(ndc);
+            let dist2 = |p: [f64; 2]| -> f64 {
+                let (x, y) = pixel(p);
+                (x - tx) * (x - tx) + (y - ty) * (y - ty)
+            };
+            const SAMPLES: usize = 128;
+            let mut best_i = 0usize;
+            let mut best_d = f64::INFINITY;
+            for i in 0..SAMPLES {
+                let phi = std::f64::consts::PI * i as f64 / SAMPLES as f64;
+                if let Some(p) = eval(phi) {
+                    let d = dist2(p);
+                    if d < best_d {
+                        best_d = d;
+                        best_i = i;
+                    }
+                }
+            }
+            if !best_d.is_finite() || best_d.sqrt() > threshold_pt {
+                return None;
+            }
+            let step = std::f64::consts::PI / SAMPLES as f64;
+            let mut lo = (best_i as f64 - 1.0).max(0.0) * step;
+            let mut hi = ((best_i as f64 + 1.0).min(SAMPLES as f64)) * step;
+            hi = hi.min(std::f64::consts::PI);
+            const GOLDEN: f64 = 0.618_033_988_749_894_9;
+            for _ in 0..24 {
+                let m1 = hi - (hi - lo) * GOLDEN;
+                let m2 = lo + (hi - lo) * GOLDEN;
+                let d1 = eval(m1).map(dist2).unwrap_or(f64::INFINITY);
+                let d2 = eval(m2).map(dist2).unwrap_or(f64::INFINITY);
+                if d1 <= d2 {
+                    hi = m2;
+                } else {
+                    lo = m1;
+                }
+            }
+            let phi = 0.5 * (lo + hi);
+            let snapped = eval(phi)?;
+            if dist2(snapped).sqrt() > threshold_pt * 1.05 {
+                return None;
+            }
+            normalize_horizon_point([phi.cos(), phi.sin(), 0.0])
+        }
+    }
+}
+
+fn normalize_horizon_point(p: [f64; 3]) -> Option<[f64; 3]> {
+    if !p.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let scale = p[0].abs().max(p[1].abs());
+    if !scale.is_finite() || scale < 1e-12 {
+        return None;
+    }
+    Some([p[0] / scale, p[1] / scale, 0.0])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -413,5 +538,69 @@ mod tests {
         let (fx, fy, snapped) = snap_point(&view, GridMode::Triangle, far.0, far.1, aspect, vp);
         assert!(!snapped);
         assert_eq!((fx, fy), far);
+    }
+
+    #[test]
+    fn snap_horizon_planar_finds_infinity_direction() {
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let mut cam = ProjectiveCamera::default();
+        cam.proj_matrix = Mat3F64 {
+            m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.5, 1.0]],
+        };
+        let view = ViewProjection::Projective(cam);
+        let inf = crate::pakoo_forest::geo::Dot::from_f64s(0.0, 1.0, 0.0);
+        let ndc = view
+            .world_dot_to_ndc(&inf, aspect)
+            .expect("无穷远点应在灭线上");
+        // 向上偏移 4pt（仍在阈值内）
+        let dx = 0.0;
+        let dy = 4.0 * 2.0 / f64::from(vp[1]);
+        let snapped = snap_horizon(
+            &view,
+            [ndc[0] + dx, ndc[1] + dy],
+            aspect,
+            vp,
+            HORIZON_SNAP_PT,
+        )
+        .expect("应吸附到灭线");
+        assert!(snapped[2].abs() < 1e-9, "应落在无穷远直线 z=0：{snapped:?}");
+        assert!(snapped[0].abs() < 1e-6, "应保持方向 (0:1:0)：{snapped:?}");
+        assert!((snapped[1] - 1.0).abs() < 1e-6, "{snapped:?}");
+
+        // 远离灭线不吸附；未倾斜（灭线在无穷远）不吸附
+        let far = [ndc[0], ndc[1] - 30.0 * 2.0 / f64::from(vp[1])];
+        assert!(snap_horizon(&view, far, aspect, vp, HORIZON_SNAP_PT).is_none());
+        let flat = ViewProjection::Projective(ProjectiveCamera::default());
+        assert!(snap_horizon(&flat, [0.0, 0.0], aspect, vp, HORIZON_SNAP_PT).is_none());
+    }
+
+    #[test]
+    fn snap_horizon_compact_finds_infinity_direction() {
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let mut cam = CompactCamera::default();
+        cam.rotate_trackball_by_ndc_delta(0.0, 0.45, aspect);
+        let view = ViewProjection::Compact(cam);
+        let inf = crate::pakoo_forest::geo::Dot::from_f64s(1.0, 0.0, 0.0);
+        let ndc = view
+            .world_dot_to_ndc(&inf, aspect)
+            .expect("无穷远点在压缩圆盘内");
+        // 在屏幕像素空间偏移 4pt，然后应吸附回灭线方向附近
+        let snapped = snap_horizon(
+            &view,
+            [ndc[0] + 4.0 * 2.0 / f64::from(vp[0]), ndc[1]],
+            aspect,
+            vp,
+            HORIZON_SNAP_PT,
+        )
+        .expect("压缩视图应能吸附到灭线");
+        assert!(snapped[2].abs() < 1e-9, "{snapped:?}");
+        assert!(
+            (snapped[0].abs() - 1.0).abs() < 1e-6 && snapped[1].abs() < 0.1,
+            "应吸附到 (1:0:0) 附近：{snapped:?}"
+        );
+        // 明确远离灭线的圆盘内部点不吸附
+        assert!(snap_horizon(&view, [0.0, 0.0], aspect, vp, 1.0).is_none());
     }
 }

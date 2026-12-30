@@ -5,10 +5,10 @@
 [geometry]
 s : f_sin_f T!
 c : f_cos_f T!
-d1 : d_xy_f_f c s
-d2 : d_xy_f_f 0 -0
-d3 : d_xy_f_f 1 -0
-d4 : d_xy_f_f 0 1
+d1 : d_xyz_f_f_f c s 1
+d2 : d_xyz_f_f_f 0 -0 1
+d3 : d_xyz_f_f_f 1 -0 1
+d4 : d_xyz_f_f_f 0 1 1
 c1 : c_conic_center3_d_d_d_d d1 d2 d3 d4
 
 [views]

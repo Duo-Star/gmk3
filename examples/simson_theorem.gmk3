@@ -2,7 +2,7 @@
 // 西姆松定理
 
 [geometry]
-d0 : d_xy_f_f 0 0 # hidden
+d0 : d_xyz_f_f_f 0 0 1 # hidden
 c1 : c_circle_cr_d_f d0 1 # red
 d1 : d_param_c_f c1 0.8512438859767062 # red
 d2 : d_param_c_f c1 1.4192987963128927 # red

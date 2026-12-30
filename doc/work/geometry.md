@@ -93,7 +93,7 @@ object_list=off
 properties=off
 
 [geometry]
-d1 : d_xy_f_f 0 0
+d1 : d_xyz_f_f_f 0 0 1
 ...
 
 [views]
@@ -101,7 +101,7 @@ active 0
 view mode=projective name="主视图" center=0,0 ...
 
 [geometry sheet2]
-d1 : d_xy_f_f 2 2
+d1 : d_xyz_f_f_f 2 2 1
 ...
 
 [views sheet2]
@@ -149,7 +149,7 @@ view mode=compact ...
     其中 `grid` 为五选一：`off`（空白，平面视图默认）、`major`（主要网格）、
     `full`（主要和次要网格，压缩视图默认）、`dots`（点状网格，每个点都是主要网格交点）、
     `triangle`（正三角网格）。`horizon=1|0` 控制「显示灭线」：平面视图为平面无穷远直线，
-    压缩视图为圆盘内的旧无穷远线 `q_z = 0`；压缩视图圆盘边界（新无穷远）永远高亮显示，
+    压缩视图为圆盘内的旧无穷远线 `q_z = 0`（实线，与平面视图灭线一致）；压缩视图圆盘边界（新无穷远）永远高亮显示，
     不再有单独开关，旧 `old_inf=` 字段已移除。平面视图默认显示设置为
     `grid=off axes=0 ticks=0 horizon=1`；压缩视图默认保持
     `grid=full axes=1 ticks=1 horizon=1`；
@@ -203,8 +203,8 @@ view mode=compact ...
 
 例：
 
-- `d_xy_f_f`：自由点（两个实数）；
-- `d_xyz_f_f_f`：由齐次坐标 `(x:y:z)` 直接构造点；
+- `d_xy_f_f`：仿射自由点（两个实数，保留在方法表中兼容旧文档）；
+- `d_xyz_f_f_f`：由齐次坐标 `(x:y:z)` 直接构造点（UI 自由点默认生成此方法，有限点 `z=1`，灭线吸附点 `z=0`）；
 - `l_abc_f_f_f`：由直线系数 `a·x+b·y+c·z=0` 直接构造直线；
 - `c_mat_f_f_f_f_f_f_f_f_f`：由行优先 3×3 实矩阵构造圆锥曲线（自动对称化）；
 - `d_meet_l_l`：两线交点；

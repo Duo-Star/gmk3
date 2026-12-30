@@ -5,9 +5,9 @@
 active=费尔巴哈定理
 
 [geometry 内切圆和旁切圆]
-d1 : d_xy_f_f 5.805142959713835 6.592025243249691
-d2 : d_xy_f_f 5.047194164166447 5.779558605969299
-d3 : d_xy_f_f 5.648886207172163 5.778173687824011
+d1 : d_xyz_f_f_f 5.805142959713835 6.592025243249691 1
+d2 : d_xyz_f_f_f 5.047194164166447 5.779558605969299 1
+d3 : d_xyz_f_f_f 5.648886207172163 5.778173687824011 1
 td1 : td_d_d_d d1 d2 d3 # witch
 tl1 : tl_sides_td td1 # red
 tc1 : tc_excircles_td td1 # sun
@@ -22,9 +22,9 @@ view mode=projective center=6.647876577015257,6.381288792254312 half_height=3.69
 view mode=compact center=5.395551419167511,6.317045170514147 radius=2.47513361236858 n=0,0,-1 e1=1,0,0 grid=full axes=0 ticks=0 horizon=1
 
 [geometry 六心和欧拉线]
-d1 : d_xy_f_f 2.520386752773494 4.464883488137275
-d2 : d_xy_f_f 5.068021672131298 5.001258718065766
-d3 : d_xy_f_f 5.550602156662829 3.936962288338691
+d1 : d_xyz_f_f_f 2.520386752773494 4.464883488137275 1
+d2 : d_xyz_f_f_f 5.068021672131298 5.001258718065766 1
+d3 : d_xyz_f_f_f 5.550602156662829 3.936962288338691 1
 td1 : td_d_d_d d1 d2 d3 # witch
 d4 : d_centroid_td td1
 d5 : d_circumcenter_td td1
@@ -40,9 +40,9 @@ view mode=projective center=6.143003276370658,4.91327082736214 half_height=3.692
 
 [geometry 科斯尼塔点]
 // 科斯尼塔点
-d1 : d_xy_f_f 1.0490118975135878 4.129751292988659
-d2 : d_xy_f_f 2.809142190201321 6.6112552117371655
-d3 : d_xy_f_f 4.350589355171301 4.964322596525694
+d1 : d_xyz_f_f_f 1.0490118975135878 4.129751292988659 1
+d2 : d_xyz_f_f_f 2.809142190201321 6.6112552117371655 1
+d3 : d_xyz_f_f_f 4.350589355171301 4.964322596525694 1
 td1 : td_d_d_d d1 d2 d3 # witch
 tl1 : tl_sides_td td1 # red
 d4 : d_circumcenter_td td1 // 外心
@@ -61,10 +61,10 @@ d8 : d_meet_l_l l1 l2 # sun
 view mode=projective center=5.1869798738037645,3.736539553482842 half_height=5.084996468532463 proj=1,0,0,0,1,0,0,0,1 grid=full axes=0 ticks=0 horizon=0
 
 [geometry 九点圆]
-d1 : d_xy_f_f 4.214687884417922 5.263334954157472
-d2 : d_xy_f_f 1.5944521038693524 2.8738724533468485
+d1 : d_xyz_f_f_f 4.214687884417922 5.263334954157472 1
+d2 : d_xyz_f_f_f 1.5944521038693524 2.8738724533468485 1
 l1 : l_join_d_d d1 d2
-d3 : d_xy_f_f 6.181187716943582 2.2056676391512156
+d3 : d_xyz_f_f_f 6.181187716943582 2.2056676391512156 1
 l2 : l_join_d_d d1 d3
 l3 : l_join_d_d d2 d3
 l4 : l_perp_d_l d1 l3
@@ -89,9 +89,9 @@ view mode=projective center=4.322501691622985,2.9518339219574465 half_height=4.6
 /* 费尔巴哈定理:三角形的九点圆与该三角形的内切圆及三个旁切圆均相切
 九点圆与内切圆的切点称为费尔巴哈点（Feuerbach point）
 顶点 A, B, C */
-A : d_xy_f_f 4 6.8 # navy
-B : d_xy_f_f 1.5 2.5 # navy
-C : d_xy_f_f 5 4.5 # navy
+A : d_xyz_f_f_f 4 6.8 1 # navy
+B : d_xyz_f_f_f 1.5 2.5 1 # navy
+C : d_xyz_f_f_f 5 4.5 1 # navy
 // 构造三角形汆点与三边
 td_abc : td_d_d_d A B C # witch
 tl_sides : tl_sides_td td_abc # red
