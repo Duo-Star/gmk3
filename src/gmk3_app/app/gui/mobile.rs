@@ -154,7 +154,7 @@ impl Gmk3App {
         Some((rect, ease, target_h, min_h, max_h))
     }
 
-    /// 竖屏操作页顶部上下文头槽（固定高度）：左上上下文标题 + 右下分类按钮。
+    /// 竖屏操作页顶部上下文头槽（固定高度单行）：左侧上下文标题 + 右侧分类按钮。
     fn draw_mobile_action_header(&mut self, ui: &mut egui::Ui) {
         use crate::gmk3_app::actions::{ActionTab, layout};
         use crate::gmk3_app::components::chips::Chip;
@@ -182,26 +182,45 @@ impl Gmk3App {
         let dark = ui.visuals().dark_mode;
         let pal = crate::gmk3_app::components::colors::palette(dark);
 
-        // 左上：上下文标题（如「构造」或「对「直线 l1」」）。
+        // 先按分类按钮实际宽度预留右侧空间，标题裁剪在左侧不重叠。
+        let chips_width: f32 = {
+            let text_width = |text: &str| {
+                ui.painter()
+                    .layout_no_wrap(
+                        text.to_owned(),
+                        egui::FontId::proportional(13.0),
+                        egui::Color32::WHITE,
+                    )
+                    .size()
+                    .x
+            };
+            let widths = tabs
+                .iter()
+                .map(|tab| text_width(tab.label(lang)) + 2.0 * 12.0)
+                .sum::<f32>();
+            widths + 6.0 * tabs.len().saturating_sub(1) as f32
+        };
+        let chips_rect = egui::Rect::from_min_max(
+            pos2(rect.left() + 2.0, rect.top()),
+            pos2(rect.right() - 2.0, rect.bottom()),
+        );
+
+        // 左侧：上下文标题（如「构造」或「对「直线 l1」」），与右侧分类同一行垂直居中。
+        let title_right = (rect.right() - 2.0 - chips_width - 8.0).max(rect.left() + 2.0);
         let title_rect = egui::Rect::from_min_max(
-            rect.min,
-            pos2(rect.right().max(rect.left() + 2.0), rect.bottom() - 2.0),
+            pos2(rect.left() + 2.0, rect.top()),
+            pos2(title_right, rect.bottom()),
         );
         let painter = ui.painter().with_clip_rect(title_rect);
         painter.text(
-            pos2(rect.left() + 2.0, rect.top() + 3.0),
-            egui::Align2::LEFT_TOP,
+            pos2(rect.left() + 2.0, rect.center().y),
+            egui::Align2::LEFT_CENTER,
             title,
             egui::FontId::proportional(16.0),
             pal.on_surface,
         );
 
-        // 右下：水平铺开紧凑 M3 filter chips（选中项 secondary-container 底、无对勾）。
-        // 外边距收紧到 2，允许与左上标题在竖直方向重叠（水平错开）。
-        let chips_rect = egui::Rect::from_min_max(
-            pos2(rect.left() + 2.0, rect.bottom() - 30.0 - 2.0),
-            pos2(rect.right() - 2.0, rect.bottom() - 2.0),
-        );
+        // 右侧：水平铺开紧凑 M3 filter chips（选中项 secondary-container 底、无对勾）。
         let mut chips = ui.new_child(
             egui::UiBuilder::new()
                 .id_salt("mobile_action_header_chips")

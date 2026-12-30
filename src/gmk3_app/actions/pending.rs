@@ -1,8 +1,10 @@
 // src/gmk3_app/actions/pending.rs
 //! 构造待定条：对象列表风格的“未完成行”。
 //!
-//! 第一行是输出名字（可编辑）+ 方法名（下划线，可点击打开官网维基）；
-//! 第二行是「方法别名 : 参数槽」；底部是构造（移动端另有取消，桌面端用 Esc 取消）。
+//! 桌面端为浮动卡片：第一行是输出名字（可编辑）+ 方法名（下划线，可点击打开官网维基）；
+//! 第二行是「方法别名 : 参数槽」；底部是构造（桌面端用 Esc 取消）。
+//! 竖屏端为固定高度单行：输出名字后紧接「方法别名 : 参数槽」（参数槽单行横向滚动），
+//! 方法名链接 / 构造 / 取消右对齐。
 //! 参数槽复用对象列表的 telescope 与实数 chip；自由点等着点槽实时显示画布坐标。
 
 use eframe::egui::{
@@ -26,8 +28,8 @@ use crate::monkey::{GeoKind, Monkey, NameError, ObjectId};
 const MAX_WIDTH: f32 = 440.0;
 /// 方法名链接指向的官网维基。
 const WIKI_BASE: &str = "https://geomky.cloud/wiki/";
-/// 竖屏端待定区与分类下拉共用的固定头槽高度（两行：32 + 4 + 28）。
-pub const MOBILE_HEIGHT: f32 = 64.0;
+/// 竖屏端待定区与分类下拉共用的固定单行头槽高度（容纳 28/30/32 高控件）。
+pub const MOBILE_HEIGHT: f32 = 32.0;
 
 /// 待定条本帧的交互结果。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -60,7 +62,7 @@ pub fn frame(ui: &egui::Ui) -> egui::Frame {
 }
 
 /// 渲染待定条。`show_cancel` 为 false 时（桌面端）不显示取消按钮，
-/// 取消通过 Esc 完成；为 true 时使用竖屏固定高度布局（参数单行横向滚动）。
+/// 取消通过 Esc 完成；为 true 时使用竖屏固定高度单行布局（参数单行横向滚动）。
 pub fn bar(
     ui: &mut egui::Ui,
     mgr: &mut ActionManager,
@@ -94,30 +96,28 @@ pub fn bar(
     let mut wiki_method = None;
 
     if show_cancel {
-        // 竖屏固定高度头槽：第一行固定 32、第二行固定 28、行距 4，
-        // 多个参数不换行，在第二行横向滚动。
+        // 竖屏固定高度单行头槽：名称 + 「方法别名 : 参数槽」左对齐，
+        // 方法名 / 构造 / 取消右对齐；多个参数不换行，在剩余宽度内横向滚动。
         let width = ui.available_width();
         let (rect, _) = ui.allocate_exact_size(vec2(width, MOBILE_HEIGHT), Sense::hover());
-        let row1_rect = egui::Rect::from_min_size(rect.min, vec2(width, 32.0));
-        let row2_rect = egui::Rect::from_min_size(
-            pos2(rect.left(), rect.top() + 32.0 + 4.0),
-            vec2(width, TELESCOPE_HEIGHT),
-        );
 
-        let mut row1 = ui.new_child(
+        // 先按右侧控件实际宽度预留空间，避免名称 / 参数槽被右侧控件遮挡。
+        let right_w = mobile_pending_right_width(ui, &info, link_method, lang);
+        let left_right =
+            (rect.right() - right_w - if right_w > 0.0 { 8.0 } else { 0.0 }).max(rect.left());
+        let right_rect = egui::Rect::from_min_max(pos2(left_right, rect.top()), rect.max);
+        let mut right_ui = ui.new_child(
             egui::UiBuilder::new()
-                .id_salt("mobile_pending_row1")
-                .max_rect(row1_rect)
-                .layout(Layout::left_to_right(Align::Center)),
+                .id_salt("mobile_pending_right")
+                .max_rect(right_rect)
+                .layout(Layout::right_to_left(Align::Center)),
         );
-        pending_top_row(
-            &mut row1,
+        right_ui.set_clip_rect(rect.intersect(ui.clip_rect()));
+        pending_right_controls(
+            &mut right_ui,
             &info,
-            mgr,
             link_method,
             lang,
-            dark,
-            name_error,
             true,
             true,
             &mut cancel,
@@ -125,22 +125,25 @@ pub fn bar(
             &mut wiki_method,
         );
 
-        let mut row2 = ui.new_child(
+        let left_rect = egui::Rect::from_min_max(rect.min, pos2(left_right, rect.bottom()));
+        let mut row = ui.new_child(
             egui::UiBuilder::new()
-                .id_salt("mobile_pending_row2")
-                .max_rect(row2_rect)
+                .id_salt("mobile_pending_row")
+                .max_rect(left_rect)
                 .layout(Layout::left_to_right(Align::Center)),
         );
-        row2.spacing_mut().item_spacing.x = 6.0;
-        row2.label(RichText::new(action_label).strong());
-        row2.label(":");
-        let avail = row2.available_width().max(0.0);
+        row.set_clip_rect(left_rect.intersect(ui.clip_rect()));
+        row.spacing_mut().item_spacing.x = 6.0;
+        pending_name_edits(&mut row, &info, mgr, lang, dark);
+        row.label(RichText::new(action_label).strong());
+        row.label(":");
+        let avail = row.available_width().max(0.0);
         egui::ScrollArea::horizontal()
             .id_salt("mobile_pending_slots")
             .max_width(avail)
             .max_height(TELESCOPE_HEIGHT)
             .auto_shrink([false, true])
-            .show(&mut row2, |ui| {
+            .show(&mut row, |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing = vec2(6.0, 0.0);
                     pending_slots(
@@ -169,7 +172,6 @@ pub fn bar(
                     link_method,
                     lang,
                     dark,
-                    name_error,
                     false,
                     false,
                     &mut cancel,
@@ -233,7 +235,6 @@ fn pending_top_row(
     link_method: Option<&'static str>,
     lang: Lang,
     dark: bool,
-    name_error: Option<NameError>,
     show_cancel: bool,
     show_build: bool,
     cancel: &mut bool,
@@ -241,6 +242,29 @@ fn pending_top_row(
     wiki_method: &mut Option<&'static str>,
 ) {
     ui.spacing_mut().item_spacing.x = 6.0;
+    pending_name_edits(ui, info, mgr, lang, dark);
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        pending_right_controls(
+            ui,
+            info,
+            link_method,
+            lang,
+            show_cancel,
+            show_build,
+            cancel,
+            commit,
+            wiki_method,
+        );
+    });
+}
+
+fn pending_name_edits(
+    ui: &mut egui::Ui,
+    info: &PendingInfo,
+    mgr: &mut ActionManager,
+    lang: Lang,
+    dark: bool,
+) {
     for (index, output) in info.outputs.iter().enumerate() {
         let mut text = output.name.clone();
         let response = name_edit(ui, index, &mut text, output.error, lang, dark);
@@ -248,57 +272,107 @@ fn pending_top_row(
             mgr.set_name(index, text);
         }
     }
-    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
-        // 竖屏端取消按钮与方法名同样式，位于方法名右侧。
-        if show_cancel {
-            let weak = ui.visuals().weak_text_color();
-            let cancel_link = ui
-                .add(
-                    egui::Label::new(
-                        RichText::new(Text::Cancel.text(lang))
-                            .font(FontId::monospace(10.5))
-                            .color(weak)
-                            .underline(),
-                    )
-                    .sense(Sense::click()),
+}
+
+/// 右侧操作区：方法名链接 / 构造 / 取消（右对齐，按从右到左顺序绘制）。
+#[allow(clippy::too_many_arguments)]
+fn pending_right_controls(
+    ui: &mut egui::Ui,
+    info: &PendingInfo,
+    link_method: Option<&'static str>,
+    lang: Lang,
+    show_cancel: bool,
+    show_build: bool,
+    cancel: &mut bool,
+    commit: &mut bool,
+    wiki_method: &mut Option<&'static str>,
+) {
+    ui.spacing_mut().item_spacing.x = 8.0;
+    // 竖屏端取消按钮与方法名同样式，位于方法名右侧。
+    if show_cancel {
+        let weak = ui.visuals().weak_text_color();
+        let cancel_link = ui
+            .add(
+                egui::Label::new(
+                    RichText::new(Text::Cancel.text(lang))
+                        .font(FontId::monospace(10.5))
+                        .color(weak)
+                        .underline(),
                 )
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            if cancel_link.clicked() {
-                *cancel = true;
-            }
+                .sense(Sense::click()),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        if cancel_link.clicked() {
+            *cancel = true;
         }
-        if let Some(method) = link_method {
-            let weak = ui.visuals().weak_text_color();
-            let link = ui
-                .add(
-                    egui::Label::new(
-                        RichText::new(method)
-                            .font(FontId::monospace(10.5))
-                            .color(weak)
-                            .underline(),
-                    )
-                    .sense(Sense::click()),
+    }
+    if let Some(method) = link_method {
+        let weak = ui.visuals().weak_text_color();
+        let link = ui
+            .add(
+                egui::Label::new(
+                    RichText::new(method)
+                        .font(FontId::monospace(10.5))
+                        .color(weak)
+                        .underline(),
                 )
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_text(format!("{WIKI_BASE}{method}/"));
-            if link.clicked() {
-                *wiki_method = Some(method);
-            }
+                .sense(Sense::click()),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(format!("{WIKI_BASE}{method}/"));
+        if link.clicked() {
+            *wiki_method = Some(method);
         }
-        // 竖屏端「构造」也放在第一行右侧，保持待定区固定高度。
-        if show_build && info.all_ready {
-            let enabled = name_error.is_none();
-            if Chip::new(Text::ActBuild.text(lang))
-                .style(ChipStyle::Filled)
-                .enabled(enabled)
-                .show(ui)
-                .clicked()
-            {
-                *commit = true;
-            }
+    }
+    // 竖屏端「构造」与右侧操作同排，保持待定区固定高度。
+    if show_build && info.all_ready {
+        let enabled = info.outputs.iter().all(|output| output.error.is_none());
+        if Chip::new(Text::ActBuild.text(lang))
+            .style(ChipStyle::Filled)
+            .enabled(enabled)
+            .show(ui)
+            .clicked()
+        {
+            *commit = true;
         }
-    });
+    }
+}
+
+/// 竖屏右侧控件占用宽度，用于在单行布局中为左侧名称 / 参数槽预留空间。
+fn mobile_pending_right_width(
+    ui: &egui::Ui,
+    info: &PendingInfo,
+    link_method: Option<&'static str>,
+    lang: Lang,
+) -> f32 {
+    let link_width = |text: &str| {
+        ui.painter()
+            .layout_no_wrap(text.to_owned(), FontId::monospace(10.5), Color32::WHITE)
+            .size()
+            .x
+    };
+    let mut width = 0.0;
+    let mut count = 0;
+    width += link_width(Text::Cancel.text(lang));
+    count += 1;
+    if let Some(method) = link_method {
+        width += link_width(method);
+        count += 1;
+    }
+    if info.all_ready {
+        let build = Text::ActBuild.text(lang);
+        let text_w = ui
+            .painter()
+            .layout_no_wrap(build.to_owned(), FontId::proportional(14.0), Color32::WHITE)
+            .size()
+            .x;
+        width += text_w + 2.0 * 16.0;
+        count += 1;
+    }
+    if count > 1 {
+        width += 8.0 * (count - 1) as f32;
+    }
+    width
 }
 
 /// 第二行参数槽内容。
@@ -1035,5 +1109,76 @@ mod tests {
         let cancel_x = cancel_x.expect("竖屏应有取消按钮");
         assert!(cancel_x > method_x, "取消按钮应位于方法名右侧");
         out.drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn mobile_pending_bar_is_single_row_with_slots_after_name() {
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("c_circle_3d_d_d_d"));
+        let label = mgr
+            .pending_info(&m)
+            .expect("待定信息应存在")
+            .action
+            .label(Lang::Zh)
+            .to_owned();
+        let method = "c_circle_3d_d_d_d";
+
+        let ctx = egui::Context::default();
+        let mut row_top = 0.0;
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                ui.set_width(480.0);
+                ui.spacing_mut().item_spacing.y = 0.0;
+                let y0 = ui.cursor().min.y;
+                row_top = y0;
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true, None);
+                assert!(!resp.cancel);
+                let h = ui.cursor().min.y - y0;
+                assert!(
+                    (h - MOBILE_HEIGHT).abs() <= 0.5,
+                    "竖屏待定区应为单行固定高度 {MOBILE_HEIGHT}，实际 {h}"
+                );
+            });
+        });
+        let mut label_pos = None;
+        let mut method_pos = None;
+        let mut cancel_pos = None;
+        let mut slot_pos = None;
+        for clipped in &out.shapes {
+            if let egui::epaint::Shape::Text(t) = &clipped.shape {
+                let text = t.galley.text();
+                let pos = (t.pos.x, t.pos.y + t.galley.size().y * 0.5 - row_top);
+                if text == label {
+                    label_pos = Some(pos);
+                } else if text == method {
+                    method_pos = Some(pos);
+                } else if text == "取消" {
+                    cancel_pos = Some(pos);
+                } else if text == "点" {
+                    slot_pos = Some(pos);
+                }
+            }
+        }
+        out.drop_without_applying_deltas();
+        let label_pos = label_pos.expect("缺少方法别名");
+        let method_pos = method_pos.expect("缺少方法名链接");
+        let cancel_pos = cancel_pos.expect("缺少取消按钮");
+        let slot_pos = slot_pos.expect("缺少参数槽");
+        assert!(
+            slot_pos.0 > label_pos.0 && slot_pos.0 < method_pos.0,
+            "参数槽应紧跟名称 / 方法别名并位于右侧操作之前：{label_pos:?} {slot_pos:?} {method_pos:?}"
+        );
+        assert!(
+            method_pos.0 < cancel_pos.0,
+            "取消按钮应位于方法名右侧：{method_pos:?} {cancel_pos:?}"
+        );
+        let row_center = MOBILE_HEIGHT * 0.5;
+        for pos in [label_pos, slot_pos, method_pos, cancel_pos] {
+            assert!(
+                (pos.1 - row_center).abs() <= 3.0,
+                "待定条所有控件应在同一行：{pos:?}，行中心 {row_center}"
+            );
+        }
     }
 }
