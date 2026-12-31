@@ -394,7 +394,7 @@ fn vs_line(in: LineVertexIn) -> LineVertexOut {
 fn fs_line(in: LineVertexOut) -> @location(0) vec4<f32> {
     let d = abs(in.edge_dist_px);
     var hw = in.half_width_px;
-    // 仅平面视图应用油墨；压缩视图的 line_pipeline 只用于选中骈点波浪。
+    // 仅平面视图应用油墨；压缩视图的 line_pipeline 只用于复合对象配对指示线。
     if (u.line_style == 1u && u.view_kind == 0u && in.stroke_seed >= 0.0) {
         let h = ink_world_from_ndc(in.ndc);
         let ok = abs(h.z) > 1e-4;

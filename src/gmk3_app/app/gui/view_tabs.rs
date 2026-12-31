@@ -270,7 +270,7 @@ impl Gmk3App {
 }
 
 /// 新建视图按钮图标：平面视图为圆角正方形 + 中心加号，压缩视图为圆 + 中心加号，
-/// 复仿射视图为三面立方体框架 + 中心加号。
+/// 复仿射视图为简单正方体（三面可见框架，无中心加号）。
 fn draw_new_view_icon(
     painter: &egui::Painter,
     center: egui::Pos2,
@@ -301,6 +301,10 @@ fn draw_new_view_icon(
             stroke,
             egui::StrokeKind::Inside,
         );
+    }
+    if kind == ViewKind::Complex {
+        // 复仿射视图：只画三面可见的简单正方体，不加中心加号。
+        return;
     }
     let arm = 3.5;
     painter.line_segment(

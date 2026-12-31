@@ -1079,7 +1079,7 @@ mod tests {
     fn complex_view_defaults_and_round_trip() {
         let default = ViewData::default_for(ViewKind::Complex);
         assert_eq!(default.kind, ViewKind::Complex);
-        assert_eq!(default.grid_mode, GridMode::Off);
+        assert_eq!(default.grid_mode, GridMode::Full);
         assert!(default.show_axes);
         assert!(default.show_tick_labels);
         assert!(!default.show_horizon);

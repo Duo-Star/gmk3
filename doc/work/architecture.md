@@ -49,7 +49,7 @@ src/
 │   ├── frame.rs            SceneFrame（图元缓冲 + labels + time）与 SceneInput / FrameStyle
 │   ├── state.rs            KindMask / ViewState / Emphasis（瞬时表现态，不属于 IR）
 │   ├── style.rs            CanvasColors、DotStyle/LineStyle/ConicStyle/DdotStyle、主题配色解析
-│   ├── build.rs            StyleSpec → 画布样式、复合展开、光晕/波浪、标签、幽灵预览
+│   ├── build.rs            StyleSpec → 画布样式、复合展开、光晕/复合对象配对指示线、标签、幽灵预览
 │   ├── labels.rs           刻度/轴名 + 对象名标签（CanvasLabel 纯数据）
 │   └── query.rs            pick / snap_point / world_at_ndc / dot_to_ndc / nearest_on_line/conic / kinds_present
 │
@@ -185,7 +185,7 @@ scene::build_into(&mut scene_frame, &SceneInput {
   ├─ ViewState::emphasis(id, kind) -> Highlighted / Normal / Dimmed
   ├─ 复合类型展开为图元（Ddot=2 点，XLine=2 线，Tdot=3 点，
   │  TLine=3 线，Tcir=3 曲线，Qdot=4 点，DXLine=4 线）
-  ├─ 选中光晕/骈点波浪、待定幽灵预览（previews）
+  ├─ 选中光晕/复合对象配对指示线、待定幽灵预览（previews）
   ├─ 生成对象名标签（本轮仅点；追加在刻度标签之后）
   └─ 写入 SceneFrame { dots/lines/conics/ddots/d_dot_waves, labels, time }
 
@@ -402,7 +402,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
   按面平移/缩放、三面投影）；`ViewKind::Complex` 与 `ViewProjection::Complex` 持有该相机；
 - `scene/query.rs`：拾取优先级、命中半径、极小齐次尺度、压缩视图拾取/标签、复仿射视图
   三面投影拾取（虚点任意面投影均命中同一对象）；
-- `canvas/prepare.rs`：平面/压缩视图 uniform、坐标轴层顺序、灭线、骰点波浪；复仿射视图
+- `canvas/prepare.rs`：平面/压缩视图 uniform、坐标轴层顺序、灭线、复合对象配对指示线；复仿射视图
   用 CPU 把立方体框架、三面网格/坐标轴、实面实对象和复点三面投影写入现有 2D 线/点管线；
   `canvas/gpu.rs`：uniform 布局；
 - `gmk3_app/actions/`：状态机、点获取、布局合法性、覆盖、数值槽、渲染 smoke；

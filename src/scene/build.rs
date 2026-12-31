@@ -1,7 +1,7 @@
 //! 场景构建：把解算结果、样式与瞬时表现态派生成绘制图元与标签。
 //!
 //! 只读 `Monkey` 的解算缓存；零对象/虚对象/不可见对象不提交；
-//! 复合对象展开为基础图元，选中光晕/波浪与待定预览也在本层解析。
+//! 复合对象展开为基础图元，选中光晕/复合对象配对指示线与待定预览也在本层解析。
 
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, Shape, StyleSpec};
 use crate::monkey::{GeoObject, Monkey};
@@ -89,7 +89,7 @@ fn ddot_style(
         label_visible: s.label_visible,
         selected,
         visible: s.visible,
-        // GMK2 的 DPoint 波浪主笔画为 2.5 * style.size。
+        // 复合对象配对指示线主笔画为 2.5 * style.size（沿用 GMK2 DPoint 波浪尺度）。
         wave_width_px: 2.5 * s.width,
     }
 }
@@ -159,7 +159,7 @@ const SELECTED_HALO_WIDTH_MULT: f32 = 5.0;
 /// 复合类型按组成它们的图元绘制：交叉直线 = 2 条直线、
 /// 一对交叉直线 = 4 条直线、汆点 = 3 个点、汆线 = 3 条直线、
 /// 汆圆 = 3 条圆锥曲线、合点 = 4 个点；
-/// 合点与汆点选中时在对应点对之间绘制波浪连接。
+/// 合点与汆点选中时在对应点对之间绘制复合对象配对指示线。
 /// 直线 / 圆锥曲线选中时先提交一层光晕（宽 ×5、用 [`Palette::halo`] 的
 /// 主题衍生色），再提交对象本身——同缓冲按提交顺序绘制，光晕自然位于下层。
 fn draw_into_inner(monkey: &Monkey, frame: &mut SceneFrame, dark: bool, view: &ViewState<'_>) {
@@ -227,12 +227,45 @@ fn draw_complex_points_inner(
         let emphasis = view.emphasis(stmt.id, object.kind());
         let selected = emphasis == Emphasis::Highlighted;
         let dim = emphasis == Emphasis::Dimmed;
+        let main_color = stmt.style.color.resolve(dark);
+        let halo_color = stmt.style.color.halo(dark);
+        // 跨面辅助连线颜色：对象主色与选中光晕色之间的同名淡色。
+        let guide_color = [
+            (main_color[0] + halo_color[0]) * 0.5,
+            (main_color[1] + halo_color[1]) * 0.5,
+            (main_color[2] + halo_color[2]) * 0.5,
+            (main_color[3] + halo_color[3]) * 0.5,
+        ];
         for dot in dots {
             let Some(point) = ComplexAffine::from_dot(&dot) else {
                 continue;
             };
             let ds = dot_style(&stmt.style, dark, String::new(), selected, dim, 1.0);
-            frame.draw_complex_dot(point, ds);
+            frame.draw_complex_dot(point, ds, guide_color);
+        }
+        if selected {
+            // 复合对象配对指示线：选中骈点/合点/汆点时按既有配对方式提交波浪；
+            // 复仿射准备阶段会把每条分别投影到 X/Y 两个虚平面内，不跨面。
+            let wave_style = ddot_style(&stmt.style, dark, String::new(), selected, dim, 1.0);
+            match object {
+                GeoObject::Ddot(dd) => {
+                    frame.draw_complex_wave(*dd, wave_style);
+                }
+                GeoObject::Qdot(q) => {
+                    frame.draw_complex_wave(q.ddot_1(), wave_style.clone());
+                    frame.draw_complex_wave(q.ddot_2(), wave_style);
+                }
+                GeoObject::Tdot(t) => {
+                    let [p, q, r] = t.dots();
+                    for (a, b) in [(p, q), (q, r), (r, p)] {
+                        frame.draw_complex_wave(
+                            crate::pakoo_forest::geo::Ddot::new(a, b),
+                            wave_style.clone(),
+                        );
+                    }
+                }
+                _ => {}
+            }
         }
     }
 }
@@ -273,26 +306,32 @@ fn collect_complex_labels(
         |ndc: [f64; 2]| -> [f64; 2] { [(ndc[0] * 0.5 + 0.5) * w_pt, (0.5 - ndc[1] * 0.5) * h_pt] };
     let _ = ndc_to_pt;
 
-    // 1) 三面坐标轴名称与刻度数字（轴存在 = 另一坐标为 0 且在范围内）
+    // 1) 三面坐标轴名称与刻度数字。
+    // 与普通视图一致：坐标轴在面外时，刻度数字仍贴在对应边缘显示。
     for face in ComplexFace::ALL {
         let (ia, ib) = face.axes();
         let minor = cam.minor_grid_steps();
-        let major = minor[ia] * (MAJOR_EVERY as f64);
         let zero_b = cam.axis_to_norm(ib, 0.0);
         let zero_a = cam.axis_to_norm(ia, 0.0);
+        let axis_b_visible = (0.0..=1.0).contains(&zero_b);
+        let axis_a_visible = (0.0..=1.0).contains(&zero_a);
+        let origin_visible = axis_a_visible && axis_b_visible;
         for axis in [ia, ib] {
-            let fixed_norm = match axis {
-                _ if axis == ia => zero_b,
-                _ => zero_a,
+            let (zero_fixed, other_visible) = if axis == ia {
+                (zero_b, axis_b_visible)
+            } else {
+                (zero_a, axis_a_visible)
             };
-            if !(0.0..=1.0).contains(&fixed_norm) {
-                continue;
-            }
+            let fixed = if axis == ia {
+                zero_b.clamp(0.0, 1.0)
+            } else {
+                zero_a.clamp(0.0, 1.0)
+            };
             let point_ndc = |t: f64| -> Option<[f64; 2]> {
                 let local = if axis == ia {
-                    ComplexCamera::face_local(face, t, fixed_norm)
+                    ComplexCamera::face_local(face, t, fixed)
                 } else {
-                    ComplexCamera::face_local(face, fixed_norm, t)
+                    ComplexCamera::face_local(face, fixed, t)
                 };
                 let ndc = cam.local_to_ndc(local, aspect);
                 (ndc[0].is_finite()
@@ -301,7 +340,7 @@ fn collect_complex_labels(
                     && ndc[1].abs() <= 1.05)
                     .then_some(ndc)
             };
-            if view.show_axes {
+            if view.show_axes && other_visible {
                 if let Some(ndc) = point_ndc(0.94) {
                     out.push(CanvasLabel {
                         pos_ndc: [ndc[0] as f32, ndc[1] as f32],
@@ -316,17 +355,83 @@ fn collect_complex_labels(
                 }
             }
             if view.show_tick_labels {
+                let major = minor[axis] * (MAJOR_EVERY as f64);
                 let lo = cam.center[axis] - cam.half[axis];
                 let hi = cam.center[axis] + cam.half[axis];
                 if !(lo.is_finite() && hi.is_finite()) || major <= 0.0 {
                     continue;
                 }
+                // 刻度文字放在轴线的“负侧”（与普通视图下方/左侧习惯一致）；
+                // 轴线在观测窗口外时改为贴在最近的边缘并向面内偏移。
+                let side = if !other_visible {
+                    if zero_fixed < 0.0 { 1.0 } else { -1.0 }
+                } else if fixed < 0.12 {
+                    1.0
+                } else {
+                    -1.0
+                };
+                let dir_pt = {
+                    let mid = 0.5;
+                    let p0 = if axis == ia {
+                        ComplexCamera::face_local(face, mid, fixed)
+                    } else {
+                        ComplexCamera::face_local(face, fixed, mid)
+                    };
+                    let step = 0.02;
+                    let p1 = if axis == ia {
+                        ComplexCamera::face_local(face, mid, (fixed + step).min(1.0))
+                    } else {
+                        ComplexCamera::face_local(face, (fixed + step).min(1.0), mid)
+                    };
+                    let a0 = cam.local_to_pt(p0, aspect, [w_pt as f32, h_pt as f32]);
+                    let a1 = cam.local_to_pt(p1, aspect, [w_pt as f32, h_pt as f32]);
+                    let mut dx = a1[0] - a0[0];
+                    let mut dy = a1[1] - a0[1];
+                    // fixed==1 时无法向上采样，改用反向差分。
+                    if dx.abs() + dy.abs() < 1e-9 {
+                        let p0b = if axis == ia {
+                            ComplexCamera::face_local(face, mid, 1.0)
+                        } else {
+                            ComplexCamera::face_local(face, 1.0, mid)
+                        };
+                        let p1b = if axis == ia {
+                            ComplexCamera::face_local(face, mid, 1.0 - step)
+                        } else {
+                            ComplexCamera::face_local(face, 1.0 - step, mid)
+                        };
+                        let b0 = cam.local_to_pt(p0b, aspect, [w_pt as f32, h_pt as f32]);
+                        let b1 = cam.local_to_pt(p1b, aspect, [w_pt as f32, h_pt as f32]);
+                        dx = -(b1[0] - b0[0]);
+                        dy = -(b1[1] - b0[1]);
+                    }
+                    let len = (dx * dx + dy * dy).sqrt().max(1e-6);
+                    [dx / len, dy / len]
+                };
+                let offset_pt = [
+                    (dir_pt[0] * side * 7.0) as f32,
+                    (dir_pt[1] * side * 7.0) as f32,
+                ];
+                let anchor = if offset_pt[1].abs() >= offset_pt[0].abs() {
+                    if offset_pt[1] > 0.0 {
+                        LabelAnchor::TopCenter
+                    } else {
+                        LabelAnchor::BottomCenter
+                    }
+                } else if offset_pt[0] > 0.0 {
+                    LabelAnchor::CenterLeft
+                } else {
+                    LabelAnchor::CenterRight
+                };
                 let k0 = (lo / major).ceil() as i64;
                 let k1 = (hi / major).floor() as i64;
                 if k1 - k0 > 200 {
                     continue;
                 }
+                let skip_zero = axis == ib && origin_visible;
                 for k in k0..=k1 {
+                    if skip_zero && k == 0 {
+                        continue;
+                    }
                     let val = k as f64 * major;
                     let t = cam.axis_to_norm(axis, val);
                     if !(0.0..=1.0).contains(&t) {
@@ -337,9 +442,9 @@ fn collect_complex_labels(
                     };
                     out.push(CanvasLabel {
                         pos_ndc: [ndc[0] as f32, ndc[1] as f32],
-                        offset_pt: [0.0, 7.0],
-                        anchor: LabelAnchor::TopCenter,
-                        text: crate::scene::labels::format_tick_value(k, major, minor[ia]),
+                        offset_pt,
+                        anchor,
+                        text: crate::scene::labels::format_tick_value(k, major, minor[axis]),
                         color: colors.tick_label,
                         alpha: 0.95,
                         font_size_pt: 10.5,
@@ -371,7 +476,8 @@ fn collect_complex_labels(
         let ndc = if point.is_real() {
             proj[0]
         } else {
-            proj[0].or(proj[1]).or(proj[2])
+            // 虚点不在实面绘制点，标签依附第一个可见的虚平面投影。
+            proj[1].or(proj[2])
         };
         let Some(ndc) = ndc else {
             continue;
@@ -981,7 +1087,11 @@ mod tests {
         let (_, ddot_styles) = plotter.d_dots();
         assert_eq!(ddot_styles.len(), 1);
         assert!(ddot_styles[0].selected, "骈点选中态传入绘制");
-        assert_eq!(plotter.d_dot_wave_count(), 1, "选中骈点应提交一条波浪");
+        assert_eq!(
+            plotter.d_dot_wave_count(),
+            1,
+            "选中骈点应提交一条复合对象配对指示线"
+        );
     }
     #[test]
     fn selected_qdot_draws_two_waves() {
@@ -995,11 +1105,15 @@ mod tests {
         assert_eq!(
             plotter.d_dot_wave_count(),
             2,
-            "选中合点应为其两个骈点各提交一条波浪"
+            "选中合点应为其两个骈点各提交一条复合对象配对指示线"
         );
 
         let unselected = render(&monkey, false, &view(None));
-        assert_eq!(unselected.d_dot_wave_count(), 0, "未选中合点不提交波浪");
+        assert_eq!(
+            unselected.d_dot_wave_count(),
+            0,
+            "未选中合点不提交配对指示线"
+        );
     }
     #[test]
     fn selected_tdot_draws_three_waves() {
@@ -1013,11 +1127,15 @@ mod tests {
         assert_eq!(
             plotter.d_dot_wave_count(),
             3,
-            "选中汆点应为其三条边各提交一条波浪"
+            "选中汆点应为其三条边各提交一条复合对象配对指示线"
         );
 
         let unselected = render(&monkey, false, &view(None));
-        assert_eq!(unselected.d_dot_wave_count(), 0, "未选中汆点不提交波浪");
+        assert_eq!(
+            unselected.d_dot_wave_count(),
+            0,
+            "未选中汆点不提交配对指示线"
+        );
     }
     #[test]
     fn triangle_types_draw_component_primitives() {
@@ -1046,6 +1164,102 @@ mod tests {
         let plotter = render(&m, false, &view(None));
         assert_eq!(plotter.dots().0.len(), 6);
         assert_eq!(plotter.conics().0.len(), 4, "三旁切圆 + 内切圆");
+    }
+
+    #[test]
+    fn complex_axis_ticks_remain_on_edge_when_axis_leaves_face() {
+        use crate::view::model::{ViewData, ViewKind};
+
+        let mut monkey = Monkey::from_dsl("a: d_xyz_f_f_f 0 0 1\n").unwrap();
+        monkey.solve();
+        let mut view_data = ViewData::default_for(ViewKind::Complex);
+        view_data.show_axes = true;
+        view_data.show_tick_labels = true;
+        // 把实面 Y_re 轴（Y_re=0）移出观测窗口：刻度数字仍应贴在实面边缘。
+        view_data.complex_center[1] = 10.0;
+        let mut frame = SceneFrame::new();
+        let style = FrameStyle {
+            dark: false,
+            colors: CanvasColors::LIGHT,
+            line_style: crate::view::LineStyleId::Normal,
+        };
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view_data,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &ViewState::default(),
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        let ticks: Vec<&CanvasLabel> = frame
+            .labels
+            .iter()
+            .filter(|l| l.kind == LabelKind::AxisTick)
+            .collect();
+        assert!(!ticks.is_empty(), "轴移出窗口后仍应保留刻度数字");
+        // X_re 轴（Y_re=0）在窗口外，轴名隐藏，但其刻度数字仍在边缘。
+        assert!(
+            !frame.labels.iter().any(|l| l.kind == LabelKind::AxisName
+                && l.text == "X_re"
+                && l.pos_ndc[0].abs() < 0.1),
+            "X_re 轴名在轴不可见时隐藏"
+        );
+        assert!(ticks.iter().any(|l| l.text == "2.5" || l.text == "-2.5"));
+    }
+
+    #[test]
+    fn complex_selected_qdot_submits_two_pairing_indicators() {
+        use crate::view::model::{ViewData, ViewKind};
+
+        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 1 0 1\nC: c_circle_cp_d_d O A\nL1: l_abc_f_f_f 0 1 -3\nd1 d2 : d_d_ins_l_c L1 C\nL2: l_abc_f_f_f 1 0 -2\nd3 d4 : d_d_ins_l_c L2 C\nq: qd_d4_d_d_d_d d1 d2 d3 d4\n";
+        let mut monkey = Monkey::from_dsl(dsl).expect("解析成功");
+        monkey.solve();
+        let q_id = monkey.id_of("q").unwrap();
+        assert!(!monkey.value_of(q_id).unwrap().is_real(), "q 应为复合点");
+        let view_data = ViewData::default_for(ViewKind::Complex);
+        let mut frame = SceneFrame::new();
+        let style = FrameStyle {
+            dark: false,
+            colors: CanvasColors::LIGHT,
+            line_style: crate::view::LineStyleId::Normal,
+        };
+        let selected = [q_id];
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view_data,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &ViewState {
+                    selected: Some(q_id),
+                    highlighted: &selected,
+                    hovered: None,
+                    focus: None,
+                },
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        assert_eq!(frame.complex_dots().len(), 8, "四个复点 + 合点四分点");
+        assert_eq!(frame.complex_wave_count(), 2, "合点两条配对指示线");
+        // 跨面辅助连线颜色介于主色与光晕色之间。
+        let main = crate::monkey::theme::Palette::Atom.resolve(false);
+        let halo = crate::monkey::theme::Palette::Atom.halo(false);
+        let guide = frame.complex_dots()[0].guide_color;
+        for i in 0..4 {
+            assert!(
+                (guide[i] - (main[i] + halo[i]) * 0.5).abs() < 1e-6,
+                "guide color channel {i}"
+            );
+        }
+        assert!(guide[3] < main[3] && guide[3] > halo[3]);
     }
 
     #[test]
@@ -1126,7 +1340,7 @@ mod tests {
         );
         assert!(real_frame.complex_dots().is_empty());
 
-        // 选中虚骈点：各复分点带选中态；准备阶段会额外产生面内垂线。
+        // 选中虚骈点：各复分点带选中态；准备阶段会额外产生跨面辅助连线与配对指示线。
         let selected = [dd_id];
         let mut selected_frame = SceneFrame::new();
         build_into(

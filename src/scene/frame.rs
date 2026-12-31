@@ -42,8 +42,16 @@ pub struct SceneInput<'a> {
     pub time: f64,
 }
 
-/// 骈点选中的波浪绘制请求（合点可提交两条，对应其两个骈点）。
+/// 复合对象配对指示线（选中骈点/合点/汆点时连接配对点的动态波浪；
+/// 合点可提交两条，对应其两个骈点）。
 pub(crate) struct DdotWave {
+    pub(crate) d_dot: Ddot,
+    pub(crate) style: DdotStyle,
+}
+
+/// 复仿射视图中的复合对象配对指示线请求（非实骈点/合点/汆点选中时，
+/// 分别在两个虚平面内各绘制一条，不跨面）。
+pub(crate) struct ComplexWave {
     pub(crate) d_dot: Ddot,
     pub(crate) style: DdotStyle,
 }
@@ -53,6 +61,8 @@ pub(crate) struct DdotWave {
 pub struct ComplexDotDraw {
     pub(crate) point: ComplexAffine,
     pub(crate) style: DotStyle,
+    /// 选中时跨面辅助连线的颜色（对象主色与选中光晕色之间的淡色）。
+    pub(crate) guide_color: [f32; 4],
 }
 
 /// 一帧场景：已展开、已过滤、已解析样式的基础图元与画布标签。
@@ -69,6 +79,7 @@ pub struct SceneFrame {
     pub(crate) d_dots: Vec<Ddot>,
     pub(crate) d_dot_styles: Vec<DdotStyle>,
     pub(crate) d_dot_waves: Vec<DdotWave>,
+    pub(crate) complex_waves: Vec<ComplexWave>,
     pub(crate) complex_dots: Vec<ComplexDotDraw>,
     pub(crate) time_sec: f64,
     pub labels: Vec<CanvasLabel>,
@@ -93,6 +104,7 @@ impl SceneFrame {
         self.d_dots.clear();
         self.d_dot_styles.clear();
         self.d_dot_waves.clear();
+        self.complex_waves.clear();
         self.complex_dots.clear();
         self.labels.clear();
         self.time_sec = 0.0;
@@ -105,12 +117,30 @@ impl SceneFrame {
     }
 
     #[inline]
-    pub(crate) fn draw_complex_dot(&mut self, point: ComplexAffine, style: DotStyle) {
-        self.complex_dots.push(ComplexDotDraw { point, style });
+    pub(crate) fn draw_complex_dot(
+        &mut self,
+        point: ComplexAffine,
+        style: DotStyle,
+        guide_color: [f32; 4],
+    ) {
+        self.complex_dots.push(ComplexDotDraw {
+            point,
+            style,
+            guide_color,
+        });
+    }
+
+    #[inline]
+    pub(crate) fn draw_complex_wave(&mut self, d_dot: Ddot, style: DdotStyle) {
+        self.complex_waves.push(ComplexWave { d_dot, style });
     }
 
     pub fn complex_dots(&self) -> &[ComplexDotDraw] {
         &self.complex_dots
+    }
+
+    pub fn complex_wave_count(&self) -> usize {
+        self.complex_waves.len()
     }
 
     #[inline]

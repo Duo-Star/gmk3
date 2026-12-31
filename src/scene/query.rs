@@ -143,7 +143,11 @@ fn complex_dot_distance_px(
     let mut best: Option<f64> = None;
     let use_real_only = point.is_real();
     for (i, p) in proj.into_iter().enumerate() {
+        // 实点只画/只点实面；虚点不画实面点，只可点 X/Y 两个虚平面投影。
         if use_real_only && i != 0 {
+            continue;
+        }
+        if !use_real_only && i == 0 {
             continue;
         }
         let Some(p) = p else { continue };
@@ -1135,8 +1139,11 @@ mod tests {
             y_im: 0.0,
         };
         let proj = cam.project_point(p, aspect);
-        for face in 0..3 {
-            let ndc = proj[face].expect("投影应在面内");
+        // 虚点不画实平面上的点，因此实面投影位置不选中 dd（该处落在直线 L 上会选中 L）。
+        let real_ndc = proj[0].expect("实面投影在范围内");
+        assert_ne!(pick(&m, &view, vp, real_ndc, None), Some(dd_id));
+        for face in 1..3 {
+            let ndc = proj[face].expect("投影应在虚面内");
             assert_eq!(
                 pick(&m, &view, vp, ndc, None),
                 Some(dd_id),

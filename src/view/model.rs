@@ -67,10 +67,10 @@ impl ViewData {
             complex_rot: default_complex_rotation(),
             // 新建平面视图默认：空白网格、不显示坐标轴/刻度文字、显示灭线；
             // 压缩视图保留原有默认（主要+次要网格、坐标轴与刻度开启）；
-            // 复仿射视图默认：空白网格、坐标轴与刻度开启、不显示灭线。
+            // 复仿射视图默认：主要+次要网格、坐标轴与刻度开启、不显示灭线。
             grid_mode: match kind {
-                ViewKind::Projective | ViewKind::Complex => GridMode::Off,
-                ViewKind::Compact => GridMode::Full,
+                ViewKind::Projective => GridMode::Off,
+                ViewKind::Compact | ViewKind::Complex => GridMode::Full,
             },
             show_axes: kind != ViewKind::Projective,
             show_tick_labels: kind != ViewKind::Projective,

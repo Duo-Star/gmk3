@@ -165,7 +165,7 @@ fn push_compact_dot(
     }
 }
 
-/// 骈点选中波浪参数：参考 GMK2 gOBJPainter 的 DPoint 动态波浪。
+/// 复合对象配对指示线参数：参考 GMK2 gOBJPainter 的 DPoint 动态波浪。
 const DDOT_WAVE_AMPLITUDE: f64 = 0.18;
 const DDOT_WAVE_FREQ: f64 = 10.0;
 const DDOT_WAVE_PHASE_SPEED: f64 = 2.5;
@@ -280,7 +280,7 @@ fn push_wave_strip(
     }
 }
 
-/// 生成选中骈点的动态波浪：世界仿射坐标按 GMK2 公式采样，投影到当前视图后挤出连续三角带。
+/// 生成复合对象配对指示线（选中骈点/合点/汆点）：世界仿射坐标按 GMK2 公式采样，投影到当前视图后挤出连续三角带。
 fn append_ddot_wave(
     d_dot: &Ddot,
     style: &DdotStyle,
@@ -390,6 +390,115 @@ fn append_ddot_wave(
     }
 }
 
+/// 复合对象配对指示线（复仿射视图）：在指定虚平面内连接一对复点投影的动态波浪。
+///
+/// 波浪只在单个面内按该面的坐标生成并裁剪到面内，不跨面；选中非实骈点/合点/汆点时
+/// 分别在 X 复面与 Y 复面各绘制一条。
+#[allow(clippy::too_many_arguments)]
+fn append_complex_ddot_wave(
+    d_dot: &Ddot,
+    style: &DdotStyle,
+    face: ComplexFace,
+    cam: &ComplexCamera,
+    time_sec: f64,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+    aspect: f64,
+    out: &mut Vec<LineVertex>,
+) {
+    let (Some(pa), Some(pb)) = (
+        crate::view::complex::ComplexAffine::from_dot(&d_dot.p()),
+        crate::view::complex::ComplexAffine::from_dot(&d_dot.q()),
+    ) else {
+        return;
+    };
+    let face_world = |p: crate::view::complex::ComplexAffine| -> [f64; 2] {
+        match face {
+            ComplexFace::X => [p.x_re, p.x_im],
+            ComplexFace::Y => [p.y_re, p.y_im],
+            ComplexFace::Real => [p.x_re, p.y_re],
+        }
+    };
+    let p1 = face_world(pa);
+    let p2 = face_world(pb);
+    let vx = p2[0] - p1[0];
+    let vy = p2[1] - p1[1];
+    let len = (vx * vx + vy * vy).sqrt();
+    if !len.is_finite() || len < 1e-9 {
+        return;
+    }
+    let (ux, uy) = (-vy / len, vx / len);
+    let amp_len = ddot_wave_amplitude_len(len);
+    let cycles = ddot_wave_cycles(len);
+    let segments = ((cycles * DDOT_WAVE_SAMPLES_PER_CYCLE).ceil() as usize)
+        .clamp(DDOT_WAVE_MIN_SEGMENTS, DDOT_WAVE_MAX_SEGMENTS);
+
+    let mut samples: Vec<Option<[f64; 2]>> = Vec::with_capacity(segments + 1);
+    for i in 0..=segments {
+        let t = i as f64 / segments as f64;
+        let env = t * (1.0 - t);
+        let phase = std::f64::consts::TAU * cycles * t + DDOT_WAVE_PHASE_SPEED * time_sec;
+        let off = phase.sin() * DDOT_WAVE_AMPLITUDE * amp_len * env;
+        let wx = p1[0] + t * vx + ux * off;
+        let wy = p1[1] + t * vy + uy * off;
+        let [ta, tb] = cam.face_world_to_param(face, wx, wy);
+        if !(0.0..=1.0).contains(&ta) || !(0.0..=1.0).contains(&tb) {
+            samples.push(None);
+            continue;
+        }
+        let local = ComplexCamera::face_local(face, ta, tb);
+        let ndc = cam.local_to_ndc(local, aspect);
+        samples.push((ndc[0].is_finite() && ndc[1].is_finite()).then_some(ndc));
+    }
+
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    let mut run_start: Option<usize> = None;
+    for (i, sample) in samples.iter().enumerate() {
+        match sample {
+            Some(_) => {
+                if run_start.is_none() {
+                    run_start = Some(i);
+                }
+            }
+            None => {
+                if let Some(st) = run_start {
+                    if i >= st + 2 {
+                        runs.push((st, i));
+                    }
+                    run_start = None;
+                }
+            }
+        }
+    }
+    if let Some(st) = run_start {
+        if samples.len() >= st + 2 {
+            runs.push((st, samples.len()));
+        }
+    }
+    if runs.is_empty() {
+        return;
+    }
+
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let main_half = 0.5 * style.wave_width_px.max(0.1) * pixels_per_point;
+    let halo_half = main_half * DDOT_WAVE_HALO_SCALE;
+    let main_color = style.color;
+    let halo_color = [
+        main_color[0],
+        main_color[1],
+        main_color[2],
+        main_color[3].clamp(0.0, 1.0) * DDOT_WAVE_HALO_ALPHA,
+    ];
+    for (half_width, color) in [(halo_half, halo_color), (main_half, main_color)] {
+        let half_ext = half_width + 1.0;
+        for &(start, end) in &runs {
+            let pts: Vec<[f64; 2]> = samples[start..end].iter().filter_map(|s| *s).collect();
+            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, color, out);
+        }
+    }
+}
+
 pub fn prepare_draw_data(
     frame: &SceneFrame,
     view: &ViewData,
@@ -467,7 +576,7 @@ fn prepare_projective_draw_data(
         );
     }
 
-    // 2.5 选中的骈点/合点：动态波浪（世界坐标采样 -> 投影到 NDC -> 挤出线段）
+    // 2.5 选中的骈点/合点：复合对象配对指示线（世界坐标采样 -> 投影到 NDC -> 挤出线段）
     let h_proj = h;
     for wave in &frame.d_dot_waves {
         if !wave.style.visible {
@@ -756,7 +865,7 @@ fn prepare_compact_draw_data(
         );
     }
 
-    // 紧致视图的选中骈点波浪：投影到 NDC 后复用 screen-space line_pipeline。
+    // 紧致视图的复合对象配对指示线：投影到 NDC 后复用 screen-space line_pipeline。
     let mut line_vertices = Vec::new();
     let cam_copy = *cam;
     for wave in &frame.d_dot_waves {
@@ -1367,7 +1476,7 @@ fn prepare_complex_draw_data(
         }
     }
 
-    // 5. 实骈点/合点选中波浪（投影到实面）
+    // 5. 实骈点/合点的复合对象配对指示线（投影到实面）
     for wave in &frame.d_dot_waves {
         if !wave.style.visible {
             continue;
@@ -1386,7 +1495,28 @@ fn prepare_complex_draw_data(
         );
     }
 
-    // 6. 选中虚点的面内垂线连接
+    // 5.5 复合对象配对指示线：非实骈点/合点/汆点选中时分别在两个虚平面内绘制。
+    for wave in &frame.complex_waves {
+        if !wave.style.visible {
+            continue;
+        }
+        for face in [ComplexFace::X, ComplexFace::Y] {
+            append_complex_ddot_wave(
+                &wave.d_dot,
+                &wave.style,
+                face,
+                cam,
+                frame.time_sec,
+                [w_px, h_px],
+                pixels_per_point,
+                aspect,
+                &mut line_vertices,
+            );
+        }
+    }
+
+    // 6. 跨面辅助连线：选中虚点时，实面到共享轴的垂线 + 虚面内垂线。
+    // 虚点本身不画实面点，但实面上的跨面辅助连线仍然绘制。
     for cd in &frame.complex_dots {
         let p = cd.point;
         let ds = &cd.style;
@@ -1397,8 +1527,8 @@ fn prepare_complex_draw_data(
         if proj.iter().all(|v| v.is_none()) {
             continue;
         }
-        let mut guide_color = ds.color;
-        guide_color[3] *= 0.62;
+        // 颜色介于对象主色与选中光晕色之间（同名淡色）。
+        let guide_color = cd.guide_color;
         let half = 0.5 * 1.05 * pixels_per_point;
         let u = cam.axis_to_norm(AXIS_X_RE, p.x_re);
         let v = cam.axis_to_norm(AXIS_Y_RE, p.y_re);
@@ -1555,7 +1685,8 @@ fn prepare_complex_draw_data(
                 );
             }
         } else {
-            for ndc in proj.into_iter().flatten() {
+            // 虚点不画实平面上的点；只在 X / Y 复平面绘制投影点。
+            for ndc in proj.into_iter().skip(1).flatten() {
                 push_point(
                     ndc,
                     radius,
@@ -1909,8 +2040,8 @@ mod tests {
             },
         );
         let data = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
-        // 实点 O/A（2）+ 虚骈点两分点 × 三面（6）
-        assert_eq!(data.point_instances.len(), 8);
+        // 实点 O/A（2）+ 虚骈点两分点 × 两个虚面（4）；虚点不再画实面点
+        assert_eq!(data.point_instances.len(), 6);
         assert_eq!(data.uniforms.grid_mode, 0);
         assert_eq!(data.uniforms.show_horizon, 0);
         assert!(
@@ -1924,7 +2055,8 @@ mod tests {
                 .all(|v| v.pos_ndc[0].is_finite() && v.pos_ndc[1].is_finite())
         );
 
-        // 选中虚骈点：两个复分点各产生 4 段面内垂线，共 8 段 = 48 顶点。
+        // 选中虚骈点：两个复分点各产生 4 段跨面辅助连线（共 48 顶点），
+        // 并在 X/Y 两个虚平面各生成一条复合对象配对指示线。
         let selected = ViewState {
             selected: Some(dd_id),
             ..Default::default()
@@ -1943,19 +2075,24 @@ mod tests {
                 time: 0.0,
             },
         );
-        let data_sel = prepare_draw_data(&frame_sel, &view, &style, [800.0, 600.0], 1.0);
         assert_eq!(
-            data_sel.line_vertices.len(),
-            data.line_vertices.len() + 48,
-            "选中虚点应追加面内垂线"
+            frame_sel.complex_wave_count(),
+            1,
+            "选中虚骈点应生成一条复合对象配对指示线请求"
         );
+        let data_sel = prepare_draw_data(&frame_sel, &view, &style, [800.0, 600.0], 1.0);
         assert!(
+            data_sel.line_vertices.len() > data.line_vertices.len() + 48,
+            "选中虚点应追加跨面辅助连线与两个虚面的复合对象配对指示线"
+        );
+        assert_eq!(
             data_sel
                 .point_instances
                 .iter()
                 .filter(|p| p.selected != 0)
-                .count()
-                >= 6
+                .count(),
+            4,
+            "两个虚分点在 X/Y 两个虚面各选中高亮一个投影点"
         );
     }
 
@@ -1964,6 +2101,7 @@ mod tests {
         let mut view = ViewData::default_for(ViewKind::Complex);
         view.show_axes = false;
         view.show_tick_labels = false;
+        view.grid_mode = GridMode::Off;
         let style = default_style(true);
         let frame = SceneFrame::new();
         let off = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);

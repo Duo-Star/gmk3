@@ -75,7 +75,7 @@ pub struct DdotStyle {
     pub label_visible: bool,
     pub selected: bool,
     pub visible: bool,
-    /// 选中波浪主曲线线宽（逻辑 pt，随 DSL 粗细倍率缩放；GMK2 为 2.5*size）。
+    /// 复合对象配对指示线主曲线线宽（逻辑 pt，随 DSL 粗细倍率缩放；GMK2 为 2.5*size）。
     pub wave_width_px: f32,
 }
 

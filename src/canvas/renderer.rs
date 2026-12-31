@@ -588,7 +588,7 @@ impl CanvasGpuResources {
                 render_pass.draw(0..6, 0..self.compact_curve_instance_count);
             }
 
-            // 1.5 紧致视图中的选中骈点波浪（投影到 NDC 的屏幕空间线段）
+            // 1.5 紧致视图中的复合对象配对指示线（投影到 NDC 的屏幕空间线段）
             if self.line_vertex_count > 0 {
                 render_pass.set_pipeline(&self.line_pipeline);
                 render_pass.set_bind_group(0, &self.uniform_bind_group, &[]);
