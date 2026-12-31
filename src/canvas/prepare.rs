@@ -14,7 +14,8 @@ use crate::scene::style::DdotStyle;
 use crate::view::ViewData;
 use crate::view::camera::{Mat3F64, ProjectiveCamera, clip_line_to_ndc};
 use crate::view::complex::{
-    AXIS_X_IM, AXIS_X_RE, AXIS_Y_IM, AXIS_Y_RE, ComplexCamera, ComplexFace, clip_line_to_rect,
+    AXIS_X_IM, AXIS_X_RE, AXIS_Y_IM, AXIS_Y_RE, COMPLEX_AXIS_INDICATORS, ComplexCamera,
+    ComplexFace, clip_line_to_rect,
 };
 use crate::view::grid::{
     GridMode, MAJOR_EVERY, build_grid_inv_matrix, grid_minor_step, grid_minor_step_compact,
@@ -1596,6 +1597,22 @@ fn prepare_complex_draw_data(
         }
     }
 
+    // 6.5 坐标轴指示轴：沿正方体外圈四条指定棱的彩色指示线，末端标签由标签层绘制。
+    for indicator in &COMPLEX_AXIS_INDICATORS {
+        let p0 = cam.local_to_ndc(indicator.start, aspect);
+        let p1 = cam.local_to_ndc(indicator.end, aspect);
+        push_ndc_segment(
+            p0,
+            p1,
+            w_px,
+            h_px,
+            0.5 * 2.4 * pixels_per_point,
+            indicator.color,
+            -1.0,
+            &mut line_vertices,
+        );
+    }
+
     // 7. 点：网格点 + 实面实点 + 复点三面投影
     let mut point_instances: Vec<PointInstance> = Vec::new();
     point_instances.extend(grid_dots);
@@ -2094,6 +2111,29 @@ mod tests {
             4,
             "两个虚分点在 X/Y 两个虚面各选中高亮一个投影点"
         );
+    }
+
+    #[test]
+    fn complex_axis_indicators_add_four_colored_segments() {
+        use crate::view::complex::COMPLEX_AXIS_INDICATORS;
+        use crate::view::model::ViewKind;
+
+        let mut view = ViewData::default_for(ViewKind::Complex);
+        view.grid_mode = GridMode::Off;
+        view.show_axes = false;
+        view.show_tick_labels = false;
+        let style = default_style(false);
+        let data = prepare_draw_data(&SceneFrame::new(), &view, &style, [1200.0, 900.0], 1.0);
+        // 正方体 12 条棱（72 顶点）+ 4 条指示轴（24 顶点）。
+        assert_eq!(data.line_vertices.len(), 96);
+        for ind in &COMPLEX_AXIS_INDICATORS {
+            let count = data
+                .line_vertices
+                .iter()
+                .filter(|v| v.color == ind.color)
+                .count();
+            assert_eq!(count, 6, "{} 指示线应为 6 个顶点", ind.name);
+        }
     }
 
     #[test]

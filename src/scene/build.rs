@@ -12,7 +12,9 @@ use crate::scene::query::ndc_in_view;
 use crate::scene::state::{Emphasis, ViewState};
 use crate::scene::style::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
 use crate::view::ViewKind;
-use crate::view::complex::{AXIS_X_RE, AXIS_Y_RE, ComplexAffine, ComplexCamera, ComplexFace};
+use crate::view::complex::{
+    AXIS_X_RE, AXIS_Y_RE, COMPLEX_AXIS_INDICATORS, ComplexAffine, ComplexCamera, ComplexFace,
+};
 use crate::view::grid::MAJOR_EVERY;
 use crate::view::projection::ViewProjection;
 
@@ -304,7 +306,6 @@ fn collect_complex_labels(
     let h_pt = f64::from(viewport_px[1]) / ppp;
     let ndc_to_pt =
         |ndc: [f64; 2]| -> [f64; 2] { [(ndc[0] * 0.5 + 0.5) * w_pt, (0.5 - ndc[1] * 0.5) * h_pt] };
-    let _ = ndc_to_pt;
 
     // 1) 三面坐标轴名称与刻度数字。
     // 与普通视图一致：坐标轴在面外时，刻度数字仍贴在对应边缘显示。
@@ -453,6 +454,50 @@ fn collect_complex_labels(
                 }
             }
         }
+    }
+
+    // 1.5) 四条坐标轴指示轴的末端名称（颜色与指示线一致，始终显示）。
+    for indicator in &COMPLEX_AXIS_INDICATORS {
+        let end = cam.local_to_ndc(indicator.end, aspect);
+        if !end[0].is_finite() || !end[1].is_finite() {
+            continue;
+        }
+        // 用靠近末端的短段求屏幕方向，把轴名放在末端外侧。
+        let back = [
+            indicator.end[0] - 0.02 * (indicator.end[0] - indicator.start[0]),
+            indicator.end[1] - 0.02 * (indicator.end[1] - indicator.start[1]),
+            indicator.end[2] - 0.02 * (indicator.end[2] - indicator.start[2]),
+        ];
+        let prev = cam.local_to_ndc(back, aspect);
+        let prev_pt = ndc_to_pt(prev);
+        let end_pt = ndc_to_pt(end);
+        let mut dx = end_pt[0] - prev_pt[0];
+        let mut dy = end_pt[1] - prev_pt[1];
+        let len = (dx * dx + dy * dy).sqrt().max(1e-6);
+        dx /= len;
+        dy /= len;
+        let offset_pt = [(dx * 8.0) as f32, (dy * 8.0) as f32];
+        let anchor = if offset_pt[1].abs() >= offset_pt[0].abs() {
+            if offset_pt[1] > 0.0 {
+                LabelAnchor::TopCenter
+            } else {
+                LabelAnchor::BottomCenter
+            }
+        } else if offset_pt[0] > 0.0 {
+            LabelAnchor::CenterLeft
+        } else {
+            LabelAnchor::CenterRight
+        };
+        out.push(CanvasLabel {
+            pos_ndc: [end[0] as f32, end[1] as f32],
+            offset_pt,
+            anchor,
+            text: indicator.name.to_owned(),
+            color: indicator.color,
+            alpha: 1.0,
+            font_size_pt: 12.5,
+            kind: LabelKind::AxisName,
+        });
     }
 
     // 2) 对象名：每个点只显示一次，优先放在实面投影；若实面投影出界，则退到可见的虚面投影
@@ -1164,6 +1209,64 @@ mod tests {
         let plotter = render(&m, false, &view(None));
         assert_eq!(plotter.dots().0.len(), 6);
         assert_eq!(plotter.conics().0.len(), 4, "三旁切圆 + 内切圆");
+    }
+
+    #[test]
+    fn complex_axis_indicator_lines_and_labels_are_always_present() {
+        use crate::view::complex::COMPLEX_AXIS_INDICATORS;
+        use crate::view::model::{ViewData, ViewKind};
+
+        let mut monkey = Monkey::from_dsl("a: d_xyz_f_f_f 0 0 1\n").unwrap();
+        monkey.solve();
+        let mut view_data = ViewData::default_for(ViewKind::Complex);
+        view_data.show_axes = false;
+        view_data.show_tick_labels = false;
+        let mut frame = SceneFrame::new();
+        let style = FrameStyle {
+            dark: false,
+            colors: CanvasColors::LIGHT,
+            line_style: crate::view::LineStyleId::Normal,
+        };
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view_data,
+                viewport_px: [1200.0, 900.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &ViewState::default(),
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        for ind in &COMPLEX_AXIS_INDICATORS {
+            let label = frame
+                .labels
+                .iter()
+                .find(|l| l.kind == LabelKind::AxisName && l.text == ind.name)
+                .unwrap_or_else(|| panic!("缺少指示轴标签 {}", ind.name));
+            assert_eq!(
+                label.color, ind.color,
+                "{} 标签颜色应与指示线一致",
+                ind.name
+            );
+            assert!(label.pos_ndc[0].is_finite() && label.pos_ndc[1].is_finite());
+        }
+        // 四条指示轴各自的颜色互不相同。
+        let mut colors: Vec<[u32; 3]> = COMPLEX_AXIS_INDICATORS
+            .iter()
+            .map(|i| {
+                [
+                    (i.color[0] * 255.0).round() as u32,
+                    (i.color[1] * 255.0).round() as u32,
+                    (i.color[2] * 255.0).round() as u32,
+                ]
+            })
+            .collect();
+        colors.sort();
+        colors.dedup();
+        assert_eq!(colors.len(), 4);
     }
 
     #[test]
