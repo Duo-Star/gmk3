@@ -114,7 +114,7 @@ impl Gmk3App {
         action
     }
 
-    /// 画布属性栏的「视图」区：标题右侧是新建平面/压缩视图按钮；
+    /// 画布属性栏的「视图」区：标题右侧是新建平面/压缩/复仿射视图按钮；
     /// 下方直接纵列视图行，超过 3 项时只滚动该列表。
     pub(crate) fn draw_view_list(&mut self, ui: &mut egui::Ui) {
         const ROW_H: f32 = 30.0;
@@ -128,12 +128,19 @@ impl Gmk3App {
         let width = ui.available_width().max(96.0);
         let mut add_kind: Option<ViewKind> = None;
 
-        // 标题行：左侧「视图」，右侧靠右两个新建按钮。
+        // 标题行：左侧「视图」，右侧靠右三个新建按钮（平面 / 压缩 / 复仿射）。
         let (header_rect, _) = ui.allocate_exact_size(vec2(width, 26.0), Sense::hover());
         let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
-        let compact_rect = egui::Rect::from_min_size(
+        let complex_rect = egui::Rect::from_min_size(
             egui::pos2(
                 header_rect.right() - ADDBTN_W,
+                header_rect.center().y - ADDBTN_H * 0.5,
+            ),
+            vec2(ADDBTN_W, ADDBTN_H),
+        );
+        let compact_rect = egui::Rect::from_min_size(
+            egui::pos2(
+                complex_rect.left() - ADDBTN_GAP - ADDBTN_W,
                 header_rect.center().y - ADDBTN_H * 0.5,
             ),
             vec2(ADDBTN_W, ADDBTN_H),
@@ -161,6 +168,14 @@ impl Gmk3App {
             )
             .on_hover_cursor(egui::CursorIcon::PointingHand)
             .on_hover_text(Text::AddViewCompact.text(lang));
+        let complex_resp = ui
+            .interact(
+                complex_rect,
+                ui.scope_id().with("view_add_complex"),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(Text::AddViewComplex.text(lang));
         if ui.is_rect_visible(header_rect) {
             let painter = ui.painter();
             painter.text(
@@ -170,9 +185,10 @@ impl Gmk3App {
                 egui::FontId::proportional(13.0),
                 ui.visuals().text_color(),
             );
-            for (rect, resp, compact) in [
-                (plane_rect, &plane_resp, false),
-                (compact_rect, &compact_resp, true),
+            for (rect, resp, kind) in [
+                (plane_rect, &plane_resp, ViewKind::Projective),
+                (compact_rect, &compact_resp, ViewKind::Compact),
+                (complex_rect, &complex_resp, ViewKind::Complex),
             ] {
                 if resp.hovered() {
                     painter.rect_filled(
@@ -189,7 +205,7 @@ impl Gmk3App {
                 } else {
                     ui.visuals().weak_text_color()
                 };
-                draw_new_view_icon(painter, rect.center(), color, compact);
+                draw_new_view_icon(painter, rect.center(), color, kind);
             }
         }
         if plane_resp.clicked() {
@@ -197,6 +213,9 @@ impl Gmk3App {
         }
         if compact_resp.clicked() {
             add_kind = Some(ViewKind::Compact);
+        }
+        if complex_resp.clicked() {
+            add_kind = Some(ViewKind::Complex);
         }
 
         ui.add_space(2.0);
@@ -250,16 +269,30 @@ impl Gmk3App {
     }
 }
 
-/// 新建视图按钮图标：平面视图为圆角正方形 + 中心加号，压缩视图为圆 + 中心加号。
+/// 新建视图按钮图标：平面视图为圆角正方形 + 中心加号，压缩视图为圆 + 中心加号，
+/// 复仿射视图为三面立方体框架 + 中心加号。
 fn draw_new_view_icon(
     painter: &egui::Painter,
     center: egui::Pos2,
     color: egui::Color32,
-    compact: bool,
+    kind: ViewKind,
 ) {
     let stroke = egui::Stroke::new(1.25, color);
-    if compact {
+    if kind == ViewKind::Compact {
         painter.circle_stroke(center, 7.5, stroke);
+    } else if kind == ViewKind::Complex {
+        let r = 7.5;
+        let p = |angle: f32| {
+            let rad = angle.to_radians();
+            egui::pos2(center.x + r * rad.cos(), center.y + r * rad.sin())
+        };
+        let pts = [p(30.0), p(90.0), p(150.0), p(210.0), p(270.0), p(330.0)];
+        for i in 0..6 {
+            painter.line_segment([pts[i], pts[(i + 1) % 6]], stroke);
+        }
+        for idx in [1usize, 3, 5] {
+            painter.line_segment([center, pts[idx]], stroke);
+        }
     } else {
         let rect = egui::Rect::from_center_size(center, vec2(15.0, 15.0));
         painter.rect_stroke(

@@ -16,7 +16,7 @@ use std::time::Instant;
 
 use super::view_motion::ViewAnim;
 use crate::gmk3_app::theme::Theme;
-use crate::view::LineStyleId;
+use crate::view::{ComplexFace, LineStyleId};
 
 #[cfg(target_os = "android")]
 pub(crate) struct PerfLog {
@@ -34,6 +34,13 @@ pub(crate) enum DragMode {
     Free { homogeneous: bool },
     /// 参数点：改其字面量实参（沿所引用的直线/曲线滑动求参数）。
     Param { lit_slot: usize, ref_id: ObjectId },
+}
+
+/// 复仿射视图画布拖拽：框架旋转或某个面内平移。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum ComplexDragMode {
+    Rotate,
+    Pan(ComplexFace),
 }
 
 /// 拖拽中的对象。
@@ -243,6 +250,8 @@ pub(crate) struct UiState {
     pub(crate) examples_picker: bool,
     pub(crate) version_dialog: bool,
     pub(crate) drag: Option<DragState>,
+    /// 复仿射视图画布手势状态（不进文档）。
+    pub(crate) complex_drag: Option<ComplexDragMode>,
     /// 构造等待点时鼠标当前的点预览解析（实时更新待定条参数 chip）。
     pub(crate) pending_point: Option<crate::gmk3_app::actions::point::PointPreview>,
     pub(crate) delete_confirm: Option<ObjectId>,
@@ -277,6 +286,7 @@ impl Default for UiState {
             examples_picker: false,
             version_dialog: false,
             drag: None,
+            complex_drag: None,
             pending_point: None,
             delete_confirm: None,
             comment_edit: None,

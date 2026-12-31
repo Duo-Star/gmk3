@@ -51,6 +51,7 @@ impl Gmk3App {
                 self.cancel_view_anim();
                 self.reset_action_manager();
                 self.ui.drag = None;
+                self.ui.complex_drag = None;
                 self.ui.delete_confirm = None;
                 self.ui.comment_edit = None;
                 self.ui.literal_edit = None;

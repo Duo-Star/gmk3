@@ -6,6 +6,7 @@
 use crate::monkey::Monkey;
 use crate::monkey::gmk::{self, DiagKind, Diagnostic};
 use crate::view::camera::Mat3F64;
+use crate::view::complex::ComplexCamera;
 use crate::view::export::CanvasSpec;
 use crate::view::grid::GridMode;
 use crate::view::model::{ViewData, ViewKind, ViewSet};
@@ -682,6 +683,7 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
             kind = match val {
                 "projective" => ViewKind::Projective,
                 "compact" | "compact_fixed" | "compact_rotating" => ViewKind::Compact,
+                "complex" | "complex_affine" => ViewKind::Complex,
                 _ => return Err(ViewParseError::Mode(val.to_owned())),
             };
         }
@@ -747,6 +749,28 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
                     }
                 }
             }
+            "xre" | "yre" | "xim" | "yim" => {
+                if let Some(v) = parse_f64_list::<2>(val) {
+                    let idx = match key {
+                        "xre" => crate::view::complex::AXIS_X_RE,
+                        "yre" => crate::view::complex::AXIS_Y_RE,
+                        "xim" => crate::view::complex::AXIS_X_IM,
+                        _ => crate::view::complex::AXIS_Y_IM,
+                    };
+                    view.complex_center[idx] = v[0];
+                    if v[1].is_finite() && v[1] > 0.0 {
+                        view.complex_half[idx] = v[1].clamp(1e-6, 1e6);
+                    }
+                }
+            }
+            "rot" => {
+                if let Some(r) = parse_f64_list::<9>(val) {
+                    let mut rot = [[r[0], r[1], r[2]], [r[3], r[4], r[5]], [r[6], r[7], r[8]]];
+                    if crate::view::complex::normalize_rotation(&mut rot).is_ok() {
+                        view.complex_rot = rot;
+                    }
+                }
+            }
             "grid" => {
                 view.grid_mode = match val {
                     "off" => GridMode::Off,
@@ -804,6 +828,16 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
         }
         view.normal = cam.normal;
         view.e1 = cam.e1;
+    } else if view.kind == ViewKind::Complex {
+        let cam = ComplexCamera {
+            center: view.complex_center,
+            half: view.complex_half,
+            rot: view.complex_rot,
+        }
+        .sanitized();
+        view.complex_center = cam.center;
+        view.complex_half = cam.half;
+        view.complex_rot = cam.rot;
     }
 
     Ok(view)
@@ -840,13 +874,14 @@ fn format_view_line(view: &ViewData) -> String {
     parts.push(match view.kind {
         ViewKind::Projective => "mode=projective".to_owned(),
         ViewKind::Compact => "mode=compact".to_owned(),
+        ViewKind::Complex => "mode=complex".to_owned(),
     });
     if let Some(name) = view.name.as_deref().filter(|s| !s.is_empty()) {
         parts.push(format!("name=\"{}\"", escape_quoted(name)));
     }
-    parts.push(format!("center={},{}", view.center[0], view.center[1]));
     match view.kind {
         ViewKind::Projective => {
+            parts.push(format!("center={},{}", view.center[0], view.center[1]));
             parts.push(format!("half_height={}", view.scale));
             let m = &view.proj_matrix;
             parts.push(format!(
@@ -855,12 +890,26 @@ fn format_view_line(view: &ViewData) -> String {
             ));
         }
         ViewKind::Compact => {
+            parts.push(format!("center={},{}", view.center[0], view.center[1]));
             parts.push(format!("radius={}", view.scale));
             parts.push(format!(
                 "n={},{},{}",
                 view.normal[0], view.normal[1], view.normal[2]
             ));
             parts.push(format!("e1={},{},{}", view.e1[0], view.e1[1], view.e1[2]));
+        }
+        ViewKind::Complex => {
+            let c = view.complex_center;
+            let h = view.complex_half;
+            parts.push(format!("xre={},{}", c[0], h[0]));
+            parts.push(format!("yre={},{}", c[1], h[1]));
+            parts.push(format!("xim={},{}", c[2], h[2]));
+            parts.push(format!("yim={},{}", c[3], h[3]));
+            let r = &view.complex_rot;
+            parts.push(format!(
+                "rot={},{},{},{},{},{},{},{},{}",
+                r[0][0], r[0][1], r[0][2], r[1][0], r[1][1], r[1][2], r[2][0], r[2][1], r[2][2]
+            ));
         }
     }
     parts.push(format!(
@@ -1023,6 +1072,47 @@ mod tests {
             assert!(out.contains(&format!("grid={token}")), "{token}: {out}");
             let parsed = Document::from_dsl(&out).unwrap();
             assert_eq!(parsed.active_views().views[0].grid_mode, mode);
+        }
+    }
+
+    #[test]
+    fn complex_view_defaults_and_round_trip() {
+        let default = ViewData::default_for(ViewKind::Complex);
+        assert_eq!(default.kind, ViewKind::Complex);
+        assert_eq!(default.grid_mode, GridMode::Off);
+        assert!(default.show_axes);
+        assert!(default.show_tick_labels);
+        assert!(!default.show_horizon);
+        assert_eq!(default.complex_center, [0.0; 4]);
+        assert_eq!(default.complex_half, [4.0; 4]);
+        let mut rot = default.complex_rot;
+        assert!(crate::view::complex::normalize_rotation(&mut rot).is_ok());
+        assert!((0..3).all(|i| (rot[i][i] - default.complex_rot[i][i]).abs() < 1e-9));
+
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xyz_f_f_f 0 0 1\n\n[views]\nview mode=complex name=\"复面\" xre=1,5 yre=-2,3 xim=0.5,2 yim=-1,6 grid=full axes=1 ticks=1 horizon=0\n";
+        let doc = Document::from_dsl(src).expect("复仿射视图解析成功");
+        let v = &doc.active_views().views[0];
+        assert_eq!(v.kind, ViewKind::Complex);
+        assert_eq!(v.complex_center, [1.0, -2.0, 0.5, -1.0]);
+        assert_eq!(v.complex_half, [5.0, 3.0, 2.0, 6.0]);
+        assert_eq!(v.grid_mode, GridMode::Full);
+        assert!(!v.show_horizon);
+
+        let dsl = doc.export_dsl(true);
+        assert!(dsl.contains("mode=complex"), "{dsl}");
+        assert!(dsl.contains("xre=1,5"), "{dsl}");
+        assert!(dsl.contains("xim=0.5,2"), "{dsl}");
+        assert!(dsl.contains("rot="), "{dsl}");
+        let parsed = Document::from_dsl(&dsl).expect("复仿射视图往返解析成功");
+        let pv = &parsed.active_views().views[0];
+        assert_eq!(pv.kind, ViewKind::Complex);
+        assert_eq!(pv.name.as_deref(), Some("复面"));
+        assert_eq!(pv.complex_center, v.complex_center);
+        assert_eq!(pv.complex_half, v.complex_half);
+        for i in 0..3 {
+            for j in 0..3 {
+                assert!((pv.complex_rot[i][j] - v.complex_rot[i][j]).abs() < 1e-9);
+            }
         }
     }
 

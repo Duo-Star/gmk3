@@ -17,6 +17,7 @@ impl Gmk3App {
         self.apply_code_if_dirty();
         self.flush_comment_edit();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.delete_confirm = None;
         self.ui.literal_edit = None;
         self.finish_page_edit();
@@ -69,6 +70,7 @@ impl Gmk3App {
         }
         self.flush_comment_edit();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.session.doc.active_views_mut().active = Some(idx);
         self.cancel_view_anim();
         self.ui.global_tab = None;
@@ -80,6 +82,7 @@ impl Gmk3App {
         self.flush_comment_edit();
         self.finish_page_edit();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         let before = self.session.doc.clone();
         if self.session.doc.add_view(&geometry, kind).is_ok() {
             self.record_document_edit_to(before, "新建视图", geometry.clone(), geometry);
@@ -118,6 +121,7 @@ impl Gmk3App {
             self.flush_comment_edit();
             self.finish_page_edit();
             self.ui.drag = None;
+            self.ui.complex_drag = None;
         }
         let before = self.session.doc.clone();
         let mut reload = false;
@@ -150,6 +154,7 @@ impl Gmk3App {
             self.flush_comment_edit();
             self.finish_page_edit();
             self.ui.drag = None;
+            self.ui.complex_drag = None;
         }
         let before = self.session.doc.clone();
         let mut reload = false;
@@ -194,6 +199,7 @@ impl Gmk3App {
         let kind = match view.kind {
             ViewKind::Projective => Text::ViewProjective.text(self.runtime.lang),
             ViewKind::Compact => Text::ViewCompact.text(self.runtime.lang),
+            ViewKind::Complex => Text::ViewComplex.text(self.runtime.lang),
         };
         let ordinal = self
             .session
@@ -258,6 +264,7 @@ impl Gmk3App {
         self.cancel_view_anim();
         self.reset_action_manager();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
@@ -314,6 +321,7 @@ impl Gmk3App {
         self.cancel_view_anim();
         self.reset_action_manager();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
@@ -335,6 +343,7 @@ impl Gmk3App {
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.global_tab = None;
     }
 
@@ -357,6 +366,7 @@ impl Gmk3App {
         self.cancel_view_anim();
         self.reset_action_manager();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;

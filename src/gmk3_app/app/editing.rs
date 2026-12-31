@@ -59,6 +59,7 @@ impl Gmk3App {
     pub(crate) fn reset_geometry_ui(&mut self) {
         self.reset_action_manager();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
         self.ui.delete_confirm = None;
@@ -113,6 +114,7 @@ impl Gmk3App {
         self.ui.geometry_delete = None;
         self.reset_action_manager();
         self.ui.drag = None;
+        self.ui.complex_drag = None;
         self.ui.delete_confirm = None;
         self.ui.comment_edit = None;
         self.ui.literal_edit = None;
@@ -254,6 +256,7 @@ impl Gmk3App {
         self.reset_action_manager();
         self.ui.literal_edit = None;
         self.ui.drag = None;
+        self.ui.complex_drag = None;
     }
 
     // ------------------------------------------------------------------

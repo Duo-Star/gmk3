@@ -2,11 +2,12 @@
 //! 可持久化的视图模型：视图类型、单视图数据、多视图集合。
 
 use crate::view::camera::{Mat3F64, ProjectiveCamera};
+use crate::view::complex::{ComplexCamera, default_complex_rotation};
 use crate::view::export::ViewExportSettings;
 use crate::view::grid::GridMode;
 use crate::view::projection::{CompactCamera, ViewProjection};
 
-/// 视图类型（两种）。
+/// 视图类型（三种）。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum ViewKind {
     /// 平面视图（射影平面直接齐次变换）。
@@ -14,6 +15,8 @@ pub enum ViewKind {
     Projective,
     /// 压缩视图（单位球面切于世界平面 z = -R，沿法向 n 正交投影半球到圆盘）。
     Compact,
+    /// 复仿射视图（三个相邻正方体面上的复点投影）。
+    Complex,
 }
 
 /// 可序列化的单页视图纯数据（非活动标签页仅驻留此结构，零 GPU / 缓冲开销）。
@@ -27,6 +30,12 @@ pub struct ViewData {
     pub proj_matrix: [[f64; 3]; 3],
     pub normal: [f64; 3],
     pub e1: [f64; 3],
+    /// 复仿射视图四轴中心 `[X_re, Y_re, X_im, Y_im]`。
+    pub complex_center: [f64; 4],
+    /// 复仿射视图四轴半宽 `[X_re, Y_re, X_im, Y_im]`。
+    pub complex_half: [f64; 4],
+    /// 复仿射视图旋转矩阵（行：屏幕右、屏幕上、远离观察者）。
+    pub complex_rot: [[f64; 3]; 3],
     pub grid_mode: GridMode,
     pub show_axes: bool,
     pub show_tick_labels: bool,
@@ -53,15 +62,19 @@ impl ViewData {
             proj_matrix: Mat3F64::IDENTITY.m,
             normal: [0.0, 0.0, -1.0],
             e1: [1.0, 0.0, 0.0],
+            complex_center: [0.0; 4],
+            complex_half: [crate::view::complex::COMPLEX_DEFAULT_HALF; 4],
+            complex_rot: default_complex_rotation(),
             // 新建平面视图默认：空白网格、不显示坐标轴/刻度文字、显示灭线；
-            // 压缩视图保留原有默认（主要+次要网格、坐标轴与刻度开启）。
+            // 压缩视图保留原有默认（主要+次要网格、坐标轴与刻度开启）；
+            // 复仿射视图默认：空白网格、坐标轴与刻度开启、不显示灭线。
             grid_mode: match kind {
-                ViewKind::Projective => GridMode::Off,
+                ViewKind::Projective | ViewKind::Complex => GridMode::Off,
                 ViewKind::Compact => GridMode::Full,
             },
-            show_axes: kind == ViewKind::Compact,
-            show_tick_labels: kind == ViewKind::Compact,
-            show_horizon: true,
+            show_axes: kind != ViewKind::Projective,
+            show_tick_labels: kind != ViewKind::Projective,
+            show_horizon: kind != ViewKind::Complex,
             export: Default::default(),
         }
     }
@@ -87,6 +100,14 @@ impl ViewData {
                 cam.orthonormalize();
                 ViewProjection::Compact(cam)
             }
+            ViewKind::Complex => ViewProjection::Complex(
+                ComplexCamera {
+                    center: self.complex_center,
+                    half: self.complex_half,
+                    rot: self.complex_rot,
+                }
+                .sanitized(),
+            ),
         }
     }
 
@@ -97,6 +118,9 @@ impl ViewData {
         self.proj_matrix = other.proj_matrix;
         self.normal = other.normal;
         self.e1 = other.e1;
+        self.complex_center = other.complex_center;
+        self.complex_half = other.complex_half;
+        self.complex_rot = other.complex_rot;
         self.grid_mode = other.grid_mode;
         self.show_axes = other.show_axes;
         self.show_tick_labels = other.show_tick_labels;
@@ -127,7 +151,19 @@ impl ViewData {
                 self.normal = cam.normal;
                 self.e1 = cam.e1;
             }
+            ViewProjection::Complex(cam) => {
+                let cam = cam.sanitized();
+                self.kind = ViewKind::Complex;
+                self.complex_center = cam.center;
+                self.complex_half = cam.half;
+                self.complex_rot = cam.rot;
+            }
         }
+    }
+
+    /// 复位复仿射视图的框架旋转（保留四轴平移/缩放）。
+    pub fn reset_complex_orientation(&mut self) {
+        self.complex_rot = default_complex_rotation();
     }
 }
 

@@ -11,6 +11,9 @@ use crate::scene::labels::{CanvasLabel, LabelAnchor, LabelKind, collect_canvas_l
 use crate::scene::query::ndc_in_view;
 use crate::scene::state::{Emphasis, ViewState};
 use crate::scene::style::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, LineStyle};
+use crate::view::ViewKind;
+use crate::view::complex::{AXIS_X_RE, AXIS_Y_RE, ComplexAffine, ComplexCamera, ComplexFace};
+use crate::view::grid::MAJOR_EVERY;
 use crate::view::projection::ViewProjection;
 
 // ---------------------------------------------------------------------------
@@ -189,6 +192,205 @@ fn draw_into_inner(monkey: &Monkey, frame: &mut SceneFrame, dark: bool, view: &V
             1.0,
             stroke_seed(stmt.id.0 as u32),
         );
+    }
+}
+
+/// 复仿射视图：把非实点类对象（点 / 骈点 / 合点 / 汆点）的每个有限复仿射分点
+/// 提交给复点渲染层。实对象仍由 `draw_into_inner` 提交并在实面绘制。
+fn draw_complex_points_inner(
+    monkey: &Monkey,
+    frame: &mut SceneFrame,
+    dark: bool,
+    view: &ViewState<'_>,
+) {
+    if !monkey.is_solved() {
+        return;
+    }
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
+        let Some(object) = monkey.solved_object(i) else {
+            continue;
+        };
+        if object.is_zero() || object.is_real() || !stmt.style.visible {
+            continue;
+        }
+        let dots: Vec<crate::pakoo_forest::geo::Dot> = match object {
+            GeoObject::Dot(d) => vec![*d],
+            GeoObject::Ddot(dd) => vec![dd.p(), dd.q()],
+            GeoObject::Qdot(q) => {
+                let d1 = q.ddot_1();
+                let d2 = q.ddot_2();
+                vec![d1.p(), d1.q(), d2.p(), d2.q()]
+            }
+            GeoObject::Tdot(t) => t.dots().to_vec(),
+            _ => continue,
+        };
+        let emphasis = view.emphasis(stmt.id, object.kind());
+        let selected = emphasis == Emphasis::Highlighted;
+        let dim = emphasis == Emphasis::Dimmed;
+        for dot in dots {
+            let Some(point) = ComplexAffine::from_dot(&dot) else {
+                continue;
+            };
+            let ds = dot_style(&stmt.style, dark, String::new(), selected, dim, 1.0);
+            frame.draw_complex_dot(point, ds);
+        }
+    }
+}
+
+/// 复仿射视图某面坐标轴名称。
+fn complex_axis_name(face: ComplexFace, axis: usize) -> &'static str {
+    if face == ComplexFace::Real {
+        if axis == AXIS_X_RE { "X_re" } else { "Y_re" }
+    } else if face == ComplexFace::X {
+        if axis == AXIS_X_RE { "X_re" } else { "X_im" }
+    } else if axis == AXIS_Y_RE {
+        "Y_re"
+    } else {
+        "Y_im"
+    }
+}
+
+/// 复仿射视图三面的坐标轴 / 刻度 / 对象名标签。
+fn collect_complex_labels(
+    monkey: &Monkey,
+    cam: &ComplexCamera,
+    view: &crate::view::ViewData,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+    dark: bool,
+    colors: &crate::scene::style::CanvasColors,
+    state: &ViewState<'_>,
+    out: &mut Vec<CanvasLabel>,
+) {
+    if viewport_px[0] <= 0.0 || viewport_px[1] <= 0.0 {
+        return;
+    }
+    let aspect = f64::from(viewport_px[0]) / f64::from(viewport_px[1]);
+    let ppp = f64::from(pixels_per_point.max(1e-3));
+    let w_pt = f64::from(viewport_px[0]) / ppp;
+    let h_pt = f64::from(viewport_px[1]) / ppp;
+    let ndc_to_pt =
+        |ndc: [f64; 2]| -> [f64; 2] { [(ndc[0] * 0.5 + 0.5) * w_pt, (0.5 - ndc[1] * 0.5) * h_pt] };
+    let _ = ndc_to_pt;
+
+    // 1) 三面坐标轴名称与刻度数字（轴存在 = 另一坐标为 0 且在范围内）
+    for face in ComplexFace::ALL {
+        let (ia, ib) = face.axes();
+        let minor = cam.minor_grid_steps();
+        let major = minor[ia] * (MAJOR_EVERY as f64);
+        let zero_b = cam.axis_to_norm(ib, 0.0);
+        let zero_a = cam.axis_to_norm(ia, 0.0);
+        for axis in [ia, ib] {
+            let fixed_norm = match axis {
+                _ if axis == ia => zero_b,
+                _ => zero_a,
+            };
+            if !(0.0..=1.0).contains(&fixed_norm) {
+                continue;
+            }
+            let point_ndc = |t: f64| -> Option<[f64; 2]> {
+                let local = if axis == ia {
+                    ComplexCamera::face_local(face, t, fixed_norm)
+                } else {
+                    ComplexCamera::face_local(face, fixed_norm, t)
+                };
+                let ndc = cam.local_to_ndc(local, aspect);
+                (ndc[0].is_finite()
+                    && ndc[1].is_finite()
+                    && ndc[0].abs() <= 1.05
+                    && ndc[1].abs() <= 1.05)
+                    .then_some(ndc)
+            };
+            if view.show_axes {
+                if let Some(ndc) = point_ndc(0.94) {
+                    out.push(CanvasLabel {
+                        pos_ndc: [ndc[0] as f32, ndc[1] as f32],
+                        offset_pt: [5.0, -5.0],
+                        anchor: LabelAnchor::BottomLeft,
+                        text: complex_axis_name(face, axis).to_owned(),
+                        color: colors.axis_name,
+                        alpha: 0.95,
+                        font_size_pt: 12.0,
+                        kind: LabelKind::AxisName,
+                    });
+                }
+            }
+            if view.show_tick_labels {
+                let lo = cam.center[axis] - cam.half[axis];
+                let hi = cam.center[axis] + cam.half[axis];
+                if !(lo.is_finite() && hi.is_finite()) || major <= 0.0 {
+                    continue;
+                }
+                let k0 = (lo / major).ceil() as i64;
+                let k1 = (hi / major).floor() as i64;
+                if k1 - k0 > 200 {
+                    continue;
+                }
+                for k in k0..=k1 {
+                    let val = k as f64 * major;
+                    let t = cam.axis_to_norm(axis, val);
+                    if !(0.0..=1.0).contains(&t) {
+                        continue;
+                    }
+                    let Some(ndc) = point_ndc(t) else {
+                        continue;
+                    };
+                    out.push(CanvasLabel {
+                        pos_ndc: [ndc[0] as f32, ndc[1] as f32],
+                        offset_pt: [0.0, 7.0],
+                        anchor: LabelAnchor::TopCenter,
+                        text: crate::scene::labels::format_tick_value(k, major, minor[ia]),
+                        color: colors.tick_label,
+                        alpha: 0.95,
+                        font_size_pt: 10.5,
+                        kind: LabelKind::AxisTick,
+                    });
+                }
+            }
+        }
+    }
+
+    // 2) 对象名：每个点只显示一次，优先放在实面投影；若实面投影出界，则退到可见的虚面投影
+    if !monkey.is_solved() {
+        return;
+    }
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
+        let Some(object) = monkey.solved_object(i) else {
+            continue;
+        };
+        if object.is_zero() || !stmt.style.visible || !stmt.style.label_visible {
+            continue;
+        }
+        let GeoObject::Dot(dot) = object else {
+            continue;
+        };
+        let Some(point) = ComplexAffine::from_dot(dot) else {
+            continue;
+        };
+        let proj = cam.project_point(point, aspect);
+        let ndc = if point.is_real() {
+            proj[0]
+        } else {
+            proj[0].or(proj[1]).or(proj[2])
+        };
+        let Some(ndc) = ndc else {
+            continue;
+        };
+        if !ndc[0].is_finite() || !ndc[1].is_finite() || ndc[0].abs() > 1.05 || ndc[1].abs() > 1.05
+        {
+            continue;
+        }
+        let dim = state.emphasis(stmt.id, crate::monkey::GeoKind::Dot) == Emphasis::Dimmed;
+        out.push(CanvasLabel {
+            pos_ndc: [ndc[0] as f32, ndc[1] as f32],
+            offset_pt: LABEL_OFFSET_PT,
+            anchor: LabelAnchor::BottomLeft,
+            text: stmt.name.clone(),
+            color: stmt.style.color.resolve(dark),
+            alpha: if dim { DIM_ALPHA } else { 1.0 },
+            font_size_pt: LABEL_FONT_SIZE_PT,
+            kind: LabelKind::ObjectName,
+        });
     }
 }
 
@@ -496,16 +698,33 @@ pub fn build_into(frame: &mut SceneFrame, input: &SceneInput<'_>) {
     }
     let dark = input.style.dark;
     draw_into_inner(input.monkey, frame, dark, input.state);
+    if input.view.kind == ViewKind::Complex {
+        draw_complex_points_inner(input.monkey, frame, dark, input.state);
+    }
     draw_previews_inner(frame, dark, input.previews);
     if has_viewport {
-        collect_object_labels(
-            input.monkey,
-            &view_proj,
-            input.viewport_px,
-            dark,
-            input.state,
-            &mut frame.labels,
-        );
+        if let ViewProjection::Complex(cam) = &view_proj {
+            collect_complex_labels(
+                input.monkey,
+                cam,
+                input.view,
+                input.viewport_px,
+                input.pixels_per_point,
+                dark,
+                &input.style.colors,
+                input.state,
+                &mut frame.labels,
+            );
+        } else {
+            collect_object_labels(
+                input.monkey,
+                &view_proj,
+                input.viewport_px,
+                dark,
+                input.state,
+                &mut frame.labels,
+            );
+        }
     }
 }
 
@@ -827,5 +1046,112 @@ mod tests {
         let plotter = render(&m, false, &view(None));
         assert_eq!(plotter.dots().0.len(), 6);
         assert_eq!(plotter.conics().0.len(), 4, "三旁切圆 + 内切圆");
+    }
+
+    #[test]
+    fn complex_view_collects_virtual_ddot_on_three_faces_and_labels() {
+        use crate::view::model::{ViewData, ViewKind};
+
+        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 1 0 1\nC: c_circle_cp_d_d O A\nL: l_abc_f_f_f 0 1 -3\ndd: dd_ins_l_c L C\n";
+        let mut monkey = Monkey::from_dsl(dsl).expect("解析成功");
+        monkey.solve();
+        let dd_id = monkey.id_of("dd").unwrap();
+        assert!(!monkey.value_of(dd_id).unwrap().is_real(), "dd 应为虚骈点");
+
+        let mut view_data = ViewData::default_for(ViewKind::Complex);
+        view_data.show_axes = true;
+        view_data.show_tick_labels = true;
+        let mut frame = SceneFrame::new();
+        let style = FrameStyle {
+            dark: false,
+            colors: CanvasColors::LIGHT,
+            line_style: crate::view::LineStyleId::Normal,
+        };
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view_data,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &ViewState::default(),
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        // dd 两个复分点进入复点层；实点 O/A 由实逻辑绘制；实直线与圆在实面。
+        assert_eq!(frame.complex_dots().len(), 2, "虚骈点应展开为两个复点");
+        assert!(frame.complex_dots().iter().all(|c| !c.point.is_real()));
+        assert_eq!(frame.dots().0.len(), 2, "实点 O/A");
+        assert_eq!(frame.lines().0.len(), 1, "实直线 L");
+        assert_eq!(frame.conics().0.len(), 1, "实圆 C");
+        // 标签包含三面轴名、刻度与一次对象名。
+        let texts: Vec<&str> = frame.labels.iter().map(|l| l.text.as_str()).collect();
+        for name in ["X_re", "Y_re", "X_im", "Y_im", "O", "A"] {
+            assert!(texts.contains(&name), "缺少标签 {name}: {texts:?}");
+        }
+        assert!(!texts.contains(&"dd"), "骈点本轮不生成对象名标签");
+
+        // 三个面投影：每个虚点 3 个单位 NDC 各不相同。
+        let cam = match view_data.to_projection() {
+            ViewProjection::Complex(c) => c,
+            _ => panic!("应为复仿射视图"),
+        };
+        let aspect = 800.0 / 600.0;
+        for cd in frame.complex_dots() {
+            let proj = cam.project_point(cd.point, aspect);
+            assert!(
+                proj.iter().all(|p| p.is_some()),
+                "三分量应在默认范围内: {proj:?}"
+            );
+            assert!(proj[0].unwrap() != proj[1].unwrap());
+            assert!(proj[0].unwrap() != proj[2].unwrap());
+        }
+
+        // 实视图不收集复点。
+        let mut real_frame = SceneFrame::new();
+        build_into(
+            &mut real_frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &ViewData::default(),
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &ViewState::default(),
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        assert!(real_frame.complex_dots().is_empty());
+
+        // 选中虚骈点：各复分点带选中态；准备阶段会额外产生面内垂线。
+        let selected = [dd_id];
+        let mut selected_frame = SceneFrame::new();
+        build_into(
+            &mut selected_frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view_data,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &ViewState {
+                    selected: Some(dd_id),
+                    highlighted: &selected,
+                    hovered: None,
+                    focus: None,
+                },
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        assert!(
+            selected_frame
+                .complex_dots()
+                .iter()
+                .all(|c| c.style.selected)
+        );
     }
 }

@@ -6,6 +6,7 @@
 
 use crate::pakoo_forest::geo::Dot;
 use crate::view::camera::{Mat3F64, ProjectiveCamera};
+use crate::view::complex::{ComplexCamera, ComplexFace};
 use crate::view::model::ViewKind;
 
 /// 压缩视图圆盘在画布短边 NDC 中的占比（留少量边距以便绘制边界环与选中光晕）。
@@ -293,11 +294,12 @@ impl CompactCamera {
     }
 }
 
-/// 统一视图投影接口（平面视图 / 压缩视图）。
+/// 统一视图投影接口（平面视图 / 压缩视图 / 复仿射视图）。
 #[derive(Clone, Debug)]
 pub enum ViewProjection {
     Projective(ProjectiveCamera),
     Compact(CompactCamera),
+    Complex(ComplexCamera),
 }
 
 impl Default for ViewProjection {
@@ -311,6 +313,7 @@ impl ViewProjection {
         match self {
             ViewProjection::Projective(_) => ViewKind::Projective,
             ViewProjection::Compact(_) => ViewKind::Compact,
+            ViewProjection::Complex(_) => ViewKind::Complex,
         }
     }
 
@@ -330,6 +333,15 @@ impl ViewProjection {
             }
             // world_hom_to_ndc 自身按最大分量归一化输入，避免重复缩放。
             ViewProjection::Compact(cam) => cam.world_hom_to_ndc(dot.to_3f64(), aspect),
+            ViewProjection::Complex(cam) => {
+                let affine = crate::view::complex::ComplexAffine::from_dot(dot)?;
+                if affine.is_real() {
+                    cam.real_world_to_ndc(affine.x_re, affine.y_re, aspect)
+                } else {
+                    let projections = cam.project_point(affine, aspect);
+                    projections.into_iter().flatten().next()
+                }
+            }
         }
     }
 
@@ -343,6 +355,14 @@ impl ViewProjection {
             ViewProjection::Compact(cam) => {
                 let q = cam.ndc_to_sphere(ndc, aspect)?;
                 Some(cam.sphere_to_world_hom(q))
+            }
+            ViewProjection::Complex(cam) => {
+                let (face, param) = cam.face_at_ndc(ndc, aspect)?;
+                if face != ComplexFace::Real {
+                    return None;
+                }
+                let [x, y] = cam.face_param_to_world(ComplexFace::Real, param[0], param[1]);
+                (x.is_finite() && y.is_finite()).then_some([x, y, 1.0])
             }
         }
     }
@@ -363,6 +383,7 @@ impl ViewProjection {
         match self {
             ViewProjection::Projective(cam) => cam.pan_by_ndc_delta(dx_ndc, dy_ndc, aspect),
             ViewProjection::Compact(cam) => cam.pan_by_ndc_delta(dx_ndc, dy_ndc, aspect),
+            ViewProjection::Complex(cam) => cam.pan_face(ComplexFace::Real, dx_ndc, dy_ndc, aspect),
         }
     }
 
@@ -371,6 +392,9 @@ impl ViewProjection {
         match self {
             ViewProjection::Projective(cam) => cam.zoom_by_at_ndc(factor, focus_ndc, aspect),
             ViewProjection::Compact(cam) => cam.zoom_by_at_ndc(factor, focus_ndc, aspect),
+            ViewProjection::Complex(cam) => {
+                cam.zoom_face(ComplexFace::Real, factor, focus_ndc, aspect)
+            }
         }
     }
 }

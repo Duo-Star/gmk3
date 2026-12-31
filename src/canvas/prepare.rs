@@ -6,14 +6,19 @@ use crate::canvas::gpu::{
     CanvasUniforms, CompactCurveInstance, ConicInstance, LineVertex, PointInstance,
     PreparedDrawData, extrude_line_quad,
 };
+use crate::pakoo_forest::calc::Complex;
 use crate::pakoo_forest::geo::d_dot::Ddot;
 use crate::pakoo_forest::geo::dot::Dot;
 use crate::scene::frame::{FrameStyle, SceneFrame};
 use crate::scene::style::DdotStyle;
 use crate::view::ViewData;
 use crate::view::camera::{Mat3F64, ProjectiveCamera, clip_line_to_ndc};
+use crate::view::complex::{
+    AXIS_X_IM, AXIS_X_RE, AXIS_Y_IM, AXIS_Y_RE, ComplexCamera, ComplexFace, clip_line_to_rect,
+};
 use crate::view::grid::{
-    MAJOR_EVERY, build_grid_inv_matrix, grid_minor_step, grid_minor_step_compact, grid_origin_snap,
+    GridMode, MAJOR_EVERY, build_grid_inv_matrix, grid_minor_step, grid_minor_step_compact,
+    grid_origin_snap,
 };
 use crate::view::projection::{CompactCamera, ViewProjection, disk_ndc_radii, normalized_dot_re};
 
@@ -398,6 +403,9 @@ pub fn prepare_draw_data(
         }
         ViewProjection::Compact(camera) => {
             prepare_compact_draw_data(frame, view, &camera, style, viewport_px, pixels_per_point)
+        }
+        ViewProjection::Complex(camera) => {
+            prepare_complex_draw_data(frame, view, &camera, style, viewport_px, pixels_per_point)
         }
     }
 }
@@ -854,6 +862,766 @@ fn prepare_compact_draw_data(
         point_instances,
     }
 }
+
+// ---------------------------------------------------------------------------
+// 复仿射三面视图（CPU 投影到现有 2D line/point 管线）
+// ---------------------------------------------------------------------------
+
+fn push_ndc_segment(
+    p0: [f64; 2],
+    p1: [f64; 2],
+    w_px: f32,
+    h_px: f32,
+    half_width_px: f32,
+    color: [f32; 4],
+    stroke_seed: f32,
+    out: &mut Vec<LineVertex>,
+) {
+    if !p0.iter().chain(p1.iter()).all(|v| v.is_finite()) {
+        return;
+    }
+    extrude_line_quad(
+        [p0[0] as f32, p0[1] as f32],
+        [p1[0] as f32, p1[1] as f32],
+        w_px,
+        h_px,
+        half_width_px,
+        color,
+        stroke_seed,
+        out,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn push_complex_line_local(
+    cam: &ComplexCamera,
+    l0: [f64; 3],
+    l1: [f64; 3],
+    aspect: f64,
+    w_px: f32,
+    h_px: f32,
+    half_width_px: f32,
+    color: [f32; 4],
+    stroke_seed: f32,
+    out: &mut Vec<LineVertex>,
+) {
+    let p0 = cam.local_to_ndc(l0, aspect);
+    let p1 = cam.local_to_ndc(l1, aspect);
+    push_ndc_segment(p0, p1, w_px, h_px, half_width_px, color, stroke_seed, out);
+}
+
+/// 面内某条参数直线（world 坐标方程 `a*A + b*B = C`）裁剪到面矩形后绘制。
+#[allow(clippy::too_many_arguments)]
+fn push_face_world_line(
+    cam: &ComplexCamera,
+    face: ComplexFace,
+    a: f64,
+    b: f64,
+    c: f64,
+    aspect: f64,
+    w_px: f32,
+    h_px: f32,
+    half_width_px: f32,
+    color: [f32; 4],
+    out: &mut Vec<LineVertex>,
+) {
+    let (ia, ib) = face.axes();
+    let amin = cam.center[ia] - cam.half[ia];
+    let amax = cam.center[ia] + cam.half[ia];
+    let bmin = cam.center[ib] - cam.half[ib];
+    let bmax = cam.center[ib] + cam.half[ib];
+    let (p0, p1) = if b.abs() >= a.abs() {
+        if b.abs() < 1e-15 {
+            return;
+        }
+        let y0 = -(a * amin + c) / b;
+        let y1 = -(a * amax + c) / b;
+        ([amin, y0], [amax, y1])
+    } else {
+        if a.abs() < 1e-15 {
+            return;
+        }
+        let x0 = -(b * bmin + c) / a;
+        let x1 = -(b * bmax + c) / a;
+        ([x0, bmin], [x1, bmax])
+    };
+    let Some((q0, q1)) = clip_line_to_rect(p0, p1, [amin, bmin], [amax, bmax]) else {
+        return;
+    };
+    let [ta, tb] = cam.face_world_to_param(face, q0[0], q0[1]);
+    let [ua, ub] = cam.face_world_to_param(face, q1[0], q1[1]);
+    let l0 = ComplexCamera::face_local(face, ta, tb);
+    let l1 = ComplexCamera::face_local(face, ua, ub);
+    push_complex_line_local(
+        cam,
+        l0,
+        l1,
+        aspect,
+        w_px,
+        h_px,
+        half_width_px,
+        color,
+        -1.0,
+        out,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn push_complex_grid(
+    cam: &ComplexCamera,
+    face: ComplexFace,
+    mode: GridMode,
+    colors: &crate::scene::style::CanvasColors,
+    pixels_per_point: f32,
+    aspect: f64,
+    w_px: f32,
+    h_px: f32,
+    out: &mut Vec<LineVertex>,
+    dots: &mut Vec<PointInstance>,
+) {
+    if mode == GridMode::Off {
+        return;
+    }
+    let (ia, ib) = face.axes();
+    let minor = cam.minor_grid_steps();
+    let ma = minor[ia];
+    let mb = minor[ib];
+    let major_a = ma * (MAJOR_EVERY as f64);
+    let major_b = mb * (MAJOR_EVERY as f64);
+    let amin = cam.center[ia] - cam.half[ia];
+    let amax = cam.center[ia] + cam.half[ia];
+    let bmin = cam.center[ib] - cam.half[ib];
+    let bmax = cam.center[ib] + cam.half[ib];
+    let minor_half = 0.5 * GRID_MINOR_LINE_PX * pixels_per_point;
+    let major_half = 0.5 * GRID_MAJOR_LINE_PX * pixels_per_point;
+
+    let is_multiple = |val: f64, major: f64| -> bool {
+        major > 0.0 && ((val / major).round() * major - val).abs() <= major.abs() * 1e-6
+    };
+
+    match mode {
+        GridMode::Off => {}
+        GridMode::Major | GridMode::Full => {
+            for (is_a, axis, step, major, lo, hi) in [
+                (true, ia, ma, major_a, amin, amax),
+                (false, ib, mb, major_b, bmin, bmax),
+            ] {
+                let draw_one = |val: f64, half: f32, color: [f32; 4], out: &mut Vec<LineVertex>| {
+                    let t = cam.axis_to_norm(axis, val);
+                    if !(0.0..=1.0).contains(&t) {
+                        return;
+                    }
+                    let (l0, l1) = if is_a {
+                        (
+                            ComplexCamera::face_local(face, t, 0.0),
+                            ComplexCamera::face_local(face, t, 1.0),
+                        )
+                    } else {
+                        (
+                            ComplexCamera::face_local(face, 0.0, t),
+                            ComplexCamera::face_local(face, 1.0, t),
+                        )
+                    };
+                    push_complex_line_local(
+                        cam, l0, l1, aspect, w_px, h_px, half, color, -1.0, out,
+                    );
+                };
+                if mode == GridMode::Full && step > 0.0 && step.is_finite() {
+                    let k0 = (lo / step).ceil() as i64;
+                    let k1 = (hi / step).floor() as i64;
+                    if k1 - k0 <= 4000 {
+                        for k in k0..=k1 {
+                            let val = k as f64 * step;
+                            if is_multiple(val, major) {
+                                continue;
+                            }
+                            draw_one(val, minor_half, colors.grid_minor, out);
+                        }
+                    }
+                }
+                if major > 0.0 && major.is_finite() {
+                    let k0 = (lo / major).ceil() as i64;
+                    let k1 = (hi / major).floor() as i64;
+                    if k1 - k0 <= 4000 {
+                        for k in k0..=k1 {
+                            let val = k as f64 * major;
+                            draw_one(val, major_half, colors.grid_major, out);
+                        }
+                    }
+                }
+            }
+        }
+        GridMode::Dots => {
+            let i0 = (amin / major_a).ceil() as i64;
+            let i1 = (amax / major_a).floor() as i64;
+            let j0 = (bmin / major_b).ceil() as i64;
+            let j1 = (bmax / major_b).floor() as i64;
+            if i1 - i0 <= 200 && j1 - j0 <= 200 {
+                for i in i0..=i1 {
+                    let va = i as f64 * major_a;
+                    let ta = cam.axis_to_norm(ia, va);
+                    if !(0.0..=1.0).contains(&ta) {
+                        continue;
+                    }
+                    for j in j0..=j1 {
+                        let vb = j as f64 * major_b;
+                        let tb = cam.axis_to_norm(ib, vb);
+                        if !(0.0..=1.0).contains(&tb) {
+                            continue;
+                        }
+                        let local = ComplexCamera::face_local(face, ta, tb);
+                        let ndc = cam.local_to_ndc(local, aspect);
+                        dots.push(PointInstance {
+                            center_ndc: [ndc[0] as f32, ndc[1] as f32],
+                            radius_px: 1.35 * pixels_per_point,
+                            color: colors.grid_major,
+                            shape: 0,
+                            selected: 0,
+                        });
+                    }
+                }
+            }
+        }
+        GridMode::Triangle => {
+            // 三族直线：a = k·h，b ± a/√3 = k·h（在面矩形内裁剪）。
+            let h = major_a.max(major_b).max(1e-9);
+            let i0 = (amin / h).ceil() as i64;
+            let i1 = (amax / h).floor() as i64;
+            if i1 - i0 <= 600 {
+                for k in i0..=i1 {
+                    let va = k as f64 * h;
+                    push_face_world_line(
+                        cam,
+                        face,
+                        1.0,
+                        0.0,
+                        va,
+                        aspect,
+                        w_px,
+                        h_px,
+                        minor_half,
+                        colors.grid_major,
+                        out,
+                    );
+                }
+            }
+            let sqrt3 = 3.0_f64.sqrt();
+            let cmin = (bmin - amax / sqrt3).min(bmin - amin / sqrt3);
+            let cmax = (bmax - amin / sqrt3).max(bmax - amax / sqrt3);
+            let k0 = (cmin / h).ceil() as i64;
+            let k1 = (cmax / h).floor() as i64;
+            if k1 - k0 <= 600 {
+                for k in k0..=k1 {
+                    let c = k as f64 * h;
+                    push_face_world_line(
+                        cam,
+                        face,
+                        1.0 / sqrt3,
+                        1.0,
+                        c,
+                        aspect,
+                        w_px,
+                        h_px,
+                        minor_half,
+                        colors.grid_major,
+                        out,
+                    );
+                }
+            }
+            let dmin = (bmin + amax / sqrt3).min(bmin + amin / sqrt3);
+            let dmax = (bmax + amin / sqrt3).max(bmax + amax / sqrt3);
+            let n0 = (dmin / h).ceil() as i64;
+            let n1 = (dmax / h).floor() as i64;
+            if n1 - n0 <= 600 {
+                for k in n0..=n1 {
+                    let c = k as f64 * h;
+                    push_face_world_line(
+                        cam,
+                        face,
+                        -1.0 / sqrt3,
+                        1.0,
+                        c,
+                        aspect,
+                        w_px,
+                        h_px,
+                        minor_half,
+                        colors.grid_major,
+                        out,
+                    );
+                }
+            }
+        }
+    }
+}
+
+fn prepare_complex_draw_data(
+    frame: &SceneFrame,
+    view: &ViewData,
+    cam: &ComplexCamera,
+    style: &FrameStyle,
+    viewport_px: [f32; 2],
+    pixels_per_point: f32,
+) -> PreparedDrawData {
+    let w_px = viewport_px[0].max(1.0);
+    let h_px = viewport_px[1].max(1.0);
+    let aspect = f64::from(w_px) / f64::from(h_px);
+    let xmin = cam.center[AXIS_X_RE] - cam.half[AXIS_X_RE];
+    let xmax = cam.center[AXIS_X_RE] + cam.half[AXIS_X_RE];
+    let ymin = cam.center[AXIS_Y_RE] - cam.half[AXIS_Y_RE];
+    let ymax = cam.center[AXIS_Y_RE] + cam.half[AXIS_Y_RE];
+
+    let mut line_vertices: Vec<LineVertex> = Vec::new();
+    let mut grid_dots: Vec<PointInstance> = Vec::new();
+
+    // 0. 正方体框架 12 条棱
+    let mut frame_color = style.colors.axis;
+    frame_color[3] *= 0.55;
+    let frame_half = 0.5 * 1.05 * pixels_per_point;
+    let mut verts: Vec<[f64; 3]> = Vec::with_capacity(8);
+    for &u in &[0.0, 1.0] {
+        for &v in &[0.0, 1.0] {
+            for &w in &[0.0, 1.0] {
+                verts.push([u, v, w]);
+            }
+        }
+    }
+    for i in 0..8 {
+        for j in (i + 1)..8 {
+            let diff = (0..3)
+                .filter(|&k| (verts[i][k] - verts[j][k]).abs() > 0.5)
+                .count();
+            if diff == 1 {
+                push_complex_line_local(
+                    cam,
+                    verts[i],
+                    verts[j],
+                    aspect,
+                    w_px,
+                    h_px,
+                    frame_half,
+                    frame_color,
+                    -1.0,
+                    &mut line_vertices,
+                );
+            }
+        }
+    }
+
+    // 1. 三个面的网格
+    for face in ComplexFace::ALL {
+        push_complex_grid(
+            cam,
+            face,
+            view.grid_mode,
+            &style.colors,
+            pixels_per_point,
+            aspect,
+            w_px,
+            h_px,
+            &mut line_vertices,
+            &mut grid_dots,
+        );
+    }
+
+    // 2. 三个面的坐标轴（零点所在直线）
+    if view.show_axes {
+        for face in ComplexFace::ALL {
+            let (ia, ib) = face.axes();
+            let zero_b = cam.axis_to_norm(ib, 0.0);
+            let zero_a = cam.axis_to_norm(ia, 0.0);
+            if (0.0..=1.0).contains(&zero_b) {
+                let l0 = ComplexCamera::face_local(face, 0.0, zero_b);
+                let l1 = ComplexCamera::face_local(face, 1.0, zero_b);
+                push_complex_line_local(
+                    cam,
+                    l0,
+                    l1,
+                    aspect,
+                    w_px,
+                    h_px,
+                    0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                    style.colors.axis,
+                    -1.0,
+                    &mut line_vertices,
+                );
+            }
+            if (0.0..=1.0).contains(&zero_a) {
+                let l0 = ComplexCamera::face_local(face, zero_a, 0.0);
+                let l1 = ComplexCamera::face_local(face, zero_a, 1.0);
+                push_complex_line_local(
+                    cam,
+                    l0,
+                    l1,
+                    aspect,
+                    w_px,
+                    h_px,
+                    0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                    style.colors.axis,
+                    -1.0,
+                    &mut line_vertices,
+                );
+            }
+        }
+    }
+
+    // 3. 实对象直线（裁剪到实面）
+    for (line, ls) in frame.lines.iter().zip(&frame.line_styles) {
+        if !ls.visible {
+            continue;
+        }
+        let Some(l) = line.try_to_3f64(1e-12) else {
+            continue;
+        };
+        let [a, b, c] = l;
+        let (p0, p1) = if b.abs() >= a.abs() {
+            if b.abs() < 1e-18 {
+                continue;
+            }
+            let y0 = -(a * xmin + c) / b;
+            let y1 = -(a * xmax + c) / b;
+            ([xmin, y0], [xmax, y1])
+        } else {
+            if a.abs() < 1e-18 {
+                continue;
+            }
+            let x0 = -(b * ymin + c) / a;
+            let x1 = -(b * ymax + c) / a;
+            ([x0, ymin], [x1, ymax])
+        };
+        let Some((q0, q1)) = clip_line_to_rect(p0, p1, [xmin, ymin], [xmax, ymax]) else {
+            continue;
+        };
+        let (Some(n0), Some(n1)) = (
+            cam.real_world_to_ndc(q0[0], q0[1], aspect),
+            cam.real_world_to_ndc(q1[0], q1[1], aspect),
+        ) else {
+            continue;
+        };
+        push_ndc_segment(
+            n0,
+            n1,
+            w_px,
+            h_px,
+            0.5 * ls.width_px * pixels_per_point,
+            ls.color,
+            if ls.ink { ls.stroke_seed } else { -1.0 },
+            &mut line_vertices,
+        );
+    }
+
+    // 4. 实对象圆锥曲线（参数采样、裁剪到实面）
+    for (conic, cs) in frame.conics.iter().zip(&frame.conic_styles) {
+        if !cs.visible {
+            continue;
+        }
+        let param = conic.parametrization(1e-12);
+        if matches!(
+            param.kind(),
+            crate::pakoo_forest::geo::conic::conic_index::ConicParamKind::Invalid
+        ) {
+            continue;
+        }
+        const SAMPLES: usize = 192;
+        let half_w = 0.5 * cs.width_px * pixels_per_point;
+        let seed = if cs.ink { cs.stroke_seed } else { -1.0 };
+        let mut prev: Option<[f64; 2]> = None;
+        for i in 0..=SAMPLES {
+            let theta = std::f64::consts::PI * i as f64 / SAMPLES as f64;
+            let dot = param.point_at_uv(
+                Complex::from_f64(theta.cos()),
+                Complex::from_f64(theta.sin()),
+            );
+            let aff = dot
+                .try_to_affine_f64(1e-9)
+                .filter(|(x, y)| x.is_finite() && y.is_finite());
+            match aff {
+                Some((x, y)) => {
+                    let cur = [x, y];
+                    if let Some(prev) = prev {
+                        if (cur[0] - prev[0]).abs() < 1e6 && (cur[1] - prev[1]).abs() < 1e6 {
+                            if let Some((q0, q1)) =
+                                clip_line_to_rect(prev, cur, [xmin, ymin], [xmax, ymax])
+                            {
+                                if let (Some(n0), Some(n1)) = (
+                                    cam.real_world_to_ndc(q0[0], q0[1], aspect),
+                                    cam.real_world_to_ndc(q1[0], q1[1], aspect),
+                                ) {
+                                    push_ndc_segment(
+                                        n0,
+                                        n1,
+                                        w_px,
+                                        h_px,
+                                        half_w,
+                                        cs.color,
+                                        seed,
+                                        &mut line_vertices,
+                                    );
+                                }
+                            }
+                        }
+                    }
+                    prev = Some(cur);
+                }
+                None => prev = None,
+            }
+        }
+    }
+
+    // 5. 实骈点/合点选中波浪（投影到实面）
+    for wave in &frame.d_dot_waves {
+        if !wave.style.visible {
+            continue;
+        }
+        append_ddot_wave(
+            &wave.d_dot,
+            &wave.style,
+            frame.time_sec,
+            [w_px, h_px],
+            pixels_per_point,
+            |p| {
+                let ndc = cam.real_world_to_ndc(p[0], p[1], aspect)?;
+                (ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, 1.0))
+            },
+            &mut line_vertices,
+        );
+    }
+
+    // 6. 选中虚点的面内垂线连接
+    for cd in &frame.complex_dots {
+        let p = cd.point;
+        let ds = &cd.style;
+        if !ds.visible || !ds.selected || p.is_real() {
+            continue;
+        }
+        let proj = cam.project_point(p, aspect);
+        if proj.iter().all(|v| v.is_none()) {
+            continue;
+        }
+        let mut guide_color = ds.color;
+        guide_color[3] *= 0.62;
+        let half = 0.5 * 1.05 * pixels_per_point;
+        let u = cam.axis_to_norm(AXIS_X_RE, p.x_re);
+        let v = cam.axis_to_norm(AXIS_Y_RE, p.y_re);
+        let wxi = cam.axis_to_norm(AXIS_X_IM, p.x_im);
+        let wyi = cam.axis_to_norm(AXIS_Y_IM, p.y_im);
+        // 实面 → X 复面
+        if proj[0].is_some() && proj[1].is_some() {
+            let real = ComplexCamera::face_local(ComplexFace::Real, u, v);
+            let foot = ComplexCamera::face_local(ComplexFace::Real, u, 0.0);
+            let xpt = ComplexCamera::face_local(ComplexFace::X, u, wxi);
+            push_complex_line_local(
+                cam,
+                real,
+                foot,
+                aspect,
+                w_px,
+                h_px,
+                half,
+                guide_color,
+                -1.0,
+                &mut line_vertices,
+            );
+            push_complex_line_local(
+                cam,
+                foot,
+                xpt,
+                aspect,
+                w_px,
+                h_px,
+                half,
+                guide_color,
+                -1.0,
+                &mut line_vertices,
+            );
+        }
+        // 实面 → Y 复面
+        if proj[0].is_some() && proj[2].is_some() {
+            let real = ComplexCamera::face_local(ComplexFace::Real, u, v);
+            let foot = ComplexCamera::face_local(ComplexFace::Real, 1.0, v);
+            let ypt = ComplexCamera::face_local(ComplexFace::Y, v, wyi);
+            push_complex_line_local(
+                cam,
+                real,
+                foot,
+                aspect,
+                w_px,
+                h_px,
+                half,
+                guide_color,
+                -1.0,
+                &mut line_vertices,
+            );
+            push_complex_line_local(
+                cam,
+                foot,
+                ypt,
+                aspect,
+                w_px,
+                h_px,
+                half,
+                guide_color,
+                -1.0,
+                &mut line_vertices,
+            );
+        }
+    }
+
+    // 7. 点：网格点 + 实面实点 + 复点三面投影
+    let mut point_instances: Vec<PointInstance> = Vec::new();
+    point_instances.extend(grid_dots);
+    let push_point = |ndc: [f64; 2],
+                      radius_px: f32,
+                      color: [f32; 4],
+                      shape: u32,
+                      selected: u32,
+                      out: &mut Vec<PointInstance>| {
+        if !ndc[0].is_finite() || !ndc[1].is_finite() {
+            return;
+        }
+        if ndc[0].abs() > 1.2 || ndc[1].abs() > 1.2 {
+            return;
+        }
+        out.push(PointInstance {
+            center_ndc: [ndc[0] as f32, ndc[1] as f32],
+            radius_px,
+            color,
+            shape,
+            selected,
+        });
+    };
+
+    for (dot, ds) in frame.dots.iter().zip(&frame.dot_styles) {
+        if !ds.visible {
+            continue;
+        }
+        let Some((x, y)) = dot.to_affine_f64() else {
+            continue;
+        };
+        if !(xmin..=xmax).contains(&x) || !(ymin..=ymax).contains(&y) {
+            continue;
+        }
+        let Some(ndc) = cam.real_world_to_ndc(x, y, aspect) else {
+            continue;
+        };
+        push_point(
+            ndc,
+            ds.radius_px * pixels_per_point,
+            ds.color,
+            ds.shape.shader_code(),
+            u32::from(ds.selected),
+            &mut point_instances,
+        );
+    }
+    for (dd, ds) in frame.d_dots.iter().zip(&frame.d_dot_styles) {
+        if !ds.visible {
+            continue;
+        }
+        for d in [dd.p(), dd.q()] {
+            let Some((x, y)) = d.to_affine_f64() else {
+                continue;
+            };
+            if !(xmin..=xmax).contains(&x) || !(ymin..=ymax).contains(&y) {
+                continue;
+            }
+            let Some(ndc) = cam.real_world_to_ndc(x, y, aspect) else {
+                continue;
+            };
+            push_point(
+                ndc,
+                ds.radius_px * pixels_per_point,
+                ds.color,
+                0,
+                u32::from(ds.selected),
+                &mut point_instances,
+            );
+        }
+    }
+    for cd in &frame.complex_dots {
+        let ds = &cd.style;
+        if !ds.visible {
+            continue;
+        }
+        let proj = cam.project_point(cd.point, aspect);
+        let radius = ds.radius_px * pixels_per_point;
+        if cd.point.is_real() {
+            if let Some(ndc) = proj[0] {
+                push_point(
+                    ndc,
+                    radius,
+                    ds.color,
+                    ds.shape.shader_code(),
+                    u32::from(ds.selected),
+                    &mut point_instances,
+                );
+            }
+        } else {
+            for ndc in proj.into_iter().flatten() {
+                push_point(
+                    ndc,
+                    radius,
+                    ds.color,
+                    ds.shape.shader_code(),
+                    u32::from(ds.selected),
+                    &mut point_instances,
+                );
+            }
+        }
+    }
+
+    // 8. 统一 uniform：复用平面视图的 2D 管线，但关闭全屏网格/灭线与 conic 实例。
+    let w_pt = f64::from(w_px) / f64::from(pixels_per_point.max(1e-3));
+    let h_pt = f64::from(h_px) / f64::from(pixels_per_point.max(1e-3));
+    PreparedDrawData {
+        uniforms: CanvasUniforms {
+            viewport_px: [w_px, h_px],
+            grid_mode: 0,
+            minor_line_px: GRID_MINOR_LINE_PX * pixels_per_point,
+            grid_inv_col0: [1.0, 0.0, 0.0, 0.0],
+            grid_inv_col1: [0.0, 1.0, 0.0, 0.0],
+            grid_inv_col2: [0.0, 0.0, 1.0, 0.0],
+            grid_minor_color: style.colors.grid_minor,
+            grid_major_color: style.colors.grid_major,
+            major_line_px: GRID_MAJOR_LINE_PX * pixels_per_point,
+            major_every: MAJOR_EVERY as f32,
+            show_horizon: 0,
+            horizon_line_px: HORIZON_LINE_PX * pixels_per_point,
+            horizon_glow_px: HORIZON_GLOW_PX * pixels_per_point,
+            view_kind: 0,
+            _pad_compact: 0,
+            compact_radius_grid: 1.0,
+            horizon_abc: [0.0, 0.0, 1.0, 0.0],
+            horizon_color: style.colors.horizon,
+            compact_e1: [1.0, 0.0, 0.0, 1.0],
+            compact_e2: [0.0, 1.0, 0.0, 1.0],
+            compact_normal: [0.0, 0.0, -1.0, 0.0],
+            compact_grid_shift: [0.0; 4],
+            compact_old_inf_color: style.colors.horizon,
+            compact_outer_bg: [
+                style.colors.background[0],
+                style.colors.background[1],
+                style.colors.background[2],
+                1.0,
+            ],
+            line_style: style.line_style.shader_code(),
+            pixels_per_point,
+            ink_freq: 1.0 / INK_CELL_PT as f32,
+            _pad_style: 0.0,
+            compact_world: [0.0; 4],
+            // 油墨 shader 通过该逆变换取 world_xy；复仿射视图用逻辑 pt 作为世界
+            // 单元，保证油墨噪声尺寸与平面视图一致。
+            world_inv_col0: [(w_pt * 0.5) as f32, 0.0, 0.0, 0.0],
+            world_inv_col1: [0.0, (h_pt * 0.5) as f32, 0.0, 0.0],
+            world_inv_col2: [0.0, 0.0, 1.0, 0.0],
+        },
+        axis_vertex_count: 0,
+        line_vertices,
+        conic_instances: Vec::new(),
+        compact_axis_count: 0,
+        compact_curve_instances: Vec::new(),
+        point_instances,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1107,5 +1875,106 @@ mod tests {
             1.0,
         );
         assert!(data.line_vertices.iter().all(|v| v.stroke_seed < 0.0));
+    }
+
+    #[test]
+    fn complex_view_prepare_draws_three_face_points_and_selected_guides() {
+        use crate::scene::build::build_into;
+        use crate::scene::frame::SceneInput;
+        use crate::scene::state::ViewState;
+
+        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 1 0 1\nC: c_circle_cp_d_d O A\nL: l_abc_f_f_f 0 1 -3\ndd: dd_ins_l_c L C\n";
+        let mut monkey = crate::monkey::Monkey::from_dsl(dsl).expect("解析成功");
+        monkey.solve();
+        let dd_id = monkey.id_of("dd").unwrap();
+        let mut view = ViewData::default_for(ViewKind::Complex);
+        view.grid_mode = GridMode::Off;
+        view.show_axes = false;
+        view.show_tick_labels = false;
+
+        let style = default_style(false);
+        let neutral = ViewState::default();
+        let mut frame = SceneFrame::new();
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &neutral,
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        let data = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
+        // 实点 O/A（2）+ 虚骈点两分点 × 三面（6）
+        assert_eq!(data.point_instances.len(), 8);
+        assert_eq!(data.uniforms.grid_mode, 0);
+        assert_eq!(data.uniforms.show_horizon, 0);
+        assert!(
+            data.line_vertices.len() > 72,
+            "应包含立方体棱 + 实线 + 实圆锥曲线"
+        );
+        assert!(data.conic_instances.is_empty(), "复视图不走上屏实例 conic");
+        assert!(
+            data.line_vertices
+                .iter()
+                .all(|v| v.pos_ndc[0].is_finite() && v.pos_ndc[1].is_finite())
+        );
+
+        // 选中虚骈点：两个复分点各产生 4 段面内垂线，共 8 段 = 48 顶点。
+        let selected = ViewState {
+            selected: Some(dd_id),
+            ..Default::default()
+        };
+        let mut frame_sel = SceneFrame::new();
+        build_into(
+            &mut frame_sel,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &selected,
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        let data_sel = prepare_draw_data(&frame_sel, &view, &style, [800.0, 600.0], 1.0);
+        assert_eq!(
+            data_sel.line_vertices.len(),
+            data.line_vertices.len() + 48,
+            "选中虚点应追加面内垂线"
+        );
+        assert!(
+            data_sel
+                .point_instances
+                .iter()
+                .filter(|p| p.selected != 0)
+                .count()
+                >= 6
+        );
+    }
+
+    #[test]
+    fn complex_grid_modes_and_dots_add_lines_or_points() {
+        let mut view = ViewData::default_for(ViewKind::Complex);
+        view.show_axes = false;
+        view.show_tick_labels = false;
+        let style = default_style(true);
+        let frame = SceneFrame::new();
+        let off = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
+        view.grid_mode = GridMode::Full;
+        let full = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
+        assert!(full.line_vertices.len() > off.line_vertices.len() + 72);
+        view.grid_mode = GridMode::Dots;
+        let dots = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
+        assert!(dots.point_instances.len() >= 27, "点状网格应生成三面格点");
+        view.grid_mode = GridMode::Triangle;
+        let tri = prepare_draw_data(&frame, &view, &style, [800.0, 600.0], 1.0);
+        assert!(tri.line_vertices.len() > off.line_vertices.len() + 72);
     }
 }

@@ -204,6 +204,7 @@ fn views_json(g: &gmk3::document::Geometry) -> Vec<Json> {
             let kind = match view.kind {
                 gmk3::view::model::ViewKind::Projective => "projective",
                 gmk3::view::model::ViewKind::Compact => "compact",
+                gmk3::view::model::ViewKind::Complex => "complex",
             };
             let export = Json::Obj(vec![
                 (

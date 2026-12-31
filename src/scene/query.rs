@@ -2,10 +2,12 @@
 
 use crate::monkey::theme::{DOT_BASE_RADIUS_PX, LINE_BASE_WIDTH_PX, StyleSpec};
 use crate::monkey::{GeoObject, Monkey};
+use crate::pakoo_forest::calc::Complex;
 use crate::pakoo_forest::geo::{Conic, Dot, Line};
 use crate::scene::state::KindMask;
 use crate::view::ViewData;
 use crate::view::camera::Mat3F64;
+use crate::view::complex::{ComplexAffine, ComplexCamera, clip_line_to_rect};
 use crate::view::grid;
 use crate::view::projection::{CompactCamera, ViewProjection, disk_ndc_radii, normalized_dot_re};
 
@@ -71,9 +73,14 @@ pub fn pick(
     let aspect = w / h;
     let projection = view_data.to_projection();
     let view = &projection;
+    if let ViewProjection::Complex(cam) = view {
+        return pick_complex(monkey, cam, viewport_pt, pos_ndc, mask);
+    }
     let (h_mat, h_inv) = match view {
         ViewProjection::Projective(cam) => cam.ndc_transforms(aspect),
-        ViewProjection::Compact(_) => (Mat3F64::IDENTITY, Mat3F64::IDENTITY),
+        ViewProjection::Compact(_) | ViewProjection::Complex(_) => {
+            (Mat3F64::IDENTITY, Mat3F64::IDENTITY)
+        }
     };
 
     let mut best: Option<(u8, f64, crate::monkey::ObjectId)> = None;
@@ -91,6 +98,7 @@ pub fn pick(
         let d = match view {
             ViewProjection::Projective(_) => dist_to_object(o, &h_mat, &h_inv, w, h, pos_ndc),
             ViewProjection::Compact(cam) => dist_to_object_compact(o, cam, aspect, w, h, pos_ndc),
+            ViewProjection::Complex(_) => None,
         };
         if let Some(d) = d {
             let norm = d / hit_radius(kind, &stmt.style);
@@ -115,7 +123,279 @@ pub(crate) fn ndc_in_view(view: &ViewProjection, ndc: [f64; 2], aspect: f64) -> 
             let v = ndc[1] / ry.max(1e-12);
             u * u + v * v <= 0.97 * 0.97
         }
+        ViewProjection::Complex(_) => ndc[0].abs() <= 1.05 && ndc[1].abs() <= 1.05,
     }
+}
+
+// ---------------------------------------------------------------------------
+// 复仿射三面视图拾取
+// ---------------------------------------------------------------------------
+
+fn complex_dot_distance_px(
+    cam: &ComplexCamera,
+    point: ComplexAffine,
+    aspect: f64,
+    w: f64,
+    h: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    let proj = cam.project_point(point, aspect);
+    let mut best: Option<f64> = None;
+    let use_real_only = point.is_real();
+    for (i, p) in proj.into_iter().enumerate() {
+        if use_real_only && i != 0 {
+            continue;
+        }
+        let Some(p) = p else { continue };
+        let dx = (p[0] - pos[0]) * 0.5 * w;
+        let dy = (p[1] - pos[1]) * 0.5 * h;
+        let d = (dx * dx + dy * dy).sqrt();
+        if best.is_none_or(|b| d < b) {
+            best = Some(d);
+        }
+    }
+    best
+}
+
+fn dist_ndc_segment_px(a: [f64; 2], b: [f64; 2], w: f64, h: f64, pos: [f64; 2]) -> f64 {
+    let ax = (a[0] - pos[0]) * 0.5 * w;
+    let ay = (a[1] - pos[1]) * 0.5 * h;
+    let bx = (b[0] - pos[0]) * 0.5 * w;
+    let by = (b[1] - pos[1]) * 0.5 * h;
+    let dx = bx - ax;
+    let dy = by - ay;
+    let len2 = dx * dx + dy * dy;
+    if len2 < 1e-18 {
+        return (ax * ax + ay * ay).sqrt();
+    }
+    let t = (-(ax * dx + ay * dy) / len2).clamp(0.0, 1.0);
+    let cx = ax + t * dx;
+    let cy = ay + t * dy;
+    (cx * cx + cy * cy).sqrt()
+}
+
+fn complex_real_line_distance(
+    l: [f64; 3],
+    cam: &ComplexCamera,
+    aspect: f64,
+    w: f64,
+    h: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    if !l.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let xmin = cam.center[0] - cam.half[0];
+    let xmax = cam.center[0] + cam.half[0];
+    let ymin = cam.center[1] - cam.half[1];
+    let ymax = cam.center[1] + cam.half[1];
+    let [a, b, c] = l;
+    let (p0, p1) = if b.abs() >= a.abs() {
+        if b.abs() < 1e-15 {
+            return None;
+        }
+        let y0 = -(a * xmin + c) / b;
+        let y1 = -(a * xmax + c) / b;
+        ([xmin, y0], [xmax, y1])
+    } else {
+        if a.abs() < 1e-15 {
+            return None;
+        }
+        let x0 = -(b * ymin + c) / a;
+        let x1 = -(b * ymax + c) / a;
+        ([x0, ymin], [x1, ymax])
+    };
+    let (q0, q1) = clip_line_to_rect(p0, p1, [xmin, ymin], [xmax, ymax])?;
+    let n0 = cam.real_world_to_ndc(q0[0], q0[1], aspect)?;
+    let n1 = cam.real_world_to_ndc(q1[0], q1[1], aspect)?;
+    Some(dist_ndc_segment_px(n0, n1, w, h, pos))
+}
+
+fn complex_real_conic_distance(
+    conic: &Conic,
+    cam: &ComplexCamera,
+    aspect: f64,
+    w: f64,
+    h: f64,
+    pos: [f64; 2],
+) -> Option<f64> {
+    let param = conic.parametrization(1e-12);
+    if matches!(
+        param.kind(),
+        crate::pakoo_forest::geo::conic::conic_index::ConicParamKind::Invalid
+    ) {
+        return None;
+    }
+    let xmin = cam.center[0] - cam.half[0];
+    let xmax = cam.center[0] + cam.half[0];
+    let ymin = cam.center[1] - cam.half[1];
+    let ymax = cam.center[1] + cam.half[1];
+    const SAMPLES: usize = 160;
+    let mut prev: Option<[f64; 2]> = None;
+    let mut best: Option<f64> = None;
+    let mut consider = |a: [f64; 2], b: [f64; 2]| {
+        if let Some((q0, q1)) = clip_line_to_rect(a, b, [xmin, ymin], [xmax, ymax]) {
+            if let (Some(n0), Some(n1)) = (
+                cam.real_world_to_ndc(q0[0], q0[1], aspect),
+                cam.real_world_to_ndc(q1[0], q1[1], aspect),
+            ) {
+                let d: f64 = dist_ndc_segment_px(n0, n1, w, h, pos);
+                if best.is_none_or(|v: f64| d < v) {
+                    best = Some(d);
+                }
+            }
+        }
+    };
+    for i in 0..=SAMPLES {
+        let theta = std::f64::consts::PI * i as f64 / SAMPLES as f64;
+        let p = param.point_at_uv(
+            Complex::from_f64(theta.cos()),
+            Complex::from_f64(theta.sin()),
+        );
+        let aff = p
+            .try_to_affine_f64(1e-9)
+            .filter(|(x, y)| x.is_finite() && y.is_finite());
+        match aff {
+            Some((x, y)) => {
+                let cur = [x, y];
+                if let Some(prev) = prev {
+                    if (cur[0] - prev[0]).abs() < 1e6 && (cur[1] - prev[1]).abs() < 1e6 {
+                        consider(prev, cur);
+                    }
+                }
+                prev = Some(cur);
+            }
+            None => {
+                prev = None;
+            }
+        }
+    }
+    best
+}
+
+fn pick_complex(
+    monkey: &Monkey,
+    cam: &ComplexCamera,
+    viewport_pt: [f32; 2],
+    pos_ndc: [f64; 2],
+    mask: Option<KindMask>,
+) -> Option<crate::monkey::ObjectId> {
+    if !monkey.is_solved() || viewport_pt[0] <= 0.0 || viewport_pt[1] <= 0.0 {
+        return None;
+    }
+    let w = f64::from(viewport_pt[0]);
+    let h = f64::from(viewport_pt[1]);
+    let aspect = w / h;
+    let mut best: Option<(u8, f64, crate::monkey::ObjectId)> = None;
+    for (i, stmt) in monkey.stmts().iter().enumerate() {
+        let Some(o) = monkey.solved_object(i) else {
+            continue;
+        };
+        if o.is_zero() || !stmt.style.visible {
+            continue;
+        }
+        let kind = stmt.method.def().outs[stmt.out_index as usize];
+        if mask.is_some_and(|m| !m.contains(kind)) {
+            continue;
+        }
+        if matches!(o, GeoObject::Bool(_) | GeoObject::Float(_)) {
+            continue;
+        }
+        let is_point = matches!(
+            kind,
+            crate::monkey::GeoKind::Dot
+                | crate::monkey::GeoKind::Ddot
+                | crate::monkey::GeoKind::Qdot
+                | crate::monkey::GeoKind::Tdot
+        );
+        if !o.is_real() && !is_point {
+            continue;
+        }
+        let d = if is_point {
+            let dots: Vec<Dot> = match o {
+                GeoObject::Dot(d) => vec![*d],
+                GeoObject::Ddot(dd) => vec![dd.p(), dd.q()],
+                GeoObject::Qdot(q) => {
+                    let d1 = q.ddot_1();
+                    let d2 = q.ddot_2();
+                    vec![d1.p(), d1.q(), d2.p(), d2.q()]
+                }
+                GeoObject::Tdot(t) => t.dots().to_vec(),
+                _ => Vec::new(),
+            };
+            let mut md: Option<f64> = None;
+            for dot in dots {
+                let Some(p) = ComplexAffine::from_dot(&dot) else {
+                    continue;
+                };
+                if let Some(d) = complex_dot_distance_px(cam, p, aspect, w, h, pos_ndc) {
+                    if md.is_none_or(|v| d < v) {
+                        md = Some(d);
+                    }
+                }
+            }
+            md
+        } else if o.is_real() {
+            match o {
+                GeoObject::Line(l) => {
+                    complex_real_line_distance(l.to_3f64(), cam, aspect, w, h, pos_ndc)
+                }
+                GeoObject::Conic(c) => complex_real_conic_distance(c, cam, aspect, w, h, pos_ndc),
+                GeoObject::XLine(xl) => min_opt(
+                    complex_real_line_distance(xl.lm().to_3f64(), cam, aspect, w, h, pos_ndc),
+                    complex_real_line_distance(xl.ln().to_3f64(), cam, aspect, w, h, pos_ndc),
+                ),
+                GeoObject::DXLine(dxl) => {
+                    let mut d = None;
+                    for l in [
+                        dxl.xlm().lm(),
+                        dxl.xlm().ln(),
+                        dxl.xln().lm(),
+                        dxl.xln().ln(),
+                    ] {
+                        d = min_opt(
+                            d,
+                            complex_real_line_distance(l.to_3f64(), cam, aspect, w, h, pos_ndc),
+                        );
+                    }
+                    d
+                }
+                GeoObject::TLine(tl) => {
+                    let mut d = None;
+                    for l in tl.lines() {
+                        d = min_opt(
+                            d,
+                            complex_real_line_distance(l.to_3f64(), cam, aspect, w, h, pos_ndc),
+                        );
+                    }
+                    d
+                }
+                GeoObject::Tcir(tc) => {
+                    let mut d = None;
+                    for c in tc.circles() {
+                        d = min_opt(
+                            d,
+                            complex_real_conic_distance(&c, cam, aspect, w, h, pos_ndc),
+                        );
+                    }
+                    d
+                }
+                _ => None,
+            }
+        } else {
+            None
+        };
+        let Some(d) = d else { continue };
+        let norm = d / hit_radius(kind, &stmt.style);
+        if norm > 1.0 {
+            continue;
+        }
+        let prio = pick_priority(kind);
+        if best.is_none_or(|(bp, bn, _)| (prio, norm) < (bp, bn)) {
+            best = Some((prio, norm, stmt.id));
+        }
+    }
+    best.map(|(_, _, id)| id)
 }
 
 /// 点距离（像素）。投影到 NDC 无穷远（`w≈0`）的点不可选。
@@ -823,5 +1103,45 @@ mod tests {
             matches!(picked_obj, GeoObject::Line(_)) && picked_obj.is_real(),
             "命中的应是射影实直线"
         );
+    }
+
+    #[test]
+    fn complex_view_picks_virtual_ddot_by_any_face_projection() {
+        use crate::view::complex::ComplexAffine;
+        use crate::view::model::ViewKind;
+
+        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 1 0 1\nC: c_circle_cp_d_d O A\nL: l_abc_f_f_f 0 1 -3\ndd: dd_ins_l_c L C\n";
+        let mut m = Monkey::from_dsl(dsl).expect("解析成功");
+        m.solve();
+        let dd_id = m.id_of("dd").unwrap();
+        let o_id = m.id_of("O").unwrap();
+        let view = ViewData::default_for(ViewKind::Complex);
+        let cam = match view.to_projection() {
+            ViewProjection::Complex(cam) => cam,
+            _ => panic!("应为复仿射视图"),
+        };
+        let aspect = 800.0 / 600.0;
+        let vp = [800.0, 600.0];
+
+        // 实点 O 在实面可选中
+        let o_ndc = cam.real_world_to_ndc(0.0, 0.0, aspect).unwrap();
+        assert_eq!(pick(&m, &view, vp, o_ndc, None), Some(o_id));
+
+        // 虚骈点的分点 (±i√8, 3)：点击 X 复面投影应选中整个骈点
+        let p = ComplexAffine {
+            x_re: 0.0,
+            x_im: 8.0_f64.sqrt(),
+            y_re: 3.0,
+            y_im: 0.0,
+        };
+        let proj = cam.project_point(p, aspect);
+        for face in 0..3 {
+            let ndc = proj[face].expect("投影应在面内");
+            assert_eq!(
+                pick(&m, &view, vp, ndc, None),
+                Some(dd_id),
+                "点击第 {face} 个面的投影应选中 dd"
+            );
+        }
     }
 }

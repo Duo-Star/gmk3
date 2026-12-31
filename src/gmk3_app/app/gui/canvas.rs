@@ -29,6 +29,10 @@ impl Gmk3App {
         let Some(view) = self.active_view() else {
             return false;
         };
+        // 复仿射视图本轮不做点拖动（自由点没有复数分量构造方法）。
+        if view.kind == ViewKind::Complex {
+            return false;
+        }
         let Some(id) = query::pick(
             self.session.doc.active_monkey(),
             view,
@@ -437,18 +441,90 @@ impl Gmk3App {
         } else {
             (egui::PointerButton::Primary, egui::PointerButton::Secondary)
         };
+        let is_complex = self
+            .active_view()
+            .is_some_and(|v| v.kind == ViewKind::Complex);
+        // 复仿射视图：轮廓外拖动旋转框架；面内拖动平移（实面二维 / 虚面仅虚轴）。
+        if is_complex && !multi_touch_active && !pointer_blocked {
+            if response.drag_started_by(egui::PointerButton::Primary) {
+                if let Some(pos) = response.interact_pointer_pos() {
+                    let ndc = pos_to_ndc(pos);
+                    let mode = self
+                        .active_view()
+                        .and_then(|view| match view.to_projection() {
+                            ViewProjection::Complex(cam) => {
+                                if let Some((face, _)) = cam.face_at_ndc(ndc, aspect) {
+                                    Some(ComplexDragMode::Pan(face))
+                                } else {
+                                    Some(ComplexDragMode::Rotate)
+                                }
+                            }
+                            _ => None,
+                        });
+                    self.ui.complex_drag = mode;
+                }
+            }
+            if response.dragged_by(egui::PointerButton::Primary) {
+                let delta = response.drag_delta();
+                let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
+                let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
+                if let Some(mode) = self.ui.complex_drag {
+                    if let Some(view) = self.active_view_mut() {
+                        view.with_projection(|proj| {
+                            if let ViewProjection::Complex(cam) = proj {
+                                match mode {
+                                    ComplexDragMode::Rotate => {
+                                        cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
+                                    }
+                                    ComplexDragMode::Pan(face) => {
+                                        cam.pan_face(face, dx_ndc, dy_ndc, aspect);
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+            if response.drag_stopped_by(egui::PointerButton::Primary)
+                || !ui.input(|i| i.pointer.primary_down())
+            {
+                self.ui.complex_drag = None;
+            }
+            if tilt_btn != egui::PointerButton::Primary
+                && self.ui.complex_drag.is_none()
+                && response.dragged_by(tilt_btn)
+            {
+                let delta = response.drag_delta();
+                let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
+                let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
+                if let Some(view) = self.active_view_mut() {
+                    view.with_projection(|proj| {
+                        if let ViewProjection::Complex(cam) = proj {
+                            cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
+                        }
+                    });
+                }
+            }
+        }
         if !multi_touch_active && !pointer_blocked && response.double_clicked_by(tilt_btn) {
             match self.active_view().map(|v| v.kind) {
                 Some(ViewKind::Projective) => {
                     self.animate_proj_matrix_to(Mat3F64::IDENTITY);
                 }
                 Some(ViewKind::Compact) => self.animate_compact_reset(),
+                Some(ViewKind::Complex) => {
+                    self.cancel_view_anim();
+                    if let Some(view) = self.active_view_mut() {
+                        view.reset_complex_orientation();
+                    }
+                }
                 None => {}
             }
         }
         // 4. 拖动倾斜键：转动射影视角（直接更新 proj_matrix，并取消进行中的动画）
         else if !multi_touch_active
             && !pointer_blocked
+            && !is_complex
             && self.ui.drag.is_none()
             && response.dragged_by(tilt_btn)
         {
@@ -465,6 +541,9 @@ impl Gmk3App {
                         // 屏幕拖动方向与半球法向的轨道旋转方向相反，视觉上才“跟着手走”。
                         cam.rotate_trackball_by_ndc_delta(-dx_ndc * 0.2, -dy_ndc * 0.2, aspect)
                     }
+                    ViewProjection::Complex(cam) => {
+                        cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
+                    }
                 });
             }
         }
@@ -472,6 +551,7 @@ impl Gmk3App {
         else if !multi_touch_active
             && !self.ui.was_multi_touch
             && !pointer_blocked
+            && !is_complex
             && self.ui.drag.is_none()
             && (response.dragged_by(pan_btn) || response.dragged_by(egui::PointerButton::Middle))
         {
@@ -521,20 +601,45 @@ impl Gmk3App {
                             ViewProjection::Compact(cam) => {
                                 cam.rotate_disk(shift_scroll as f64 * 0.002)
                             }
+                            ViewProjection::Complex(cam) => {
+                                cam.orbit_by_ndc_delta(shift_scroll as f64 * 0.002, 0.0);
+                            }
                         });
                     }
                 }
             } else if scroll_y.abs() > 0.0 {
+                let factor = (scroll_y as f64 * 0.002).exp();
                 if let Some(view) = self.active_view_mut() {
-                    view.with_projection(|proj| {
-                        proj.zoom_by_at_ndc((scroll_y as f64 * 0.002).exp(), focus_ndc, aspect)
-                    });
+                    if view.kind == ViewKind::Complex {
+                        if let Some(pos) = hover_pos {
+                            let ndc = pos_to_ndc(pos);
+                            view.with_projection(|proj| {
+                                if let ViewProjection::Complex(cam) = proj {
+                                    if let Some((face, _)) = cam.face_at_ndc(ndc, aspect) {
+                                        cam.zoom_face(face, factor, ndc, aspect);
+                                    }
+                                }
+                            });
+                        }
+                    } else {
+                        view.with_projection(|proj| proj.zoom_by_at_ndc(factor, focus_ndc, aspect));
+                    }
                 }
             } else if pinch_zoom > 0.0 && (pinch_zoom - 1.0).abs() > 1e-5 {
                 if let Some(view) = self.active_view_mut() {
-                    view.with_projection(|proj| {
-                        proj.zoom_by_at_ndc(pinch_zoom as f64, focus_ndc, aspect)
-                    });
+                    if view.kind == ViewKind::Complex {
+                        view.with_projection(|proj| {
+                            if let ViewProjection::Complex(cam) = proj {
+                                if let Some((face, _)) = cam.face_at_ndc(focus_ndc, aspect) {
+                                    cam.zoom_face(face, pinch_zoom as f64, focus_ndc, aspect);
+                                }
+                            }
+                        });
+                    } else {
+                        view.with_projection(|proj| {
+                            proj.zoom_by_at_ndc(pinch_zoom as f64, focus_ndc, aspect)
+                        });
+                    }
                 }
             }
         }

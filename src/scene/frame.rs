@@ -7,6 +7,7 @@ use crate::scene::state::ViewState;
 use crate::scene::style::{
     CanvasColors, ConicStyle, DdotStyle, DotStyle, LineStyle, canvas_colors,
 };
+use crate::view::complex::ComplexAffine;
 use crate::view::{LineStyleId, ThemeId, ViewData};
 
 /// 本帧解析后的外观上下文（暗亮 + 画布中性色 + 线条渲染风格）。
@@ -47,6 +48,13 @@ pub(crate) struct DdotWave {
     pub(crate) style: DdotStyle,
 }
 
+/// 复仿射视图中的单点绘制数据（基本点或骈点/合点/汆点的分点）。
+#[derive(Clone, Debug)]
+pub struct ComplexDotDraw {
+    pub(crate) point: ComplexAffine,
+    pub(crate) style: DotStyle,
+}
+
 /// 一帧场景：已展开、已过滤、已解析样式的基础图元与画布标签。
 ///
 /// 每帧派生、不持久化；调用方复用以避免重复分配缓冲。
@@ -61,6 +69,7 @@ pub struct SceneFrame {
     pub(crate) d_dots: Vec<Ddot>,
     pub(crate) d_dot_styles: Vec<DdotStyle>,
     pub(crate) d_dot_waves: Vec<DdotWave>,
+    pub(crate) complex_dots: Vec<ComplexDotDraw>,
     pub(crate) time_sec: f64,
     pub labels: Vec<CanvasLabel>,
 }
@@ -84,6 +93,7 @@ impl SceneFrame {
         self.d_dots.clear();
         self.d_dot_styles.clear();
         self.d_dot_waves.clear();
+        self.complex_dots.clear();
         self.labels.clear();
         self.time_sec = 0.0;
     }
@@ -92,6 +102,15 @@ impl SceneFrame {
     pub(crate) fn draw_dot_with(&mut self, dot: Dot, style: DotStyle) {
         self.dots.push(dot);
         self.dot_styles.push(style);
+    }
+
+    #[inline]
+    pub(crate) fn draw_complex_dot(&mut self, point: ComplexAffine, style: DotStyle) {
+        self.complex_dots.push(ComplexDotDraw { point, style });
+    }
+
+    pub fn complex_dots(&self) -> &[ComplexDotDraw] {
+        &self.complex_dots
     }
 
     #[inline]

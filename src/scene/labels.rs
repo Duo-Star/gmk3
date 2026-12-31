@@ -762,6 +762,8 @@ pub fn collect_canvas_labels(
             colors,
             out,
         ),
+        // 复仿射视图的三面坐标轴/刻度标签由场景构建层单独生成。
+        ViewProjection::Complex(_) => {}
     }
 }
 

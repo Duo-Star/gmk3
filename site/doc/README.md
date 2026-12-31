@@ -1,7 +1,7 @@
 # geomky.cloud 官网项目文档
 
 > 本目录只维护开发历史、需求、计划与现状；站点页面文本直接由根目录及各子目录的 HTML 维护，不在 `doc/` 保存文本草稿。
-> 最后更新：2026-12-30
+> 最后更新：2026-12-31
 
 ## 1. 项目一句话
 
@@ -16,7 +16,7 @@
 | [requirements.md](requirements.md) | 目标、信息架构、分发、内容口径、SEO/AI、技术约束与验收清单 |
 | [content-plan.md](content-plan.md) | 页面地图、各页结构计划、示例库计划、维护流程与待办 |
 
-## 3. 当前状态（2026-12-30）
+## 3. 当前状态（2026-12-31）
 
 - **静态站点已实现**：中英文主站 52 页（中文首页 `/`、文档 `/gmk3_doc/`、示例库 `/examples/`、22 个示例详情页、历史画廊 `/gallery/`，以及 `/en/` 对应镜像；历史画廊整合了 GMK1/GMK2/GMK3 三代展品图像与文档），中文维基 `/wiki/` 含首页、搜索页与 245 个条目页（4 个基础概念、复生量概念、总览、134 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目）；配套 `assets/style.css`、`assets/wiki.css`、`assets/wiki.js`、本地 KaTeX、`robots.txt`、`sitemap.xml`、`llms.txt`。
 - **维基中心**：当前仅中文，位于 `/wiki/`；概念条目源在 `wiki-src/entries/`（front matter + HTML 正文），方法编辑内容源在仓库根目录 `data/methods/*.json`，由 `tools/gen_method_catalog.py` 合并 Rust `METHODS` 注册表与 `syn` 机械提取的 Rust 源码片段生成共享 `data/methods.catalog.json`（CLI `gmk3-cli search` 与官网共用）；`scripts/gen_method_wiki.py` 从该目录渲染 131 个构造方法 + 74 个谓词与布尔运算方法条目（含 `construction-methods` 总览页），`scripts/validate_wiki_dsl.py` 校验嵌入 DSL，`scripts/build_wiki.py` 生成静态页面与 `wiki/search-index.json`，支持客户端全文搜索（标题、摘要、标签、小标题、正文）与本地 KaTeX 数学公式渲染；点击标签可跳转搜索。已收录射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础条目，7 个复生量概念条目（骈点、合点、叉线、骈叉线、汆点、汆线、汆圆）与复生量总览，以及 131 个构造方法 + 74 个谓词与布尔运算方法条目：每个方法条目都有数学原理、DSL 写法、完整可运行的 `.gmk3` 示例、iframe 交互图、自动捕获的 Rust 源码片段与退化注意。条目可通过 `<gmk3-embed>` 嵌入 GMK3 交互图：构建时展开为 `<template>` + 延迟加载 iframe，本地 `assets/gmk3-embed.js` 用 `postMessage` 将 DSL 传给 GMK3 并支持指定几何图表/视图与画布/总览显示；构建时可用 `GMK3_EMBED_URL` 覆盖 iframe 的 GMK3 基址（默认线上地址）以便本地联调。全站顶栏与页脚已加入「维基」/「Wiki」入口。

@@ -157,6 +157,7 @@ pub fn major_grid_step(view: &ViewProjection, aspect: f64, viewport_px: [f32; 2]
     let minor = match view {
         ViewProjection::Projective(cam) => grid_minor_step(cam, aspect, viewport_px),
         ViewProjection::Compact(cam) => grid_minor_step_compact(cam, aspect, viewport_px),
+        ViewProjection::Complex(cam) => cam.minor_grid_steps()[0],
     };
     minor * (MAJOR_EVERY as f64)
 }
@@ -348,6 +349,7 @@ pub fn snap_horizon(
             }
             normalize_horizon_point([phi.cos(), phi.sin(), 0.0])
         }
+        ViewProjection::Complex(_) => None,
     }
 }
 

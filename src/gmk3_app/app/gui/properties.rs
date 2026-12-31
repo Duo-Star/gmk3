@@ -20,6 +20,7 @@ impl Gmk3App {
             let kind = match self.active_projection() {
                 ViewProjection::Projective(_) => Text::ViewProjective.text(self.runtime.lang),
                 ViewProjection::Compact(_) => Text::ViewCompact.text(self.runtime.lang),
+                ViewProjection::Complex(_) => Text::ViewComplex.text(self.runtime.lang),
             };
             ui.heading(i18n::props_canvas_title(self.runtime.lang, kind));
         }
@@ -260,11 +261,13 @@ impl Gmk3App {
                 &mut view.show_tick_labels,
                 Text::ShowTickLabels.text(lang),
             );
-            crate::gmk3_app::components::checkbox::checkbox(
-                ui,
-                &mut view.show_horizon,
-                Text::ShowHorizon.text(lang),
-            );
+            if view.kind != ViewKind::Complex {
+                crate::gmk3_app::components::checkbox::checkbox(
+                    ui,
+                    &mut view.show_horizon,
+                    Text::ShowHorizon.text(lang),
+                );
+            }
         }
         ui.separator();
 
@@ -280,7 +283,31 @@ impl Gmk3App {
         let is_compact = self
             .active_view()
             .is_some_and(|v| v.kind == ViewKind::Compact);
-        if is_compact {
+        let is_complex = self
+            .active_view()
+            .is_some_and(|v| v.kind == ViewKind::Complex);
+        if is_complex {
+            let mut reset_orientation = false;
+            if let Some(view) = self.active_view_mut() {
+                ui.label(Text::SectionInfo.text(lang));
+                let c = view.complex_center;
+                let h = view.complex_half;
+                ui.label(format!("X_re: {:.3} ± {:.3}", c[0], h[0]));
+                ui.label(format!("Y_re: {:.3} ± {:.3}", c[1], h[1]));
+                ui.label(format!("X_im: {:.3} ± {:.3}", c[2], h[2]));
+                ui.label(format!("Y_im: {:.3} ± {:.3}", c[3], h[3]));
+                use crate::gmk3_app::components::chips;
+                if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
+                    reset_orientation = true;
+                }
+            }
+            if reset_orientation {
+                self.cancel_view_anim();
+                if let Some(view) = self.active_view_mut() {
+                    view.reset_complex_orientation();
+                }
+            }
+        } else if is_compact {
             let mut reset_orientation = false;
             if let Some(view) = self.active_view_mut() {
                 let mut proj = view.to_projection();

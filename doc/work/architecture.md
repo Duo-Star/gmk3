@@ -190,7 +190,7 @@ scene::build_into(&mut scene_frame, &SceneInput {
   └─ 写入 SceneFrame { dots/lines/conics/ddots/d_dot_waves, labels, time }
 
 canvas::prepare::prepare_draw_data(&SceneFrame, &ViewData, &FrameStyle, viewport_px, ppp)
-  ├─ 按 ViewProjection（平面/压缩）投影、截断挤出、生成实例
+  ├─ 按 ViewProjection（平面/压缩/复仿射）投影、截断挤出、生成实例
   ├─ 网格/坐标轴/灭线 uniform 来自 ViewData + FrameStyle
   └─ PreparedDrawData → canvas::renderer（wgpu）
 ```
@@ -398,8 +398,13 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 - `monkey/method.rs`：注册表签名、别名/解释完整性；
 - `view/camera.rs`：矩阵旋转/倾斜/缩放；`view/grid.rs`：nice step、网格矩阵、吸附；`view/projection.rs`：压缩视图投影/偏导；
 - `scene/build.rs`：绘制图元、复合展开、光晕/波浪、标签、隐藏/虚/零对象；
-- `scene/query.rs`：拾取优先级、命中半径、极小齐次尺度、压缩视图拾取/标签；
-- `canvas/prepare.rs`：平面/压缩视图 uniform、坐标轴层顺序、灭线、骰点波浪；`canvas/gpu.rs`：uniform 布局；
+- `view/complex.rs`：复仿射三面视图的 `ComplexCamera`（三面共享轴参数化、正交旋转、面命中、
+  按面平移/缩放、三面投影）；`ViewKind::Complex` 与 `ViewProjection::Complex` 持有该相机；
+- `scene/query.rs`：拾取优先级、命中半径、极小齐次尺度、压缩视图拾取/标签、复仿射视图
+  三面投影拾取（虚点任意面投影均命中同一对象）；
+- `canvas/prepare.rs`：平面/压缩视图 uniform、坐标轴层顺序、灭线、骰点波浪；复仿射视图
+  用 CPU 把立方体框架、三面网格/坐标轴、实面实对象和复点三面投影写入现有 2D 线/点管线；
+  `canvas/gpu.rs`：uniform 布局；
 - `gmk3_app/actions/`：状态机、点获取、布局合法性、覆盖、数值槽、渲染 smoke；
 - `gmk3_app/components/`：组件 headless smoke（含注释块/编辑器）；
 - `gmk3_app/app/`：历史/构造事务、对话框渲染、快捷键状态机、示例解析、画布坐标 smoke、相机动画；

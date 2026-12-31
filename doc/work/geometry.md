@@ -139,13 +139,17 @@ view mode=compact ...
 - `[views ...]` 的每一行：
 
   ```text
-  view mode=projective|compact name="标签标题" ...
+  view mode=projective|compact|complex name="标签标题" ...
   ```
 
   - 不再写 `geometry=`：视图归属由所在 `[views 名字]` 分区决定。
   - `name=` 是标签页标题，不是几何名。
   - `mode` / `center` / `half_height` / `radius` / `proj` / `n` / `e1` /
     `roll` / `grid` / `axes` / `ticks` / `horizon` 是视图字段。
+    复仿射视图（`mode=complex`，兼容别名 `complex_affine`）另用
+    `xre=c,h` / `yre=c,h` / `xim=c,h` / `yim=c,h` 记录四轴中心与半宽，
+    `rot=九个数` 记录局部坐标到屏幕的正交旋转矩阵（行优先，投影用前两行）；
+    `mode=complex` 默认 `grid=off axes=1 ticks=1 horizon=0`。
     其中 `grid` 为五选一：`off`（空白，平面视图默认）、`major`（主要网格）、
     `full`（主要和次要网格，压缩视图默认）、`dots`（点状网格，每个点都是主要网格交点）、
     `triangle`（正三角网格）。`horizon=1|0` 控制「显示灭线」：平面视图为平面无穷远直线，
@@ -164,7 +168,24 @@ view mode=compact ...
   整个 `[views ...]` 分区。`include_views=false` 仍导出全部几何图表，只是不带
   任何 `[views ...]`。
 
-### 4.1.1 行语法
+### 4.1.1 复仿射视图（三面复点）
+
+- 复仿射坐标 `X = x/z`, `Y = y/z`；`z=0` 的无穷远复点不绘制。
+- 三个投影面是正方体相邻三个面（局部坐标 `(u,v,w) ∈ [0,1]^3`）：
+  实面 `X_re-Y_re`（`w=0`）、X 复面 `X_re-X_im`（`v=0`）、Y 复面 `Y_re-Y_im`（`u=1`）。
+  因此 `X_im` 与 `Y_im` 都沿纵深 `w`，彼此平行、错开一个棱长；旋转绕正方体中心。
+- 实点/实对象只画在实面（实直线/圆锥曲线、实点、实骈点/合点/汆点按既有展开规则）；
+  非实点类（点、骈点、合点、汆点）的每个有限复分点按 `ComplexAffine::from_dot`
+  计算四分量，虚点绘制在三个面的投影；本版不把非实直线/曲线绘制到另两个面。
+- 选中虚点时在对象颜色下画面内垂线：实面向共享边作垂线，再在 X/Y 复面内从共享边
+  垂足连到对应投影（各面内沿坐标轴方向）。
+- 交互：拖动正方体投影轮廓外旋转框架；实面拖动平移 `X_re/Y_re`（同步共享轴）、
+  滚轮按平面视图方式以鼠标为中心缩放；X/Y 复面只能沿各自虚轴平移，滚轮只以鼠标
+  所在虚分量为中心缩放该虚轴。本轮不复仿射视图不支持点拖拽。
+- 三面网格/坐标轴/刻度/点/文字标签均由 `view::complex::ComplexCamera` 与
+  `canvas::prepare` 的复仿射路径投影到现有 2D 管线；导出、总览与 CLI 共用。
+
+### 4.1.2 行语法
 
 ```
 <名字>... : <方法名> <实参>... [# <属性>...] [注释]
