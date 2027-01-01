@@ -76,38 +76,50 @@ pub struct ComplexAxisIndicator {
     pub end: [f64; 3],
 }
 
-/// 四条坐标轴指示轴：颜色、位置、长度按三面复点视图约定固定。
+/// 四条坐标轴指示轴：颜色固定、位置沿正方体指定棱，长度与正方体棱长相等。
 ///
-/// - `X_re`（红）：实面/X 复面共享底边（`v=0,w=0`），从 `u=1` 向 `-u` 伸出；
-/// - `Y_re`（绿）：实面/Y 复面共享竖边（`u=1,w=0`），从 `v=0` 向 `+v` 伸出；
-/// - `X_im`（黄）：X 复面左侧纵深边（`u=0,v=0`），从 `w=0` 向 `+w` 伸出；
-/// - `Y_im`（蓝）：Y 复面顶部纵深边（`u=1,v=1`），从 `w=0` 向 `+w` 伸出。
+/// - `X_re`（红）：实面/X 复面共享底边（`v=0,w=0`），`u: 1 → 0`；
+/// - `Y_re`（绿）：实面/Y 复面共享竖边（`u=1,w=0`），`v: 0 → 1`；
+/// - `X_im`（黄）：X 复面左侧纵深边（`u=0,v=0`），`w: 0 → 1`；
+/// - `Y_im`（蓝）：Y 复面顶部纵深边（`u=1,v=1`），`w: 0 → 1`。
 pub const COMPLEX_AXIS_INDICATORS: [ComplexAxisIndicator; 4] = [
     ComplexAxisIndicator {
         name: "X_re",
         color: [165.0 / 255.0, 76.0 / 255.0, 64.0 / 255.0, 1.0],
         start: [1.0, 0.0, 0.0],
-        end: [-0.15, 0.0, 0.0],
+        end: [0.0, 0.0, 0.0],
     },
     ComplexAxisIndicator {
         name: "Y_re",
         color: [32.0 / 255.0, 127.0 / 255.0, 32.0 / 255.0, 1.0],
         start: [1.0, 0.0, 0.0],
-        end: [1.0, 1.15, 0.0],
+        end: [1.0, 1.0, 0.0],
     },
     ComplexAxisIndicator {
         name: "X_im",
         color: [194.0 / 255.0, 160.0 / 255.0, 39.0 / 255.0, 1.0],
         start: [0.0, 0.0, 0.0],
-        end: [0.0, 0.0, 1.15],
+        end: [0.0, 0.0, 1.0],
     },
     ComplexAxisIndicator {
         name: "Y_im",
         color: [41.0 / 255.0, 43.0 / 255.0, 175.0 / 255.0, 1.0],
         start: [1.0, 1.0, 0.0],
-        end: [1.0, 1.0, 1.15],
+        end: [1.0, 1.0, 1.0],
     },
 ];
+
+/// 坐标轴对应的指示色（用于三面坐标轴名称标注）。
+#[inline]
+pub const fn axis_indicator_color(axis: usize) -> [f32; 4] {
+    let c = match axis {
+        AXIS_X_RE => COMPLEX_AXIS_INDICATORS[0].color,
+        AXIS_Y_RE => COMPLEX_AXIS_INDICATORS[1].color,
+        AXIS_X_IM => COMPLEX_AXIS_INDICATORS[2].color,
+        _ => COMPLEX_AXIS_INDICATORS[3].color,
+    };
+    c
+}
 
 /// 复仿射点 `(X, Y) = (x_re + i·x_im, y_re + i·y_im)`。
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -909,6 +921,19 @@ mod tests {
 
     #[test]
     fn default_rotation_is_orthonormal_and_three_faces_visible() {
+        for ind in &COMPLEX_AXIS_INDICATORS {
+            let d = [
+                ind.end[0] - ind.start[0],
+                ind.end[1] - ind.start[1],
+                ind.end[2] - ind.start[2],
+            ];
+            let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+            assert!(
+                (len - 1.0).abs() < 1e-9,
+                "{} 指示轴长度应为 1 棱: {len}",
+                ind.name
+            );
+        }
         let mut rot = default_complex_rotation();
         assert!(normalize_rotation(&mut rot).is_ok());
         for i in 0..3 {

@@ -114,6 +114,7 @@ texts! {
     Clone = ("克隆标签页", "Clone tab"),
     Close = ("关闭", "Close"),
     ViewName = ("视图名称", "View name"),
+    ViewNumericInfo = ("视角数值", "View values"),
     GeometryName = ("图表名称", "Chart name"),
     RenameGeometry = ("重命名图表", "Rename chart"),
     DeleteGeometry = ("删除图表？", "Delete chart?"),

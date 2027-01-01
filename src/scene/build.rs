@@ -14,6 +14,7 @@ use crate::scene::style::{ConicStyle, DdotStyle, DotShape, DotStyle, LineShape, 
 use crate::view::ViewKind;
 use crate::view::complex::{
     AXIS_X_RE, AXIS_Y_RE, COMPLEX_AXIS_INDICATORS, ComplexAffine, ComplexCamera, ComplexFace,
+    axis_indicator_color,
 };
 use crate::view::grid::MAJOR_EVERY;
 use crate::view::projection::ViewProjection;
@@ -341,7 +342,8 @@ fn collect_complex_labels(
                         offset_pt: [5.0, -5.0],
                         anchor: LabelAnchor::BottomLeft,
                         text: complex_axis_name(face, axis).to_owned(),
-                        color: colors.axis_name,
+                        // 仅三面坐标轴名称使用对应坐标轴颜色；轴线仍用主题坐标轴色。
+                        color: axis_indicator_color(axis),
                         alpha: 0.95 * fade,
                         font_size_pt: 12.0,
                         kind: LabelKind::AxisName,
@@ -1257,6 +1259,57 @@ mod tests {
         colors.sort();
         colors.dedup();
         assert_eq!(colors.len(), 4);
+    }
+
+    #[test]
+    fn complex_axis_name_labels_use_indicator_colors() {
+        use crate::view::complex::axis_indicator_color;
+        use crate::view::model::{ViewData, ViewKind};
+
+        let mut monkey = Monkey::from_dsl("a: d_xyz_f_f_f 0 0 1\n").unwrap();
+        monkey.solve();
+        let view_data = ViewData::default_for(ViewKind::Complex);
+        let mut frame = SceneFrame::new();
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view_data,
+                viewport_px: [800.0, 600.0],
+                pixels_per_point: 1.0,
+                style: FrameStyle {
+                    dark: false,
+                    colors: CanvasColors::LIGHT,
+                    line_style: crate::view::LineStyleId::Normal,
+                },
+                state: &ViewState::default(),
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        let axes = [
+            ("X_re", crate::view::complex::AXIS_X_RE),
+            ("Y_re", crate::view::complex::AXIS_Y_RE),
+            ("X_im", crate::view::complex::AXIS_X_IM),
+            ("Y_im", crate::view::complex::AXIS_Y_IM),
+        ];
+        for (name, axis) in axes {
+            let labels: Vec<_> = frame
+                .labels
+                .iter()
+                .filter(|l| l.kind == LabelKind::AxisName && l.text == name)
+                .collect();
+            assert!(labels.len() >= 2, "应有面内轴名与指示轴名: {name}");
+            for l in labels {
+                assert_eq!(l.color, axis_indicator_color(axis), "{name} 标注颜色");
+            }
+        }
+        // 轴线颜色保持主题坐标轴色，不改。
+        let axis_line_color = CanvasColors::LIGHT.axis;
+        assert_ne!(
+            axis_line_color,
+            axis_indicator_color(crate::view::complex::AXIS_X_RE)
+        );
     }
 
     #[test]

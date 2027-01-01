@@ -174,6 +174,38 @@ impl ViewData {
     pub fn reset_complex_orientation(&mut self) {
         self.complex_rot = default_complex_rotation();
     }
+
+    /// 当前复仿射视图的完整可复现数值（DSL 视图行字段，便于调试/保存快捷视角）。
+    pub fn complex_values_text(&self) -> String {
+        let mode = match self.kind {
+            ViewKind::ComplexInfiniteA => "complex_infinite_a",
+            ViewKind::Complex => "complex",
+            ViewKind::Projective | ViewKind::Compact => "",
+        };
+        let c = self.complex_center;
+        let h = self.complex_half;
+        let r = &self.complex_rot;
+        format!(
+            "mode={mode}\nxre={},{}\nyre={},{}\nxim={},{}\nyim={},{}\nrot={},{},{},{},{},{},{},{},{}",
+            c[0],
+            h[0],
+            c[1],
+            h[1],
+            c[2],
+            h[2],
+            c[3],
+            h[3],
+            r[0][0],
+            r[0][1],
+            r[0][2],
+            r[1][0],
+            r[1][1],
+            r[1][2],
+            r[2][0],
+            r[2][1],
+            r[2][2]
+        )
+    }
 }
 
 /// 文档中的多视图标签集合（支持 0 个视图，即全部关闭的空状态）。

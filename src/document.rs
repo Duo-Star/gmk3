@@ -1137,6 +1137,10 @@ mod tests {
             v.to_projection(),
             crate::view::ViewProjection::Complex(cam) if cam.infinite_a
         ));
+        let values = v.complex_values_text();
+        assert!(values.contains("mode=complex_infinite_a"), "{values}");
+        assert!(values.contains("xre="), "{values}");
+        assert!(values.contains("rot="), "{values}");
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("mode=complex_infinite_a"), "{dsl}");
         let parsed = Document::from_dsl(&dsl).expect("往返解析成功");

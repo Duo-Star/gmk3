@@ -294,6 +294,7 @@ impl Gmk3App {
             .is_some_and(|v| matches!(v.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA));
         if is_complex {
             let mut reset_orientation = false;
+            let mut values_text = String::new();
             if let Some(view) = self.active_view_mut() {
                 ui.label(Text::SectionInfo.text(lang));
                 let c = view.complex_center;
@@ -302,6 +303,7 @@ impl Gmk3App {
                 ui.label(format!("Y_re: {:.3} ± {:.3}", c[1], h[1]));
                 ui.label(format!("X_im: {:.3} ± {:.3}", c[2], h[2]));
                 ui.label(format!("Y_im: {:.3} ± {:.3}", c[3], h[3]));
+                values_text = view.complex_values_text();
                 use crate::gmk3_app::components::chips;
                 if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
                     reset_orientation = true;
@@ -311,7 +313,25 @@ impl Gmk3App {
                 self.cancel_view_anim();
                 if let Some(view) = self.active_view_mut() {
                     view.reset_complex_orientation();
+                    values_text = view.complex_values_text();
                 }
+            }
+            if !values_text.is_empty() {
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.label(Text::ViewNumericInfo.text(lang));
+                    use crate::gmk3_app::components::chips;
+                    if chips::chip(ui, Text::Copy.text(lang)).clicked() {
+                        ui.ctx().copy_text(values_text.clone());
+                    }
+                });
+                let mut text = values_text;
+                ui.add(
+                    egui::TextEdit::multiline(&mut text)
+                        .font(egui::TextStyle::Monospace)
+                        .desired_width(f32::INFINITY)
+                        .desired_rows(6),
+                );
             }
         } else if is_compact {
             let mut reset_orientation = false;
