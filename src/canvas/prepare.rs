@@ -463,7 +463,7 @@ fn append_complex_ddot_wave(
         let wx = p1[0] + t * vx + ux * off;
         let wy = p1[1] + t * vy + uy * off;
         let [ta, tb] = cam.face_world_to_param(face, wx, wy);
-        let fade = cam.face_local_fade(face, ta, tb);
+        let fade = cam.face_local_fade(face, ta, tb, aspect);
         if fade <= 0.002 {
             samples.push(None);
             continue;
@@ -1102,7 +1102,7 @@ fn push_faded_face_segment(
         let b0 = p0[1] + (p1[1] - p0[1]) * t0;
         let a1 = p0[0] + (p1[0] - p0[0]) * t1;
         let b1 = p0[1] + (p1[1] - p0[1]) * t1;
-        let fade = cam.face_local_fade(face, (a0 + a1) * 0.5, (b0 + b1) * 0.5);
+        let fade = cam.face_local_fade(face, (a0 + a1) * 0.5, (b0 + b1) * 0.5, aspect);
         if fade <= 0.002 {
             continue;
         }
@@ -1132,7 +1132,10 @@ fn push_complex_grid_infinite(
         return;
     }
     let (ia, ib) = face.axes();
-    let (ra, rb) = cam.face_param_bounds(face);
+    let (ra, rb) = cam.face_visible_param_bounds(face, aspect);
+    if ra[0] >= ra[1] || rb[0] >= rb[1] {
+        return;
+    }
     let wa0 = cam.axis_from_norm(ia, ra[0]);
     let wa1 = cam.axis_from_norm(ia, ra[1]);
     let wb0 = cam.axis_from_norm(ib, rb[0]);
@@ -1245,7 +1248,7 @@ fn push_complex_grid_infinite(
                         if !(rb[0]..=rb[1]).contains(&tb) {
                             continue;
                         }
-                        let fade = cam.face_local_fade(face, ta, tb);
+                        let fade = cam.face_local_fade(face, ta, tb, aspect);
                         if fade <= 0.002 {
                             continue;
                         }
@@ -1586,12 +1589,15 @@ fn prepare_complex_draw_data(
     let w_px = viewport_px[0].max(1.0);
     let h_px = viewport_px[1].max(1.0);
     let aspect = f64::from(w_px) / f64::from(h_px);
-    let ([rx0, rx1], [ry0, ry1]) = cam.face_world_bounds(ComplexFace::Real);
+    let (vra, vrb) = cam.face_visible_param_bounds(ComplexFace::Real, aspect);
+    let rx0 = cam.axis_from_norm(AXIS_X_RE, vra[0]);
+    let rx1 = cam.axis_from_norm(AXIS_X_RE, vra[1]);
+    let ry0 = cam.axis_from_norm(AXIS_Y_RE, vrb[0]);
+    let ry1 = cam.axis_from_norm(AXIS_Y_RE, vrb[1]);
     let xmin = rx0.min(rx1);
     let xmax = rx0.max(rx1);
     let ymin = ry0.min(ry1);
     let ymax = ry0.max(ry1);
-    let _ = (AXIS_X_RE, AXIS_Y_RE);
 
     let mut line_vertices: Vec<LineVertex> = Vec::new();
     let mut grid_dots: Vec<PointInstance> = Vec::new();
@@ -1668,7 +1674,10 @@ fn prepare_complex_draw_data(
             let zero_b = cam.axis_to_norm(ib, 0.0);
             let zero_a = cam.axis_to_norm(ia, 0.0);
             if cam.infinite_a {
-                let (ra, rb) = cam.face_param_bounds(face);
+                let (ra, rb) = cam.face_visible_param_bounds(face, aspect);
+                if ra[0] >= ra[1] || rb[0] >= rb[1] {
+                    continue;
+                }
                 let axis_w = 0.5 * AXIS_WIDTH_PX * pixels_per_point;
                 if (rb[0]..=rb[1]).contains(&zero_b) {
                     push_faded_face_segment(
@@ -1821,6 +1830,7 @@ fn prepare_complex_draw_data(
                                         ComplexFace::Real,
                                         (p0[0] + p1[0]) * 0.5,
                                         (p0[1] + p1[1]) * 0.5,
+                                        aspect,
                                     );
                                     if fade <= 0.002 {
                                         continue;
@@ -1889,7 +1899,7 @@ fn prepare_complex_draw_data(
                 if cam.infinite_a {
                     let a = cam.axis_to_norm(AXIS_X_RE, p[0]);
                     let b = cam.axis_to_norm(AXIS_Y_RE, p[1]);
-                    cam.face_local_fade(ComplexFace::Real, a, b)
+                    cam.face_local_fade(ComplexFace::Real, a, b, aspect)
                 } else {
                     1.0
                 }
@@ -2556,7 +2566,7 @@ mod tests {
         use crate::scene::state::ViewState;
         use crate::view::model::ViewKind;
 
-        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 2 0 1\nC: c_circle_cp_d_d O A\nL: l_abc_f_f_f 0 1 -3\nfar: d_xyz_f_f_f -20 0 1\n";
+        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 2 0 1\nC: c_circle_cp_d_d O A\nL: l_abc_f_f_f 0 1 -3\ndd: dd_ins_l_c L C\nfar: d_xyz_f_f_f -8 0 1\n";
         let mut monkey = crate::monkey::Monkey::from_dsl(dsl).expect("解析成功");
         monkey.solve();
         let mut view = ViewData::default_for(ViewKind::ComplexInfiniteA);
@@ -2578,6 +2588,11 @@ mod tests {
                 previews: &[],
                 time: 0.0,
             },
+        );
+        assert_eq!(
+            frame.complex_dots().len(),
+            2,
+            "无限 A 版也必须收集虚骈点分点（与有限复仿射视图一致）"
         );
         let data = prepare_draw_data(&frame, &view, &style, [1200.0, 900.0], 1.0);
         assert!(
@@ -2631,13 +2646,14 @@ mod tests {
         let old_data = prepare_draw_data(&old_frame, &old_view, &style, [1200.0, 900.0], 1.0);
         assert_eq!(
             old_data.point_instances.len(),
-            2,
-            "旧有限视图不应绘制延伸区远点（只有 O/A）"
+            6,
+            "旧有限视图保留 O/A 与虚骈点两虚面投影，但不绘制延伸区远点"
         );
+        // 新视图：O/A + 延伸区远点 + 虚骈点两个分点在 X/Y 两虚面投影（4）= 7。
         assert_eq!(
             data.point_instances.len(),
-            3,
-            "无限 A 版应额外绘制延伸区远点"
+            7,
+            "无限 A 版应绘制延伸区远点与两个虚面上的虚对象投影"
         );
     }
 

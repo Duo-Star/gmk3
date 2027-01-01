@@ -192,7 +192,11 @@ fn complex_real_line_distance(
     if !l.iter().all(|v| v.is_finite()) {
         return None;
     }
-    let ([rx0, rx1], [ry0, ry1]) = cam.face_world_bounds(ComplexFace::Real);
+    let (vra, vrb) = cam.face_visible_param_bounds(ComplexFace::Real, aspect);
+    let rx0 = cam.axis_from_norm(crate::view::complex::AXIS_X_RE, vra[0]);
+    let rx1 = cam.axis_from_norm(crate::view::complex::AXIS_X_RE, vra[1]);
+    let ry0 = cam.axis_from_norm(crate::view::complex::AXIS_Y_RE, vrb[0]);
+    let ry1 = cam.axis_from_norm(crate::view::complex::AXIS_Y_RE, vrb[1]);
     let (xmin, xmax) = (rx0.min(rx1), rx0.max(rx1));
     let (ymin, ymax) = (ry0.min(ry1), ry0.max(ry1));
     let [a, b, c] = l;
@@ -232,7 +236,11 @@ fn complex_real_conic_distance(
     ) {
         return None;
     }
-    let ([rx0, rx1], [ry0, ry1]) = cam.face_world_bounds(ComplexFace::Real);
+    let (vra, vrb) = cam.face_visible_param_bounds(ComplexFace::Real, aspect);
+    let rx0 = cam.axis_from_norm(crate::view::complex::AXIS_X_RE, vra[0]);
+    let rx1 = cam.axis_from_norm(crate::view::complex::AXIS_X_RE, vra[1]);
+    let ry0 = cam.axis_from_norm(crate::view::complex::AXIS_Y_RE, vrb[0]);
+    let ry1 = cam.axis_from_norm(crate::view::complex::AXIS_Y_RE, vrb[1]);
     let (xmin, xmax) = (rx0.min(rx1), rx0.max(rx1));
     let (ymin, ymax) = (ry0.min(ry1), ry0.max(ry1));
     const SAMPLES: usize = 160;
@@ -1115,7 +1123,7 @@ mod tests {
         use crate::view::model::ViewKind;
 
         let mut m = Monkey::from_dsl(
-            "p: d_xyz_f_f_f -20 0 1\nq: d_xyz_f_f_f 20 0 1\nr: d_xyz_f_f_f 0 -20 1\n",
+            "p: d_xyz_f_f_f -8 0 1\nq: d_xyz_f_f_f 20 0 1\nr: d_xyz_f_f_f 0 -20 1\n",
         )
         .expect("解析成功");
         m.solve();
@@ -1127,7 +1135,7 @@ mod tests {
         };
         let aspect = 800.0 / 600.0;
         let vp = [800.0, 600.0];
-        let p_ndc = cam.real_world_to_ndc(-20.0, 0.0, aspect).unwrap();
+        let p_ndc = cam.real_world_to_ndc(-8.0, 0.0, aspect).unwrap();
         assert_eq!(pick(&m, &view, vp, p_ndc, None), Some(p_id));
         // 禁止方向（+X_re 与 -Y_re）不能出现在无限墙面上，也不可拾取。
         let q = crate::view::complex::ComplexAffine {

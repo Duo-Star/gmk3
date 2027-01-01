@@ -312,7 +312,10 @@ fn collect_complex_labels(
     // 无限 A 版沿可见墙面范围生成，并按世界渐隐系数减弱 alpha。
     for face in ComplexFace::ALL {
         let (ia, ib) = face.axes();
-        let (ra, rb) = cam.face_param_bounds(face);
+        let (ra, rb) = cam.face_visible_param_bounds(face, aspect);
+        if ra[0] >= ra[1] || rb[0] >= rb[1] {
+            continue;
+        }
         let minor = cam.minor_grid_steps();
         let zero_b = cam.axis_to_norm(ib, 0.0);
         let zero_a = cam.axis_to_norm(ia, 0.0);
@@ -833,7 +836,10 @@ pub fn build_into(frame: &mut SceneFrame, input: &SceneInput<'_>) {
     }
     let dark = input.style.dark;
     draw_into_inner(input.monkey, frame, dark, input.state);
-    if input.view.kind == ViewKind::Complex {
+    if matches!(
+        input.view.kind,
+        ViewKind::Complex | ViewKind::ComplexInfiniteA
+    ) {
         draw_complex_points_inner(input.monkey, frame, dark, input.state);
     }
     draw_previews_inner(frame, dark, input.previews);
