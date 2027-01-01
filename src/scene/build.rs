@@ -308,48 +308,38 @@ fn collect_complex_labels(
         |ndc: [f64; 2]| -> [f64; 2] { [(ndc[0] * 0.5 + 0.5) * w_pt, (0.5 - ndc[1] * 0.5) * h_pt] };
 
     // 1) 三面坐标轴名称与刻度数字。
-    // 与普通视图一致：坐标轴在面外时，刻度数字仍贴在对应边缘显示。
+    // 与普通视图一致：坐标轴在面外时，刻度数字仍贴在对应边缘显示；
+    // 无限 A 版沿可见墙面范围生成，并按世界渐隐系数减弱 alpha。
     for face in ComplexFace::ALL {
         let (ia, ib) = face.axes();
+        let (ra, rb) = cam.face_param_bounds(face);
         let minor = cam.minor_grid_steps();
         let zero_b = cam.axis_to_norm(ib, 0.0);
         let zero_a = cam.axis_to_norm(ia, 0.0);
-        let axis_b_visible = (0.0..=1.0).contains(&zero_b);
-        let axis_a_visible = (0.0..=1.0).contains(&zero_a);
+        let axis_b_visible = rb[0] <= zero_b && zero_b <= rb[1];
+        let axis_a_visible = ra[0] <= zero_a && zero_a <= ra[1];
         let origin_visible = axis_a_visible && axis_b_visible;
         for axis in [ia, ib] {
-            let (zero_fixed, other_visible) = if axis == ia {
-                (zero_b, axis_b_visible)
+            let (zero_fixed, other_visible, other_bounds, var_bounds) = if axis == ia {
+                (zero_b, axis_b_visible, rb, ra)
             } else {
-                (zero_a, axis_a_visible)
+                (zero_a, axis_a_visible, ra, rb)
             };
-            let fixed = if axis == ia {
-                zero_b.clamp(0.0, 1.0)
-            } else {
-                zero_a.clamp(0.0, 1.0)
-            };
-            let point_ndc = |t: f64| -> Option<[f64; 2]> {
-                let local = if axis == ia {
-                    ComplexCamera::face_local(face, t, fixed)
-                } else {
-                    ComplexCamera::face_local(face, fixed, t)
-                };
-                let ndc = cam.local_to_ndc(local, aspect);
-                (ndc[0].is_finite()
-                    && ndc[1].is_finite()
-                    && ndc[0].abs() <= 1.05
-                    && ndc[1].abs() <= 1.05)
-                    .then_some(ndc)
+            let fixed = zero_fixed.clamp(other_bounds[0], other_bounds[1]);
+            let point_info = |t: f64| -> Option<([f64; 2], f32)> {
+                let (a, b) = if axis == ia { (t, fixed) } else { (fixed, t) };
+                let (ndc, fade) = cam.face_local_projection_info(face, a, b, aspect)?;
+                (ndc[0].abs() <= 1.05 && ndc[1].abs() <= 1.05).then_some((ndc, fade))
             };
             if view.show_axes && other_visible {
-                if let Some(ndc) = point_ndc(0.94) {
+                if let Some((ndc, fade)) = point_info(0.94) {
                     out.push(CanvasLabel {
                         pos_ndc: [ndc[0] as f32, ndc[1] as f32],
                         offset_pt: [5.0, -5.0],
                         anchor: LabelAnchor::BottomLeft,
                         text: complex_axis_name(face, axis).to_owned(),
                         color: colors.axis_name,
-                        alpha: 0.95,
+                        alpha: 0.95 * fade,
                         font_size_pt: 12.0,
                         kind: LabelKind::AxisName,
                     });
@@ -357,54 +347,40 @@ fn collect_complex_labels(
             }
             if view.show_tick_labels {
                 let major = minor[axis] * (MAJOR_EVERY as f64);
-                let lo = cam.center[axis] - cam.half[axis];
-                let hi = cam.center[axis] + cam.half[axis];
+                let lo = cam.axis_from_norm(axis, var_bounds[0]);
+                let hi = cam.axis_from_norm(axis, var_bounds[1]);
                 if !(lo.is_finite() && hi.is_finite()) || major <= 0.0 {
                     continue;
                 }
                 // 刻度文字放在轴线的“负侧”（与普通视图下方/左侧习惯一致）；
                 // 轴线在观测窗口外时改为贴在最近的边缘并向面内偏移。
+                let other_span = (other_bounds[1] - other_bounds[0]).max(1e-9);
                 let side = if !other_visible {
-                    if zero_fixed < 0.0 { 1.0 } else { -1.0 }
-                } else if fixed < 0.12 {
+                    if zero_fixed < other_bounds[0] {
+                        1.0
+                    } else {
+                        -1.0
+                    }
+                } else if fixed < other_bounds[0] + 0.12 * other_span {
                     1.0
                 } else {
                     -1.0
                 };
                 let dir_pt = {
-                    let mid = 0.5;
                     let p0 = if axis == ia {
-                        ComplexCamera::face_local(face, mid, fixed)
+                        ComplexCamera::face_local(face, 0.5, 0.5)
                     } else {
-                        ComplexCamera::face_local(face, fixed, mid)
+                        ComplexCamera::face_local(face, 0.5, 0.5)
                     };
-                    let step = 0.02;
                     let p1 = if axis == ia {
-                        ComplexCamera::face_local(face, mid, (fixed + step).min(1.0))
+                        ComplexCamera::face_local(face, 0.5, 0.52)
                     } else {
-                        ComplexCamera::face_local(face, (fixed + step).min(1.0), mid)
+                        ComplexCamera::face_local(face, 0.52, 0.5)
                     };
                     let a0 = cam.local_to_pt(p0, aspect, [w_pt as f32, h_pt as f32]);
                     let a1 = cam.local_to_pt(p1, aspect, [w_pt as f32, h_pt as f32]);
-                    let mut dx = a1[0] - a0[0];
-                    let mut dy = a1[1] - a0[1];
-                    // fixed==1 时无法向上采样，改用反向差分。
-                    if dx.abs() + dy.abs() < 1e-9 {
-                        let p0b = if axis == ia {
-                            ComplexCamera::face_local(face, mid, 1.0)
-                        } else {
-                            ComplexCamera::face_local(face, 1.0, mid)
-                        };
-                        let p1b = if axis == ia {
-                            ComplexCamera::face_local(face, mid, 1.0 - step)
-                        } else {
-                            ComplexCamera::face_local(face, 1.0 - step, mid)
-                        };
-                        let b0 = cam.local_to_pt(p0b, aspect, [w_pt as f32, h_pt as f32]);
-                        let b1 = cam.local_to_pt(p1b, aspect, [w_pt as f32, h_pt as f32]);
-                        dx = -(b1[0] - b0[0]);
-                        dy = -(b1[1] - b0[1]);
-                    }
+                    let dx = a1[0] - a0[0];
+                    let dy = a1[1] - a0[1];
                     let len = (dx * dx + dy * dy).sqrt().max(1e-6);
                     [dx / len, dy / len]
                 };
@@ -429,25 +405,29 @@ fn collect_complex_labels(
                     continue;
                 }
                 let skip_zero = axis == ib && origin_visible;
+                let span_eps = (var_bounds[1] - var_bounds[0]).abs() * 1e-9 + 1e-9;
                 for k in k0..=k1 {
                     if skip_zero && k == 0 {
                         continue;
                     }
                     let val = k as f64 * major;
                     let t = cam.axis_to_norm(axis, val);
-                    if !(0.0..=1.0).contains(&t) {
+                    if t < var_bounds[0] - span_eps || t > var_bounds[1] + span_eps {
                         continue;
                     }
-                    let Some(ndc) = point_ndc(t) else {
+                    let Some((ndc, fade)) = point_info(t) else {
                         continue;
                     };
+                    if fade <= 0.01 {
+                        continue;
+                    }
                     out.push(CanvasLabel {
                         pos_ndc: [ndc[0] as f32, ndc[1] as f32],
                         offset_pt,
                         anchor,
                         text: crate::scene::labels::format_tick_value(k, major, minor[axis]),
                         color: colors.tick_label,
-                        alpha: 0.95,
+                        alpha: 0.95 * fade,
                         font_size_pt: 10.5,
                         kind: LabelKind::AxisTick,
                     });
@@ -517,14 +497,14 @@ fn collect_complex_labels(
         let Some(point) = ComplexAffine::from_dot(dot) else {
             continue;
         };
-        let proj = cam.project_point(point, aspect);
-        let ndc = if point.is_real() {
+        let proj = cam.project_point_info(point, aspect);
+        let picked = if point.is_real() {
             proj[0]
         } else {
             // 虚点不在实面绘制点，标签依附第一个可见的虚平面投影。
             proj[1].or(proj[2])
         };
-        let Some(ndc) = ndc else {
+        let Some((ndc, fade)) = picked else {
             continue;
         };
         if !ndc[0].is_finite() || !ndc[1].is_finite() || ndc[0].abs() > 1.05 || ndc[1].abs() > 1.05
@@ -532,13 +512,17 @@ fn collect_complex_labels(
             continue;
         }
         let dim = state.emphasis(stmt.id, crate::monkey::GeoKind::Dot) == Emphasis::Dimmed;
+        let alpha = if dim { DIM_ALPHA } else { 1.0 } * fade;
+        if alpha <= 0.01 {
+            continue;
+        }
         out.push(CanvasLabel {
             pos_ndc: [ndc[0] as f32, ndc[1] as f32],
             offset_pt: LABEL_OFFSET_PT,
             anchor: LabelAnchor::BottomLeft,
             text: stmt.name.clone(),
             color: stmt.style.color.resolve(dark),
-            alpha: if dim { DIM_ALPHA } else { 1.0 },
+            alpha,
             font_size_pt: LABEL_FONT_SIZE_PT,
             kind: LabelKind::ObjectName,
         });

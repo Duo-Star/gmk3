@@ -161,7 +161,7 @@ impl Gmk3App {
         } else {
             if c {
                 if let Some(view) = self.active_view_mut() {
-                    if view.kind == ViewKind::Complex {
+                    if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
                         view.complex_center = [0.0; 4];
                     } else {
                         view.center = [0.0, 0.0];
@@ -174,7 +174,7 @@ impl Gmk3App {
                         self.animate_proj_matrix_to(Mat3F64::IDENTITY);
                     }
                     Some(ViewKind::Compact) => self.animate_compact_reset(),
-                    Some(ViewKind::Complex) => {
+                    Some(ViewKind::Complex) | Some(ViewKind::ComplexInfiniteA) => {
                         self.cancel_view_anim();
                         if let Some(view) = self.active_view_mut() {
                             view.reset_complex_orientation();

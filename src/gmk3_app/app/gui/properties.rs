@@ -20,7 +20,13 @@ impl Gmk3App {
             let kind = match self.active_projection() {
                 ViewProjection::Projective(_) => Text::ViewProjective.text(self.runtime.lang),
                 ViewProjection::Compact(_) => Text::ViewCompact.text(self.runtime.lang),
-                ViewProjection::Complex(_) => Text::ViewComplex.text(self.runtime.lang),
+                ViewProjection::Complex(cam) => {
+                    if cam.infinite_a {
+                        Text::ViewComplexInfinite.text(self.runtime.lang)
+                    } else {
+                        Text::ViewComplex.text(self.runtime.lang)
+                    }
+                }
             };
             ui.heading(i18n::props_canvas_title(self.runtime.lang, kind));
         }
@@ -261,7 +267,7 @@ impl Gmk3App {
                 &mut view.show_tick_labels,
                 Text::ShowTickLabels.text(lang),
             );
-            if view.kind != ViewKind::Complex {
+            if !matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
                 crate::gmk3_app::components::checkbox::checkbox(
                     ui,
                     &mut view.show_horizon,
@@ -285,7 +291,7 @@ impl Gmk3App {
             .is_some_and(|v| v.kind == ViewKind::Compact);
         let is_complex = self
             .active_view()
-            .is_some_and(|v| v.kind == ViewKind::Complex);
+            .is_some_and(|v| matches!(v.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA));
         if is_complex {
             let mut reset_orientation = false;
             if let Some(view) = self.active_view_mut() {

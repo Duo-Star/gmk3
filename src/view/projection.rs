@@ -313,7 +313,13 @@ impl ViewProjection {
         match self {
             ViewProjection::Projective(_) => ViewKind::Projective,
             ViewProjection::Compact(_) => ViewKind::Compact,
-            ViewProjection::Complex(_) => ViewKind::Complex,
+            ViewProjection::Complex(cam) => {
+                if cam.infinite_a {
+                    ViewKind::ComplexInfiniteA
+                } else {
+                    ViewKind::Complex
+                }
+            }
         }
     }
 

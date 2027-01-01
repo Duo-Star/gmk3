@@ -30,7 +30,7 @@ impl Gmk3App {
             return false;
         };
         // 复仿射视图本轮不做点拖动（自由点没有复数分量构造方法）。
-        if view.kind == ViewKind::Complex {
+        if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
             return false;
         }
         let Some(id) = query::pick(
@@ -443,7 +443,10 @@ impl Gmk3App {
         };
         let is_complex = self
             .active_view()
-            .is_some_and(|v| v.kind == ViewKind::Complex);
+            .is_some_and(|v| matches!(v.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA));
+        let complex_is_infinite = self
+            .active_view()
+            .is_some_and(|v| v.kind == ViewKind::ComplexInfiniteA);
         // 复仿射视图：轮廓外拖动旋转框架；面内拖动平移（实面二维 / 虚面仅虚轴）。
         if is_complex && !multi_touch_active && !pointer_blocked {
             if response.drag_started_by(egui::PointerButton::Primary) {
@@ -453,7 +456,18 @@ impl Gmk3App {
                         .active_view()
                         .and_then(|view| match view.to_projection() {
                             ViewProjection::Complex(cam) => {
-                                if let Some((face, _)) = cam.face_at_ndc(ndc, aspect) {
+                                if complex_is_infinite {
+                                    // 无限 A：框内按住面才平移，轮廓外/背景拖动旋转。
+                                    if cam.inside_silhouette(ndc, aspect) {
+                                        if let Some((face, _)) = cam.face_at_ndc_unit(ndc, aspect) {
+                                            Some(ComplexDragMode::Pan(face))
+                                        } else {
+                                            Some(ComplexDragMode::Rotate)
+                                        }
+                                    } else {
+                                        Some(ComplexDragMode::Rotate)
+                                    }
+                                } else if let Some((face, _)) = cam.face_at_ndc(ndc, aspect) {
                                     Some(ComplexDragMode::Pan(face))
                                 } else {
                                     Some(ComplexDragMode::Rotate)
@@ -512,7 +526,7 @@ impl Gmk3App {
                     self.animate_proj_matrix_to(Mat3F64::IDENTITY);
                 }
                 Some(ViewKind::Compact) => self.animate_compact_reset(),
-                Some(ViewKind::Complex) => {
+                Some(ViewKind::Complex) | Some(ViewKind::ComplexInfiniteA) => {
                     self.cancel_view_anim();
                     if let Some(view) = self.active_view_mut() {
                         view.reset_complex_orientation();
@@ -610,7 +624,7 @@ impl Gmk3App {
             } else if scroll_y.abs() > 0.0 {
                 let factor = (scroll_y as f64 * 0.002).exp();
                 if let Some(view) = self.active_view_mut() {
-                    if view.kind == ViewKind::Complex {
+                    if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
                         if let Some(pos) = hover_pos {
                             let ndc = pos_to_ndc(pos);
                             view.with_projection(|proj| {
@@ -627,7 +641,7 @@ impl Gmk3App {
                 }
             } else if pinch_zoom > 0.0 && (pinch_zoom - 1.0).abs() > 1e-5 {
                 if let Some(view) = self.active_view_mut() {
-                    if view.kind == ViewKind::Complex {
+                    if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
                         view.with_projection(|proj| {
                             if let ViewProjection::Complex(cam) = proj {
                                 if let Some((face, _)) = cam.face_at_ndc(focus_ndc, aspect) {

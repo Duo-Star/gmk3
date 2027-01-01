@@ -17,6 +17,8 @@ pub enum ViewKind {
     Compact,
     /// 复仿射视图（三个相邻正方体面上的复点投影）。
     Complex,
+    /// 复仿射视图无限 A 版（墙角三面向 -u/+v/+w 延伸并渐隐，墙角顶点为旋转中心）。
+    ComplexInfiniteA,
 }
 
 /// 可序列化的单页视图纯数据（非活动标签页仅驻留此结构，零 GPU / 缓冲开销）。
@@ -70,11 +72,13 @@ impl ViewData {
             // 复仿射视图默认：主要+次要网格、坐标轴与刻度开启、不显示灭线。
             grid_mode: match kind {
                 ViewKind::Projective => GridMode::Off,
-                ViewKind::Compact | ViewKind::Complex => GridMode::Full,
+                ViewKind::Compact | ViewKind::Complex | ViewKind::ComplexInfiniteA => {
+                    GridMode::Full
+                }
             },
             show_axes: kind != ViewKind::Projective,
             show_tick_labels: kind != ViewKind::Projective,
-            show_horizon: kind != ViewKind::Complex,
+            show_horizon: !matches!(kind, ViewKind::Complex | ViewKind::ComplexInfiniteA),
             export: Default::default(),
         }
     }
@@ -100,11 +104,12 @@ impl ViewData {
                 cam.orthonormalize();
                 ViewProjection::Compact(cam)
             }
-            ViewKind::Complex => ViewProjection::Complex(
+            ViewKind::Complex | ViewKind::ComplexInfiniteA => ViewProjection::Complex(
                 ComplexCamera {
                     center: self.complex_center,
                     half: self.complex_half,
                     rot: self.complex_rot,
+                    infinite_a: self.kind == ViewKind::ComplexInfiniteA,
                 }
                 .sanitized(),
             ),
@@ -153,7 +158,11 @@ impl ViewData {
             }
             ViewProjection::Complex(cam) => {
                 let cam = cam.sanitized();
-                self.kind = ViewKind::Complex;
+                self.kind = if cam.infinite_a {
+                    ViewKind::ComplexInfiniteA
+                } else {
+                    ViewKind::Complex
+                };
                 self.complex_center = cam.center;
                 self.complex_half = cam.half;
                 self.complex_rot = cam.rot;

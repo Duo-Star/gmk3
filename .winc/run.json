@@ -23,6 +23,13 @@
       "env": {}
     },
     {
+         "name": "run --release 2",
+         "command": "cargo run --release",
+         "args": [],
+         "cwd": ".",
+         "env": {}
+       },
+    {
       "name": "check",
       "command": "cargo check",
       "args": [],

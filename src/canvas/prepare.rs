@@ -289,6 +289,7 @@ fn append_ddot_wave(
     viewport_px: [f32; 2],
     pixels_per_point: f32,
     project: impl Fn([f64; 3]) -> Option<([f64; 2], f64)>,
+    fade_at: impl Fn([f64; 3]) -> f32,
     out: &mut Vec<LineVertex>,
 ) {
     let Some((p1x, p1y)) = d_dot.p().to_affine_f64() else {
@@ -309,7 +310,7 @@ fn append_ddot_wave(
     let segments = ((cycles * DDOT_WAVE_SAMPLES_PER_CYCLE).ceil() as usize)
         .clamp(DDOT_WAVE_MIN_SEGMENTS, DDOT_WAVE_MAX_SEGMENTS);
 
-    let mut samples: Vec<Option<([f64; 2], f64)>> = Vec::with_capacity(segments + 1);
+    let mut samples: Vec<Option<([f64; 2], f64, f32)>> = Vec::with_capacity(segments + 1);
     for i in 0..=segments {
         let t = i as f64 / segments as f64;
         let env = t * (1.0 - t);
@@ -317,8 +318,13 @@ fn append_ddot_wave(
         let off = phase.sin() * DDOT_WAVE_AMPLITUDE * amp_len * env;
         let wx = p2x + t * vx + ux * off;
         let wy = p2y + t * vy + uy * off;
+        let fade = fade_at([wx, wy, 1.0]);
+        if fade <= 0.002 {
+            samples.push(None);
+            continue;
+        }
         samples.push(project([wx, wy, 1.0]).and_then(|(ndc, w)| {
-            (w.is_finite() && ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, w))
+            (w.is_finite() && ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, w, fade))
         }));
     }
 
@@ -333,7 +339,7 @@ fn append_ddot_wave(
     };
     for (i, sample) in samples.iter().enumerate() {
         let sign = match sample {
-            Some((p, w))
+            Some((p, w, _))
                 if p[0].abs() <= DDOT_WAVE_NDC_LIMIT && p[1].abs() <= DDOT_WAVE_NDC_LIMIT =>
             {
                 Some(*w >= 0.0)
@@ -382,11 +388,25 @@ fn append_ddot_wave(
     for (half_width, color) in [(halo_half, halo_color), (main_half, main_color)] {
         let half_ext = half_width + 1.0;
         for &(start, end) in &runs {
-            let pts: Vec<[f64; 2]> = samples[start..end]
-                .iter()
-                .filter_map(|s| s.map(|(p, _)| p))
-                .collect();
-            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, color, out);
+            let mut pts: Vec<[f64; 2]> = Vec::with_capacity(end - start);
+            let mut fade_sum = 0.0_f32;
+            for sample in &samples[start..end] {
+                if let Some((p, _, fade)) = sample {
+                    pts.push(*p);
+                    fade_sum += fade;
+                }
+            }
+            let avg_fade = if pts.is_empty() {
+                0.0
+            } else {
+                fade_sum / pts.len() as f32
+            };
+            if avg_fade <= 0.002 {
+                continue;
+            }
+            let mut c = color;
+            c[3] *= avg_fade;
+            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, c, out);
         }
     }
 }
@@ -434,7 +454,7 @@ fn append_complex_ddot_wave(
     let segments = ((cycles * DDOT_WAVE_SAMPLES_PER_CYCLE).ceil() as usize)
         .clamp(DDOT_WAVE_MIN_SEGMENTS, DDOT_WAVE_MAX_SEGMENTS);
 
-    let mut samples: Vec<Option<[f64; 2]>> = Vec::with_capacity(segments + 1);
+    let mut samples: Vec<Option<([f64; 2], f32)>> = Vec::with_capacity(segments + 1);
     for i in 0..=segments {
         let t = i as f64 / segments as f64;
         let env = t * (1.0 - t);
@@ -443,13 +463,14 @@ fn append_complex_ddot_wave(
         let wx = p1[0] + t * vx + ux * off;
         let wy = p1[1] + t * vy + uy * off;
         let [ta, tb] = cam.face_world_to_param(face, wx, wy);
-        if !(0.0..=1.0).contains(&ta) || !(0.0..=1.0).contains(&tb) {
+        let fade = cam.face_local_fade(face, ta, tb);
+        if fade <= 0.002 {
             samples.push(None);
             continue;
         }
         let local = ComplexCamera::face_local(face, ta, tb);
         let ndc = cam.local_to_ndc(local, aspect);
-        samples.push((ndc[0].is_finite() && ndc[1].is_finite()).then_some(ndc));
+        samples.push((ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, fade)));
     }
 
     let mut runs: Vec<(usize, usize)> = Vec::new();
@@ -494,8 +515,25 @@ fn append_complex_ddot_wave(
     for (half_width, color) in [(halo_half, halo_color), (main_half, main_color)] {
         let half_ext = half_width + 1.0;
         for &(start, end) in &runs {
-            let pts: Vec<[f64; 2]> = samples[start..end].iter().filter_map(|s| *s).collect();
-            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, color, out);
+            let mut pts: Vec<[f64; 2]> = Vec::with_capacity(end - start);
+            let mut fade_sum = 0.0_f32;
+            for sample in &samples[start..end] {
+                if let Some((p, fade)) = sample {
+                    pts.push(*p);
+                    fade_sum += fade;
+                }
+            }
+            let avg_fade = if pts.is_empty() {
+                0.0
+            } else {
+                fade_sum / pts.len() as f32
+            };
+            if avg_fade <= 0.002 {
+                continue;
+            }
+            let mut c = color;
+            c[3] *= avg_fade;
+            push_wave_strip(&pts, half_width, half_ext, w_px, h_px, c, out);
         }
     }
 }
@@ -598,6 +636,7 @@ fn prepare_projective_draw_data(
                 let y = q[1] / q[2];
                 (x.is_finite() && y.is_finite()).then_some(([x, y], q[2]))
             },
+            |_| 1.0,
             &mut line_vertices,
         );
     }
@@ -880,6 +919,7 @@ fn prepare_compact_draw_data(
             [w_px, h_px],
             pixels_per_point,
             |p| cam_copy.world_hom_to_ndc(p, aspect).map(|ndc| (ndc, 1.0)),
+            |_| 1.0,
             &mut line_vertices,
         );
     }
@@ -1018,6 +1058,277 @@ fn push_complex_line_local(
     let p0 = cam.local_to_ndc(l0, aspect);
     let p1 = cam.local_to_ndc(l1, aspect);
     push_ndc_segment(p0, p1, w_px, h_px, half_width_px, color, stroke_seed, out);
+}
+
+/// 面内参数线段（按渐隐函数细分为小段并逐段乘 alpha；有限版退化为单段）。
+#[allow(clippy::too_many_arguments)]
+fn push_faded_face_segment(
+    cam: &ComplexCamera,
+    face: ComplexFace,
+    p0: [f64; 2],
+    p1: [f64; 2],
+    aspect: f64,
+    w_px: f32,
+    h_px: f32,
+    half_width_px: f32,
+    color: [f32; 4],
+    stroke_seed: f32,
+    out: &mut Vec<LineVertex>,
+) {
+    if !p0.iter().chain(p1.iter()).all(|v| v.is_finite()) {
+        return;
+    }
+    if !cam.infinite_a {
+        let ndc0 = cam.local_to_ndc(ComplexCamera::face_local(face, p0[0], p0[1]), aspect);
+        let ndc1 = cam.local_to_ndc(ComplexCamera::face_local(face, p1[0], p1[1]), aspect);
+        push_ndc_segment(
+            ndc0,
+            ndc1,
+            w_px,
+            h_px,
+            half_width_px,
+            color,
+            stroke_seed,
+            out,
+        );
+        return;
+    }
+    let len = ((p1[0] - p0[0]).powi(2) + (p1[1] - p0[1]).powi(2)).sqrt();
+    let n = ((len / 0.28).ceil() as usize).clamp(1, 16);
+    for i in 0..n {
+        let t0 = i as f64 / n as f64;
+        let t1 = (i + 1) as f64 / n as f64;
+        let a0 = p0[0] + (p1[0] - p0[0]) * t0;
+        let b0 = p0[1] + (p1[1] - p0[1]) * t0;
+        let a1 = p0[0] + (p1[0] - p0[0]) * t1;
+        let b1 = p0[1] + (p1[1] - p0[1]) * t1;
+        let fade = cam.face_local_fade(face, (a0 + a1) * 0.5, (b0 + b1) * 0.5);
+        if fade <= 0.002 {
+            continue;
+        }
+        let mut c = color;
+        c[3] *= fade;
+        let ndc0 = cam.local_to_ndc(ComplexCamera::face_local(face, a0, b0), aspect);
+        let ndc1 = cam.local_to_ndc(ComplexCamera::face_local(face, a1, b1), aspect);
+        push_ndc_segment(ndc0, ndc1, w_px, h_px, half_width_px, c, stroke_seed, out);
+    }
+}
+
+/// 无限 A 版：带渐隐截断的网格。
+#[allow(clippy::too_many_arguments)]
+fn push_complex_grid_infinite(
+    cam: &ComplexCamera,
+    face: ComplexFace,
+    mode: GridMode,
+    colors: &crate::scene::style::CanvasColors,
+    pixels_per_point: f32,
+    aspect: f64,
+    w_px: f32,
+    h_px: f32,
+    out: &mut Vec<LineVertex>,
+    dots: &mut Vec<PointInstance>,
+) {
+    if mode == GridMode::Off {
+        return;
+    }
+    let (ia, ib) = face.axes();
+    let (ra, rb) = cam.face_param_bounds(face);
+    let wa0 = cam.axis_from_norm(ia, ra[0]);
+    let wa1 = cam.axis_from_norm(ia, ra[1]);
+    let wb0 = cam.axis_from_norm(ib, rb[0]);
+    let wb1 = cam.axis_from_norm(ib, rb[1]);
+    let minor = cam.minor_grid_steps();
+    let ma = minor[ia];
+    let mb = minor[ib];
+    let major_a = ma * (MAJOR_EVERY as f64);
+    let major_b = mb * (MAJOR_EVERY as f64);
+    let minor_half = 0.5 * GRID_MINOR_LINE_PX * pixels_per_point;
+    let major_half = 0.5 * GRID_MAJOR_LINE_PX * pixels_per_point;
+
+    let is_multiple = |val: f64, major: f64| -> bool {
+        major > 0.0 && ((val / major).round() * major - val).abs() <= major.abs() * 1e-6
+    };
+    let draw_a = |val: f64, half: f32, color: [f32; 4], out: &mut Vec<LineVertex>| {
+        let t = cam.axis_to_norm(ia, val);
+        if t < ra[0] - 1e-9 || t > ra[1] + 1e-9 {
+            return;
+        }
+        push_faded_face_segment(
+            cam,
+            face,
+            [t, rb[0]],
+            [t, rb[1]],
+            aspect,
+            w_px,
+            h_px,
+            half,
+            color,
+            -1.0,
+            out,
+        );
+    };
+    let draw_b = |val: f64, half: f32, color: [f32; 4], out: &mut Vec<LineVertex>| {
+        let t = cam.axis_to_norm(ib, val);
+        if t < rb[0] - 1e-9 || t > rb[1] + 1e-9 {
+            return;
+        }
+        push_faded_face_segment(
+            cam,
+            face,
+            [ra[0], t],
+            [ra[1], t],
+            aspect,
+            w_px,
+            h_px,
+            half,
+            color,
+            -1.0,
+            out,
+        );
+    };
+
+    match mode {
+        GridMode::Off => {}
+        GridMode::Major | GridMode::Full => {
+            for &(axis_lo, axis_hi, step, major, is_a) in &[
+                (wa0, wa1, ma, major_a, true),
+                (wb0, wb1, mb, major_b, false),
+            ] {
+                if mode == GridMode::Full && step > 0.0 && step.is_finite() {
+                    let k0 = (axis_lo / step).ceil() as i64;
+                    let k1 = (axis_hi / step).floor() as i64;
+                    if k1 - k0 <= 4000 {
+                        for k in k0..=k1 {
+                            let val = k as f64 * step;
+                            if is_multiple(val, major) {
+                                continue;
+                            }
+                            if is_a {
+                                draw_a(val, minor_half, colors.grid_minor, out);
+                            } else {
+                                draw_b(val, minor_half, colors.grid_minor, out);
+                            }
+                        }
+                    }
+                }
+                if major > 0.0 && major.is_finite() {
+                    let k0 = (axis_lo / major).ceil() as i64;
+                    let k1 = (axis_hi / major).floor() as i64;
+                    if k1 - k0 <= 4000 {
+                        for k in k0..=k1 {
+                            let val = k as f64 * major;
+                            if is_a {
+                                draw_a(val, major_half, colors.grid_major, out);
+                            } else {
+                                draw_b(val, major_half, colors.grid_major, out);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        GridMode::Dots => {
+            let i0 = (wa0 / major_a).ceil() as i64;
+            let i1 = (wa1 / major_a).floor() as i64;
+            let j0 = (wb0 / major_b).ceil() as i64;
+            let j1 = (wb1 / major_b).floor() as i64;
+            if i1 - i0 <= 400 && j1 - j0 <= 400 {
+                for i in i0..=i1 {
+                    let va = i as f64 * major_a;
+                    let ta = cam.axis_to_norm(ia, va);
+                    if !(ra[0]..=ra[1]).contains(&ta) {
+                        continue;
+                    }
+                    for j in j0..=j1 {
+                        let vb = j as f64 * major_b;
+                        let tb = cam.axis_to_norm(ib, vb);
+                        if !(rb[0]..=rb[1]).contains(&tb) {
+                            continue;
+                        }
+                        let fade = cam.face_local_fade(face, ta, tb);
+                        if fade <= 0.002 {
+                            continue;
+                        }
+                        let ndc = cam.local_to_ndc(ComplexCamera::face_local(face, ta, tb), aspect);
+                        let mut color = colors.grid_major;
+                        color[3] *= fade;
+                        dots.push(PointInstance {
+                            center_ndc: [ndc[0] as f32, ndc[1] as f32],
+                            radius_px: 1.35 * pixels_per_point,
+                            color,
+                            shape: 0,
+                            selected: 0,
+                        });
+                    }
+                }
+            }
+        }
+        GridMode::Triangle => {
+            let h = major_a.max(major_b).max(1e-9);
+            let push_world_line = |a: f64, b: f64, c: f64, out: &mut Vec<LineVertex>| {
+                let (p0, p1) = if b.abs() >= a.abs() {
+                    if b.abs() < 1e-15 {
+                        return;
+                    }
+                    let y0 = -(a * wa0 + c) / b;
+                    let y1 = -(a * wa1 + c) / b;
+                    ([wa0, y0], [wa1, y1])
+                } else {
+                    if a.abs() < 1e-15 {
+                        return;
+                    }
+                    let x0 = -(b * wb0 + c) / a;
+                    let x1 = -(b * wb1 + c) / a;
+                    ([x0, wb0], [x1, wb1])
+                };
+                let Some((q0, q1)) = clip_line_to_rect(p0, p1, [wa0, wb0], [wa1, wb1]) else {
+                    return;
+                };
+                let p0 = cam.face_world_to_param(face, q0[0], q0[1]);
+                let p1 = cam.face_world_to_param(face, q1[0], q1[1]);
+                push_faded_face_segment(
+                    cam,
+                    face,
+                    p0,
+                    p1,
+                    aspect,
+                    w_px,
+                    h_px,
+                    minor_half,
+                    colors.grid_major,
+                    -1.0,
+                    out,
+                );
+            };
+            let i0 = (wa0 / h).ceil() as i64;
+            let i1 = (wa1 / h).floor() as i64;
+            if i1 - i0 <= 1200 {
+                for k in i0..=i1 {
+                    let va = k as f64 * h;
+                    draw_a(va, minor_half, colors.grid_major, out);
+                }
+            }
+            let sqrt3 = 3.0_f64.sqrt();
+            let cmin = (wb0 - wa1 / sqrt3).min(wb0 - wa0 / sqrt3);
+            let cmax = (wb1 - wa0 / sqrt3).max(wb1 - wa1 / sqrt3);
+            let k0 = (cmin / h).ceil() as i64;
+            let k1 = (cmax / h).floor() as i64;
+            if k1 - k0 <= 1200 {
+                for k in k0..=k1 {
+                    push_world_line(1.0 / sqrt3, 1.0, k as f64 * h, out);
+                }
+            }
+            let dmin = (wb0 + wa0 / sqrt3).min(wb0 + wa1 / sqrt3);
+            let dmax = (wb1 + wa1 / sqrt3).max(wb1 + wa0 / sqrt3);
+            let n0 = (dmin / h).ceil() as i64;
+            let n1 = (dmax / h).floor() as i64;
+            if n1 - n0 <= 1200 {
+                for k in n0..=n1 {
+                    push_world_line(-1.0 / sqrt3, 1.0, k as f64 * h, out);
+                }
+            }
+        }
+    }
 }
 
 /// 面内某条参数直线（world 坐标方程 `a*A + b*B = C`）裁剪到面矩形后绘制。
@@ -1275,10 +1586,12 @@ fn prepare_complex_draw_data(
     let w_px = viewport_px[0].max(1.0);
     let h_px = viewport_px[1].max(1.0);
     let aspect = f64::from(w_px) / f64::from(h_px);
-    let xmin = cam.center[AXIS_X_RE] - cam.half[AXIS_X_RE];
-    let xmax = cam.center[AXIS_X_RE] + cam.half[AXIS_X_RE];
-    let ymin = cam.center[AXIS_Y_RE] - cam.half[AXIS_Y_RE];
-    let ymax = cam.center[AXIS_Y_RE] + cam.half[AXIS_Y_RE];
+    let ([rx0, rx1], [ry0, ry1]) = cam.face_world_bounds(ComplexFace::Real);
+    let xmin = rx0.min(rx1);
+    let xmax = rx0.max(rx1);
+    let ymin = ry0.min(ry1);
+    let ymax = ry0.max(ry1);
+    let _ = (AXIS_X_RE, AXIS_Y_RE);
 
     let mut line_vertices: Vec<LineVertex> = Vec::new();
     let mut grid_dots: Vec<PointInstance> = Vec::new();
@@ -1319,57 +1632,107 @@ fn prepare_complex_draw_data(
 
     // 1. 三个面的网格
     for face in ComplexFace::ALL {
-        push_complex_grid(
-            cam,
-            face,
-            view.grid_mode,
-            &style.colors,
-            pixels_per_point,
-            aspect,
-            w_px,
-            h_px,
-            &mut line_vertices,
-            &mut grid_dots,
-        );
+        if cam.infinite_a {
+            push_complex_grid_infinite(
+                cam,
+                face,
+                view.grid_mode,
+                &style.colors,
+                pixels_per_point,
+                aspect,
+                w_px,
+                h_px,
+                &mut line_vertices,
+                &mut grid_dots,
+            );
+        } else {
+            push_complex_grid(
+                cam,
+                face,
+                view.grid_mode,
+                &style.colors,
+                pixels_per_point,
+                aspect,
+                w_px,
+                h_px,
+                &mut line_vertices,
+                &mut grid_dots,
+            );
+        }
     }
 
-    // 2. 三个面的坐标轴（零点所在直线）
+    // 2. 三个面的坐标轴（零点所在直线；无限 A 版沿可见墙面延伸并渐隐）
     if view.show_axes {
         for face in ComplexFace::ALL {
             let (ia, ib) = face.axes();
             let zero_b = cam.axis_to_norm(ib, 0.0);
             let zero_a = cam.axis_to_norm(ia, 0.0);
-            if (0.0..=1.0).contains(&zero_b) {
-                let l0 = ComplexCamera::face_local(face, 0.0, zero_b);
-                let l1 = ComplexCamera::face_local(face, 1.0, zero_b);
-                push_complex_line_local(
-                    cam,
-                    l0,
-                    l1,
-                    aspect,
-                    w_px,
-                    h_px,
-                    0.5 * AXIS_WIDTH_PX * pixels_per_point,
-                    style.colors.axis,
-                    -1.0,
-                    &mut line_vertices,
-                );
-            }
-            if (0.0..=1.0).contains(&zero_a) {
-                let l0 = ComplexCamera::face_local(face, zero_a, 0.0);
-                let l1 = ComplexCamera::face_local(face, zero_a, 1.0);
-                push_complex_line_local(
-                    cam,
-                    l0,
-                    l1,
-                    aspect,
-                    w_px,
-                    h_px,
-                    0.5 * AXIS_WIDTH_PX * pixels_per_point,
-                    style.colors.axis,
-                    -1.0,
-                    &mut line_vertices,
-                );
+            if cam.infinite_a {
+                let (ra, rb) = cam.face_param_bounds(face);
+                let axis_w = 0.5 * AXIS_WIDTH_PX * pixels_per_point;
+                if (rb[0]..=rb[1]).contains(&zero_b) {
+                    push_faded_face_segment(
+                        cam,
+                        face,
+                        [ra[0], zero_b],
+                        [ra[1], zero_b],
+                        aspect,
+                        w_px,
+                        h_px,
+                        axis_w,
+                        style.colors.axis,
+                        -1.0,
+                        &mut line_vertices,
+                    );
+                }
+                if (ra[0]..=ra[1]).contains(&zero_a) {
+                    push_faded_face_segment(
+                        cam,
+                        face,
+                        [zero_a, rb[0]],
+                        [zero_a, rb[1]],
+                        aspect,
+                        w_px,
+                        h_px,
+                        axis_w,
+                        style.colors.axis,
+                        -1.0,
+                        &mut line_vertices,
+                    );
+                }
+            } else {
+                if (0.0..=1.0).contains(&zero_b) {
+                    let l0 = ComplexCamera::face_local(face, 0.0, zero_b);
+                    let l1 = ComplexCamera::face_local(face, 1.0, zero_b);
+                    push_complex_line_local(
+                        cam,
+                        l0,
+                        l1,
+                        aspect,
+                        w_px,
+                        h_px,
+                        0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                        style.colors.axis,
+                        -1.0,
+                        &mut line_vertices,
+                    );
+                }
+                if (0.0..=1.0).contains(&zero_a) {
+                    let l0 = ComplexCamera::face_local(face, zero_a, 0.0);
+                    let l1 = ComplexCamera::face_local(face, zero_a, 1.0);
+                    push_complex_line_local(
+                        cam,
+                        l0,
+                        l1,
+                        aspect,
+                        w_px,
+                        h_px,
+                        0.5 * AXIS_WIDTH_PX * pixels_per_point,
+                        style.colors.axis,
+                        -1.0,
+                        &mut line_vertices,
+                    );
+                }
             }
         }
     }
@@ -1401,15 +1764,14 @@ fn prepare_complex_draw_data(
         let Some((q0, q1)) = clip_line_to_rect(p0, p1, [xmin, ymin], [xmax, ymax]) else {
             continue;
         };
-        let (Some(n0), Some(n1)) = (
-            cam.real_world_to_ndc(q0[0], q0[1], aspect),
-            cam.real_world_to_ndc(q1[0], q1[1], aspect),
-        ) else {
-            continue;
-        };
-        push_ndc_segment(
-            n0,
-            n1,
+        let p0 = cam.face_world_to_param(ComplexFace::Real, q0[0], q0[1]);
+        let p1 = cam.face_world_to_param(ComplexFace::Real, q1[0], q1[1]);
+        push_faded_face_segment(
+            cam,
+            ComplexFace::Real,
+            p0,
+            p1,
+            aspect,
             w_px,
             h_px,
             0.5 * ls.width_px * pixels_per_point,
@@ -1431,12 +1793,12 @@ fn prepare_complex_draw_data(
         ) {
             continue;
         }
-        const SAMPLES: usize = 192;
+        let samples: usize = if cam.infinite_a { 256 } else { 192 };
         let half_w = 0.5 * cs.width_px * pixels_per_point;
         let seed = if cs.ink { cs.stroke_seed } else { -1.0 };
         let mut prev: Option<[f64; 2]> = None;
-        for i in 0..=SAMPLES {
-            let theta = std::f64::consts::PI * i as f64 / SAMPLES as f64;
+        for i in 0..=samples {
+            let theta = std::f64::consts::PI * i as f64 / samples as f64;
             let dot = param.point_at_uv(
                 Complex::from_f64(theta.cos()),
                 Complex::from_f64(theta.sin()),
@@ -1452,7 +1814,38 @@ fn prepare_complex_draw_data(
                             if let Some((q0, q1)) =
                                 clip_line_to_rect(prev, cur, [xmin, ymin], [xmax, ymax])
                             {
-                                if let (Some(n0), Some(n1)) = (
+                                let p0 = cam.face_world_to_param(ComplexFace::Real, q0[0], q0[1]);
+                                let p1 = cam.face_world_to_param(ComplexFace::Real, q1[0], q1[1]);
+                                if cam.infinite_a {
+                                    let fade = cam.face_local_fade(
+                                        ComplexFace::Real,
+                                        (p0[0] + p1[0]) * 0.5,
+                                        (p0[1] + p1[1]) * 0.5,
+                                    );
+                                    if fade <= 0.002 {
+                                        continue;
+                                    }
+                                    let mut c = cs.color;
+                                    c[3] *= fade;
+                                    let n0 = cam.local_to_ndc(
+                                        ComplexCamera::face_local(ComplexFace::Real, p0[0], p0[1]),
+                                        aspect,
+                                    );
+                                    let n1 = cam.local_to_ndc(
+                                        ComplexCamera::face_local(ComplexFace::Real, p1[0], p1[1]),
+                                        aspect,
+                                    );
+                                    push_ndc_segment(
+                                        n0,
+                                        n1,
+                                        w_px,
+                                        h_px,
+                                        half_w,
+                                        c,
+                                        seed,
+                                        &mut line_vertices,
+                                    );
+                                } else if let (Some(n0), Some(n1)) = (
                                     cam.real_world_to_ndc(q0[0], q0[1], aspect),
                                     cam.real_world_to_ndc(q1[0], q1[1], aspect),
                                 ) {
@@ -1491,6 +1884,15 @@ fn prepare_complex_draw_data(
             |p| {
                 let ndc = cam.real_world_to_ndc(p[0], p[1], aspect)?;
                 (ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, 1.0))
+            },
+            |p| {
+                if cam.infinite_a {
+                    let a = cam.axis_to_norm(AXIS_X_RE, p[0]);
+                    let b = cam.axis_to_norm(AXIS_Y_RE, p[1]);
+                    cam.face_local_fade(ComplexFace::Real, a, b)
+                } else {
+                    1.0
+                }
             },
             &mut line_vertices,
         );
@@ -1537,13 +1939,11 @@ fn prepare_complex_draw_data(
         let wyi = cam.axis_to_norm(AXIS_Y_IM, p.y_im);
         // 实面 → X 复面
         if proj[0].is_some() && proj[1].is_some() {
-            let real = ComplexCamera::face_local(ComplexFace::Real, u, v);
-            let foot = ComplexCamera::face_local(ComplexFace::Real, u, 0.0);
-            let xpt = ComplexCamera::face_local(ComplexFace::X, u, wxi);
-            push_complex_line_local(
+            push_faded_face_segment(
                 cam,
-                real,
-                foot,
+                ComplexFace::Real,
+                [u, v],
+                [u, 0.0],
                 aspect,
                 w_px,
                 h_px,
@@ -1552,10 +1952,11 @@ fn prepare_complex_draw_data(
                 -1.0,
                 &mut line_vertices,
             );
-            push_complex_line_local(
+            push_faded_face_segment(
                 cam,
-                foot,
-                xpt,
+                ComplexFace::X,
+                [u, 0.0],
+                [u, wxi],
                 aspect,
                 w_px,
                 h_px,
@@ -1567,13 +1968,11 @@ fn prepare_complex_draw_data(
         }
         // 实面 → Y 复面
         if proj[0].is_some() && proj[2].is_some() {
-            let real = ComplexCamera::face_local(ComplexFace::Real, u, v);
-            let foot = ComplexCamera::face_local(ComplexFace::Real, 1.0, v);
-            let ypt = ComplexCamera::face_local(ComplexFace::Y, v, wyi);
-            push_complex_line_local(
+            push_faded_face_segment(
                 cam,
-                real,
-                foot,
+                ComplexFace::Real,
+                [u, v],
+                [1.0, v],
                 aspect,
                 w_px,
                 h_px,
@@ -1582,10 +1981,11 @@ fn prepare_complex_draw_data(
                 -1.0,
                 &mut line_vertices,
             );
-            push_complex_line_local(
+            push_faded_face_segment(
                 cam,
-                foot,
-                ypt,
+                ComplexFace::Y,
+                [v, 0.0],
+                [v, wyi],
                 aspect,
                 w_px,
                 h_px,
@@ -1644,16 +2044,18 @@ fn prepare_complex_draw_data(
         let Some((x, y)) = dot.to_affine_f64() else {
             continue;
         };
-        if !(xmin..=xmax).contains(&x) || !(ymin..=ymax).contains(&y) {
-            continue;
-        }
-        let Some(ndc) = cam.real_world_to_ndc(x, y, aspect) else {
+        let Some((ndc, fade)) = cam.real_world_projection_info(x, y, aspect) else {
             continue;
         };
+        let mut color = ds.color;
+        color[3] *= fade;
+        if color[3] <= 0.002 {
+            continue;
+        }
         push_point(
             ndc,
             ds.radius_px * pixels_per_point,
-            ds.color,
+            color,
             ds.shape.shader_code(),
             u32::from(ds.selected),
             &mut point_instances,
@@ -1667,16 +2069,18 @@ fn prepare_complex_draw_data(
             let Some((x, y)) = d.to_affine_f64() else {
                 continue;
             };
-            if !(xmin..=xmax).contains(&x) || !(ymin..=ymax).contains(&y) {
-                continue;
-            }
-            let Some(ndc) = cam.real_world_to_ndc(x, y, aspect) else {
+            let Some((ndc, fade)) = cam.real_world_projection_info(x, y, aspect) else {
                 continue;
             };
+            let mut color = ds.color;
+            color[3] *= fade;
+            if color[3] <= 0.002 {
+                continue;
+            }
             push_point(
                 ndc,
                 ds.radius_px * pixels_per_point,
-                ds.color,
+                color,
                 0,
                 u32::from(ds.selected),
                 &mut point_instances,
@@ -1688,30 +2092,39 @@ fn prepare_complex_draw_data(
         if !ds.visible {
             continue;
         }
-        let proj = cam.project_point(cd.point, aspect);
+        let proj = cam.project_point_info(cd.point, aspect);
         let radius = ds.radius_px * pixels_per_point;
         if cd.point.is_real() {
-            if let Some(ndc) = proj[0] {
-                push_point(
-                    ndc,
-                    radius,
-                    ds.color,
-                    ds.shape.shader_code(),
-                    u32::from(ds.selected),
-                    &mut point_instances,
-                );
+            if let Some((ndc, fade)) = proj[0] {
+                let mut color = ds.color;
+                color[3] *= fade;
+                if color[3] > 0.002 {
+                    push_point(
+                        ndc,
+                        radius,
+                        color,
+                        ds.shape.shader_code(),
+                        u32::from(ds.selected),
+                        &mut point_instances,
+                    );
+                }
             }
         } else {
             // 虚点不画实平面上的点；只在 X / Y 复平面绘制投影点。
-            for ndc in proj.into_iter().skip(1).flatten() {
-                push_point(
-                    ndc,
-                    radius,
-                    ds.color,
-                    ds.shape.shader_code(),
-                    u32::from(ds.selected),
-                    &mut point_instances,
-                );
+            for item in proj.into_iter().skip(1).flatten() {
+                let (ndc, fade) = item;
+                let mut color = ds.color;
+                color[3] *= fade;
+                if color[3] > 0.002 {
+                    push_point(
+                        ndc,
+                        radius,
+                        color,
+                        ds.shape.shader_code(),
+                        u32::from(ds.selected),
+                        &mut point_instances,
+                    );
+                }
             }
         }
     }
@@ -2134,6 +2547,98 @@ mod tests {
                 .count();
             assert_eq!(count, 6, "{} 指示线应为 6 个顶点", ind.name);
         }
+    }
+
+    #[test]
+    fn complex_infinite_a_prepare_draws_faded_walls_and_keeps_cube_indicators() {
+        use crate::scene::build::build_into;
+        use crate::scene::frame::SceneInput;
+        use crate::scene::state::ViewState;
+        use crate::view::model::ViewKind;
+
+        let dsl = "O: d_xyz_f_f_f 0 0 1\nA: d_xyz_f_f_f 2 0 1\nC: c_circle_cp_d_d O A\nL: l_abc_f_f_f 0 1 -3\nfar: d_xyz_f_f_f -20 0 1\n";
+        let mut monkey = crate::monkey::Monkey::from_dsl(dsl).expect("解析成功");
+        monkey.solve();
+        let mut view = ViewData::default_for(ViewKind::ComplexInfiniteA);
+        view.grid_mode = GridMode::Full;
+        view.show_axes = true;
+        view.show_tick_labels = true;
+        let style = default_style(false);
+        let neutral = ViewState::default();
+        let mut frame = SceneFrame::new();
+        build_into(
+            &mut frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &view,
+                viewport_px: [1200.0, 900.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &neutral,
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        let data = prepare_draw_data(&frame, &view, &style, [1200.0, 900.0], 1.0);
+        assert!(
+            data.line_vertices.len() > 5000,
+            "无限墙面网格应生成足够多线段: {}",
+            data.line_vertices.len()
+        );
+        // 远处网格/线段存在半透明渐隐顶点。
+        assert!(
+            data.line_vertices
+                .iter()
+                .any(|v| v.color[3] > 0.005 && v.color[3] < 0.95),
+            "渐隐域内应出现半透明线顶点"
+        );
+        // 延伸方向上的远点可见且 alpha 已被渐隐；同时保留实几何。
+        assert!(
+            data.line_vertices
+                .iter()
+                .all(|v| v.pos_ndc[0].is_finite() && v.pos_ndc[1].is_finite())
+        );
+        assert!(
+            data.point_instances
+                .iter()
+                .any(|p| p.color[3] > 0.005 && p.color[3] < 0.95),
+            "远处点应渐隐"
+        );
+        // 四条彩色指示轴仍在（颜色精确匹配）。
+        for ind in &crate::view::complex::COMPLEX_AXIS_INDICATORS {
+            assert!(
+                data.line_vertices.iter().any(|v| v.color == ind.color),
+                "缺少指示轴 {}",
+                ind.name
+            );
+        }
+        // 旧有限复仿射视图行为不变：远点不可见。
+        let old_view = ViewData::default_for(ViewKind::Complex);
+        let mut old_frame = SceneFrame::new();
+        build_into(
+            &mut old_frame,
+            &SceneInput {
+                monkey: &monkey,
+                view: &old_view,
+                viewport_px: [1200.0, 900.0],
+                pixels_per_point: 1.0,
+                style,
+                state: &neutral,
+                previews: &[],
+                time: 0.0,
+            },
+        );
+        let old_data = prepare_draw_data(&old_frame, &old_view, &style, [1200.0, 900.0], 1.0);
+        assert_eq!(
+            old_data.point_instances.len(),
+            2,
+            "旧有限视图不应绘制延伸区远点（只有 O/A）"
+        );
+        assert_eq!(
+            data.point_instances.len(),
+            3,
+            "无限 A 版应额外绘制延伸区远点"
+        );
     }
 
     #[test]

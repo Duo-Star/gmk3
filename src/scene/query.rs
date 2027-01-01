@@ -7,7 +7,7 @@ use crate::pakoo_forest::geo::{Conic, Dot, Line};
 use crate::scene::state::KindMask;
 use crate::view::ViewData;
 use crate::view::camera::Mat3F64;
-use crate::view::complex::{ComplexAffine, ComplexCamera, clip_line_to_rect};
+use crate::view::complex::{ComplexAffine, ComplexCamera, ComplexFace, clip_line_to_rect};
 use crate::view::grid;
 use crate::view::projection::{CompactCamera, ViewProjection, disk_ndc_radii, normalized_dot_re};
 
@@ -139,10 +139,10 @@ fn complex_dot_distance_px(
     h: f64,
     pos: [f64; 2],
 ) -> Option<f64> {
-    let proj = cam.project_point(point, aspect);
+    let proj = cam.project_point_info(point, aspect);
     let mut best: Option<f64> = None;
     let use_real_only = point.is_real();
-    for (i, p) in proj.into_iter().enumerate() {
+    for (i, item) in proj.into_iter().enumerate() {
         // 实点只画/只点实面；虚点不画实面点，只可点 X/Y 两个虚平面投影。
         if use_real_only && i != 0 {
             continue;
@@ -150,7 +150,10 @@ fn complex_dot_distance_px(
         if !use_real_only && i == 0 {
             continue;
         }
-        let Some(p) = p else { continue };
+        let Some((p, fade)) = item else { continue };
+        if fade <= 0.02 {
+            continue;
+        }
         let dx = (p[0] - pos[0]) * 0.5 * w;
         let dy = (p[1] - pos[1]) * 0.5 * h;
         let d = (dx * dx + dy * dy).sqrt();
@@ -189,10 +192,9 @@ fn complex_real_line_distance(
     if !l.iter().all(|v| v.is_finite()) {
         return None;
     }
-    let xmin = cam.center[0] - cam.half[0];
-    let xmax = cam.center[0] + cam.half[0];
-    let ymin = cam.center[1] - cam.half[1];
-    let ymax = cam.center[1] + cam.half[1];
+    let ([rx0, rx1], [ry0, ry1]) = cam.face_world_bounds(ComplexFace::Real);
+    let (xmin, xmax) = (rx0.min(rx1), rx0.max(rx1));
+    let (ymin, ymax) = (ry0.min(ry1), ry0.max(ry1));
     let [a, b, c] = l;
     let (p0, p1) = if b.abs() >= a.abs() {
         if b.abs() < 1e-15 {
@@ -230,10 +232,9 @@ fn complex_real_conic_distance(
     ) {
         return None;
     }
-    let xmin = cam.center[0] - cam.half[0];
-    let xmax = cam.center[0] + cam.half[0];
-    let ymin = cam.center[1] - cam.half[1];
-    let ymax = cam.center[1] + cam.half[1];
+    let ([rx0, rx1], [ry0, ry1]) = cam.face_world_bounds(ComplexFace::Real);
+    let (xmin, xmax) = (rx0.min(rx1), rx0.max(rx1));
+    let (ymin, ymax) = (ry0.min(ry1), ry0.max(ry1));
     const SAMPLES: usize = 160;
     let mut prev: Option<[f64; 2]> = None;
     let mut best: Option<f64> = None;
@@ -1107,6 +1108,42 @@ mod tests {
             matches!(picked_obj, GeoObject::Line(_)) && picked_obj.is_real(),
             "命中的应是射影实直线"
         );
+    }
+
+    #[test]
+    fn complex_infinite_a_picks_point_in_extension_not_forbidden_side() {
+        use crate::view::model::ViewKind;
+
+        let mut m = Monkey::from_dsl(
+            "p: d_xyz_f_f_f -20 0 1\nq: d_xyz_f_f_f 20 0 1\nr: d_xyz_f_f_f 0 -20 1\n",
+        )
+        .expect("解析成功");
+        m.solve();
+        let p_id = m.id_of("p").unwrap();
+        let view = ViewData::default_for(ViewKind::ComplexInfiniteA);
+        let cam = match view.to_projection() {
+            ViewProjection::Complex(cam) => cam,
+            _ => panic!("应为复仿射视图"),
+        };
+        let aspect = 800.0 / 600.0;
+        let vp = [800.0, 600.0];
+        let p_ndc = cam.real_world_to_ndc(-20.0, 0.0, aspect).unwrap();
+        assert_eq!(pick(&m, &view, vp, p_ndc, None), Some(p_id));
+        // 禁止方向（+X_re 与 -Y_re）不能出现在无限墙面上，也不可拾取。
+        let q = crate::view::complex::ComplexAffine {
+            x_re: 20.0,
+            x_im: 0.0,
+            y_re: 0.0,
+            y_im: 0.0,
+        };
+        assert!(cam.project_point_info(q, aspect)[0].is_none());
+        let r = crate::view::complex::ComplexAffine {
+            x_re: 0.0,
+            x_im: 0.0,
+            y_re: -20.0,
+            y_im: 0.0,
+        };
+        assert!(cam.project_point_info(r, aspect)[0].is_none());
     }
 
     #[test]

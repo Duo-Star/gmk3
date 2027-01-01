@@ -205,6 +205,7 @@ fn views_json(g: &gmk3::document::Geometry) -> Vec<Json> {
                 gmk3::view::model::ViewKind::Projective => "projective",
                 gmk3::view::model::ViewKind::Compact => "compact",
                 gmk3::view::model::ViewKind::Complex => "complex",
+                gmk3::view::model::ViewKind::ComplexInfiniteA => "complex_infinite_a",
             };
             let export = Json::Obj(vec![
                 (

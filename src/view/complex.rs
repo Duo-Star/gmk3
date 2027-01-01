@@ -22,6 +22,9 @@ pub const AXIS_Y_IM: usize = 3;
 pub const COMPLEX_DEFAULT_HALF: f64 = 4.0;
 /// 正方体投影在较短画布半轴上的占比。
 const COMPLEX_FIT: f64 = 0.86;
+/// `complex_infinite_a` 视图：渐隐带起点/终点（距正方体边界的棱长倍数）。
+pub const COMPLEX_INFINITE_FADE_START: f64 = 0.5;
+pub const COMPLEX_INFINITE_FADE_END: f64 = 2.5;
 
 /// 三面之一。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -164,6 +167,9 @@ pub struct ComplexCamera {
     /// 正方体局部坐标（居中后）到相机屏幕坐标的正交旋转矩阵：
     /// 第 0 行 = 屏幕右方向，第 1 行 = 屏幕上方向，第 2 行由叉积确定（远离观察者）。
     pub rot: [[f64; 3]; 3],
+    /// 是否为 `complex_infinite_a`：墙角顶点 `C=(1,0,0)` 为旋转中心，
+    /// 三面向 `-u, +v, +w` 方向无限延伸并渐隐。
+    pub infinite_a: bool,
 }
 
 impl Default for ComplexCamera {
@@ -172,6 +178,7 @@ impl Default for ComplexCamera {
             center: [0.0; 4],
             half: [COMPLEX_DEFAULT_HALF; 4],
             rot: default_complex_rotation(),
+            infinite_a: false,
         }
     }
 }
@@ -204,21 +211,124 @@ impl ComplexCamera {
         self.rot = default_complex_rotation();
     }
 
-    /// 正交投影在 NDC 两轴上的比例（只依赖宽高比）。
+    /// 正交投影在 NDC 两轴上的比例（有限版；只依赖宽高比）。
     #[inline]
     pub fn ndc_scale(aspect: f64) -> [f64; 2] {
+        Self::ndc_scale_for(false, aspect)
+    }
+
+    #[inline]
+    fn ndc_scale_for(infinite_a: bool, aspect: f64) -> [f64; 2] {
         let a = aspect.max(1e-6);
-        // 正方体半对角线在旋转后仍不超过 sqrt(3)/2，按较短边留边距。
-        let k = COMPLEX_FIT / (3.0_f64.sqrt() * 0.5);
+        // 有限版按正方体半对角线拟合；无限版以墙角顶点为旋转中心，
+        // 按整条体对角线拟合，保证旋转时整个正方体仍留在视口内。
+        let k = if infinite_a {
+            COMPLEX_FIT / 3.0_f64.sqrt()
+        } else {
+            COMPLEX_FIT / (3.0_f64.sqrt() * 0.5)
+        };
         if a >= 1.0 { [k / a, k] } else { [k, k * a] }
+    }
+
+    /// 旋转/投影中心：有限版为正方体中心，无限 A 版为墙角顶点 `C=(1,0,0)`。
+    #[inline]
+    pub fn pivot(&self) -> [f64; 3] {
+        if self.infinite_a {
+            [1.0, 0.0, 0.0]
+        } else {
+            [0.5, 0.5, 0.5]
+        }
     }
 
     /// 正方体局部坐标（`[0,1]^3`）→ NDC。
     #[inline]
     pub fn local_to_ndc(&self, local: [f64; 3], aspect: f64) -> [f64; 2] {
-        let q = [local[0] - 0.5, local[1] - 0.5, local[2] - 0.5];
-        let [sx, sy] = Self::ndc_scale(aspect);
+        let p = self.pivot();
+        let q = [local[0] - p[0], local[1] - p[1], local[2] - p[2]];
+        let [sx, sy] = Self::ndc_scale_for(self.infinite_a, aspect);
         [dot3(self.rot[0], q) * sx, dot3(self.rot[1], q) * sy]
+    }
+
+    /// 面参数范围 `([a_min,a_max], [b_min,b_max])`：
+    /// 有限版为 `[0,1]^2`；无限 A 版为带渐隐截断的象限区域。
+    #[inline]
+    pub fn face_param_bounds(&self, face: ComplexFace) -> ([f64; 2], [f64; 2]) {
+        if !self.infinite_a {
+            return ([0.0, 1.0], [0.0, 1.0]);
+        }
+        let e = COMPLEX_INFINITE_FADE_END;
+        match face {
+            ComplexFace::Real => ([-e, 1.0], [0.0, 1.0 + e]),
+            ComplexFace::X => ([-e, 1.0], [0.0, 1.0 + e]),
+            ComplexFace::Y => ([0.0, 1.0 + e], [0.0, 1.0 + e]),
+        }
+    }
+
+    /// 面参数对应的世界坐标范围 `([va_min,va_max], [vb_min,vb_max])`。
+    #[inline]
+    pub fn face_world_bounds(&self, face: ComplexFace) -> ([f64; 2], [f64; 2]) {
+        let (ra, rb) = self.face_param_bounds(face);
+        let (ia, ib) = face.axes();
+        (
+            [
+                self.axis_from_norm(ia, ra[0]),
+                self.axis_from_norm(ia, ra[1]),
+            ],
+            [
+                self.axis_from_norm(ib, rb[0]),
+                self.axis_from_norm(ib, rb[1]),
+            ],
+        )
+    }
+
+    /// 面参数处的渐隐系数 `[0,1]`；有限版在 `[0,1]^2` 内为 1。
+    #[inline]
+    pub fn face_local_fade(&self, face: ComplexFace, a: f64, b: f64) -> f32 {
+        if !a.is_finite() || !b.is_finite() {
+            return 0.0;
+        }
+        if !self.infinite_a {
+            return if in_unit(a) && in_unit(b) { 1.0 } else { 0.0 };
+        }
+        let (ra, rb) = self.face_param_bounds(face);
+        if a < ra[0] || a > ra[1] || b < rb[0] || b > rb[1] {
+            return 0.0;
+        }
+        // 超出正方体 [0,1] 面边界后，沿延伸方向的距离（棱长单位）。
+        let ext_a = match face {
+            ComplexFace::Real | ComplexFace::X => (-a).max(0.0),
+            ComplexFace::Y => (a - 1.0).max(0.0),
+        };
+        let ext_b = (b - 1.0).max(0.0);
+        let d = ext_a.max(ext_b);
+        let t = ((d - COMPLEX_INFINITE_FADE_START)
+            / (COMPLEX_INFINITE_FADE_END - COMPLEX_INFINITE_FADE_START))
+            .clamp(0.0, 1.0);
+        let s = t * t * (3.0 - 2.0 * t);
+        (1.0 - s) as f32
+    }
+
+    /// 面参数是否在可见域内（含渐隐域，alpha > 0）。
+    #[inline]
+    pub fn face_param_visible(&self, face: ComplexFace, a: f64, b: f64) -> bool {
+        self.face_local_fade(face, a, b) > 1e-4
+    }
+
+    /// 面参数 → `(NDC, fade)`；不可见或非有限返回 `None`。
+    #[inline]
+    pub fn face_local_projection_info(
+        &self,
+        face: ComplexFace,
+        a: f64,
+        b: f64,
+        aspect: f64,
+    ) -> Option<([f64; 2], f32)> {
+        let fade = self.face_local_fade(face, a, b);
+        if fade <= 1e-4 {
+            return None;
+        }
+        let ndc = self.local_to_ndc(Self::face_local(face, a, b), aspect);
+        (ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, fade))
     }
 
     /// 正方体局部坐标 → 逻辑点屏幕位置（左上原点，用于标签等）。
@@ -268,36 +378,53 @@ impl ComplexCamera {
         [self.axis_to_norm(ia, va), self.axis_to_norm(ib, vb)]
     }
 
-    /// 复点三个面的 NDC 投影（顺序 `[Real, X, Y]`）；只有落在对应面显示范围内才返回。
-    pub fn project_point(&self, p: ComplexAffine, aspect: f64) -> [Option<[f64; 2]>; 3] {
-        const EPS: f64 = 1e-9;
-        let in_range = |axis: usize, v: f64| -> bool {
-            if !v.is_finite() {
-                return false;
-            }
-            let t = self.axis_to_norm(axis, v);
-            t >= -EPS && t <= 1.0 + EPS
-        };
+    /// 复点三个面的 `(NDC, fade)` 投影（顺序 `[Real, X, Y]`）；
+    /// 只有落在可见域（含渐隐域）才返回。
+    pub fn project_point_info(
+        &self,
+        p: ComplexAffine,
+        aspect: f64,
+    ) -> [Option<([f64; 2], f32)>; 3] {
         let mut out = [None; 3];
-        if in_range(AXIS_X_RE, p.x_re) && in_range(AXIS_Y_RE, p.y_re) {
-            let a = self.axis_to_norm(AXIS_X_RE, p.x_re);
-            let b = self.axis_to_norm(AXIS_Y_RE, p.y_re);
-            out[0] = Some(self.local_to_ndc(Self::face_local(ComplexFace::Real, a, b), aspect));
-        }
-        if in_range(AXIS_X_RE, p.x_re) && in_range(AXIS_X_IM, p.x_im) {
-            let a = self.axis_to_norm(AXIS_X_RE, p.x_re);
-            let b = self.axis_to_norm(AXIS_X_IM, p.x_im);
-            out[1] = Some(self.local_to_ndc(Self::face_local(ComplexFace::X, a, b), aspect));
-        }
-        if in_range(AXIS_Y_RE, p.y_re) && in_range(AXIS_Y_IM, p.y_im) {
-            let a = self.axis_to_norm(AXIS_Y_RE, p.y_re);
-            let b = self.axis_to_norm(AXIS_Y_IM, p.y_im);
-            out[2] = Some(self.local_to_ndc(Self::face_local(ComplexFace::Y, a, b), aspect));
+        if p.x_re.is_finite() && p.x_im.is_finite() && p.y_re.is_finite() && p.y_im.is_finite() {
+            let u = self.axis_to_norm(AXIS_X_RE, p.x_re);
+            let v = self.axis_to_norm(AXIS_Y_RE, p.y_re);
+            let wxi = self.axis_to_norm(AXIS_X_IM, p.x_im);
+            let wyi = self.axis_to_norm(AXIS_Y_IM, p.y_im);
+            out[0] = self.face_local_projection_info(ComplexFace::Real, u, v, aspect);
+            out[1] = self.face_local_projection_info(ComplexFace::X, u, wxi, aspect);
+            out[2] = self.face_local_projection_info(ComplexFace::Y, v, wyi, aspect);
         }
         out
     }
 
-    /// 世界仿射点（实点）在实面上的 NDC；不要求落在范围内。
+    /// 复点三个面的 NDC 投影；不可见（含渐隐域外）返回 `None`。
+    pub fn project_point(&self, p: ComplexAffine, aspect: f64) -> [Option<[f64; 2]>; 3] {
+        let info = self.project_point_info(p, aspect);
+        [
+            info[0].map(|v| v.0),
+            info[1].map(|v| v.0),
+            info[2].map(|v| v.0),
+        ]
+    }
+
+    /// 世界仿射点（实点）在实面上的 `(NDC, fade)`；不检查可见域。
+    #[inline]
+    pub fn real_world_projection_info(
+        &self,
+        x: f64,
+        y: f64,
+        aspect: f64,
+    ) -> Option<([f64; 2], f32)> {
+        if !x.is_finite() || !y.is_finite() {
+            return None;
+        }
+        let a = self.axis_to_norm(AXIS_X_RE, x);
+        let b = self.axis_to_norm(AXIS_Y_RE, y);
+        self.face_local_projection_info(ComplexFace::Real, a, b, aspect)
+    }
+
+    /// 世界仿射点（实点）在实面上的 NDC；不要求落在可见域内。
     #[inline]
     pub fn real_world_to_ndc(&self, x: f64, y: f64, aspect: f64) -> Option<[f64; 2]> {
         if !x.is_finite() || !y.is_finite() {
@@ -359,8 +486,31 @@ impl ComplexCamera {
         param[0] >= -EPS && param[0] <= 1.0 + EPS && param[1] >= -EPS && param[1] <= 1.0 + EPS
     }
 
-    /// 指针 NDC 命中的最近面（根据面内三维深度取遮挡关系）；不在任何面内返回 `None`。
+    /// 指针 NDC 命中的最近面（根据面内三维深度取遮挡关系）；不在任何可见面内返回 `None`。
+    /// 无限 A 版命中延伸墙面的可见渐隐区域。
     pub fn face_at_ndc(&self, ndc: [f64; 2], aspect: f64) -> Option<(ComplexFace, [f64; 2])> {
+        let mut best: Option<(f64, ComplexFace, [f64; 2])> = None;
+        for face in ComplexFace::ALL {
+            let Some(param) = self.ndc_to_face_param(face, ndc, aspect) else {
+                continue;
+            };
+            if self.face_local_fade(face, param[0], param[1]) <= 1e-4 {
+                continue;
+            }
+            let local = Self::face_local(face, param[0], param[1]);
+            let p = self.pivot();
+            let q = [local[0] - p[0], local[1] - p[1], local[2] - p[2]];
+            // rot[2] 指向远离观察者方向；值越小越靠近观察者。
+            let depth = dot3(self.rot[2], q);
+            if best.is_none_or(|(bd, _, _)| depth < bd) {
+                best = Some((depth, face, param));
+            }
+        }
+        best.map(|(_, face, param)| (face, param))
+    }
+
+    /// 指针 NDC 命中的正方体单位面 `[0,1]^2`（用于框内拖拽平移）。
+    pub fn face_at_ndc_unit(&self, ndc: [f64; 2], aspect: f64) -> Option<(ComplexFace, [f64; 2])> {
         let mut best: Option<(f64, ComplexFace, [f64; 2])> = None;
         for face in ComplexFace::ALL {
             let Some(param) = self.ndc_to_face_param(face, ndc, aspect) else {
@@ -370,8 +520,8 @@ impl ComplexCamera {
                 continue;
             }
             let local = Self::face_local(face, param[0].clamp(0.0, 1.0), param[1].clamp(0.0, 1.0));
-            let q = [local[0] - 0.5, local[1] - 0.5, local[2] - 0.5];
-            // rot[2] 指向远离观察者方向；值越小越靠近观察者。
+            let p = self.pivot();
+            let q = [local[0] - p[0], local[1] - p[1], local[2] - p[2]];
             let depth = dot3(self.rot[2], q);
             if best.is_none_or(|(bd, _, _)| depth < bd) {
                 best = Some((depth, face, param));
@@ -841,5 +991,93 @@ mod tests {
         assert_ne!(rotated.rot, cam.rot);
         let mut check = rotated.rot;
         assert!(normalize_rotation(&mut check).is_ok());
+    }
+
+    #[test]
+    fn infinite_a_pivot_domain_and_fade() {
+        let cam = ComplexCamera {
+            infinite_a: true,
+            ..ComplexCamera::default()
+        };
+        let aspect = 4.0 / 3.0;
+        // 墙角顶点 C=(1,0,0) 始终是旋转/投影中心。
+        let c = cam.local_to_ndc([1.0, 0.0, 0.0], aspect);
+        assert!(c[0].abs() < 1e-12 && c[1].abs() < 1e-12, "C 应在屏幕中心");
+        let mut rotated = cam;
+        rotated.orbit_by_ndc_delta(0.3, -0.2);
+        let cr = rotated.local_to_ndc([1.0, 0.0, 0.0], aspect);
+        assert!(
+            cr[0].abs() < 1e-9 && cr[1].abs() < 1e-9,
+            "旋转后 C 仍在中心"
+        );
+
+        // 三个面的象限范围与渐隐域。
+        assert_eq!(
+            cam.face_param_bounds(ComplexFace::Real),
+            (
+                [-COMPLEX_INFINITE_FADE_END, 1.0],
+                [0.0, 1.0 + COMPLEX_INFINITE_FADE_END]
+            )
+        );
+        assert_eq!(
+            cam.face_param_bounds(ComplexFace::Y),
+            (
+                [0.0, 1.0 + COMPLEX_INFINITE_FADE_END],
+                [0.0, 1.0 + COMPLEX_INFINITE_FADE_END]
+            )
+        );
+        assert_eq!(cam.face_local_fade(ComplexFace::Real, 0.5, 0.5), 1.0);
+        assert_eq!(
+            cam.face_local_fade(ComplexFace::Real, -COMPLEX_INFINITE_FADE_START, 0.5),
+            1.0
+        );
+        assert!(cam.face_local_fade(ComplexFace::Real, -2.0, 0.5) < 0.5);
+        assert_eq!(
+            cam.face_local_fade(ComplexFace::Real, -COMPLEX_INFINITE_FADE_END, 0.5),
+            0.0
+        );
+
+        // 延伸方向内的大坐标可见并渐隐；反方向不可见。
+        let x_re = cam.axis_from_norm(AXIS_X_RE, -2.0);
+        let y_re = cam.axis_from_norm(AXIS_Y_RE, 3.0);
+        let far_left = ComplexAffine {
+            x_re,
+            x_im: 0.0,
+            y_re: 0.0,
+            y_im: 0.0,
+        };
+        let info = cam.project_point_info(far_left, aspect);
+        assert!(info[0].is_some(), "实面 -X_re 延伸方向应可见");
+        assert!(
+            info[0].unwrap().1 > 0.0 && info[0].unwrap().1 < 1.0,
+            "远处应渐隐"
+        );
+
+        let far_up = ComplexAffine {
+            x_re: 0.0,
+            x_im: 0.0,
+            y_re,
+            y_im: 0.0,
+        };
+        assert!(cam.project_point_info(far_up, aspect)[0].is_some());
+        // 实面不允许 +X_re（u>1）与 -Y_re（v<0）。
+        let forbidden_x = ComplexAffine {
+            x_re: cam.axis_from_norm(AXIS_X_RE, 2.0),
+            x_im: 0.0,
+            y_re: 0.0,
+            y_im: 0.0,
+        };
+        assert!(cam.project_point_info(forbidden_x, aspect)[0].is_none());
+        let forbidden_y = ComplexAffine {
+            x_re: 0.0,
+            x_im: 0.0,
+            y_re: cam.axis_from_norm(AXIS_Y_RE, -2.0),
+            y_im: 0.0,
+        };
+        assert!(cam.project_point_info(forbidden_y, aspect)[0].is_none());
+
+        // 有限版仍保持 [0,1] 范围。
+        let finite = ComplexCamera::default();
+        assert!(finite.project_point_info(far_left, aspect)[0].is_none());
     }
 }
