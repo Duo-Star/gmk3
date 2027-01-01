@@ -30,7 +30,7 @@ impl Gmk3App {
             return false;
         };
         // 复仿射视图本轮不做点拖动（自由点没有复数分量构造方法）。
-        if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+        if view.kind == ViewKind::Complex {
             return false;
         }
         let Some(id) = query::pick(
@@ -443,131 +443,73 @@ impl Gmk3App {
         };
         let is_complex = self
             .active_view()
-            .is_some_and(|v| matches!(v.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA));
-        let complex_is_infinite = self
-            .active_view()
-            .is_some_and(|v| v.kind == ViewKind::ComplexInfiniteA);
+            .is_some_and(|v| v.kind == ViewKind::Complex);
         // 复仿射视图拖动交互：
-        // - 有限版：保持原规则（左键按面平移/轮廓外旋转，右键旋转）；
-        // - 无限 A 版：旋转只由 tilt_btn 触发（默认右键；交换左右键后为左键），
-        //   pan_btn（默认左键）在可见面内拖动平移，不再触发旋转。
+        // - 旋转只由 tilt_btn 触发（默认右键；交换左右键后为左键），方向相对旧有限版反向；
+        // - pan_btn（默认左键）在可见墙面内拖动平移，不触发旋转；
+        // - 旋转拖动受三面墙角保护；松手若压入保护带则回弹到保护极限。
         if is_complex && !multi_touch_active && !pointer_blocked {
-            if complex_is_infinite {
-                let started_primary = response.drag_started_by(egui::PointerButton::Primary);
-                let started_secondary = response.drag_started_by(egui::PointerButton::Secondary);
-                if started_primary || started_secondary {
-                    let btn = if started_primary {
-                        egui::PointerButton::Primary
-                    } else {
-                        egui::PointerButton::Secondary
-                    };
-                    let mode = if btn == tilt_btn {
-                        Some(ComplexDragMode::Rotate)
-                    } else if btn == pan_btn {
-                        response.interact_pointer_pos().and_then(|pos| {
-                            let ndc = pos_to_ndc(pos);
-                            self.active_view()
-                                .and_then(|view| match view.to_projection() {
-                                    ViewProjection::Complex(cam) => cam
-                                        .face_at_ndc(ndc, aspect)
-                                        .map(|(face, _)| ComplexDragMode::Pan(face)),
-                                    _ => None,
-                                })
-                        })
-                    } else {
-                        None
-                    };
-                    self.ui.complex_drag = mode;
-                }
-                if response.dragged_by(egui::PointerButton::Primary)
-                    || response.dragged_by(egui::PointerButton::Secondary)
-                {
-                    let delta = response.drag_delta();
-                    let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
-                    let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
-                    if let Some(mode) = self.ui.complex_drag {
-                        if let Some(view) = self.active_view_mut() {
-                            view.with_projection(|proj| {
-                                if let ViewProjection::Complex(cam) = proj {
-                                    match mode {
-                                        ComplexDragMode::Rotate => {
-                                            cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
-                                        }
-                                        ComplexDragMode::Pan(face) => {
-                                            cam.pan_face(face, dx_ndc, dy_ndc, aspect);
-                                        }
-                                    }
-                                }
-                            });
-                        }
-                    }
-                }
-                let any_down = ui.input(|i| i.pointer.primary_down() || i.pointer.secondary_down());
-                if response.drag_stopped_by(egui::PointerButton::Primary)
-                    || response.drag_stopped_by(egui::PointerButton::Secondary)
-                    || !any_down
-                {
-                    self.ui.complex_drag = None;
-                }
-            } else {
-                if response.drag_started_by(egui::PointerButton::Primary) {
-                    if let Some(pos) = response.interact_pointer_pos() {
+            let started_primary = response.drag_started_by(egui::PointerButton::Primary);
+            let started_secondary = response.drag_started_by(egui::PointerButton::Secondary);
+            if started_primary || started_secondary {
+                let btn = if started_primary {
+                    egui::PointerButton::Primary
+                } else {
+                    egui::PointerButton::Secondary
+                };
+                let mode = if btn == tilt_btn {
+                    Some(ComplexDragMode::Rotate)
+                } else if btn == pan_btn {
+                    response.interact_pointer_pos().and_then(|pos| {
                         let ndc = pos_to_ndc(pos);
-                        let mode = self
-                            .active_view()
+                        self.active_view()
                             .and_then(|view| match view.to_projection() {
-                                ViewProjection::Complex(cam) => {
-                                    if let Some((face, _)) = cam.face_at_ndc(ndc, aspect) {
-                                        Some(ComplexDragMode::Pan(face))
-                                    } else {
-                                        Some(ComplexDragMode::Rotate)
-                                    }
-                                }
+                                ViewProjection::Complex(cam) => cam
+                                    .face_at_ndc(ndc, aspect)
+                                    .map(|(face, _)| ComplexDragMode::Pan(face)),
                                 _ => None,
-                            });
-                        self.ui.complex_drag = mode;
-                    }
+                            })
+                    })
+                } else {
+                    None
+                };
+                if mode.is_some() {
+                    self.cancel_view_anim();
                 }
-                if response.dragged_by(egui::PointerButton::Primary) {
-                    let delta = response.drag_delta();
-                    let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
-                    let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
-                    if let Some(mode) = self.ui.complex_drag {
-                        if let Some(view) = self.active_view_mut() {
-                            view.with_projection(|proj| {
-                                if let ViewProjection::Complex(cam) = proj {
-                                    match mode {
-                                        ComplexDragMode::Rotate => {
-                                            cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
-                                        }
-                                        ComplexDragMode::Pan(face) => {
-                                            cam.pan_face(face, dx_ndc, dy_ndc, aspect);
-                                        }
-                                    }
-                                }
-                            });
-                        }
-                    }
-                }
-                if response.drag_stopped_by(egui::PointerButton::Primary)
-                    || !ui.input(|i| i.pointer.primary_down())
-                {
-                    self.ui.complex_drag = None;
-                }
-                if tilt_btn != egui::PointerButton::Primary
-                    && self.ui.complex_drag.is_none()
-                    && response.dragged_by(tilt_btn)
-                {
-                    let delta = response.drag_delta();
-                    let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
-                    let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
+                self.ui.complex_drag = mode;
+            }
+            if response.dragged_by(egui::PointerButton::Primary)
+                || response.dragged_by(egui::PointerButton::Secondary)
+            {
+                let delta = response.drag_delta();
+                let dx_ndc = (delta.x / (0.5 * canvas_rect.width())) as f64;
+                let dy_ndc = (-delta.y / (0.5 * canvas_rect.height())) as f64;
+                if let Some(mode) = self.ui.complex_drag {
                     if let Some(view) = self.active_view_mut() {
                         view.with_projection(|proj| {
                             if let ViewProjection::Complex(cam) = proj {
-                                cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
+                                match mode {
+                                    ComplexDragMode::Rotate => {
+                                        cam.orbit_by_ndc_delta(dx_ndc, dy_ndc);
+                                    }
+                                    ComplexDragMode::Pan(face) => {
+                                        cam.pan_face(face, dx_ndc, dy_ndc, aspect);
+                                    }
+                                }
                             }
                         });
                     }
+                }
+            }
+            let any_down = ui.input(|i| i.pointer.primary_down() || i.pointer.secondary_down());
+            let stopped = response.drag_stopped_by(egui::PointerButton::Primary)
+                || response.drag_stopped_by(egui::PointerButton::Secondary)
+                || !any_down;
+            if stopped {
+                let was_rotate = matches!(self.ui.complex_drag, Some(ComplexDragMode::Rotate));
+                self.ui.complex_drag = None;
+                if was_rotate {
+                    self.animate_complex_springback();
                 }
             }
         }
@@ -577,11 +519,8 @@ impl Gmk3App {
                     self.animate_proj_matrix_to(Mat3F64::IDENTITY);
                 }
                 Some(ViewKind::Compact) => self.animate_compact_reset(),
-                Some(ViewKind::Complex) | Some(ViewKind::ComplexInfiniteA) => {
-                    self.cancel_view_anim();
-                    if let Some(view) = self.active_view_mut() {
-                        view.reset_complex_orientation();
-                    }
+                Some(ViewKind::Complex) => {
+                    self.animate_complex_preset(None);
                 }
                 None => {}
             }
@@ -668,6 +607,7 @@ impl Gmk3App {
                             }
                             ViewProjection::Complex(cam) => {
                                 cam.orbit_by_ndc_delta(shift_scroll as f64 * 0.002, 0.0);
+                                cam.rot = cam.protected_rotation();
                             }
                         });
                     }
@@ -675,7 +615,7 @@ impl Gmk3App {
             } else if scroll_y.abs() > 0.0 {
                 let factor = (scroll_y as f64 * 0.002).exp();
                 if let Some(view) = self.active_view_mut() {
-                    if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+                    if view.kind == ViewKind::Complex {
                         if let Some(pos) = hover_pos {
                             let ndc = pos_to_ndc(pos);
                             view.with_projection(|proj| {
@@ -692,7 +632,7 @@ impl Gmk3App {
                 }
             } else if pinch_zoom > 0.0 && (pinch_zoom - 1.0).abs() > 1e-5 {
                 if let Some(view) = self.active_view_mut() {
-                    if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+                    if view.kind == ViewKind::Complex {
                         view.with_projection(|proj| {
                             if let ViewProjection::Complex(cam) = proj {
                                 if let Some((face, _)) = cam.face_at_ndc(focus_ndc, aspect) {

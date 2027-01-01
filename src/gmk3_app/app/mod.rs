@@ -247,6 +247,28 @@ impl Gmk3App {
         }
     }
 
+    /// 启动复仿射视图快捷视角动画（`None` 为默认视角）。
+    pub(crate) fn animate_complex_preset(
+        &mut self,
+        preset: Option<crate::view::complex::ComplexFace>,
+    ) {
+        let now = self.runtime.time_sec;
+        let target = crate::view::complex::complex_preset_rotation(preset);
+        if let Some(view) = self.session.doc.active_views().active_view() {
+            self.runtime
+                .view_anim
+                .animate_complex_rotation_to(view, target, now);
+        }
+    }
+
+    /// 复仿射视图拖拽松手后回弹到保护极限姿态（若当前已满足保护极限则无事发生）。
+    pub(crate) fn animate_complex_springback(&mut self) {
+        let now = self.runtime.time_sec;
+        if let Some(view) = self.session.doc.active_views().active_view() {
+            self.runtime.view_anim.animate_complex_springback(view, now);
+        }
+    }
+
     /// 推进当前活动视图的相机动画。
     pub(crate) fn tick_view_anim(&mut self) {
         let now = self.runtime.time_sec;

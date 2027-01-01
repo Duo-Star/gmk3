@@ -200,7 +200,6 @@ impl Gmk3App {
             ViewKind::Projective => Text::ViewProjective.text(self.runtime.lang),
             ViewKind::Compact => Text::ViewCompact.text(self.runtime.lang),
             ViewKind::Complex => Text::ViewComplex.text(self.runtime.lang),
-            ViewKind::ComplexInfiniteA => Text::ViewComplexInfinite.text(self.runtime.lang),
         };
         let ordinal = self
             .session

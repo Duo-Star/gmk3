@@ -23,12 +23,25 @@ struct CompactOrientAnim {
     dur: f64,
 }
 
+/// 复仿射视图旋转矩阵插值动画：四元数球面插值 + smoothstep 缓动。
+/// 用于快捷视角切换与拖拽松手后的保护极限回弹。
+#[derive(Clone, Copy, Debug)]
+struct ComplexOrientAnim {
+    start: [[f64; 3]; 3],
+    target: [[f64; 3]; 3],
+    t0: f64,
+    dur: f64,
+}
+
 const PROJ_ANIM_DURATION: f64 = 0.24;
+const COMPLEX_ORIENT_DURATION: f64 = 0.24;
+const COMPLEX_SPRINGBACK_DURATION: f64 = 0.22;
 
 #[derive(Default)]
 pub(crate) struct ViewAnim {
     proj_anim: Option<ProjAnim>,
     compact_anim: Option<CompactOrientAnim>,
+    complex_anim: Option<ComplexOrientAnim>,
 }
 
 impl ViewAnim {
@@ -60,15 +73,60 @@ impl ViewAnim {
         }
     }
 
+    /// 复仿射视图平滑旋转到指定目标姿态。
+    pub(crate) fn animate_complex_rotation_to(
+        &mut self,
+        view: &ViewData,
+        target: [[f64; 3]; 3],
+        now: f64,
+    ) {
+        if view.kind == ViewKind::Complex {
+            self.proj_anim = None;
+            self.compact_anim = None;
+            self.complex_anim = Some(ComplexOrientAnim {
+                start: view.complex_rot,
+                target,
+                t0: now,
+                dur: COMPLEX_ORIENT_DURATION,
+            });
+        }
+    }
+
+    /// 松手后若仍压入保护带内，则平滑回弹到最近的保护极限姿态。
+    pub(crate) fn animate_complex_springback(&mut self, view: &ViewData, now: f64) {
+        if view.kind != ViewKind::Complex {
+            return;
+        }
+        let cam = crate::view::complex::ComplexCamera {
+            center: view.complex_center,
+            half: view.complex_half,
+            rot: view.complex_rot,
+        }
+        .sanitized();
+        if !cam.needs_protect_springback() {
+            return;
+        }
+        let target = cam.protected_rotation();
+        self.proj_anim = None;
+        self.compact_anim = None;
+        self.complex_anim = Some(ComplexOrientAnim {
+            start: view.complex_rot,
+            target,
+            t0: now,
+            dur: COMPLEX_SPRINGBACK_DURATION,
+        });
+    }
+
     /// 取消进行中的视角动画（用户直接操作相机时调用）。
     pub(crate) fn cancel(&mut self) {
         self.proj_anim = None;
         self.compact_anim = None;
+        self.complex_anim = None;
     }
 
     #[cfg(test)]
     pub(crate) fn is_active(&self) -> bool {
-        self.proj_anim.is_some() || self.compact_anim.is_some()
+        self.proj_anim.is_some() || self.compact_anim.is_some() || self.complex_anim.is_some()
     }
 
     /// 按当前时间推进动画，结果直接写回 `view`。
@@ -136,7 +194,128 @@ impl ViewAnim {
                 self.compact_anim = None;
             }
         }
+
+        if let Some(anim) = self.complex_anim {
+            if view.kind == ViewKind::Complex {
+                let s = ((now - anim.t0) / anim.dur).clamp(0.0, 1.0);
+                let e = s * s * (3.0 - 2.0 * s);
+                if s >= 1.0 {
+                    view.complex_rot = anim.target;
+                    self.complex_anim = None;
+                } else {
+                    let rot = slerp_rotation(anim.start, anim.target, e);
+                    // 动画过程中也确保三面不翻转（硬安全边界兜底）。
+                    let cam = crate::view::complex::ComplexCamera {
+                        center: view.complex_center,
+                        half: view.complex_half,
+                        rot,
+                    }
+                    .sanitized();
+                    view.complex_rot = cam.rot;
+                }
+            } else {
+                self.complex_anim = None;
+            }
+        }
     }
+}
+
+fn rot_to_quat(m: [[f64; 3]; 3]) -> [f64; 4] {
+    let tr = m[0][0] + m[1][1] + m[2][2];
+    let (w, x, y, z) = if tr > 0.0 {
+        let s = (tr + 1.0).sqrt() * 2.0;
+        (
+            0.25 * s,
+            (m[2][1] - m[1][2]) / s,
+            (m[0][2] - m[2][0]) / s,
+            (m[1][0] - m[0][1]) / s,
+        )
+    } else if m[0][0] > m[1][1] && m[0][0] > m[2][2] {
+        let s = (1.0 + m[0][0] - m[1][1] - m[2][2]).sqrt() * 2.0;
+        (
+            (m[2][1] - m[1][2]) / s,
+            0.25 * s,
+            (m[0][1] + m[1][0]) / s,
+            (m[0][2] + m[2][0]) / s,
+        )
+    } else if m[1][1] > m[2][2] {
+        let s = (1.0 + m[1][1] - m[0][0] - m[2][2]).sqrt() * 2.0;
+        (
+            (m[0][2] - m[2][0]) / s,
+            (m[0][1] + m[1][0]) / s,
+            0.25 * s,
+            (m[1][2] + m[2][1]) / s,
+        )
+    } else {
+        let s = (1.0 + m[2][2] - m[0][0] - m[1][1]).sqrt() * 2.0;
+        (
+            (m[1][0] - m[0][1]) / s,
+            (m[0][2] + m[2][0]) / s,
+            (m[1][2] + m[2][1]) / s,
+            0.25 * s,
+        )
+    };
+    let n = (w * w + x * x + y * y + z * z).sqrt().max(1e-18);
+    [w / n, x / n, y / n, z / n]
+}
+
+fn quat_to_rot(q: [f64; 4]) -> [[f64; 3]; 3] {
+    let [w, x, y, z] = q;
+    [
+        [
+            1.0 - 2.0 * (y * y + z * z),
+            2.0 * (x * y - z * w),
+            2.0 * (x * z + y * w),
+        ],
+        [
+            2.0 * (x * y + z * w),
+            1.0 - 2.0 * (x * x + z * z),
+            2.0 * (y * z - x * w),
+        ],
+        [
+            2.0 * (x * z - y * w),
+            2.0 * (y * z + x * w),
+            1.0 - 2.0 * (x * x + y * y),
+        ],
+    ]
+}
+
+fn slerp_rotation(a: [[f64; 3]; 3], b: [[f64; 3]; 3], t: f64) -> [[f64; 3]; 3] {
+    let qa = rot_to_quat(a);
+    let mut qb = rot_to_quat(b);
+    let mut d = (0..4).map(|i| qa[i] * qb[i]).sum::<f64>();
+    if d < 0.0 {
+        for v in &mut qb {
+            *v = -*v;
+        }
+        d = -d;
+    }
+    let q = if d > 0.9995 {
+        let mut out = [0.0; 4];
+        for i in 0..4 {
+            out[i] = qa[i] + (qb[i] - qa[i]) * t;
+        }
+        out
+    } else {
+        let theta0 = d.clamp(-1.0, 1.0).acos();
+        let theta = theta0 * t;
+        let sin0 = theta0.sin().max(1e-18);
+        let s0 = (theta0 - theta).sin() / sin0;
+        let s1 = theta.sin() / sin0;
+        let mut out = [0.0; 4];
+        for i in 0..4 {
+            out[i] = qa[i] * s0 + qb[i] * s1;
+        }
+        out
+    };
+    let mut qn = q;
+    let n = (qn[0] * qn[0] + qn[1] * qn[1] + qn[2] * qn[2] + qn[3] * qn[3])
+        .sqrt()
+        .max(1e-18);
+    for v in &mut qn {
+        *v /= n;
+    }
+    quat_to_rot(qn)
 }
 
 #[cfg(test)]
@@ -197,6 +376,65 @@ mod tests {
         let step = view.proj_matrix;
         assert!((step[2][0] - mid[2][0]).abs() > 0.0);
         assert!((step[2][1] - mid[2][1]).abs() > 0.0);
+    }
+
+    #[test]
+    fn complex_preset_anim_interpolates_and_completes() {
+        let mut view = ViewData::default_for(ViewKind::Complex);
+        let start = view.complex_rot;
+        let target = crate::view::complex::complex_preset_rotation(Some(
+            crate::view::complex::ComplexFace::Y,
+        ));
+        let mut anim = ViewAnim::default();
+        anim.animate_complex_rotation_to(&view, target, 0.0);
+        assert!(anim.is_active());
+        anim.tick(&mut view, 0.12);
+        assert!(anim.is_active());
+        assert_ne!(view.complex_rot, start);
+        assert_ne!(view.complex_rot, target);
+        let mut check = view.complex_rot;
+        assert!(crate::view::complex::normalize_rotation(&mut check).is_ok());
+        anim.tick(&mut view, 0.25);
+        assert!(!anim.is_active());
+        assert_eq!(view.complex_rot, target);
+    }
+
+    #[test]
+    fn complex_springback_returns_to_protected_margin() {
+        let mut view = ViewData::default_for(ViewKind::Complex);
+        // 持续向外拖动进入保护带以触发回弹。
+        let mut cam = crate::view::complex::ComplexCamera::default();
+        for _ in 0..400 {
+            cam.orbit_by_ndc_delta(0.0, -0.08);
+        }
+        if !cam.needs_protect_springback() {
+            // 朝任意方向推到保护带；若仍满足则跳过（不强制依赖某一方向）。
+            for _ in 0..400 {
+                cam.orbit_by_ndc_delta(0.08, 0.0);
+            }
+        }
+        assert!(
+            cam.needs_protect_springback(),
+            "持续向外拖动应进入保护带以触发回弹: {}",
+            cam.min_face_margin()
+        );
+        view.complex_rot = cam.rot;
+        let mut anim = ViewAnim::default();
+        anim.animate_complex_springback(&view, 0.0);
+        assert!(anim.is_active());
+        anim.tick(&mut view, 0.30);
+        assert!(!anim.is_active());
+        let target = crate::view::complex::ComplexCamera {
+            center: view.complex_center,
+            half: view.complex_half,
+            rot: view.complex_rot,
+        }
+        .sanitized();
+        assert!(
+            target.min_face_margin() >= crate::view::complex::COMPLEX_PROTECT_MARGIN - 1e-5,
+            "回弹完成后应回到保护极限: {}",
+            target.min_face_margin()
+        );
     }
 
     #[test]

@@ -128,19 +128,12 @@ impl Gmk3App {
         let width = ui.available_width().max(96.0);
         let mut add_kind: Option<ViewKind> = None;
 
-        // 标题行：左侧「视图」，右侧靠右四个新建按钮（平面 / 压缩 / 复仿射 / 无限复仿射 A）。
+        // 标题行：左侧「视图」，右侧靠右三个新建按钮（平面 / 压缩 / 复仿射）。
         let (header_rect, _) = ui.allocate_exact_size(vec2(width, 26.0), Sense::hover());
         let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
-        let complex_inf_rect = egui::Rect::from_min_size(
-            egui::pos2(
-                header_rect.right() - ADDBTN_W,
-                header_rect.center().y - ADDBTN_H * 0.5,
-            ),
-            vec2(ADDBTN_W, ADDBTN_H),
-        );
         let complex_rect = egui::Rect::from_min_size(
             egui::pos2(
-                complex_inf_rect.left() - ADDBTN_GAP - ADDBTN_W,
+                header_rect.right() - ADDBTN_W,
                 header_rect.center().y - ADDBTN_H * 0.5,
             ),
             vec2(ADDBTN_W, ADDBTN_H),
@@ -183,14 +176,6 @@ impl Gmk3App {
             )
             .on_hover_cursor(egui::CursorIcon::PointingHand)
             .on_hover_text(Text::AddViewComplex.text(lang));
-        let complex_inf_resp = ui
-            .interact(
-                complex_inf_rect,
-                ui.scope_id().with("view_add_complex_infinite"),
-                Sense::click(),
-            )
-            .on_hover_cursor(egui::CursorIcon::PointingHand)
-            .on_hover_text(Text::AddViewComplexInfinite.text(lang));
         if ui.is_rect_visible(header_rect) {
             let painter = ui.painter();
             painter.text(
@@ -204,11 +189,6 @@ impl Gmk3App {
                 (plane_rect, &plane_resp, ViewKind::Projective),
                 (compact_rect, &compact_resp, ViewKind::Compact),
                 (complex_rect, &complex_resp, ViewKind::Complex),
-                (
-                    complex_inf_rect,
-                    &complex_inf_resp,
-                    ViewKind::ComplexInfiniteA,
-                ),
             ] {
                 if resp.hovered() {
                     painter.rect_filled(
@@ -236,9 +216,6 @@ impl Gmk3App {
         }
         if complex_resp.clicked() {
             add_kind = Some(ViewKind::Complex);
-        }
-        if complex_inf_resp.clicked() {
-            add_kind = Some(ViewKind::ComplexInfiniteA);
         }
 
         ui.add_space(2.0);
@@ -293,7 +270,7 @@ impl Gmk3App {
 }
 
 /// 新建视图按钮图标：平面视图为圆角正方形 + 中心加号，压缩视图为圆 + 中心加号，
-/// 复仿射视图为简单正方体（三面可见框架，无中心加号）。
+/// 复仿射视图为正方体 + 三条延伸射线（三面可见框架，无中心加号）。
 fn draw_new_view_icon(
     painter: &egui::Painter,
     center: egui::Pos2,
@@ -303,7 +280,7 @@ fn draw_new_view_icon(
     let stroke = egui::Stroke::new(1.25, color);
     if kind == ViewKind::Compact {
         painter.circle_stroke(center, 7.5, stroke);
-    } else if matches!(kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+    } else if kind == ViewKind::Complex {
         let r = 6.5;
         let p = |angle: f32| {
             let rad = angle.to_radians();
@@ -316,14 +293,12 @@ fn draw_new_view_icon(
         for idx in [1usize, 3, 5] {
             painter.line_segment([center, pts[idx]], stroke);
         }
-        if kind == ViewKind::ComplexInfiniteA {
-            // 无限 A：向三个方向伸出短射线，表示无限墙面。
-            let dirs = [(-1.0_f32, 0.0_f32), (0.0, 1.0), (1.0, 0.0)];
-            for (dx, dy) in dirs {
-                let start = egui::pos2(center.x + dx * 6.0, center.y + dy * 6.0);
-                let end = egui::pos2(center.x + dx * 9.5, center.y + dy * 9.5);
-                painter.line_segment([start, end], stroke);
-            }
+        // 复仿射视图：向三个方向伸出短射线，表示延伸墙面。
+        let dirs = [(-1.0_f32, 0.0_f32), (0.0, 1.0), (1.0, 0.0)];
+        for (dx, dy) in dirs {
+            let start = egui::pos2(center.x + dx * 6.0, center.y + dy * 6.0);
+            let end = egui::pos2(center.x + dx * 9.5, center.y + dy * 9.5);
+            painter.line_segment([start, end], stroke);
         }
     } else {
         let rect = egui::Rect::from_center_size(center, vec2(15.0, 15.0));
@@ -334,7 +309,7 @@ fn draw_new_view_icon(
             egui::StrokeKind::Inside,
         );
     }
-    if matches!(kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+    if kind == ViewKind::Complex {
         // 复仿射视图：只画三面可见的简单正方体，不加中心加号。
         return;
     }

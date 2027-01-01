@@ -684,7 +684,6 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
                 "projective" => ViewKind::Projective,
                 "compact" | "compact_fixed" | "compact_rotating" => ViewKind::Compact,
                 "complex" | "complex_affine" => ViewKind::Complex,
-                "complex_infinite_a" => ViewKind::ComplexInfiniteA,
                 _ => return Err(ViewParseError::Mode(val.to_owned())),
             };
         }
@@ -829,12 +828,11 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
         }
         view.normal = cam.normal;
         view.e1 = cam.e1;
-    } else if matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+    } else if view.kind == ViewKind::Complex {
         let cam = ComplexCamera {
             center: view.complex_center,
             half: view.complex_half,
             rot: view.complex_rot,
-            infinite_a: view.kind == ViewKind::ComplexInfiniteA,
         }
         .sanitized();
         view.complex_center = cam.center;
@@ -877,7 +875,6 @@ fn format_view_line(view: &ViewData) -> String {
         ViewKind::Projective => "mode=projective".to_owned(),
         ViewKind::Compact => "mode=compact".to_owned(),
         ViewKind::Complex => "mode=complex".to_owned(),
-        ViewKind::ComplexInfiniteA => "mode=complex_infinite_a".to_owned(),
     });
     if let Some(name) = view.name.as_deref().filter(|s| !s.is_empty()) {
         parts.push(format!("name=\"{}\"", escape_quoted(name)));
@@ -901,7 +898,7 @@ fn format_view_line(view: &ViewData) -> String {
             ));
             parts.push(format!("e1={},{},{}", view.e1[0], view.e1[1], view.e1[2]));
         }
-        ViewKind::Complex | ViewKind::ComplexInfiniteA => {
+        ViewKind::Complex => {
             let c = view.complex_center;
             let h = view.complex_half;
             parts.push(format!("xre={},{}", c[0], h[0]));
@@ -1101,6 +1098,11 @@ mod tests {
         assert_eq!(v.grid_mode, GridMode::Full);
         assert!(!v.show_horizon);
 
+        let values = v.complex_values_text();
+        assert!(values.contains("mode=complex"), "{values}");
+        assert!(!values.contains("complex_infinite_a"), "{values}");
+        assert!(values.contains("xre="), "{values}");
+        assert!(values.contains("rot="), "{values}");
         let dsl = doc.export_dsl(true);
         assert!(dsl.contains("mode=complex"), "{dsl}");
         assert!(dsl.contains("xre=1,5"), "{dsl}");
@@ -1117,37 +1119,6 @@ mod tests {
                 assert!((pv.complex_rot[i][j] - v.complex_rot[i][j]).abs() < 1e-9);
             }
         }
-    }
-
-    #[test]
-    fn complex_infinite_a_defaults_and_round_trip() {
-        let default = ViewData::default_for(ViewKind::ComplexInfiniteA);
-        assert_eq!(default.kind, ViewKind::ComplexInfiniteA);
-        assert_eq!(default.grid_mode, GridMode::Full);
-        assert!(default.show_axes);
-        assert!(default.show_tick_labels);
-        assert!(!default.show_horizon);
-
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xyz_f_f_f 0 0 1\n\n[views]\nview mode=complex_infinite_a name=\"无限A\" grid=full axes=1 ticks=1 horizon=0\n";
-        let doc = Document::from_dsl(src).expect("complex_infinite_a 解析成功");
-        let v = &doc.active_views().views[0];
-        assert_eq!(v.kind, ViewKind::ComplexInfiniteA);
-        assert_eq!(v.name.as_deref(), Some("无限A"));
-        assert!(matches!(
-            v.to_projection(),
-            crate::view::ViewProjection::Complex(cam) if cam.infinite_a
-        ));
-        let values = v.complex_values_text();
-        assert!(values.contains("mode=complex_infinite_a"), "{values}");
-        assert!(values.contains("xre="), "{values}");
-        assert!(values.contains("rot="), "{values}");
-        let dsl = doc.export_dsl(true);
-        assert!(dsl.contains("mode=complex_infinite_a"), "{dsl}");
-        let parsed = Document::from_dsl(&dsl).expect("往返解析成功");
-        assert_eq!(
-            parsed.active_views().views[0].kind,
-            ViewKind::ComplexInfiniteA
-        );
     }
 
     #[test]

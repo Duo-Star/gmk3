@@ -15,10 +15,8 @@ pub enum ViewKind {
     Projective,
     /// 压缩视图（单位球面切于世界平面 z = -R，沿法向 n 正交投影半球到圆盘）。
     Compact,
-    /// 复仿射视图（三个相邻正方体面上的复点投影）。
+    /// 复仿射视图（墙角三面沿 -u/+v/+w 延伸的正交三面投影）。
     Complex,
-    /// 复仿射视图无限 A 版（墙角三面向 -u/+v/+w 延伸并渐隐，墙角顶点为旋转中心）。
-    ComplexInfiniteA,
 }
 
 /// 可序列化的单页视图纯数据（非活动标签页仅驻留此结构，零 GPU / 缓冲开销）。
@@ -72,13 +70,11 @@ impl ViewData {
             // 复仿射视图默认：主要+次要网格、坐标轴与刻度开启、不显示灭线。
             grid_mode: match kind {
                 ViewKind::Projective => GridMode::Off,
-                ViewKind::Compact | ViewKind::Complex | ViewKind::ComplexInfiniteA => {
-                    GridMode::Full
-                }
+                ViewKind::Compact | ViewKind::Complex => GridMode::Full,
             },
             show_axes: kind != ViewKind::Projective,
             show_tick_labels: kind != ViewKind::Projective,
-            show_horizon: !matches!(kind, ViewKind::Complex | ViewKind::ComplexInfiniteA),
+            show_horizon: kind != ViewKind::Complex,
             export: Default::default(),
         }
     }
@@ -104,12 +100,11 @@ impl ViewData {
                 cam.orthonormalize();
                 ViewProjection::Compact(cam)
             }
-            ViewKind::Complex | ViewKind::ComplexInfiniteA => ViewProjection::Complex(
+            ViewKind::Complex => ViewProjection::Complex(
                 ComplexCamera {
                     center: self.complex_center,
                     half: self.complex_half,
                     rot: self.complex_rot,
-                    infinite_a: self.kind == ViewKind::ComplexInfiniteA,
                 }
                 .sanitized(),
             ),
@@ -158,11 +153,7 @@ impl ViewData {
             }
             ViewProjection::Complex(cam) => {
                 let cam = cam.sanitized();
-                self.kind = if cam.infinite_a {
-                    ViewKind::ComplexInfiniteA
-                } else {
-                    ViewKind::Complex
-                };
+                self.kind = ViewKind::Complex;
                 self.complex_center = cam.center;
                 self.complex_half = cam.half;
                 self.complex_rot = cam.rot;
@@ -178,7 +169,6 @@ impl ViewData {
     /// 当前复仿射视图的完整可复现数值（DSL 视图行字段，便于调试/保存快捷视角）。
     pub fn complex_values_text(&self) -> String {
         let mode = match self.kind {
-            ViewKind::ComplexInfiniteA => "complex_infinite_a",
             ViewKind::Complex => "complex",
             ViewKind::Projective | ViewKind::Compact => "",
         };

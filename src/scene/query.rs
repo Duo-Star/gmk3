@@ -1119,7 +1119,7 @@ mod tests {
     }
 
     #[test]
-    fn complex_infinite_a_picks_point_in_extension_not_forbidden_side() {
+    fn complex_view_picks_point_in_extension_not_forbidden_side() {
         use crate::view::model::ViewKind;
 
         let mut m = Monkey::from_dsl(
@@ -1128,7 +1128,7 @@ mod tests {
         .expect("解析成功");
         m.solve();
         let p_id = m.id_of("p").unwrap();
-        let view = ViewData::default_for(ViewKind::ComplexInfiniteA);
+        let view = ViewData::default_for(ViewKind::Complex);
         let cam = match view.to_projection() {
             ViewProjection::Complex(cam) => cam,
             _ => panic!("应为复仿射视图"),

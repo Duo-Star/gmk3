@@ -176,6 +176,8 @@ pub struct CanvasColors {
     pub grid_major: [f32; 4],
     /// 坐标轴颜色。
     pub axis: [f32; 4],
+    /// 复仿射视图正方体框架灰色棱线颜色（与网格线区分，但不与坐标轴同黑）。
+    pub complex_frame: [f32; 4],
     /// 坐标轴刻度数字颜色。
     pub tick_label: [f32; 4],
     /// 坐标轴名称（X / Y）颜色。
@@ -193,6 +195,7 @@ impl CanvasColors {
         grid_minor: [0.16, 0.16, 0.17, 1.0],
         grid_major: [0.30, 0.30, 0.32, 1.0],
         axis: [0.7, 0.7, 0.7, 1.0],
+        complex_frame: [0.52, 0.52, 0.55, 1.0],
         tick_label: [0.78, 0.78, 0.80, 0.92],
         axis_name: [0.92, 0.92, 0.94, 0.96],
         border_gray: 50,
@@ -205,6 +208,7 @@ impl CanvasColors {
         grid_minor: [0.88, 0.88, 0.90, 1.0],
         grid_major: [0.75, 0.75, 0.78, 1.0],
         axis: [0.36, 0.36, 0.40, 1.0],
+        complex_frame: [0.50, 0.50, 0.54, 1.0],
         tick_label: [0.33, 0.33, 0.36, 0.92],
         axis_name: [0.15, 0.15, 0.18, 0.96],
         border_gray: 200,
@@ -217,6 +221,7 @@ impl CanvasColors {
         grid_minor: [0.12, 0.115, 0.105, 1.0],
         grid_major: [0.22, 0.21, 0.19, 1.0],
         axis: [0.70, 0.66, 0.58, 1.0],
+        complex_frame: [0.50, 0.47, 0.41, 1.0],
         tick_label: [0.75, 0.71, 0.62, 0.92],
         axis_name: [0.92, 0.87, 0.76, 0.96],
         border_gray: 44,
@@ -229,6 +234,7 @@ impl CanvasColors {
         grid_minor: [0.885, 0.865, 0.82, 1.0],
         grid_major: [0.84, 0.815, 0.765, 1.0],
         axis: [0.39, 0.365, 0.32, 1.0],
+        complex_frame: [0.56, 0.53, 0.47, 1.0],
         tick_label: [0.365, 0.34, 0.30, 0.92],
         axis_name: [0.175, 0.16, 0.135, 0.96],
         border_gray: 202,

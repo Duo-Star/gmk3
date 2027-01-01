@@ -20,13 +20,7 @@ impl Gmk3App {
             let kind = match self.active_projection() {
                 ViewProjection::Projective(_) => Text::ViewProjective.text(self.runtime.lang),
                 ViewProjection::Compact(_) => Text::ViewCompact.text(self.runtime.lang),
-                ViewProjection::Complex(cam) => {
-                    if cam.infinite_a {
-                        Text::ViewComplexInfinite.text(self.runtime.lang)
-                    } else {
-                        Text::ViewComplex.text(self.runtime.lang)
-                    }
-                }
+                ViewProjection::Complex(_) => Text::ViewComplex.text(self.runtime.lang),
             };
             ui.heading(i18n::props_canvas_title(self.runtime.lang, kind));
         }
@@ -267,7 +261,7 @@ impl Gmk3App {
                 &mut view.show_tick_labels,
                 Text::ShowTickLabels.text(lang),
             );
-            if !matches!(view.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA) {
+            if view.kind != ViewKind::Complex {
                 crate::gmk3_app::components::checkbox::checkbox(
                     ui,
                     &mut view.show_horizon,
@@ -291,9 +285,9 @@ impl Gmk3App {
             .is_some_and(|v| v.kind == ViewKind::Compact);
         let is_complex = self
             .active_view()
-            .is_some_and(|v| matches!(v.kind, ViewKind::Complex | ViewKind::ComplexInfiniteA));
+            .is_some_and(|v| v.kind == ViewKind::Complex);
         if is_complex {
-            let mut reset_orientation = false;
+            let mut preset_clicked: Option<Option<crate::view::complex::ComplexFace>> = None;
             let mut values_text = String::new();
             if let Some(view) = self.active_view_mut() {
                 ui.label(Text::SectionInfo.text(lang));
@@ -305,14 +299,25 @@ impl Gmk3App {
                 ui.label(format!("Y_im: {:.3} ± {:.3}", c[3], h[3]));
                 values_text = view.complex_values_text();
                 use crate::gmk3_app::components::chips;
-                if chips::tonal(ui, Text::ResetOrientation.text(lang)).clicked() {
-                    reset_orientation = true;
-                }
+                use crate::view::complex::ComplexFace;
+                ui.horizontal_wrapped(|ui| {
+                    if chips::chip(ui, Text::ViewPresetDefault.text(lang)).clicked() {
+                        preset_clicked = Some(None);
+                    }
+                    if chips::chip(ui, Text::ViewPresetReal.text(lang)).clicked() {
+                        preset_clicked = Some(Some(ComplexFace::Real));
+                    }
+                    if chips::chip(ui, Text::ViewPresetX.text(lang)).clicked() {
+                        preset_clicked = Some(Some(ComplexFace::X));
+                    }
+                    if chips::chip(ui, Text::ViewPresetY.text(lang)).clicked() {
+                        preset_clicked = Some(Some(ComplexFace::Y));
+                    }
+                });
             }
-            if reset_orientation {
-                self.cancel_view_anim();
-                if let Some(view) = self.active_view_mut() {
-                    view.reset_complex_orientation();
+            if let Some(preset) = preset_clicked {
+                self.animate_complex_preset(preset);
+                if let Some(view) = self.active_view() {
                     values_text = view.complex_values_text();
                 }
             }

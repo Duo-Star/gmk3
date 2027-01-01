@@ -310,7 +310,7 @@ fn collect_complex_labels(
 
     // 1) 三面坐标轴名称与刻度数字。
     // 与普通视图一致：坐标轴在面外时，刻度数字仍贴在对应边缘显示；
-    // 无限 A 版沿可见墙面范围生成，并按世界渐隐系数减弱 alpha。
+    // 沿当前视口可见墙面范围生成，域内全部实色。
     for face in ComplexFace::ALL {
         let (ia, ib) = face.axes();
         let (ra, rb) = cam.face_visible_param_bounds(face, aspect);
@@ -838,10 +838,7 @@ pub fn build_into(frame: &mut SceneFrame, input: &SceneInput<'_>) {
     }
     let dark = input.style.dark;
     draw_into_inner(input.monkey, frame, dark, input.state);
-    if matches!(
-        input.view.kind,
-        ViewKind::Complex | ViewKind::ComplexInfiniteA
-    ) {
+    if input.view.kind == ViewKind::Complex {
         draw_complex_points_inner(input.monkey, frame, dark, input.state);
     }
     draw_previews_inner(frame, dark, input.previews);

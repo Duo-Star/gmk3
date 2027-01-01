@@ -22,11 +22,14 @@ pub const AXIS_Y_IM: usize = 3;
 pub const COMPLEX_DEFAULT_HALF: f64 = 4.0;
 /// 正方体投影在较短画布半轴上的占比。
 const COMPLEX_FIT: f64 = 0.86;
-/// `complex_infinite_a` 视图：可见墙面在延伸方向上的最大世界距离（棱长倍数）。
-pub const COMPLEX_INFINITE_MAX_EXT: f64 = 8.0;
-/// `complex_infinite_a` 视图：画布边缘渐隐带在 NDC 上的起点/终点（max(|x|,|y|)）。
-pub const COMPLEX_INFINITE_EDGE_FADE_START: f64 = 0.78;
-pub const COMPLEX_INFINITE_EDGE_FADE_END: f64 = 1.0;
+/// 复仿射视图：三面向延伸方向的最大世界距离（棱长倍数，硬绘制保底）。
+pub const COMPLEX_MAX_EXT: f64 = 8.0;
+/// 复仿射视图视角保护极限：三个面法向可见余量的最小值；松手后回弹到此边界。
+pub const COMPLEX_PROTECT_MARGIN: f64 = 0.18;
+/// 复仿射视图视角硬安全边界：用于加载/手写异常旋转时的最低可见余量兜底。
+pub const COMPLEX_HARD_MARGIN: f64 = 0.08;
+/// 复仿射视图三个「近乎正对单面」预设的最小可见余量。
+pub const COMPLEX_PRESET_MARGIN: f64 = 0.22;
 
 /// 三面之一。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -181,9 +184,6 @@ pub struct ComplexCamera {
     /// 正方体局部坐标（居中后）到相机屏幕坐标的正交旋转矩阵：
     /// 第 0 行 = 屏幕右方向，第 1 行 = 屏幕上方向，第 2 行由叉积确定（远离观察者）。
     pub rot: [[f64; 3]; 3],
-    /// 是否为 `complex_infinite_a`：墙角顶点 `C=(1,0,0)` 为旋转中心，
-    /// 三面向 `-u, +v, +w` 方向无限延伸并渐隐。
-    pub infinite_a: bool,
 }
 
 impl Default for ComplexCamera {
@@ -192,7 +192,6 @@ impl Default for ComplexCamera {
             center: [0.0; 4],
             half: [COMPLEX_DEFAULT_HALF; 4],
             rot: default_complex_rotation(),
-            infinite_a: false,
         }
     }
 }
@@ -210,6 +209,7 @@ impl ComplexCamera {
             self.half[i] = self.half[i].clamp(1e-6, 1e6);
         }
         self.orthonormalize();
+        self.rot = clamp_rotation_margin(self.rot, COMPLEX_HARD_MARGIN);
         self
     }
 
@@ -225,16 +225,10 @@ impl ComplexCamera {
         self.rot = default_complex_rotation();
     }
 
-    /// 正交投影在 NDC 两轴上的比例（有限版；只依赖宽高比）。
+    /// 正交投影在 NDC 两轴上的比例（只依赖宽高比）。
     #[inline]
     pub fn ndc_scale(aspect: f64) -> [f64; 2] {
-        Self::ndc_scale_for(false, aspect)
-    }
-
-    #[inline]
-    fn ndc_scale_for(_infinite_a: bool, aspect: f64) -> [f64; 2] {
         let a = aspect.max(1e-6);
-        // 两种复仿射视图都以正方体为中心取景，保持相同正方体框架尺寸。
         let k = COMPLEX_FIT / (3.0_f64.sqrt() * 0.5);
         if a >= 1.0 { [k / a, k] } else { [k, k * a] }
     }
@@ -250,7 +244,7 @@ impl ComplexCamera {
     pub fn local_to_ndc(&self, local: [f64; 3], aspect: f64) -> [f64; 2] {
         let p = self.pivot();
         let q = [local[0] - p[0], local[1] - p[1], local[2] - p[2]];
-        let [sx, sy] = Self::ndc_scale_for(self.infinite_a, aspect);
+        let [sx, sy] = Self::ndc_scale(aspect);
         [dot3(self.rot[0], q) * sx, dot3(self.rot[1], q) * sy]
     }
 
@@ -301,14 +295,10 @@ impl ComplexCamera {
         [self.axis_to_norm(ia, va), self.axis_to_norm(ib, vb)]
     }
 
-    /// 面参数范围 `([a_min,a_max], [b_min,b_max])`：
-    /// 有限版为 `[0,1]^2`；无限 A 版为带最大世界距离截断的象限区域。
+    /// 面参数范围 `([a_min,a_max], [b_min,b_max])`：带最大世界距离截断的象限区域。
     #[inline]
     pub fn face_param_bounds(&self, face: ComplexFace) -> ([f64; 2], [f64; 2]) {
-        if !self.infinite_a {
-            return ([0.0, 1.0], [0.0, 1.0]);
-        }
-        let e = COMPLEX_INFINITE_MAX_EXT;
+        let e = COMPLEX_MAX_EXT;
         match face {
             ComplexFace::Real => ([-e, 1.0], [0.0, 1.0 + e]),
             ComplexFace::X => ([-e, 1.0], [0.0, 1.0 + e]),
@@ -340,9 +330,6 @@ impl ComplexCamera {
         aspect: f64,
     ) -> ([f64; 2], [f64; 2]) {
         let (ra, rb) = self.face_param_bounds(face);
-        if !self.infinite_a {
-            return (ra, rb);
-        }
         let mut min_a = f64::INFINITY;
         let mut max_a = f64::NEG_INFINITY;
         let mut min_b = f64::INFINITY;
@@ -370,62 +357,27 @@ impl ComplexCamera {
         ([a0, a1], [b0, b1])
     }
 
-    /// 画布边缘渐隐系数（无限 A 版）：接近画布四边时平滑淡出。
+    /// 面参数是否在绘制域内（全部实色，不再做边缘/世界渐隐）。
     #[inline]
-    fn edge_fade(ndc: [f64; 2]) -> f32 {
-        let m = ndc[0].abs().max(ndc[1].abs());
-        let t = ((m - COMPLEX_INFINITE_EDGE_FADE_START)
-            / (COMPLEX_INFINITE_EDGE_FADE_END - COMPLEX_INFINITE_EDGE_FADE_START))
-            .clamp(0.0, 1.0);
-        let s = t * t * (3.0 - 2.0 * t);
-        (1.0 - s) as f32
-    }
-
-    /// 面参数处的渐隐系数 `[0,1]`；有限版在 `[0,1]^2` 内为 1。
-    /// 无限 A 版同时叠加：
-    /// - 画布边缘渐隐（根据当前视角/宽高比计算，接近画布边缘开始）；
-    /// - 世界最远距离上限渐隐（限制侧视等可看很远的视角）。
-    #[inline]
-    pub fn face_local_fade(&self, face: ComplexFace, a: f64, b: f64, aspect: f64) -> f32 {
+    pub fn face_param_visible(&self, face: ComplexFace, a: f64, b: f64, _aspect: f64) -> bool {
         if !a.is_finite() || !b.is_finite() {
-            return 0.0;
-        }
-        if !self.infinite_a {
-            return if in_unit(a) && in_unit(b) { 1.0 } else { 0.0 };
+            return false;
         }
         let (ra, rb) = self.face_param_bounds(face);
-        if a < ra[0] || a > ra[1] || b < rb[0] || b > rb[1] {
-            return 0.0;
-        }
-        let ext_a = match face {
-            ComplexFace::Real | ComplexFace::X => (-a).max(0.0),
-            ComplexFace::Y => (a - 1.0).max(0.0),
-        };
-        let ext_b = (b - 1.0).max(0.0);
-        let world_ext = ext_a.max(ext_b);
-        let world_start = COMPLEX_INFINITE_MAX_EXT * 0.75;
-        let wt = ((world_ext - world_start) / (COMPLEX_INFINITE_MAX_EXT - world_start).max(1e-9))
-            .clamp(0.0, 1.0);
-        let ws = wt * wt * (3.0 - 2.0 * wt);
-        let world_fade = 1.0 - ws;
-        if world_fade <= 0.0 {
-            return 0.0;
-        }
-        let ndc = self.local_to_ndc(Self::face_local(face, a, b), aspect);
-        let edge = Self::edge_fade(ndc);
-        if edge <= 0.0 {
-            return 0.0;
-        }
-        ((world_fade as f32) * edge).clamp(0.0, 1.0)
+        a >= ra[0] && a <= ra[1] && b >= rb[0] && b <= rb[1]
     }
 
-    /// 面参数是否在可见域内（含渐隐域，alpha > 0）。
+    /// 面参数处的可见系数：域内恒为 1（实色），域外为 0。
     #[inline]
-    pub fn face_param_visible(&self, face: ComplexFace, a: f64, b: f64, aspect: f64) -> bool {
-        self.face_local_fade(face, a, b, aspect) > 1e-4
+    pub fn face_local_fade(&self, face: ComplexFace, a: f64, b: f64, aspect: f64) -> f32 {
+        if self.face_param_visible(face, a, b, aspect) {
+            1.0
+        } else {
+            0.0
+        }
     }
 
-    /// 面参数 → `(NDC, fade)`；不可见或非有限返回 `None`。
+    /// 面参数 → `(NDC, alpha)`；不可见或非有限返回 `None`。
     #[inline]
     pub fn face_local_projection_info(
         &self,
@@ -434,16 +386,15 @@ impl ComplexCamera {
         b: f64,
         aspect: f64,
     ) -> Option<([f64; 2], f32)> {
-        let fade = self.face_local_fade(face, a, b, aspect);
-        if fade <= 1e-4 {
+        if !self.face_param_visible(face, a, b, aspect) {
             return None;
         }
         let ndc = self.local_to_ndc(Self::face_local(face, a, b), aspect);
-        (ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, fade))
+        (ndc[0].is_finite() && ndc[1].is_finite()).then_some((ndc, 1.0))
     }
 
     /// 复点三个面的 `(NDC, fade)` 投影（顺序 `[Real, X, Y]`）；
-    /// 只有落在可见域（含渐隐域）才返回。
+    /// 只有落在可见域内才返回。
     pub fn project_point_info(
         &self,
         p: ComplexAffine,
@@ -462,7 +413,7 @@ impl ComplexCamera {
         out
     }
 
-    /// 复点三个面的 NDC 投影；不可见（含渐隐域外）返回 `None`。
+    /// 复点三个面的 NDC 投影；不可见（域外）返回 `None`。
     pub fn project_point(&self, p: ComplexAffine, aspect: f64) -> [Option<[f64; 2]>; 3] {
         let info = self.project_point_info(p, aspect);
         [
@@ -551,7 +502,7 @@ impl ComplexCamera {
     }
 
     /// 指针 NDC 命中的最近面（根据面内三维深度取遮挡关系）；不在任何可见面内返回 `None`。
-    /// 无限 A 版命中延伸墙面的可见渐隐区域。
+    /// 命中延伸墙面的可见绘制域。
     pub fn face_at_ndc(&self, ndc: [f64; 2], aspect: f64) -> Option<(ComplexFace, [f64; 2])> {
         let mut best: Option<(f64, ComplexFace, [f64; 2])> = None;
         for face in ComplexFace::ALL {
@@ -608,26 +559,55 @@ impl ComplexCamera {
         point_in_convex_polygon(ndc, &hull)
     }
 
-    /// 屏幕中心拖动旋转正方体（NDC 增量，遵循“拖动方向带着框架走”）。
+    /// 三个面的法向可见余量 `(-t_u, t_v, t_w)`（`t = rot[2]` 为远离观察者方向）。
+    /// 全部为正表示三个面均正面可见、没有翻面。
+    #[inline]
+    pub fn face_margins(&self) -> [f64; 3] {
+        let t = self.rot[2];
+        [-t[0], t[1], t[2]]
+    }
+
+    /// 当前最小可见余量。
+    #[inline]
+    pub fn min_face_margin(&self) -> f64 {
+        self.face_margins()
+            .into_iter()
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    /// 是否因拖拽超出保护极限而需要松手回弹。
+    #[inline]
+    pub fn needs_protect_springback(&self) -> bool {
+        self.min_face_margin() < COMPLEX_PROTECT_MARGIN - 1e-9
+    }
+
+    /// 把当前旋转夹到保护极限内（用于松手回弹目标）；已满足时返回原旋转。
+    #[inline]
+    pub fn protected_rotation(&self) -> [[f64; 3]; 3] {
+        clamp_rotation_margin(self.rot, COMPLEX_PROTECT_MARGIN)
+    }
+
+    /// 拖动旋转正方体（NDC 增量，方向相对旧平面复仿射视图整体反向）。
+    /// 旋转过程中把视角约束在三面同时可见的墙角区域内：靠近保护极限时
+    /// 法向阻力增大（可略微压入保护带），绝不翻面。
     pub fn orbit_by_ndc_delta(&mut self, dx_ndc: f64, dy_ndc: f64) {
         if !dx_ndc.is_finite() || !dy_ndc.is_finite() {
             return;
         }
         const SENSITIVITY: f64 = 2.4;
-        // 无限 A 版按“拖动方向带着框架走”的相反方向反转上下左右；
-        // 有限复仿射视图保持原有方向不变。
-        let (yaw, pitch) = if self.infinite_a {
-            (dx_ndc * SENSITIVITY, -dy_ndc * SENSITIVITY)
-        } else {
-            (-dx_ndc * SENSITIVITY, dy_ndc * SENSITIVITY)
-        };
+        let (yaw, pitch) = (dx_ndc * SENSITIVITY, -dy_ndc * SENSITIVITY);
         let (sy, cy) = yaw.sin_cos();
         let (sx, cx) = pitch.sin_cos();
         // 相机坐标系绕屏幕 y（水平拖动），再绕屏幕 x（垂直拖动）。
         let my = [[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]];
         let mx = [[1.0, 0.0, 0.0], [0.0, cx, -sx], [0.0, sx, cx]];
         let m = mat3_mul(mx, my);
-        self.rot = mat3_mul(m, self.rot);
+        let mut rot = mat3_mul(m, self.rot);
+        if normalize_rotation(&mut rot).is_err() {
+            return;
+        }
+        let t = soften_away_direction(rot[2]);
+        self.rot = rotate_rows_to_away(rot, t);
         self.orthonormalize();
     }
 
@@ -723,6 +703,36 @@ pub fn default_complex_rotation() -> [[f64; 3]; 3] {
     [r, s, t]
 }
 
+/// 由「远离观察者方向」与屏幕向上参考构造正交旋转（行：右、上、远离）。
+fn rotation_from_away_and_up(away: [f64; 3], up_hint: [f64; 3]) -> [[f64; 3]; 3] {
+    let t = normalize3(away).unwrap_or([0.0, 0.0, 1.0]);
+    let s_raw = sub3(up_hint, scale3(t, dot3(up_hint, t)));
+    let s = normalize3(s_raw).unwrap_or([0.0, 1.0, 0.0]);
+    let r = normalize3(cross3(s, t)).unwrap_or([1.0, 0.0, 0.0]);
+    [r, s, t]
+}
+
+/// 复仿射视图预设视角：默认或近乎正对三个面之一（三面仍保持可见余量）。
+pub fn complex_preset_rotation(preset: Option<ComplexFace>) -> [[f64; 3]; 3] {
+    let m = COMPLEX_PRESET_MARGIN;
+    let rem = (1.0 - 2.0 * m * m).max(0.0).sqrt();
+    match preset {
+        None => default_complex_rotation(),
+        Some(ComplexFace::Real) => {
+            // 实面 `X_re-Y_re`：近乎沿 +w 看入。
+            rotation_from_away_and_up([-m, m, rem], [0.0, 1.0, 0.0])
+        }
+        Some(ComplexFace::X) => {
+            // X 复面 `X_re-X_im`：近乎沿 +v 看入；屏幕向上取 -w。
+            rotation_from_away_and_up([-m, rem, m], [0.0, 0.0, -1.0])
+        }
+        Some(ComplexFace::Y) => {
+            // Y 复面 `Y_re-Y_im`：近乎沿 -u 看入。
+            rotation_from_away_and_up([-rem, m, m], [0.0, 1.0, 0.0])
+        }
+    }
+}
+
 /// 正交归一化 3x3 旋转矩阵（按行 Gram-Schmidt，并令第 3 行为前两行叉积）。
 pub fn normalize_rotation(rot: &mut [[f64; 3]; 3]) -> Result<(), ()> {
     let r = normalize3(rot[0]).ok_or(())?;
@@ -731,6 +741,152 @@ pub fn normalize_rotation(rot: &mut [[f64; 3]; 3]) -> Result<(), ()> {
     let t = normalize3(cross3(r, s)).ok_or(())?;
     *rot = [r, s, t];
     Ok(())
+}
+
+/// 将旋转行向量整体绕 `from × to` 旋转，使第 2 行（远离方向）变为 `to`。
+fn rotate_rows_to_away(rot: [[f64; 3]; 3], to: [f64; 3]) -> [[f64; 3]; 3] {
+    let from = rot[2];
+    let Some(to) = normalize3(to) else {
+        return rot;
+    };
+    let c = dot3(from, to).clamp(-1.0, 1.0);
+    let axis_raw = cross3(from, to);
+    let s = dot3(axis_raw, axis_raw).sqrt();
+    if s < 1e-12 {
+        if c >= 0.0 {
+            return rot;
+        }
+        // 反向：取任一垂直轴旋转 180°。
+        let helper = if from[0].abs() < 0.9 {
+            [1.0, 0.0, 0.0]
+        } else {
+            [0.0, 1.0, 0.0]
+        };
+        let axis = normalize3(cross3(from, helper)).unwrap_or([1.0, 0.0, 0.0]);
+        let apply = |v: [f64; 3]| {
+            let d = dot3(axis, v);
+            sub3(scale3(v, 2.0 * d), v)
+        };
+        return [apply(rot[0]), apply(rot[1]), apply(rot[2])];
+    }
+    let axis = scale3(axis_raw, 1.0 / s);
+    let angle = s.atan2(c);
+    let (sin_a, cos_a) = angle.sin_cos();
+    let apply = |v: [f64; 3]| {
+        // Rodrigues: v cos + (axis × v) sin + axis (axis·v)(1-cos)
+        let k = cross3(axis, v);
+        let d = dot3(axis, v) * (1.0 - cos_a);
+        [
+            v[0] * cos_a + k[0] * sin_a + axis[0] * d,
+            v[1] * cos_a + k[1] * sin_a + axis[1] * d,
+            v[2] * cos_a + k[2] * sin_a + axis[2] * d,
+        ]
+    };
+    [apply(rot[0]), apply(rot[1]), apply(rot[2])]
+}
+
+/// 三个带符号余量 `(-t_u, t_v, t_w)`。
+#[inline]
+fn signed_margins(t: [f64; 3]) -> [f64; 3] {
+    [-t[0], t[1], t[2]]
+}
+
+#[inline]
+fn away_from_margins(s: [f64; 3]) -> [f64; 3] {
+    [-s[0], s[1], s[2]]
+}
+
+/// 将违反保护极限的分量按橡皮筋方式压入 `(hard, protect]` 带内：
+/// 越靠近硬边界阻力越大，且永远不会到达/越过硬边界。
+fn rubber_margin(s: f64) -> f64 {
+    if s >= COMPLEX_PROTECT_MARGIN {
+        return s;
+    }
+    let span = COMPLEX_PROTECT_MARGIN - COMPLEX_HARD_MARGIN;
+    let penetration = (COMPLEX_PROTECT_MARGIN - s).max(0.0);
+    let out_pen = span * (1.0 - (-penetration / span).exp());
+    COMPLEX_PROTECT_MARGIN - out_pen
+}
+
+/// 把候选远离方向约束进「墙角」：保护极限外开始非线性压入，硬边界兜底。
+fn soften_away_direction(t: [f64; 3]) -> [f64; 3] {
+    let Some(mut t) = normalize3(t) else {
+        return [0.0, 0.0, 1.0];
+    };
+    for _ in 0..8 {
+        let s = signed_margins(t);
+        let mut changed = false;
+        let mapped = [
+            {
+                let v = rubber_margin(s[0]);
+                if (v - s[0]).abs() > 1e-15 {
+                    changed = true;
+                }
+                v
+            },
+            {
+                let v = rubber_margin(s[1]);
+                if (v - s[1]).abs() > 1e-15 {
+                    changed = true;
+                }
+                v
+            },
+            {
+                let v = rubber_margin(s[2]);
+                if (v - s[2]).abs() > 1e-15 {
+                    changed = true;
+                }
+                v
+            },
+        ];
+        if !changed {
+            return t;
+        }
+        let some = normalize3(away_from_margins(mapped));
+        let Some(next) = some else { break };
+        t = next;
+    }
+    // 极端数值兜底：确保不低于硬安全边界。
+    let t2 = clamp_away_margin(t, COMPLEX_HARD_MARGIN);
+    normalize3(t2).unwrap_or([0.0, 0.0, 1.0])
+}
+
+/// 把远离方向夹到指定最小可见余量（保持其他分量尽量不变）。
+fn clamp_away_margin(t: [f64; 3], margin: f64) -> [f64; 3] {
+    let Some(mut t) = normalize3(t) else {
+        return [0.0, 0.0, 1.0];
+    };
+    let target = margin + 1e-7;
+    for _ in 0..24 {
+        let s = signed_margins(t);
+        let clamped = [s[0].max(target), s[1].max(target), s[2].max(target)];
+        let delta =
+            (clamped[0] - s[0]).abs() + (clamped[1] - s[1]).abs() + (clamped[2] - s[2]).abs();
+        if delta < 1e-12 {
+            return t;
+        }
+        let Some(next) = normalize3(away_from_margins(clamped)) else {
+            break;
+        };
+        if dot3(next, t) > 1.0 - 1e-14 {
+            t = next;
+            break;
+        }
+        t = next;
+    }
+    t
+}
+
+/// 将旋转约束到指定最小可见余量（保持屏幕滚转尽量不变）。
+fn clamp_rotation_margin(rot: [[f64; 3]; 3], margin: f64) -> [[f64; 3]; 3] {
+    let s = signed_margins(rot[2]);
+    if s.into_iter().all(|v| v >= margin) {
+        return rot;
+    }
+    let t = clamp_away_margin(rot[2], margin);
+    let mut out = rotate_rows_to_away(rot, t);
+    let _ = normalize_rotation(&mut out);
+    out
 }
 
 #[inline]
@@ -1076,11 +1232,8 @@ mod tests {
     }
 
     #[test]
-    fn infinite_a_pivot_domain_and_fade() {
-        let cam = ComplexCamera {
-            infinite_a: true,
-            ..ComplexCamera::default()
-        };
+    fn complex_pivot_domain_and_solid_colors() {
+        let cam = ComplexCamera::default();
         let aspect = 4.0 / 3.0;
         // 旋转/投影中心为正方体体心。
         let c = cam.local_to_ndc([0.5, 0.5, 0.5], aspect);
@@ -1093,37 +1246,34 @@ mod tests {
             "旋转后体心仍在中心"
         );
 
-        // 三个面的最大世界范围。
+        // 三个面的最大世界范围（8 棱硬保底）。
         assert_eq!(
             cam.face_param_bounds(ComplexFace::Real),
-            (
-                [-COMPLEX_INFINITE_MAX_EXT, 1.0],
-                [0.0, 1.0 + COMPLEX_INFINITE_MAX_EXT]
-            )
+            ([-COMPLEX_MAX_EXT, 1.0], [0.0, 1.0 + COMPLEX_MAX_EXT])
         );
         assert_eq!(
             cam.face_param_bounds(ComplexFace::Y),
-            (
-                [0.0, 1.0 + COMPLEX_INFINITE_MAX_EXT],
-                [0.0, 1.0 + COMPLEX_INFINITE_MAX_EXT]
-            )
+            ([0.0, 1.0 + COMPLEX_MAX_EXT], [0.0, 1.0 + COMPLEX_MAX_EXT])
         );
+        // 域内全部实色（alpha 恒为 1），域外不可见。
         assert_eq!(
             cam.face_local_fade(ComplexFace::Real, 0.5, 0.5, aspect),
             1.0
         );
-        // 接近画布边缘开始渐隐；世界最远上限处为 0。
-        let near_edge = cam.face_local_fade(ComplexFace::Real, -0.5, 0.5, aspect);
-        assert!(
-            near_edge > 0.05 && near_edge < 0.99,
-            "接近画布边缘应开始渐隐: {near_edge}"
+        assert_eq!(
+            cam.face_local_fade(ComplexFace::Real, -0.5, 0.5, aspect),
+            1.0
         );
         assert_eq!(
-            cam.face_local_fade(ComplexFace::Real, -COMPLEX_INFINITE_MAX_EXT, 0.5, aspect),
+            cam.face_local_fade(ComplexFace::Real, -COMPLEX_MAX_EXT, 0.5, aspect),
+            1.0
+        );
+        assert_eq!(
+            cam.face_local_fade(ComplexFace::Real, -COMPLEX_MAX_EXT - 0.01, 0.5, aspect),
             0.0
         );
 
-        // 延伸方向内的大坐标可见并渐隐；反方向不可见。
+        // 延伸方向内的大坐标可见且全实色；反方向不可见。
         let x_re = cam.axis_from_norm(AXIS_X_RE, -0.5);
         let y_re = cam.axis_from_norm(AXIS_Y_RE, 1.35);
         let far_left = ComplexAffine {
@@ -1134,10 +1284,7 @@ mod tests {
         };
         let info = cam.project_point_info(far_left, aspect);
         assert!(info[0].is_some(), "实面 -X_re 延伸方向应可见");
-        assert!(
-            info[0].unwrap().1 > 0.0 && info[0].unwrap().1 < 1.0,
-            "接近边缘应渐隐"
-        );
+        assert_eq!(info[0].unwrap().1, 1.0, "延伸区域应为实色");
 
         let far_up = ComplexAffine {
             x_re: 0.0,
@@ -1162,9 +1309,92 @@ mod tests {
             y_im: 0.0,
         };
         assert!(cam.project_point_info(forbidden_y, aspect)[0].is_none());
+    }
 
-        // 有限版仍保持 [0,1] 范围。
-        let finite = ComplexCamera::default();
-        assert!(finite.project_point_info(far_left, aspect)[0].is_none());
+    #[test]
+    fn complex_presets_stay_inside_protected_corner() {
+        let presets = [
+            None,
+            Some(ComplexFace::Real),
+            Some(ComplexFace::X),
+            Some(ComplexFace::Y),
+        ];
+        for preset in presets {
+            let rot = complex_preset_rotation(preset);
+            let mut norm = rot;
+            assert!(normalize_rotation(&mut norm).is_ok());
+            let cam = ComplexCamera {
+                rot,
+                ..ComplexCamera::default()
+            }
+            .sanitized();
+            let margins = cam.face_margins();
+            assert!(
+                margins.iter().all(|&m| m > 0.0),
+                "{preset:?} 三面均应可见: {margins:?}"
+            );
+            assert!(
+                cam.min_face_margin() >= COMPLEX_PROTECT_MARGIN - 1e-6,
+                "{preset:?} 预设应在保护极限内: {}",
+                cam.min_face_margin()
+            );
+            for i in 0..3 {
+                for j in 0..3 {
+                    let expect = if i == j { 1.0 } else { 0.0 };
+                    let v: f64 = (0..3).map(|k| cam.rot[i][k] * cam.rot[j][k]).sum();
+                    assert!((v - expect).abs() < 1e-9, "预设旋转应交归一");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn complex_orbit_soft_limits_and_never_flips_faces() {
+        // 直接验证软约束把压向墙面的候选方向压入保护带，且绝不低于硬边界。
+        let softened = soften_away_direction([-0.12, 0.60, 0.79]);
+        let margins = signed_margins(softened);
+        assert!(margins.iter().all(|&m| m > 0.0), "不应翻面: {margins:?}");
+        assert!(margins[0] < COMPLEX_PROTECT_MARGIN, "压入保护带");
+        assert!(margins[0] > COMPLEX_HARD_MARGIN, "不得低于硬边界");
+        // 极端方向同样被拉回墙角。
+        let extreme = soften_away_direction([1.0, -0.5, 0.6]);
+        let em = signed_margins(extreme);
+        assert!(em.iter().all(|&m| m > 0.0), "{em:?}");
+        assert!(em.iter().all(|&m| m > COMPLEX_HARD_MARGIN - 1e-6));
+
+        // 多方向连续拖拽：始终三面可见且不低于硬安全边界。
+        let dirs = [
+            (1.0, 0.0),
+            (-1.0, 0.0),
+            (0.0, 1.0),
+            (0.0, -1.0),
+            (0.7, 0.7),
+            (-0.7, 0.7),
+            (0.7, -0.7),
+            (-0.7, -0.7),
+        ];
+        for (dx, dy) in dirs {
+            let mut cam = ComplexCamera::default();
+            for _ in 0..240 {
+                cam.orbit_by_ndc_delta(dx * 0.08, dy * 0.08);
+                let m = cam.min_face_margin();
+                assert!(m > 0.0, "旋转后不应翻面: {m}");
+                assert!(m >= COMPLEX_HARD_MARGIN - 1e-5, "低于硬边界: {m}");
+                let mut check = cam.rot;
+                assert!(normalize_rotation(&mut check).is_ok());
+            }
+            // 松手回弹目标满足保护极限。
+            let target = cam.protected_rotation();
+            let tc = ComplexCamera {
+                rot: target,
+                ..ComplexCamera::default()
+            }
+            .sanitized();
+            assert!(
+                tc.min_face_margin() >= COMPLEX_PROTECT_MARGIN - 1e-5,
+                "回弹目标应满足保护极限: {}",
+                tc.min_face_margin()
+            );
+        }
     }
 }
