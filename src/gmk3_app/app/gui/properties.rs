@@ -3,6 +3,27 @@
 use super::super::*;
 use super::widgets::draw_note_area;
 
+/// 复视图 rot 矩阵显示格式：固定三位小数；正数前补空格使符号位与负数等宽，
+/// 配合等宽字体与固定单元格宽度让小数点绝对对齐。
+fn format_rot_component(v: f64) -> String {
+    if v.abs() < 0.0005 {
+        " 0.000".to_owned()
+    } else if v < 0.0 {
+        format!("{v:.3}")
+    } else {
+        format!(" {v:.3}")
+    }
+}
+
+/// 编辑态的 rot 分量格式：同样固定三位小数，不带对齐用的前导空格。
+fn format_rot_component_edit(v: f64) -> String {
+    if v.abs() < 0.0005 {
+        "0.000".to_owned()
+    } else {
+        format!("{v:.3}")
+    }
+}
+
 impl Gmk3App {
     /// 3. 右侧内层：属性栏（有选中 → 该对象属性；无选中 → 全局画布设置）
     pub(crate) fn draw_properties_panel(&mut self, ui: &mut egui::Ui) {
@@ -294,16 +315,108 @@ impl Gmk3App {
             .is_some_and(|v| v.kind == ViewKind::Complex);
         if is_complex {
             let mut preset_clicked: Option<Option<crate::view::complex::ComplexFace>> = None;
-            let mut values_text = String::new();
+            let mut changed = false;
+            let mut copy_clicked = false;
             if let Some(view) = self.active_view_mut() {
-                ui.label(Text::SectionInfo.text(lang));
-                let c = view.complex_center;
-                let h = view.complex_half;
-                ui.label(format!("X_re: {:.3} ± {:.3}", c[0], h[0]));
-                ui.label(format!("Y_re: {:.3} ± {:.3}", c[1], h[1]));
-                ui.label(format!("X_im: {:.3} ± {:.3}", c[2], h[2]));
-                ui.label(format!("Y_im: {:.3} ± {:.3}", c[3], h[3]));
-                values_text = view.complex_values_text();
+                let dark = ui.visuals().dark_mode;
+                let primary = crate::gmk3_app::components::colors::palette(dark).primary;
+                ui.horizontal(|ui| {
+                    ui.label(Text::SectionInfo.text(lang));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.add_space(8.0);
+                        let copy = ui
+                            .add(
+                                egui::Label::new(
+                                    egui::RichText::new(Text::Copy.text(lang))
+                                        .color(primary)
+                                        .underline(),
+                                )
+                                .sense(egui::Sense::click()),
+                            )
+                            .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        if copy.clicked() {
+                            copy_clicked = true;
+                        }
+                    });
+                });
+                use crate::gmk3_app::components::drag_value::M3DragValue;
+                let mut rot_changed = false;
+                ui.horizontal_top(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(3.0, 2.0);
+                    let left = ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(3.0, 2.0);
+                        for (i, label) in ["X_re", "Y_re", "X_im", "Y_im"].into_iter().enumerate() {
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
+                                ui.label(
+                                    egui::RichText::new(label).font(egui::FontId::monospace(11.0)),
+                                );
+                                changed |= M3DragValue::new(&mut view.complex_center[i])
+                                    .speed(0.01)
+                                    .padding(vec2(3.0, 2.0))
+                                    .show(ui)
+                                    .changed();
+                                ui.label("±");
+                                changed |= M3DragValue::new(&mut view.complex_half[i])
+                                    .speed(0.05)
+                                    .range(1e-3..=1e6)
+                                    .padding(vec2(3.0, 2.0))
+                                    .show(ui)
+                                    .changed();
+                            });
+                        }
+                    });
+                    let sep_h = left.response.rect.height();
+                    let (sep_rect, _) =
+                        ui.allocate_exact_size(vec2(8.0, sep_h), egui::Sense::hover());
+                    let sep_color = ui.visuals().widgets.noninteractive.bg_stroke.color;
+                    ui.painter().vline(
+                        sep_rect.center().x,
+                        sep_rect.top()..=sep_rect.bottom(),
+                        egui::Stroke::new(1.0, sep_color),
+                    );
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
+                        ui.label(
+                            egui::RichText::new("rot")
+                                .font(egui::FontId::monospace(11.0))
+                                .strong(),
+                        );
+                        for row in 0..3 {
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
+                                for col in 0..3 {
+                                    if M3DragValue::new(&mut view.complex_rot[row][col])
+                                        .speed(0.005)
+                                        .range(-1.0..=1.0)
+                                        .padding(vec2(2.0, 2.0))
+                                        .width(46.0)
+                                        .formatter(format_rot_component)
+                                        .edit_formatter(format_rot_component_edit)
+                                        .show(ui)
+                                        .changed()
+                                    {
+                                        rot_changed = true;
+                                    }
+                                }
+                            });
+                        }
+                    });
+                });
+                if rot_changed {
+                    // 旋转矩阵编辑后重新正交归一，并保持与现有约束一致。
+                    let cam = crate::view::complex::ComplexCamera {
+                        center: view.complex_center,
+                        half: view.complex_half,
+                        rot: view.complex_rot,
+                        extended: view.complex_extend,
+                    }
+                    .sanitized();
+                    view.complex_center = cam.center;
+                    view.complex_half = cam.half;
+                    view.complex_rot = cam.rot;
+                    changed = true;
+                }
                 use crate::gmk3_app::components::chips;
                 use crate::view::complex::ComplexFace;
                 ui.horizontal_wrapped(|ui| {
@@ -326,28 +439,18 @@ impl Gmk3App {
                     }
                 });
             }
+            if changed {
+                self.cancel_view_anim();
+            }
             if let Some(preset) = preset_clicked {
                 self.animate_complex_preset(preset);
-                if let Some(view) = self.active_view() {
-                    values_text = view.complex_values_text();
-                }
             }
-            if !values_text.is_empty() {
-                ui.separator();
-                ui.horizontal(|ui| {
-                    ui.label(Text::ViewNumericInfo.text(lang));
-                    use crate::gmk3_app::components::chips;
-                    if chips::chip(ui, Text::Copy.text(lang)).clicked() {
-                        ui.ctx().copy_text(values_text.clone());
-                    }
-                });
-                let mut text = values_text;
-                ui.add(
-                    egui::TextEdit::multiline(&mut text)
-                        .font(egui::TextStyle::Monospace)
-                        .desired_width(f32::INFINITY)
-                        .desired_rows(6),
-                );
+            let values_text = self
+                .active_view()
+                .map(|view| view.complex_values_text())
+                .unwrap_or_default();
+            if copy_clicked && !values_text.is_empty() {
+                ui.ctx().copy_text(values_text.clone());
             }
         } else if is_compact {
             let mut reset_orientation = false;

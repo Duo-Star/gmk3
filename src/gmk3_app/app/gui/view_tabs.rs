@@ -123,6 +123,7 @@ impl Gmk3App {
         const ADDBTN_W: f32 = 22.0;
         const ADDBTN_H: f32 = 24.0;
         const ADDBTN_GAP: f32 = 3.0;
+        const ADDBTN_RIGHT_PAD: f32 = 8.0;
 
         let lang = self.runtime.lang;
         let width = ui.available_width().max(96.0);
@@ -133,7 +134,7 @@ impl Gmk3App {
         let pal = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode);
         let complex_rect = egui::Rect::from_min_size(
             egui::pos2(
-                header_rect.right() - ADDBTN_W,
+                header_rect.right() - ADDBTN_RIGHT_PAD - ADDBTN_W,
                 header_rect.center().y - ADDBTN_H * 0.5,
             ),
             vec2(ADDBTN_W, ADDBTN_H),

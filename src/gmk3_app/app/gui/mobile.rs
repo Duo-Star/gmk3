@@ -309,8 +309,6 @@ impl Gmk3App {
                             .rect_filled(pill, CornerRadius::same(2), pill_color);
                     }
 
-                    ui.separator();
-
                     // 顶部头槽：竖屏端待定区与上下文/分类头二选一，且高度相同。
                     // 构造中显示待定条（所有非页面 tab）；空闲时操作 tab 显示标题 + 分类按钮。
                     if tab != MobileTab::Pages {
