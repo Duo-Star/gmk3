@@ -184,6 +184,8 @@ pub struct ComplexCamera {
     /// 正方体局部坐标（居中后）到相机屏幕坐标的正交旋转矩阵：
     /// 第 0 行 = 屏幕右方向，第 1 行 = 屏幕上方向，第 2 行由叉积确定（远离观察者）。
     pub rot: [[f64; 3]; 3],
+    /// 是否把三个面延展到正方体框架外（默认 true）；false 时每个面仅显示 `[0,1]^2`。
+    pub extended: bool,
 }
 
 impl Default for ComplexCamera {
@@ -192,6 +194,7 @@ impl Default for ComplexCamera {
             center: [0.0; 4],
             half: [COMPLEX_DEFAULT_HALF; 4],
             rot: default_complex_rotation(),
+            extended: true,
         }
     }
 }
@@ -295,9 +298,13 @@ impl ComplexCamera {
         [self.axis_to_norm(ia, va), self.axis_to_norm(ib, vb)]
     }
 
-    /// 面参数范围 `([a_min,a_max], [b_min,b_max])`：带最大世界距离截断的象限区域。
+    /// 面参数范围 `([a_min,a_max], [b_min,b_max])`：
+    /// 关闭延展时退化为正方体框架内 `[0,1]^2`；打开时为带最大世界距离截断的象限区域。
     #[inline]
     pub fn face_param_bounds(&self, face: ComplexFace) -> ([f64; 2], [f64; 2]) {
+        if !self.extended {
+            return ([0.0, 1.0], [0.0, 1.0]);
+        }
         let e = COMPLEX_MAX_EXT;
         match face {
             ComplexFace::Real => ([-e, 1.0], [0.0, 1.0 + e]),
@@ -330,6 +337,9 @@ impl ComplexCamera {
         aspect: f64,
     ) -> ([f64; 2], [f64; 2]) {
         let (ra, rb) = self.face_param_bounds(face);
+        if !self.extended {
+            return (ra, rb);
+        }
         let mut min_a = f64::INFINITY;
         let mut max_a = f64::NEG_INFINITY;
         let mut min_b = f64::INFINITY;
@@ -1396,5 +1406,40 @@ mod tests {
                 tc.min_face_margin()
             );
         }
+    }
+    #[test]
+    fn complex_extended_toggle_limits_each_face_to_cube() {
+        let aspect = 4.0 / 3.0;
+        let mut cube = ComplexCamera::default();
+        cube.extended = false;
+        for face in ComplexFace::ALL {
+            assert_eq!(
+                cube.face_param_bounds(face),
+                ([0.0, 1.0], [0.0, 1.0]),
+                "{face:?} 关闭延展后应限制在正方体面内"
+            );
+            assert_eq!(
+                cube.face_visible_param_bounds(face, aspect),
+                ([0.0, 1.0], [0.0, 1.0]),
+                "{face:?} 可见范围应限制在正方体面内"
+            );
+        }
+        // 延伸方向的点：延展打开可见，关闭不可见。
+        let outside = ComplexAffine {
+            x_re: cube.axis_from_norm(AXIS_X_RE, -0.5),
+            x_im: 0.0,
+            y_re: 0.0,
+            y_im: 0.0,
+        };
+        assert!(ComplexCamera::default().project_point_info(outside, aspect)[0].is_some());
+        assert!(cube.project_point_info(outside, aspect)[0].is_none());
+        // 正方体面内的点仍然可见。
+        let inside = ComplexAffine {
+            x_re: 0.0,
+            x_im: 0.0,
+            y_re: 0.0,
+            y_im: 0.0,
+        };
+        assert!(cube.project_point_info(inside, aspect)[0].is_some());
     }
 }

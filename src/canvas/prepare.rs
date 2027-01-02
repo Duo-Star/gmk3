@@ -2295,6 +2295,27 @@ mod tests {
             7,
             "复仿射视图应绘制延伸区远点与两个虚面上的虚对象投影"
         );
+
+        // 关闭延展：只显示正方体三面，框外远点隐藏、线框内容不超出正方体。
+        let mut cube_view = view.clone();
+        cube_view.complex_extend = false;
+        let cube_data = prepare_draw_data(&frame, &cube_view, &style, [1200.0, 900.0], 1.0);
+        assert_eq!(
+            cube_data.point_instances.len(),
+            6,
+            "关闭延展后框外远点应隐藏"
+        );
+        assert!(
+            cube_data.line_vertices.len() < data.line_vertices.len(),
+            "关闭延展后网格/轴线应仅限正方体面内"
+        );
+        assert!(
+            cube_data
+                .line_vertices
+                .iter()
+                .all(|v| (v.color[3] - 1.0).abs() < 1e-6),
+            "关闭延展仍为实色"
+        );
     }
 
     #[test]

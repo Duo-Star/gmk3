@@ -450,10 +450,10 @@ pub static CATALOG: &[CatalogMethod] = &[
         example_dsl: "// gmk3 0.0.5\n[geometry]\nP : d_cxyz_f_f_f_f_f_f 2 0 4 0 2 0 # sun\nQ : d_cxyz_f_f_f_f_f_f 1 2 3 -4 1 0 # hidden\n",
         notes: &[
             "参数顺序固定为 x_re, x_im, y_re, y_im, z_re, z_im。",
-            "复仿射视图的自由点由该方法生成：实面一次点击得到虚部为 0 的实点；X/Y 复面各点击一次得到一般复点（z=(1,0)）。",
+            "复视图的自由点由该方法生成：实面一次点击得到虚部为 0 的实点；X/Y 复面各点击一次得到一般复点（z=(1,0)）。",
             "六个分量全为 0 时得到零对象，不绘制且不可拾取。",
         ],
-        search_text: "d_cxyz_f_f_f_f_f_f 复齐次点 复齐次点 Complex homogeneous point 由六个实数分量构造复齐次点 (x_re + x_im·i : y_re + y_im·i : z_re + z_im·i)。 参数顺序固定为 x_re, x_im, y_re, y_im, z_re, z_im。 复仿射视图的自由点由该方法生成：实面一次点击得到虚部为 0 的实点；X/Y 复面各点击一次得到一般复点（z=(1,0)）。 六个分量全为 0 时得到零对象，不绘制且不可拾取。 P : d_cxyz_f_f_f_f_f_f 2 0 4 0 2 0 # sun Q : d_cxyz_f_f_f_f_f_f 1 2 3 -4 1 0 # hidden 输入六个 f64 实数 x_re,x_im,y_re,y_im,z_re,z_im ，构造复齐次点 p=(x_re+x_imi:y_re+y_imi:z_re+z_imi). 不自动归一化；整体乘任意非零复数表示同一点。两个虚部均为 0 时得到通常的实齐次点； z_re=z_im=0 时得到无穷远点；六个分量全为 0 时为零对象。 [out 0] 是由复齐次坐标 ([in 0]+[in 1]i : [in 2]+[in 3]i : [in 4]+[in 5]i) 定义的点 [out 0] is the point defined by complex homogeneous coordinates ([in 0]+[in 1]i : [in 2]+[in 3]i : [in 4]+[in 5]i) d_xyz_f_f_f d_xy_f_f",
+        search_text: "d_cxyz_f_f_f_f_f_f 复齐次点 复齐次点 Complex homogeneous point 由六个实数分量构造复齐次点 (x_re + x_im·i : y_re + y_im·i : z_re + z_im·i)。 参数顺序固定为 x_re, x_im, y_re, y_im, z_re, z_im。 复视图的自由点由该方法生成：实面一次点击得到虚部为 0 的实点；X/Y 复面各点击一次得到一般复点（z=(1,0)）。 六个分量全为 0 时得到零对象，不绘制且不可拾取。 P : d_cxyz_f_f_f_f_f_f 2 0 4 0 2 0 # sun Q : d_cxyz_f_f_f_f_f_f 1 2 3 -4 1 0 # hidden 输入六个 f64 实数 x_re,x_im,y_re,y_im,z_re,z_im ，构造复齐次点 p=(x_re+x_imi:y_re+y_imi:z_re+z_imi). 不自动归一化；整体乘任意非零复数表示同一点。两个虚部均为 0 时得到通常的实齐次点； z_re=z_im=0 时得到无穷远点；六个分量全为 0 时为零对象。 [out 0] 是由复齐次坐标 ([in 0]+[in 1]i : [in 2]+[in 3]i : [in 4]+[in 5]i) 定义的点 [out 0] is the point defined by complex homogeneous coordinates ([in 0]+[in 1]i : [in 2]+[in 3]i : [in 4]+[in 5]i) d_xyz_f_f_f d_xy_f_f",
         wiki_url: "https://geomky.cloud/wiki/d_cxyz_f_f_f_f_f_f/",
         rust_eval_path: "src/monkey/method.rs",
         rust_eval_line: 303,

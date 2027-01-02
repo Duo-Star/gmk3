@@ -796,6 +796,11 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
                     view.show_horizon = b;
                 }
             }
+            "extend" => {
+                if let Some(b) = parse_bool01(val) {
+                    view.complex_extend = b;
+                }
+            }
             "image" => match CanvasSpec::parse_token(val) {
                 Some(spec) => view.export.canvas = Some(spec),
                 None => return Err(ViewParseError::Export(tok.clone())),
@@ -833,11 +838,13 @@ fn parse_view_tokens(tokens: &[String]) -> Result<ViewData, ViewParseError> {
             center: view.complex_center,
             half: view.complex_half,
             rot: view.complex_rot,
+            extended: view.complex_extend,
         }
         .sanitized();
         view.complex_center = cam.center;
         view.complex_half = cam.half;
         view.complex_rot = cam.rot;
+        view.complex_extend = cam.extended;
     }
 
     Ok(view)
@@ -910,6 +917,7 @@ fn format_view_line(view: &ViewData) -> String {
                 "rot={},{},{},{},{},{},{},{},{}",
                 r[0][0], r[0][1], r[0][2], r[1][0], r[1][1], r[1][2], r[2][0], r[2][1], r[2][2]
             ));
+            parts.push(format!("extend={}", u8::from(view.complex_extend)));
         }
     }
     parts.push(format!(
@@ -1083,13 +1091,14 @@ mod tests {
         assert!(default.show_axes);
         assert!(default.show_tick_labels);
         assert!(!default.show_horizon);
+        assert!(default.complex_extend);
         assert_eq!(default.complex_center, [0.0; 4]);
         assert_eq!(default.complex_half, [4.0; 4]);
         let mut rot = default.complex_rot;
         assert!(crate::view::complex::normalize_rotation(&mut rot).is_ok());
         assert!((0..3).all(|i| (rot[i][i] - default.complex_rot[i][i]).abs() < 1e-9));
 
-        let src = "// gmk3 0.0.5\n[geometry]\na: d_xyz_f_f_f 0 0 1\n\n[views]\nview mode=complex name=\"复面\" xre=1,5 yre=-2,3 xim=0.5,2 yim=-1,6 grid=full axes=1 ticks=1 horizon=0\n";
+        let src = "// gmk3 0.0.5\n[geometry]\na: d_xyz_f_f_f 0 0 1\n\n[views]\nview mode=complex name=\"复面\" xre=1,5 yre=-2,3 xim=0.5,2 yim=-1,6 grid=full axes=1 ticks=1 horizon=0 extend=0\n";
         let doc = Document::from_dsl(src).expect("复仿射视图解析成功");
         let v = &doc.active_views().views[0];
         assert_eq!(v.kind, ViewKind::Complex);
@@ -1097,6 +1106,7 @@ mod tests {
         assert_eq!(v.complex_half, [5.0, 3.0, 2.0, 6.0]);
         assert_eq!(v.grid_mode, GridMode::Full);
         assert!(!v.show_horizon);
+        assert!(!v.complex_extend);
 
         let values = v.complex_values_text();
         assert!(values.contains("mode=complex"), "{values}");
@@ -1108,12 +1118,14 @@ mod tests {
         assert!(dsl.contains("xre=1,5"), "{dsl}");
         assert!(dsl.contains("xim=0.5,2"), "{dsl}");
         assert!(dsl.contains("rot="), "{dsl}");
+        assert!(dsl.contains("extend=0"), "{dsl}");
         let parsed = Document::from_dsl(&dsl).expect("复仿射视图往返解析成功");
         let pv = &parsed.active_views().views[0];
         assert_eq!(pv.kind, ViewKind::Complex);
         assert_eq!(pv.name.as_deref(), Some("复面"));
         assert_eq!(pv.complex_center, v.complex_center);
         assert_eq!(pv.complex_half, v.complex_half);
+        assert!(!pv.complex_extend);
         for i in 0..3 {
             for j in 0..3 {
                 assert!((pv.complex_rot[i][j] - v.complex_rot[i][j]).abs() < 1e-9);

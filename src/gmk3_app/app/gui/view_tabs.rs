@@ -114,7 +114,7 @@ impl Gmk3App {
         action
     }
 
-    /// 画布属性栏的「视图」区：标题右侧是新建平面/压缩/复仿射视图按钮；
+    /// 画布属性栏的「视图」区：标题右侧是新建平面/压缩/复视图按钮；
     /// 下方直接纵列视图行，超过 3 项时只滚动该列表。
     pub(crate) fn draw_view_list(&mut self, ui: &mut egui::Ui) {
         const ROW_H: f32 = 30.0;
@@ -270,7 +270,7 @@ impl Gmk3App {
 }
 
 /// 新建视图按钮图标：平面视图为圆角正方形 + 中心加号，压缩视图为圆 + 中心加号，
-/// 复仿射视图为正方体 + 三条延伸射线（三面可见框架，无中心加号）。
+/// 复视图为简单正方体（三面可见框架，无中心加号与延伸线）。
 fn draw_new_view_icon(
     painter: &egui::Painter,
     center: egui::Pos2,
@@ -293,13 +293,6 @@ fn draw_new_view_icon(
         for idx in [1usize, 3, 5] {
             painter.line_segment([center, pts[idx]], stroke);
         }
-        // 复仿射视图：向三个方向伸出短射线，表示延伸墙面。
-        let dirs = [(-1.0_f32, 0.0_f32), (0.0, 1.0), (1.0, 0.0)];
-        for (dx, dy) in dirs {
-            let start = egui::pos2(center.x + dx * 6.0, center.y + dy * 6.0);
-            let end = egui::pos2(center.x + dx * 9.5, center.y + dy * 9.5);
-            painter.line_segment([start, end], stroke);
-        }
     } else {
         let rect = egui::Rect::from_center_size(center, vec2(15.0, 15.0));
         painter.rect_stroke(
@@ -310,7 +303,7 @@ fn draw_new_view_icon(
         );
     }
     if kind == ViewKind::Complex {
-        // 复仿射视图：只画三面可见的简单正方体，不加中心加号。
+        // 复视图：只画三面可见的简单正方体，不加中心加号。
         return;
     }
     let arm = 3.5;

@@ -261,7 +261,13 @@ impl Gmk3App {
                 &mut view.show_tick_labels,
                 Text::ShowTickLabels.text(lang),
             );
-            if view.kind != ViewKind::Complex {
+            if view.kind == ViewKind::Complex {
+                crate::gmk3_app::components::checkbox::checkbox(
+                    ui,
+                    &mut view.complex_extend,
+                    Text::ExtendBeyondCube.text(lang),
+                );
+            } else {
                 crate::gmk3_app::components::checkbox::checkbox(
                     ui,
                     &mut view.show_horizon,

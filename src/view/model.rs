@@ -36,6 +36,8 @@ pub struct ViewData {
     pub complex_half: [f64; 4],
     /// 复仿射视图旋转矩阵（行：屏幕右、屏幕上、远离观察者）。
     pub complex_rot: [[f64; 3]; 3],
+    /// 复视图是否把三个面延展到正方体框架外（默认 true；false 仅显示正方体三面）。
+    pub complex_extend: bool,
     pub grid_mode: GridMode,
     pub show_axes: bool,
     pub show_tick_labels: bool,
@@ -65,6 +67,7 @@ impl ViewData {
             complex_center: [0.0; 4],
             complex_half: [crate::view::complex::COMPLEX_DEFAULT_HALF; 4],
             complex_rot: default_complex_rotation(),
+            complex_extend: true,
             // 新建平面视图默认：空白网格、不显示坐标轴/刻度文字、显示灭线；
             // 压缩视图保留原有默认（主要+次要网格、坐标轴与刻度开启）；
             // 复仿射视图默认：主要+次要网格、坐标轴与刻度开启、不显示灭线。
@@ -105,6 +108,7 @@ impl ViewData {
                     center: self.complex_center,
                     half: self.complex_half,
                     rot: self.complex_rot,
+                    extended: self.complex_extend,
                 }
                 .sanitized(),
             ),
@@ -121,6 +125,7 @@ impl ViewData {
         self.complex_center = other.complex_center;
         self.complex_half = other.complex_half;
         self.complex_rot = other.complex_rot;
+        self.complex_extend = other.complex_extend;
         self.grid_mode = other.grid_mode;
         self.show_axes = other.show_axes;
         self.show_tick_labels = other.show_tick_labels;
@@ -157,6 +162,7 @@ impl ViewData {
                 self.complex_center = cam.center;
                 self.complex_half = cam.half;
                 self.complex_rot = cam.rot;
+                self.complex_extend = cam.extended;
             }
         }
     }

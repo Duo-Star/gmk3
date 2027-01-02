@@ -101,6 +101,7 @@ impl ViewAnim {
             center: view.complex_center,
             half: view.complex_half,
             rot: view.complex_rot,
+            extended: view.complex_extend,
         }
         .sanitized();
         if !cam.needs_protect_springback() {
@@ -209,6 +210,7 @@ impl ViewAnim {
                         center: view.complex_center,
                         half: view.complex_half,
                         rot,
+                        extended: view.complex_extend,
                     }
                     .sanitized();
                     view.complex_rot = cam.rot;
@@ -428,6 +430,7 @@ mod tests {
             center: view.complex_center,
             half: view.complex_half,
             rot: view.complex_rot,
+            extended: view.complex_extend,
         }
         .sanitized();
         assert!(
