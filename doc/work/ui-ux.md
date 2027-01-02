@@ -421,7 +421,7 @@ enum Theme { GruvboxNight, GruvboxDay, AtomNight, AtomDay }
 
 ## 10.1 竖屏
 
-- 竖屏没有底部图表栏；底栏四栏目：对象 / 操作 / 属性 / 页面；BottomSheet 顶部小提手下方不绘制紧邻分割线；
+- 竖屏没有底部图表栏；底栏四栏目：对象 / 操作 / 属性 / 页面；BottomSheet 顶部小提手区域收紧（提手高 14、顶部内边距 3px，无紧邻分割线与默认项间距）使提手贴近下方内容；
 - `页面` sheet 顶部子标签页：`总览 · 代码 · AI`（原「图表」页删除），使用 M3 主标签栏
   （`components/tabbar`）：纯文字、按内容宽度排布（不铺满整行），
   选中标签 `on-surface` + 底部 `primary` 指示条，指示条随切换滑动；

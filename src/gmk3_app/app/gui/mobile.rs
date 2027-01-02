@@ -276,17 +276,24 @@ impl Gmk3App {
                         se: 0,
                     })
                     .stroke(Stroke::new(1.0, border_color))
-                    .inner_margin(egui::Margin::symmetric(12, 6));
+                    .inner_margin(egui::Margin {
+                        left: 12,
+                        right: 12,
+                        top: 3,
+                        bottom: 6,
+                    });
 
                 frame.show(ui, |ui| {
                     let inner_w = (rect.width() - 24.0).max(0.0);
-                    let inner_h = (rect.height() - 12.0).max(0.0);
+                    let inner_h = (rect.height() - 9.0).max(0.0);
                     ui.set_min_size(vec2(inner_w, inner_h));
                     ui.set_max_size(vec2(inner_w, inner_h));
+                    let content_gap = ui.spacing().item_spacing.y;
+                    ui.spacing_mut().item_spacing.y = 0.0;
 
-                    // 上边缘拖拽调节高度把手
+                    // 上边缘拖拽调节高度把手：压缩高度，让提手更贴近下方内容
                     let (handle_rect, handle_resp) =
-                        ui.allocate_exact_size(vec2(ui.available_width(), 18.0), Sense::drag());
+                        ui.allocate_exact_size(vec2(ui.available_width(), 14.0), Sense::drag());
 
                     if handle_resp.hovered() || handle_resp.dragged() {
                         ctx.set_cursor_icon(egui::CursorIcon::ResizeVertical);
@@ -309,96 +316,101 @@ impl Gmk3App {
                             .rect_filled(pill, CornerRadius::same(2), pill_color);
                     }
 
-                    // 顶部头槽：竖屏端待定区与上下文/分类头二选一，且高度相同。
-                    // 构造中显示待定条（所有非页面 tab）；空闲时操作 tab 显示标题 + 分类按钮。
-                    if tab != MobileTab::Pages {
-                        if self.actions.is_busy() {
-                            let resp = crate::gmk3_app::actions::render::pending_bar(
-                                ui,
-                                &mut self.actions,
-                                self.session.doc.active_monkey(),
-                                self.runtime.lang,
-                                true,
-                                self.ui.pending_point,
-                            );
-                            if resp.cancel {
-                                self.queue_command(AppCommand::CancelConstruction);
-                            } else if resp.commit {
-                                self.queue_command(AppCommand::ConstructionCommit);
-                            } else if let Some(slot) = resp.rewind {
-                                self.queue_command(AppCommand::ConstructionRewind(slot));
+                    ui.scope(|ui| {
+                        ui.spacing_mut().item_spacing.y = content_gap;
+                        // 顶部头槽：竖屏端待定区与上下文/分类头二选一，且高度相同。
+                        // 构造中显示待定条（所有非页面 tab）；空闲时操作 tab 显示标题 + 分类按钮。
+                        if tab != MobileTab::Pages {
+                            if self.actions.is_busy() {
+                                let resp = crate::gmk3_app::actions::render::pending_bar(
+                                    ui,
+                                    &mut self.actions,
+                                    self.session.doc.active_monkey(),
+                                    self.runtime.lang,
+                                    true,
+                                    self.ui.pending_point,
+                                );
+                                if resp.cancel {
+                                    self.queue_command(AppCommand::CancelConstruction);
+                                } else if resp.commit {
+                                    self.queue_command(AppCommand::ConstructionCommit);
+                                } else if let Some(slot) = resp.rewind {
+                                    self.queue_command(AppCommand::ConstructionRewind(slot));
+                                }
+                                if let Some(method) = resp.wiki_method {
+                                    self.open_method_wiki(method);
+                                }
+                                ui.separator();
+                            } else if tab == MobileTab::Act {
+                                self.draw_mobile_action_header(ui);
+                                ui.separator();
                             }
-                            if let Some(method) = resp.wiki_method {
-                                self.open_method_wiki(method);
-                            }
-                            ui.separator();
-                        } else if tab == MobileTab::Act {
-                            self.draw_mobile_action_header(ui);
-                            ui.separator();
                         }
-                    }
 
-                    // 切换栏目时的轻微淡入上浮过渡
-                    let sw = self.ui.mobile_switch_anim;
-                    let sw_ease = 1.0 - (1.0 - sw).powi(3);
-                    ui.set_opacity(ease * sw_ease);
-                    let y_shift = (1.0 - sw_ease) * 10.0;
-                    if y_shift > 0.01 {
-                        ui.add_space(y_shift);
-                    }
+                        // 切换栏目时的轻微淡入上浮过渡
+                        let sw = self.ui.mobile_switch_anim;
+                        let sw_ease = 1.0 - (1.0 - sw).powi(3);
+                        ui.set_opacity(ease * sw_ease);
+                        let y_shift = (1.0 - sw_ease) * 10.0;
+                        if y_shift > 0.01 {
+                            ui.add_space(y_shift);
+                        }
 
-                    // 对象列表 / 属性栏自带纵向滚动；其余栏目套一层纵向滚动
-                    match tab {
-                        MobileTab::Objects => self.draw_object_list(ui),
-                        MobileTab::Properties => self.draw_properties_panel(ui),
-                        MobileTab::Act => {
-                            let (_, active_tab) = self.action_tab_state();
-                            if let Some(active_tab) = active_tab {
+                        // 对象列表 / 属性栏自带纵向滚动；其余栏目套一层纵向滚动
+                        match tab {
+                            MobileTab::Objects => self.draw_object_list(ui),
+                            MobileTab::Properties => self.draw_properties_panel(ui),
+                            MobileTab::Act => {
+                                let (_, active_tab) = self.action_tab_state();
+                                if let Some(active_tab) = active_tab {
+                                    let avail_h = ui.available_height().max(0.0);
+                                    let mut picked = None;
+                                    egui::ScrollArea::vertical()
+                                        .max_height(avail_h)
+                                        .auto_shrink([false, false])
+                                        .show(ui, |ui| {
+                                            picked =
+                                                crate::gmk3_app::actions::render::mobile_actions(
+                                                    ui,
+                                                    &self.actions,
+                                                    self.session.doc.active_monkey(),
+                                                    self.runtime.lang,
+                                                    active_tab,
+                                                );
+                                        });
+                                    if let Some(action) = picked {
+                                        if self.actions.is_busy() {
+                                            self.queue_command(AppCommand::CancelConstruction);
+                                        } else {
+                                            self.queue_command(AppCommand::ArmConstruction(action));
+                                        }
+                                    }
+                                } else {
+                                    ui.label(
+                                        egui::RichText::new(Text::ActEmpty.text(self.runtime.lang))
+                                            .weak(),
+                                    );
+                                }
+                            }
+                            other => {
                                 let avail_h = ui.available_height().max(0.0);
-                                let mut picked = None;
                                 egui::ScrollArea::vertical()
                                     .max_height(avail_h)
                                     .auto_shrink([false, false])
-                                    .show(ui, |ui| {
-                                        picked = crate::gmk3_app::actions::render::mobile_actions(
-                                            ui,
-                                            &self.actions,
-                                            self.session.doc.active_monkey(),
-                                            self.runtime.lang,
-                                            active_tab,
-                                        );
+                                    .show(ui, |ui| match other {
+                                        MobileTab::Pages => self.draw_pages_panel(ui),
+                                        _ => {}
                                     });
-                                if let Some(action) = picked {
-                                    if self.actions.is_busy() {
-                                        self.queue_command(AppCommand::CancelConstruction);
-                                    } else {
-                                        self.queue_command(AppCommand::ArmConstruction(action));
-                                    }
-                                }
-                            } else {
-                                ui.label(
-                                    egui::RichText::new(Text::ActEmpty.text(self.runtime.lang))
-                                        .weak(),
-                                );
                             }
                         }
-                        other => {
-                            let avail_h = ui.available_height().max(0.0);
-                            egui::ScrollArea::vertical()
-                                .max_height(avail_h)
-                                .auto_shrink([false, false])
-                                .show(ui, |ui| match other {
-                                    MobileTab::Pages => self.draw_pages_panel(ui),
-                                    _ => {}
-                                });
-                        }
-                    }
 
-                    // 竖屏总览右下角 MD2 浮动圆形按钮：新建图表并打开（不收起 sheet）。
-                    if tab == MobileTab::Pages && self.ui.mobile_page_tab == MobilePageTab::Overview
-                    {
-                        self.draw_mobile_overview_fab(ui);
-                    }
+                        // 竖屏总览右下角 MD2 浮动圆形按钮：新建图表并打开（不收起 sheet）。
+                        if tab == MobileTab::Pages
+                            && self.ui.mobile_page_tab == MobilePageTab::Overview
+                        {
+                            self.draw_mobile_overview_fab(ui);
+                        }
+                    });
                 });
             });
     }
