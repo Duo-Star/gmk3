@@ -5,6 +5,7 @@ use crate::monkey::conic_param::nearest_theta;
 use crate::scene::frame::{FrameStyle, SceneInput};
 use crate::scene::labels::CanvasLabel;
 use crate::scene::query;
+use crate::view::complex::{ComplexCamera, ComplexFace};
 
 pub(crate) fn dot_to_canvas_pos(
     view: &ViewData,
@@ -216,9 +217,10 @@ impl Gmk3App {
         let monkey = self.session.doc.active_monkey();
         let view = self.active_view()?;
         if is_point_pick {
-            crate::gmk3_app::actions::point::preview(
+            crate::gmk3_app::actions::point::preview_with_staged(
                 monkey,
                 view,
+                self.actions.staged_complex_point(),
                 ndc,
                 aspect,
                 viewport_pt,
@@ -243,10 +245,14 @@ impl Gmk3App {
         aspect: f64,
         preview: Option<crate::gmk3_app::actions::point::PointPreview>,
     ) {
-        let Some(preview) = preview else {
+        let Some(view_data) = self.active_view() else {
             return;
         };
-        let Some(view_data) = self.active_view() else {
+        if view_data.kind == ViewKind::Complex {
+            self.draw_complex_point_preview(ui, canvas_rect, aspect, view_data, preview);
+            return;
+        }
+        let Some(preview) = preview else {
             return;
         };
         let Some(screen) = dot_to_canvas_pos(view_data, canvas_rect, aspect, &preview.dot) else {
@@ -264,7 +270,10 @@ impl Gmk3App {
         // 网格吸附 / 未吸附用网格色；吸附到对象则用该对象自身的色板颜色。
         let grid_color = rgba32(self.runtime.theme.canvas_colors().grid_major);
         let color = match preview.kind {
-            PointPreviewKind::Free | PointPreviewKind::FreeGrid => grid_color,
+            PointPreviewKind::Free
+            | PointPreviewKind::FreeGrid
+            | PointPreviewKind::ComplexFree
+            | PointPreviewKind::ComplexPartial => grid_color,
             PointPreviewKind::FreeHorizon => rgba32(self.runtime.theme.canvas_colors().horizon),
             _ => {
                 let palette = preview
@@ -320,8 +329,142 @@ impl Gmk3App {
             PointPreviewKind::Free => {
                 painter.circle_stroke(screen, 4.5, Stroke::new(1.2, color));
             }
+            PointPreviewKind::ComplexFree | PointPreviewKind::ComplexPartial => {}
         }
     }
+    /// 复仿射视图的点预览 / 两面暂存虚影绘制。
+    fn draw_complex_point_preview(
+        &self,
+        ui: &mut egui::Ui,
+        canvas_rect: egui::Rect,
+        aspect: f64,
+        view_data: &ViewData,
+        preview: Option<crate::gmk3_app::actions::point::PointPreview>,
+    ) {
+        let ViewProjection::Complex(cam) = view_data.to_projection() else {
+            return;
+        };
+        let painter = ui.painter_at(canvas_rect);
+        let rgba32 = |c: [f32; 4]| {
+            let f = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+            Color32::from_rgba_unmultiplied(f(c[0]), f(c[1]), f(c[2]), f(c[3]))
+        };
+        let grid_color = rgba32(self.runtime.theme.canvas_colors().grid_major);
+        let accent = crate::gmk3_app::components::colors::palette(ui.visuals().dark_mode).primary;
+        let to_pos = |ndc: [f64; 2]| -> egui::Pos2 {
+            egui::pos2(
+                canvas_rect.center().x + (ndc[0] as f32) * 0.5 * canvas_rect.width(),
+                canvas_rect.center().y - (ndc[1] as f32) * 0.5 * canvas_rect.height(),
+            )
+        };
+        let face_pos = |face: ComplexFace, va: f64, vb: f64| -> Option<egui::Pos2> {
+            let [a, b] = cam.face_world_to_param(face, va, vb);
+            if !a.is_finite() || !b.is_finite() {
+                return None;
+            }
+            let local = ComplexCamera::face_local(face, a, b);
+            let ndc = cam.local_to_ndc(local, aspect);
+            (ndc[0].is_finite() && ndc[1].is_finite()).then(|| to_pos(ndc))
+        };
+
+        // 两面复面取点：首面点击留下的暂存虚影（持续显示直到完成/取消）。
+        if let Some(staged) = self.actions.staged_complex_point()
+            && let Some(pos) = face_pos(staged.face, staged.a, staged.b)
+        {
+            let c = accent.gamma_multiply(0.72);
+            painter.circle_stroke(pos, 5.5, Stroke::new(1.4, c));
+            painter.circle_filled(pos, 1.8, c);
+            painter.line_segment(
+                [pos + vec2(-8.0, 0.0), pos + vec2(8.0, 0.0)],
+                Stroke::new(1.0, c.gamma_multiply(0.55)),
+            );
+            painter.line_segment(
+                [pos + vec2(0.0, -8.0), pos + vec2(0.0, 8.0)],
+                Stroke::new(1.0, c.gamma_multiply(0.55)),
+            );
+        }
+
+        let Some(preview) = preview else {
+            return;
+        };
+        let monkey = self.session.doc.active_monkey();
+        let draw_projection = |pos: egui::Pos2, color: Color32, filled: bool| {
+            if filled {
+                painter.circle_filled(pos, 3.2, color.gamma_multiply(0.72));
+            }
+            painter.circle_stroke(pos, 5.0, Stroke::new(1.3, color));
+        };
+
+        // 复仿射预览：六实分量已知/部分已知的虚影。
+        if let Some(cp) = preview.complex {
+            if let Some(face) = cp.partial_face {
+                let (va, vb) = match face {
+                    ComplexFace::Real => (cp.values[0], cp.values[2]),
+                    ComplexFace::X => (cp.values[0], cp.values[1]),
+                    ComplexFace::Y => (cp.values[2], cp.values[3]),
+                };
+                if let Some(pos) = face_pos(face, va, vb) {
+                    draw_projection(pos, grid_color, false);
+                }
+            } else {
+                let dot = Dot::new(
+                    crate::pakoo_forest::calc::Complex::new(cp.values[0], cp.values[1]),
+                    crate::pakoo_forest::calc::Complex::new(cp.values[2], cp.values[3]),
+                    crate::pakoo_forest::calc::Complex::new(cp.values[4], cp.values[5]),
+                );
+                if let Some(affine) = crate::view::complex::ComplexAffine::from_dot(&dot) {
+                    let info = cam.project_point_info(affine, aspect);
+                    let real = affine.is_real();
+                    for (i, item) in info.into_iter().enumerate() {
+                        if (real && i != 0) || (!real && i == 0) {
+                            continue;
+                        }
+                        let Some((ndc, _)) = item else { continue };
+                        if !ndc[0].is_finite() || !ndc[1].is_finite() {
+                            continue;
+                        }
+                        draw_projection(to_pos(ndc), grid_color, true);
+                    }
+                }
+            }
+            return;
+        }
+
+        // 已有点 / 线上点 / 曲线上点：在复仿射视图的对应投影位置绘制高亮环。
+        let palette_color = preview
+            .source
+            .and_then(|id| monkey.style_of(id))
+            .map(|s| s.color)
+            .unwrap_or_default();
+        let color = crate::gmk3_app::components::colors::palette_color(
+            palette_color,
+            ui.visuals().dark_mode,
+        );
+        if preview.kind == crate::gmk3_app::actions::point::PointPreviewKind::Existing {
+            if let Some(affine) = crate::view::complex::ComplexAffine::from_dot(&preview.dot) {
+                let info = cam.project_point_info(affine, aspect);
+                let real = affine.is_real();
+                for (i, item) in info.into_iter().enumerate() {
+                    if (real && i != 0) || (!real && i == 0) {
+                        continue;
+                    }
+                    let Some((ndc, _)) = item else { continue };
+                    if !ndc[0].is_finite() || !ndc[1].is_finite() {
+                        continue;
+                    }
+                    painter.circle_stroke(to_pos(ndc), 10.0, Stroke::new(1.6, color));
+                }
+            }
+            return;
+        }
+        if let Some(ndc) = view_data
+            .to_projection()
+            .world_dot_to_ndc(&preview.dot, aspect)
+        {
+            draw_projection(to_pos(ndc), color, true);
+        }
+    }
+
     /// 5. 中间画布区域（桌面端四周 9.6px 留白 = 原 8px 面板内边距 + 16px 的 2/5；竖屏无空隙贴合边缘）
     pub(crate) fn draw_canvas(
         &mut self,

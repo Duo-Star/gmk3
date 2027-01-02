@@ -562,6 +562,38 @@ fn draw_previews_inner(frame: &mut SceneFrame, dark: bool, objects: &[GeoObject]
     }
 }
 
+/// 复仿射视图中的非实预览对象（如由复自由点构造出的复点）：
+/// 与正式复点同样只提交到 X/Y 两虚面，使用预览低透明度。
+fn draw_complex_previews_inner(frame: &mut SceneFrame, dark: bool, objects: &[GeoObject]) {
+    for object in objects {
+        if object.is_zero()
+            || object.is_real()
+            || matches!(object, GeoObject::Bool(_) | GeoObject::Float(_))
+        {
+            continue;
+        }
+        let dots: Vec<crate::pakoo_forest::geo::Dot> = match object {
+            GeoObject::Dot(d) => vec![*d],
+            GeoObject::Ddot(dd) => vec![dd.p(), dd.q()],
+            GeoObject::Qdot(q) => {
+                let d1 = q.ddot_1();
+                let d2 = q.ddot_2();
+                vec![d1.p(), d1.q(), d2.p(), d2.q()]
+            }
+            GeoObject::Tdot(t) => t.dots().to_vec(),
+            _ => continue,
+        };
+        let mut style = StyleSpec::default_for(object.kind());
+        style.label_visible = false;
+        let ds = dot_style(&style, dark, String::new(), false, false, PREVIEW_ALPHA);
+        for dot in dots {
+            if let Some(point) = ComplexAffine::from_dot(&dot) {
+                frame.draw_complex_dot(point, ds.clone(), ds.color);
+            }
+        }
+    }
+}
+
 /// 绘制单个解算结果（正式对象与临时预览共用）。
 #[allow(clippy::too_many_arguments)]
 fn draw_object(
@@ -842,6 +874,9 @@ pub fn build_into(frame: &mut SceneFrame, input: &SceneInput<'_>) {
         draw_complex_points_inner(input.monkey, frame, dark, input.state);
     }
     draw_previews_inner(frame, dark, input.previews);
+    if input.view.kind == ViewKind::Complex {
+        draw_complex_previews_inner(frame, dark, input.previews);
+    }
     if has_viewport {
         if let ViewProjection::Complex(cam) = &view_proj {
             collect_complex_labels(

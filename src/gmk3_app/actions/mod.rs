@@ -20,6 +20,7 @@ use crate::lang::Lang;
 use crate::monkey::method::{ArgValue, MethodId, ParamKind, method_by_name};
 use crate::monkey::{Arg, GeoKind, GeoObject, Monkey, NameError, ObjectId};
 use crate::scene::state::{KindMask, ViewState};
+use crate::view::complex::ComplexFace;
 
 /// 操作栏上下文：画布（无选中）或某类型的单个选中对象。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -176,6 +177,15 @@ pub enum PointChoice {
     Existing(ObjectId),
     /// 画布空白处自由点（齐次坐标；有限点 z=1，灭线吸附点 z=0）。
     Free { x: f64, y: f64, z: f64 },
+    /// 复仿射视图自由点：六个实分量 `[x_re, x_im, y_re, y_im, z_re, z_im]`。
+    FreeComplex {
+        x_re: f64,
+        x_im: f64,
+        y_re: f64,
+        y_im: f64,
+        z_re: f64,
+        z_im: f64,
+    },
     /// 点在直线上（参数已算好）。
     OnLine { line: ObjectId, t: f64 },
     /// 点在圆锥曲线上（外层角度参数 θ 已算好，弧度）。
@@ -193,6 +203,8 @@ pub enum Outcome {
     Armed,
     /// 成功填入一个参数，仍在等待。
     Filled,
+    /// 复仿射视图两面取点：第一面点击已暂存为虚影，等待另一复面点击。
+    PointStaged,
     /// 构造完成，返回新生成的对象 ID（多输出可能有多个）。
     Committed(Vec<ObjectId>),
 }
@@ -271,6 +283,17 @@ struct Pending {
     numbers: Vec<(u8, f64)>,
     /// 输出的自定义名字；`None` = 自动名（每帧按当前文档重新建议）。
     names: Vec<Option<String>>,
+    /// 复仿射视图两面取点暂存：已点击的第一个复面及其面内世界坐标。
+    staged_complex: Option<ComplexPointStaged>,
+}
+
+/// 复仿射视图两面复点取点的第一面暂存。
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ComplexPointStaged {
+    pub face: ComplexFace,
+    /// 该面两条坐标轴上的世界坐标值（顺序同 `ComplexFace::axes`）。
+    pub a: f64,
+    pub b: f64,
 }
 
 impl Pending {
@@ -414,6 +437,20 @@ impl ActionManager {
         self.pending.as_ref().map(|p| p.action)
     }
 
+    /// 复仿射视图两面取点过程中已暂存的第一面点击。
+    pub(crate) fn staged_complex_point(&self) -> Option<ComplexPointStaged> {
+        self.pending.as_ref().and_then(|p| p.staged_complex)
+    }
+
+    /// 设置/清除复仿射两面取点的第一面暂存；无待定构造时返回 false。
+    pub(crate) fn set_staged_complex_point(&mut self, staged: Option<ComplexPointStaged>) -> bool {
+        let Some(p) = self.pending.as_mut() else {
+            return false;
+        };
+        p.staged_complex = staged;
+        true
+    }
+
     // ------------------------------------------------------------------
     // 构造
     // ------------------------------------------------------------------
@@ -435,6 +472,7 @@ impl ActionManager {
                     literal: LiteralFill::CanvasPoint,
                     numbers: Vec::new(),
                     names: vec![None],
+                    staged_complex: None,
                 });
                 Outcome::Armed
             }
@@ -487,6 +525,7 @@ impl ActionManager {
                     literal,
                     numbers,
                     names: vec![None; def.outs.len()],
+                    staged_complex: None,
                 });
                 match self.try_commit(monkey) {
                     Outcome::Committed(ids) => Outcome::Committed(ids),
@@ -535,6 +574,9 @@ impl ActionManager {
             }
         }
         p.created.retain(|(s, _)| !cleared.contains(s));
+        if !cleared.is_empty() {
+            p.staged_complex = None;
+        }
         p.refresh_filled();
         true
     }
@@ -756,6 +798,7 @@ impl ActionManager {
             };
             p.args[slot] = Some(Arg::Id(id));
             p.filled.push(id);
+            p.staged_complex = None;
             if let Some(cid) = created {
                 p.created.push((slot as u8, cid));
             }
@@ -880,6 +923,12 @@ impl ActionManager {
 
         let p = self.pending.as_ref()?;
         let method = p.method?;
+        // 复仿射两面取点的单面暂存预览还不是完整点，不用于构造临时预览。
+        if live_point.is_some_and(|lp| {
+            lp.kind == crate::gmk3_app::actions::point::PointPreviewKind::ComplexPartial
+        }) {
+            return None;
+        }
         let mut preview_args: Vec<Option<PreviewArg>> = vec![None; p.ins.len()];
         let mut missing: Vec<usize> = Vec::new();
         for i in 0..p.ins.len() {
@@ -1102,6 +1151,25 @@ fn create_point(monkey: &mut Monkey, choice: PointChoice, name: Option<&str>) ->
         PointChoice::Free { x, y, z } => (
             "d_xyz_f_f_f",
             vec![Arg::Lit(x), Arg::Lit(y), Arg::Lit(z)],
+            None,
+        ),
+        PointChoice::FreeComplex {
+            x_re,
+            x_im,
+            y_re,
+            y_im,
+            z_re,
+            z_im,
+        } => (
+            "d_cxyz_f_f_f_f_f_f",
+            vec![
+                Arg::Lit(x_re),
+                Arg::Lit(x_im),
+                Arg::Lit(y_re),
+                Arg::Lit(y_im),
+                Arg::Lit(z_re),
+                Arg::Lit(z_im),
+            ],
             None,
         ),
         PointChoice::OnLine { line, t } => {
@@ -1743,6 +1811,7 @@ mod tests {
             kind: PointPreviewKind::Free,
             source: None,
             param: None,
+            complex: None,
         };
         let objects = mgr
             .pending_preview(&m, 0.0, Some(preview), None)

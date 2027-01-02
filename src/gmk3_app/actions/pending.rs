@@ -536,40 +536,56 @@ fn slot_ui(
             }
         }
         SlotInput::CanvasPoint => match live_point {
-            Some(preview) => match preview.kind {
-                PointPreviewKind::Free
-                | PointPreviewKind::FreeGrid
-                | PointPreviewKind::FreeHorizon => {
-                    let [x, y, z] = preview.dot.to_3f64();
-                    if [x, y, z].iter().all(|v| v.is_finite()) {
-                        // 与 d_xyz_f_f_f 的三个齐次分量一致：三个实时更新的实数 chip。
-                        value_field::literal_display(ui, x, dark, lang);
-                        value_field::literal_display(ui, y, dark, lang);
-                        value_field::literal_display(ui, z, dark, lang);
-                    } else {
-                        canvas_point_placeholders(ui, slot.current, dark);
-                    }
-                }
-                PointPreviewKind::OnLine | PointPreviewKind::OnConic => {
-                    if let Some(source) = preview.source {
-                        let spec = telescope_spec(monkey, source, dark, lang);
-                        let _ = telescope::telescope(ui, &spec);
-                        if let Some(t) = preview.param {
-                            value_field::literal_display(ui, t, dark, lang);
+            Some(preview) => {
+                if let Some(cp) = preview.complex {
+                    // 复仿射视图自由点：按 d_cxyz_f_f_f_f_f_f 的六个实分量显示。
+                    for i in 0..6 {
+                        if cp.known[i] {
+                            value_field::literal_display(ui, cp.values[i], dark, lang);
+                        } else {
+                            empty_slot(ui, "—", slot.current, dark);
                         }
-                    } else {
-                        canvas_point_placeholders(ui, slot.current, dark);
+                    }
+                } else {
+                    match preview.kind {
+                        PointPreviewKind::Free
+                        | PointPreviewKind::FreeGrid
+                        | PointPreviewKind::FreeHorizon => {
+                            let [x, y, z] = preview.dot.to_3f64();
+                            if [x, y, z].iter().all(|v| v.is_finite()) {
+                                // 与 d_xyz_f_f_f 的三个齐次分量一致：三个实时更新的实数 chip。
+                                value_field::literal_display(ui, x, dark, lang);
+                                value_field::literal_display(ui, y, dark, lang);
+                                value_field::literal_display(ui, z, dark, lang);
+                            } else {
+                                canvas_point_placeholders(ui, slot.current, dark);
+                            }
+                        }
+                        PointPreviewKind::OnLine | PointPreviewKind::OnConic => {
+                            if let Some(source) = preview.source {
+                                let spec = telescope_spec(monkey, source, dark, lang);
+                                let _ = telescope::telescope(ui, &spec);
+                                if let Some(t) = preview.param {
+                                    value_field::literal_display(ui, t, dark, lang);
+                                }
+                            } else {
+                                canvas_point_placeholders(ui, slot.current, dark);
+                            }
+                        }
+                        PointPreviewKind::Existing => {
+                            if let Some(source) = preview.source {
+                                let spec = telescope_spec(monkey, source, dark, lang);
+                                let _ = telescope::telescope(ui, &spec);
+                            } else {
+                                canvas_point_placeholders(ui, slot.current, dark);
+                            }
+                        }
+                        PointPreviewKind::ComplexFree | PointPreviewKind::ComplexPartial => {
+                            canvas_point_placeholders(ui, slot.current, dark);
+                        }
                     }
                 }
-                PointPreviewKind::Existing => {
-                    if let Some(source) = preview.source {
-                        let spec = telescope_spec(monkey, source, dark, lang);
-                        let _ = telescope::telescope(ui, &spec);
-                    } else {
-                        canvas_point_placeholders(ui, slot.current, dark);
-                    }
-                }
-            },
+            }
             None => canvas_point_placeholders(ui, slot.current, dark),
         },
     }
@@ -846,6 +862,7 @@ mod tests {
             kind: PointPreviewKind::FreeGrid,
             source: None,
             param: None,
+            complex: None,
         };
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
@@ -875,6 +892,45 @@ mod tests {
     }
 
     #[test]
+    fn point_tool_pending_bar_shows_six_complex_components() {
+        use crate::gmk3_app::actions::point::ComplexPointPreview;
+        let mut m = Monkey::new();
+        let mut mgr = ActionManager::new();
+        let _ = mgr.arm(&mut m, action("@point"));
+        let preview = PointPreview {
+            dot: crate::pakoo_forest::geo::Dot::from_affine_f64(1.0, 2.0),
+            kind: PointPreviewKind::ComplexPartial,
+            source: None,
+            param: None,
+            complex: Some(ComplexPointPreview {
+                values: [1.5, 2.5, 0.0, 0.0, 1.0, 0.0],
+                known: [true, true, false, false, true, true],
+                partial_face: Some(crate::view::complex::ComplexFace::X),
+            }),
+        };
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                let resp = bar(ui, &mut mgr, &mut m, Lang::Zh, true, Some(preview));
+                assert!(!resp.cancel);
+            });
+        });
+        let texts: Vec<String> = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::epaint::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        out.drop_without_applying_deltas();
+        let count = texts.iter().filter(|t| t.as_str() == "实数").count();
+        assert!(count >= 4, "已知实分量应显示 chip：{texts:?}");
+        assert!(texts.iter().any(|t| t == "1.5"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "2.5"), "{texts:?}");
+    }
+
+    #[test]
     fn point_tool_pending_bar_shows_horizon_infinity_coordinates() {
         let mut m = Monkey::new();
         let mut mgr = ActionManager::new();
@@ -884,6 +940,7 @@ mod tests {
             kind: PointPreviewKind::FreeHorizon,
             source: None,
             param: None,
+            complex: None,
         };
         let ctx = egui::Context::default();
         let out = ctx.run_ui(Default::default(), |ui| {
@@ -959,6 +1016,7 @@ mod tests {
             kind: PointPreviewKind::OnConic,
             source: Some(conic),
             param: Some(0.51133),
+            complex: None,
         };
         let texts = gather(&mut m, conic_preview);
         assert!(
@@ -985,6 +1043,7 @@ mod tests {
             kind: PointPreviewKind::OnLine,
             source: Some(line),
             param: Some(0.25),
+            complex: None,
         };
         let texts = gather(&mut m, line_preview);
         assert!(texts.iter().any(|t| t == "直线上点"), "{texts:?}");
@@ -996,6 +1055,7 @@ mod tests {
             kind: PointPreviewKind::Existing,
             source: Some(point),
             param: None,
+            complex: None,
         };
         let texts = gather(&mut m, existing_preview);
         assert!(

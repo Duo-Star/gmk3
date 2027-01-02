@@ -1,0 +1,58 @@
+---
+title: 复齐次点 · d_cxyz_f_f_f_f_f_f
+slug: d_cxyz_f_f_f_f_f_f
+category: 构造方法 · 点
+aliases: d_cxyz_f_f_f_f_f_f, Complex homogeneous point, 复齐次点
+tags: 构造方法, 点, 复齐次点
+summary: 由六个实数分量构造复齐次点 (x_re + x_im·i : y_re + y_im·i : z_re + z_im·i)。
+updated: 2026-12-19
+order: 2000
+related: construction-methods, d_xyz_f_f_f, d_xy_f_f
+---
+<p><strong>复齐次点</strong>（<code>d_cxyz_f_f_f_f_f_f</code>）：由六个实数分量构造复齐次点 (x_re + x_im·i : y_re + y_im·i : z_re + z_im·i)。</p>
+
+<h2 id="principle">数学原理与模型</h2>
+<p>输入六个 f64 实数 \(x_{re},x_{im},y_{re},y_{im},z_{re},z_{im}\)，构造复齐次点</p>
+\[
+\mathbf p=(x_{re}+x_{im}i:y_{re}+y_{im}i:z_{re}+z_{im}i).
+\]
+<p>不自动归一化；整体乘任意非零复数表示同一点。两个虚部均为 0 时得到通常的实齐次点；\(z_{re}=z_{im}=0\) 时得到无穷远点；六个分量全为 0 时为零对象。</p>
+
+<h2 id="dsl">DSL 写法</h2>
+<p>规范签名：<code>d_cxyz_f_f_f_f_f_f</code>，输出 <code>点</code>；输入 <code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>、<code>实数（f64）</code>。</p>
+<pre><code class="language-gmk3">out : d_cxyz_f_f_f_f_f_f 0 0 0 0 0 0</code></pre>
+<p>示例中的实际调用行：</p>
+<pre><code class="language-gmk3">P : d_cxyz_f_f_f_f_f_f 2 0 4 0 2 0</code></pre>
+
+
+<h2 id="example">交互示例</h2>
+<p>下面是一份完整可运行的 <code>.gmk3</code> 文档。下方 iframe 通过 <code>postMessage</code> 接收同一份 DSL，直接显示交互画布；可拖动带颜色的自由点观察构造变化。</p>
+<pre><code class="language-gmk3">// gmk3 0.0.5
+[geometry]
+P : d_cxyz_f_f_f_f_f_f 2 0 4 0 2 0 # sun
+Q : d_cxyz_f_f_f_f_f_f 1 2 3 -4 1 0 # hidden
+</code></pre>
+<gmk3-embed title="复齐次点 d_cxyz_f_f_f_f_f_f 交互示例">
+// gmk3 0.0.5
+[geometry]
+P : d_cxyz_f_f_f_f_f_f 2 0 4 0 2 0 # sun
+Q : d_cxyz_f_f_f_f_f_f 1 2 3 -4 1 0 # hidden
+</gmk3-embed>
+
+<h2 id="rust">Rust 计算源码</h2>
+<p>接口注册（<a href="https://github.com/Duo-Star/gmk3/blob/master/src/monkey/method.rs" rel="noopener"><code>src/monkey/method.rs</code></a>）：</p>
+<pre><code class="language-rust">|args| {
+    one(GeoObject::Dot(Dot::new(
+        Complex::new(lit(args, 0), lit(args, 1)),
+        Complex::new(lit(args, 2), lit(args, 3)),
+        Complex::new(lit(args, 4), lit(args, 5)),
+    )))
+}</code></pre>
+
+<h2 id="caveats">退化与数值注意</h2>
+<ul>
+<li>参数顺序固定为 x_re, x_im, y_re, y_im, z_re, z_im。</li>
+<li>复仿射视图的自由点由该方法生成：实面一次点击得到虚部为 0 的实点；X/Y 复面各点击一次得到一般复点（z=(1,0)）。</li>
+<li>六个分量全为 0 时得到零对象，不绘制且不可拾取。</li>
+</ul>
+<p class="wiki-note">全函数约定：退化、重合、无穷远与复系数输入不会让构造“失败”，而是产生零对象或退化对象；它们不参与绘制/拾取，但可继续作为下游实参。复合对象中只要有一个分量非实，整个对象就默认不绘制。</p>

@@ -1,7 +1,7 @@
 # geomky.cloud 页面与内容规划
 
 > 本文件只记录页面结构、信息架构、示例库计划与维护流程；不保存页面文本草稿，页面文本直接由站点 HTML 维护。
-> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-28；中英文主站各 26 页与中文维基（245 个条目页 + 首页/搜索页）已实现并通过本地校验。
+> 事实基准：GMK3 仓库文档与 `examples/` 2026-12-28；中英文主站各 26 页与中文维基（246 个条目页 + 首页/搜索页）已实现并通过本地校验。
 
 ## 1. 页面地图
 
@@ -18,7 +18,7 @@
 ├── /assets/examples/           示例主代表与全部 geometry 预览 WebP + manifest   assets/examples/
 ├── /assets/elaina_q.jpg        首页作者卡片头像                                assets/elaina_q.jpg
 ├── /robots.txt                 抓取规则 + sitemap 声明                       robots.txt
-├── /sitemap.xml                298 个可索引 URL + lastmod + hreflang alternate sitemap.xml
+├── /sitemap.xml                299 个可索引 URL + lastmod + hreflang alternate sitemap.xml
 └── /llms.txt                   机器可读事实、中英文示例索引与链接            llms.txt
 ```
 
@@ -40,7 +40,7 @@
    - 维基搜索框：非 JS GET 表单提交到 `wiki/search/`（英文首页提交到 `../wiki/search/`），字段名 `q`，直接复用维基搜索页
    - 示例图书馆橱窗：CSS 无限横向流水线展示全部 22 个示例的主代表预览图（由 `gmk3-cli render` 生成的 `assets/examples/<slug>/geometry-N-{day,night}.webp`，页面用 `<picture>` 按系统主题反向切换：日间站用 Night 图、夜间站用 Day 图），链到对应示例页，悬停/聚焦暂停，减少动效偏好下静止换行
 2. **30 秒速览**
-   - 5 项事实卡：定位、几何基础、核心能力（246 个注册方法（134 个构造方法 + 24 个实数（f64）方法 + 74 个谓词与布尔运算方法），注明 14 组同义/参数顺序变体）、表达方式、运行形态
+   - 5 项事实卡：定位、几何基础、核心能力（247 个注册方法（135 个构造方法 + 24 个实数（f64）方法 + 74 个谓词与布尔运算方法），注明 14 组同义/参数顺序变体）、表达方式、运行形态
    - 标注事实核对日期
 3. **三个直观现象**
    - 无穷远直线进入视野与压缩视图
@@ -150,11 +150,11 @@
 - 所有英文页使用 `lang="en"`，右上角语言切换回到同一页面的中文版本；中文页对应切到 `/en/...`。
 - 每个中英文页配对 `hreflang="zh-CN"`、`hreflang="en"`、`hreflang="x-default"`（指向中文页），canonical 指向当前语言自身 URL，`og:locale` 对应 `zh_CN` / `en_US` 并带 alternate。
 - 英文页的 title、description、OG / Twitter、JSON-LD（BreadcrumbList 名称、FAQ 文本、SoftwareSourceCode 描述等）、正文、导航与 alt 全部为英文；示例页保留相同 `.gmk3` 源码与静态高亮 DOM；中文页保留原 English Quick Facts。
-- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 52 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 245 个条目（共 298 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
+- `sitemap.xml` 由 `scripts/gen_sitemap.py` 生成，同时收录中英文 52 个 URL（每条带 `xhtml:link` alternate）、维基首页与全部 246 个条目（共 299 个可索引 URL）；`/wiki/search/` 与 `/history/` 重定向页因 `noindex` 排除；`llms.txt` 维基索引同步全部条目。
 
 ## 4.6 维基中心 `/wiki/`
 
-- 当前仅中文，入口位于 `/wiki/`，可搜索资料库；已收录 245 个条目：射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础概念，复生量总览与 7 个复生量概念，134 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目与总览页。
+- 当前仅中文，入口位于 `/wiki/`，可搜索资料库；已收录 246 个条目：射影几何、扩展欧几里得平面、虚圆点、圆锥曲线 4 个基础概念，复生量总览与 7 个复生量概念，135 个构造方法、24 个实数（f64）方法及 74 个谓词与布尔运算方法条目与总览页。
 - 页面结构：`/wiki/` 首页（搜索框、分类卡片、标签与条目列表）、`/wiki/search/` 搜索页（实时搜索、关键词高亮、`?q=` 同步）、`/wiki/<slug>/` 条目页（摘要、正文、公式、标签、相关条目、面包屑与 JSON-LD）。
 - 内容源：`wiki-src/entries/*.html`（front matter + HTML 正文）；生成命令 `python3 scripts/build_wiki.py`；生成产物为 `wiki/` 与 `wiki/search-index.json`。
 - 公式：本地 KaTeX（`assets/katex/`，CSS / JS / WOFF2 字体 / LICENSE）在浏览器端渲染 `\(...\)` 与 `\[...\]`。
@@ -237,7 +237,7 @@
 - [x] 官网并入 `gmk3/site/`，由根仓库 `.github/workflows/deploy-site.yml` 在 release gate 通过后构建并部署 `geomky.cloud` 到 Vercel（`VERCEL_GMK_SITE_PROJECT_ID`）。
 - [ ] 首次 Vercel 部署后确认自定义域名 `geomky.cloud` / `www`、HTTPS 与 DNS 生效。
 - [ ] 部署后执行 Lighthouse、抓取测试、`site:` 查询与 AI 检索验证。
-- [x] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 245 个条目（`scripts/gen_sitemap.py` 自动生成与校验）。
+- [x] 将 `sitemap.xml` 与 `llms.txt` 的维基索引扩充到全部 246 个条目（`scripts/gen_sitemap.py` 自动生成与校验）。
 - [ ] 当 GMK3 仓库 `examples/` 增删或改名示例时，重新生成示例库总览与详情页，并同步 `sitemap.xml`、`llms.txt`、文档中的数量与分类（当前 22 个）。
 - [ ] 决定 JSON-LD 中 GMK3 版本是否继续使用 `0.1.0` 或改为日期式版本；页面正文当前不展示版本号。
 - [x] 增加完整英文镜像站点（`/en/` 下 26 页，与中文页一一对应，含语言切换、hreflang、sitemap alternate 与英文 llms 入口）。

@@ -1569,7 +1569,7 @@ mod tests {
             }
         }
         for m in crate::monkey::method::METHODS {
-            // UI 自由点由 CreatePoint 生成 d_xyz_f_f_f（点击画布自动选自由/参数点）。
+            // UI 自由点由 CreatePoint 生成 d_xyz_f_f_f / 复仿射视图 d_cxyz_f_f_f_f_f_f（点击画布自动选自由/参数点）。
             // 以下方法保留在方法表，但按需求隐藏操作栏按钮：
             // - d_xy_f_f：旧仿射自由点保留兼容；
             // - d_xyz_f_f_f / l_abc_f_f_f / c_mat_f_f_f_f_f_f_f_f_f：
@@ -1581,6 +1581,7 @@ mod tests {
             //   参数顺序变体，操作栏只显示 canonical 版本。
             if m.name == "d_xy_f_f"
                 || m.name == "d_xyz_f_f_f"
+                || m.name == "d_cxyz_f_f_f_f_f_f"
                 || m.name == "l_abc_f_f_f"
                 || m.name == "c_mat_f_f_f_f_f_f_f_f_f"
                 || m.name == "dd_mid_d_dd"

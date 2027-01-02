@@ -7,12 +7,17 @@
 
 use crate::monkey::conic_param::point_at_theta;
 use crate::monkey::{GeoKind, GeoObject, Monkey};
+use crate::pakoo_forest::calc::Complex;
 use crate::pakoo_forest::geo::Dot;
 use crate::scene::query;
 use crate::scene::state::KindMask;
 use crate::view::ViewData;
+use crate::view::complex::ComplexFace;
+use crate::view::grid;
+use crate::view::model::ViewKind;
+use crate::view::projection::ViewProjection;
 
-use super::{ActionManager, Awaiting, LiteralFill, Outcome, PointChoice};
+use super::{ActionManager, Awaiting, ComplexPointStaged, LiteralFill, Outcome, PointChoice};
 
 /// 构造中处理一次画布点击（点 / 对象 / 字面量），返回状态机结果。
 #[allow(clippy::too_many_arguments)]
@@ -27,6 +32,9 @@ pub fn handle_click(
 ) -> Outcome {
     match mgr.awaiting() {
         Awaiting::Point | Awaiting::Ref(GeoKind::Dot) => {
+            if view.kind == ViewKind::Complex {
+                return handle_complex_click(mgr, monkey, view, ndc, aspect, viewport_pt);
+            }
             match resolve(monkey, view, ndc, aspect, viewport_pt, viewport_px) {
                 Some(choice) => mgr.apply_point(monkey, choice),
                 None => Outcome::Ignored,
@@ -111,6 +119,10 @@ pub(crate) enum PointResolution {
         z: f64,
         snap: FreeSnap,
     },
+    FreeComplex {
+        values: [f64; 6],
+        snap: FreeSnap,
+    },
 }
 
 /// 点的预览类型（决定画布虚影的形态）。
@@ -128,6 +140,21 @@ pub enum PointPreviewKind {
     FreeGrid,
     /// 自由点，已吸附到灭线（无穷远点 z=0）。
     FreeHorizon,
+    /// 复仿射视图自由点：六实分量已完整确定。
+    ComplexFree,
+    /// 复仿射视图两面取点：只确定了单面，尚未完成。
+    ComplexPartial,
+}
+
+/// 复仿射视图点预览的六实分量信息。
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ComplexPointPreview {
+    /// `[x_re, x_im, y_re, y_im, z_re, z_im]`；未知分量为占位 0。
+    pub values: [f64; 6],
+    /// 各分量是否已由点击/悬停确定。
+    pub known: [bool; 6],
+    /// 仅单面确定时所在的面；完整点为 `None`。
+    pub partial_face: Option<ComplexFace>,
 }
 
 /// 画布上的点的预览虚影。
@@ -140,6 +167,8 @@ pub struct PointPreview {
     /// 线上 / 曲线上的参数（与点击解析写入 `d_onl_l_f` / `d_param_c_f` 的值一致）；
     /// 其中曲线上为外层角度 θ（弧度），直线为线性参数 `t`。
     pub param: Option<f64>,
+    /// 复仿射视图点预览的六实分量信息；非复预览为 `None`。
+    pub complex: Option<ComplexPointPreview>,
 }
 
 /// 解析一次画布点击。
@@ -156,6 +185,14 @@ pub fn resolve(
         PointResolution::OnLine { line, t } => PointChoice::OnLine { line, t },
         PointResolution::OnConic { conic, theta } => PointChoice::OnConic { conic, theta },
         PointResolution::Free { x, y, z, .. } => PointChoice::Free { x, y, z },
+        PointResolution::FreeComplex { values, .. } => PointChoice::FreeComplex {
+            x_re: values[0],
+            x_im: values[1],
+            y_re: values[2],
+            y_im: values[3],
+            z_re: values[4],
+            z_im: values[5],
+        },
     })
 }
 
@@ -200,7 +237,21 @@ pub(crate) fn resolve_detail(
         }
     }
 
-    // 3. 空白处：自由点（灭线吸附优先于网格吸附）
+    // 3. 空白处：复仿射视图按面取点；其它视图灭线/网格吸附自由点
+    if view.kind == ViewKind::Complex {
+        let hit = complex_face_hit(view, ndc, aspect)?;
+        if hit.face == ComplexFace::Real {
+            return Some(PointResolution::FreeComplex {
+                values: [hit.a, 0.0, hit.b, 0.0, 1.0, 0.0],
+                snap: if hit.snapped {
+                    FreeSnap::Grid
+                } else {
+                    FreeSnap::None
+                },
+            });
+        }
+        return None;
+    }
     free_point_snapped(view, ndc, aspect, viewport_pt, viewport_px, true)
         .map(|([x, y, z], snap)| PointResolution::Free { x, y, z, snap })
 }
@@ -241,6 +292,23 @@ pub fn preview(
     viewport_pt: [f32; 2],
     viewport_px: [f32; 2],
 ) -> Option<PointPreview> {
+    preview_with_staged(monkey, view, None, ndc, aspect, viewport_pt, viewport_px)
+}
+
+/// 与 [`preview`] 相同，但携带复仿射视图两面取点的第一面暂存状态。
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn preview_with_staged(
+    monkey: &Monkey,
+    view: &ViewData,
+    staged: Option<ComplexPointStaged>,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+    viewport_px: [f32; 2],
+) -> Option<PointPreview> {
+    if view.kind == ViewKind::Complex {
+        return preview_complex(monkey, view, staged, ndc, aspect, viewport_pt);
+    }
     let resolution = resolve_detail(monkey, view, ndc, aspect, viewport_pt, viewport_px)?;
     match resolution {
         PointResolution::Existing(id) => match monkey.value_of(id) {
@@ -249,6 +317,7 @@ pub fn preview(
                 kind: PointPreviewKind::Existing,
                 source: Some(id),
                 param: None,
+                complex: None,
             }),
             _ => None,
         },
@@ -278,8 +347,272 @@ pub fn preview(
                 },
                 source: None,
                 param: None,
+                complex: None,
             })
         }
+        PointResolution::FreeComplex { .. } => None,
+    }
+}
+
+/// 复仿射视图点击面解析结果（面 + 吸附后的面内世界坐标）。
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ComplexFaceHit {
+    face: ComplexFace,
+    a: f64,
+    b: f64,
+    snapped: bool,
+}
+
+impl ComplexFaceHit {
+    fn staged(self) -> ComplexPointStaged {
+        ComplexPointStaged {
+            face: self.face,
+            a: self.a,
+            b: self.b,
+        }
+    }
+}
+
+fn complex_face_hit(view: &ViewData, ndc: [f64; 2], aspect: f64) -> Option<ComplexFaceHit> {
+    let ViewProjection::Complex(cam) = view.to_projection() else {
+        return None;
+    };
+    let (face, param) = cam.face_at_ndc(ndc, aspect)?;
+    let [va, vb] = cam.face_param_to_world(face, param[0], param[1]);
+    if !va.is_finite() || !vb.is_finite() {
+        return None;
+    }
+    let ([a, b], snapped) = grid::snap_complex_face_point(&cam, face, view.grid_mode, va, vb);
+    Some(ComplexFaceHit {
+        face,
+        a,
+        b,
+        snapped,
+    })
+}
+
+fn dot_from_complex_values(v: [f64; 6]) -> Dot {
+    Dot::new(
+        Complex::new(v[0], v[1]),
+        Complex::new(v[2], v[3]),
+        Complex::new(v[4], v[5]),
+    )
+}
+
+fn complete_complex_values(staged: ComplexPointStaged, hit: ComplexFaceHit) -> [f64; 6] {
+    match (staged.face, hit.face) {
+        (ComplexFace::X, ComplexFace::Y) => [staged.a, staged.b, hit.a, hit.b, 1.0, 0.0],
+        (ComplexFace::Y, ComplexFace::X) => [hit.a, hit.b, staged.a, staged.b, 1.0, 0.0],
+        _ => [staged.a, staged.b, hit.a, hit.b, 1.0, 0.0],
+    }
+}
+
+fn partial_complex_values(face: ComplexFace, hit: &ComplexFaceHit) -> ([f64; 6], [bool; 6]) {
+    match face {
+        ComplexFace::Real => ([hit.a, 0.0, hit.b, 0.0, 1.0, 0.0], [true; 6]),
+        ComplexFace::X => (
+            [hit.a, hit.b, 0.0, 0.0, 1.0, 0.0],
+            [true, true, false, false, true, true],
+        ),
+        ComplexFace::Y => (
+            [0.0, 0.0, hit.a, hit.b, 1.0, 0.0],
+            [false, false, true, true, true, true],
+        ),
+    }
+}
+
+fn preview_complex(
+    monkey: &Monkey,
+    view: &ViewData,
+    staged: Option<ComplexPointStaged>,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+) -> Option<PointPreview> {
+    // 1. 已有点（含虚点/复点：在复视图中可拾取）
+    if let Some(id) = query::pick(
+        monkey,
+        view,
+        viewport_pt,
+        ndc,
+        Some(KindMask::of(GeoKind::Dot)),
+    ) && let Some(GeoObject::Dot(dot)) = monkey.value_of(id)
+        && !dot.is_zero()
+        && dot.is_finite()
+    {
+        return Some(PointPreview {
+            dot: *dot,
+            kind: PointPreviewKind::Existing,
+            source: Some(id),
+            param: None,
+            complex: None,
+        });
+    }
+
+    // 2. 实直线 / 实圆锥曲线上的参数点（仅实面投影可反算世界坐标）
+    let mask = KindMask::of(GeoKind::Line).union(KindMask::of(GeoKind::Conic));
+    if let Some(id) = query::pick(monkey, view, viewport_pt, ndc, Some(mask))
+        && let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect)
+    {
+        let target = Dot::from_affine_f64(wx, wy);
+        match monkey.value_of(id) {
+            Some(GeoObject::Line(l)) => {
+                if let Some(t) = query::nearest_on_line(l, &target) {
+                    return preview_dot(l.point_at(t), PointPreviewKind::OnLine, Some(id), Some(t));
+                }
+            }
+            Some(GeoObject::Conic(c)) => {
+                if let Some(theta) = query::nearest_on_conic(c, &target) {
+                    return preview_dot(
+                        point_at_theta(c, theta),
+                        PointPreviewKind::OnConic,
+                        Some(id),
+                        Some(theta),
+                    );
+                }
+            }
+            _ => {}
+        }
+    }
+
+    // 3. 面内自由点预览
+    let hit = complex_face_hit(view, ndc, aspect)?;
+    match hit.face {
+        ComplexFace::Real => {
+            let values = [hit.a, 0.0, hit.b, 0.0, 1.0, 0.0];
+            Some(PointPreview {
+                dot: dot_from_complex_values(values),
+                kind: if hit.snapped {
+                    PointPreviewKind::FreeGrid
+                } else {
+                    PointPreviewKind::Free
+                },
+                source: None,
+                param: None,
+                complex: Some(ComplexPointPreview {
+                    values,
+                    known: [true; 6],
+                    partial_face: None,
+                }),
+            })
+        }
+        ComplexFace::X | ComplexFace::Y => {
+            if let Some(staged) = staged.filter(|s| s.face != hit.face) {
+                let values = complete_complex_values(staged, hit);
+                Some(PointPreview {
+                    dot: dot_from_complex_values(values),
+                    kind: PointPreviewKind::ComplexFree,
+                    source: None,
+                    param: None,
+                    complex: Some(ComplexPointPreview {
+                        values,
+                        known: [true; 6],
+                        partial_face: None,
+                    }),
+                })
+            } else {
+                let (values, known) = partial_complex_values(hit.face, &hit);
+                Some(PointPreview {
+                    dot: dot_from_complex_values(values),
+                    kind: PointPreviewKind::ComplexPartial,
+                    source: None,
+                    param: None,
+                    complex: Some(ComplexPointPreview {
+                        values,
+                        known,
+                        partial_face: Some(hit.face),
+                    }),
+                })
+            }
+        }
+    }
+}
+
+fn handle_complex_click(
+    mgr: &mut ActionManager,
+    monkey: &mut Monkey,
+    view: &ViewData,
+    ndc: [f64; 2],
+    aspect: f64,
+    viewport_pt: [f32; 2],
+) -> Outcome {
+    // 1. 已有点优先
+    if let Some(id) = query::pick(
+        monkey,
+        view,
+        viewport_pt,
+        ndc,
+        Some(KindMask::of(GeoKind::Dot)),
+    ) {
+        mgr.set_staged_complex_point(None);
+        return mgr.apply_point(monkey, PointChoice::Existing(id));
+    }
+
+    // 2. 实直线 / 实圆锥曲线上的参数点（仅实面可反算）
+    let mask = KindMask::of(GeoKind::Line).union(KindMask::of(GeoKind::Conic));
+    if let Some(id) = query::pick(monkey, view, viewport_pt, ndc, Some(mask))
+        && let Some((wx, wy)) = query::world_at_ndc(view, ndc, aspect)
+    {
+        let target = Dot::from_affine_f64(wx, wy);
+        let choice = match monkey.value_of(id) {
+            Some(GeoObject::Line(l)) => {
+                query::nearest_on_line(l, &target).map(|t| PointChoice::OnLine { line: id, t })
+            }
+            Some(GeoObject::Conic(c)) => query::nearest_on_conic(c, &target)
+                .map(|theta| PointChoice::OnConic { conic: id, theta }),
+            _ => None,
+        };
+        if let Some(choice) = choice {
+            mgr.set_staged_complex_point(None);
+            return mgr.apply_point(monkey, choice);
+        }
+    }
+
+    // 3. 面内自由点：实面一次点击完成；两个虚面分别点击，首面暂存虚影
+    let Some(hit) = complex_face_hit(view, ndc, aspect) else {
+        return Outcome::Ignored;
+    };
+    match hit.face {
+        ComplexFace::Real => {
+            mgr.set_staged_complex_point(None);
+            let values = [hit.a, 0.0, hit.b, 0.0, 1.0, 0.0];
+            mgr.apply_point(
+                monkey,
+                PointChoice::FreeComplex {
+                    x_re: values[0],
+                    x_im: values[1],
+                    y_re: values[2],
+                    y_im: values[3],
+                    z_re: values[4],
+                    z_im: values[5],
+                },
+            )
+        }
+        ComplexFace::X | ComplexFace::Y => match mgr.staged_complex_point() {
+            Some(staged) if staged.face == hit.face => {
+                mgr.set_staged_complex_point(Some(hit.staged()));
+                Outcome::PointStaged
+            }
+            Some(staged) => {
+                let values = complete_complex_values(staged, hit);
+                mgr.set_staged_complex_point(None);
+                mgr.apply_point(
+                    monkey,
+                    PointChoice::FreeComplex {
+                        x_re: values[0],
+                        x_im: values[1],
+                        y_re: values[2],
+                        y_im: values[3],
+                        z_re: values[4],
+                        z_im: values[5],
+                    },
+                )
+            }
+            None => {
+                mgr.set_staged_complex_point(Some(hit.staged()));
+                Outcome::PointStaged
+            }
+        },
     }
 }
 
@@ -338,6 +671,7 @@ fn preview_dot(
         kind,
         source,
         param,
+        complex: None,
     })
 }
 
@@ -821,5 +1155,281 @@ mod tests {
         assert_eq!(stmt.method.def().name, "d_xyz_f_f_f");
         assert_eq!(stmt.args.len(), 3);
         assert!(matches!(stmt.args[2], Arg::Lit(z) if z == 0.0));
+    }
+    fn complex_view(grid: crate::view::grid::GridMode) -> ViewData {
+        let mut view = ViewData::default_for(ViewKind::Complex);
+        view.grid_mode = grid;
+        view
+    }
+
+    fn complex_face_ndc(
+        view: &ViewData,
+        face: ComplexFace,
+        a: f64,
+        b: f64,
+        aspect: f64,
+    ) -> [f64; 2] {
+        let ViewProjection::Complex(cam) = view.to_projection() else {
+            panic!("应为复仿射视图");
+        };
+        let [u, v] = cam.face_world_to_param(face, a, b);
+        let local = crate::view::complex::ComplexCamera::face_local(face, u, v);
+        cam.local_to_ndc(local, aspect)
+    }
+
+    fn lit_arg(args: &[Arg], i: usize) -> f64 {
+        match args[i] {
+            Arg::Lit(v) => v,
+            _ => panic!("应为字面量"),
+        }
+    }
+
+    #[test]
+    fn complex_view_real_face_click_creates_cxyz_point_in_one_click() {
+        let mut m = Monkey::new();
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let view = complex_view(crate::view::grid::GridMode::Off);
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        assert_eq!(mgr.arm(&mut m, action_for(None, "@point")), Outcome::Armed);
+        let ndc = complex_face_ndc(&view, ComplexFace::Real, 1.25, -0.75, aspect);
+        // 确认点击位置确实落在实面
+        let ViewProjection::Complex(cam) = view.to_projection() else {
+            unreachable!()
+        };
+        assert_eq!(
+            cam.face_at_ndc(ndc, aspect).map(|v| v.0),
+            Some(ComplexFace::Real)
+        );
+        assert!(matches!(
+            handle_click(&mut mgr, &mut m, &view, ndc, aspect, vp, vp),
+            Outcome::Committed(_)
+        ));
+        let stmt = m.stmts().last().expect("应创建一个点");
+        assert_eq!(stmt.method.def().name, "d_cxyz_f_f_f_f_f_f");
+        assert_eq!(stmt.args.len(), 6);
+        assert!((lit_arg(&stmt.args, 0) - 1.25).abs() < 1e-6);
+        assert_eq!(lit_arg(&stmt.args, 1), 0.0);
+        assert!((lit_arg(&stmt.args, 2) + 0.75).abs() < 1e-6);
+        assert_eq!(lit_arg(&stmt.args, 3), 0.0);
+        assert_eq!(lit_arg(&stmt.args, 4), 1.0);
+        assert_eq!(lit_arg(&stmt.args, 5), 0.0);
+        let dot_id = stmt.id;
+        m.solve();
+        let Some(GeoObject::Dot(dot)) = m.value_of(dot_id).copied() else {
+            panic!("应解算为点");
+        };
+        assert!(dot.is_real());
+        let (x, y) = dot.to_affine_f64().unwrap();
+        assert!((x - 1.25).abs() < 1e-6 && (y + 0.75).abs() < 1e-6);
+    }
+
+    #[test]
+    fn complex_view_two_complex_faces_stage_ghost_then_create_point() {
+        let mut m = Monkey::new();
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let view = complex_view(crate::view::grid::GridMode::Off);
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        assert_eq!(mgr.arm(&mut m, action_for(None, "@point")), Outcome::Armed);
+
+        let ndc_x = complex_face_ndc(&view, ComplexFace::X, 0.5, 1.5, aspect);
+        let ndc_y = complex_face_ndc(&view, ComplexFace::Y, -1.0, 0.75, aspect);
+        let ViewProjection::Complex(cam) = view.to_projection() else {
+            unreachable!()
+        };
+        assert_eq!(
+            cam.face_at_ndc(ndc_x, aspect).map(|v| v.0),
+            Some(ComplexFace::X)
+        );
+        assert_eq!(
+            cam.face_at_ndc(ndc_y, aspect).map(|v| v.0),
+            Some(ComplexFace::Y)
+        );
+
+        // 第一次点击 X 复面：只暂存虚影，不创建语句
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, ndc_x, aspect, vp, vp),
+            Outcome::PointStaged
+        );
+        assert_eq!(m.stmts().len(), 0);
+        let staged = mgr.staged_complex_point().expect("应暂存第一面");
+        assert_eq!(staged.face, ComplexFace::X);
+        assert!((staged.a - 0.5).abs() < 1e-6);
+        assert!((staged.b - 1.5).abs() < 1e-6);
+
+        // 单面悬停预览：部分已知标记
+        let partial =
+            preview_with_staged(&m, &view, mgr.staged_complex_point(), ndc_y, aspect, vp, vp)
+                .expect("悬停 Y 复面应有预览");
+        assert_eq!(partial.kind, PointPreviewKind::ComplexFree);
+        let cp = partial.complex.expect("应有复分量");
+        assert!(cp.known.iter().all(|v| *v));
+        assert_eq!(cp.partial_face, None);
+        assert!((cp.values[0] - 0.5).abs() < 1e-6);
+        assert!((cp.values[1] - 1.5).abs() < 1e-6);
+        assert!((cp.values[2] + 1.0).abs() < 1e-6);
+        assert!((cp.values[3] - 0.75).abs() < 1e-6);
+        assert_eq!((cp.values[4], cp.values[5]), (1.0, 0.0));
+
+        // 无暂存时悬停虚面：半成品预览
+        let single =
+            preview_with_staged(&m, &view, None, ndc_x, aspect, vp, vp).expect("悬停 X 面预览");
+        assert_eq!(single.kind, PointPreviewKind::ComplexPartial);
+        let scp = single.complex.unwrap();
+        assert_eq!(scp.partial_face, Some(ComplexFace::X));
+        assert_eq!(scp.known, [true, true, false, false, true, true]);
+
+        // 第二次点击 Y 复面：完成复自由点
+        let Outcome::Committed(ids) = handle_click(&mut mgr, &mut m, &view, ndc_y, aspect, vp, vp)
+        else {
+            panic!("两面都点击后应提交点");
+        };
+        assert_eq!(ids.len(), 1);
+        assert!(mgr.staged_complex_point().is_none());
+        let stmt = m.stmts().last().unwrap();
+        assert_eq!(stmt.method.def().name, "d_cxyz_f_f_f_f_f_f");
+        assert_eq!(stmt.args.len(), 6);
+        assert!((lit_arg(&stmt.args, 0) - 0.5).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 1) - 1.5).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 2) + 1.0).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 3) - 0.75).abs() < 1e-6);
+        assert_eq!(lit_arg(&stmt.args, 4), 1.0);
+        assert_eq!(lit_arg(&stmt.args, 5), 0.0);
+        let dot_id = stmt.id;
+        m.solve();
+        let Some(GeoObject::Dot(dot)) = m.value_of(dot_id).copied() else {
+            panic!("应解算为点");
+        };
+        let aff = crate::view::complex::ComplexAffine::from_dot(&dot).unwrap();
+        assert!(!aff.is_real());
+        assert!((aff.x_re - 0.5).abs() < 1e-6);
+        assert!((aff.x_im - 1.5).abs() < 1e-6);
+        assert!((aff.y_re + 1.0).abs() < 1e-6);
+        assert!((aff.y_im - 0.75).abs() < 1e-6);
+    }
+
+    #[test]
+    fn complex_view_same_face_second_click_updates_staged_and_other_order_works() {
+        let mut m = Monkey::new();
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let view = complex_view(crate::view::grid::GridMode::Off);
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        mgr.arm(&mut m, action_for(None, "@point"));
+
+        let x1 = complex_face_ndc(&view, ComplexFace::X, 0.5, 1.5, aspect);
+        let x2 = complex_face_ndc(&view, ComplexFace::X, 1.0, -0.5, aspect);
+        let y = complex_face_ndc(&view, ComplexFace::Y, -1.0, 0.75, aspect);
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, x1, aspect, vp, vp),
+            Outcome::PointStaged
+        );
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, x2, aspect, vp, vp),
+            Outcome::PointStaged
+        );
+        assert_eq!(m.stmts().len(), 0);
+        let staged = mgr.staged_complex_point().unwrap();
+        assert!((staged.a - 1.0).abs() < 1e-6 && (staged.b + 0.5).abs() < 1e-6);
+        let Outcome::Committed(_) = handle_click(&mut mgr, &mut m, &view, y, aspect, vp, vp) else {
+            panic!("Y 复面点击应完成");
+        };
+        let stmt = m.stmts().last().unwrap();
+        assert!((lit_arg(&stmt.args, 0) - 1.0).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 1) + 0.5).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 2) + 1.0).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 3) - 0.75).abs() < 1e-6);
+
+        // 先点 Y 再点 X 也能完成
+        mgr.arm(&mut m, action_for(None, "@point"));
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, y, aspect, vp, vp),
+            Outcome::PointStaged
+        );
+        assert!(matches!(
+            handle_click(&mut mgr, &mut m, &view, x1, aspect, vp, vp),
+            Outcome::Committed(_)
+        ));
+        let stmt = m.stmts().last().unwrap();
+        assert!((lit_arg(&stmt.args, 0) - 0.5).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 1) - 1.5).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 2) + 1.0).abs() < 1e-6);
+        assert!((lit_arg(&stmt.args, 3) - 0.75).abs() < 1e-6);
+    }
+
+    #[test]
+    fn complex_view_construction_point_slot_uses_two_face_flow() {
+        let mut m = Monkey::new();
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let view = complex_view(crate::view::grid::GridMode::Off);
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        let action = action_for(None, "c_circle_cp_d_d");
+        assert_eq!(mgr.arm(&mut m, action), Outcome::Armed);
+
+        // 第一点：实面一次点击，立即生成 d_cxyz 点并填入槽位
+        let ndc_real = complex_face_ndc(&view, ComplexFace::Real, 0.0, 0.0, aspect);
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, ndc_real, aspect, vp, vp),
+            Outcome::Filled
+        );
+        assert_eq!(m.stmts().len(), 1);
+        assert_eq!(m.stmts()[0].method.def().name, "d_cxyz_f_f_f_f_f_f");
+
+        // 第二点：X 面暂存，不生成新语句
+        let ndc_x = complex_face_ndc(&view, ComplexFace::X, 0.5, 1.5, aspect);
+        let ndc_y = complex_face_ndc(&view, ComplexFace::Y, -1.0, 0.75, aspect);
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, ndc_x, aspect, vp, vp),
+            Outcome::PointStaged
+        );
+        assert_eq!(m.stmts().len(), 1);
+        assert!(mgr.is_busy());
+
+        // Y 面完成第二点并提交圆
+        let Outcome::Committed(_) = handle_click(&mut mgr, &mut m, &view, ndc_y, aspect, vp, vp)
+        else {
+            panic!("第二点完成应提交圆");
+        };
+        assert!(!mgr.is_busy());
+        let names: Vec<&str> = m.stmts().iter().map(|s| s.method.def().name).collect();
+        assert_eq!(
+            names,
+            vec![
+                "d_cxyz_f_f_f_f_f_f",
+                "d_cxyz_f_f_f_f_f_f",
+                "c_circle_cp_d_d"
+            ]
+        );
+    }
+
+    #[test]
+    fn complex_view_real_face_click_clears_staged_partial() {
+        let mut m = Monkey::new();
+        m.solve();
+        let mut mgr = ActionManager::new();
+        let view = complex_view(crate::view::grid::GridMode::Off);
+        let aspect = 4.0 / 3.0;
+        let vp = [800.0, 600.0];
+        mgr.arm(&mut m, action_for(None, "@point"));
+        let ndc_x = complex_face_ndc(&view, ComplexFace::X, 0.5, 1.5, aspect);
+        let ndc_real = complex_face_ndc(&view, ComplexFace::Real, 1.25, -0.75, aspect);
+        assert_eq!(
+            handle_click(&mut mgr, &mut m, &view, ndc_x, aspect, vp, vp),
+            Outcome::PointStaged
+        );
+        assert!(matches!(
+            handle_click(&mut mgr, &mut m, &view, ndc_real, aspect, vp, vp),
+            Outcome::Committed(_)
+        ));
+        assert!(mgr.staged_complex_point().is_none());
+        let stmt = m.stmts().last().unwrap();
+        assert_eq!(lit_arg(&stmt.args, 1), 0.0);
+        assert_eq!(lit_arg(&stmt.args, 3), 0.0);
     }
 }

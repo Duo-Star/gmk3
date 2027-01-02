@@ -1,6 +1,7 @@
 //! 视图网格与吸附的纯数学：着色器网格矩阵与 CPU 吸附共用同一套步长/相位。
 
 use crate::view::camera::{Mat3F64, ProjectiveCamera};
+use crate::view::complex::{ComplexCamera, ComplexFace};
 use crate::view::projection::{CompactCamera, ViewProjection, disk_ndc_radii};
 
 /// 次网格线的目标像素间距（喂给 nice numbers 算法）
@@ -236,6 +237,72 @@ pub fn snap_point(
         snapped = true;
     }
     (x, y, snapped)
+}
+
+/// 复仿射视图某个面上的自由点网格吸附：按该面两条世界坐标轴的网格步长吸附。
+/// 返回 `(吸附后的 [A, B], 是否吸附)`，A/B 顺序与该面 `axes()` 相同。
+pub fn snap_complex_face_point(
+    cam: &ComplexCamera,
+    face: ComplexFace,
+    mode: GridMode,
+    va: f64,
+    vb: f64,
+) -> ([f64; 2], bool) {
+    if mode == GridMode::Off || !va.is_finite() || !vb.is_finite() {
+        return ([va, vb], false);
+    }
+    const GRID_SNAP_FRACTION: f64 = 0.2;
+    let minor = cam.minor_grid_steps();
+    let (ia, ib) = face.axes();
+    let major_a = minor[ia] * (MAJOR_EVERY as f64);
+    let major_b = minor[ib] * (MAJOR_EVERY as f64);
+    if !major_a.is_finite() || !major_b.is_finite() || major_a <= 0.0 || major_b <= 0.0 {
+        return ([va, vb], false);
+    }
+    let sa = (va / major_a).round() * major_a;
+    let sb = (vb / major_b).round() * major_b;
+    if mode == GridMode::Dots {
+        let dist = ((va - sa) / major_a).hypot((vb - sb) / major_b);
+        if dist <= GRID_SNAP_FRACTION {
+            return ([sa, sb], true);
+        }
+        return ([va, vb], false);
+    }
+    if mode == GridMode::Triangle {
+        let h = major_a.max(major_b);
+        const SQRT3: f64 = 1.732_050_807_568_877_2;
+        let mx = va / h;
+        let my = vb / h;
+        let k0 = mx.round();
+        let mut best = (0.0_f64, 0.0_f64, f64::INFINITY);
+        for dk in -1..=1 {
+            let k = k0 + f64::from(dk);
+            let n = ((SQRT3 * my - k) / 2.0).round();
+            let vy = (2.0 * n + k) / SQRT3;
+            let dx = mx - k;
+            let dy = my - vy;
+            let d2 = dx * dx + dy * dy;
+            if d2 < best.2 {
+                best = (k, vy, d2);
+            }
+        }
+        if best.2.sqrt() <= GRID_SNAP_FRACTION {
+            return ([best.0 * h, best.1 * h], true);
+        }
+        return ([va, vb], false);
+    }
+    let mut out_a = va;
+    let mut out_b = vb;
+    let mut snapped = false;
+    if (va - sa).abs() <= major_a * GRID_SNAP_FRACTION {
+        out_a = sa;
+        snapped = true;
+    }
+    if (vb - sb).abs() <= major_b * GRID_SNAP_FRACTION {
+        out_b = sb;
+        snapped = true;
+    }
+    ([out_a, out_b], snapped)
 }
 
 /// 灭线吸附阈值（逻辑 pt，与点/线拾取手感一致）。
@@ -540,6 +607,28 @@ mod tests {
         let (fx, fy, snapped) = snap_point(&view, GridMode::Triangle, far.0, far.1, aspect, vp);
         assert!(!snapped);
         assert_eq!((fx, fy), far);
+    }
+
+    #[test]
+    fn snap_complex_face_point_uses_face_axis_major_grid() {
+        let cam = ComplexCamera::default();
+        let step = cam.minor_grid_steps()[0] * (MAJOR_EVERY as f64);
+        let near = (step + step * 0.05, -2.0 * step - step * 0.04);
+        let (snapped, did) =
+            snap_complex_face_point(&cam, ComplexFace::Real, GridMode::Full, near.0, near.1);
+        assert!(did);
+        assert!((snapped[0] - step).abs() < 1e-9);
+        assert!((snapped[1] + 2.0 * step).abs() < 1e-9);
+
+        let far = (step * 0.5, -step * 0.5);
+        assert_eq!(
+            snap_complex_face_point(&cam, ComplexFace::Real, GridMode::Full, far.0, far.1),
+            ([far.0, far.1], false)
+        );
+        assert_eq!(
+            snap_complex_face_point(&cam, ComplexFace::Real, GridMode::Off, near.0, near.1),
+            ([near.0, near.1], false)
+        );
     }
 
     #[test]

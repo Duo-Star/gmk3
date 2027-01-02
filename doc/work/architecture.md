@@ -27,7 +27,7 @@ src/
 ├── monkey/                 L1 几何 IR + 方法表 + 解算（纯 Rust，不依赖 canvas）
 │   ├── mod.rs              Monkey IR、GeoKind/GeoObject、Stmt/StmtNotes、增删改查、solve 缓存只读查询
 │   ├── gmk.rs              .gmk 解析 / 注释扫描 / 序列化 / DiagKind 诊断
-│   ├── method.rs           246 个方法注册表（232 独立语义）+ 双语别名/解释 + eval
+│   ├── method.rs           247 个方法注册表（233 独立语义）+ 双语别名/解释 + eval
 │   ├── conic_param.rs      圆锥曲线外层角度 θ ↔ 内核射影参数 t=tanθ 转发层
 │   ├── solve.rs            仅单遍解算 Monkey -> Solved（无绘制/拾取/标签）
 │   └── theme.rs            Palette、Shape、StyleSpec（DSL 可序列化样式语义与属性 token）

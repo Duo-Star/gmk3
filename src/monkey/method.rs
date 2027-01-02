@@ -293,6 +293,22 @@ pub static METHODS: &[MethodDef] = &[
         },
     },
     MethodDef {
+        name: "d_cxyz_f_f_f_f_f_f",
+        outs: &[KD],
+        ins: &[PLit, PLit, PLit, PLit, PLit, PLit],
+        alias_zh: "复齐次点",
+        alias_en: "Complex homogeneous point",
+        explain_zh: "[out 0] 是由复齐次坐标 ([in 0]+[in 1]i : [in 2]+[in 3]i : [in 4]+[in 5]i) 定义的点",
+        explain_en: "[out 0] is the point defined by complex homogeneous coordinates ([in 0]+[in 1]i : [in 2]+[in 3]i : [in 4]+[in 5]i)",
+        eval: |args| {
+            one(GeoObject::Dot(Dot::new(
+                Complex::new(lit(args, 0), lit(args, 1)),
+                Complex::new(lit(args, 2), lit(args, 3)),
+                Complex::new(lit(args, 4), lit(args, 5)),
+            )))
+        },
+    },
+    MethodDef {
         name: "d_meet_l_l",
         outs: &[KD],
         ins: &[PRef(KL), PRef(KL)],
@@ -3404,6 +3420,24 @@ mod tests {
         match out.as_slice() {
             [GeoObject::Dot(p)] => assert_eq!(p.to_affine_f64(), Some((1.0, 2.0))),
             other => panic!("应为齐次点：{other:?}"),
+        }
+        let dc = def("d_cxyz_f_f_f_f_f_f");
+        let out = (dc.eval)(&[
+            ArgValue::Lit(1.0),
+            ArgValue::Lit(2.0),
+            ArgValue::Lit(3.0),
+            ArgValue::Lit(-4.0),
+            ArgValue::Lit(1.0),
+            ArgValue::Lit(0.0),
+        ]);
+        match out.as_slice() {
+            [GeoObject::Dot(p)] => {
+                assert_eq!(p.x(), Complex::new(1.0, 2.0));
+                assert_eq!(p.y(), Complex::new(3.0, -4.0));
+                assert_eq!(p.z(), Complex::new(1.0, 0.0));
+                assert!(!p.is_real());
+            }
+            other => panic!("应为复齐次点：{other:?}"),
         }
         let l = def("l_abc_f_f_f");
         let out = (l.eval)(&[ArgValue::Lit(0.0), ArgValue::Lit(1.0), ArgValue::Lit(-2.0)]);
