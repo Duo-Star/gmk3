@@ -35,7 +35,7 @@ struct ComplexOrientAnim {
 
 const PROJ_ANIM_DURATION: f64 = 0.24;
 const COMPLEX_ORIENT_DURATION: f64 = 0.24;
-const COMPLEX_SPRINGBACK_DURATION: f64 = 0.22;
+const COMPLEX_SPRINGBACK_DURATION: f64 = 0.26;
 
 #[derive(Default)]
 pub(crate) struct ViewAnim {
@@ -204,7 +204,13 @@ impl ViewAnim {
                     view.complex_rot = anim.target;
                     self.complex_anim = None;
                 } else {
-                    let rot = slerp_rotation(anim.start, anim.target, e);
+                    let mut rot = slerp_rotation(anim.start, anim.target, e);
+                    // 端点均为地平线锁定姿态时，按 Turntable 约束重建中间帧，避免滚转。
+                    if crate::view::complex::is_horizon_locked(&anim.start)
+                        && crate::view::complex::is_horizon_locked(&anim.target)
+                    {
+                        rot = crate::view::complex::horizon_locked_rotation_from_away(rot[2]);
+                    }
                     // 动画过程中也确保三面不翻转（硬安全边界兜底）。
                     let cam = crate::view::complex::ComplexCamera {
                         center: view.complex_center,

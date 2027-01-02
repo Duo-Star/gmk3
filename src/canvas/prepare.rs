@@ -1333,39 +1333,6 @@ fn prepare_complex_draw_data(
     let mut line_vertices: Vec<LineVertex> = Vec::new();
     let mut grid_dots: Vec<PointInstance> = Vec::new();
 
-    // 0. 正方体框架 12 条棱（独立灰色，实色；比网格明显、比坐标轴浅）
-    let frame_color = style.colors.complex_frame;
-    let frame_half = 0.5 * 1.05 * pixels_per_point;
-    let mut verts: Vec<[f64; 3]> = Vec::with_capacity(8);
-    for &u in &[0.0, 1.0] {
-        for &v in &[0.0, 1.0] {
-            for &w in &[0.0, 1.0] {
-                verts.push([u, v, w]);
-            }
-        }
-    }
-    for i in 0..8 {
-        for j in (i + 1)..8 {
-            let diff = (0..3)
-                .filter(|&k| (verts[i][k] - verts[j][k]).abs() > 0.5)
-                .count();
-            if diff == 1 {
-                push_complex_line_local(
-                    cam,
-                    verts[i],
-                    verts[j],
-                    aspect,
-                    w_px,
-                    h_px,
-                    frame_half,
-                    frame_color,
-                    -1.0,
-                    &mut line_vertices,
-                );
-            }
-        }
-    }
-
     // 1. 三个面的网格
     for face in ComplexFace::ALL {
         push_complex_grid_infinite(
@@ -1661,6 +1628,40 @@ fn prepare_complex_draw_data(
                 -1.0,
                 &mut line_vertices,
             );
+        }
+    }
+
+    // 6.4 正方体框架 12 条棱（独立灰色，实色）：最后绘制在网格/坐标轴/几何线之上，
+    // 但不覆盖最后绘制的彩色坐标轴指示轴。
+    let frame_color = style.colors.complex_frame;
+    let frame_half = 0.5 * 1.05 * pixels_per_point;
+    let mut verts: Vec<[f64; 3]> = Vec::with_capacity(8);
+    for &u in &[0.0, 1.0] {
+        for &v in &[0.0, 1.0] {
+            for &w in &[0.0, 1.0] {
+                verts.push([u, v, w]);
+            }
+        }
+    }
+    for i in 0..8 {
+        for j in (i + 1)..8 {
+            let diff = (0..3)
+                .filter(|&k| (verts[i][k] - verts[j][k]).abs() > 0.5)
+                .count();
+            if diff == 1 {
+                push_complex_line_local(
+                    cam,
+                    verts[i],
+                    verts[j],
+                    aspect,
+                    w_px,
+                    h_px,
+                    frame_half,
+                    frame_color,
+                    -1.0,
+                    &mut line_vertices,
+                );
+            }
         }
     }
 
@@ -2268,12 +2269,29 @@ mod tests {
         // 正方体框架使用独立灰色（比坐标轴浅、比主网格深）。
         assert_ne!(style.colors.complex_frame, style.colors.axis);
         assert_ne!(style.colors.complex_frame, style.colors.grid_major);
-        let frame_verts = data
+        let frame_indices: Vec<usize> = data
             .line_vertices
             .iter()
-            .filter(|v| v.color == style.colors.complex_frame)
-            .count();
-        assert_eq!(frame_verts, 72, "12 条框架棱应为 72 个顶点");
+            .enumerate()
+            .filter(|(_, v)| v.color == style.colors.complex_frame)
+            .map(|(i, _)| i)
+            .collect();
+        assert_eq!(frame_indices.len(), 72, "12 条框架棱应为 72 个顶点");
+        // 框架必须在网格线之后绘制，避免网格压住边框。
+        let max_grid_idx = data
+            .line_vertices
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| {
+                v.color == style.colors.grid_minor || v.color == style.colors.grid_major
+            })
+            .map(|(i, _)| i)
+            .max()
+            .expect("应包含网格线");
+        assert!(
+            *frame_indices.first().unwrap() > max_grid_idx,
+            "正方体框架应在网格线之后绘制"
+        );
         // 所有点也应为实色。
         assert!(
             data.point_instances

@@ -30,6 +30,8 @@ pub const COMPLEX_PROTECT_MARGIN: f64 = 0.18;
 pub const COMPLEX_HARD_MARGIN: f64 = 0.08;
 /// 复仿射视图三个「近乎正对单面」预设的最小可见余量。
 pub const COMPLEX_PRESET_MARGIN: f64 = 0.22;
+/// 空间旋转的参考世界 Up 轴（局部坐标 `Y_re` 方向）。
+pub const COMPLEX_WORLD_UP: [f64; 3] = [0.0, 1.0, 0.0];
 
 /// 三面之一。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -597,27 +599,29 @@ impl ComplexCamera {
         clamp_rotation_margin(self.rot, COMPLEX_PROTECT_MARGIN)
     }
 
-    /// 拖动旋转正方体（NDC 增量，方向相对旧平面复仿射视图整体反向）。
-    /// 旋转过程中把视角约束在三面同时可见的墙角区域内：靠近保护极限时
-    /// 法向阻力增大（可略微压入保护带），绝不翻面。
+    /// 拖动旋转正方体（Turntable orbit / 地平线锁定）。
+    ///
+    /// - 以世界 Up 轴（`Y_re`）为参考：水平拖拽只产生绕世界 Up 的 yaw 增量；
+    /// - 垂直拖拽绕当前屏幕右轴（保持水平）做 pitch 增量；
+    /// - 每步都按「右轴水平 + 屏幕右×上=远离」重建姿态，禁止引入视线轴滚转；
+    /// - 再经三面墙角软约束（不能穿墙，逐步阻力柔和）后保持正交。
     pub fn orbit_by_ndc_delta(&mut self, dx_ndc: f64, dy_ndc: f64) {
         if !dx_ndc.is_finite() || !dy_ndc.is_finite() {
             return;
         }
         const SENSITIVITY: f64 = 2.4;
-        let (yaw, pitch) = (dx_ndc * SENSITIVITY, -dy_ndc * SENSITIVITY);
-        let (sy, cy) = yaw.sin_cos();
-        let (sx, cx) = pitch.sin_cos();
-        // 相机坐标系绕屏幕 y（水平拖动），再绕屏幕 x（垂直拖动）。
-        let my = [[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]];
-        let mx = [[1.0, 0.0, 0.0], [0.0, cx, -sx], [0.0, sx, cx]];
-        let m = mat3_mul(mx, my);
-        let mut rot = mat3_mul(m, self.rot);
-        if normalize_rotation(&mut rot).is_err() {
-            return;
-        }
-        let t = soften_away_direction(rot[2]);
-        self.rot = rotate_rows_to_away(rot, t);
+        let yaw = dx_ndc * SENSITIVITY;
+        let pitch = -dy_ndc * SENSITIVITY;
+        let current_t = self.rot[2];
+        // 水平拖动：绕世界 Up 轴 yaw（方向保持现有拖拽手感）。
+        let mut t = rotate_vector_axis(current_t, COMPLEX_WORLD_UP, -yaw);
+        // 垂直拖动：绕当前水平右轴 pitch（右轴 = Up × 远离方向）。
+        let right = normalize3(cross3(COMPLEX_WORLD_UP, t))
+            .or_else(|| normalize3(self.rot[0]))
+            .unwrap_or([1.0, 0.0, 0.0]);
+        t = rotate_vector_axis(t, right, -pitch);
+        let t = constrain_away_direction(current_t, t);
+        self.rot = horizon_locked_rotation_from_away(t);
         self.orthonormalize();
     }
 
@@ -701,25 +705,28 @@ impl ComplexCamera {
 
 /// 默认视角：从右前下方观察三个相邻面，使实面接近正对、纵深朝右下。
 pub fn default_complex_rotation() -> [[f64; 3]; 3] {
-    // 指向观察者的方向（局部坐标）：+u（右）、-v（下）、-w（前）。
+    // 指向观察者的方向（局部坐标）：+u（右）、-v（下）、-w（前）；远离方向取反。
     let d = normalize3([0.40, -0.32, -0.86]).unwrap_or([0.0, 0.0, -1.0]);
-    let v = [0.0, 1.0, 0.0];
-    let s = normalize3(sub3(v, scale3(d, dot3(v, d)))).unwrap_or([0.0, 1.0, 0.0]);
-    let mut r = normalize3(cross3(s, d)).unwrap_or([1.0, 0.0, 0.0]);
-    if dot3(r, [1.0, 0.0, 0.0]) < 0.0 {
-        r = scale3(r, -1.0);
-    }
-    let t = normalize3(cross3(r, s)).unwrap_or([0.0, 0.0, 1.0]);
+    horizon_locked_rotation_from_away(scale3(d, -1.0))
+}
+
+/// 由远离观察者方向构造 horizon-locked（Turntable）正交旋转：
+/// 屏幕右轴始终位于世界水平面（垂直于 `COMPLEX_WORLD_UP`），屏幕右×上=远离。
+pub fn horizon_locked_rotation_from_away(away: [f64; 3]) -> [[f64; 3]; 3] {
+    let t = normalize3(away).unwrap_or([0.0, 0.0, 1.0]);
+    let r = normalize3(cross3(COMPLEX_WORLD_UP, t))
+        .or_else(|| normalize3(cross3([1.0, 0.0, 0.0], t)))
+        .unwrap_or([1.0, 0.0, 0.0]);
+    let s = normalize3(cross3(t, r)).unwrap_or([0.0, 1.0, 0.0]);
     [r, s, t]
 }
 
-/// 由「远离观察者方向」与屏幕向上参考构造正交旋转（行：右、上、远离）。
-fn rotation_from_away_and_up(away: [f64; 3], up_hint: [f64; 3]) -> [[f64; 3]; 3] {
-    let t = normalize3(away).unwrap_or([0.0, 0.0, 1.0]);
-    let s_raw = sub3(up_hint, scale3(t, dot3(up_hint, t)));
-    let s = normalize3(s_raw).unwrap_or([0.0, 1.0, 0.0]);
-    let r = normalize3(cross3(s, t)).unwrap_or([1.0, 0.0, 0.0]);
-    [r, s, t]
+/// 旋转是否满足地平线锁定（屏幕右轴水平且屏幕上方朝世界 Up 一侧）。
+#[inline]
+pub fn is_horizon_locked(rot: &[[f64; 3]; 3]) -> bool {
+    let right = rot[0];
+    let up = rot[1];
+    dot3(right, COMPLEX_WORLD_UP).abs() <= 1e-8 && dot3(up, COMPLEX_WORLD_UP) > 0.0
 }
 
 /// 复仿射视图预设视角：默认或近乎正对三个面之一（三面仍保持可见余量）。
@@ -730,17 +737,32 @@ pub fn complex_preset_rotation(preset: Option<ComplexFace>) -> [[f64; 3]; 3] {
         None => default_complex_rotation(),
         Some(ComplexFace::Real) => {
             // 实面 `X_re-Y_re`：近乎沿 +w 看入。
-            rotation_from_away_and_up([-m, m, rem], [0.0, 1.0, 0.0])
+            horizon_locked_rotation_from_away([-m, m, rem])
         }
         Some(ComplexFace::X) => {
-            // X 复面 `X_re-X_im`：近乎沿 +v 看入；屏幕向上取 -w。
-            rotation_from_away_and_up([-m, rem, m], [0.0, 0.0, -1.0])
+            // X 复面 `X_re-X_im`：近乎沿 +v 看入。
+            horizon_locked_rotation_from_away([-m, rem, m])
         }
         Some(ComplexFace::Y) => {
             // Y 复面 `Y_re-Y_im`：近乎沿 -u 看入。
-            rotation_from_away_and_up([-rem, m, m], [0.0, 1.0, 0.0])
+            horizon_locked_rotation_from_away([-rem, m, m])
         }
     }
+}
+
+/// 绕任意单位轴旋转三维向量（Rodrigues）。
+fn rotate_vector_axis(v: [f64; 3], axis: [f64; 3], angle: f64) -> [f64; 3] {
+    let Some(axis) = normalize3(axis) else {
+        return v;
+    };
+    let (sin_a, cos_a) = angle.sin_cos();
+    let k = cross3(axis, v);
+    let d = dot3(axis, v) * (1.0 - cos_a);
+    [
+        v[0] * cos_a + k[0] * sin_a + axis[0] * d,
+        v[1] * cos_a + k[1] * sin_a + axis[1] * d,
+        v[2] * cos_a + k[2] * sin_a + axis[2] * d,
+    ]
 }
 
 /// 正交归一化 3x3 旋转矩阵（按行 Gram-Schmidt，并令第 3 行为前两行叉积）。
@@ -806,59 +828,37 @@ fn away_from_margins(s: [f64; 3]) -> [f64; 3] {
     [-s[0], s[1], s[2]]
 }
 
-/// 将违反保护极限的分量按橡皮筋方式压入 `(hard, protect]` 带内：
-/// 越靠近硬边界阻力越大，且永远不会到达/越过硬边界。
-fn rubber_margin(s: f64) -> f64 {
-    if s >= COMPLEX_PROTECT_MARGIN {
-        return s;
-    }
-    let span = COMPLEX_PROTECT_MARGIN - COMPLEX_HARD_MARGIN;
-    let penetration = (COMPLEX_PROTECT_MARGIN - s).max(0.0);
-    let out_pen = span * (1.0 - (-penetration / span).exp());
-    COMPLEX_PROTECT_MARGIN - out_pen
-}
-
-/// 把候选远离方向约束进「墙角」：保护极限外开始非线性压入，硬边界兜底。
-fn soften_away_direction(t: [f64; 3]) -> [f64; 3] {
-    let Some(mut t) = normalize3(t) else {
+/// 把候选远离方向相对当前姿态做「增量式」软约束：
+/// - 越接近硬边界，朝墙外的位移按 `f = 1 - x³` 衰减（前段柔顺、临近墙面才明显变慢）；
+/// - 保留当前已经压入的深度，不重复压缩旧位移（避免越拖越粘的死感）；
+/// - 绝不穿过硬安全边界。
+fn constrain_away_direction(current: [f64; 3], candidate: [f64; 3]) -> [f64; 3] {
+    let Some(cur) = normalize3(current) else {
         return [0.0, 0.0, 1.0];
     };
-    for _ in 0..8 {
-        let s = signed_margins(t);
-        let mut changed = false;
-        let mapped = [
-            {
-                let v = rubber_margin(s[0]);
-                if (v - s[0]).abs() > 1e-15 {
-                    changed = true;
-                }
-                v
-            },
-            {
-                let v = rubber_margin(s[1]);
-                if (v - s[1]).abs() > 1e-15 {
-                    changed = true;
-                }
-                v
-            },
-            {
-                let v = rubber_margin(s[2]);
-                if (v - s[2]).abs() > 1e-15 {
-                    changed = true;
-                }
-                v
-            },
-        ];
-        if !changed {
-            return t;
+    let Some(cand) = normalize3(candidate) else {
+        return [0.0, 0.0, 1.0];
+    };
+    let span = COMPLEX_PROTECT_MARGIN - COMPLEX_HARD_MARGIN;
+    let sc = signed_margins(cur);
+    let sr = signed_margins(cand);
+    let mut out = sr;
+    for i in 0..3 {
+        if sr[i] >= COMPLEX_PROTECT_MARGIN || sr[i] >= sc[i] {
+            out[i] = sr[i];
+            continue;
         }
-        let some = normalize3(away_from_margins(mapped));
-        let Some(next) = some else { break };
-        t = next;
+        let pc = (COMPLEX_PROTECT_MARGIN - sc[i]).clamp(0.0, span);
+        let pr = (COMPLEX_PROTECT_MARGIN - sr[i]).clamp(0.0, span);
+        let x = (pc / span).clamp(0.0, 1.0);
+        // 柔和阻力：大部分缓冲带内接近全速，靠近硬边界才逐步压紧。
+        let softness = 1.0 - x * x * x;
+        let pn = (pc + (pr - pc) * softness).clamp(0.0, span);
+        out[i] = COMPLEX_PROTECT_MARGIN - pn;
     }
-    // 极端数值兜底：确保不低于硬安全边界。
-    let t2 = clamp_away_margin(t, COMPLEX_HARD_MARGIN);
-    normalize3(t2).unwrap_or([0.0, 0.0, 1.0])
+    let t = normalize3(away_from_margins(out)).unwrap_or(cand);
+    let t = clamp_away_margin(t, COMPLEX_HARD_MARGIN);
+    normalize3(t).unwrap_or([0.0, 0.0, 1.0])
 }
 
 /// 把远离方向夹到指定最小可见余量（保持其他分量尽量不变）。
@@ -887,13 +887,17 @@ fn clamp_away_margin(t: [f64; 3], margin: f64) -> [f64; 3] {
     t
 }
 
-/// 将旋转约束到指定最小可见余量（保持屏幕滚转尽量不变）。
+/// 将旋转约束到指定最小可见余量：地平线锁定姿态按新远离方向重建，
+/// 其他显式旋转保持屏幕滚转尽量不变。
 fn clamp_rotation_margin(rot: [[f64; 3]; 3], margin: f64) -> [[f64; 3]; 3] {
     let s = signed_margins(rot[2]);
     if s.into_iter().all(|v| v >= margin) {
         return rot;
     }
     let t = clamp_away_margin(rot[2], margin);
+    if is_horizon_locked(&rot) {
+        return horizon_locked_rotation_from_away(t);
+    }
     let mut out = rotate_rows_to_away(rot, t);
     let _ = normalize_rotation(&mut out);
     out
@@ -935,16 +939,6 @@ fn normalize3(a: [f64; 3]) -> Option<[f64; 3]> {
     }
     let inv = 1.0 / l2.sqrt();
     Some(scale3(a, inv))
-}
-
-fn mat3_mul(a: [[f64; 3]; 3], b: [[f64; 3]; 3]) -> [[f64; 3]; 3] {
-    let mut out = [[0.0; 3]; 3];
-    for i in 0..3 {
-        for j in 0..3 {
-            out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
-        }
-    }
-    out
 }
 
 fn convex_hull(mut pts: Vec<[f64; 2]>) -> Vec<[f64; 2]> {
@@ -1338,6 +1332,7 @@ mod tests {
                 ..ComplexCamera::default()
             }
             .sanitized();
+            assert!(is_horizon_locked(&cam.rot), "{preset:?} 预设应地平线锁定");
             let margins = cam.face_margins();
             assert!(
                 margins.iter().all(|&m| m > 0.0),
@@ -1360,14 +1355,21 @@ mod tests {
 
     #[test]
     fn complex_orbit_soft_limits_and_never_flips_faces() {
-        // 直接验证软约束把压向墙面的候选方向压入保护带，且绝不低于硬边界。
-        let softened = soften_away_direction([-0.12, 0.60, 0.79]);
-        let margins = signed_margins(softened);
+        // 直接验证增量软约束：压向墙面可进入保护带，但绝不穿墙。
+        let start = ComplexCamera::default();
+        let first = constrain_away_direction(start.rot[2], [-0.12, 0.60, 0.79]);
+        let margins = signed_margins(first);
         assert!(margins.iter().all(|&m| m > 0.0), "不应翻面: {margins:?}");
         assert!(margins[0] < COMPLEX_PROTECT_MARGIN, "压入保护带");
         assert!(margins[0] > COMPLEX_HARD_MARGIN, "不得低于硬边界");
+        // 已在保护带内继续压墙：阻力柔和但仍向墙靠近，且不低于硬边界。
+        let second = constrain_away_direction(first, [-0.02, 0.70, 0.71]);
+        let sm = signed_margins(second);
+        assert!(sm.iter().all(|&m| m > 0.0), "{sm:?}");
+        assert!(sm[0] < margins[0], "应继续向保护带内移动");
+        assert!(sm[0] > COMPLEX_HARD_MARGIN, "不得穿墙");
         // 极端方向同样被拉回墙角。
-        let extreme = soften_away_direction([1.0, -0.5, 0.6]);
+        let extreme = constrain_away_direction(start.rot[2], [1.0, -0.5, 0.6]);
         let em = signed_margins(extreme);
         assert!(em.iter().all(|&m| m > 0.0), "{em:?}");
         assert!(em.iter().all(|&m| m > COMPLEX_HARD_MARGIN - 1e-6));
@@ -1392,6 +1394,11 @@ mod tests {
                 assert!(m >= COMPLEX_HARD_MARGIN - 1e-5, "低于硬边界: {m}");
                 let mut check = cam.rot;
                 assert!(normalize_rotation(&mut check).is_ok());
+                assert!(
+                    is_horizon_locked(&cam.rot),
+                    "Turntable 拖拽后应保持地平线锁定: {:?}",
+                    cam.rot[0]
+                );
             }
             // 松手回弹目标满足保护极限。
             let target = cam.protected_rotation();
