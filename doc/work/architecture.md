@@ -399,7 +399,7 @@ scene::query::pick(monkey, view: &ViewData, viewport_pt, pos_ndc, mask)
 - `view/camera.rs`：矩阵旋转/倾斜/缩放；`view/grid.rs`：nice step、网格矩阵、吸附；`view/projection.rs`：压缩视图投影/偏导；
 - `scene/build.rs`：绘制图元、复合展开、光晕/波浪、标签、隐藏/虚/零对象；
 - `view/complex.rs`：复仿射三面视图的 `ComplexCamera`（三面共享轴参数化、正交旋转、面命中、
-  按面平移/缩放、三面投影；墙角三面沿象限无限延伸、8 棱硬保底、保护极限 0.18/硬边界 0.08
+  按面平移/缩放、三面投影；墙角三面沿象限无限延伸、8 棱硬保底、保护极限 0.09/硬边界 0.04
   的软约束与预设视角）；`ViewKind::Complex` 与 `ViewProjection::Complex` 持有该相机；
 - `scene/query.rs`：拾取优先级、命中半径、极小齐次尺度、压缩视图拾取/标签、复仿射视图
   三面投影拾取（虚点任意面投影均命中同一对象）；

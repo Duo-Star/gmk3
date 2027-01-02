@@ -307,7 +307,12 @@ impl Gmk3App {
                 use crate::gmk3_app::components::chips;
                 use crate::view::complex::ComplexFace;
                 ui.horizontal_wrapped(|ui| {
-                    if chips::chip(ui, Text::ViewPresetDefault.text(lang)).clicked() {
+                    // 默认视角按钮使用主题主色实心样式，其余三个面预设保持普通样式。
+                    if chips::Chip::new(Text::ViewPresetDefault.text(lang))
+                        .style(chips::ChipStyle::Filled)
+                        .show(ui)
+                        .clicked()
+                    {
                         preset_clicked = Some(None);
                     }
                     if chips::chip(ui, Text::ViewPresetReal.text(lang)).clicked() {

@@ -25,11 +25,13 @@ const COMPLEX_FIT: f64 = 0.86;
 /// 复仿射视图：三面向延伸方向的最大世界距离（棱长倍数，硬绘制保底）。
 pub const COMPLEX_MAX_EXT: f64 = 8.0;
 /// 复仿射视图视角保护极限：三个面法向可见余量的最小值；松手后回弹到此边界。
-pub const COMPLEX_PROTECT_MARGIN: f64 = 0.18;
+/// 同时是各面标准观察视角的贴墙侧余量（标准视角两个侧墙都贴到此位置）。
+pub const COMPLEX_PROTECT_MARGIN: f64 = 0.09;
 /// 复仿射视图视角硬安全边界：用于加载/手写异常旋转时的最低可见余量兜底。
-pub const COMPLEX_HARD_MARGIN: f64 = 0.08;
-/// 复仿射视图三个「近乎正对单面」预设的最小可见余量。
-pub const COMPLEX_PRESET_MARGIN: f64 = 0.22;
+pub const COMPLEX_HARD_MARGIN: f64 = 0.04;
+/// X 复面标准视角：目标面（X 面）保持主导可见的余量（其余两面中 Y 面贴墙 0.09，
+/// Real 面取 unit 约束剩余值，使 X_re 在屏幕上的倾斜尽量小）。
+pub const COMPLEX_PRESET_X_FACE_MARGIN: f64 = 0.8;
 /// 空间旋转的参考世界 Up 轴（局部坐标 `Y_re` 方向）。
 pub const COMPLEX_WORLD_UP: [f64; 3] = [0.0, 1.0, 0.0];
 
@@ -703,11 +705,17 @@ impl ComplexCamera {
     }
 }
 
-/// 默认视角：从右前下方观察三个相邻面，使实面接近正对、纵深朝右下。
+/// 默认视角：正交三面复视图的默认观察姿态（地平线锁定）。
 pub fn default_complex_rotation() -> [[f64; 3]; 3] {
-    // 指向观察者的方向（局部坐标）：+u（右）、-v（下）、-w（前）；远离方向取反。
-    let d = normalize3([0.40, -0.32, -0.86]).unwrap_or([0.0, 0.0, -1.0]);
-    horizon_locked_rotation_from_away(scale3(d, -1.0))
+    [
+        [0.8579365911317735, 0.0, 0.51375558935859],
+        [0.17220895557513727, 0.942148323119355, -0.28757714245591204],
+        [
+            -0.48403396700739154,
+            0.33519626675037345,
+            0.8083035206775361,
+        ],
+    ]
 }
 
 /// 由远离观察者方向构造 horizon-locked（Turntable）正交旋转：
@@ -730,8 +738,13 @@ pub fn is_horizon_locked(rot: &[[f64; 3]; 3]) -> bool {
 }
 
 /// 复仿射视图预设视角：默认或近乎正对三个面之一（三面仍保持可见余量）。
+///
+/// - 实面 / Y 复面：主导面余量最大，另两面余量贴到保护极限 `0.09`；
+/// - X 复面：世界 Up 轴正是 X 面法向附近，完全正对会退化且使 X_re 大角度倾斜；
+///   因此令 Y 面贴墙 `0.09`、X 面保持 `0.8` 主导，Real 面取单位化剩余余量，
+///   在墙体约束内让 X_re 屏幕方向尽量水平（约 7°）。
 pub fn complex_preset_rotation(preset: Option<ComplexFace>) -> [[f64; 3]; 3] {
-    let m = COMPLEX_PRESET_MARGIN;
+    let m = COMPLEX_PROTECT_MARGIN;
     let rem = (1.0 - 2.0 * m * m).max(0.0).sqrt();
     match preset {
         None => default_complex_rotation(),
@@ -740,11 +753,13 @@ pub fn complex_preset_rotation(preset: Option<ComplexFace>) -> [[f64; 3]; 3] {
             horizon_locked_rotation_from_away([-m, m, rem])
         }
         Some(ComplexFace::X) => {
-            // X 复面 `X_re-X_im`：近乎沿 +v 看入。
-            horizon_locked_rotation_from_away([-m, rem, m])
+            // X 复面 `X_re-X_im`：Y 面贴墙 m，X 面保留主导可见度，Real 面取剩余分量。
+            let beta = COMPLEX_PRESET_X_FACE_MARGIN.clamp(m, 1.0);
+            let gamma = (1.0 - m * m - beta * beta).max(0.0).sqrt();
+            horizon_locked_rotation_from_away([-m, beta, gamma])
         }
         Some(ComplexFace::Y) => {
-            // Y 复面 `Y_re-Y_im`：近乎沿 -u 看入。
+            // Y 复面 `Y_re-Y_im`：近乎沿 -u 看入（对应标准姿态 -0.99,0.09,0.09 归一化）。
             horizon_locked_rotation_from_away([-rem, m, m])
         }
     }
@@ -1103,6 +1118,16 @@ mod tests {
                 assert!((v - expect).abs() < 1e-9, "R R^T [{i},{j}] = {v}");
             }
         }
+        // 默认视角采用指定标准姿态且保持地平线锁定。
+        assert!(is_horizon_locked(&rot));
+        let expect_t = [
+            -0.48403396700739154,
+            0.33519626675037345,
+            0.8083035206775361,
+        ];
+        for i in 0..3 {
+            assert!((rot[2][i] - expect_t[i]).abs() < 1e-12);
+        }
         let cam = ComplexCamera::default();
         let aspect = 4.0 / 3.0;
         // 实面在两轴上的屏幕投影应形成非退化平行四边形。
@@ -1354,16 +1379,54 @@ mod tests {
     }
 
     #[test]
+    fn complex_standard_face_views_match_wall_limit_and_x_horizontal() {
+        let m = COMPLEX_PROTECT_MARGIN;
+        let rem = (1.0 - 2.0 * m * m).sqrt();
+        let check = |preset, expected: [f64; 3]| {
+            let rot = complex_preset_rotation(Some(preset));
+            assert!(is_horizon_locked(&rot), "{preset:?} 应地平线锁定");
+            let cam = ComplexCamera {
+                rot,
+                ..ComplexCamera::default()
+            };
+            let s = cam.face_margins();
+            for i in 0..3 {
+                assert!(
+                    (s[i] - expected[i]).abs() < 1e-9,
+                    "{preset:?} 余量 {s:?} 期望 {expected:?}"
+                );
+            }
+            assert!(cam.min_face_margin() >= m - 1e-9);
+        };
+        // 实面 / Y 面标准观察：主导面 ≈0.9919，两个侧墙贴到保护极限 0.09。
+        check(ComplexFace::Real, [m, m, rem]);
+        check(ComplexFace::Y, [rem, m, m]);
+        // X 面：Y 面贴墙 0.09，X 面主导 0.8，X_re 屏幕上尽量水平。
+        let beta = COMPLEX_PRESET_X_FACE_MARGIN;
+        let gamma = (1.0 - m * m - beta * beta).sqrt();
+        check(ComplexFace::X, [m, beta, gamma]);
+        let rot = complex_preset_rotation(Some(ComplexFace::X));
+        let r = rot[0];
+        let s = rot[1];
+        let slope = s[0] / r[0]; // X_re 轴（局部 +u）在屏幕上的竖直/水平斜率
+        let tilt_deg = slope.atan().to_degrees();
+        assert!(
+            tilt_deg.abs() < 8.0,
+            "X_re 应尽量水平，实际倾角 {tilt_deg}°"
+        );
+    }
+
+    #[test]
     fn complex_orbit_soft_limits_and_never_flips_faces() {
         // 直接验证增量软约束：压向墙面可进入保护带，但绝不穿墙。
         let start = ComplexCamera::default();
-        let first = constrain_away_direction(start.rot[2], [-0.12, 0.60, 0.79]);
+        let first = constrain_away_direction(start.rot[2], [-0.06, 0.60, 0.798]);
         let margins = signed_margins(first);
         assert!(margins.iter().all(|&m| m > 0.0), "不应翻面: {margins:?}");
         assert!(margins[0] < COMPLEX_PROTECT_MARGIN, "压入保护带");
         assert!(margins[0] > COMPLEX_HARD_MARGIN, "不得低于硬边界");
         // 已在保护带内继续压墙：阻力柔和但仍向墙靠近，且不低于硬边界。
-        let second = constrain_away_direction(first, [-0.02, 0.70, 0.71]);
+        let second = constrain_away_direction(first, [-0.02, 0.72, 0.693]);
         let sm = signed_margins(second);
         assert!(sm.iter().all(|&m| m > 0.0), "{sm:?}");
         assert!(sm[0] < margins[0], "应继续向保护带内移动");
